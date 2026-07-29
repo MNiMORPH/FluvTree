@@ -45,6 +45,11 @@ class TransportClosure(object):
         """Lumped sediment-transport coefficient (model-specific)."""
         raise NotImplementedError
 
+    #: Slope exponent of the implicit sediment-flux conductance (``= p - 1``).
+    #: Declared as an explicit literal by each closure (gravel 1/6, sand -1/6) so
+    #: the engine matches the source model *bit-for-bit* -- ``p - 1`` computed in
+    #: float differs from the literal in the last bits. The base value is the
+    #: computed fallback for custom closures.
     @property
     def conductance_exponent(self):
         """Slope exponent of the implicit sediment-flux conductance (``p - 1``)."""
@@ -78,6 +83,7 @@ class GravelClosure(TransportClosure):
     """
 
     p = 7 / 6.0
+    conductance_exponent = 1 / 6.0    # GRLP's literal (== p - 1, declared exactly)
 
     def __init__(self, D=None, lambda_p=0.35, rho_s=2650.0, rho=1000.0,
                  g=9.805, epsilon=0.2, tau_star_c=0.0495, phi=3.97):
@@ -129,6 +135,7 @@ class SandClosure(TransportClosure):
     """
 
     p = 5 / 6.0
+    conductance_exponent = -1 / 6.0   # SRLP's literal (== p - 1, declared exactly)
 
     def __init__(self, D, n, tau_crit_bank, lambda_p=0.35, rho_s=2650.0,
                  rho=1000.0, g=9.805, epsilon=0.2):

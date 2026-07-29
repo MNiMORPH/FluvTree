@@ -9,5 +9,7 @@ for the (currently single-reach) solver.
 """
 
 from .closures import TransportClosure, GravelClosure, SandClosure
+from ._engine import Segment, LongProfile, Network
 
-__all__ = ["TransportClosure", "GravelClosure", "SandClosure"]
+__all__ = ["TransportClosure", "GravelClosure", "SandClosure",
+           "Segment", "LongProfile", "Network"]
