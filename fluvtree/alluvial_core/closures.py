@@ -20,6 +20,17 @@ threads into the *implicit* engine, whose sediment-flux conductance goes as
 Provenance of the constants:
   - gravel: GRLP v2.1.0 (grlp@366fb3e) -- Wong & Parker MPM, threshold width.
   - sand: SRLP (MNiMORPH/SRLP) -- sand-bed transport, Manning friction.
+
+Naming: "gravel" and "sand" are conventional shorthand, **not** grain-size
+switches. What actually distinguishes the two closures is (1) **bank stability** --
+noncohesive, grain-threshold banks (gravel) vs cohesive mud banks (sand) -- which
+sets the channel width, and (2) the effect of **form drag** from bedforms on
+transport, which sets the slope exponent ``p``. Grain size ``D`` only resolves the
+(diagnostic) width and depth, not the profile evolution. The common names are kept
+because the field uses them and they are the usual gravel-bed / sand-bed river
+combinations; each closure's docstring defines what it really means. These axes can
+open up later as their own options (e.g. gravel transport in a bedrock-walled
+channel).
 """
 
 import numpy as np
@@ -76,7 +87,11 @@ class TransportClosure(object):
 
 class GravelClosure(TransportClosure):
     """
-    Threshold-width gravel-bed closure (GRLP): Wong & Parker MPM bedload.
+    Gravel-bed closure (GRLP): **noncohesive** (grain-threshold) banks, **no form
+    drag**. Wong & Parker MPM bedload under the threshold-width assumption -- the
+    channel widens until the bed sits at ``(1+epsilon)`` times the grain-motion
+    threshold. "Gravel" is conventional shorthand: the discriminators are the
+    noncohesive banks and the absence of form drag, not grain size itself.
 
     ``Q_s proportional to Q * S**(7/6)``. Grain size ``D`` is needed only to
     resolve width and depth, not to evolve the profile.
@@ -128,7 +143,12 @@ class GravelClosure(TransportClosure):
 
 class SandClosure(TransportClosure):
     """
-    Sand-bed closure (SRLP): sand-bed transport with Manning friction.
+    Sand-bed closure (SRLP): **cohesive** (mud) banks plus the effect of **form
+    drag** on transport. The width is set by the critical stress to erode cohesive
+    mud banks (``tau_crit_bank``), not by a grain-motion threshold; form drag
+    (bedforms partitioning the total boundary stress) lowers the transport slope
+    exponent to 5/6. "Sand" is conventional shorthand for this cohesive-bank +
+    form-drag combination, not a grain-size switch.
 
     ``Q_s proportional to Q * S**(5/6)``. Requires grain size ``D``, Manning's
     roughness ``n``, and the critical bank stress ``tau_crit_bank`` (mud banks).
