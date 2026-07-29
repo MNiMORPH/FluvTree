@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alluvial-core"
+version = "0.0.1.dev0"
+description = "Shared engine and transport closures for alluvial-river long-profile evolution (gravel-bed GRLP and sand-bed SRLP)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Andrew D. Wickert" }]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["alluvial_core*"]
