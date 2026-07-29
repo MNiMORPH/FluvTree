@@ -6,8 +6,14 @@ See docs/fluvtree-engine-architecture.md.
 """
 
 from .grlp_process import GRLPProcess, build_grlp_network
+from .alluvial_process import AlluvialProcess, GravelProcess, SandProcess
 from .explicit_rule import ExplicitRule
 from .transport_limited import TransportLimitedRate, default_k_Qs
 
-__all__ = ["GRLPProcess", "build_grlp_network", "ExplicitRule",
-           "TransportLimitedRate", "default_k_Qs"]
+# Physics-neutral name for the graph builder (it just stamps x/z/Q/B + boundaries
+# onto a RiverNetwork; not GRLP-specific).
+build_network = build_grlp_network
+
+__all__ = ["AlluvialProcess", "GravelProcess", "SandProcess",
+           "GRLPProcess", "build_grlp_network", "build_network",
+           "ExplicitRule", "TransportLimitedRate", "default_k_Qs"]
