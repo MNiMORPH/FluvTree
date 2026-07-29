@@ -18,7 +18,7 @@ import os
 import numpy as np
 import pytest
 
-import alluvial_core as ac
+import fluvtree.alluvial_core as ac
 
 
 def _load_srlp():

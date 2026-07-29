@@ -13,7 +13,7 @@ import os
 import numpy as np
 import pytest
 
-from alluvial_core import GravelClosure, SandClosure, TransportClosure
+from fluvtree.alluvial_core import GravelClosure, SandClosure, TransportClosure
 
 
 def _load_srlp():
