@@ -25,7 +25,7 @@ never the reverse.
 
 import numpy as np
 
-from ..network import RiverNetwork
+from network import RiverNetwork
 
 
 def build_grlp_network(upstream_segment_IDs, downstream_segment_IDs,
