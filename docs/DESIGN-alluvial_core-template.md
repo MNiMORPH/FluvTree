@@ -1,9 +1,19 @@
 # Design: `alluvial_core` as a power-law nonlinear-diffusion template
 
-Status: **design, for review before building.** Purpose-built (not GRLP trimmed);
-GRLP's validated numerics are lifted *surgically and additively* into a clean,
-minimal structure. `grlp`/`srlp` stay **external** validation oracles, never
+Status: **built** (branch `rebuild/alluvial-template`). Purpose-built (not GRLP
+trimmed); GRLP's validated numerics were lifted *surgically and additively* into a
+clean, minimal structure. `grlp`/`srlp` stay **external** validation oracles, never
 vendored.
+
+Outcome: `alluvial_core/solver.py` (`NetworkDiffusionSolver`) walks the shared
+`RiverNetwork` directly and reproduces external `grlp` bit-for-bit in backward
+Euler (~1e-13) on a chain, a 1-into-1 series, and a multi-tributary confluence, and
+matches `srlp`'s steady state; `alluvial_core/closures.py` is the
+`TransportClosure` interface only, with concrete closures in top-level `gravel.py`
+/ `sand.py`. The 2258-line vendored engine is gone; `alluvial_core` depends on
+`numpy` + `scipy.sparse` alone. v1 is backward Euler + constant `B`; BDF2, adaptive
+stepping, and the volume-first transform for dynamic `B` remain the documented
+next adds (see "Later, not now"). The rest of this note is the as-built design.
 
 ## What it is
 
