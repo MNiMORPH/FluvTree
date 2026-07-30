@@ -1,16 +1,15 @@
-# Design: `alluvial_core` as a power-law nonlinear-diffusion template
+# Design: the power-law nonlinear-diffusion solver (`fluvtree.solvers.diffusion`)
 
 Status: **built** (branch `rebuild/alluvial-template`). Purpose-built (not GRLP
 trimmed); GRLP's validated numerics were lifted *surgically and additively* into a
 clean, minimal structure. `grlp`/`srlp` stay **external** validation oracles, never
 vendored.
 
-Outcome: `alluvial_core/solver.py` (`NetworkDiffusionSolver`) walks the shared
+Outcome: `fluvtree/solvers/diffusion.py` (`DiffusionSolver`) walks the shared
 `RiverNetwork` directly and reproduces external `grlp` bit-for-bit in backward
 Euler (~1e-13) on a chain, a 1-into-1 series, and a multi-tributary confluence, and
-matches `srlp`'s steady state; `alluvial_core/closures.py` is the
-`TransportClosure` interface only, with concrete closures in top-level `gravel.py`
-/ `sand.py`. The 2258-line vendored engine is gone; `alluvial_core` depends on
+matches `srlp`'s steady state; `fluvtree/closures/base.py` is the
+`TransportClosure` interface only, with concrete closures in `fluvtree/closures/gravel.py` / `sand.py`. The 2258-line vendored engine is gone; `fluvtree.solvers.diffusion` depends on
 `numpy` + `scipy.sparse` alone. v1 is backward Euler + constant `B`; BDF2, adaptive
 stepping, and the volume-first transform for dynamic `B` remain the documented
 next adds (see "Later, not now"). The rest of this note is the as-built design.
@@ -38,7 +37,7 @@ none of it. This is the "template": one solver, closures select the model.
 
 ## Structure (target ~600-800 lines total)
 
-`alluvial_core` is the **template** and knows nothing about gravel vs sand. The
+`fluvtree.solvers.diffusion` is the **template** and knows nothing about gravel vs sand. The
 concrete closures live *outside* it, in thin modules that call it (`gravel`,
 `sand` -- the grlp/srlp thin shims); adding a transport law is a new module, never
 a core edit.
@@ -47,7 +46,7 @@ a core edit.
   contract: `p`, `k_Qs`, conductance exponent). The template's plug socket.
   `GravelClosure` / `SandClosure` do **not** live here -- they are thin external
   modules (`gravel`, `sand`) that subclass this interface and depend on
-  `alluvial_core`.
+  `fluvtree.solvers.diffusion`.
 - `solver.py` -- the implicit assembly + Picard, on the shared `network`:
   - assemble the global sparse system per Picard iterate (the `p`-parameterized
     interior stencil + the conservative confluence junction cell);
@@ -101,7 +100,7 @@ diagnostics if wanted); the dozens of `set_*` user setters; the redundant
 
 ## Port spec (execution guide for the solver lift)
 
-Lift the assembly *math* from the vendored `alluvial_core/solver.py`
+Lift the assembly *math* from the vendored `fluvtree/solvers/diffusion.py`
 (`grlp@366fb3e`), written fresh onto a lightweight `Reach` sourced from the shared
 `network` + closure. Scope for v1: **backward Euler, constant B** (so the
 volume-first transform is identity, `J = 1`; no BDF2/adaptive yet).

@@ -1,9 +1,9 @@
 """
-Sand-bed transport closure (SRLP) for the alluvial_core template.
+Sand-bed transport closure (SRLP) for the diffusion solver.
 
-A thin, external concrete closure: it subclasses ``alluvial_core.TransportClosure``
+A thin, external concrete closure: it subclasses ``fluvtree.closures.TransportClosure``
 and supplies the sand-bed transport law and hydraulic geometry. It depends on
-alluvial_core (the interface), never the reverse -- adding a transport law is a new
+the closure interface, never the reverse -- adding a transport law is a new
 module like this one, not a core edit.
 
 Naming: "sand" is conventional shorthand, **not** a grain-size switch. The
@@ -18,7 +18,7 @@ it means.
 Provenance: SRLP (MNiMORPH/SRLP) -- sand-bed transport, Manning friction.
 """
 
-from alluvial_core import TransportClosure
+from fluvtree.closures.base import TransportClosure
 
 
 class SandClosure(TransportClosure):

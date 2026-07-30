@@ -78,3 +78,28 @@ def evolve_streampower_n1(network, K, m, U, dt, nt=1):
     order = sweep_order(network)
     for _ in range(int(nt)):
         incise_n1_step(network, order, K, m, U, dt)
+
+
+class AdvectionSolver(object):
+    """
+    Power-law nonlinear-advection solver (stream-power incision) on a
+    :class:`RiverNetwork`, the object-oriented sibling of :class:`DiffusionSolver`.
+
+    Implements the ``n = 1`` linear rung of ``dz/dt = U - K Q**m S**n`` via the
+    implicit outlet->upstream sweep (celerity ``~ S**(n-1)`` is slope-independent at
+    ``n = 1``, so the sweep is exact in one pass). ``n != 1`` (a Newton step per
+    node) is a later addition. ``K`` erodibility, ``m`` discharge exponent, ``U``
+    uplift rate (scalar). Topology is fixed, so the sweep order is cached once.
+    """
+
+    def __init__(self, network, K, m=0.5, U=0.0):
+        self.network = network
+        self.K = K
+        self.m = m
+        self.U = U
+        self._order = sweep_order(network)
+
+    def evolve(self, nt, dt):
+        """Advance ``nt`` implicit ``n = 1`` steps of ``dt`` [s], in place on the graph."""
+        for _ in range(int(nt)):
+            incise_n1_step(self.network, self._order, self.K, self.m, self.U, dt)

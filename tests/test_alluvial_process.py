@@ -1,9 +1,9 @@
 """
 The physics-named processes drive the in-tree engine through the graph.
 
-  1. GravelProcess (in-tree alluvial_core) reproduces GRLPProcess (external grlp)
+  1. GravelBed (in-tree diffusion solver) reproduces GRLP (external grlp)
      to machine precision -- same physics, one engine now lives in FluvTree.
-  2. SandProcess reproduces stable SRLP end-to-end (graph -> process -> engine).
+  2. SandBed reproduces stable SRLP end-to-end (graph -> process -> engine).
   3. The Scheduler one-liner runs a sand-bed network (the boxed flow, collapsed).
 """
 
@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from fluvtree import RiverNetwork, Scheduler
-from fluvtree.processes import GravelProcess, SandProcess, build_network
+from fluvtree.processes import GravelBed, SandBed, build_network
 
 
 _D = 2000.0
@@ -39,7 +39,7 @@ def _gravel_rn():
 
 def test_gravel_process_matches_external_grlp_process():
     pytest.importorskip("grlp")
-    from fluvtree.processes import GRLPProcess
+    from fluvtree.processes import GRLP
 
     # Compare like scheme to like: the in-tree solver is backward Euler (v1), so
     # configure external grlp for backward Euler with the same fixed Picard count.
@@ -48,8 +48,8 @@ def test_gravel_process_matches_external_grlp_process():
         g.set_niter(3)
 
     rn_ext, rn_in = _gravel_rn(), _gravel_rn()
-    p_ext = GRLPProcess(rn_ext, configure=_be)
-    p_in = GravelProcess(rn_in, niter=3)
+    p_ext = GRLP(rn_ext, configure=_be)
+    p_in = GravelBed(rn_in, niter=3)
     for _ in range(6):
         p_ext.step(3.15e10)
         p_in.step(3.15e10)
@@ -88,7 +88,7 @@ def test_sand_process_reproduces_srlp():
     rn = build_network(
         [[]], [[]], [x], [S0 * (x_bl - x)], [Q], [B],   # sloped IC
         S0=S0, x_bl=x_bl, z_bl=0.0, Q_s_0=Qs0)          # flux boundary, as SRLP
-    proc = SandProcess(rn, D=1e-3, n=0.02, tau_crit_bank=2)
+    proc = SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2)
     proc.step(1e13, nt=200)
 
     relief = z_srlp.max() - z_srlp.min()
@@ -96,7 +96,7 @@ def test_sand_process_reproduces_srlp():
 
 
 def test_scheduler_one_liner_runs_sand_network():
-    # the boxed flow, collapsed: build graph -> Scheduler([SandProcess]).run()
+    # the boxed flow, collapsed: build graph -> Scheduler([SandBed]).run()
     up, down = [[], [], [0, 1]], [[2], [2], []]
     x = [_D * np.arange(1, 5.0), _D * np.arange(1, 5.0), _D * np.arange(5, 9.0)]
     Q = [5 * np.ones(4), 5 * np.ones(4), 10 * np.ones(4)]
@@ -105,7 +105,7 @@ def test_scheduler_one_liner_runs_sand_network():
     z = [S0 * (x_bl - xi) for xi in x]                  # sloped IC (sand)
 
     rn = build_network(up, down, x, z, Q, B, S0=S0, x_bl=x_bl, z_bl=0.0)
-    Scheduler(rn, [SandProcess(rn, D=1e-3, n=0.02, tau_crit_bank=2)]).run(nt=300, dt=3e10)
+    Scheduler(rn, [SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2)]).run(nt=300, dt=3e10)
 
     for s in rn.segment_ids:
         zs = rn.get_segment_field(s, "z")

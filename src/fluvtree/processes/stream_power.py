@@ -2,7 +2,7 @@
 Stream-power incision as a FluvTree process (erodible bedrock, n = 1).
 
 The erodible end of the bedrock family (the counterpart to
-:class:`FixedBedProcess`). Drives ``fluvtree.bedrock_core``'s implicit
+:class:`FixedBed`). Drives ``fluvtree.solvers.advection``'s implicit
 outlet->upstream sweep on the canonical graph -- no engine object to build, since
 the sweep mutates the graph's ``z`` arrays directly.
 
@@ -11,10 +11,10 @@ the sweep mutates the graph's ``z`` arrays directly.
 not diffusion.
 """
 
-from bedrock_core import sweep_order, incise_n1_step
+from fluvtree.solvers.advection import sweep_order, incise_n1_step
 
 
-class StreamPowerProcess(object):
+class StreamPower(object):
     """
     n = 1 stream-power bedrock incision.
 

@@ -1,7 +1,7 @@
 """
 The power-law nonlinear-diffusion solver, on the shared network.
 
-``NetworkDiffusionSolver`` walks the canonical :class:`RiverNetwork` -- its own
+``DiffusionSolver`` walks the canonical :class:`RiverNetwork` -- its own
 segment fields and topology -- and a transport closure, building no parallel
 engine object. These tests pin that it is correct two independent ways:
 
@@ -19,9 +19,9 @@ import numpy as np
 import pytest
 
 from fluvtree.processes import build_network
-from alluvial_core import NetworkDiffusionSolver
-from gravel import GravelClosure
-from sand import SandClosure
+from fluvtree.solvers.diffusion import DiffusionSolver
+from fluvtree.closures.gravel import GravelClosure
+from fluvtree.closures.sand import SandClosure
 
 
 _D = 2000.0
@@ -65,11 +65,11 @@ def _confluence():
                          ids=["chain", "series", "confluence"])
 def test_backward_euler_matches_external_grlp(maker):
     pytest.importorskip("grlp")
-    from fluvtree.processes import GRLPProcess
+    from fluvtree.processes import GRLP
 
     rn_ext, rn_new = maker(), maker()
-    p_ext = GRLPProcess(rn_ext, configure=_be_config)
-    solver = NetworkDiffusionSolver(rn_new, GravelClosure())
+    p_ext = GRLP(rn_ext, configure=_be_config)
+    solver = DiffusionSolver(rn_new, GravelClosure())
     for _ in range(6):
         p_ext.step(3.15e10)
         solver.evolve(nt=1, dt=3.15e10, niter=NITER)
@@ -82,7 +82,7 @@ def test_steady_state_uniform_slope():
     # 4 heads (Q=5, S0=0.015) sum to the outlet discharge (20), so the
     # transport-limited steady state is a uniform slope S = S0 everywhere.
     rn = _confluence()
-    solver = NetworkDiffusionSolver(rn, GravelClosure())
+    solver = DiffusionSolver(rn, GravelClosure())
     solver.evolve(nt=400, dt=3.15e11, tol=1e-4)
     for s in rn.segment_ids:
         z = rn.get_segment_field(s, "z")
@@ -104,7 +104,7 @@ def test_sand_steady_state_obeys_sand_flux_law():
     rn = build_network([[]], [[]], x=[x.copy()], z=[S0 * (_D * 9 - x)],  # sloped IC
                        Q=[Q.copy()], B=[B.copy()],
                        S0=S0, x_bl=_D * 9, z_bl=0.0)
-    solver = NetworkDiffusionSolver(rn, sc)
+    solver = DiffusionSolver(rn, sc)
     solver.evolve(nt=500, dt=3.0e10, tol=1e-4)
 
     z = rn.get_segment_field(0, "z")

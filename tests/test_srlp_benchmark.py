@@ -1,9 +1,9 @@
 """
-Benchmark the alluvial_core template solver's sand path against stable SRLP.
+Benchmark the diffusion solver's sand path against stable SRLP.
 
 Mirrors the gravel-vs-GRLP benchmark: drive the *same* single-channel setup as
 SRLP's ``Simple_Qs`` example through (1) stable SRLP itself and (2) the
-alluvial_core :class:`NetworkDiffusionSolver` with a ``SandClosure`` on a
+the diffusion solver :class:`DiffusionSolver` with a ``SandClosure`` on a
 single-segment network, and require the steady profiles to agree. They agree to
 ~0.02% of relief -- the residual is the difference between SRLP's older
 tridiagonal engine and the walking assembler, not physics; the sand transport law
@@ -20,8 +20,8 @@ import numpy as np
 import pytest
 
 from fluvtree.processes import build_network
-from alluvial_core import NetworkDiffusionSolver
-from sand import SandClosure
+from fluvtree.solvers.diffusion import DiffusionSolver
+from fluvtree.closures.sand import SandClosure
 
 
 def _load_srlp():
@@ -61,7 +61,7 @@ def test_sand_engine_reproduces_srlp_steady_state():
     z_srlp = lp.z.copy()
     x, Q, B = lp.x.copy(), lp.Q.copy(), lp.B.copy()
 
-    # --- alluvial_core template solver + SandClosure, SRLP's own geometry ---
+    # --- diffusion solver + SandClosure, SRLP's own geometry ---
     x_bl = x[-1] + (x[-1] - x[-2])
     closure = SandClosure(D=1e-3, n=0.02, tau_crit_bank=2)
     rn = build_network(
@@ -69,7 +69,7 @@ def test_sand_engine_reproduces_srlp_steady_state():
         x=[x.copy()], z=[S0 * (x_bl - x)],   # sloped IC (sand conductance ~ S**-1/6)
         Q=[Q.copy()], B=[B.copy()],
         S0=S0, x_bl=x_bl, z_bl=0.0, Q_s_0=Qs0)
-    solver = NetworkDiffusionSolver(rn, closure)
+    solver = DiffusionSolver(rn, closure)
     solver.evolve(nt=200, dt=1e13, tol=1e-4)
     z_new = rn.get_segment_field(0, "z")
 

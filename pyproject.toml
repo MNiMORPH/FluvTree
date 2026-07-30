@@ -18,12 +18,8 @@ dependencies = ["numpy", "scipy", "networkx", "matplotlib"]
 grlp = ["grlp"]
 test = ["pytest"]
 
+# src-layout: the single ``fluvtree`` package lives under src/ (network, solvers,
+# closures, processes, scheduler, model). Nothing importable outside it.
 [tool.setuptools.packages.find]
-# Top-level packages: the shared network module, the two physics engines, and the
-# orchestrator. network <- {alluvial_core, bedrock_core} <- fluvtree.
-include = ["network*", "alluvial_core*", "bedrock_core*", "fluvtree*"]
-
-# The concrete transport closures are thin single-file top-level modules that
-# depend on alluvial_core's TransportClosure interface (never the reverse).
-[tool.setuptools]
-py-modules = ["gravel", "sand"]
+where = ["src"]
+include = ["fluvtree*"]

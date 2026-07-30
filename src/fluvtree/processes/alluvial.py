@@ -1,18 +1,18 @@
 """
-Physics-named long-profile processes on the alluvial_core template solver.
+Physics-named long-profile processes on the diffusion solver.
 
-``AlluvialProcess`` drives ``alluvial_core``'s :class:`NetworkDiffusionSolver`
+``DiffusionProcess`` drives the :class:`DiffusionSolver`
 directly on the canonical :class:`RiverNetwork`: the solver walks the graph's own
 ``x, z, Q, B`` fields, topology, and boundaries -- there is no separate engine
 object to build and no ``z`` to pull/push, because the solver reads and writes the
-graph in place. The transport **closure** selects the physics; ``GravelProcess``
-and ``SandProcess`` are thin presets.
+graph in place. The transport **closure** selects the physics; ``GravelBed``
+and ``SandBed`` are thin presets.
 
 "Gravel"/"sand" are conventional shorthand -- the real discriminators are bank
 stability (noncohesive grain-threshold vs cohesive mud banks) and form drag; see
-the naming note in ``alluvial_core.closures``.
+the naming note in ``fluvtree.closures``.
 
-This is the in-tree counterpart to :class:`GRLPProcess`, which wraps the external
+This is the in-tree counterpart to :class:`GRLP`, which wraps the external
 published ``grlp`` for cross-validation. Here the solver lives inside FluvTree and
 a closure picks the model, so gravel and sand are the *same* process.
 
@@ -23,14 +23,14 @@ sand still needs a sloped initial ``z`` (its conductance is singular at ``S = 0`
 see the parked issue).
 """
 
-from alluvial_core import NetworkDiffusionSolver
-from gravel import GravelClosure
-from sand import SandClosure
+from fluvtree.solvers.diffusion import DiffusionSolver
+from fluvtree.closures.gravel import GravelClosure
+from fluvtree.closures.sand import SandClosure
 
 
-class AlluvialProcess(object):
+class DiffusionProcess(object):
     """
-    Long-profile evolution with the alluvial_core solver and a transport closure.
+    Long-profile evolution with the diffusion solver and a transport closure.
 
     Parameters
     ----------
@@ -56,17 +56,17 @@ class AlluvialProcess(object):
         self.closure = closure
         self._tol = None if niter is not None else tol
         self._niter = 3 if niter is None else int(niter)
-        self.solver = NetworkDiffusionSolver(network, closure)
+        self.solver = DiffusionSolver(network, closure)
 
     def step(self, dt, nt=1):
         """Advance the long profile ``nt`` steps of ``dt`` [s], in place on the graph."""
         self.solver.evolve(nt=nt, dt=dt, niter=self._niter, tol=self._tol)
 
 
-class GravelProcess(AlluvialProcess):
+class GravelBed(DiffusionProcess):
     """Gravel-bed long-profile process (noncohesive banks, no form drag).
 
-    Thin preset over :class:`AlluvialProcess` with a :class:`GravelClosure`. Grain
+    Thin preset over :class:`DiffusionProcess` with a :class:`GravelClosure`. Grain
     size ``D`` is optional (needed only to resolve width/depth, not to evolve)."""
 
     def __init__(self, network, D=None, tol=1.0e-4, niter=None, **closure_kwargs):
@@ -74,10 +74,10 @@ class GravelProcess(AlluvialProcess):
                          tol=tol, niter=niter)
 
 
-class SandProcess(AlluvialProcess):
+class SandBed(DiffusionProcess):
     """Sand-bed long-profile process (cohesive mud banks + form drag).
 
-    Thin preset over :class:`AlluvialProcess` with a :class:`SandClosure`. Requires
+    Thin preset over :class:`DiffusionProcess` with a :class:`SandClosure`. Requires
     grain size ``D``, Manning's ``n``, and the critical bank stress
     ``tau_crit_bank``. Use a sloped initial ``z`` (sand is singular at ``S=0``)."""
 

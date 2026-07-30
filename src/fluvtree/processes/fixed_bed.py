@@ -4,10 +4,10 @@ Bedrock-river processes.
 Two ends of a spectrum:
   - **erodible** bedrock -- stream-power incision, ``dz/dt = U - K A^m S^n``
     (advective, its own core; future work);
-  - **non-erodible** bedrock -- :class:`FixedBedProcess`, the bed returned
+  - **non-erodible** bedrock -- :class:`FixedBed`, the bed returned
     unchanged.
 
-``FixedBedProcess`` is the rigid endpoint: no erosion, no deposition, no sediment
+``FixedBed`` is the rigid endpoint: no erosion, no deposition, no sediment
 moved -- **conservative by construction**. Note that in the current whole-network
 solver it is a *marker* of intent (it declares which reaches are bedrock), not yet
 an *enforcer*: making a reach truly non-erodible while a co-running alluvial process
@@ -20,7 +20,7 @@ exactly why this process moves nothing.)
 """
 
 
-class FixedBedProcess(object):
+class FixedBed(object):
     """
     Non-erodible bedrock: returns its bed unchanged (no erosion possible).
 

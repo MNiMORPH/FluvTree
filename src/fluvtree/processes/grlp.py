@@ -25,7 +25,7 @@ never the reverse.
 
 import numpy as np
 
-from network import RiverNetwork
+from fluvtree.network import RiverNetwork
 
 
 def build_grlp_network(upstream_segment_IDs, downstream_segment_IDs,
@@ -66,7 +66,7 @@ def build_grlp_network(upstream_segment_IDs, downstream_segment_IDs,
     return rn
 
 
-class GRLPProcess(object):
+class GRLP(object):
     """
     GRLP long-profile evolution as a FluvTree process.
 

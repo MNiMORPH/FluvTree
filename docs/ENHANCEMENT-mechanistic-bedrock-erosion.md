@@ -1,13 +1,13 @@
 # Enhancement (draft): general mechanistic bedrock-erosion module (abrasion + plucking)
 
 Status: **parked enhancement** — to be filed as a GitHub issue (label: enhancement).
-Scope: a physically-based bedrock-erosion module for `bedrock_core` / the process
+Scope: a physically-based bedrock-erosion module for `fluvtree.solvers.advection` / the process
 layer, as a mechanistic alternative to the phenomenological stream-power law
-(`StreamPowerProcess`), combining **abrasion** and **plucking**.
+(`StreamPower`), combining **abrasion** and **plucking**.
 
 ## Motivation
 
-`StreamPowerProcess` (`dz/dt = U - K Q^m S^n`) is phenomenological: `K` lumps all
+`StreamPower` (`dz/dt = U - K Q^m S^n`) is phenomenological: `K` lumps all
 the mechanics. A mechanistic module resolves the actual incision processes, and --
 importantly -- it is the **physically-grounded form of the alluvial<->bedrock
 transition** we already want (see the sand `S->0` issue's taper idea and
@@ -50,7 +50,7 @@ coupling, and exactly what the shared-graph + scheduler exist for.
 - **New graph state: two layers** -- bedrock-surface elevation and an alluvial
   sediment-mantle thickness per reach (the SPACE / Shobe et al. structure; the bed
   is bedrock where the mantle is thin/absent, alluvial where it is thick).
-- **Reuse `alluvial_core`** for `Q_s` and transport capacity `Q_t` (already in the
+- **Reuse `fluvtree.solvers.diffusion`** for `Q_s` and transport capacity `Q_t` (already in the
   closures) -- no new implicit engine; the erosion rate is **local and algebraic**
   (an explicit source/sink on the bedrock surface, closer in shape to `ExplicitRule`
   than to a PDE solver).
@@ -65,7 +65,7 @@ coupling, and exactly what the shared-graph + scheduler exist for.
 1. **Two-layer state** on the graph: bedrock surface + sediment-mantle thickness
    (fields + accessors). Entrainment/deposition bookkeeping.
 2. **Abrasion "tools and cover"** process (`E ~ Q_s (1 - Q_s/Q_t) / sigma^2`),
-   reusing `alluvial_core` for `Q_s`/`Q_t`. Validate the **humped** supply response.
+   reusing `fluvtree.solvers.diffusion` for `Q_s`/`Q_t`. Validate the **humped** supply response.
 3. **Plucking** (threshold + block size) and the **mass hand-off** to `Q_s`.
 4. **Limit checks**: recover `FixedBedProcess` and detachment-limited behavior as
    end members; conserve the bedrock+sediment budget.
@@ -85,7 +85,7 @@ coupling, and exactly what the shared-graph + scheduler exist for.
 
 - **Subsumes** the alluvial<->bedrock smooth-taper + mass-conservation idea
   (cover effect = that transition, physical).
-- **Builds on** `bedrock_core` + `StreamPowerProcess` (phenomenological sibling) and
+- **Builds on** `fluvtree.solvers.advection` + `StreamPower` (phenomenological sibling) and
   `FixedBedProcess` (the non-erodible limit / anchor).
 - Shares the two-layer sediment-mantle machinery with any future
   transport/deposition tracking.

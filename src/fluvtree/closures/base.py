@@ -1,12 +1,12 @@
 """
 The transport-closure interface: the template solver's plug socket.
 
-An alluvial long-profile model is the shared :class:`NetworkDiffusionSolver` plus
+An alluvial long-profile model is the shared :class:`DiffusionSolver` plus
 a small, swappable *closure* -- the sediment-transport law and the channel
 hydraulic geometry. Gravel-bed (GRLP) and sand-bed (SRLP) rivers differ *only* in
 this closure; the solver (network assembly, implicit time stepping, Exner mass
 balance) is identical. This module is that seam: the abstract ``TransportClosure``
-contract only. The concrete gravel and sand closures live *outside* alluvial_core,
+contract only. The concrete gravel and sand closures live *outside* the diffusion solver,
 in the thin ``gravel`` and ``sand`` modules that depend on this interface -- adding
 a transport law is a new module, never a core edit.
 

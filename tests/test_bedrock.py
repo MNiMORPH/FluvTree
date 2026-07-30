@@ -1,9 +1,9 @@
-"""Non-erodible bedrock: FixedBedProcess returns its bed unchanged."""
+"""Non-erodible bedrock: FixedBed returns its bed unchanged."""
 
 import numpy as np
 
 from fluvtree import Scheduler
-from fluvtree.processes import FixedBedProcess, build_network
+from fluvtree.processes import FixedBed, build_network
 
 
 def _network():
@@ -19,11 +19,11 @@ def _network():
 def test_fixed_bed_returns_its_bed_unchanged():
     rn = _network()
     z0 = {s: rn.get_segment_field(s, "z").copy() for s in rn.segment_ids}
-    Scheduler(rn, [FixedBedProcess(rn)]).run(nt=5, dt=1.0e6)
+    Scheduler(rn, [FixedBed(rn)]).run(nt=5, dt=1.0e6)
     for s in rn.segment_ids:
         assert np.array_equal(rn.get_segment_field(s, "z"), z0[s])   # bit-for-bit unchanged
 
 
 def test_fixed_bed_writes_nothing():
     rn = _network()
-    assert FixedBedProcess(rn).writes == ()
+    assert FixedBed(rn).writes == ()

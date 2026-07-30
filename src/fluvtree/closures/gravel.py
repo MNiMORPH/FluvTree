@@ -1,9 +1,9 @@
 """
-Gravel-bed transport closure (GRLP) for the alluvial_core template.
+Gravel-bed transport closure (GRLP) for the diffusion solver.
 
-A thin, external concrete closure: it subclasses ``alluvial_core.TransportClosure``
+A thin, external concrete closure: it subclasses ``fluvtree.closures.TransportClosure``
 and supplies the gravel-bed transport law and hydraulic geometry. It depends on
-alluvial_core (the interface), never the reverse -- adding a transport law is a new
+the closure interface, never the reverse -- adding a transport law is a new
 module like this one, not a core edit.
 
 Naming: "gravel" is conventional shorthand, **not** a grain-size switch. The
@@ -16,7 +16,7 @@ the usual gravel-bed river combination; this docstring defines what it means.
 Provenance: GRLP v2.1.0 (grlp@366fb3e) -- Wong & Parker MPM, threshold width.
 """
 
-from alluvial_core import TransportClosure
+from fluvtree.closures.base import TransportClosure
 
 
 class GravelClosure(TransportClosure):

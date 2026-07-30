@@ -41,7 +41,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 
-class NetworkDiffusionSolver(object):
+class DiffusionSolver(object):
     """
     Implicit power-law nonlinear-diffusion solver on a :class:`RiverNetwork`.
 
