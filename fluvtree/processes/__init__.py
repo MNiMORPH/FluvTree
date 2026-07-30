@@ -7,6 +7,7 @@ See docs/fluvtree-engine-architecture.md.
 
 from .grlp_process import GRLPProcess, build_grlp_network
 from .alluvial_process import AlluvialProcess, GravelProcess, SandProcess
+from .bedrock import FixedBedProcess
 from .explicit_rule import ExplicitRule
 from .transport_limited import TransportLimitedRate, default_k_Qs
 
@@ -15,5 +16,6 @@ from .transport_limited import TransportLimitedRate, default_k_Qs
 build_network = build_grlp_network
 
 __all__ = ["AlluvialProcess", "GravelProcess", "SandProcess",
+           "FixedBedProcess",
            "GRLPProcess", "build_grlp_network", "build_network",
            "ExplicitRule", "TransportLimitedRate", "default_k_Qs"]
