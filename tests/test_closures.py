@@ -13,7 +13,9 @@ import os
 import numpy as np
 import pytest
 
-from alluvial_core import GravelClosure, SandClosure, TransportClosure
+from alluvial_core import TransportClosure
+from gravel import GravelClosure
+from sand import SandClosure
 
 
 def _load_srlp():

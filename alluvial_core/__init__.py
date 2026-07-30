@@ -10,8 +10,7 @@ and builds no parallel engine object. The concrete gravel/sand closures live
 *outside* this package, in the thin ``gravel``/``sand`` modules that depend on it.
 """
 
-from .closures import TransportClosure, GravelClosure, SandClosure
+from .closures import TransportClosure
 from .solver import NetworkDiffusionSolver
 
-__all__ = ["TransportClosure", "GravelClosure", "SandClosure",
-           "NetworkDiffusionSolver"]
+__all__ = ["TransportClosure", "NetworkDiffusionSolver"]

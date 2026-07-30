@@ -20,7 +20,8 @@ import numpy as np
 import pytest
 
 from fluvtree.processes import build_network
-from alluvial_core import SandClosure, NetworkDiffusionSolver
+from alluvial_core import NetworkDiffusionSolver
+from sand import SandClosure
 
 
 def _load_srlp():
