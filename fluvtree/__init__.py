@@ -7,7 +7,7 @@ physical models are *processes* that read named fields off the graph and write t
 back. See docs/fluvtree-engine-architecture.md.
 """
 
-from .network import RiverNetwork
+from network import RiverNetwork
 from .scheduler import Scheduler
 
 __all__ = ["RiverNetwork", "Scheduler"]

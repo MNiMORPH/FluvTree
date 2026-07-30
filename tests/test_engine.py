@@ -16,8 +16,8 @@ sand.
 import numpy as np
 import pytest
 
-import fluvtree.alluvial_core._engine as ace
-from fluvtree.alluvial_core import SandClosure
+import alluvial_core._engine as ace
+from alluvial_core import SandClosure
 
 
 _D = 2000.0

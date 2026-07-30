@@ -19,4 +19,6 @@ grlp = ["grlp"]
 test = ["pytest"]
 
 [tool.setuptools.packages.find]
-include = ["fluvtree*"]
+# Top-level: the shared network module, the two physics engines, and the
+# orchestrator. network <- {alluvial_core, bedrock_core} <- fluvtree.
+include = ["network*", "alluvial_core*", "bedrock_core*", "fluvtree*"]

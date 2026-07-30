@@ -11,7 +11,7 @@ the sweep mutates the graph's ``z`` arrays directly.
 not diffusion.
 """
 
-from ..bedrock_core import sweep_order, incise_n1_step
+from bedrock_core import sweep_order, incise_n1_step
 
 
 class StreamPowerProcess(object):

@@ -23,8 +23,8 @@ initial ``z`` (its conductance is singular at ``S = 0``; see the parked issue).
 
 import numpy as np
 
-from ..alluvial_core import Network as _EngineNetwork
-from ..alluvial_core import GravelClosure, SandClosure
+from alluvial_core import Network as _EngineNetwork
+from alluvial_core import GravelClosure, SandClosure
 
 
 def _default_configure(engine_net):
