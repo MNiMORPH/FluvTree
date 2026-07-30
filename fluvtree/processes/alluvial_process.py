@@ -23,8 +23,7 @@ sand still needs a sloped initial ``z`` (its conductance is singular at ``S = 0`
 see the parked issue).
 """
 
-from alluvial_core import GravelClosure, SandClosure
-from alluvial_core._network_solver import NetworkDiffusionSolver
+from alluvial_core import GravelClosure, SandClosure, NetworkDiffusionSolver
 
 
 class AlluvialProcess(object):

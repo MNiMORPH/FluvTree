@@ -19,8 +19,7 @@ import numpy as np
 import pytest
 
 from fluvtree.processes import build_network
-from alluvial_core import GravelClosure, SandClosure
-from alluvial_core._network_solver import NetworkDiffusionSolver
+from alluvial_core import GravelClosure, SandClosure, NetworkDiffusionSolver
 
 
 _D = 2000.0
