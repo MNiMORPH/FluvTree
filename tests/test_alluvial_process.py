@@ -41,8 +41,15 @@ def test_gravel_process_matches_external_grlp_process():
     pytest.importorskip("grlp")
     from fluvtree.processes import GRLPProcess
 
+    # Compare like scheme to like: the in-tree solver is backward Euler (v1), so
+    # configure external grlp for backward Euler with the same fixed Picard count.
+    def _be(g):
+        g.set_time_integration(1)
+        g.set_niter(3)
+
     rn_ext, rn_in = _gravel_rn(), _gravel_rn()
-    p_ext, p_in = GRLPProcess(rn_ext), GravelProcess(rn_in)
+    p_ext = GRLPProcess(rn_ext, configure=_be)
+    p_in = GravelProcess(rn_in, niter=3)
     for _ in range(6):
         p_ext.step(3.15e10)
         p_in.step(3.15e10)
