@@ -65,8 +65,14 @@ for-bit against `grlp`:
 
 ## Written fresh (not lifted)
 
-- The network access: reaches/traversal come from the shared `network`, *not* a
-  vendored `Segment`/`Network` with its own `networkx` graph.
+- **The solver lives *on* the shared `RiverNetwork` directly -- NO parallel reach
+  objects, NO own `Network`/`Segment`, NO own graph.** Everywhere GRLP's solver
+  reads `seg.z` / `net.segments` / its index maps, the new solver reads off the
+  shared `RiverNetwork` (`get_segment_field`, `upstream_segments`,
+  `downstream_segment`, node boundary fields) and gets physics (`k_Qs`, `p`,
+  conductance exponent, `C0`) from the **closure**, applied per node. This is the
+  crux: lift the assembly *math*, rewrite the data *access* to the one network.
+  (A "lightweight reach" object list is still a duplicate network -- avoid it.)
 - The step/evolve orchestration (thin, purpose-built).
 
 ## Dropped entirely (GRLP periphery)
