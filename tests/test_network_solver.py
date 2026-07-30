@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 
 from fluvtree.processes import build_network
-from alluvial_core import GravelClosure
+from alluvial_core import GravelClosure, SandClosure
 from alluvial_core._network_solver import NetworkDiffusionSolver
 
 
@@ -88,3 +88,31 @@ def test_steady_state_uniform_slope():
         x = rn.get_segment_field(s, "x")
         S = -np.diff(z) / np.diff(x)
         assert np.allclose(S, 0.015, rtol=2e-3)
+
+
+def test_sand_steady_state_obeys_sand_flux_law():
+    """The closure's exponent is really carried through the solver: a sand
+    (``p = 5/6``) steady state obeys the sand flux law ``S = (Qs/(k_Qs Q))**(1/p)``
+    -- and is far off the gravel exponent, so the solver is not secretly gravel."""
+    x = _D * np.arange(1, 9.0)
+    Q = np.linspace(30.0, 60.0, 8)
+    B = 200.0 * np.ones(8)
+    S0 = 1.0e-3
+    sc = SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=5.0)
+
+    rn = build_network([[]], [[]], x=[x.copy()], z=[S0 * (_D * 9 - x)],  # sloped IC
+                       Q=[Q.copy()], B=[B.copy()],
+                       S0=S0, x_bl=_D * 9, z_bl=0.0)
+    solver = NetworkDiffusionSolver(rn, sc)
+    solver.evolve(nt=500, dt=3.0e10, tol=1e-4)
+
+    z = rn.get_segment_field(0, "z")
+    Sf = np.abs(np.diff(z) / np.diff(x))
+    Qf = 0.5 * (Q[:-1] + Q[1:])
+    supply = sc.k_Qs * Q[0] * S0 ** sc.p
+    qs = sc.k_Qs * Qf * Sf ** sc.p                     # conserved during-flood flux
+    assert np.max(np.abs(qs - supply)) / supply < 0.01  # coarse 8-node grid -> ~1%
+    S_sand = (supply / (sc.k_Qs * Qf)) ** (1 / sc.p)
+    S_gravel = (supply / (sc.k_Qs * Qf)) ** (6 / 7.0)
+    assert np.max(np.abs(Sf - S_sand) / Sf) < 0.02
+    assert np.max(np.abs(Sf - S_gravel) / Sf) > 1.0
