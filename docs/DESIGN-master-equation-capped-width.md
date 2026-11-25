@@ -63,6 +63,29 @@ fixed-width regime's finite-difference exponents are `Q^1.700 S^1.650 B^-0.700`.
 - Same-way comparison with the explicit prototype in MississippiTerraces (`lake_wisconsin_postflood.py`, fixed
   width): the 4.4x clear-water case should settle at slope ratio about (1/12.4)^(1/1.65) = 0.22.
 
+## Findings to carry forward (MississippiTerraces session, 2026-11-25)
+
+Prototypes live in the MississippiTerraces repo (`Geochronology-Locations-Claude-2026`, branch `data-corrections`,
+`paleoflow/wisconsin_valley/`); nothing below is in FluvTree code yet.
+
+- **Bank stress in unvegetated sand rivers** (literature study, `paleoflow/compilations/sand_braided_bank_stress/`):
+  bank-vs-center stress has been measured only in flumes without suspension (bank at threshold, center 1.2-1.5x).
+  Field sand rivers run at bankfull Shields numbers of about 1-4 (Kosi braided threads 1.27-4.07, recomputed from
+  Gaurav et al. 2015 Tables 2 and 4), attributed to suspension at eroding banks or to cohesive/vegetated bank toes.
+  A pure sand-threshold bank gives bankfull depths of only 0.1-0.25 m for 0.35-0.84 mm sand at S = 2.7e-4.
+- **Wall-bound regime dominates for weak banks:** with bank Shields 1, 1.5 or 2 x critical (0.31-0.62 Pa, 0.5 mm),
+  the self-formed width is tens of km, so the channel is wall-bound everywhere and the bank value drops out
+  (`lake_wisconsin_rerouting_threshold.py`; the three runs are identical). 4.4x discharge at the same sand
+  concentration then cuts 5.3 m at km 50, 9.2 m at km 80; slope falls to 0.53 of the original, matching the scaling
+  (4.4/12.41)^(1/1.65) = 0.533 and an independent backwater model (4.96 m at km 50).
+- **Bank strengthening as a second incision driver:** SRLP with tau_crit_bank 20 Pa gives a channel 9.0 m deep and
+  55-62 m wide at 1,000-1,140 m3/s, carrying 15-16x the sand of a wall-bound sheet on a 3 km floor at the same Q
+  and S. Narrowing (vegetation, cohesive fines) can therefore drive incision without any discharge change. The
+  threshold closure has no realistic equilibrium at the old supply (it runs to a very deep, narrow channel), so a
+  real limit (supply, armor, vegetation) must be added if this case is modeled. 20 Pa is probably too strong for
+  the modern lower Wisconsin; ~6.5 Pa would give ~400 m width at the 2-yr flood (illustrative; modern width not
+  yet measured).
+
 ## Open questions for Andy
 
 - Naming: a new `CappedSandClosure`, or a `B_v` option on `SandClosure`? And should the sand closure's
