@@ -37,3 +37,14 @@ every laboratory value by at most a factor of 0.61.
 
 No row yet pairs a measured bed-material flux with a reach-mean migration rate measured over the same years on the
 same reach. Field values so far lie at or below the bottom of the laboratory range (0.06 to 1.02 as printed).
+
+## Second pass (2026-11-27, later): rows added by the second agent
+
+`rivers.csv` was **not in any commit** until now: the repository ignores `*.csv`, so commit b824ff6 held the
+scripts and logs without the database. It is now added by force. The second agent's rows (13 rows, 8 rivers) were
+recomputed here from their stated inputs and agree with the Xi in the file. **Their sources were not reopened by
+the main session**: the Fraser field guide (Church et al., 1990) refuses a scripted download, so the Fraser row
+(Xi = 0.15: measured bed load at Agassiz 1967–1982, eroded area per reach length 1943–1971, one gauge section at
+the mean annual flood) rests on the agent's reading of the page images. The statements above that no row pairs a
+measured flux with a reach-mean migration, and that the Tanana spans 0.0375 to 0.061 as a six-site range, are
+superseded by `REPORT.md`.

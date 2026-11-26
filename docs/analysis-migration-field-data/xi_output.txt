@@ -16,51 +16,51 @@ CHECK against Wickert et al. (2013) Table 2 (laboratory): Xi = P*b*h/Q_s with Q_
   BV-2        0.44  0.033   0.00334   0.0893    0.388     0.39
   laboratory range as tabulated: 0.06 to 1.02
 
-ROWS READ: 11
+ROWS READ: 13
 ----------------------------------------------------------------------------------------------------
 [1] Sacramento River | Segment 1, RM 195-170 (Hamilton City to Butte City); sediment flux at upstream end (Hamilton City)
     planform: meandering, gravel-sand bed, chute cutoffs (sinuosity about 1.35 per Dunne et al. 2010 Fig. 1)
-    P_mig = 4 m/yr   (mean over the study area RM 195-144 of bend migration rates (eroded-area polygon divided by half its perimeter, per bend); not segment-speci; period about 50 yr before 2006 (study-area mean); 1978-2004 for Table 2 polygons)
+    P_mig = 5.03 m/yr   (whole-river reach mean, Red Bluff to Colusa (RM 244-143, about 155 km of channel): area between successive channel centerlines ('floodplain ; period 1952-2007 (five map intervals: 1952-66, 1966-76, 1976-87, 1987-97, 1997-2007))
     b = 315 m   (average bankfull width (2b) of the single channel, from 1997 cross sections)
     h = 4.7 m   (average bankfull depth H (reach-averaged, bankfull = top of point bar or lower bank))
     Q_s bed = 40000 m3 solid/yr   (MODEL estimate of total bed-material flux (gravel + sand fractions) from stochastic daily hydrology and calibrated transport formulae; not a; period decadal mean under modern (post-Shasta) hydrology, simulated 30-yr series)
     Q_s suspended = - m3 solid/yr   (not obtained)
     lambda_p = 0.35 (row)
-    status: READ for width, depth, flux; migration SECONDARY (Constantine 2006 as quoted by Constantine et al. 2009); flux is a published MODEL estimate
-    Xi_bed = 0.0962    Xi_bed+susp = -    Xi_susp_only = -
+    status: READ for width, depth, migration (reach mean over a longer reach than the segment); flux READ but it is a published MODEL estimate, not a measurement
+    Xi_bed = 0.121    Xi_bed+susp = -    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
 [2] Sacramento River | Segment 1, RM 195-170 (Hamilton City to Butte City); sediment flux at downstream end (Butte City)
     planform: meandering, gravel-sand bed, chute cutoffs (sinuosity about 1.35 per Dunne et al. 2010 Fig. 1)
-    P_mig = 4 m/yr   (mean over the study area RM 195-144 of bend migration rates (eroded-area polygon divided by half its perimeter, per bend); not segment-speci; period about 50 yr before 2006 (study-area mean); 1978-2004 for Table 2 polygons)
+    P_mig = 5.03 m/yr   (whole-river reach mean, Red Bluff to Colusa (RM 244-143, about 155 km of channel): area between successive channel centerlines ('floodplain ; period 1952-2007 (five map intervals: 1952-66, 1966-76, 1976-87, 1987-97, 1997-2007))
     b = 315 m   (average bankfull width (2b) of the single channel, from 1997 cross sections)
     h = 4.7 m   (average bankfull depth H (reach-averaged, bankfull = top of point bar or lower bank))
     Q_s bed = 141887 m3 solid/yr   (MODEL estimate of total bed-material flux (gravel + sand fractions) from stochastic daily hydrology and calibrated transport formulae; not a; period decadal mean under modern (post-Shasta) hydrology, simulated 30-yr series)
     Q_s suspended = - m3 solid/yr   (not obtained)
     lambda_p = 0.35 (row)
-    status: READ for width, depth, flux; migration SECONDARY (Constantine 2006 as quoted by Constantine et al. 2009); flux is a published MODEL estimate
-    Xi_bed = 0.0271    Xi_bed+susp = -    Xi_susp_only = -
+    status: READ for width, depth, migration (reach mean over a longer reach than the segment); flux READ but it is a published MODEL estimate, not a measurement
+    Xi_bed = 0.0341    Xi_bed+susp = -    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
 [3] Sacramento River | Segment 2, RM 170-144 (Butte City to Colusa); sediment flux at upstream end (Butte City)
     planform: meandering, gravel-sand bed, chute cutoffs (sinuosity about 1.35 per Dunne et al. 2010 Fig. 1)
-    P_mig = 4 m/yr   (mean over the study area RM 195-144 of bend migration rates (eroded-area polygon divided by half its perimeter, per bend); not segment-speci; period about 50 yr before 2006 (study-area mean); 1978-2004 for Table 2 polygons)
+    P_mig = 5.03 m/yr   (whole-river reach mean, Red Bluff to Colusa (RM 244-143, about 155 km of channel): area between successive channel centerlines ('floodplain ; period 1952-2007 (five map intervals: 1952-66, 1966-76, 1976-87, 1987-97, 1997-2007))
     b = 210 m   (average bankfull width (2b) of the single channel, from 1997 cross sections)
     h = 6.3 m   (average bankfull depth H (reach-averaged, bankfull = top of point bar or lower bank))
     Q_s bed = 141887 m3 solid/yr   (MODEL estimate of total bed-material flux (gravel + sand fractions) from stochastic daily hydrology and calibrated transport formulae; not a; period decadal mean under modern (post-Shasta) hydrology, simulated 30-yr series)
     Q_s suspended = - m3 solid/yr   (not obtained)
     lambda_p = 0.35 (row)
-    status: READ for width, depth, flux; migration SECONDARY (Constantine 2006 as quoted by Constantine et al. 2009); flux is a published MODEL estimate
-    Xi_bed = 0.0242    Xi_bed+susp = -    Xi_susp_only = -
+    status: READ for width, depth, migration (reach mean over a longer reach than the segment); flux READ but it is a published MODEL estimate, not a measurement
+    Xi_bed = 0.0305    Xi_bed+susp = -    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
 [4] Sacramento River | Segment 2, RM 170-144 (Butte City to Colusa); sediment flux at downstream end (Colusa)
     planform: meandering, gravel-sand bed, chute cutoffs (sinuosity about 1.35 per Dunne et al. 2010 Fig. 1)
-    P_mig = 4 m/yr   (mean over the study area RM 195-144 of bend migration rates (eroded-area polygon divided by half its perimeter, per bend); not segment-speci; period about 50 yr before 2006 (study-area mean); 1978-2004 for Table 2 polygons)
+    P_mig = 5.03 m/yr   (whole-river reach mean, Red Bluff to Colusa (RM 244-143, about 155 km of channel): area between successive channel centerlines ('floodplain ; period 1952-2007 (five map intervals: 1952-66, 1966-76, 1976-87, 1987-97, 1997-2007))
     b = 210 m   (average bankfull width (2b) of the single channel, from 1997 cross sections)
     h = 6.3 m   (average bankfull depth H (reach-averaged, bankfull = top of point bar or lower bank))
     Q_s bed = 7170 m3 solid/yr   (MODEL estimate of total bed-material flux (gravel + sand fractions) from stochastic daily hydrology and calibrated transport formulae; not a; period decadal mean under modern (post-Shasta) hydrology, simulated 30-yr series)
     Q_s suspended = - m3 solid/yr   (not obtained)
     lambda_p = 0.35 (row)
-    status: READ for width, depth, flux; migration SECONDARY (Constantine 2006 as quoted by Constantine et al. 2009); flux is a published MODEL estimate
-    Xi_bed = 0.48    Xi_bed+susp = -    Xi_susp_only = -
+    status: READ for width, depth, migration (reach mean over a longer reach than the segment); flux READ but it is a published MODEL estimate, not a measurement
+    Xi_bed = 0.603    Xi_bed+susp = -    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
 [5] Powder River | Moorhead to Broadus, Montana (about 65-70 channel miles)
     planform: meandering, sand-gravel bed, freely migrating, unregulated (sinuosity 1.40-1.50)
@@ -73,17 +73,16 @@ ROWS READ: 11
     status: ESTIMATE (migration arithmetic from Table 2: sum of area_i/length_i over 39 yr; bedload = 1.7 percent share times a rounded load; depth and width from USGS meas
     Xi_bed = 0.00835    Xi_bed+susp = 0.000142    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
-[6] Chippewa River | at Durand, Wisconsin (lower Chippewa)
+[6] Chippewa River | at Durand, Wisconsin (lower Chippewa): two SWORD reaches 74287600031 and 74287600021, 30.4 km of channel around and below the Durand gauge
     planform: sand-bed, meandering to anabranching (island-braided) lower river
-    P_mig = - m/yr   (-; period -)
-    b = - m   (-)
-    h = - m   (-)
+    P_mig = 1.30 m/yr   (reach mean, eroded area per unit channel length: area that was land in 2001 and water in 2018 (Landsat water masks, 30 m pixels), both banks; period 2001-2018)
+    b = 344.4 m   (median channel width at the USGS Durand measuring section (US Highway 10 bridges) for the 6 discharge measurements of 1974-1983 within 25 pe)
+    h = 3.11 m   (median of flow area / width for the same 6 measurements)
     Q_s bed = 224072 m3 solid/yr   (MEASURED Helley-Smith bedload (1975-79) and modified-Einstein unmeasured load (1980-83); reported as the 61 percent of the total load carrie; period water years 1974-83)
     Q_s suspended = 1.43e+05 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=143259; 39 percent of 1,073,000 short tons/yr, suspended sediment mostly sand (median 0.17-0.22 mm))
     lambda_p = 0.35 (row)
-    status: READ (bedload); INCOMPLETE - migration, width at a stated stage, and depth missing
-    Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = -
-    no Xi: missing migration, width, depth
+    status: READ (bed load); migration extracted from a published data set whose paper was not opened (meaning of the columns established from the authors' code and an iden
+    Xi_bed = 0.00404    Xi_bed+susp = 0.00246    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
 [7] Red Deer River | SE Alberta, reach with systematic down-valley meander sweep (not located more precisely in the source)
     planform: meandering, sand bed and sandy flood plain
@@ -97,29 +96,40 @@ ROWS READ: 11
     Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = -
     no Xi: missing width, depth, bedload or suspended load
 ----------------------------------------------------------------------------------------------------
-[8] Tanana River | E. Fairbanks braided reach (30 km, upstream of Fairbanks, includes North Pole); migration = lower bound of the six-site range
+[8] Tanana River | E. Fairbanks braided reach (30 km of river axis, upstream of Fairbanks, includes North Pole); migration = site value read from Fig. 5
     planform: braided, gravel-sand bed, glacial regime
-    P_mig = 8.0 m/yr   (area of vegetated land converted to non-vegetated (banks, islands, bars) per year per unit reach length, all channels and both banks summed:; period 1984-2017 (8-9 Landsat mosaics))
+    P_mig = 13.0 m/yr   (eroded area per unit river-axis length: area of vegetated land converted to non-vegetated (banks, islands, bars) per year, all channels and ; period 1984-2017 (8-9 Landsat mosaics))
     b = 365.4 m   (mean water-surface width at the Tanana River at Fairbanks gauge section for the 27 discharge measurements of 1977-79 with Q > 700 m3/s (bars)
     h = 2.22 m   (mean of the mean depths (flow area / surface width) for the same 27 measurements)
     Q_s bed = 112453 m3 solid/yr   (MEASURED bedload (Helley-Smith sampler, 18-20 verticals) related to discharge, integrated over the 1974-79 flow-duration curve; Tanana River; period 1974-79 average year (transport relations from 1977-79 samples))
     Q_s suspended = 7.81e+06 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=7811321; measured suspended load 20.7 million metric tons/yr near North Pole (same report), median size in the silt range; bedload is 1 to )
     lambda_p = 0.35 (row)
-    status: READ (bedload, width, depth); migration READ as a RANGE over six sites, so this row is a bound, not a site value
-    Xi_bed = 0.0375    Xi_bed+susp = 0.000532    Xi_susp_only = -
-----------------------------------------------------------------------------------------------------
-[9] Tanana River | E. Fairbanks braided reach (30 km, upstream of Fairbanks, includes North Pole); migration = upper bound of the six-site range
-    planform: braided, gravel-sand bed, glacial regime
-    P_mig = 13.0 m/yr   (area of vegetated land converted to non-vegetated (banks, islands, bars) per year per unit reach length, all channels and both banks summed:; period 1984-2017 (8-9 Landsat mosaics))
-    b = 365.4 m   (mean water-surface width at the Tanana River at Fairbanks gauge section for the 27 discharge measurements of 1977-79 with Q > 700 m3/s (bars)
-    h = 2.22 m   (mean of the mean depths (flow area / surface width) for the same 27 measurements)
-    Q_s bed = 112453 m3 solid/yr   (MEASURED bedload (Helley-Smith sampler, 18-20 verticals) related to discharge, integrated over the 1974-79 flow-duration curve; Tanana River; period 1974-79 average year (transport relations from 1977-79 samples))
-    Q_s suspended = 7.81e+06 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=7811321; measured suspended load 20.7 million metric tons/yr near North Pole (same report), median size in the silt range; bedload is 1 to )
-    lambda_p = 0.35 (row)
-    status: READ (bedload, width, depth); migration READ as a RANGE over six sites, so this row is a bound, not a site value
+    status: READ (bedload, width, depth); migration READ from a bar chart by digitizing (site value, +/- 0.002 km2/yr reading precision; 95 percent CI of the source 0.090-0
     Xi_bed = 0.061    Xi_bed+susp = 0.000865    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
-[10] Minnesota River | lower Minnesota River downstream of Mankato (146.5 km of the 166.4 km Mankato to mouth)
+[9] Tanana River | W. Fairbanks wandering reach (90 km of river axis, Fairbanks to Nenana); migration = site value read from Fig. 5; bedload and section at the Fairbanks gauge, near the upstream end of the reach
+    planform: wandering (transitional between braided and meandering), gravel-sand bed, glacial regime
+    P_mig = 7.9 m/yr   (eroded area per unit river-axis length: vegetated land converted to non-vegetated per year per 10-km-wide segment along the river axis, all ; period 1984-2017 (8-9 Landsat mosaics))
+    b = 365.4 m   (mean water-surface width at the Tanana River at Fairbanks gauge section for the 27 discharge measurements of 1977-79 with Q > 700 m3/s (bars)
+    h = 2.22 m   (mean of the mean depths (flow area / surface width) for the same 27 measurements)
+    Q_s bed = 121132 m3 solid/yr   (MEASURED bedload (Helley-Smith sampler) related to discharge, integrated over the 1974-79 flow-duration curve; Tanana River at Fairbanks; period 1974-79 average year (transport relations from 1977-79 samples))
+    Q_s suspended = 9.06e+06 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=9056604; measured suspended load 24 million metric tons/yr at Fairbanks (same report, abstract); bedload is 1 to 1.5 percent of suspended l)
+    lambda_p = 0.35 (row)
+    status: READ (bedload, width, depth); migration READ from a bar chart by digitizing (site value, +/- 0.002 km2/yr reading precision)
+    Xi_bed = 0.0344    Xi_bed+susp = 0.000454    Xi_susp_only = -
+----------------------------------------------------------------------------------------------------
+[10] Tanana River | E. Fairbanks braided reach: two SWORD reaches 81247100071 and 81247100081 (38.7 km of channel) within 15 km of the site coordinate of Brown et al. (2020); migration from the global Landsat data set, for comparison with the row above
+    planform: braided, gravel-sand bed, glacial regime
+    P_mig = 8.49 m/yr   (reach mean, eroded area per unit channel length: area that was land in 2002 and water in 2019 (Landsat water masks, 30 m pixels), all channe; period 2002-2019)
+    b = 365.4 m   (mean water-surface width at the Tanana River at Fairbanks gauge section for the 27 discharge measurements of 1977-79 with Q > 700 m3/s (bars)
+    h = 2.22 m   (mean of the mean depths (flow area / surface width) for the same 27 measurements)
+    Q_s bed = 112453 m3 solid/yr   (MEASURED bedload (Helley-Smith sampler, 18-20 verticals) related to discharge, integrated over the 1974-79 flow-duration curve; Tanana River; period 1974-79 average year (transport relations from 1977-79 samples))
+    Q_s suspended = 7.81e+06 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=7811321; measured suspended load 20.7 million metric tons/yr near North Pole (same report), median size in the silt range; bedload is 1 to )
+    lambda_p = 0.35 (row)
+    status: READ (bedload, width, depth); migration extracted from a published data set whose paper was not opened (meaning of the columns established from the authors' cod
+    Xi_bed = 0.0398    Xi_bed+susp = 0.000565    Xi_susp_only = -
+----------------------------------------------------------------------------------------------------
+[11] Minnesota River | lower Minnesota River downstream of Mankato (146.5 km of the 166.4 km Mankato to mouth)
     planform: meandering, sand bed, single thread, widening through the 20th century
     P_mig = 0.38 m/yr   (reach-mean centerline migration: area of cumulative lateral centerline offset (cutoffs excluded) minus half the cumulative widening, divided; period 1938-2008)
     b = 107.3 m   (average 2003-2009 channel width from aerial photographs, Jordan study reach)
@@ -130,32 +140,42 @@ ROWS READ: 11
     status: READ (migration, width, depth); suspended sand SECONDARY (Ellison et al. 2014 via Lauer et al. 2017) with my multiplication 1.6e6 x 0.28
     Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = 0.000784
 ----------------------------------------------------------------------------------------------------
-[11] Fraser River | gravel-bed wandering reach, Agassiz (Laidlaw) to Sumas Mountain, British Columbia
-    planform: wandering gravel-bed
-    P_mig = - m/yr   (-; period -)
-    b = - m   (-)
-    h = - m   (-)
-    Q_s bed = 87000 m3 solid/yr   (MEASURED gravel influx: river surveys and bed load transport measurements at Agassiz ('about 87,000 m3/a, mineral measure'); a 1952-1999 sur; period 1966-1986 (bed load measurements at Agassiz) and 1952-1999 (bed-level surveys))
-    Q_s suspended = - m3 solid/yr   (not obtained)
+[12] Fraser River | wandering gravel-bed reach near Agassiz, British Columbia: Cheam and Rosedale reaches (33.2 km; within Laidlaw to Sumas, 61.2 km)
+    planform: wandering (anastomosed) gravel-bed, frequent mid-channel islands dividing the river into several channels
+    P_mig = 4.49 m/yr   (reach mean, eroded area per unit reach length: area of islands and floodplain eroded, planimetered from 1:25,000 channel-shift maps, (264 ha; period 1943-1971)
+    b = 512 m   (water-surface width at the Agassiz gauge section at the mean annual flood (8,760 m3/s), 1966-1984; ONE single-thread gauge section, not the )
+    h = 6.6 m   (mean depth d at the Agassiz gauge section at the mean annual flood (8,760 m3/s; V = 2.6 m/s))
+    Q_s bed = 65660 m3 solid/yr   (MEASURED bed load at the Agassiz gauge (Water Survey of Canada basket and VuV trap samples 1968-1976, rating curve applied to the flow recor; period 1967-1982 (16 annual loads at Agassiz, Water Survey of Canada))
+    Q_s suspended = 6.51e+06 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=6507547; measured suspended load at Agassiz 17,245,000 t/yr (1967-1982 average; clay 2,846,000, silt 8,893,000, sand 5,506,000), called was)
     lambda_p = 0.35 (row)
-    status: SECONDARY (Venditti and Church 2014 quoting McLean et al. 1999); INCOMPLETE - migration, width, depth missing
-    Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = -
-    no Xi: missing migration, width, depth
+    status: READ (migration arithmetic from Table 6; bed load from Table 4; width and depth from Table 2; tables checked against the page images). Choices made here: the tw
+    Xi_bed = 0.15    Xi_bed+susp = 0.0015    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
-ROWS WITH Xi_bed: 7 of 11;  rows with any Xi: 8
+[13] Jamuna (Brahmaputra) River | Bangladesh, northern border to the Ganga confluence (about 240 km)
+    planform: braided, sand bed (average bed material 0.22 mm), braidplain with vegetated and unvegetated bars (chars), 2-3 major channels
+    P_mig = 208 m/yr   (eroded area per unit river length: 40,000 ha of mainland floodplain eroded in 1984-1992 (both banks of the braid belt; char erosion inside t; period 1984-1992)
+    b = 11000 m   (average BRAIDPLAIN width (belt, chars included), not the wetted width)
+    h = 5 m   ('flow depth of about 5 m' (average; stage not stated))
+    Q_s bed = 75698113 m3 solid/yr   (BED-MATERIAL (sand) load, not bed load: sediment yield 590 Mt/yr with 'the sand fraction contributing 34 percent' (measured suspended-sedime; period not stated (FAP24 River Survey Project, 1990s))
+    Q_s suspended = 1.47e+08 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=146943396; remaining 66 percent of 590 Mt/yr (silt, wash load); other estimates of the total quoted in the chapter: 555, 615, 792, 1157 Mt/)
+    lambda_p = 0.35 (row)
+    status: SECONDARY for every number (review chapter quoting FAP24, Sarker 1996, Sarker et al. 2003, 2014); migration and flux arithmetic done here. Order of magnitude on
+    Xi_bed = 0.0982    Xi_bed+susp = 0.0334    Xi_susp_only = -
+----------------------------------------------------------------------------------------------------
+ROWS WITH Xi_bed: 11 of 13;  rows with any Xi: 12
 
 SUMMARY (same numbers as above)
 river              reach                               P m/yr     b m    h m     Qs_bed   Xi_bed  Xi_bed+susp Xi_susp_only
-Sacramento River   Segment 1, RM 195-170 (Hamilton Ci       4     315    4.7      4e+04   0.0962            -            -
-Sacramento River   Segment 1, RM 195-170 (Hamilton Ci       4     315    4.7   1.42e+05   0.0271            -            -
-Sacramento River   Segment 2, RM 170-144 (Butte City        4     210    6.3   1.42e+05   0.0242            -            -
-Sacramento River   Segment 2, RM 170-144 (Butte City        4     210    6.3   7.17e+03     0.48            -            -
+Sacramento River   Segment 1, RM 195-170 (Hamilton Ci    5.03     315    4.7      4e+04    0.121            -            -
+Sacramento River   Segment 1, RM 195-170 (Hamilton Ci    5.03     315    4.7   1.42e+05   0.0341            -            -
+Sacramento River   Segment 2, RM 170-144 (Butte City     5.03     210    6.3   1.42e+05   0.0305            -            -
+Sacramento River   Segment 2, RM 170-144 (Butte City     5.03     210    6.3   7.17e+03    0.603            -            -
 Powder River       Moorhead to Broadus, Montana (abou    1.88      59   1.89   1.63e+04  0.00835     0.000142            -
-Chippewa River     at Durand, Wisconsin (lower Chippe       -       -      -   2.24e+05        -            -            -
+Chippewa River     at Durand, Wisconsin (lower Chippe     1.3     344   3.11   2.24e+05  0.00404      0.00246            -
 Red Deer River     SE Alberta, reach with systematic     3.05       -      -          -        -            -            -
-Tanana River       E. Fairbanks braided reach (30 km,       8     365   2.22   1.12e+05   0.0375     0.000532            -
-Tanana River       E. Fairbanks braided reach (30 km,      13     365   2.22   1.12e+05    0.061     0.000865            -
+Tanana River       E. Fairbanks braided reach (30 km       13     365   2.22   1.12e+05    0.061     0.000865            -
+Tanana River       W. Fairbanks wandering reach (90 k     7.9     365   2.22   1.21e+05   0.0344     0.000454            -
+Tanana River       E. Fairbanks braided reach: two SW    8.49     365   2.22   1.12e+05   0.0398     0.000565            -
 Minnesota River    lower Minnesota River downstream o    0.38     107      5          -        -            -     0.000784
-Fraser River       gravel-bed wandering reach, Agassi       -       -      -    8.7e+04        -            -            -
-
-Xi column of rivers.csv rewritten from Xi_bed.
+Fraser River       wandering gravel-bed reach near Ag    4.49     512    6.6   6.57e+04     0.15       0.0015            -
+Jamuna (Brahmaputr Bangladesh, northern border to the     208 1.1e+04      5   7.57e+07   0.0982       0.0334            -

@@ -27,6 +27,12 @@ SITES = [
     ("06324500", "Powder River at Moorhead, MT", 5600.0,
      "bankfull = 1.5-yr flood, Martinson (1984) USGS WRIR 83-4128, abstract and p. 22-24",
      1939, 1978),
+    ("05369500", "Chippewa River at Durand, WI", 49000.0,
+     "flow above which the flood-plain bridges convey water, i.e. the top of the main channel, Rose (1992) USGS WRIR 90-4124, p. 10",
+     1974, 1983),
+    ("05369500", "Chippewa River at Durand, WI (same site, all years, to show how thin the 1974-83 sample is)", 49000.0,
+     "as above",
+     1928, 2025),
 ]
 
 

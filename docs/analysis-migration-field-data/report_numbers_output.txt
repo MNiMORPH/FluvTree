@@ -1,0 +1,14 @@
+river                        reach                                Xi bed_share     b/h  P/b 1/yr  T_b yr   Xi_geom  L and its source
+Sacramento River             Segment 1, RM 195-170 (Hamilto    0.121         -      67    0.0160      63      0.30  L = 1036 m, mean half wavelength, Larsen (2010) Table 1
+Sacramento River             Segment 1, RM 195-170 (Hamilto   0.0341         -      67    0.0160      63      0.30  L = 1036 m, mean half wavelength, Larsen (2010) Table 1
+Sacramento River             Segment 2, RM 170-144 (Butte C   0.0305         -      33    0.0240      42      0.20  L = 1036 m, mean half wavelength, Larsen (2010) Table 1
+Sacramento River             Segment 2, RM 170-144 (Butte C    0.603         -      33    0.0240      42      0.20  L = 1036 m, mean half wavelength, Larsen (2010) Table 1
+Powder River                 Moorhead to Broadus, Montana (  0.00835    0.0170      31    0.0319      31         -  
+Chippewa River               at Durand, Wisconsin (lower Ch  0.00404    0.6100     111    0.0038     265         -  
+Tanana River                 E. Fairbanks braided reach (30    0.061    0.0142     165    0.0356      28         -  
+Tanana River                 W. Fairbanks wandering reach (   0.0344    0.0132     165    0.0216      46         -  
+Tanana River                 E. Fairbanks braided reach: tw   0.0398    0.0142     165    0.0232      43         -  
+Fraser River                 wandering gravel-bed reach nea     0.15    0.0100      78    0.0088     114      0.18  L = 2800 m, spacing of major deposition zones, Church et al. (1990) p. 49
+Jamuna (Brahmaputra) River   Bangladesh, northern border to   0.0982    0.3400    2200    0.0189      53         -  
+
+rows with Xi: 11; min 0.00404, median 0.0398, max 0.603; rows inside the laboratory range 0.06-1.02: 5
