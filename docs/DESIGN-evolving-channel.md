@@ -177,6 +177,19 @@ First version: $\Xi$ and the widening scale as required inputs with no defaults;
    sand closures sit. Kim and Jerolmack (2008) have a one-dimensional model with a time-varying flow width; its
    full text was not obtained and is the one most worth reading.
 
+   *The trigger, settled with AW (2026-11-26).* Three conditions, nested. (a) A channel must be possible at all: if
+   even a channel of the 2:1 form carrying the whole discharge could not move the sediment at the friction slope,
+   none can exist; that is the lake, and it is a test with no parameter. (b) Something must start it: nothing moves
+   on a flat surface below the sheet's threshold, and once the sheet moves sediment it is strongly unstable, because
+   concentrating the flow raises the transport steeply (near the threshold, $\mathrm d\ln q_s/\mathrm d\ln q$ is 9.9
+   at a Shields stress of 1.1 times critical and 90.9 at 1.01 times). (c) The channel must outgrow the deposition
+   that fills it. AW: "As soon as channelization begins, it will rapidly expand and continue. Flow will funnel into
+   the channel, and this channel will then grow, increasing sediment transport capacity and incising the surface."
+   For the gravel test river the sheet over the 500-m valley reaches the threshold of motion at a slope of 0.01485;
+   a 2:1 channel carrying all, a tenth, or a hundredth of the discharge reaches it at 0.00096, 0.00277 and 0.00803.
+   The slope does not limit a channel; getting water into it does. "Capacity reaching supply", as the experimental
+   papers put it, is the far bound at which a sheet would stop steepening with no channel at all.
+
 9. **One coefficient or two.** The migration relation and OTTAR's bed-load narrowing have the same form, but their
    measured coefficients are far apart: $\Xi$ of 0.06 to 1 in the laboratory against $k_n$ of 3e-4 to 5e-3 for
    gravel in OTTAR's calibrations, which would make narrowing a thousand times slower than migration. They come
