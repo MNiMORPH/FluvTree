@@ -153,15 +153,44 @@ profile adjusts, because they apply the head supply differently; their steady
 states are the same (measured 2026-11-26; `docs/DESIGN-general-width.md`,
 Sect. 8).
 
+## Backwater
+
+By default the flow is normal flow: the friction slope that drives the water and
+the sediment equals the bed slope. That fails within a backwater length (about
+depth over slope) of a control such as base level, a lake, or a sill. With
+`backwater=True` the confined processes compute the gradually varied
+water-surface profile by the standard step method and solve it together with the
+bed in every time step, so the bed and the water surface stay consistent:
+
+```python
+model.add(ft.SandBed(D=0.5e-3, n=0.035, tau_crit_bank=6.0,
+                     backwater=True, water_level=20.0))
+```
+
+- `water_level` is the water-surface elevation at base level; the bed elevation
+  there, `z_bl`, stays the boundary of the sediment balance. `"normal"` puts the
+  outlet at normal depth. If no water level is given, normal depth is assumed and
+  a `BackwaterWarning` (`fluvtree.hydraulics`) says so.
+- The fields `h` (flow depth) and `water_surface` are written to the network.
+- Sediment leaves each cell at the transport capacity of its own cross-section.
+  A self-formed channel keeps its banks at their threshold stress; a wall-bound
+  or engineered channel takes its friction slope from the closure's flow
+  resistance.
+- The flow is taken as subcritical. Supercritical flow and waterfalls are not
+  treated; a warning is issued if a section's Froude number reaches 1.
+- Known limit: where sections switch between self-formed and wall-bound, the
+  iteration can be slow, and on fine grids a step can end unconverged, with a
+  warning (`docs/DESIGN-general-width.md`, Sect. 5a).
+
 ## Planned, not yet built
 
-1. Backwater hydraulics, as an option. The solvers assume normal flow.
-2. A working non-erodible bed, with an exponential taper of the transport
+1. A working non-erodible bed, with an exponential taper of the transport
    capacity as the cover above the bedrock thins. `FixedBed` is at present a
    marker of intent, and does not yet hold a reach fixed.
-3. A fix for BDF2 time stepping at a bedrock floor.
+2. A fix for BDF2 time stepping where the fluxes shut off: at a bedrock floor,
+   a transport threshold, or base level (`docs/ISSUE-bdf2-overshoot.md`).
 
-`docs/DESIGN-general-width.md` (Sect. 5, 7, and 10) holds the plan.
+`docs/DESIGN-general-width.md` (Sect. 7 and 10) holds the plan.
 
 ## Documentation
 
@@ -171,6 +200,8 @@ Sect. 8).
 - `docs/DESIGN-general-width.md` – channel width, valley width, and the
   finite-volume solver
 - `docs/GRLP-parity-and-gaps.md` – what of GRLP is and is not in FluvTree
+- `docs/ISSUE-bdf2-overshoot.md`, `docs/ENHANCEMENT-*.md`, `docs/NOTE-*.md` –
+  open issues, parked enhancements, and standing assumptions
 - `CHANGELOG.md`
 
 ## Tests
