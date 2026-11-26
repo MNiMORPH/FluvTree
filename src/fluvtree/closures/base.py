@@ -94,3 +94,22 @@ class TransportClosure(object):
         """Normal depth of flow ``Q`` in a channel of width ``b`` at slope ``S``."""
         raise NotImplementedError(
             "%s has no fixed-width flow depth" % type(self).__name__)
+
+    # ---- varied flow: the depth is given by the water-surface profile ----
+    #
+    # With backwater the depth is no longer the normal depth, and the slope that
+    # drives the flow and the sediment is the friction slope. These two relations
+    # turn a depth into a friction slope; the rate and the proposed width above are
+    # then asked for at that friction slope, unchanged.
+
+    def friction_slope_fixed_width(self, Q, h, b):
+        """Friction slope of flow ``Q`` at depth ``h`` in a channel of width ``b``:
+        the inverse of ``flow_depth_fixed_width``."""
+        raise NotImplementedError(
+            "%s has no fixed-width flow resistance" % type(self).__name__)
+
+    def friction_slope_self_formed(self, h):
+        """Friction slope at which the self-formed channel has depth ``h``. The banks
+        of a self-formed channel sit at their threshold stress, ``rho g h S``, so
+        the product ``h S`` is fixed: this is the inverse of ``channel_depth``."""
+        return self.channel_depth(1.0) / np.asarray(h, dtype=float)

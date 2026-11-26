@@ -228,3 +228,21 @@ def test_sand_fixed_width_is_signed_and_scales_with_intermittency():
     assert Qs > 0
     assert c.sediment_discharge_fixed_width(Q, -S, b) == pytest.approx(-Qs)
     assert c.sediment_discharge_fixed_width(Q, S, b, 0.25) == pytest.approx(0.25 * Qs)
+
+
+# --------------------------------------------------------------------------- #
+# Varied flow: a depth gives a friction slope
+# --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("closure, Q, S, b", [
+    (GravelClosure(D=0.02), 100.0, 0.005, 60.0),
+    (SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0), 12000.0, 1.5e-4, 1500.0),
+])
+def test_friction_slope_inverts_the_flow_depth(closure, Q, S, b):
+    h = closure.flow_depth_fixed_width(Q, S, b)
+    assert closure.friction_slope_fixed_width(Q, h, b) == pytest.approx(S, rel=1e-12)
+    # deeper water at the same discharge and width: a lower friction slope
+    assert closure.friction_slope_fixed_width(Q, 2 * h, b) < S
+    # the self-formed channel: depth and friction slope are inverse through h S
+    h_self = closure.channel_depth(S)
+    assert closure.friction_slope_self_formed(h_self) == pytest.approx(S, rel=1e-12)
