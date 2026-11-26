@@ -36,6 +36,7 @@ import warnings
 from fluvtree.processes.base import Process
 from fluvtree.solvers.diffusion import DiffusionSolver
 from fluvtree.solvers.finite_volume import FiniteVolumeSolver
+from fluvtree.hydraulics import GraduallyVariedFlow, BackwaterWarning
 from fluvtree.closures.gravel import GravelClosure
 from fluvtree.closures.sand import SandClosure
 
@@ -69,6 +70,16 @@ class DiffusionProcess(Process):
         ``False``: the self-formed hydraulic geometry everywhere, as in GRLP and
         SRLP (the :class:`DiffusionSolver`), with a warning; no check is made
         against the valley width.
+    backwater : bool, optional
+        ``False`` (default): normal flow, the friction slope equal to the bed slope.
+        ``True``: gradually varied flow by the standard step method
+        (:class:`~fluvtree.hydraulics.GraduallyVariedFlow`), with the bed and the
+        water surface solved together in each step. Needs ``valley_confined=True``.
+        Writes the fields ``h`` (flow depth) and ``water_surface``.
+    water_level : float or "normal", optional
+        With ``backwater``: the water-surface elevation at base level [m], or
+        ``"normal"`` for normal depth at the outlet. If it is not given, normal
+        depth is assumed and a warning says so.
     tol : float, optional
         Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
         sediment imbalance of a cell, as the bed-elevation change it would cause.
@@ -87,13 +98,23 @@ class DiffusionProcess(Process):
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "b_engineered")
     #: ``b`` and ``wall_bound`` are written when the river is confined by its valley
-    writes = ("z", "b", "wall_bound")
+    #: ``h`` and ``water_surface`` are written with ``backwater``
+    writes = ("z", "b", "wall_bound", "h", "water_surface")
 
     def __init__(self, network=None, closure=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
-                 valley_confined=True):
+                 valley_confined=True, backwater=False, water_level=None):
         self.closure = closure
         self.valley_confined = bool(valley_confined)
+        self.backwater = bool(backwater)
+        self._hydraulics = None
+        if self.backwater:
+            if not self.valley_confined:
+                raise ValueError("backwater needs valley_confined=True")
+            self._hydraulics = GraduallyVariedFlow(water_level)
+        elif water_level is not None:
+            warnings.warn("water_level is ignored without backwater=True: the flow "
+                          "is taken as normal flow", BackwaterWarning, stacklevel=3)
         if self.valley_confined:
             if niter is not None:
                 raise ValueError(
@@ -125,8 +146,11 @@ class DiffusionProcess(Process):
         super().__init__(network)
 
     def _on_bind(self):
-        solver = FiniteVolumeSolver if self.valley_confined else DiffusionSolver
-        self.solver = solver(self.network, self.closure)
+        if self.valley_confined:
+            self.solver = FiniteVolumeSolver(self.network, self.closure,
+                                             hydraulics=self._hydraulics)
+        else:
+            self.solver = DiffusionSolver(self.network, self.closure)
 
     def _static_source_rate(self):
         """Sum the static per-node forcings (uplift + distributed source/sink) into
@@ -172,11 +196,13 @@ class GravelBed(DiffusionProcess):
 
     def __init__(self, network=None, D=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
-                 valley_confined=True, **closure_kwargs):
+                 valley_confined=True, backwater=False, water_level=None,
+                 **closure_kwargs):
         super().__init__(network, GravelClosure(D=D, **closure_kwargs),
                          tol=tol, niter=niter, gravel_attrition=gravel_attrition,
                          uplift=uplift, source_sink=source_sink,
-                         valley_confined=valley_confined)
+                         valley_confined=valley_confined, backwater=backwater,
+                         water_level=water_level)
 
 
 class SandBed(DiffusionProcess):
@@ -189,9 +215,11 @@ class SandBed(DiffusionProcess):
 
     def __init__(self, network=None, D=None, n=None, tau_crit_bank=None,
                  tol=None, niter=None, uplift=None, source_sink=None,
-                 valley_confined=True, **closure_kwargs):
+                 valley_confined=True, backwater=False, water_level=None,
+                 **closure_kwargs):
         super().__init__(
             network,
             SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank, **closure_kwargs),
             tol=tol, niter=niter, uplift=uplift, source_sink=source_sink,
-            valley_confined=valley_confined)
+            valley_confined=valley_confined, backwater=backwater,
+            water_level=water_level)

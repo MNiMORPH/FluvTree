@@ -63,6 +63,12 @@ class FiniteVolumeSolver(LongProfileSolver):
     valley_confined : bool, optional
         ``True`` (default): the channel honors its valley width. ``False``: the
         self-formed width is used unlimited (the GRLP and SRLP behavior).
+    hydraulics : GraduallyVariedFlow, optional
+        ``None`` (default): normal flow, the friction slope equal to the bed slope.
+        A :class:`~fluvtree.hydraulics.GraduallyVariedFlow`: backwater; the
+        water-surface profile is recomputed on every iterate of the bed, and the
+        closure is given the friction slope. The segment fields ``h`` (flow depth)
+        and ``water_surface`` are then written to the network as well.
 
     After each :meth:`evolve` the segment fields ``b`` (channel width) and
     ``wall_bound`` are written to the network, each node carrying the value on its
@@ -70,10 +76,13 @@ class FiniteVolumeSolver(LongProfileSolver):
     """
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
-                 geometry=None, valley_confined=True):
+                 geometry=None, valley_confined=True, hydraulics=None):
         super().__init__(network, closure, intermittency, sinuosity, geometry)
         self.valley_confined = bool(valley_confined)
         self._build_faces()
+        self.hydraulics = hydraulics
+        if hydraulics is not None:
+            hydraulics.bind(self)
 
     # ------------------------------------------------------------------ #
     # One-time setup
@@ -159,6 +168,7 @@ class FiniteVolumeSolver(LongProfileSolver):
             if imposed is None:
                 imposed = np.full(self._n, np.nan)
             imposed[starts[si]:starts[si] + lengths[si]] = bi
+        self._imposed_node = imposed
         self._imposed = (None if imposed is None
                          else 0.5 * (imposed[self._fwa] + imposed[self._fwb]))
 
@@ -191,9 +201,14 @@ class FiniteVolumeSolver(LongProfileSolver):
         return np.where(ok, F, 0.0)
 
     def _slopes(self, z):
-        """Channel slope and valley width on every face (head faces: nan slope)."""
+        """The slope that drives the flow, and the valley width, on every face (head
+        faces: nan slope). Normal flow: the channel bed slope. With ``hydraulics``:
+        the friction slope of the water-surface profile over the bed ``z``."""
         Bnode = np.asarray(self.geometry.valley_width(z), float) + np.zeros(self._n)
         Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+        if self.hydraulics is not None:      # the friction slope of the section
+            S_f = self.hydraulics.solve(z, Bnode)[1]["S_f"]      # above each face
+            return np.where(self._head, np.nan, S_f[np.maximum(self._fu, 0)]), Bv
         zu = np.where(self._head, np.nan, z[np.maximum(self._fu, 0)])
         zd = np.where(self._outlet, self.z_bl, z[np.maximum(self._fd, 0)])
         return (zu - zd) / (self._fdx * self.sinuosity), Bv
@@ -223,6 +238,10 @@ class FiniteVolumeSolver(LongProfileSolver):
     def _fluxes(self, z, derivative=False):
         """Flux on every face at bed ``z`` and, on request, its derivative with
         respect to channel slope (forward difference of the closure's own flux)."""
+        if self.hydraulics is not None and not derivative:
+            Bnode = self._valley_width(z)
+            Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+            return self._capacity_flux(self.hydraulics.solve(z, Bnode)[1], Bv)
         S, Bv = self._slopes(z)
         S = np.where(self._head, 0.0, S)
         F = np.where(self._head, self._head_supply(Bv), self._face_flux(S, Bv))
@@ -299,14 +318,21 @@ class FiniteVolumeSolver(LongProfileSolver):
             return rate * self._Lcell * self.geometry.storage_jacobian(z)
 
         z = np.concatenate(self._pull_z())
+        hyd, h = self.hydraulics, None
+        if hyd is not None:                     # the water surface over the start bed
+            h, eq = hyd.solve(z, self._valley_width(z))
         for _ in range(int(nt)):
             a, b, c = self._bdf2_weights(dt)
             Vhist = b * self._stored_volume(z)
             if c:
                 Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
             zold = z.copy()
-            z, converged, imbalance = self._newton(z, a, Vhist, dt, src, tol,
-                                                   max_iter)
+            if hyd is None:
+                z, converged, imbalance = self._newton(z, a, Vhist, dt, src, tol,
+                                                       max_iter)
+            else:
+                z, h, eq, converged, imbalance = self._newton_coupled(
+                    z, h, a, Vhist, dt, src, tol, max_iter)
             if not converged:
                 warnings.warn(
                     "Newton did not converge to tol=%g m in %d iterations "
@@ -315,6 +341,8 @@ class FiniteVolumeSolver(LongProfileSolver):
             self._zold2 = self._split(zold)
             self._dt_prev = dt
         self._push_z(self._split(z))
+        if hyd is not None:
+            hyd.store(h, eq)
         self._write_width_fields(z)
         self._advance_clock(int(nt) * dt)
 
@@ -345,6 +373,89 @@ class FiniteVolumeSolver(LongProfileSolver):
         norm = np.max(np.abs(R * dt / (a * self._Lcell
                                        * self.geometry.storage_jacobian(z))))
         return z, norm < tol, norm
+
+    # ------------------------------------------------------------------ #
+    # Bed and water surface together (with ``hydraulics``)
+    # ------------------------------------------------------------------ #
+    #
+    # With varied flow the friction slope on a face depends on the water-surface
+    # profile, which depends on the bed everywhere downstream. The flow depths are
+    # therefore carried as unknowns beside the bed elevations: the sediment balance
+    # of every cell and the step-backwater equation of every node form one system,
+    # and the same damped Newton iteration solves it. Every equation involves only
+    # a node and its neighbors, so the Jacobian stays sparse. Sediment leaves each
+    # cell at the transport capacity of its own section (see fluvtree.hydraulics).
+
+    def _valley_width(self, z):
+        return np.asarray(self.geometry.valley_width(z), float) + np.zeros(self._n)
+
+    def _capacity_flux(self, eq, Bv):
+        """Flux on every face with varied flow: the supply at the heads, and below
+        each node the transport capacity of that node's section."""
+        return np.where(self._head, self._head_supply(Bv),
+                        eq["Q_s"][np.maximum(self._fu, 0)])
+
+    def _coupled_system(self, z, h, a, Vhist, dt, src, jacobian):
+        """Residuals of the coupled system at bed ``z`` and depths ``h``: the
+        sediment imbalance of every cell as the bed-elevation change it would cause
+        [m], then the energy-equation residual of every node [m]; and, on request,
+        the Jacobian with respect to ``(z, h)``."""
+        n = self._n
+        Bnode = self._valley_width(z)
+        Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+        eq = self.hydraulics.step_equations(z, h, Bnode)
+        F = self._capacity_flux(eq, Bv)
+        Jstore = self._Lcell * self.geometry.storage_jacobian(z)
+        scale = dt / (a * Jstore)
+        R = ((a * self._stored_volume(z) - Vhist) / dt + self._net_outflow(F)
+             - src(z)) * scale
+        res = np.concatenate([R, eq["G"]])
+        if not jacobian:
+            return res, eq, None
+        # the flux below node u depends on the depth at u alone
+        nodes = np.arange(n)
+        i_in, d_in = eq["i_in"], eq["d_in"]
+        u_nh, u_in, d_f = self._fu[~self._head], self._fu[self._inner], \
+            self._fd[self._inner]
+        dF = eq["dQs_dh"]
+        rows = np.concatenate([nodes, u_nh, d_f])
+        cols = np.concatenate([nodes, n + u_nh, n + u_in])
+        vals = np.concatenate([a * Jstore / dt, dF[u_nh], -dF[u_in]])
+        vals = vals * scale[rows]                       # sediment rows in meters
+        rows = np.concatenate([rows, n + nodes, n + i_in, n + nodes, n + i_in])
+        cols = np.concatenate([cols, nodes, d_in, n + nodes, n + d_in])
+        vals = np.concatenate([vals, eq["dG_dz"], eq["dG_dzd"], eq["dG_dh"],
+                               eq["dG_dhd"]])
+        return res, eq, sparse.csr_matrix((vals, (rows, cols)), shape=(2 * n, 2 * n))
+
+    def _newton_coupled(self, z, h, a, Vhist, dt, src, tol, max_iter):
+        """Solve one step for the bed and the depths together. Returns
+        ``(z, h, step equations, converged, imbalance)``."""
+        n = self._n
+        res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
+        self.last_iterations = 0
+        norm = np.max(np.abs(res))
+        for k in range(int(max_iter)):
+            if norm < tol:
+                break
+            step = spsolve(sparse.csc_matrix(J), -res)
+            damp, improved = 1.0, False
+            for _ in range(30):                         # shorten until it improves
+                z_try, h_try = z + damp * step[:n], h + damp * step[n:]
+                if np.all(h_try > 0):
+                    res_try, eq_try, _ = self._coupled_system(
+                        z_try, h_try, a, Vhist, dt, src, False)
+                    if np.max(np.abs(res_try)) < norm:
+                        improved = True
+                        break
+                damp *= 0.5
+            if not improved:                            # at the rounding floor
+                break
+            z, h = z_try, h_try
+            res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
+            norm = np.max(np.abs(res))
+            self.last_iterations = k + 1
+        return z, h, eq, norm < tol, norm
 
     # ------------------------------------------------------------------ #
     # Output
@@ -395,6 +506,10 @@ class FiniteVolumeSolver(LongProfileSolver):
             self.network.set_segment_field(s, "b", b[self._face_below[sl]])
             self.network.set_segment_field(s, "wall_bound",
                                            wall_bound[self._face_below[sl]])
+            if self.hydraulics is not None:
+                self.network.set_segment_field(s, "h", self.hydraulics.h[sl].copy())
+                self.network.set_segment_field(
+                    s, "water_surface", z[sl] + self.hydraulics.h[sl])
 
 
 def _proposes(closure):
