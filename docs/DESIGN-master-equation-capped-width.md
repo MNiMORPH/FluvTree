@@ -1,6 +1,22 @@
 # Design (proposal): one master transport equation, and a valley-wall width cap
 
-Status: **proposal, not built** (branch `design/master-equation-capped-width`).
+Status: **valley-wall widths built** (branch `feature/valley-wall-width`, 2026-11-26) for the sand closure;
+the general master-equation refactor below is still a proposal.
+
+**As built.** `DiffusionSolver(..., width_mode=...)` and `SandBed(..., width_mode=...)`:
+- `None` (default): the self-formed threshold width, on the GRLP-parity stencil, untouched.
+- `"valley"`: flow fills the valley wall to wall, `Q_s = k_w Q^1.7 B^-0.7 S^1.65`
+  (`SandClosure.sediment_discharge_fixed_width`; `k_w = 0.05 n^-0.3 / (g^0.5 R^2 D)`).
+- `"capped"`: the channel self-forms until its width reaches the valley walls, then is wall-bound
+  (`TransportClosure.sediment_discharge_capped`, width `min(b_thr, B)`), so the regime follows discharge and slope.
+
+It departs from the per-node-`p` stencil plan below: the width modes use a **conservative face-flux assembly**
+(each face evaluates the flux law from its own `Q`, `S` and valley width; Picard relinearizes `Q_s / (S dx)`), which
+keeps the mass balance exact where the regime changes between faces, and leaves the default path bit-for-bit. The
+transport width is the valley width at the **bed** elevation from the storage geometry (a proposal: the water-surface
+width would be wider in a sloping-walled valley). Gravel has no fixed-width law yet (Wong-Parker on a fixed width is
+not a power law) and raises. Tests: `tests/test_valley_width_modes.py`, `tests/test_closures.py`.
+
 Motivation: the Lake Wisconsin rerouting problem (MississippiTerraces project, 2026-11-25). A self-formed
 threshold-width channel takes extra discharge by widening, so its sediment flux is *linear* in `Q`; once the
 channel reaches the valley walls it can only deepen, and the flux becomes *nonlinear* in `Q`. FluvTree cannot

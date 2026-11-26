@@ -40,6 +40,11 @@ transform an exact row-scaling that reproduces the constant-``B`` model; a
 that conserves volume and stays second-order. The Sternberg gravel-abrasion /
 downstream-fining sink enters through the optional per-iterate ``dynamic_source``
 hook (``fluvtree.common.gravel_attrition``), additive and off by default.
+
+**Valley walls.** ``width_mode="valley"`` fills the valley wall to wall, and
+``width_mode="capped"`` lets a self-formed channel widen until it meets the walls;
+both use a conservative face-flux assembly (see ``_build_faces``) so the regime may
+switch face to face. The default (``None``) is the self-formed stencil above.
 """
 
 import warnings
