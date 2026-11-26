@@ -58,3 +58,21 @@ def test_scalar_valley_width_broadcasts():
     b, wall_bound = select_channel_width(100.0, np.array([40.0, 250.0]))
     assert np.array_equal(b, [40.0, 100.0])
     assert np.array_equal(wall_bound, [False, True])
+
+
+def test_mean_excess_is_the_cell_average_of_the_positive_part():
+    from fluvtree.width import mean_excess
+    half = 4.0
+    for e in (-9.0, -4.0, -1.5, 0.0, 2.5, 4.0, 11.0):
+        spread = np.linspace(e - half, e + half, 200001)       # evenly over the cell
+        assert mean_excess(e, half) == pytest.approx(
+            np.mean(np.maximum(spread, 0.0)), abs=1e-4)
+    # outside the cell's range, and for a cell of no extent, it is max(e, 0)
+    assert mean_excess(-9.0, half) == 0.0 and mean_excess(11.0, half) == 11.0
+    assert np.array_equal(mean_excess(np.array([-2.0, 3.0]), 0.0), [0.0, 3.0])
+    # no kink: the slope is continuous where the cell starts and stops being cut
+    d = 1e-6
+    for e0 in (-half, half):
+        left = (mean_excess(e0, half) - mean_excess(e0 - d, half)) / d
+        right = (mean_excess(e0 + d, half) - mean_excess(e0, half)) / d
+        assert left == pytest.approx(right, abs=1e-5)
