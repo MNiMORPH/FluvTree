@@ -168,6 +168,8 @@ class DiffusionSolver(object):
         self._dt_prev = None    # the previous step's dt (for variable-step weights)
 
         self._Q_s_0 = Q_s_0
+        self._active = None          # nodes held on a non-erodible floor
+        self._floor_info = None
         if self.width_mode is not None:
             self._build_faces()
 
@@ -473,6 +475,21 @@ class DiffusionSolver(object):
             if not self._up[si]:
                 self._head_S0[starts[si]] = self._S0[si]
 
+    def _read_floor(self):
+        """The optional non-erodible floor: segment field ``z_floor`` (elevation
+        below which the bed cannot erode), flat in node order; ``None`` if absent.
+        Needs a width mode (face-flux assembly) and the rectangular valley."""
+        try:
+            fl = np.concatenate([np.asarray(self.network.get_segment_field(s, "z_floor"),
+                                            float) for s in self._segs])
+        except KeyError:
+            return None
+        if self.width_mode is None:
+            raise NotImplementedError("a z_floor needs width_mode 'valley' or 'capped'")
+        if not isinstance(self.geometry, RectangularValley):
+            raise NotImplementedError("a z_floor needs the rectangular valley geometry")
+        return fl
+
     def _face_flux_law(self, Q, S, B_valley):
         """Sediment flux on faces of slope ``S`` (channel slope, signed)."""
         if self.width_mode == "valley":
@@ -496,8 +513,13 @@ class DiffusionSolver(object):
             b = Bv.copy()
         else:
             b = self.closure.effective_channel_width(Q, S, Bv)
-        return dict(Q=Q, S=S, B_valley=Bv, b=b, wall_bound=b >= Bv,
-                    Q_s=self._face_flux_law(Q, S, Bv))
+        out = dict(Q=Q, S=S, B_valley=Bv, b=b, wall_bound=b >= Bv,
+                   Q_s=self._face_flux_law(Q, S, Bv))
+        if self._floor_info is not None:            # bypass fluxes, last iterate
+            out["Q_s_actual"] = self._floor_info["flux"][keep]
+            out["on_floor"] = np.zeros(len(Q), bool) if self._active is None \
+                else self._active[self._fu[keep]]
+        return out
 
     def _face_slope_width(self, Z_flat):
         Bnode = np.asarray(self.geometry.valley_width(Z_flat), float)
@@ -507,9 +529,18 @@ class DiffusionSolver(object):
         S = (zu - zd) / self._fdx / self.sinuosity
         return S, Bv
 
-    def _assemble_faces(self, Z, dt, src, time_diag, z_hist, Vhist):
+    def _assemble_faces(self, Z, dt, src, time_diag, z_hist, Vhist, floor=None,
+                        active=None):
         """Face-flux counterpart of :meth:`_assemble` (same return, same volume-first
-        transform), used when ``width_mode`` is set."""
+        transform), used when ``width_mode`` is set.
+
+        With a non-erodible ``floor`` (flat, one value per node) and the boolean
+        ``active`` set of nodes held on it, an active node keeps ``z = floor`` and
+        passes on what it receives: the flux out of it is its inflow plus whatever it
+        lost reaching the floor this step (bypass), not its transport capacity. The
+        bypass flux enters the next node explicitly (relinearized by Picard). The
+        per-node bypass flux and the capacity of each node's downstream face are
+        stored in ``self._floor_info`` for the active-set update."""
         n = self._n
         Z_flat = np.concatenate(Z)
         S, Bv = self._face_slope_width(Z_flat)
@@ -529,19 +560,49 @@ class DiffusionSolver(object):
         w = dt / ((1.0 - self.lambda_p) * self._node_area)     # per node
         diag = np.full(n, time_diag)
         RHS = np.concatenate(src).astype(float).copy()
+        act = np.zeros(n, bool) if active is None else np.asarray(active, bool)
+        # actual face fluxes on this iterate: the head supply, the capacity, or, out of
+        # an active node, its bypass flux (inflow + loss to the floor this step)
+        flux = np.where(self._fu < 0, Qs_head, Qs)
+        out_req = np.zeros(n)
+        if act.any():
+            src_flat = RHS.copy()
+            internal = self._fd >= 0
+            for _ in range(int(act.sum()) + 1):           # settle chained active nodes
+                inflow = np.bincount(self._fd[internal], flux[internal], minlength=n)
+                out_req[act] = (inflow[act] + (src_flat[act] - time_diag * floor[act])
+                                / w[act])
+                byp = (self._fu >= 0) & act[np.maximum(self._fu, 0)]
+                new = np.where(byp, out_req[np.maximum(self._fu, 0)], flux)
+                if np.array_equal(new, flux):
+                    break
+                flux = new
+        cap_out = np.full(n, np.inf)
+        down = self._fu >= 0
+        cap_out[self._fu[down]] = Qs[down]
+        self._floor_info = dict(out_req=out_req, cap_out=cap_out, flux=flux)
         rows, cols, vals = [], [], []
         for f in range(len(S)):
             u, d = self._fu[f], self._fd[f]
             if u < 0:
                 RHS[d] += w[d] * Qs_head[f]
                 continue
+            if act[u]:                                   # bypass, explicit
+                if d >= 0:
+                    RHS[d] += w[d] * flux[f]
+                continue
             c = cond[f]
             diag[u] += w[u] * c
             if d < 0:                                    # base level, Dirichlet
                 RHS[u] += w[u] * c * self.z_bl
                 continue
-            diag[d] += w[d] * c
-            rows += [u, d]; cols += [d, u]; vals += [-w[u] * c, -w[d] * c]
+            rows.append(u); cols.append(d); vals.append(-w[u] * c)
+            if not act[d]:
+                diag[d] += w[d] * c
+                rows.append(d); cols.append(u); vals.append(-w[d] * c)
+        if act.any():                                    # held on the floor
+            diag[act] = 1.0
+            RHS[act] = floor[act]
         rows += list(range(n)); cols += list(range(n)); vals += list(diag)
         Jstore = self.geometry.storage_jacobian(Z_flat)
         Vcorr = time_diag * (Jstore * Z_flat - self.geometry.storage_volume(Z_flat))
@@ -610,6 +671,9 @@ class DiffusionSolver(object):
                          else np.asarray(source_rate[si], float))
             src_rate.append(r)
         Z = self._pull_z()
+        floor = self._read_floor()
+        if floor is not None and self._active is None:
+            self._active = np.concatenate(Z) <= floor
         for _ in range(int(nt)):
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             if self._zold2 is not None:                 # BDF2: three-level history
@@ -644,16 +708,28 @@ class DiffusionSolver(object):
                     LHS, RHS = self._assemble(Z, dt, C0, src, time_diag, z_hist,
                                               Vhist)
                 else:
-                    LHS, RHS = self._assemble_faces(Z, dt, src, time_diag, z_hist,
-                                                    Vhist)
+                    LHS, RHS = self._assemble_faces(
+                        Z, dt, src, time_diag, z_hist, Vhist, floor,
+                        None if floor is None else self._active)
                 out = spsolve(LHS, RHS)
+                set_changed = False
+                if floor is not None:
+                    # active set: hold nodes that would cut below the floor; release
+                    # nodes whose downstream face cannot carry what they must pass on
+                    info = self._floor_info
+                    newly = ~self._active & (out < floor)
+                    release = self._active & (info["cap_out"] < info["out_req"]
+                                              * (1 - 1e-9))
+                    set_changed = bool(newly.any() or release.any())
+                    self._active = (self._active | newly) & ~release
+                    out = np.where(self._active, floor, out)
                 change = 0.0
                 for si in range(nseg):
                     znew = out[self._starts[si]:self._starts[si] + self._lengths[si]]
                     if tol is not None:
                         change = max(change, float(np.max(np.abs(znew - Z[si]))))
                     Z[si] = znew
-                if tol is not None and change < tol:
+                if tol is not None and change < tol and not set_changed:
                     converged = True
                     break
             if not converged:
