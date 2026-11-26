@@ -193,7 +193,41 @@ with $h_\mathrm{eq}$ the self-formed depth at the friction slope.
 - The acceleration that AW describes is already in the channel-and-floodplain hydraulics: as the channel deepens,
   less of the flow is over bank, so the channel carries more of it.
 
-Aggradation is to be taken next.
+## 3b. Bank height during aggradation (AW's rule, 2026-11-26), and the four cases together
+
+**Aggradation, as AW gives it.** The channel first fills in its bed as needed to attain its equilibrium hydraulic
+geometry. Once that is done, it deposits new gravel or sand uniformly across the floodplain, on the assumption that
+its lateral motion is much faster than its rate of aggradation: the floodplain rises as the channel sweeps across
+it, and the whole system moves upwards together. Overbank deposition, and deposition of fine material, are not
+considered. This is the simple end member of the fuller scheme with overbank deposition.
+
+**The four cases** [a restatement for FluvTree]. Let $H$ be the bank height and $h_\mathrm{eq}$ the self-formed
+depth at the friction slope. A cell's net gain or loss of bed material goes to the surface that moves the bank
+height towards equilibrium:
+
+| | channel too deep, $H > h_\mathrm{eq}$ | channel too shallow, $H < h_\mathrm{eq}$ | at equilibrium |
+|---|---|---|---|
+| net deposition | the channel bed fills (AW, aggradation) | the floodplain rises (not stated by AW; the symmetric case) | bed and floodplain rise together |
+| net erosion | the floodplain is planed down (AW, incision) | the channel bed incises alone (AW, incision) | bed and floodplain fall together |
+
+In each off-equilibrium case one surface moves and the other waits, until $H = h_\mathrm{eq}$; then the whole
+cross-section moves, over the valley width, as in GRLP.
+
+**Two points for AW.**
+
+1. *Deposition while the channel is too shallow* is not in AW's account. The symmetric rule sends it to the
+   floodplain, which needs bed material to reach the floodplain by the channel's lateral motion, not by overbank
+   flow. The flow is over bank in this case, so it is also where overbank deposition of fines would act if it were
+   included.
+2. *"Near instantaneously"* for the planing-down of the floodplain cannot be literal if bed material is conserved:
+   sediment planed off the floodplain has to leave the cell as load. In the table it is therefore the cell's net
+   erosion that is taken from the floodplain while the channel is too deep, so the floodplain comes down as fast as
+   the river exports it. Putting it all on the channel bed instead would raise the thalweg by $(B - b)/b$ times the
+   lowering of the floodplain.
+
+**Storage widths.** The surface that moves sets the width over which a volume of sediment is spread: $b$ when the
+channel bed moves alone, $B - b$ when the floodplain moves alone, $B$ at equilibrium. A channel filling or cutting
+its own bed therefore changes elevation fastest.
 
 ## 4. What is not settled
 
