@@ -52,7 +52,7 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
-from fluvtree.width import select_channel_width
+from fluvtree.width import select_channel_width, mean_excess
 
 
 class BackwaterWarning(UserWarning):
@@ -123,15 +123,44 @@ class GraduallyVariedFlow(object):
     # A cross-section at a given depth
     # ------------------------------------------------------------------ #
 
-    def _section(self, h, Q, B, imposed):
+    def _self_formed_excess(self, h, Q, B):
+        """Self-formed width at depth ``h`` minus the valley width, per node."""
+        c = self.solver.closure
+        return c.channel_width(Q, c.friction_slope_self_formed(h)) - B
+
+    def _half_range(self, e):
+        """Half the variation of the excess ``e`` across each node's cell: half the
+        mean difference between the node and its neighbors along the channel
+        (junction faces excluded: the two sides are different rivers)."""
+        s = self.solver
+        along = s._inner & ~s._fjunction
+        fu, fd = s._fu[along], s._fd[along]
+        diff = np.abs(e[fu] - e[fd])
+        total, count = np.zeros(len(e)), np.zeros(len(e))
+        for nodes in (fu, fd):
+            np.add.at(total, nodes, diff)
+            np.add.at(count, nodes, 1.0)
+        return 0.5 * total / np.maximum(count, 1.0)
+
+    def _section(self, h, Q, B, imposed, half_range=None):
         """Channel width, friction slope and specific energy ``h + u**2 / 2g`` of
-        flow ``Q`` at depth ``h`` in a valley of width ``B``."""
+        flow ``Q`` at depth ``h`` in a valley of width ``B``.
+
+        ``half_range`` (per node) spreads the place where a self-formed channel
+        meets its valley walls over the node's grid cell: the width is then the
+        cell's mean of ``min(b_self, B)``, with ``b_self`` varying linearly across
+        the cell, instead of an all-or-nothing choice at the node. ``None``: the
+        sharp choice."""
         s, c = self.solver, self.solver.closure
         if c.self_formed:
             S_self = c.friction_slope_self_formed(h)
             b_self = c.channel_width(Q, S_self)
             b, _ = select_channel_width(B, b_self, imposed, s.valley_confined)
-            given = b != b_self                  # wall-bound, or engineered
+            if half_range is not None and s.valley_confined:
+                b_cell = b_self - mean_excess(b_self - B, half_range)
+                b = b_cell if imposed is None else \
+                    np.where(np.isfinite(imposed), b, b_cell)
+            given = b != b_self                  # wall-bound (in part), or engineered
             S_f = np.where(given, c.friction_slope_fixed_width(Q, h, b), S_self)
         else:
             b, _ = select_channel_width(B, None, imposed, s.valley_confined)
@@ -204,9 +233,14 @@ class GraduallyVariedFlow(object):
         kind, bc_a, bc_b = self._outlet_boundary(
             z, Q[out:out + 1], B[out:out + 1],
             None if self._imposed is None else self._imposed[out:out + 1], out)
-        b, S_f, E, u = self._section(h, Q, B, self._imposed)
+        # the cell-scale spread of the wall-bound transition, from the current
+        # depths (held fixed while the section relations are differentiated)
+        hr = None
+        if s.closure.self_formed and s.valley_confined:
+            hr = self._half_range(self._self_formed_excess(h, Q, B))
+        b, S_f, E, u = self._section(h, Q, B, self._imposed, hr)
         dh = 1e-7 * h
-        _, S_f2, E2, _ = self._section(h + dh, Q, B, self._imposed)
+        _, S_f2, E2, _ = self._section(h + dh, Q, B, self._imposed, hr)
         dE, dS = (E2 - E) / dh, (S_f2 - S_f) / dh
         i_in, d_in = self._i_in, self._d_in
 
@@ -236,7 +270,7 @@ class GraduallyVariedFlow(object):
         # slope large, and the capacity at the section planes it off.)
         c, I = s.closure, s.intermittency
         F = np.where(wet, c.sediment_discharge_fixed_width(Q, S_f, b, I), 0.0)
-        b2 = self._section(h + dh, Q, B, self._imposed)[0]
+        b2 = self._section(h + dh, Q, B, self._imposed, hr)[0]
         F2 = np.where(wet, c.sediment_discharge_fixed_width(Q, S_f2, b2, I), 0.0)
         return dict(G=G, dG_dz=dG_dz, dG_dzd=dG_dzd, dG_dh=dG_dh, dG_dhd=dG_dhd,
                     i_in=i_in, d_in=d_in, S_f=np.where(wet, S_f, 0.0),

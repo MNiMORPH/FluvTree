@@ -95,9 +95,11 @@ class FiniteVolumeSolver(LongProfileSolver):
         starts, lengths = self._starts, self._lengths
         up_n, dn_n, Qf, dxf, wa, wb = [], [], [], [], [], []
 
-        def face(u, d, Q, dx, a, b):
+        junction = []                 # faces from a tributary into a confluence
+
+        def face(u, d, Q, dx, a, b, at_junction=False):
             up_n.append(u); dn_n.append(d); Qf.append(Q); dxf.append(dx)
-            wa.append(a); wb.append(b)
+            wa.append(a); wb.append(b); junction.append(at_junction)
 
         head_S0 = {}
         for si in range(len(self._segs)):
@@ -114,7 +116,7 @@ class FiniteVolumeSolver(LongProfileSolver):
                 gj = starts[j] + lengths[j] - 1
                 gap = x[0] - self.x[j][-1]
                 if len(ups) > 1:                          # confluence: trib values
-                    face(gj, g0, self.Q[j][-1], gap, gj, gj)
+                    face(gj, g0, self.Q[j][-1], gap, gj, gj, at_junction=True)
                 else:
                     face(gj, g0, 0.5 * (self.Q[j][-1] + Q[0]), gap, gj, g0)
             if self._down[si] is None:                    # outlet: base level
@@ -125,6 +127,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         self._fu = np.array(up_n); self._fd = np.array(dn_n)
         self._fQ = np.abs(np.array(Qf, float)); self._fdx = np.array(dxf, float)
         self._fwa = np.array(wa); self._fwb = np.array(wb)
+        self._fjunction = np.array(junction)
         # a face with no water (a switched-off branch) carries no sediment
         self._wet = self._fQ > 0
         self._Q_safe = np.where(self._wet, self._fQ, 1.0)

@@ -126,6 +126,26 @@ A smooth minimum of the self-formed and valley widths, `b = (b_self**-k + B**-k)
 not kept, restores 5 to 7 iterations at every spacing. It changes the answer: the bed at x = 300 km after 20 yr is
 18.6217 m against 18.7227 m with the sharp switch (201 nodes). `k` is a modeling choice, so it is AW's to make.
 
+**Cell-scale averaging of the switch (AW's proposal, 2026-11-26; built).** The self-formed width varies linearly
+across a grid cell, so the cell that holds the place where the channel meets its walls is partly wall-bound; its width
+is the cell's mean of `min(b_self, B)` (`fluvtree.width.mean_excess`), which has a continuous first derivative and
+returns to the sharp switch as the cell shrinks. It is an arithmetic mean; a harmonic or other mean would differ at
+second order in the variation of width across one cell, which here is a few meters in 1,500 m. It does **not** cure
+the slow convergence. Measured on the same case (8 steps each):
+
+| | dt 5 yr | dt 1 yr | dt 0.2 yr |
+|---|---|---|---|
+| 2-km nodes, sharp | 8 to 20 iterations | 4 to 6 | 2 to 3 |
+| 2-km nodes, cell average | 9 to 15 | 5 to 8 | 3 to 4 |
+| 500-m nodes, sharp | 37 to 50, 3 steps unconverged | 11 to 25 | 4 to 6 |
+| 500-m nodes, cell average | 25 to 50, 3 unconverged | 13 to 22 | 5 to 6 |
+
+Only one node is in transition at a time, with a half-range of a few meters, while one Newton step moves the
+self-formed width at that node by far more. What controls convergence is how many cells the transition point crosses
+in one time step: both versions converge quickly once the step is short enough that it crosses about one. The remedy
+that follows is control of the step size (retake a step that does not converge with a shorter one), not more
+smoothing.
+
 **A consequence of the self-formed rule in standing water, for AW.** With the banks held at threshold, a self-formed
 channel in deep water becomes narrow and keeps carrying sediment. Before any deposition, behind water three normal
 depths deep, the outlet section is 487.7 m wide in a 1,500-m valley and passes 22.7 % of the supply; at 10 normal

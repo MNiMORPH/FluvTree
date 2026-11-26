@@ -22,6 +22,26 @@ See docs/DESIGN-general-width.md.
 import numpy as np
 
 
+def mean_excess(e, half_range):
+    """
+    Mean of ``max(e', 0)`` for ``e'`` spread evenly over ``e - half_range`` to
+    ``e + half_range``.
+
+    This is the average, along one grid cell, of the amount by which a self-formed
+    width exceeds the valley width when that excess ``e`` varies linearly across the
+    cell by ``2 * half_range``. A cell that holds the place where a channel meets its
+    valley walls is partly wall-bound; subtracting this mean from the self-formed
+    width gives the cell's mean channel width, the mean of ``min(b_self, B)``. Unlike
+    ``max(e, 0)`` it has a continuous first derivative, and it returns to ``max(e, 0)``
+    as the cell shrinks.
+    """
+    e = np.asarray(e, dtype=float)
+    d = np.asarray(half_range, dtype=float) + 0.0 * e
+    safe = np.where(d > 0, d, 1.0)
+    inside = (d > 0) & (np.abs(e) < d)
+    return np.where(inside, (e + safe) ** 2 / (4.0 * safe), np.maximum(e, 0.0))
+
+
 def select_channel_width(B, proposed=None, imposed=None, valley_confined=True):
     """
     Select the channel width ``b`` and flag where the flow is wall-bound.
