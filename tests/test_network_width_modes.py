@@ -75,10 +75,12 @@ def test_confluence_steady_fluxes_sum_at_the_junction():
 def test_switched_off_tributary_carries_nothing_and_stays_put():
     # A spillway that is "off": Q = 0 on tributary 1 (and no supply at its head, through S0 = 0). The active branch
     # starts under-steep, so the step does real work (at steady state dV is rounding noise).
+    # The off branch stands 10 m above the junction, so its junction face stays downhill even though the junction aggrades
+    # ~5.7 m in the step: any water wrongly given to that face would move sediment and show.
     zm = 0.6 * S_EQ * (X_BL - XM)
     zt = zm[0] + 0.6 * S_EQ * (XM[0] - XT)
     rn = build_network([[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
-                       z=[zt.copy(), zt.copy(), zm.copy()], Q=[np.full(XT.size, QT), np.zeros(XT.size), np.full(XM.size, QT)],
+                       z=[zt.copy(), zt + 10.0, zm.copy()], Q=[np.full(XT.size, QT), np.zeros(XT.size), np.full(XM.size, QT)],
                        B=[np.full(XT.size, BT)] * 2 + [np.full(XM.size, BM)], S0=[S_EQ, 0.0], x_bl=X_BL, z_bl=0.0)
     sv = DiffusionSolver(rn, C, width_mode="capped")
     z1_before = rn.get_segment_field(1, "z").copy()
