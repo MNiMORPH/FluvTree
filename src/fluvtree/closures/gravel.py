@@ -16,6 +16,8 @@ the usual gravel-bed river combination; this docstring defines what it means.
 Provenance: GRLP v2.1.0 (grlp@366fb3e) -- Wong & Parker MPM, threshold width.
 """
 
+import numpy as np
+
 from fluvtree.closures.base import TransportClosure
 
 
@@ -72,3 +74,39 @@ class GravelClosure(TransportClosure):
     def channel_depth(self, S):
         self._require_D()
         return self.R * (1 + self.epsilon) * self.tau_star_c * self.D / S
+
+    # ---- fixed width: the channel width is given, not self-formed ----
+    #
+    # Wickert and Schildgen (2019), Sect. 2.2. The same flow resistance as the
+    # threshold-width channel (their Eq. 12, u = 5.9 g**0.5 h**(2/3) S**0.5 / D**(1/6),
+    # with 1/5.9 = 0.17) gives the depth of flow Q in a channel of width b, and so
+    # the Shields stress on the bed,
+    #
+    #   tau*_b = 0.17**(3/5) Q**(3/5) S**(7/10) / (R g**(3/10) D**(9/10) b**(3/5)).
+    #
+    # Wong and Parker's Meyer-Peter and Mueller law then gives
+    # Q_s = b phi (R g)**0.5 D**1.5 (tau*_b - tau*_c)**1.5, and no transport at or
+    # below the threshold. The coefficient is 0.17**(3/5), not the 0.345 printed in
+    # the paper (the same number rounded): at b equal to the threshold width the
+    # stress is then exactly (1 + epsilon) tau*_c and the flux equals the
+    # threshold-width flux, so a channel that meets its valley walls does so with no
+    # step in Q_s.
+
+    def flow_depth_fixed_width(self, Q, S, b):
+        """Normal depth of flow ``Q`` in a channel of width ``b`` at slope ``S``."""
+        self._require_D()
+        return (0.17 * np.asarray(Q, dtype=float) * self.D ** (1 / 6.0)
+                / (np.asarray(b, dtype=float) * self.g ** 0.5
+                   * np.abs(S) ** 0.5)) ** (3 / 5.0)
+
+    def shields_stress_fixed_width(self, Q, S, b):
+        """Shields stress ``tau*_b`` on the bed of a channel of width ``b``."""
+        return (self.flow_depth_fixed_width(Q, S, b) * np.abs(S)
+                / (self.R * self.D))
+
+    def sediment_discharge_fixed_width(self, Q, S, b, intermittency=1.0):
+        S = np.asarray(S, dtype=float)
+        excess = np.maximum(
+            self.shields_stress_fixed_width(Q, S, b) - self.tau_star_c, 0.0)
+        return (np.sign(S) * intermittency * np.asarray(b, dtype=float) * self.phi
+                * (self.R * self.g) ** 0.5 * self.D ** 1.5 * excess ** 1.5)
