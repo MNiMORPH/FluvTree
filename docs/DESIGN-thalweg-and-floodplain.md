@@ -106,6 +106,42 @@ number per closure for every self-formed bankfull section: it need not be comput
 the flow is no longer the bankfull self-formed flow (wall-bound, engineered, or in a backwater), where the shear
 velocity falls and the fines begin to settle.
 
+## 2c. The holes, as AW sees them (2026-11-26), and one way to close the main one
+
+AW's points, in brief and in his terms:
+
+- The channels keep their shape so that there is a bankfull channel-forming discharge all the time. For a channel to
+  aggrade, or to narrow while its bed stays consistent with the reaches upstream and downstream, either the whole
+  channel system of the reach incises to gain that geometry, or it fills in its floodplains to gain it.
+- In a backwater there is overbank flow at low and decreasing shear stress, deposition on the channel bottoms, and
+  so channels that get smaller while more material goes onto the floodplains.
+- "The problem in this case is that I'm implicitly imposing a digital switch, in which case these backwater affected
+  channels suddenly stop behaving like the equilibrium hydraulic geometry channels." A good way to smooth that
+  transition is wanted.
+- A channel too big for its flow: some widening and erosion and some deposition re-form its hydraulic geometry, and
+  steepen the river a little locally, with a feedback while the bed elevation is tracked. AW expects this case not to
+  be hard, since it can keep the equilibrium hydraulic geometry.
+- The depositional case in a backwater is the harder one: the equilibrium hydraulic geometry may go away there,
+  because the channel is no longer simply transporting sediment.
+
+**A suggestion (Claude, for AW to weigh): the channel re-forms as fast as it moves bed material.** A channel can
+only rebuild its banks and bed by moving sediment, so let the rate at which its width and bank height approach the
+self-formed geometry scale with its bed-material discharge. GRLP's `valley-realism` branch already drives the lateral
+migration rate from the sediment discharge in this way (`set_lateral_migration_coefficient`).
+
+- Where the flow is bankfull and competent, transport is vigorous, the channel re-forms quickly, and the model is
+  GRLP: the equilibrium hydraulic geometry is the limit of fast adjustment.
+- In a backwater the friction slope and the stress fall continuously, the bed-material discharge falls with them,
+  and the channel loses its ability to re-form. It keeps the shape it had and fills. Nothing switches: the same rule
+  runs everywhere, and the backwater is its slow limit.
+- The measure of departure from equilibrium is continuous too: the boundary shear stress over the bank threshold
+  stress, which is 1 at bankfull self-formed flow and falls below it in a backwater. The Rouse number of the fines
+  rises as that ratio falls (as its inverse square root), so their deposition on the floodplain turns on gradually
+  over the same range.
+
+This needs one coefficient, relating the re-forming rate to the sediment discharge, and it does not by itself say
+where the deposited bed material and fines go; those are the partitioning rules of Sect. 2b and 3.
+
 ## 3. A reading of them, in two stages
 
 ### Stage 2a: the hydraulics on a channel with a floodplain (standard; buildable now)
