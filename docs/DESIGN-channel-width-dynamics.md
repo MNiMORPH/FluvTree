@@ -152,6 +152,49 @@ so at little cost in sediment, because the channel's cross-section `b H` changes
 deepens also narrows. What remains to be chosen is the rate at which the bank height follows, which OTTAR does not
 give.
 
+## 3a. Bank height during incision (AW's rule, 2026-11-26)
+
+**The postulate.** The river is able to move across and visit its entire floodplain at a rate that is fast compared
+with its rate of aggradation and incision. The channel cannot scrape sediment off the top of its floodplain, but by
+moving laterally across it quickly it carries the floodplain down with it. This is how terraces are kept out of the
+model for now: an abandoned surface does not survive.
+
+**Below bankfull there is no overbank deposition.** When the flow in the channel is below the bank height, there can
+be only erosion and deposition in the channel.
+
+**An incising channel whose equilibrium depth is decreasing** (it must become shallower): it incises, and its lateral
+motion erodes the floodplain and reduces its relief above the channel, near instantaneously.
+
+**An incising channel whose equilibrium depth is increasing** (it must become deeper): nothing happens on the
+floodplain. The channel incises alone until its depth has reached equilibrium, and from then on the floodplain
+follows. In the meantime the flow is deeper than the channel, so some of it is over bank. AW considered letting that
+overbank area fill freely with untracked fine sediment, and set it aside in favor of the choice that preserves the
+mass balance: no sediment fills the overbank area, there are no dynamics there, and the river incises through,
+gradually faster as it becomes deeper.
+
+**In one line** [a restatement for FluvTree]: during incision the floodplain is planed down to one equilibrium depth
+above the thalweg, and is never raised,
+
+$$z_f \;\leftarrow\; \min\!ig(z_f,\; z_t + h_\mathrm{eq}ig), \qquad H = z_f - z_t \le h_\mathrm{eq},$$
+
+with $h_\mathrm{eq}$ the self-formed depth at the friction slope.
+
+**What follows from it.**
+
+- The bank height needs no rate coefficient: it can decrease at once (the floodplain is planed down), and it can
+  increase only by real incision of the thalweg.
+- The width of the store changes with the state. While the channel is shallower than its equilibrium depth, only
+  the channel exchanges sediment, over its width $b$; once it has reached that depth, the whole valley floor does,
+  over $B$. The partition between channel and floodplain is then set by the geometry, with no partition coefficient.
+- A channel that is deepening therefore incises faster than GRLP would have it, by up to $B / b$, until its depth
+  is in equilibrium. The steady state is GRLP's. The transient differs while the bank height lags, by a volume of
+  order $(B - b)\,\Delta h_\mathrm{eq}$: the bank-height volume of `NOTE-grlp-geometry-response.md`, which matters
+  for features shorter than the backwater length and little beyond it.
+- The acceleration that AW describes is already in the channel-and-floodplain hydraulics: as the channel deepens,
+  less of the flow is over bank, so the channel carries more of it.
+
+Aggradation is to be taken next.
+
 ## 4. What is not settled
 
 1. Values. $k_n$ is constrained by data in OTTAR only for the Green River (0.121, medium sand); gravel values are
