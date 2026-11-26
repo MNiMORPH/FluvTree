@@ -118,7 +118,10 @@ Each piece comes with its tests, and each test is shown to fail without the code
 - A baseline discharge for switched-off tributaries (AW: local runoff, never zero); a warning where a segment with
   `Q = 0` joins one with `Q > 0`.
 - The time-stepping remedy for the BDF2 undershoot.
-- Under backwater: water-surface conditions at junctions. (Decided, AW 2026-11-26: a self-formed channel still sets
+- Under backwater, decided (AW 2026-11-26): the branches at a junction share one water-surface elevation (not energy
+  head). Flow is taken as subcritical, with mean velocities near 1 m/s that differ little between branches, so the
+  velocity heads are small. Supercritical flow and significant waterfalls are not treated; that may return with
+  bedrock rivers in general. (Also decided, AW 2026-11-26: a self-formed channel still sets
   its width by its applied bank shear stress against the critical shear stress needed to mobilize the bank material.
   Under backwater that stress comes from the depth and friction slope of the varied flow, so the width proposal is
   made from the hydraulic state and not from `Q` and bed slope alone.)
