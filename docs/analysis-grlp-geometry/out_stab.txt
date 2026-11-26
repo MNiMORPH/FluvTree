@@ -1,0 +1,25 @@
+(1) LINEAR DECAY. case B: Q=200.0 B=1000.0 S0=0.005 L=100000.0 dx=500.0; kappa=(7/6)k_Qs I Q S^(1/6)/(B(1-lambda_p)) = 0.0060843 m2/s
+    perturbation a*cos((m+1/2) pi (x-x0)/L), a = 0.1 m; run for t = 1/(kappa k^2) in 400 steps; expected amplitude ratio exp(-1) = 0.3679
+    m=  0 wavelength=  400.00 km  min local S at t=0: 0.00500 (steady 0.005)  t= 2.111e+04 yr  amplitude ratio=0.3679  max|z-zss| after=0.03679 m
+    m=  1 wavelength=  133.33 km  min local S at t=0: 0.00500 (steady 0.005)  t=      2345 yr  amplitude ratio=0.3679  max|z-zss| after=0.03679 m
+    m=  5 wavelength=   36.36 km  min local S at t=0: 0.00498 (steady 0.005)  t=     174.4 yr  amplitude ratio=0.3681  max|z-zss| after=0.03681 m
+    m= 20 wavelength=    9.76 km  min local S at t=0: 0.00494 (steady 0.005)  t=     12.56 yr  amplitude ratio=0.3711  max|z-zss| after=0.03711 m
+    m= 60 wavelength=    3.31 km  min local S at t=0: 0.00484 (steady 0.005)  t=     1.442 yr  amplitude ratio=0.3957  max|z-zss| after=0.03957 m
+
+(2) DISCHARGE STEP: Q reduced by 30 % (analyst's choice) downstream of the midpoint, case B otherwise.
+    t=0+           up(x=50km): S=0.00500 h=0.980 b=96.4 Qs=0.01695 | down(x=70km): S=0.00500 h=0.980 b=67.5 Qs=0.01186 | max|z-z_final|=92.2 m, min(z-z_final)=-92.2, max=-0.9186
+    t=0.001 T_eq   up(x=50km): S=0.00498 h=0.984 b=95.9 Qs=0.01687 | down(x=70km): S=0.00501 h=0.979 b=67.6 Qs=0.01188 | max|z-z_final|=92.2 m, min(z-z_final)=-92.2, max=-0.9186
+    t=0.01 T_eq    up(x=50km): S=0.00465 h=1.054 b=88.6 Qs=0.01558 | down(x=70km): S=0.00533 h=0.919 b=72.8 Qs=0.01280 | max|z-z_final|=92.2 m, min(z-z_final)=-92.2, max=-0.9186
+    t=0.1 T_eq     up(x=50km): S=0.00444 h=1.104 b=83.9 Qs=0.01475 | down(x=70km): S=0.00569 h=0.861 b=78.5 Qs=0.01381 | max|z-z_final|=83.72 m, min(z-z_final)=-83.72, max=-0.763
+    t=1 T_eq       up(x=50km): S=0.00489 h=1.003 b=93.9 Qs=0.01651 | down(x=70km): S=0.00662 h=0.740 b=93.6 Qs=0.01647 | max|z-z_final|=15.6 m, min(z-z_final)=-15.6, max=-0.1344
+    t=10 T_eq      up(x=50km): S=0.00500 h=0.980 b=96.4 Qs=0.01695 | down(x=70km): S=0.00684 h=0.717 b=97.2 Qs=0.01709 | max|z-z_final|=5.932e-07 m, min(z-z_final)=-5.932e-07, max=-5.107e-09
+    predicted final slope ratio down/up = (1/0.7)^(6/7) = 1.3576
+
+(3) FROZEN-WIDTH SENSITIVITY at the GRLP equilibrium point (Q=200, S=0.005, D=0.05; b frozen at its threshold value)
+    b0=96.38 m, h=0.9799 m, tau*=0.05939 (target 1.2*0.0495=0.05940), Qs_fixed=0.01691 vs k_Qs Q S^(7/6)=0.01695
+    dlnQs/dlnS, width frozen = 6.308 ; width free = 7/6 = 1.167; analytic (7/10)(3/2)(1+eps)/eps = 6.300
+    slope x0.9: frozen-width Qs/Qs0 = 0.4336 (tau*/tau*c = 1.1144); free-width Qs/Qs0 = 0.8843; free-width b/b0 = 0.8843, h/h0 = 1.1111, (b h)/(b h)0 = 0.9826
+    slope x0.8: frozen-width Qs/Qs0 = 0.0475 (tau*/tau*c = 1.0262); free-width Qs/Qs0 = 0.7708; free-width b/b0 = 0.7708, h/h0 = 1.2500, (b h)/(b h)0 = 0.9635
+    slope x0.77: frozen-width Qs/Qs0 = 0.0000 (tau*/tau*c = 0.9991); free-width Qs/Qs0 = 0.7372; free-width b/b0 = 0.7372, h/h0 = 1.2987, (b h)/(b h)0 = 0.9574
+    slope x0.75: frozen-width Qs/Qs0 = 0.0000 (tau*/tau*c = 0.9809); free-width Qs/Qs0 = 0.7149; free-width b/b0 = 0.7149, h/h0 = 1.3333, (b h)/(b h)0 = 0.9532
+    slope factor at which frozen-width transport stops: (1/1.2)^(10/7) = 0.7707
