@@ -177,6 +177,14 @@ model.add(ft.SandBed(D=0.5e-3, n=0.035, tau_crit_bank=6.0,
                      backwater=True, water_level=20.0))
 ```
 
+- With `floodplain=True` the flow runs in a channel of given width and bank
+  height with a flat floodplain beside it (the divided-channel method). The
+  bed elevation `z` is then the valley floor, and the water flows over the
+  thalweg, one bank height below. Water above the bank tops is overbank flow;
+  only the channel's share of the discharge moves bed material, so standing
+  water over the floodplain holds it. The channel is that of the initial bed
+  and is held fixed. Fields: `thalweg`, `bank_height`, `overbank`,
+  `Q_channel` (`docs/DESIGN-thalweg-and-floodplain.md`).
 - `water_level` is the water-surface elevation at base level; the bed elevation
   there, `z_bl`, stays the boundary of the sediment balance. `"normal"` puts the
   outlet at normal depth. If no water level is given, normal depth is assumed and
