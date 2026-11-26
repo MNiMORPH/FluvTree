@@ -49,11 +49,12 @@ assumptions hold. The physics stays in the closures; general code owns geometry 
 
 ## In flight when this was written
 
-- **Field database for Xi** (`docs/analysis-migration-field-data/`): an agent was building it and stopped on a
-  usage limit with `REPORT.md` still `IN PROGRESS`: 11 rows in `rivers.csv`, `SOURCES.md` (the log of what was
-  checked), `xi.py` and `xi_output.txt`. **Not reviewed and not verified.** Next: read it, check the rows against
-  their sources, resume or redo the search from `SOURCES.md`, then report to AW. AW wants to see this before
-  deciding how the widening coefficient and migration relate.
+- **Field database for Xi** (`docs/analysis-migration-field-data/`): the first agent's 11 rows were checked
+  against their sources on 2026-11-27 (`VERIFICATION.md`, committed). A second agent was launched the same day to
+  resume the search from `SOURCES.md`; its additions to `rivers.csv`, `SOURCES.md` and `REPORT.md` are
+  **uncommitted and unreviewed** until checked the same way. Field Xi so far: 0.008 to 0.06 (Powder, Tanana), with
+  the Sacramento anywhere from 0.024 to 0.48 on a modeled flux. Open for AW: Table 2 of the 2013 paper prints
+  Xi = P/q_s with no (1 - lambda_p), against its Eq. 29.
 - **Kim and Jerolmack (2008)**: read in full 2026-11-27 (appendix excepted); notes in
   `analysis-fan-literature/KIM-JEROLMACK-2008.md` and design hole 8. Its width is imposed, so it gives no trigger;
   it gives where channels start (slope maximum), how the channelized phase ends (backfilling from downstream; a
