@@ -36,8 +36,10 @@ class GravelClosure(TransportClosure):
     conductance_exponent = 1 / 6.0    # GRLP's literal (== p - 1, declared exactly)
 
     def __init__(self, D=None, lambda_p=0.35, rho_s=2650.0, rho=1000.0,
-                 g=9.805, epsilon=0.2, tau_star_c=0.0495, phi=3.97):
+                 g=9.805, epsilon=0.2, tau_star_c=0.0495, phi=3.97,
+                 hydraulic_radius=False):
         self.D = D
+        self.hydraulic_radius = bool(hydraulic_radius)
         self.lambda_p = lambda_p
         self.rho_s = rho_s
         self.rho = rho
@@ -69,7 +71,8 @@ class GravelClosure(TransportClosure):
         coeff = 0.17 / (self.g ** 0.5 * self.R ** (5 / 3.0)
                         * (1 + self.epsilon) ** (5 / 3.0)
                         * self.tau_star_c ** (5 / 3.0))
-        return coeff * Q * S ** (7 / 6.0) / self.D ** 1.5
+        b_wide = coeff * Q * S ** (7 / 6.0) / self.D ** 1.5
+        return self._rh_channel_width(b_wide, S) if self.hydraulic_radius else b_wide
 
     def channel_depth(self, S):
         self._require_D()
@@ -95,16 +98,30 @@ class GravelClosure(TransportClosure):
     def flow_depth_fixed_width(self, Q, S, b):
         """Normal depth of flow ``Q`` in a channel of width ``b`` at slope ``S``."""
         self._require_D()
+        if self.hydraulic_radius:
+            return self._rh_flow_depth(Q, S, b)
         return (0.17 * np.asarray(Q, dtype=float) * self.D ** (1 / 6.0)
                 / (np.asarray(b, dtype=float) * self.g ** 0.5
                    * np.abs(S) ** 0.5)) ** (3 / 5.0)
 
     def shields_stress_fixed_width(self, Q, S, b):
         """Shields stress ``tau*_b`` on the bed of a channel of width ``b``."""
-        return (self.flow_depth_fixed_width(Q, S, b) * np.abs(S)
+        return (self.hydraulic_radius_fixed_width(Q, S, b) * np.abs(S)
                 / (self.R * self.D))
 
+    # the two hooks of the hydraulic-radius form (see closures.base)
+
+    def _resistance_coefficient(self):
+        self._require_D()
+        return self.g ** 0.5 / (0.17 * self.D ** (1 / 6.0))
+
+    def _unit_sediment_discharge(self, R_h, S):
+        excess = np.maximum(R_h * S / (self.R * self.D) - self.tau_star_c, 0.0)
+        return self.phi * (self.R * self.g) ** 0.5 * self.D ** 1.5 * excess ** 1.5
+
     def sediment_discharge_fixed_width(self, Q, S, b, intermittency=1.0):
+        if self.hydraulic_radius:
+            return self._rh_sediment_discharge_fixed_width(Q, S, b, intermittency)
         S = np.asarray(S, dtype=float)
         excess = np.maximum(
             self.shields_stress_fixed_width(Q, S, b) - self.tau_star_c, 0.0)
@@ -112,6 +129,8 @@ class GravelClosure(TransportClosure):
                 * (self.R * self.g) ** 0.5 * self.D ** 1.5 * excess ** 1.5)
 
     def friction_slope_fixed_width(self, Q, h, b):
+        if self.hydraulic_radius:
+            return self._rh_friction_slope(Q, h, b)
         return (0.17 * np.asarray(Q, dtype=float) * self.D ** (1 / 6.0)
                 / (np.asarray(b, dtype=float) * self.g ** 0.5
                    * np.asarray(h, dtype=float) ** (5 / 3.0))) ** 2
