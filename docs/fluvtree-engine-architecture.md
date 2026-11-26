@@ -118,6 +118,64 @@ into tier 2. Door-1 rules reuse tier 2 with a different closure; doors 2–3 sit
 on tier 1. Tier 2 is worth factoring out of GRLP eventually, but tier 1 is the
 first and cleanest extraction.
 
+### Tiers 2 and 3 as built: two long-profile solvers and the width selection
+
+*Added 2026-11-26 (branch `feature/general-width`). The paragraph above is the
+design as it stood on 2026-07-29; this section states what the code now does.
+Design: `DESIGN-general-width.md`.*
+
+Tier 2 lives in `fluvtree.solvers` as **two long-profile solvers on one base**.
+
+- **`LongProfileSolver`** (`solvers/base.py`) holds what the two share and no
+  discretization: access to the network's per-segment `x, z, Q, B`; the global
+  node ordering and the topology, built once; the boundaries (`S0` per channel
+  head or a network-level `Q_s_0`, and `z_bl`/`x_bl` at the outlet); the
+  valley-storage geometry (`fluvtree.valley`), through which both solvers
+  conserve stored sediment volume; the two-level BDF2 history; and the warning
+  where a segment with `Q = 0` joins one that carries water.
+- **`DiffusionSolver`** (`solvers/diffusion.py`) is the finite-difference
+  solution of the Exner equation with the power law `Q_s = k_Qs I Q S**p`
+  substituted and expanded – the implicit machinery described above, with Picard
+  iteration. It reads `p`, `conductance_exponent`, `k_Qs`, and `lambda_p` off the
+  closure, and it reproduces GRLP and SRLP. It takes the self-formed channel
+  everywhere.
+- **`FiniteVolumeSolver`** (`solvers/finite_volume.py`) is the same sediment
+  balance in conservative (flux) form. Each node is a cell; each face between
+  neighboring cells carries one sediment flux, which the closure supplies; a
+  cell changes by what crosses its faces. The residual of a cell is its sediment
+  imbalance over the step, and a damped Newton iteration drives it to zero. Each
+  face flux is linearized by its tangent, and the solver takes the slope
+  derivative numerically from the closure's own flux. The face index arrays are
+  built once, and the assembly is vectorized. Because the flux law stays
+  explicit, this solver takes any closure and any mix of self-formed and
+  wall-bound faces. It writes the segment fields `b` (channel width) and
+  `wall_bound` to the graph, and it reads the optional segment field
+  `b_engineered` (an imposed channel width; `nan` where none).
+
+**The closure interface (tier 3)** therefore has two parts. A
+`TransportClosure` supplies (1) the power law that `DiffusionSolver` expands –
+`k_Qs`, `p`, `conductance_exponent`, `sediment_discharge(Q, S)` – and (2) the
+answers to the two questions that `FiniteVolumeSolver` asks: what is the rate
+at a given channel width, `sediment_discharge_fixed_width(Q, S, b)`, and what
+width would the river form on its own, `channel_width(Q, S)`? A closure with no
+self-forming theory sets `self_formed = False`. At `b = channel_width(Q, S)` the
+fixed-width rate must equal the power-law rate. `GravelClosure` and
+`SandClosure` implement both parts.
+
+**The width selection sits between the solver and the closure**, in
+`fluvtree.width`, and holds no physics. In order: (1) an imposed channel width,
+where one is given; (2) otherwise the width that the closure proposes, limited
+to the valley width `B`; (3) otherwise `B`. It also flags where the channel has
+reached its valley walls. The closure never reads `B` and never limits a width.
+
+**The process chooses the solver.** `DiffusionProcess` (and its presets
+`GravelBed` and `SandBed`) takes `valley_confined`, `True` by default, and binds
+`FiniteVolumeSolver`. With `valley_confined=False` it binds `DiffusionSolver`
+and issues `UnconfinedValleyWarning`.
+
+Both solvers take normal flow. Backwater hydraulics are planned as an option
+on `FiniteVolumeSolver` and are not built (`DESIGN-general-width.md`, Sect. 5).
+
 ## GRLP as a process under (A)
 
 `grlp.Network` becomes an **adapter**, not a state owner:
