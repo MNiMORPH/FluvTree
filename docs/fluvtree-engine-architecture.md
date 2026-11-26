@@ -173,8 +173,13 @@ reached its valley walls. The closure never reads `B` and never limits a width.
 `FiniteVolumeSolver`. With `valley_confined=False` it binds `DiffusionSolver`
 and issues `UnconfinedValleyWarning`.
 
-Both solvers take normal flow. Backwater hydraulics are planned as an option
-on `FiniteVolumeSolver` and are not built (`DESIGN-general-width.md`, Sect. 5).
+`DiffusionSolver` takes normal flow. `FiniteVolumeSolver` takes normal flow by
+default, and with `hydraulics=GraduallyVariedFlow(...)` (`fluvtree.hydraulics`) it
+solves the gradually varied water-surface profile together with the bed: the flow
+depths become unknowns beside the bed elevations, and the closure supplies the
+flow resistance (`friction_slope_fixed_width`, `friction_slope_self_formed`).
+Added 2026-11-26 on the branch `feature/backwater`; `DESIGN-general-width.md`,
+Sect. 5a.
 
 ## GRLP as a process under (A)
 

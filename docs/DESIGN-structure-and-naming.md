@@ -136,6 +136,7 @@ expanded.
 | solvers | `DiffusionSolver`, `FiniteVolumeSolver`, `AdvectionSolver` |
 | long-profile solver base | `LongProfileSolver` |
 | width selection | `fluvtree.width` (`select_channel_width`) |
+| hydraulics (added 2026-11-26, branch `feature/backwater`) | `fluvtree.hydraulics` (`GraduallyVariedFlow`, `BackwaterWarning`) |
 | closure interface | `TransportClosure` |
 | transport closures | `GravelClosure`, `SandClosure` |
 | processes | `GravelBed`, `SandBed`, `StreamPower`, `FixedBed`, `Rule` |
