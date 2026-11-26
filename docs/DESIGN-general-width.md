@@ -101,10 +101,11 @@ is off is ignored, with a warning. Project order: backwater before the non-erodi
 Four projects, in AW's order (2026-11-26). Each comes with its tests, and each test is shown to fail without the code
 it tests.
 
-1. **Width** (this branch). (a) Width selection: `B`, `b`, `wall_bound` – done, `fluvtree.width`. (b)
-   `FiniteVolumeSolver`: vectorized assembly, damped Newton, base shared with `DiffusionSolver`. (c) Gravel fixed-width
-   rate. (d) Sand fixed-width rate. (e) `valley_confined` through the processes, with its warning and the grain-size
-   error.
+1. **Width** (this branch). Done: (a) width selection, `fluvtree.width`; (b) `FiniteVolumeSolver` on
+   `LongProfileSolver` (vectorized, damped Newton); (c) gravel and (d) sand fixed-width rates. To do: (e)
+   `valley_confined` through the processes, with its warning and the grain-size error; (f) `DiffusionSolver` moved onto
+   `LongProfileSolver` (a pure move, guarded by the bit-for-bit tests); (g) the warning where a segment with `Q = 0`
+   joins one with `Q > 0`; (h) example runs with a confined gravel-bed river; (i) README and changelog.
 2. **Backwater hydraulics, as an option.** A gradually-varied-flow implementation of the hydraulics step (Sect. 5).
 3. **The non-erodible bed.** `FixedBed` from placeholder to working code: an exponential taper of the transport
    capacity as the cover above the bedrock thins, with the general concept stated and a note on how to make it more
@@ -121,16 +122,25 @@ project 1, and the limit of a cell's outflow to the sediment above its floor in 
 - Analytical: uniform slope for an imposed supply; the threshold slope of Wickert and Schildgen (2019), Eq. 42, for
   zero supply (gravel).
 - Conservation: storage change against boundary fluxes, on single reaches and confluences.
-- Agreement of the two solvers on a self-formed river. Measured on the frozen branch (1,600 nodes, sand): interior
-  nodes agree to 1e-9 m or better; the first ~20 nodes differ by up to 0.095 m, because the two apply the head supply
-  differently. Resolve this first.
-- Parity with `feature/valley-wall-width` on its own test cases and on the research network.
+- Agreement of the two solvers on a self-formed river (1,600 nodes, sand, 22 steps of 5 yr, measured 2026-11-26):
+  nodes 100 onward agree to 8.2e-13 m; the first 20 differ by up to 0.090 m while the profile adjusts, because the head
+  supply is applied differently (a flux into the first cell here; a ghost-node slope in `DiffusionSolver`). Steady
+  states are the same. The finite-volume form conserves the supplied flux exactly; no change is planned.
+- Parity with `feature/valley-wall-width` (4a7b93a, `width_mode="capped"`), measured 2026-11-26 over 20 steps of
+  3e9 s: a single reach switching regime, max difference 4.7e-11 m against 79 m of bed change; a confluence network,
+  2.4e-12 m against 12 m. Parity on the research network waits for the bedrock floor (project 3).
+- Speed (1,600 nodes, 5-yr steps): 3.24 ms per step for `FiniteVolumeSolver` (to 1e-6 m imbalance, about 2 Newton
+  iterations) against 30.55 ms for `DiffusionSolver` (Picard to 1e-9 m change, Python-loop assembly).
 
 ## 9. Open
 
 - Rename of `DiffusionSolver` (Sect. 4).
-- Name of the imposed channel-width input field: `b_imposed` or `b_fixed` (the term of Wickert and Schildgen, 2019);
-  AW to choose. It is not the valley width: it is for a channel known to be narrower than its valley.
+- Decided (AW 2026-11-26): the imposed channel-width field is `b_engineered`. It is not the valley width: it is for
+  a channel whose width is set from outside, narrower than or equal to its valley.
+- The Newton tolerance defaults to 1e-6 m of bed (my choice; AW to confirm). The imbalance cannot go below rounding
+  on the fluxes, about 1e-13 of the sediment a cell passes on in a step: 1e-9 m is unreachable at 50-yr steps on
+  1-km cells of a large sand river.
+- Per-head sediment supply (the frozen branch's handoff asks for it); `Q_s_0` is still one value for all heads.
 - An imposed width wider than the valley raises an error (my choice in `fluvtree.width`; AW to confirm).
 - A baseline discharge for switched-off tributaries (AW: local runoff, never zero); a warning where a segment with
   `Q = 0` joins one with `Q > 0`.
