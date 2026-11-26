@@ -307,6 +307,16 @@ With $\Xi = 1$ and continuous bankfull flow the two test rivers migrate at 6,735
 to the floodplain in 0.012 and 0.908 yr (computed 2026-11-26); both scale as $1/\Xi$, and the times lengthen by the
 inverse of the intermittency.
 
+**The two end members, in AW's words (2026-11-26).** The coefficient says whether all of the sediment moving
+through the river exchanges with the banks, or none of it, or some fraction.
+
+- *All of it* ($\Xi$ of order one): the GRLP limit, in which the floodplain and the channel are tightly coupled.
+- *None of it* ($\Xi = 0$): a channel that lives inside its floodplain. It can incise without limit, leaving the
+  floodplain behind. If it aggrades, it fills its own bed until it is level with the floodplain; the bank height
+  cannot go below zero, so from then on the deposit spreads over the whole surface, through the floodplain's own
+  sediment discharge. This is AW's "channel first, then floodplain" (Sect. 3d): the no-exchange end member, with
+  the constraint $H \ge 0$. If incision returns, the channel may form again.
+
 **Not settled:** how a channel re-forms on a reach that has filled, once the deposit has built out and the slope has
 returned. With no bank height the channel's share of the flow is only $b / B$; whether migration and incision then
 restart by themselves in this scheme has to be tried.
