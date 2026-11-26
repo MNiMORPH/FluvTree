@@ -179,6 +179,42 @@ The times are in years of bankfull flow; the intermittency lengthens them. For t
 comparable with a 5-yr step at bankfull, so there the width would lag even in normal flow unless `k_n` is larger:
 the coefficient needs a value from AW or from OTTAR's calibrations before this is trusted.
 
+## 2e. What OTTAR gives for the response times (an agent's reading, 2026-11-26)
+
+The full report, with source locations, scripts and outputs, is in `docs/analysis-ottar-reading/` (`FINAL.md`). It is
+an agent's reading of the EGUsphere preprint (https://doi.org/10.5194/egusphere-2026-1018), the Overleaf manuscript
+and the OTTAR code (v0.7.0), not reviewed by AW. In brief, and in OTTAR's symbols:
+
+- **No response time is written down** in the preprint or in any draft on disk; the early outline has one sentence on
+  "an exponential decay towards a new steady state". The times below are the agent's linearizations, checked against
+  OTTAR's own numerics.
+- **Widening** is linear in the excess bank stress, the slower of a cohesive law (`k_d`) and a noncohesive law
+  (`k_E`). Linearized about the threshold width it is an exponential relaxation, `db/dt = (b_thr - b) / T_w`, with
+  `T_w = b h_bank / (2 m k h tau_c)` (`m = -dln(h)/dln(b)`, 3/5 for a wide channel). It does not depend on the
+  sediment supply.
+- **Narrowing** is a transport-set rate, not a relaxation: the sum of a suspended-load term (lateral eddy diffusion to
+  the banks, `f_stickiness`) and a bed-load term proportional to the difference in bed-material discharge per unit
+  width between mid-channel and the bank, over the bank height. For bed load,
+  `T_n = b / |db/dt| = 4 (1 - lambda_p) b h_bank / (k_n dq_s)`: the form of Sect. 2d, with bank height for `H`, the
+  flux *difference* for `q_s`, and a coefficient `0.385 k_n(OTTAR) dq_s / q_s`. The rate does not scale with
+  `b - b_eq`, so the approach from above is at a nearly constant rate; and bed-load narrowing stops exactly when the
+  bed falls below the threshold of motion (for gravel, a channel wider than 1.36 threshold widths), while the
+  suspended term falls smoothly and never quite stops.
+- **Equilibrium** in OTTAR is a flux balance of widening against narrowing, with the bank stress slightly above its
+  threshold (1.05 to 1.06 in two cases), not Parker's threshold channel itself.
+- **Coefficients.** `k_n` is constrained by data only for the Green River (0.121, medium sand); gravel values are
+  3e-4 to 5e-3 and weakly constrained or schematic.
+- **Widening is not always fast.** With the calibrated values and gauged hydrographs: about a year for a gravel-bed
+  river with low noncohesive banks (Diamond Fork), but decades for the Green River and a century or more for the
+  Cannon and Minnesota Rivers, where widening starts at a cohesive threshold reached only in floods. At steady
+  discharge, narrowing takes 5 to 60 times as long as widening.
+- **The code and the manuscript disagree** (the first three seen at source in the session): the grain flight time in
+  the noncohesive widening law (`ottar.py` L433-435 computes `sqrt(D g / R)`; the manuscript has
+  `sqrt(D / (R g))`); a factor `1 / (1 - porosity)` in the code's widening rate that the manuscript lacks; the
+  porosity itself (0.35 in the code, "approximately 0.65" in the manuscript's notation list); and the channel flow
+  relation. By the agent's computation the code's noncohesive widening rate is 0.157 of the manuscript's at equal
+  `k_E`, and the calibrated `k_E` belong to the code's form.
+
 ## 3. A reading of them, in two stages
 
 ### Stage 2a: the hydraulics on a channel with a floodplain (standard; buildable now)
