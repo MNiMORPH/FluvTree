@@ -22,6 +22,10 @@ python flux_vs_width.py         # ~1 s
 
 The numbers below are pasted from the output of these runs.
 
+The two solver examples pass `hydraulic_radius=False`: they show the effect of the
+valley walls alone, with the wide-channel laws that `GravelClosure` has by default.
+(A confined `GravelBed` otherwise uses the hydraulic radius.)
+
 ## `gorge.py` – a gravel-bed river through a narrow reach
 
 The valley is 500 m wide except for a 40-m gorge from 40 to 60 km, which is narrower

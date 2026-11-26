@@ -159,7 +159,8 @@ def main():
 
     print("RUNS")
     rn_c = make_network(x, B)
-    confined = GravelBed(rn_c, D=D, valley_confined=True)
+    confined = GravelBed(rn_c, D=D, valley_confined=True,
+                         hydraulic_radius=False)
     z_c = run_to_steady(confined, rn_c, "valley_confined=True ")
     rn_u = make_network(x, B)
     unconfined = GravelBed(rn_u, D=D, valley_confined=False)   # warns: intended
