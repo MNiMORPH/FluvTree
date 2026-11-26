@@ -1,6 +1,8 @@
 # Enhancement (draft): hydraulic radius in place of flow depth in the shear stress
 
-Status: **parked enhancement** (AW, 2026-11-26) – to be filed as a GitHub issue (label: enhancement).
+Status: **step 1 built for normal flow** (branch `feature/hydraulic-radius`, 2026-11-26; AW: "switch over to
+hydraulic radius" for the finite-volume solver). Open: the hydraulic radius under backwater, the rule below the
+discharge floor, and sidewall friction (Sect. "As built" below). Written first as a parked enhancement.
 Related: GRLP issue #20 and `docs/hydraulic_radius_correction.md` in the GRLP repository (the self-formed channel);
 FluvTree issue #1 (the sand-bed singularity at `S -> 0`); `DESIGN-general-width.md` (the finite-volume solver).
 
@@ -46,6 +48,30 @@ numerically. Nothing in the solver changes; each closure's fixed-width rate solv
    are not channel banks. A wall-bound flow may want a sidewall correction (bed and wall stresses partitioned)
    rather than the plain hydraulic radius. The GRLP note makes the matching caveat for the self-formed channel: the
    closure's premise gives out near `b / h = 2`.
+
+## As built (2026-11-26)
+
+- `GravelClosure(..., hydraulic_radius=True)` and `SandClosure(..., hydraulic_radius=True)`; `False` by default and
+  unchanged to the last bit. The closure supplies two hooks, the coefficient of its resistance law
+  `u = K S**0.5 R_h**(2/3)` and its transport rate per unit width at a given `R_h` and slope; the algebra of the
+  rectangular section is shared (`closures/base.py`).
+- Fixed width: the depth is solved from continuity (Newton, from the wide-channel depth); the stress is
+  `rho g R_h S`.
+- Self-formed: the banks hold `R_h` at `channel_depth(S)`; the bed width is the note's closed form; the load is the
+  wide-channel load times `f`. Checked: `f = b / b_wide = R* / h` to 1e-12 (0.988525 for gravel at Q = 100 m3/s,
+  S = 0.005, D = 0.03 m; 0.995954 for the sand test river), and the fixed-width law meets it at the self-formed width.
+- Below the discharge floor `Q_min = 8 u R***2` the width is **held at the floor's own, 4 R\***. This is provisional
+  and mine: properly the width there is inherited from the channel's history, which is step 2 (a tracked channel).
+  With it the load is continuous across the floor (half the wide-channel load there), and a gravel bed stops moving
+  once `R_h` falls below `R* / (1 + epsilon)`.
+- Processes: `GravelBed` and `SandBed` take `hydraulic_radius`; the default is `True` for a river confined by its
+  valley under normal flow, `False` with `valley_confined=False`, and `False` for now with `backwater`.
+- **Not built: the hydraulic radius under backwater.** A self-formed section at a given depth needs its width and
+  friction slope solved together, and below the floor the answer depends on the rule above; with the provisional rule
+  the section relation is not single-valued. Asking for both raises `NotImplementedError`. This is the case AW wants
+  it for (a channel in deep standing water), so it is the next piece, together with the tracked channel bed.
+- The examples in `examples/gravel_confined/` pass `hydraulic_radius=False`, so that they show the effect of the
+  valley walls alone and their figures and numbers stand.
 
 ## Open questions
 

@@ -39,6 +39,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   left hanging above it.
 
 ### Added
+- Hydraulic radius in place of flow depth, as a closure option:
+  `GravelClosure(..., hydraulic_radius=True)`, `SandClosure(..., hydraulic_radius=True)`
+  (rectangular channel, `R_h = b h / (b + 2 h)`, in the flow resistance and the
+  bed stress). The self-formed channel follows the hydraulic-radius correction
+  of GRLP issue #20: the load is the wide-channel load times `f = R_h / h`, and
+  no self-formed channel exists below `minimum_self_formed_discharge(S)`.
+  `GravelBed` and `SandBed` take `hydraulic_radius`, on by default for a river
+  confined by its valley under normal flow (**this changes confined results by
+  the factor `f`**), off with `valley_confined=False`, and not yet available
+  with `backwater`.
 - Backwater hydraulics, as an option: `fluvtree.hydraulics.GraduallyVariedFlow`,
   the steady gradually varied water-surface profile by the standard step method.
   `FiniteVolumeSolver(hydraulics=...)` solves the flow depths together with the

@@ -125,6 +125,16 @@ sediment discharge:
 - sand: Engelund–Hansen on the Manning depth,
   `Q_s = k_w Q**1.7 b**-0.7 S**1.65`.
 
+**Hydraulic radius.** For a river confined by its valley, `GravelBed` and
+`SandBed` use the hydraulic radius of a rectangular channel in place of the flow
+depth in the flow resistance and the bed stress (`hydraulic_radius=True`, the
+default when confined under normal flow). A self-formed channel then carries the
+wide-channel load times `f = R_h / h`, slightly below 1 for a wide river, and no
+self-formed channel exists below a discharge floor, where it would be narrower
+than twice its depth. `valley_confined=False` keeps the depth, as GRLP and SRLP
+do. With `backwater` the hydraulic radius is not yet available
+(`docs/ENHANCEMENT-hydraulic-radius.md`).
+
 **No water, no sediment.** In the `FiniteVolumeSolver`, a branch with `Q = 0`
 carries no sediment. Where such a branch joins one that carries water, both
 solvers warn: the bed of the dry branch cannot follow the junction and may be

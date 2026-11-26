@@ -137,7 +137,8 @@ def run(x, engineered, dts=None):
     ends when the bed stops changing (STEADY_RATE); otherwise the given steps are
     taken. Returns the history: times [s], bed profiles, and face states."""
     rn = make_network(x, engineered)
-    process = GravelBed(rn, D=D, valley_confined=True)
+    process = GravelBed(rn, D=D, valley_confined=True,
+                        hydraulic_radius=False)
     hist = dict(t=[0.0], z=[rn.get_segment_field(0, "z").copy()],
                 S_mid=[S_INITIAL], S_min=[S_INITIAL], S_max=[S_INITIAL],
                 b_mid=[float(process.solver.face_state()["b"][MID])], dt=[])
