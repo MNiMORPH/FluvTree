@@ -144,14 +144,22 @@ First version: $\Xi$ and the widening scale as required inputs with no defaults;
    and responds $B/b$ times faster, and a filling channel loses capacity as it fills, which speeds the filling.
    The implicit solve and its step control exist; the bound $H \ge 0$ makes the BDF2 overshoot
    (`ISSUE-bdf2-overshoot.md`) more exposed. Proposed: backward Euler for case 2 until that issue is settled.
-8. **A channel on a filled surface that is still receiving sediment.** With $H = 0$ the flow is valley-wide and
-   shallow, and for gravel it is below the threshold of motion (transport stops at 1.36 threshold widths). Then
-   nothing moves, the exchange is zero, and no channel can grow; the reach can only steepen until sheet flow moves
-   gravel. Nature would channelize sooner. AW's 2:1 rule starts a channel on net erosion; it does not cover this
-   case. For $\Xi$ in the measured range the prototype's channel never fills in a normally aggrading reach, so the
-   hole bites for small $\Xi$ and where a reach regrades behind a backwater. A candidate rule: a channel exists
-   wherever a threshold channel is viable at the friction slope (discharge above the floor $Q_\mathrm{min}$ of the
-   hydraulic-radius correction). Not decided.
+8. **A channel on a filled surface that is still receiving sediment** (AW's answer, 2026-11-26; to be tested).
+   With $H = 0$ the flow is valley-wide and shallow, and for gravel it is below the threshold of motion. The deposit
+   is then spread uniformly over the cell (the valley-averaged form of a fan built from the channel mouth), there is
+   no defined channel, and the surface steepens. For the two test rivers the slope at which such a sheet carries
+   the load is 3.27 (gravel) and 2.45 (sand) times the channel's slope. AW: this steepening is real. "The slope will
+   become steep enough that sediment will start to be able to move, and that will create a low point. Water will
+   converge on that low point, and that will be an incipient new channel, such that we get a steep sheet flow
+   surface, and then we have incision and lateral migration to a lower channelized surface. So it has to steepen to
+   get to the threshold of initiation of motion, and then it can channelize." AW points to the alluvial-fan
+   experiments of Paola and others at St. Anthony Falls Laboratory as analogs (being looked up).
+   *In the model:* once the sheet moves sediment, the exchange of Sect. 5 is no longer zero; it takes sediment from
+   a strip and builds the surface beside it, the strip deepens, and it draws more of the flow, since conveyance rises
+   faster than depth. So the design may channelize by itself at the onset of motion, with the new channel beginning
+   in its 2:1 form (Sect. 7), now for the onset of motion as well as for net erosion. Whether an incipient channel
+   grows or refills has to be run. The steep sheet is then a phase at the delta front, not the state of the whole
+   filled reach. The earlier candidate (a channel wherever a threshold channel is viable) is set aside.
 9. **One coefficient or two.** The migration relation and OTTAR's bed-load narrowing have the same form, but their
    measured coefficients are far apart: $\Xi$ of 0.06 to 1 in the laboratory against $k_n$ of 3e-4 to 5e-3 for
    gravel in OTTAR's calibrations, which would make narrowing a thousand times slower than migration. They come
