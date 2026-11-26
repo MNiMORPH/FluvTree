@@ -71,3 +71,26 @@ class TransportClosure(object):
     def channel_depth(self, S):
         """Channel flow depth ``h`` (model-specific)."""
         raise NotImplementedError
+
+    # ---- fixed width: the channel width is given, not self-formed ----
+    #
+    # The width-selection code (``fluvtree.width``) chooses the channel width from
+    # the valley width, ``channel_width`` above (this closure's proposal), and any
+    # imposed width, then asks the closure for its rate at that width. All of the
+    # physics -- flow resistance, the transport law, thresholds -- stays here.
+
+    #: ``False`` for a closure with no self-forming theory (``channel_width`` is
+    #: then never asked for, and the channel fills its valley or an imposed width).
+    self_formed = True
+
+    def sediment_discharge_fixed_width(self, Q, S, b, intermittency=1.0):
+        """Sediment discharge at discharge ``Q``, slope ``S`` and a given channel
+        width ``b``, signed by the slope. At ``b = channel_width(Q, S)`` it must
+        equal ``sediment_discharge(Q, S)``."""
+        raise NotImplementedError(
+            "%s has no fixed-width transport law" % type(self).__name__)
+
+    def flow_depth_fixed_width(self, Q, S, b):
+        """Normal depth of flow ``Q`` in a channel of width ``b`` at slope ``S``."""
+        raise NotImplementedError(
+            "%s has no fixed-width flow depth" % type(self).__name__)
