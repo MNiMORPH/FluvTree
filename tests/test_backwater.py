@@ -139,7 +139,8 @@ def test_first_step_conserves_sediment_with_backwater():
     dt = 5 * YR
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        solver.evolve(nt=1, dt=dt, tol=1e-9)            # first step: backward Euler
+        # exactly one step, the first: backward Euler
+        solver.evolve(nt=1, dt=dt, tol=1e-9, step_control=False)
     z1 = rn.get_segment_field(0, "z")
     L = np.empty(x.size)
     L[1:-1] = 0.5 * (x[2:] - x[:-2])
@@ -215,15 +216,77 @@ def test_bed_stays_smooth_from_node_to_node():
 
 @pytest.mark.parametrize("engineered, most", [(True, 10), (False, 25)])
 def test_coupled_newton_converges_without_warnings(engineered, most):
-    """Quadratic convergence in a channel of engineered width. Where sections
-    switch between self-formed and wall-bound the flux has a kink, and the damped
-    iteration takes more steps to cross it (it still converges)."""
+    """One step per call. Quadratic convergence in a channel of engineered width.
+    Where sections switch between self-formed and wall-bound the flux has a kink,
+    and on this coarse grid the damped iteration takes more steps to cross it (it
+    still converges)."""
     rn, solver, hyd, x, x_bl = _reach(water_level=3 * H_N, engineered=engineered)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         for _ in range(6):
+            solver.evolve(nt=1, dt=5 * YR, step_control=False)
+            assert solver.last_iterations <= most and solver.last_substeps == 1
+
+
+# --------------------------------------------------------------------------- #
+# Step-size control
+# --------------------------------------------------------------------------- #
+
+def test_step_control_carries_the_wall_bound_transition_on_a_fine_grid():
+    """500-m nodes and 5-yr steps onto a newly raised water level: the place where
+    the channel meets its valley walls would cross many cells in one step, and
+    single steps do not converge (3 of the first 8 measured). The step is chosen
+    from one trial linear solve so that it crosses about one cell."""
+    rn, solver, hyd, x, x_bl = _reach(dx=500.0, water_level=3 * H_N)
+    t0 = rn.graph.graph.get("t", 0.0)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")                  # no step left unconverged
+        for _ in range(3):
             solver.evolve(nt=1, dt=5 * YR)
-            assert solver.last_iterations <= most
+            assert solver.last_substeps > 5 and solver.last_iterations <= 10
+    assert rn.graph.graph["t"] - t0 == pytest.approx(3 * 5 * YR)   # dt is honored
+
+
+def test_single_steps_fail_on_that_fine_grid_without_step_control():
+    rn, solver, hyd, x, x_bl = _reach(dx=500.0, water_level=3 * H_N)
+    with pytest.warns(RuntimeWarning, match="did not converge"):
+        solver.evolve(nt=2, dt=5 * YR, step_control=False)
+
+
+def test_no_transition_means_no_shortening():
+    rn, solver, hyd, x, x_bl = _reach(water_level=3 * H_N, engineered=True)
+    solver.evolve(nt=1, dt=5 * YR)
+    assert solver.last_substeps == 1
+
+
+def test_a_step_that_does_not_converge_is_retaken_shorter():
+    """An engineered channel (no transition, so no shortening ahead) with too few
+    iterations allowed for a 5-yr step: the step is halved until it converges."""
+    rn, solver, hyd, x, x_bl = _reach(water_level=3 * H_N, engineered=True)
+    with pytest.warns(RuntimeWarning, match="did not converge"):
+        solver.evolve(nt=1, dt=5 * YR, max_iter=3, step_control=False)
+    rn, solver, hyd, x, x_bl = _reach(water_level=3 * H_N, engineered=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        solver.evolve(nt=1, dt=5 * YR, max_iter=3)
+    assert solver.last_substeps > 1
+
+
+def test_steps_grow_by_at_most_ten_percent():
+    rn, solver, hyd, x, x_bl = _reach(dx=500.0, water_level=3 * H_N)
+    taken = []
+    newton = solver._newton_coupled
+
+    def record(z, h, a, Vhist, dt, *args):
+        out = newton(z, h, a, Vhist, dt, *args)
+        if out[3]:
+            taken.append(dt)
+        return out
+
+    solver._newton_coupled = record
+    solver.evolve(nt=2, dt=5 * YR)
+    ratio = np.array(taken[1:]) / np.array(taken[:-1])
+    assert len(taken) > 10 and ratio.max() <= 1.1 * (1 + 1e-12)
 
 
 # --------------------------------------------------------------------------- #
