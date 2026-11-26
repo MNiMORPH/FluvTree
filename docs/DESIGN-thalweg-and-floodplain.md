@@ -67,6 +67,45 @@ incision, which is what lets one representative elevation stand for the cross-se
 self-formed and bankfull, so the representative elevation and the bankfull water surface move together; (4) fine
 sediment carries no volume in the balance.
 
+## 2b. A second set of ideas: channel, floodplain, and the partitioning of sediment (AW, 2026-11-26)
+
+> Any expansion upon this that's well-principled should be made to be consistent with this principle of the
+> bankfull hydraulic geometry and equilibrium with gravel bed channel.
+
+A fully transient channel, with lateral and downstream stress distributions solved and a full sediment transport
+profile, is wanted and is saved for later. For now, as AW gives it:
+
+- The channel carries bed material load at its transport capacity, and in addition a finer suspended load with a
+  concentration and a characteristic grain size. That finer load is what can deposit on the floodplain, to allow
+  vertical aggradation.
+- In a sand-bed river there may be both sandy and fine material carried high in the flow; in a gravel-bed river,
+  fine material only. The Rouse number says which. For a representative class of fines it may be so low that the
+  concentration is uniform over the depth, and need not be computed each time step.
+- When the channel is filled just to its brim under normal bankfull flow, it transports material as in GRLP.
+- In a backwater that floods it, the channel starts to fill in its own bed, and some of the channel's sediment moves
+  laterally onto the floodplain: channel deposition to keep continuity through the channel, and lateral diffusion of
+  sediment away from the channel to build up the floodplain.
+- A floodplain with one elevation builds up uniformly, by how much sediment goes in.
+- Where floodplains carry sediment there is a floodplain sediment discharge: another field beside the channel's
+  sediment discharge, usually zero, whose divergence changes the floodplain's elevation.
+
+AW notes that there are holes in this, to be described.
+
+**On the Rouse number (computed 2026-11-26).** In a self-formed channel at bankfull the banks hold the boundary
+shear stress at their threshold, so the shear velocity does not depend on discharge or slope: it is a constant of
+the closure. With `P = w_s / (kappa u*)`, `kappa = 0.41`, and settling velocities from the Ferguson and Church form
+(coefficients 18 and 1; from memory, to be verified):
+
+| | u* [m/s] | 4 um | 20 um | 62 um | 125 um | 500 um |
+|---|---|---|---|---|---|---|
+| gravel, D = 0.03 m, at S = 0.002, 0.005 and 0.01 | 0.1698 | 0.000 | 0.005 | 0.045 | 0.159 | 1.020 |
+| sand, bank stress 6 Pa, at S = 5e-5, 1.5e-4 and 5e-4 | 0.0849 | 0.000 | 0.010 | 0.091 | 0.318 | 2.042 |
+
+So for silt and clay the Rouse number is far below 0.1 (a uniform profile), and for a given grain size it is one
+number per closure for every self-formed bankfull section: it need not be computed each step. It changes only where
+the flow is no longer the bankfull self-formed flow (wall-bound, engineered, or in a backwater), where the shear
+velocity falls and the fines begin to settle.
+
 ## 3. A reading of them, in two stages
 
 ### Stage 2a: the hydraulics on a channel with a floodplain (standard; buildable now)
