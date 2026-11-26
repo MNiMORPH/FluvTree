@@ -33,8 +33,9 @@ A closure never reads `B` or the bed elevation, and never limits a width.
 ## 3. The switch: `valley_confined`
 
 `valley_confined=True` is the default: every river honors its valley width. `valley_confined=False` returns to the
-GRLP and SRLP behavior (self-formed width everywhere) and issues one warning when the solver is built; the field `b` is
-still filled, so output shows where the channel exceeds its valley. `B` is never set to infinity to mean "no walls",
+GRLP and SRLP behavior and issues one warning when the process is set up, in AW's wording (2026-11-26): all
+long-profile evolution will be calculated using a self-formed river hydraulic geometry, even where it exceeds the
+valley width; no check will be made. Accordingly the unconfined processes write no `b` and compare nothing with `B`. `B` is never set to infinity to mean "no walls",
 because `B` is also the storage width.
 
 Consequences of the default:
@@ -102,8 +103,8 @@ Four projects, in AW's order (2026-11-26). Each comes with its tests, and each t
 it tests.
 
 1. **Width** (this branch). Done: (a) width selection, `fluvtree.width`; (b) `FiniteVolumeSolver` on
-   `LongProfileSolver` (vectorized, damped Newton); (c) gravel and (d) sand fixed-width rates. To do: (e)
-   `valley_confined` through the processes, with its warning and the grain-size error; (f) `DiffusionSolver` moved onto
+   `LongProfileSolver` (vectorized, damped Newton); (c) gravel and (d) sand fixed-width rates; (e) `valley_confined` through
+   `GravelBed`, `SandBed` and `DiffusionProcess`, with its warning and the grain-size error. To do: (f) `DiffusionSolver` moved onto
    `LongProfileSolver` (a pure move, guarded by the bit-for-bit tests); (g) the warning where a segment with `Q = 0`
    joins one with `Q > 0`; (h) example runs with a confined gravel-bed river; (i) README and changelog.
 2. **Backwater hydraulics, as an option.** A gradually-varied-flow implementation of the hydraulics step (Sect. 5).
@@ -140,6 +141,8 @@ project 1, and the limit of a cell's outflow to the sediment above its floor in 
 - The Newton tolerance defaults to 1e-6 m of bed (my choice; AW to confirm). The imbalance cannot go below rounding
   on the fluxes, about 1e-13 of the sediment a cell passes on in a step: 1e-9 m is unreachable at 50-yr steps on
   1-km cells of a large sand river.
+- Gravel attrition (Sternberg fining) under confinement: its sink is written for the self-formed flux, so for now it is
+  refused with `valley_confined=True`.
 - Per-head sediment supply (the frozen branch's handoff asks for it); `Q_s_0` is still one value for all heads.
 - An imposed width wider than the valley raises an error (my choice in `fluvtree.width`; AW to confirm).
 - A baseline discharge for switched-off tributaries (AW: local runoff, never zero); a warning where a segment with
