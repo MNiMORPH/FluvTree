@@ -285,6 +285,28 @@ $$\frac{\dot\zeta}{N_b} = \frac{4\,\Xi}{k_n}\,\frac{q_s}{\Delta q_s}\,\frac{H}{h
 a constant times two ratios that are near one for a gravel channel at bankfull. One coefficient could then serve
 for both (algebra only; not yet checked against either code's numbers).
 
+**The coefficient $\Xi$ is that of Wickert et al. (2013)** ("River channel lateral mobility: metrics, time scales,
+and controls", read 2026-11-26 from the PDF in `~/Dropbox/references/`). Their Eq. 29:
+
+$$P_\mathrm{mig} = \Xi\,\frac{1}{1-\lambda_p}\,q_s = \Xi\,\frac{1}{1-\lambda_p}\,\frac{Q_s}{\bar b\,\bar h},$$
+
+the lateral migration rate as a dimensionless constant times the downstream sediment flux, with $\bar b$ the mean
+width of the channel system and $\bar h$ the mean flow depth. The paper describes $\Xi$ as the "ratio of channel
+mobility to sediment flux", lowered by bank stabilization (vegetation, consolidated banks) and raised by channel
+curvature. GRLP's `valley-realism` code uses the same relation with $\bar b$ replaced by a reference length
+(1 m by default), which changes the size of $\Xi$ by the channel width; the forms in this note use the paper's.
+
+Values, from the paper's Table 2 as extracted from the PDF (the column was identified by the text's statements that
+$\Xi$ is unity in experiment BV-1 and falls by a factor of 2.6 with vegetation; to be confirmed against the printed
+table): 0.06 to 1.02 over nine experiments, with 1.02 for the unvegetated braided experiment and 0.39 for its
+vegetated counterpart, and the experimental deltas at the low end. These are laboratory systems in noncohesive
+sand. So $\Xi$ of order 0.1 to 1 is measured, not merely a numerical device; values for field rivers with cohesive
+or vegetated banks would be expected to be lower, and the paper gives none.
+
+With $\Xi = 1$ and continuous bankfull flow the two test rivers migrate at 6,735 and 2,352 m/yr and hand a deposit
+to the floodplain in 0.012 and 0.908 yr (computed 2026-11-26); both scale as $1/\Xi$, and the times lengthen by the
+inverse of the intermittency.
+
 **Not settled:** how a channel re-forms on a reach that has filled, once the deposit has built out and the slope has
 returned. With no bank height the channel's share of the flow is only $b / B$; whether migration and incision then
 restart by themselves in this scheme has to be tried.
