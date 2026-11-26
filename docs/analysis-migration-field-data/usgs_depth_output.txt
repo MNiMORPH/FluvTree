@@ -1,0 +1,14 @@
+parameters: BAND = +/- 25 % of Q_ref (choice of this analysis); 1 ft = 0.3048 m
+
+site USGS-06324500  Powder River at Moorhead, MT
+  Q_ref = 5600 ft^3/s = 158.6 m^3/s  (bankfull = 1.5-yr flood, Martinson (1984) USGS WRIR 83-4128, abstract and p. 22-24)
+  records returned by API: 568; years kept: 1939-1978
+  measurements kept by the mask: 4
+  date          Q ft3/s  width ft   area ft2     depth ft
+  1975-06-21       5330       155        944         6.09
+  1977-05-17       4670       167        821         4.92
+  1978-05-22       6800       226       1610         7.12
+  1978-05-23       5740       220       1390         6.32
+  median width at the measuring section = 59.0 m
+  median mean depth (area/width)        = 1.89 m
+  gauge lon, lat (API geometry) = -105.8784, 45.0572
