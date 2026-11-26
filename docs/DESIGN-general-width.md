@@ -87,6 +87,52 @@ level is optional and must lie above the bed. With none given, the outlet is at 
 the string `"normal"` selects normal depth on purpose and silences the warning. A water level given while backwater
 is off is ignored, with a warning. Project order: backwater before the non-erodible bed; the research runs wait.
 
+### 5a. Backwater as built (branch `feature/backwater`, 2026-11-26)
+
+`fluvtree.hydraulics.GraduallyVariedFlow`, passed to `FiniteVolumeSolver` as `hydraulics`, or switched on at the
+process level with `backwater=True` and `water_level` (an elevation at base level, or `"normal"`).
+
+- **Method.** The standard step method: between each cross-section (node) and the next one downstream the energy
+  head `z + h + u**2 / 2g` falls by the mean of the two friction slopes times the channel length. Subcritical flow,
+  anchored at the outlet. A tributary's last section steps down to the trunk's first section like any other pair, so
+  the branches at a junction share the water surface of the trunk section below them.
+- **The closure gives the resistance.** `friction_slope_fixed_width(Q, h, b)` (Manning for sand, Manning–Strickler
+  for gravel) where the width is given; `friction_slope_self_formed(h)` where the channel is self-formed, whose banks
+  stay at their threshold so that `h S_f` is fixed (AW's rule for the self-formed width under backwater).
+- **The bed and the water surface are solved together** (AW, 2026-11-26: the evolving bed must feed back into the
+  water-surface slopes within the iteration). The depths are unknowns beside the bed elevations; the sediment balance
+  of every cell and the step equation of every node form one sparse system, solved by the same damped Newton
+  iteration. A first version re-solved the profile inside each residual with a Jacobian that knew only the local bed
+  slope; it stalled at an imbalance of 2.5 m on the first test and was replaced.
+- **Sediment leaves each cell at the transport capacity of its own section.** A flux taken from the energy slope
+  between two sections does not feel a bed that is high at one node and low at the next, and the bed grew a
+  node-to-node sawtooth (7 % of the bed change far upstream of a backwater). The capacity at the section feels the
+  depth there and planes it off.
+- **Checks** (`tests/test_backwater.py`): uniform flow recovered to 1e-9; an M1 curve behind a water level of three
+  normal depths against an independent integration of `dh/dx = (S0 - S_f) / (1 - Fr**2)`, with errors of 2.1e-3,
+  5.2e-4 and 1.3e-4 m at node spacings of 4, 2 and 1 km (second order); conservation to 1e-8; the normal-flow steady
+  state.
+
+**Known limit: the switch between self-formed and wall-bound sections.** The flux has a kink there, and the damped
+iteration crawls across it. Measured on a 400-km sand reach, 5-yr steps onto a newly raised water level:
+
+| sections | 1-km nodes | 500-m nodes | 250-m nodes |
+|---|---|---|---|
+| engineered width (no switch) | 5 to 8 iterations | 5 to 8 | 5 to 9 |
+| self-formed in a 1,500-m valley (switching) | 23 to 37 | 49 to 50, 3 of 4 steps unconverged | 50, all 4 unconverged |
+| the same with a smooth switch (below) | – | 5 to 7 | 5 to 7 |
+
+A smooth minimum of the self-formed and valley widths, `b = (b_self**-k + B**-k)**(-1/k)` with `k = 20`, tried and
+not kept, restores 5 to 7 iterations at every spacing. It changes the answer: the bed at x = 300 km after 20 yr is
+18.6217 m against 18.7227 m with the sharp switch (201 nodes). `k` is a modeling choice, so it is AW's to make.
+
+**A consequence of the self-formed rule in standing water, for AW.** With the banks held at threshold, a self-formed
+channel in deep water becomes narrow and keeps carrying sediment. Before any deposition, behind water three normal
+depths deep, the outlet section is 487.7 m wide in a 1,500-m valley and passes 22.7 % of the supply; at 10 normal
+depths, 118.7 m and 8.26 %; at 30, 32.8 m and 3.30 %. A lake would be expected to hold all of the bed material and to
+fill its valley from wall to wall. Whether standing water should switch a section to the valley width is open
+(`ENHANCEMENT-lakes-and-fine-sediment.md`).
+
 ## 6. Closures
 
 - **Gravel**, fixed width: Wickert and Schildgen (2019), Sect. 2.2.
@@ -109,7 +155,8 @@ it tests.
    `LongProfileSolver` (a pure move, guarded by the comparisons with GRLP and SRLP); (g) a face with `Q = 0` carries
    nothing, and a warning where such a segment joins one with flow; (i) README, changelog, naming spec, architecture
    note and parity addendum. In hand: (h) example runs with a confined gravel-bed river (`examples/gravel_confined/`).
-2. **Backwater hydraulics, as an option.** A gradually-varied-flow implementation of the hydraulics step (Sect. 5).
+2. **Backwater hydraulics, as an option.** Built on the branch `feature/backwater` (Sect. 5a), with one known limit
+   and one physics question for AW, both stated there.
 3. **The non-erodible bed.** `FixedBed` from placeholder to working code: an exponential taper of the transport
    capacity as the cover above the bedrock thins, with the general concept stated and a note on how to make it more
    realistic (Sect. 10).
