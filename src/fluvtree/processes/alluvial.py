@@ -70,6 +70,12 @@ class DiffusionProcess(Process):
         ``False``: the self-formed hydraulic geometry everywhere, as in GRLP and
         SRLP (the :class:`DiffusionSolver`), with a warning; no check is made
         against the valley width.
+    hydraulic_radius : bool, optional (on ``GravelBed`` and ``SandBed``)
+        Use the hydraulic radius of a rectangular channel in place of the flow depth
+        in the flow resistance and the bed stress (see ``fluvtree.closures.base``).
+        Default: ``True`` for a river confined by its valley under normal flow;
+        ``False`` with ``valley_confined=False`` (GRLP and SRLP use the depth) and,
+        for now, with ``backwater``.
     backwater : bool, optional
         ``False`` (default): normal flow, the friction slope equal to the bed slope.
         ``True``: gradually varied flow by the standard step method
@@ -108,6 +114,17 @@ class DiffusionProcess(Process):
         self.valley_confined = bool(valley_confined)
         self.backwater = bool(backwater)
         self._hydraulics = None
+        if getattr(closure, "hydraulic_radius", False):
+            if not self.valley_confined:
+                raise ValueError(
+                    "hydraulic_radius=True needs valley_confined=True: with "
+                    "valley_confined=False the river follows the wide-channel power "
+                    "law of GRLP and SRLP")
+            if self.backwater:
+                raise NotImplementedError(
+                    "backwater with the hydraulic radius is not yet built (the "
+                    "self-formed section at a given depth, and its width below the "
+                    "discharge floor); pass hydraulic_radius=False")
         if self.backwater:
             if not self.valley_confined:
                 raise ValueError("backwater needs valley_confined=True")
@@ -197,8 +214,11 @@ class GravelBed(DiffusionProcess):
     def __init__(self, network=None, D=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
                  valley_confined=True, backwater=False, water_level=None,
-                 **closure_kwargs):
-        super().__init__(network, GravelClosure(D=D, **closure_kwargs),
+                 hydraulic_radius=None, **closure_kwargs):
+        if hydraulic_radius is None:
+            hydraulic_radius = bool(valley_confined) and not backwater
+        super().__init__(network, GravelClosure(D=D, hydraulic_radius=hydraulic_radius,
+                                                **closure_kwargs),
                          tol=tol, niter=niter, gravel_attrition=gravel_attrition,
                          uplift=uplift, source_sink=source_sink,
                          valley_confined=valley_confined, backwater=backwater,
@@ -216,10 +236,13 @@ class SandBed(DiffusionProcess):
     def __init__(self, network=None, D=None, n=None, tau_crit_bank=None,
                  tol=None, niter=None, uplift=None, source_sink=None,
                  valley_confined=True, backwater=False, water_level=None,
-                 **closure_kwargs):
+                 hydraulic_radius=None, **closure_kwargs):
+        if hydraulic_radius is None:
+            hydraulic_radius = bool(valley_confined) and not backwater
         super().__init__(
             network,
-            SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank, **closure_kwargs),
+            SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank,
+                        hydraulic_radius=hydraulic_radius, **closure_kwargs),
             tol=tol, niter=niter, uplift=uplift, source_sink=source_sink,
             valley_confined=valley_confined, backwater=backwater,
             water_level=water_level)
