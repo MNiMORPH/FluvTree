@@ -18,6 +18,8 @@ it means.
 Provenance: SRLP (MNiMORPH/SRLP) -- sand-bed transport, Manning friction.
 """
 
+import numpy as np
+
 from fluvtree.closures.base import TransportClosure
 
 
