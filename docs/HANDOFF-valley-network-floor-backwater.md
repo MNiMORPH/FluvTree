@@ -116,3 +116,18 @@ found in research runs will be appended below as dated entries (documentation on
 ### Issue log (appended by the research session)
 - 2026-11-27: Picard non-convergence and BDF2 floor undershoot (section 3.2); worked around in the skills' runner.
 - 2026-11-27: FluvTree accepts Q = 0 on a segment (switched-off spillway) with S0 = 0 at its head: tested (5f6dfdb).
+- 2026-11-27: **Picard diverges at a hanging tributary junction.** Network: Minnesota-Mississippi + St. Croix +
+  Moose Lake-Kettle (MississippiTerraces `paleoflow/moose_lake_outlet/network_outlets_net.json`). While the Kettle branch was
+  switched off (Q = 0), the St. Croix trunk cut down, leaving the Kettle's last node 42.4 m above the confluence node over
+  0.7 km (slope ~0.06). Switching 20,000 m3/s onto the Kettle, Picard iterates swing by hundreds of meters (nodes 73-77 of
+  that segment: +205, -179, +503 m between iterations 40-42) and do not converge even at 0.05-yr steps: the skills' runner
+  logged 7,631 halvings and 7,676 steps accepted unconverged over 1,200 yr, and the Kettle ended 0.59 m below bedrock.
+  Reproduce: `python paleoflow/moose_lake_outlet/repro_picard_divergence.py` from the MississippiTerraces repo root
+  (FluvTree at 5f6dfdb). Likely causes (hypotheses): a lagged-conductance Picard on a capacity that is enormous at that
+  slope (Engelund-Hansen ~ S^(5/6) self-formed, S^1.65 wall-bound) and switches with the regime, plus the adverse-slope cut-off
+  and the cover factor near bedrock spikes (bedrock floor in the lower Kettle varies by tens of m between 1-km nodes).
+  Directions: Newton on the slope part or under-relaxation; a knickpoint treatment (capacity capped at critical flow, Fr = 1,
+  where normal flow is not valid anyway); smoothing the floor to the grid scale. Research side: avoid hanging junctions in
+  initial and switched states until this is fixed.
+- 2026-11-27: **BDF2 is not bound-preserving at the floor** (detailed in section 3.2): a converged step left a node 0.30 m
+  below bedrock; the runner retakes such steps as backward Euler. Asked for: a bound-preserving time step where cover is thin.
