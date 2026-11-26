@@ -1,12 +1,19 @@
 """
-Physics-named long-profile processes on the diffusion solver.
+Physics-named long-profile processes: a transport closure on a long-profile solver.
 
-``DiffusionProcess`` drives the :class:`DiffusionSolver`
-directly on the canonical :class:`RiverNetwork`: the solver walks the graph's own
-``x, z, Q, B`` fields, topology, and boundaries -- there is no separate engine
-object to build and no ``z`` to pull/push, because the solver reads and writes the
-graph in place. The transport **closure** selects the physics; ``GravelBed``
-and ``SandBed`` are thin presets.
+``DiffusionProcess`` drives a long-profile solver directly on the canonical
+:class:`RiverNetwork`: the solver walks the graph's own ``x, z, Q, B`` fields,
+topology, and boundaries -- there is no separate engine object to build and no
+``z`` to pull/push, because the solver reads and writes the graph in place. The
+transport **closure** selects the physics; ``GravelBed`` and ``SandBed`` are thin
+presets.
+
+**The river honors its valley width by default** (``valley_confined=True``): the
+:class:`FiniteVolumeSolver` lets the channel take its self-formed width until that
+would exceed the valley width ``B``, where the flow becomes wall-bound.
+``valley_confined=False`` returns to GRLP and SRLP -- the :class:`DiffusionSolver`,
+with the self-formed hydraulic geometry everywhere, even where it exceeds the valley
+width -- and says so in a warning. See docs/DESIGN-general-width.md.
 
 "Gravel"/"sand" are conventional shorthand -- the real discriminators are bank
 stability (noncohesive grain-threshold vs cohesive mud banks) and form drag; see
@@ -17,21 +24,35 @@ published ``grlp`` for cross-validation. Here the solver lives inside FluvTree a
 a closure picks the model, so gravel and sand are the *same* process.
 
 Time integration is **BDF2** (second-order, as in GRLP), self-started with one
-lower-order step. The nonlinear conductance is relinearized by Picard iteration: by
-default iterate-to-convergence (``tol``) -- GRLP's default; pass ``niter`` for a
+lower-order step. Confined, each step is solved by damped Newton iteration to
+``tol``. Unconfined, the nonlinear conductance is relinearized by Picard iteration:
+by default iterate-to-convergence (``tol``) -- GRLP's default; pass ``niter`` for a
 fixed count instead. Note sand still needs a sloped initial ``z`` (its conductance
 is singular at ``S = 0``; see the parked issue).
 """
 
+import warnings
+
 from fluvtree.processes.base import Process
 from fluvtree.solvers.diffusion import DiffusionSolver
+from fluvtree.solvers.finite_volume import FiniteVolumeSolver
 from fluvtree.closures.gravel import GravelClosure
 from fluvtree.closures.sand import SandClosure
 
 
+class UnconfinedValleyWarning(UserWarning):
+    """Issued when a process is set up with ``valley_confined=False``."""
+
+
+UNCONFINED_MESSAGE = (
+    "valley_confined=False: all long-profile evolution will be calculated using a "
+    "self-formed river hydraulic geometry, even where it exceeds the valley width. "
+    "No check will be made.")
+
+
 class DiffusionProcess(Process):
     """
-    Long-profile evolution with the diffusion solver and a transport closure.
+    Long-profile evolution with a transport closure.
 
     Parameters
     ----------
@@ -41,26 +62,60 @@ class DiffusionProcess(Process):
         to bind later via a :class:`FluvTree` model or :class:`Scheduler`.
     closure : TransportClosure
         The physics (e.g. ``GravelClosure`` or ``SandClosure``).
+    valley_confined : bool, optional
+        ``True`` (default): the channel honors its valley width (the
+        :class:`FiniteVolumeSolver`). The closure must then be able to say what
+        width it would form, so a gravel-bed river needs its grain size ``D``.
+        ``False``: the self-formed hydraulic geometry everywhere, as in GRLP and
+        SRLP (the :class:`DiffusionSolver`), with a warning; no check is made
+        against the valley width.
     tol : float, optional
-        Picard convergence tolerance (default ``1e-4``): each step iterates the
-        nonlinear conductance until ``max|z_k - z_{k-1}| < tol``. Ignored when
-        ``niter`` is given.
+        Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
+        sediment imbalance of a cell, as the bed-elevation change it would cause.
+        Unconfined (default ``1e-4``): Picard iterates until
+        ``max|z_k - z_{k-1}| < tol``; ignored when ``niter`` is given.
     niter : int, optional
-        Fixed number of Picard iterations per step instead of iterating to ``tol``
-        (matches GRLP's ``set_niter``; useful for bit-for-bit comparison).
+        Unconfined only: a fixed number of Picard iterations per step instead of
+        iterating to ``tol`` (matches GRLP's ``set_niter``; useful for bit-for-bit
+        comparison).
     gravel_attrition : float, optional
         Turn on Sternberg downstream fining of the gravel load: the fractional load
         loss per km (``fluvtree.common.gravel_attrition``). Off by default. The
-        fining sink relinearizes each Picard iterate.
+        fining sink relinearizes each Picard iterate. Unconfined only: the sink is
+        written for the self-formed channel's flux.
     """
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl")
     writes = ("z",)
 
-    def __init__(self, network=None, closure=None, tol=1.0e-4, niter=None,
-                 gravel_attrition=None, uplift=None, source_sink=None):
+    def __init__(self, network=None, closure=None, tol=None, niter=None,
+                 gravel_attrition=None, uplift=None, source_sink=None,
+                 valley_confined=True):
         self.closure = closure
-        self._tol = None if niter is not None else tol
+        self.valley_confined = bool(valley_confined)
+        if self.valley_confined:
+            if niter is not None:
+                raise ValueError(
+                    "niter (a fixed number of Picard iterations) applies only with "
+                    "valley_confined=False")
+            if gravel_attrition is not None:
+                raise NotImplementedError(
+                    "gravel attrition is written for the self-formed channel; use "
+                    "valley_confined=False")
+            if closure.self_formed:
+                try:
+                    closure.channel_width(1.0, 1.0e-3)
+                except ValueError as err:
+                    raise ValueError(
+                        "a river confined by its valley needs the width it would "
+                        "form on its own, and the closure cannot give it (%s). "
+                        "Supply what it needs (for a gravel-bed river, the grain "
+                        "size D), or set valley_confined=False." % err) from None
+            self._tol = 1.0e-6 if tol is None else tol
+        else:
+            warnings.warn(UNCONFINED_MESSAGE, UnconfinedValleyWarning, stacklevel=3)
+            self._tol = None if niter is not None else (1.0e-4 if tol is None
+                                                        else tol)
         self._niter = 3 if niter is None else int(niter)
         self._gravel_attrition = gravel_attrition
         self._uplift = uplift
@@ -69,7 +124,8 @@ class DiffusionProcess(Process):
         super().__init__(network)
 
     def _on_bind(self):
-        self.solver = DiffusionSolver(self.network, self.closure)
+        solver = FiniteVolumeSolver if self.valley_confined else DiffusionSolver
+        self.solver = solver(self.network, self.closure)
 
     def _static_source_rate(self):
         """Sum the static per-node forcings (uplift + distributed source/sink) into
@@ -91,6 +147,9 @@ class DiffusionProcess(Process):
         """Advance the long profile ``nt`` steps of ``dt`` [s], in place on the graph."""
         self._require_bound()
         source_rate = self._static_source_rate()
+        if self.valley_confined:
+            self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=source_rate)
+            return
         dyn = None
         if self._gravel_attrition is not None:
             from fluvtree.common.gravel_attrition import dynamic_source
@@ -105,16 +164,18 @@ class GravelBed(DiffusionProcess):
     """Gravel-bed long-profile process (noncohesive banks, no form drag).
 
     Thin preset over :class:`DiffusionProcess` with a :class:`GravelClosure`. Grain
-    size ``D`` is optional (needed only to resolve width/depth, not to evolve).
+    size ``D`` is needed for a river confined by its valley (the default); with
+    ``valley_confined=False`` it is optional (it only resolves width and depth).
     ``gravel_attrition`` (fractional load loss per km) turns on Sternberg fining;
     ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing."""
 
-    def __init__(self, network=None, D=None, tol=1.0e-4, niter=None,
+    def __init__(self, network=None, D=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
-                 **closure_kwargs):
+                 valley_confined=True, **closure_kwargs):
         super().__init__(network, GravelClosure(D=D, **closure_kwargs),
                          tol=tol, niter=niter, gravel_attrition=gravel_attrition,
-                         uplift=uplift, source_sink=source_sink)
+                         uplift=uplift, source_sink=source_sink,
+                         valley_confined=valley_confined)
 
 
 class SandBed(DiffusionProcess):
@@ -126,9 +187,10 @@ class SandBed(DiffusionProcess):
     ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing."""
 
     def __init__(self, network=None, D=None, n=None, tau_crit_bank=None,
-                 tol=1.0e-4, niter=None, uplift=None, source_sink=None,
-                 **closure_kwargs):
+                 tol=None, niter=None, uplift=None, source_sink=None,
+                 valley_confined=True, **closure_kwargs):
         super().__init__(
             network,
             SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank, **closure_kwargs),
-            tol=tol, niter=niter, uplift=uplift, source_sink=source_sink)
+            tol=tol, niter=niter, uplift=uplift, source_sink=source_sink,
+            valley_confined=valley_confined)

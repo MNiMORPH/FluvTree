@@ -42,7 +42,7 @@ def test_source_sink_matches_grlp():
 
     rn_ext, rn_new = _confluence(), _confluence()
     GRLP(rn_ext, configure=_cfg).step(3.15e10, nt=6)
-    GravelBed(rn_new, niter=3, source_sink=_SS).step(3.15e10, nt=6)
+    GravelBed(rn_new, niter=3, valley_confined=False, source_sink=_SS).step(3.15e10, nt=6)
     for s in rn_new.segment_ids:
         assert np.allclose(rn_ext.get_segment_field(s, "z"),
                            rn_new.get_segment_field(s, "z"), rtol=0, atol=1e-9)
@@ -61,7 +61,8 @@ def test_source_sink_composes_with_uplift():
 
     rn_ext, rn_new = _confluence(), _confluence()
     GRLP(rn_ext, configure=_cfg).step(3.15e10, nt=6)
-    GravelBed(rn_new, niter=3, source_sink=_SS, uplift=_U).step(3.15e10, nt=6)
+    GravelBed(rn_new, niter=3, valley_confined=False, source_sink=_SS,
+              uplift=_U).step(3.15e10, nt=6)
     for s in rn_new.segment_ids:
         assert np.allclose(rn_ext.get_segment_field(s, "z"),
                            rn_new.get_segment_field(s, "z"), rtol=0, atol=1e-9)
@@ -69,15 +70,17 @@ def test_source_sink_composes_with_uplift():
 
 def test_source_raises_sink_lowers_and_off_by_default():
     rn_none, rn_default = _confluence(), _confluence()
-    GravelBed(rn_none, niter=3, source_sink=None).step(3.15e10, nt=6)
-    GravelBed(rn_default, niter=3).step(3.15e10, nt=6)
+    GravelBed(rn_none, niter=3, valley_confined=False, source_sink=None).step(3.15e10, nt=6)
+    GravelBed(rn_default, niter=3, valley_confined=False).step(3.15e10, nt=6)
     for s in rn_none.segment_ids:
         assert np.array_equal(rn_none.get_segment_field(s, "z"),
                               rn_default.get_segment_field(s, "z"))
 
     rn_src, rn_snk = _confluence(), _confluence()
-    GravelBed(rn_src, niter=3, source_sink=_SS).step(3.15e10, nt=6)     # +source
-    GravelBed(rn_snk, niter=3, source_sink=-_SS).step(3.15e10, nt=6)    # -sink
+    GravelBed(rn_src, niter=3, valley_confined=False,
+              source_sink=_SS).step(3.15e10, nt=6)     # +source
+    GravelBed(rn_snk, niter=3, valley_confined=False,
+              source_sink=-_SS).step(3.15e10, nt=6)    # -sink
     base = np.mean(rn_default.get_segment_field(0, "z"))
     assert np.mean(rn_src.get_segment_field(0, "z")) > base
     assert np.mean(rn_snk.get_segment_field(0, "z")) < base
@@ -91,8 +94,10 @@ def test_source_sink_works_for_sand():
                        S0=1.0e-3, x_bl=_D * 13, z_bl=0.0)
     rn_off = build_network([[]], [[]], [x], [z.copy()], [10 * np.ones(12)],
                            [200.0 * np.ones(12)], S0=1.0e-3, x_bl=_D * 13, z_bl=0.0)
-    SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2, niter=3, source_sink=_SS).step(3e10, nt=6)
-    SandBed(rn_off, D=1e-3, n=0.02, tau_crit_bank=2, niter=3).step(3e10, nt=6)
+    SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2, niter=3, valley_confined=False,
+            source_sink=_SS).step(3e10, nt=6)
+    SandBed(rn_off, D=1e-3, n=0.02, tau_crit_bank=2, niter=3,
+            valley_confined=False).step(3e10, nt=6)
     assert np.all(np.isfinite(rn.get_segment_field(0, "z")))
     assert np.max(np.abs(rn.get_segment_field(0, "z")
                          - rn_off.get_segment_field(0, "z"))) > 0

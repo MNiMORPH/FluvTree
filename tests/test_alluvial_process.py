@@ -52,7 +52,7 @@ def test_gravel_process_matches_external_grlp_process():
 
     rn_ext, rn_in = _gravel_rn(), _gravel_rn()
     p_ext = GRLP(rn_ext, configure=_bdf2)
-    p_in = GravelBed(rn_in, niter=3)          # BDF2 is the default
+    p_in = GravelBed(rn_in, niter=3, valley_confined=False)   # BDF2 is the default
     p_ext.step(3.15e10, nt=6)
     p_in.step(3.15e10, nt=6)
     for s in rn_in.segment_ids:
@@ -90,7 +90,7 @@ def test_sand_process_reproduces_srlp():
     rn = build_network(
         [[]], [[]], [x], [S0 * (x_bl - x)], [Q], [B],   # sloped IC
         S0=S0, x_bl=x_bl, z_bl=0.0, Q_s_0=Qs0)          # flux boundary, as SRLP
-    proc = SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2)
+    proc = SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2, valley_confined=False)
     proc.step(1e13, nt=200)
 
     relief = z_srlp.max() - z_srlp.min()
@@ -107,10 +107,71 @@ def test_scheduler_one_liner_runs_sand_network():
     z = [S0 * (x_bl - xi) for xi in x]                  # sloped IC (sand)
 
     rn = build_network(up, down, x, z, Q, B, S0=S0, x_bl=x_bl, z_bl=0.0)
-    Scheduler(rn, [SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2)]).run(nt=300, dt=3e10)
+    Scheduler(rn, [SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2,
+                           valley_confined=False)]).run(nt=300, dt=3e10)
 
     for s in rn.segment_ids:
         zs = rn.get_segment_field(s, "z")
         assert np.all(np.isfinite(zs))
         assert np.all(np.diff(zs) < 0)                  # descends downstream
     assert rn.graph.graph["t"] == pytest.approx(300 * 3e10)
+
+
+# --------------------------------------------------------------------------- #
+# valley_confined: the river honors its valley width unless told otherwise
+# --------------------------------------------------------------------------- #
+
+def _narrow_sand_valley():
+    x = 2000.0 * np.arange(0, 60.0)
+    return build_network([[]], [[]], [x], [1.5e-4 * (x[-1] + 2000.0 - x)],
+                         [12000.0 * np.ones(x.size)], [1500.0 * np.ones(x.size)],
+                         S0=1.5e-4, x_bl=x[-1] + 2000.0, z_bl=0.0)
+
+
+_SAND = dict(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+
+
+def test_processes_are_confined_by_the_valley_by_default():
+    from fluvtree.solvers import FiniteVolumeSolver
+    rn = _narrow_sand_valley()
+    proc = SandBed(rn, **_SAND)
+    assert proc.valley_confined and isinstance(proc.solver, FiniteVolumeSolver)
+    proc.step(3e9, nt=3)
+    # the self-formed width at this slope is wider than the 1500 m valley
+    assert proc.closure.channel_width(12000.0, 1.5e-4) > 1500.0
+    assert np.all(rn.get_segment_field(0, "b") <= 1500.0)
+    assert rn.get_segment_field(0, "wall_bound").all()
+
+
+def test_unconfined_warns_and_uses_the_self_formed_geometry():
+    from fluvtree.processes.alluvial import UnconfinedValleyWarning
+    from fluvtree.solvers import DiffusionSolver
+    with pytest.warns(UnconfinedValleyWarning) as record:
+        proc = SandBed(_narrow_sand_valley(), valley_confined=False, **_SAND)
+    assert len(record) == 1
+    message = str(record[0].message)
+    assert "self-formed river hydraulic geometry" in message
+    assert "even where it exceeds the valley width" in message
+    assert "No check will be made" in message
+    assert isinstance(proc.solver, DiffusionSolver)
+
+
+def test_confined_does_not_warn():
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        SandBed(_narrow_sand_valley(), **_SAND)
+
+
+def test_confined_gravel_needs_a_grain_size():
+    with pytest.raises(ValueError, match="grain size D.*valley_confined=False"):
+        GravelBed()
+    GravelBed(D=0.05)                                   # with D: fine
+    GravelBed(valley_confined=False)                    # unconfined: D optional
+
+
+def test_picard_count_and_attrition_are_unconfined_only():
+    with pytest.raises(ValueError, match="niter"):
+        GravelBed(D=0.05, niter=3)
+    with pytest.raises(NotImplementedError, match="gravel attrition"):
+        GravelBed(D=0.05, gravel_attrition=0.01)
