@@ -168,6 +168,38 @@ class GraduallyVariedFlow(object):
         u = Q / (b * h)
         return b, S_f, h + u * u / (2.0 * self.g), u
 
+    #: whether sections may switch between self-formed and wall-bound as the depth
+    #: changes (the step-size control of the solver watches for it)
+    has_width_transition = True
+
+    def flow_bed(self, z):
+        """The elevation the water flows over, from the elevation ``z`` that the
+        sediment balance moves. Here they are the same."""
+        return z
+
+    def _flow_bed_at_base_level(self):
+        return self.solver.z_bl
+
+    def _evaluate(self, h, Q, B, half_range):
+        """Channel width, friction slope, specific energy, mean velocity and
+        sediment transport capacity of every section at depths ``h``.
+
+        Sediment leaves each cell at the transport capacity of its own section: the
+        closure's rate at the section's discharge, friction slope and width. (A
+        flux taken from the energy slope *between* two sections would not feel a bed
+        that is high at one node and low at the next, and such a sawtooth would grow
+        unchecked; the depth over a high bed is small, its friction slope large, and
+        the capacity at the section planes it off.)"""
+        s = self.solver
+        b, S_f, E, u = self._section(h, Q, B, self._imposed, half_range)
+        F = s.closure.sediment_discharge_fixed_width(Q, S_f, b, s.intermittency)
+        return b, S_f, E, u, F
+
+    def fields(self, z):
+        """Per-node output for the network, by field name (``z``: the bed that the
+        sediment balance moves, flat in node order)."""
+        return {"h": self.h.copy(), "water_surface": self.flow_bed(z) + self.h}
+
     def _section_derivatives(self, h, Q, B, imposed):
         """Specific energy and friction slope at ``h``, and their derivatives with
         respect to ``h`` (forward difference of the section relations)."""
@@ -230,17 +262,19 @@ class GraduallyVariedFlow(object):
         n = len(z)
         Q = np.where(wet, self._Q, 1.0)
         out = self._out
+        z = self.flow_bed(z)                 # the elevation the water flows over
+        z_bl = self._flow_bed_at_base_level()
         kind, bc_a, bc_b = self._outlet_boundary(
             z, Q[out:out + 1], B[out:out + 1],
             None if self._imposed is None else self._imposed[out:out + 1], out)
         # the cell-scale spread of the wall-bound transition, from the current
         # depths (held fixed while the section relations are differentiated)
         hr = None
-        if s.closure.self_formed and s.valley_confined:
+        if self.has_width_transition and s.closure.self_formed and s.valley_confined:
             hr = self._half_range(self._self_formed_excess(h, Q, B))
-        b, S_f, E, u = self._section(h, Q, B, self._imposed, hr)
+        b, S_f, E, u, F = self._evaluate(h, Q, B, hr)
         dh = 1e-7 * h
-        _, S_f2, E2, _ = self._section(h + dh, Q, B, self._imposed, hr)
+        _, S_f2, E2, _, F2 = self._evaluate(h + dh, Q, B, hr)
         dE, dS = (E2 - E) / dh, (S_f2 - S_f) / dh
         i_in, d_in = self._i_in, self._d_in
 
@@ -258,20 +292,11 @@ class GraduallyVariedFlow(object):
             dG_dz[out] = 1.0
             dG_dh[out] = dE[out] - 0.5 * dS[out] * L[out]
         else:                       # normal depth: friction slope = bed slope
-            G[out] = S_f[out] * L[out] - (z[out] - s.z_bl)
+            G[out] = S_f[out] * L[out] - (z[out] - z_bl)
             dG_dz[out] = -1.0
             dG_dh[out] = dS[out] * L[out]
 
-        # Sediment leaves each cell at the transport capacity of its own section:
-        # the closure's rate at the section's discharge, friction slope and width.
-        # (A flux taken from the energy slope *between* two sections would not feel
-        # a bed that is high at one node and low at the next, and such a sawtooth
-        # would grow unchecked; the depth over a high bed is small, its friction
-        # slope large, and the capacity at the section planes it off.)
-        c, I = s.closure, s.intermittency
-        F = np.where(wet, c.sediment_discharge_fixed_width(Q, S_f, b, I), 0.0)
-        b2 = self._section(h + dh, Q, B, self._imposed, hr)[0]
-        F2 = np.where(wet, c.sediment_discharge_fixed_width(Q, S_f2, b2, I), 0.0)
+        F, F2 = np.where(wet, F, 0.0), np.where(wet, F2, 0.0)
         return dict(G=G, dG_dz=dG_dz, dG_dzd=dG_dzd, dG_dh=dG_dh, dG_dhd=dG_dhd,
                     i_in=i_in, d_in=d_in, S_f=np.where(wet, S_f, 0.0),
                     Q_s=F, dQs_dh=(F2 - F) / dh, b=np.where(wet, b, np.nan),
@@ -330,3 +355,153 @@ class GraduallyVariedFlow(object):
         self.check_froude(eq["froude"])
         self.h = np.where(self._wet, h, np.nan)
         self.b, self.froude = eq["b"], eq["froude"]
+
+
+class CompoundChannelFlow(GraduallyVariedFlow):
+    """
+    Gradually varied flow in a channel with a flat floodplain beside it: the standard
+    step method on a compound section, by the divided-channel method.
+
+    Each cell has a rectangular **channel** of width ``b`` and bank height ``H`` and
+    a flat **floodplain** of width ``B - b`` at the level of the bank tops. The
+    elevation that the sediment balance moves, ``z``, is the valley floor (the
+    floodplain); the water flows over the **thalweg**, ``z - H``, which is the
+    profile that is continuous along the river. The channel and the floodplain share
+    one water surface; each carries flow in proportion to its conveyance
+    ``K = K_r A R**(2/3)``; the friction slope is ``(Q / (K_channel +
+    K_floodplain))**2``; and the velocity head carries the usual coefficient
+    ``alpha`` for the two parts. Water above the bank tops is overbank flow.
+
+    Only the channel moves bed material: at the channel's own width, the hydraulic
+    radius of its flow, and the friction slope of the section. A reach whose
+    channel fills its valley (``b = B``) has no floodplain, and its banks are the
+    valley walls.
+
+    **The channel is given, not re-formed** (a first stage): ``b`` and ``H`` are set
+    once, when the hydraulics is bound to a solver, and held. By default they are
+    the self-formed channel of the initial bed (limited to the valley width, or an
+    engineered width where one is given) and its normal depth there, so that the
+    initial flow is bankfull. The optional segment field ``bank_height`` gives
+    ``H`` instead.
+
+    Parameters
+    ----------
+    water_level, g
+        As for :class:`GraduallyVariedFlow`; the water level is an elevation, and the
+        thalweg at base level is ``z_bl`` less the bank height of the outlet cell.
+    floodplain_manning_n : float, optional
+        Manning's roughness of the floodplain. Default: the floodplain has the
+        channel's own flow resistance.
+
+    Fields written after each ``evolve``: ``h`` (flow depth in the channel, above
+    the thalweg), ``water_surface``, ``thalweg``, ``bank_height``, ``b`` (the channel
+    width), ``overbank`` (water above the bank tops) and ``Q_channel`` (the channel's
+    share of the discharge).
+    """
+
+    has_width_transition = False
+
+    def __init__(self, water_level=None, g=9.805, floodplain_manning_n=None):
+        super().__init__(water_level, g)
+        self.floodplain_manning_n = floodplain_manning_n
+
+    def bind(self, solver):
+        super().bind(solver)
+        s, c = solver, solver.closure
+        z = np.concatenate(s._pull_z())
+        B = s._valley_width(z)
+        z_d = np.where(self._is_out, s.z_bl, z[np.maximum(self._down, 0)])
+        S = np.maximum((z - z_d) / self._L, 1e-6)
+        Q = np.where(self._wet, self._Q, 1.0)
+        proposed = c.channel_width(Q, S) if c.self_formed else None
+        self.channel_width, _ = select_channel_width(B, proposed, self._imposed,
+                                                     s.valley_confined)
+        self.channel_width = np.minimum(self.channel_width, B)
+        H = c.flow_depth_fixed_width(Q, S, self.channel_width)
+        for si, seg in enumerate(s._segs):
+            try:
+                given = np.asarray(s.network.get_segment_field(seg, "bank_height"),
+                                   float)
+            except KeyError:
+                continue
+            H[s._starts[si]:s._starts[si] + s._lengths[si]] = given
+        self.bank_height = H
+        self._K_r = c._resistance_coefficient()
+        self._K_fp = (self._K_r if self.floodplain_manning_n is None
+                      else 1.0 / self.floodplain_manning_n)
+        return self
+
+    def flow_bed(self, z):
+        return z - self.bank_height
+
+    def _flow_bed_at_base_level(self):
+        return self.solver.z_bl - self.bank_height[self._out]
+
+    def compound_section(self, h, Q, B, nodes=slice(None)):
+        """The compound section at channel depths ``h`` (above the thalweg): a dict
+        of the friction slope ``S_f``, specific energy ``E``, mean velocity ``u``,
+        the channel's hydraulic radius ``R_channel`` and discharge ``Q_channel``,
+        and the depth over the floodplain ``y_floodplain``."""
+        b, H = self.channel_width[nodes], self.bank_height[nodes]
+        use_R = self.solver.closure.hydraulic_radius
+        W = np.maximum(B - b, 0.0)                       # floodplain width
+        has_fp = W > 0
+        y = np.where(has_fp, np.maximum(h - H, 0.0), 0.0)
+        A_c = b * h
+        if use_R:      # the banks wet the channel up to their tops; walls beyond
+            R_c = A_c / (b + 2.0 * np.where(has_fp, np.minimum(h, H), h))
+        else:
+            R_c = h
+        K_c = self._K_r * A_c * R_c ** (2 / 3.0)
+        A_f = W * y
+        R_f = A_f / np.where(has_fp, W + (2.0 * y if use_R else 0.0), 1.0)
+        K_f = self._K_fp * A_f * R_f ** (2 / 3.0)
+        K, A = K_c + K_f, A_c + A_f
+        u = Q / A
+        with np.errstate(divide="ignore", invalid="ignore"):
+            alpha = (K_c ** 3 / A_c ** 2
+                     + np.where(A_f > 0, K_f ** 3 / np.where(A_f > 0, A_f, 1.0) ** 2,
+                                0.0)) / (K ** 3 / A ** 2)
+        return dict(S_f=(Q / K) ** 2, E=h + alpha * u * u / (2.0 * self.g), u=u,
+                    R_channel=R_c, Q_channel=Q * K_c / K, y_floodplain=y)
+
+    def _evaluate(self, h, Q, B, half_range):
+        s = self.solver
+        cs = self.compound_section(h, Q, B)
+        F = (s.intermittency * self.channel_width
+             * s.closure._unit_sediment_discharge(cs["R_channel"], cs["S_f"]))
+        return self.channel_width, cs["S_f"], cs["E"], cs["u"], F
+
+    def _outlet_boundary(self, z, Q_out, B_out, imposed_out, out):
+        z_bl = self._flow_bed_at_base_level()
+        if isinstance(self.water_level, str):
+            if self.water_level != "normal":
+                raise ValueError("water_level must be an elevation or 'normal'")
+            S_bed = (z[out] - z_bl) / self._L[out]
+            if not S_bed > 0:
+                raise ValueError(
+                    "normal depth at the outlet needs the bed to slope down to base "
+                    "level; give a water-surface elevation (water_level) instead")
+            return "normal", S_bed, None
+        h_b = float(self.water_level) - z_bl
+        if not h_b > 0:
+            raise ValueError("the water level at base level (%g m) is not above the "
+                             "thalweg there (%g m)" % (self.water_level, z_bl))
+        cs = self.compound_section(np.array([h_b]), Q_out, B_out,
+                                   slice(out, out + 1))
+        return "level", z_bl + cs["E"][0], cs["S_f"][0]
+
+    def _first_guess(self, z, B):
+        return self.bank_height.copy()                   # bankfull
+
+    def fields(self, z):
+        s = self.solver
+        Q = np.where(self._wet, self._Q, 1.0)
+        h = np.where(np.isfinite(self.h), self.h, 1.0)
+        cs = self.compound_section(h, Q, s._valley_width(z))
+        return {"h": self.h.copy(), "water_surface": self.flow_bed(z) + self.h,
+                "thalweg": self.flow_bed(z), "bank_height": self.bank_height.copy(),
+                "b": self.channel_width.copy(),
+                "wall_bound": self.channel_width >= s._valley_width(z),
+                "overbank": cs["y_floodplain"] > 0,
+                "Q_channel": np.where(self._wet, cs["Q_channel"], 0.0)}
