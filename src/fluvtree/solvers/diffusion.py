@@ -76,7 +76,10 @@ class DiffusionSolver(object):
     """
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
-                 geometry=None):
+                 geometry=None, width_mode=None):
+        if width_mode not in (None, "valley", "capped"):
+            raise ValueError("width_mode must be None, 'valley' or 'capped'")
+        self.width_mode = width_mode
         self.network = network
         self.closure = closure
         self.p = float(closure.p)
@@ -151,6 +154,10 @@ class DiffusionSolver(object):
         # the solver has taken its self-starting first step.
         self._zold2 = None      # z^{n-1}
         self._dt_prev = None    # the previous step's dt (for variable-step weights)
+
+        self._Q_s_0 = Q_s_0
+        if self.width_mode is not None:
+            self._build_faces()
 
     # ------------------------------------------------------------------ #
     # One-time setup
@@ -376,6 +383,163 @@ class DiffusionSolver(object):
         return LHS, RHS
 
     # ------------------------------------------------------------------ #
+    # Valley-width modes: conservative face-flux assembly
+    # ------------------------------------------------------------------ #
+    #
+    # With ``width_mode`` set, the sediment flux is evaluated on every face from
+    # the face's discharge, slope and valley width, and each node's volume
+    # balances the fluxes through its faces. The closure supplies the flux law:
+    # "valley" fills the valley wall to wall (``sediment_discharge_fixed_width``),
+    # and "capped" lets the channel self-form until it reaches the walls
+    # (``sediment_discharge_capped``). The regime can differ face to face and
+    # change as the slope changes, so a flux form -- not the GRLP interior stencil,
+    # which assumes one ``p`` and ``Q_s`` linear in ``Q`` -- is what keeps the
+    # mass balance exact across a switch. Picard relinearizes the conductance
+    # ``Q_s / (S dx)`` on each iterate. The transport width is the valley width at
+    # the bed elevation, from the storage geometry (the network ``B`` for the
+    # default rectangular valley). Node storage areas follow GRLP's land areas, so
+    # the volume-first transform applies unchanged.
+
+    def _build_faces(self):
+        """Index every face once (topology is fixed): its upstream and downstream
+        global nodes (``-1`` at a head or the outlet), discharge, length, and the
+        nodes whose valley widths it averages; and each node's storage length."""
+        starts, lengths = self._starts, self._lengths
+        up_n, dn_n, Qf, dxf, wa, wb = [], [], [], [], [], []
+        Lnode = np.zeros(self._n)
+
+        def face(u, d, Q, dx, a, b):
+            up_n.append(u); dn_n.append(d); Qf.append(Q); dxf.append(dx)
+            wa.append(a); wb.append(b)
+
+        for si in range(len(self._segs)):
+            g0, L = starts[si], lengths[si]
+            x, Q = self.x[si], self.Q[si]
+            for i in range(L - 1):
+                face(g0 + i, g0 + i + 1, 0.5 * (Q[i] + Q[i + 1]),
+                     x[i + 1] - x[i], g0 + i, g0 + i + 1)
+            ups = self._up[si]
+            if not ups:                                   # channel head: supply
+                face(-1, g0, Q[0], x[1] - x[0], g0, g0)
+            for j in ups:                                 # links into this segment
+                gj = starts[j] + lengths[j] - 1
+                gap = x[0] - self.x[j][-1]
+                if len(ups) > 1:                          # confluence: trib values
+                    face(gj, g0, self.Q[j][-1], gap, gj, gj)
+                else:
+                    face(gj, g0, 0.5 * (self.Q[j][-1] + Q[0]), gap, gj, g0)
+            if self._down[si] is None:                    # outlet: base level
+                x_down = self.x_bl if self.x_bl is not None else 2 * x[-1] - x[-2]
+                face(g0 + L - 1, -1, Q[-1], x_down - x[-1], g0 + L - 1,
+                     g0 + L - 1)
+
+        # storage length per node: half the distance to each neighbor (the ghost
+        # spacing at a head, the base-level distance at the outlet); a confluence
+        # node uses GRLP's land area, already in width x length.
+        self._fu = np.array(up_n); self._fd = np.array(dn_n)
+        self._fQ = np.abs(np.array(Qf, float)); self._fdx = np.array(dxf, float)
+        self._fwa = np.array(wa); self._fwb = np.array(wb)
+        half = 0.5 * self._fdx
+        for f in range(len(self._fdx)):
+            u, d = self._fu[f], self._fd[f]
+            if u < 0:                                     # head: ghost half-cell
+                Lnode[d] += half[f]
+            if d < 0:
+                Lnode[u] += half[f]
+                continue
+            if u >= 0:
+                Lnode[u] += half[f]
+                Lnode[d] += half[f]
+        B_flat = np.concatenate(self.B)
+        area = B_flat * Lnode
+        for si in range(len(self._segs)):
+            if self._land_area[si] is not None:           # confluence node
+                area[starts[si]] = self._land_area[si]
+        self._node_area = area
+        self._head_S0 = {}
+        for si in range(len(self._segs)):
+            if not self._up[si]:
+                self._head_S0[starts[si]] = self._S0[si]
+
+    def _face_flux_law(self, Q, S, B_valley):
+        """Sediment flux on faces of slope ``S`` (channel slope, signed)."""
+        if self.width_mode == "valley":
+            return self.closure.sediment_discharge_fixed_width(
+                Q, S, B_valley, self.intermittency)
+        return self.closure.sediment_discharge_capped(
+            Q, S, B_valley, self.intermittency)
+
+    def face_state(self, Z=None):
+        """Diagnostic face state for a valley-width mode: discharge, signed channel
+        slope, valley width, channel width, wall-bound flag and sediment flux on
+        every interior, link and outlet face (heads excluded). ``Z`` defaults to the
+        network's current elevation."""
+        if self.width_mode is None:
+            raise ValueError("face_state needs a width_mode")
+        Z_flat = np.concatenate(self._pull_z() if Z is None else Z)
+        S, Bv = self._face_slope_width(Z_flat)
+        keep = self._fu >= 0
+        Q, S, Bv = self._fQ[keep], S[keep], Bv[keep]
+        if self.width_mode == "valley":
+            b = Bv.copy()
+        else:
+            b = self.closure.effective_channel_width(Q, S, Bv)
+        return dict(Q=Q, S=S, B_valley=Bv, b=b, wall_bound=b >= Bv,
+                    Q_s=self._face_flux_law(Q, S, Bv))
+
+    def _face_slope_width(self, Z_flat):
+        Bnode = np.asarray(self.geometry.valley_width(Z_flat), float)
+        Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+        zu = np.where(self._fu >= 0, Z_flat[np.maximum(self._fu, 0)], np.nan)
+        zd = np.where(self._fd >= 0, Z_flat[np.maximum(self._fd, 0)], self.z_bl)
+        S = (zu - zd) / self._fdx / self.sinuosity
+        return S, Bv
+
+    def _assemble_faces(self, Z, dt, src, time_diag, z_hist, Vhist):
+        """Face-flux counterpart of :meth:`_assemble` (same return, same volume-first
+        transform), used when ``width_mode`` is set."""
+        n = self._n
+        Z_flat = np.concatenate(Z)
+        S, Bv = self._face_slope_width(Z_flat)
+        head = self._fu < 0
+        # conductance Q_s / (z_u - z_d), from the flux law on the current iterate
+        with np.errstate(divide="ignore", invalid="ignore"):
+            Qs = self._face_flux_law(self._fQ, S, Bv)
+            cond = np.where(S != 0, Qs / (S * self.sinuosity * self._fdx), 0.0)
+        # head supply: the network Q_s_0, else the flux at the head slope S0
+        Qs_head = np.zeros(len(S))
+        for f in np.nonzero(head)[0]:
+            if self._Q_s_0 is not None:
+                Qs_head[f] = self._Q_s_0
+            else:
+                S0 = self._head_S0[self._fd[f]] / self.sinuosity
+                Qs_head[f] = self._face_flux_law(self._fQ[f], S0, Bv[f])
+        w = dt / ((1.0 - self.lambda_p) * self._node_area)     # per node
+        diag = np.full(n, time_diag)
+        RHS = np.concatenate(src).astype(float).copy()
+        rows, cols, vals = [], [], []
+        for f in range(len(S)):
+            u, d = self._fu[f], self._fd[f]
+            if u < 0:
+                RHS[d] += w[d] * Qs_head[f]
+                continue
+            c = cond[f]
+            diag[u] += w[u] * c
+            if d < 0:                                    # base level, Dirichlet
+                RHS[u] += w[u] * c * self.z_bl
+                continue
+            diag[d] += w[d] * c
+            rows += [u, d]; cols += [d, u]; vals += [-w[u] * c, -w[d] * c]
+        rows += list(range(n)); cols += list(range(n)); vals += list(diag)
+        Jstore = self.geometry.storage_jacobian(Z_flat)
+        Vcorr = time_diag * (Jstore * Z_flat - self.geometry.storage_volume(Z_flat))
+        rows = np.asarray(rows)
+        vals = np.asarray(vals) * Jstore[rows]
+        LHS = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
+        RHS = Vhist + Vcorr + Jstore * (RHS - z_hist)
+        return LHS, RHS
+
+    # ------------------------------------------------------------------ #
     # Time stepping
     # ------------------------------------------------------------------ #
 
@@ -464,7 +628,12 @@ class DiffusionSolver(object):
                     src = [static_src[si] + dyn[si] * dt for si in range(nseg)]
                 else:
                     src = static_src
-                LHS, RHS = self._assemble(Z, dt, C0, src, time_diag, z_hist, Vhist)
+                if self.width_mode is None:
+                    LHS, RHS = self._assemble(Z, dt, C0, src, time_diag, z_hist,
+                                              Vhist)
+                else:
+                    LHS, RHS = self._assemble_faces(Z, dt, src, time_diag, z_hist,
+                                                    Vhist)
                 out = spsolve(LHS, RHS)
                 change = 0.0
                 for si in range(nseg):
