@@ -195,8 +195,17 @@ erode as fast as $\Xi$ asks, and one of the two values is not right for the rive
    over reach length). So on a long reach the steep sheet is local. Parker et al. (1998) give sheet and channelized
    flow as two closures of one transport law, and note that far above the threshold the two slopes coincide: the
    contrast comes from transport near the threshold or from an exponent above 3/2, which is where the gravel and
-   sand closures sit. Kim and Jerolmack (2008) have a one-dimensional model with a time-varying flow width; its
-   full text was not obtained and is the one most worth reading.
+   sand closures sit.
+   *Kim and Jerolmack (2008), read in full 2026-11-27* (`analysis-fan-literature/KIM-JEROLMACK-2008.md`; the
+   online appendix with the model's equations not read). Their one-dimensional model **imposes** the flow width as
+   a sine wave in time; it does not predict channelization, and says so. What it adds here: (1) *where* a channel
+   starts: at the slope maximum, the convex-to-concave inflection of the profile, where their mapped scour holes
+   sit, and from there it migrates upstream as a knickpoint; (2) *how the channelized phase ends*: backfilling from
+   a flow divergence downstream once the surface is regraded, **which this design has not addressed or run**; (3)
+   the size of the swing: surface slopes of 0.0470 and 0.0497 in XES 05, a 6 % range, although the equilibrium
+   sheet and channel slopes differ far more, because the cycle (8–12 h) is much shorter than the response time
+   (about 390 h); (4) a test that nothing here is fitted to: period, slope range, wet fraction (0.2 to 0.75) and
+   shoreline step (91 mm) of XES 05.
 
    *The trigger, settled with AW (2026-11-26).* Three conditions, nested. (a) A channel must be possible at all: if
    even a channel of the 2:1 form carrying the whole discharge could not move the sediment at the friction slope,

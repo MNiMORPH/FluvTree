@@ -54,9 +54,10 @@ assumptions hold. The physics stays in the closures; general code owns geometry 
   checked), `xi.py` and `xi_output.txt`. **Not reviewed and not verified.** Next: read it, check the rows against
   their sources, resume or redo the search from `SOURCES.md`, then report to AW. AW wants to see this before
   deciding how the widening coefficient and migration relate.
-- **Kim and Jerolmack (2008), "The pulse of calm fan deltas"**: AW supplied the PDF (now also at
-  `~/Dropbox/references/Kim, Jerolmack - 2008 - The pulse of calm fan deltas.pdf`). **Not yet read.** It has a
-  one-dimensional fan model with a time-varying flow width; read it before plan step 4.
+- **Kim and Jerolmack (2008)**: read in full 2026-11-27 (appendix excepted); notes in
+  `analysis-fan-literature/KIM-JEROLMACK-2008.md` and design hole 8. Its width is imposed, so it gives no trigger;
+  it gives where channels start (slope maximum), how the channelized phase ends (backfilling from downstream; a
+  hole in the design), and XES 05 as a free test for plan step 4.
 
 ## Decisions AW has made (do not reopen without a new reason)
 
