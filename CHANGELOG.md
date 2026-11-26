@@ -47,9 +47,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `water_level` (a water-surface elevation at base level, or `"normal"`); with no
   water level, normal depth is assumed at the outlet and a `BackwaterWarning` is
   issued. Sediment leaves each cell at the transport capacity of its own
-  section. Subcritical flow only. Known limit: slow or unconverged steps on fine
-  grids where sections switch between self-formed and wall-bound
-  (`docs/DESIGN-general-width.md`, Sect. 5a).
+  section. Subcritical flow only.
+- Step-size control in `FiniteVolumeSolver.evolve` (`step_control=True`, the
+  default): each `dt` may be covered in several shorter steps. With backwater,
+  one trial linear solve per step shows how many grid cells the place where the
+  channel meets its valley walls would cross, and the step is shortened so that
+  it crosses about one; a step that does not converge is retaken at half its
+  length; a step grows by at most 10 % over the one before it. The wall-bound
+  transition is spread over its grid cell (`fluvtree.width.mean_excess`, an
+  arithmetic cell mean of the channel width).
 - Closure interface for varied flow: `friction_slope_fixed_width(Q, h, b)` and
   `friction_slope_self_formed(h)`, the inverses of `flow_depth_fixed_width` and
   `channel_depth`, on `GravelClosure` and `SandClosure`.

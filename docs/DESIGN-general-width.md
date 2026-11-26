@@ -129,8 +129,10 @@ not kept, restores 5 to 7 iterations at every spacing. It changes the answer: th
 **Cell-scale averaging of the switch (AW's proposal, 2026-11-26; built).** The self-formed width varies linearly
 across a grid cell, so the cell that holds the place where the channel meets its walls is partly wall-bound; its width
 is the cell's mean of `min(b_self, B)` (`fluvtree.width.mean_excess`), which has a continuous first derivative and
-returns to the sharp switch as the cell shrinks. It is an arithmetic mean; a harmonic or other mean would differ at
-second order in the variation of width across one cell, which here is a few meters in 1,500 m. It does **not** cure
+returns to the sharp switch as the cell shrinks. It is an arithmetic mean, kept as a good default (AW): a convenient
+choice, not a principled one, since the hydraulics and the sediment transport weight the width differently. A
+harmonic or other mean would differ at second order in the variation of width across one cell, which here is a few
+meters in 1,500 m. It does **not** cure
 the slow convergence. Measured on the same case (8 steps each):
 
 | | dt 5 yr | dt 1 yr | dt 0.2 yr |
@@ -143,8 +145,32 @@ the slow convergence. Measured on the same case (8 steps each):
 Only one node is in transition at a time, with a half-range of a few meters, while one Newton step moves the
 self-formed width at that node by far more. What controls convergence is how many cells the transition point crosses
 in one time step: both versions converge quickly once the step is short enough that it crosses about one. The remedy
-that follows is control of the step size (retake a step that does not converge with a shorter one), not more
-smoothing.
+that follows is control of the step size, not more smoothing.
+
+**Step-size control (built; AW, 2026-11-26: one trial linear solve).** `FiniteVolumeSolver.evolve(...,
+step_control=True)`, the default. Each `dt` asked for may be covered in several shorter steps; the time advanced is
+always `dt`.
+
+- With `hydraulics`, one trial linear solve (a single undamped Newton iterate) at the start of each step shows how
+  many sections would change between self-formed and wall-bound over it, and the step is shortened in proportion so
+  that the transition crosses about one cell (`transition_cells_per_step = 1`).
+- A step that does not converge is retaken at half its length (up to `max_step_halvings = 12` times).
+- A step grows by at most 10 % over the one before it (`max_step_growth = 1.1`, from the one case in
+  `ISSUE-bdf2-overshoot.md`; provisional).
+
+Measured on the same case, 8 calls of 5 yr each:
+
+| nodes | steps taken per 5 yr | iterations per step | unconverged | bed at x = 300 km after 40 yr |
+|---|---|---|---|---|
+| 2 km | 7 to 13 | 3 to 4 | 0 | 19.8592 m |
+| 500 m | 15 to 38 | 4 to 5 | 0 | 19.6969 m |
+| 250 m | 24 to 79 | 3 to 6 | 0 | 19.6701 m |
+| 250 m, one step per call | 1 | up to 50 | 8 warnings | 16.7604 m |
+
+The number of steps grows as the grid is refined, which is the cost of following a moving transition on a fine grid;
+the answers converge (differences of 0.162 m, then 0.027 m). The growth limit also removes the overshoot of the one
+case in `ISSUE-bdf2-overshoot.md` (time steps asked for growing by 1.3 per call): it is a guard, and the floor case
+there is still open.
 
 **A consequence of the self-formed rule in standing water, for AW.** With the banks held at threshold, a self-formed
 channel in deep water becomes narrow and keeps carrying sediment. Before any deposition, behind water three normal
