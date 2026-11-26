@@ -178,9 +178,13 @@ model.add(ft.SandBed(D=0.5e-3, n=0.035, tau_crit_bank=6.0,
   resistance.
 - The flow is taken as subcritical. Supercritical flow and waterfalls are not
   treated; a warning is issued if a section's Froude number reaches 1.
-- Known limit: where sections switch between self-formed and wall-bound, the
-  iteration can be slow, and on fine grids a step can end unconverged, with a
-  warning (`docs/DESIGN-general-width.md`, Sect. 5a).
+- The solver chooses its own step length within each `dt` that is asked for.
+  Where a channel meets its valley walls, that place moves as the bed evolves;
+  one trial linear solve per step shows how far, and the step is shortened so
+  that it crosses about one grid cell. A step that does not converge is retaken
+  at half its length, and a step grows by at most 10 % over the one before
+  (`docs/DESIGN-general-width.md`, Sect. 5a). `step_control=False` on
+  `FiniteVolumeSolver.evolve` takes exactly one step per `dt`.
 
 ## Planned, not yet built
 

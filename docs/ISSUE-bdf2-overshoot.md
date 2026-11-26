@@ -61,6 +61,12 @@ for engineered in (True, False):
         print(engineered, growth, S.min() / S_c, S.max() / S_c, rn.get_segment_field(0, "z").min())
 ```
 
+**Update, 2026-11-26 (branch `feature/backwater`).** `FiniteVolumeSolver.evolve` now limits the growth of a step to
+10 % over the one before it (step-size control, `DESIGN-general-width.md`, Sect. 5a). With it, the four cases of the
+table above all end within their bounds (S / S_c of 1.000000 engineered and 0.000000 self-formed, lowest bed 2.4111 m
+and 0.0000 m, for requested growth of both 1.3 and 1.1). This is a guard on the symptom: the trend term is still not
+bound-preserving, and the floor case (1) is not addressed.
+
 ## Directions (none chosen)
 
 - Backward Euler where a cell is at or near a bound, BDF2 elsewhere. Simple; first-order there; needs a rule for
