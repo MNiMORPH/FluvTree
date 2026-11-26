@@ -514,7 +514,7 @@ class DiffusionSolver(object):
         else:
             b = self.closure.effective_channel_width(Q, S, Bv)
         out = dict(Q=Q, S=S, B_valley=Bv, b=b, wall_bound=b >= Bv,
-                   Q_s=self._face_flux_law(Q, S, Bv))
+                   Q_s=np.where(S > 0, self._face_flux_law(Q, S, Bv), 0.0))
         if self._floor_info is not None:            # bypass fluxes, last iterate
             out["Q_s_actual"] = self._floor_info["flux"][keep]
             out["on_floor"] = np.zeros(len(Q), bool) if self._active is None \
@@ -545,10 +545,12 @@ class DiffusionSolver(object):
         Z_flat = np.concatenate(Z)
         S, Bv = self._face_slope_width(Z_flat)
         head = self._fu < 0
-        # conductance Q_s / (z_u - z_d), from the flux law on the current iterate
+        # conductance Q_s / (z_u - z_d), from the flux law on the current iterate. No
+        # sediment moves up an adverse bed slope: such a face carries nothing, so a pool
+        # behind a sill (e.g. a bedrock high) traps sediment and fills.
         with np.errstate(divide="ignore", invalid="ignore"):
-            Qs = self._face_flux_law(self._fQ, S, Bv)
-            cond = np.where(S != 0, Qs / (S * self.sinuosity * self._fdx), 0.0)
+            Qs = np.where(S > 0, self._face_flux_law(self._fQ, S, Bv), 0.0)
+            cond = np.where(S > 0, Qs / (S * self.sinuosity * self._fdx), 0.0)
         # head supply: the network Q_s_0, else the flux at the head slope S0
         Qs_head = np.zeros(len(S))
         for f in np.nonzero(head)[0]:

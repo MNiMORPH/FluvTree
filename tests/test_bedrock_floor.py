@@ -106,3 +106,17 @@ def test_floor_needs_a_width_mode():
     sv = DiffusionSolver(rn, C)
     with pytest.raises(NotImplementedError):
         sv.evolve(nt=1, dt=1e9)
+
+
+def test_no_sediment_moves_up_an_adverse_slope():
+    # A pool behind a sill: the bed dips 2 m below its downstream neighbor at km 100.
+    z0 = S_EQ * (X_BL - X)
+    i = int(np.argmin(np.abs(X - 100e3)))
+    z0[i] -= 2.0
+    rn, sv = _solver(z0, z0 - 1000.0, QS_EQ)
+    st = sv.face_state()
+    adverse = st["S"] <= 0
+    assert adverse.any()
+    assert np.all(st["Q_s"][adverse] == 0.0)
+    sv.evolve(nt=1, dt=3e9, tol=1e-10, max_iter=300)
+    assert rn.get_segment_field(0, "z")[i] > z0[i]           # the pool fills
