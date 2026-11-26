@@ -36,10 +36,29 @@ narrows and deepens, which should further decrease the slope. So this actually m
 6. **With the width frozen, the response is far stiffer:** `dln(Q_s)/dln(S)` is 6.3 in place of 7/6, and transport
    stops at 0.7707 of the slope (both checked, from the fixed-width gravel law at the threshold-width state). This
    bites only for forcing faster than the width can adjust.
-7. **A side observation that does affect `z`:** while the slope at the outlet is adverse after a base-level rise,
-   GRLP's signed flux imports sediment through the base-level node (cumulative export over supply of -29 and -14 in
-   two of the cases at 1e-4 of the response time). Not checked in the session. `FiniteVolumeSolver` carries nothing
-   up an adverse slope; `DiffusionSolver`, which reproduces GRLP, has not been examined for this.
+7. **GRLP imports sediment through its base-level node after a base-level rise** (found by the agent; checked
+   independently in the session, 2026-11-26, `analysis-grlp-geometry/grlp_outlet_budget.py`, installed GRLP 2.1.0 from
+   the `valley-realism` working tree). Uniform river (Q = 200 m3/s, B = 1,000 m, slope 0.005, 200 nodes at 500 m,
+   supply 0.01695 m3/s), at steady state, then base level raised by 20 m:
+
+   | time after the rise | solid volume gained by the reach | supplied at the head | gained / supplied | slope from the outlet node to base level |
+   |---|---|---|---|---|
+   | 10 yr | 1.5981e7 m3 | 5.3389e6 m3 | 2.993 | -3.530e-3 (adverse) |
+   | 110 yr | 6.1433e7 m3 | 5.8728e7 m3 | 1.046 | +2.402e-3 |
+   | 1,110 yr | 2.0824e8 m3 | 5.9262e8 m3 | 0.351 | +4.215e-3 |
+   | 11,110 yr | 6.7100e8 m3 | 5.9316e9 m3 | 0.113 | +4.759e-3 |
+
+   In the first 10 yr the reach gains three times what the river supplied: two thirds of it entered through the
+   outlet, where the raised boundary stands above the bed and the signed flux `k Q S**(7/6)` points upstream
+   (-0.01129 m3/s, two thirds of the supply in size). The outlet node rises from 2.5 m to 18.2 m in those 10 yr. The
+   cumulative budget is still above the supply at 110 yr. Over the whole response the imported volume is small (about
+   1e7 m3 against 6.7e8 m3 gained by 11,110 yr), but it dominates the first decades to a century and it puts the
+   early deposit at the wrong end of the reach. A base-level **fall** shows nothing of the kind: the reach exports
+   more than it is supplied, as it should (gained / supplied of -3.440 at 10 yr).
+   The cause is the boundary condition: a fixed elevation at base level with a flux that follows the sign of the
+   slope lets sediment diffuse in from the boundary. `FiniteVolumeSolver` carries nothing up an adverse slope, so its
+   outlet face is closed while the bed there is below base level; `DiffusionSolver`, which reproduces GRLP, has the
+   same boundary as GRLP and has not been run for this.
 
 ## What it means for the thalweg and floodplain work
 
