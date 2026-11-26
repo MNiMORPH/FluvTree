@@ -52,14 +52,22 @@ class DiffusionProcess(Process):
         Turn on Sternberg downstream fining of the gravel load: the fractional load
         loss per km (``fluvtree.common.gravel_attrition``). Off by default. The
         fining sink relinearizes each Picard iterate.
+    width_mode : {None, "valley", "capped"}, optional
+        How the channel width is set. ``None`` (default): the closure's self-formed
+        threshold width everywhere. ``"valley"``: the flow fills the valley (``B``)
+        wall to wall. ``"capped"``: the channel self-forms until its width reaches
+        the valley walls, then is wall-bound, so the regime follows discharge and
+        slope node by node. Needs a closure with a fixed-width law (sand).
     """
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl")
     writes = ("z",)
 
     def __init__(self, network=None, closure=None, tol=1.0e-4, niter=None,
-                 gravel_attrition=None, uplift=None, source_sink=None):
+                 gravel_attrition=None, uplift=None, source_sink=None,
+                 width_mode=None):
         self.closure = closure
+        self._width_mode = width_mode
         self._tol = None if niter is not None else tol
         self._niter = 3 if niter is None else int(niter)
         self._gravel_attrition = gravel_attrition
@@ -69,7 +77,8 @@ class DiffusionProcess(Process):
         super().__init__(network)
 
     def _on_bind(self):
-        self.solver = DiffusionSolver(self.network, self.closure)
+        self.solver = DiffusionSolver(self.network, self.closure,
+                                      width_mode=self._width_mode)
 
     def _static_source_rate(self):
         """Sum the static per-node forcings (uplift + distributed source/sink) into
@@ -123,12 +132,15 @@ class SandBed(DiffusionProcess):
     Thin preset over :class:`DiffusionProcess` with a :class:`SandClosure`. Requires
     grain size ``D``, Manning's ``n``, and the critical bank stress
     ``tau_crit_bank``. Use a sloped initial ``z`` (sand is singular at ``S=0``).
-    ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing."""
+    ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing.
+    ``width_mode`` ("valley" or "capped") lets the flow fill the valley ``B``
+    wall to wall, always or once the self-formed width reaches the walls."""
 
     def __init__(self, network=None, D=None, n=None, tau_crit_bank=None,
                  tol=1.0e-4, niter=None, uplift=None, source_sink=None,
-                 **closure_kwargs):
+                 width_mode=None, **closure_kwargs):
         super().__init__(
             network,
             SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank, **closure_kwargs),
-            tol=tol, niter=niter, uplift=uplift, source_sink=source_sink)
+            tol=tol, niter=niter, uplift=uplift, source_sink=source_sink,
+            width_mode=width_mode)

@@ -118,3 +118,26 @@ def test_width_mode_must_be_known():
                        S0=1e-4, x_bl=X_BL, z_bl=0.0)
     with pytest.raises(ValueError):
         DiffusionSolver(rn, _closure(), width_mode="walls")
+
+
+def test_gravel_closure_refuses_a_width_mode():
+    from fluvtree.closures.gravel import GravelClosure
+    rn = build_network([[]], [[]], x=[X.copy()], z=[1e-3 * (X_BL - X)],
+                       Q=[np.full(X.size, 100.)], B=[np.full(X.size, 1e3)],
+                       S0=1e-3, x_bl=X_BL, z_bl=0.0)
+    with pytest.raises(NotImplementedError):
+        DiffusionSolver(rn, GravelClosure(D=0.02), width_mode="capped")
+
+
+def test_sandbed_process_passes_width_mode_to_its_solver():
+    from fluvtree.processes.alluvial import SandBed
+    c = _closure()
+    B = np.full(X.size, 1500.0)
+    Q_s_0 = c.sediment_discharge_fixed_width(Q, 1.5e-4, 1500.0)
+    rn, direct = _solver(B, Q_s_0, "valley")
+    rn2, _ = _solver(B, Q_s_0, "valley")
+    proc = SandBed(rn2, D=D, n=N, tau_crit_bank=TAU, width_mode="valley", tol=1e-9)
+    assert proc.solver.width_mode == "valley"
+    direct.evolve(nt=3, dt=3e10, tol=1e-9)
+    proc.step(3e10, nt=3)
+    assert np.array_equal(rn.get_segment_field(0, "z"), rn2.get_segment_field(0, "z"))
