@@ -229,6 +229,50 @@ cross-section moves, over the valley width, as in GRLP.
 channel bed moves alone, $B - b$ when the floodplain moves alone, $B$ at equilibrium. A channel filling or cutting
 its own bed therefore changes elevation fastest.
 
+**Agreed by AW (2026-11-26).** The floodplain is planed down at the rate given by the volumetric sediment flux: its
+divergence over the area of the surface that moves. Deposition while the channel is too shallow goes to the
+floodplain.
+
+## 3c. Entering a backwater: where the four cases fail, and what repairs them
+
+**AW's reading, which is correct.** In a backwater the stress and the capacity go towards zero. Widening stops. The
+self-formed depth at the friction slope, $h_\mathrm{eq} = C / S_f$, becomes very large, so the channel is "too
+shallow" and the table sends every deposit to the floodplain. The model would then hold an ineffective channel under
+deep water while its floodplain builds up as fast as sediment arrives, in order to make a channel deep enough to carry
+the flow in the backwater. That is unrealistic: a channel in a backwater fills in. It is also the narrow, deep channel
+again, reached by another route.
+
+**Why.** The four cases rest on the postulate that the river visits its whole floodplain quickly compared with its
+rate of aggradation or incision. A river that is moving no bed material is not migrating, so in a backwater the
+postulate fails, and the equilibrium depth stops being something the channel is moving towards. This is the same
+point as for the width (Sect. 2): the equilibrium geometry is an attractor only where the channel does work.
+
+**The repair is already in GRLP** (`valley-realism` branch, `grlp.py`, `_partition_by_aggradation`, after Wickert et
+al., 2013, closed with a crossing time). The width that receives channel deposit is
+
+$$B_c = b + (B - b)\left[1 - \exp\!\left(-\frac{\dot\zeta\,h}{(B - b)\,\dot\eta}\right)\right],$$
+
+with $\dot\zeta$ the lateral migration rate and $\dot\eta$ the rate of aggradation: the ratio in the exponent is the
+postulate made quantitative, lateral reworking against vertical change. GRLP can drive $\dot\zeta$ from the sediment
+discharge (`set_lateral_migration_coefficient`).
+
+- Migration fast against aggradation: $B_c \to B$. The whole valley floor takes part, and the four cases hold as
+  written.
+- Migration stopped, as in a backwater: $B_c \to b$. Bed material stays in the channel, whatever the equilibrium
+  depth would ask for. The channel fills.
+
+So the floodplain's share in the table is to be weighted by the reworked fraction $(B_c - b)/(B - b)$, which falls
+smoothly from 1 to 0 into a backwater.
+
+**The channel in a backwater, with this repair.** Widening has stopped; narrowing by bed load has stopped; the
+deposit goes to the channel bed; the bank height falls towards zero. The channel is not moving towards a shape that
+would contain the bankfull flow, and in the end it is not there: the flow is valley-wide over a filled reach. This
+is AW's expectation.
+
+**Not settled:** how a channel re-forms on a reach that has filled, once the deposit has built out and the slope has
+returned. With no bank height the channel's share of the flow is only $b / B$; whether migration and incision then
+restart by themselves in this scheme has to be tried.
+
 ## 4. What is not settled
 
 1. Values. $k_n$ is constrained by data in OTTAR only for the Green River (0.121, medium sand); gravel values are
