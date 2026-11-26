@@ -143,6 +143,48 @@ def test_steady_fluxes_sum_at_the_confluence():
     assert np.allclose(st["Q_s"][trunk], 2 * Q_s_head, rtol=1e-6)
 
 
+def _switched_off_tributary():
+    """Tributary 1 is "off": Q = 0 and no supply at its head (S0 = 0). The active
+    branch starts under-steep, so the step does real work. The off branch stands
+    10 m above the junction, so its junction face stays downhill even as the
+    junction aggrades: any water wrongly given to that face would move sediment."""
+    S_eq = 1.5e-4
+    zm = 0.6 * S_eq * (XM_BL - XM)
+    zt = zm[0] + 0.6 * S_eq * (XM[0] - XT)
+    return build_network(
+        [[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
+        z=[zt.copy(), zt + 10.0, zm.copy()],
+        Q=[np.full(XT.size, QT), np.zeros(XT.size), np.full(XM.size, QT)],
+        B=[np.full(XT.size, BT)] * 2 + [np.full(XM.size, BM)],
+        S0=[S_eq, 0.0], x_bl=XM_BL, z_bl=0.0)
+
+
+def test_switched_off_tributary_carries_nothing_and_stays_put():
+    rn = _switched_off_tributary()
+    with pytest.warns(UserWarning, match="carries no water"):
+        solver = FiniteVolumeSolver(rn, SAND)
+    z_off = rn.get_segment_field(1, "z").copy()
+    z0 = np.concatenate([rn.get_segment_field(s, "z").copy() for s in (0, 1, 2)])
+    dt = 3e10
+    solver.evolve(nt=1, dt=dt, tol=1e-9)
+    z1 = np.concatenate([rn.get_segment_field(s, "z") for s in (0, 1, 2)])
+    assert np.allclose(rn.get_segment_field(1, "z"), z_off, rtol=0, atol=1e-9)
+    st = solver.face_state()
+    off = (st["upstream_node"] >= XT.size) & (st["upstream_node"] < 2 * XT.size)
+    assert off.sum() == XT.size and np.all(st["Q_s"][off] == 0.0)
+    supply = float(SAND.sediment_discharge_fixed_width(
+        QT, 1.5e-4, min(BT, SAND.channel_width(QT, 1.5e-4))))
+    dV = np.sum((1.0 - SAND.lambda_p) * _confluence_storage_areas() * (z1 - z0))
+    assert abs(dV) > 1e3
+    assert dV == pytest.approx(dt * (supply - st["Q_s"][-1]), rel=1e-8)
+
+
+def test_no_warning_when_every_branch_carries_water():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        _confluence()
+
+
 # --------------------------------------------------------------------------- #
 # Steady states: each face inverts its own law at its own width
 # --------------------------------------------------------------------------- #
