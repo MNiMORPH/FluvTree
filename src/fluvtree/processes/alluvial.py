@@ -85,8 +85,9 @@ class DiffusionProcess(Process):
         written for the self-formed channel's flux.
     """
 
-    reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl")
-    writes = ("z",)
+    reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "b_engineered")
+    #: ``b`` and ``wall_bound`` are written when the river is confined by its valley
+    writes = ("z", "b", "wall_bound")
 
     def __init__(self, network=None, closure=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,

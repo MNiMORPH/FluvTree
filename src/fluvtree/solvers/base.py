@@ -10,7 +10,7 @@ history. This base class holds that common part and no discretization:
 
 - :class:`~fluvtree.solvers.diffusion.DiffusionSolver` -- finite differences on the
   Exner equation with the power law ``Q_s = k_Qs I Q S**p`` substituted and expanded
-  (GRLP, SRLP and their analytical solutions);
+  (GRLP and SRLP, and the equation behind their analytical solutions);
 - :class:`~fluvtree.solvers.finite_volume.FiniteVolumeSolver` -- the Exner balance
   in conservative (flux) form, for any closure and for channels confined by their
   valley.

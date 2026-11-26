@@ -95,7 +95,7 @@ own? A closure never reads `B` and never limits a width.
 `DiffusionProcess` take this switch. With `valley_confined=False` the river
 takes its self-formed hydraulic geometry everywhere, as in GRLP and SRLP, and
 the process issues an `UnconfinedValleyWarning`
-(`fluvtree.processes.alluvial`) when it is set up:
+(`fluvtree.processes`) when it is set up:
 
 > valley_confined=False: all long-profile evolution will be calculated using a
 > self-formed river hydraulic geometry, even where it exceeds the valley width.
