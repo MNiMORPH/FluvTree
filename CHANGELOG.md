@@ -39,6 +39,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   left hanging above it.
 
 ### Added
+- Backwater hydraulics, as an option: `fluvtree.hydraulics.GraduallyVariedFlow`,
+  the steady gradually varied water-surface profile by the standard step method.
+  `FiniteVolumeSolver(hydraulics=...)` solves the flow depths together with the
+  bed in each step, and writes the segment fields `h` and `water_surface`.
+  `GravelBed`, `SandBed`, and `DiffusionProcess` take `backwater=True` and
+  `water_level` (a water-surface elevation at base level, or `"normal"`); with no
+  water level, normal depth is assumed at the outlet and a `BackwaterWarning` is
+  issued. Sediment leaves each cell at the transport capacity of its own
+  section. Subcritical flow only. Known limit: slow or unconverged steps on fine
+  grids where sections switch between self-formed and wall-bound
+  (`docs/DESIGN-general-width.md`, Sect. 5a).
+- Closure interface for varied flow: `friction_slope_fixed_width(Q, h, b)` and
+  `friction_slope_self_formed(h)`, the inverses of `flow_depth_fixed_width` and
+  `channel_depth`, on `GravelClosure` and `SandClosure`.
 - `FiniteVolumeSolver` (`fluvtree.solvers.finite_volume`): the Exner balance in
   conservative (flux) form, beside `DiffusionSolver`. Each node is a cell, and
   each face between cells carries one sediment flux from the closure, so the
