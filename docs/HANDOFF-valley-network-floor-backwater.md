@@ -20,8 +20,12 @@ Branch `feature/valley-wall-width`, local only (never pushed; pushing needs AW's
 | 0bc5670 | no transport up an adverse bed slope (a bedrock sill above a near-flat reach had sent sediment upstream) |
 | 7173798 | tapered floor `floor_scale=H`: cover factor g = 1 - exp(-h/H) on face capacity, Newton-linearized in z_u |
 | 078ab29 | tests on a confluence network (conservation with GRLP junction areas computed from the grid) |
+| 1ac8979 | test: a switched-off tributary (Q = 0, S0 = 0) carries nothing; committed FAILING (rounding-level dV) |
+| f40bf2e | fix of that test (off-grade start); it then no longer caught its mutation (junction aggraded, face adverse) |
+| 5f6dfdb | test corrected again (off branch 10 m above the junction): passes, and fails under the mutation |
+| c1923e5, 35ffafa | this handoff |
 
-Tests: 132 pass (`/home/awickert/anaconda3/bin/python -m pytest -q`). Every new test was shown to fail under a targeted
+Tests: 133 pass (`/home/awickert/anaconda3/bin/python -m pytest -q`), verified 2026-11-27 after 5f6dfdb. Every new test was shown to fail under a targeted
 mutation. Lint: one pyflakes warning (`p` unused in the default stencil's `_assemble`), pre-existing.
 
 Used by: MississippiTerraces `paleoflow/mississippi_20ka/`, `paleoflow/mississippi_incision/`, `paleoflow/minnesota_valley/`
@@ -102,3 +106,13 @@ My recommendation keeps most of the GRLP/SRLP efficiency:
 2. A decision on the floor mechanism and H (3.2).
 3. Per-head sediment supply (3.3).
 4. Backwater near Lake Pepin, Keokuk and Thebes Gap (3.4), when the research reaches those questions.
+
+## 5. Hand-over of the branch (2026-11-27)
+
+The MississippiTerraces session made its last FluvTree code or test change at 5f6dfdb and will make no more; AW asked
+that the FluvTree session not edit until told, to avoid conflicts. From here on that session owns the branch. Further issues
+found in research runs will be appended below as dated entries (documentation only).
+
+### Issue log (appended by the research session)
+- 2026-11-27: Picard non-convergence and BDF2 floor undershoot (section 3.2); worked around in the skills' runner.
+- 2026-11-27: FluvTree accepts Q = 0 on a segment (switched-off spillway) with S0 = 0 at its head: tested (5f6dfdb).
