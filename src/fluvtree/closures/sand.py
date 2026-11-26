@@ -98,3 +98,9 @@ class SandClosure(TransportClosure):
                 * np.asarray(Q, dtype=float) ** (17 / 10.0)
                 * np.asarray(b, dtype=float) ** (-7 / 10.0)
                 * np.abs(S) ** (33 / 20.0))
+
+    def friction_slope_fixed_width(self, Q, h, b):
+        # Manning: S_f = (n Q / (b h**(5/3)))**2
+        return (self.n * np.asarray(Q, dtype=float)
+                / (np.asarray(b, dtype=float)
+                   * np.asarray(h, dtype=float) ** (5 / 3.0))) ** 2

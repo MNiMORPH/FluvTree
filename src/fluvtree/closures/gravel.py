@@ -110,3 +110,8 @@ class GravelClosure(TransportClosure):
             self.shields_stress_fixed_width(Q, S, b) - self.tau_star_c, 0.0)
         return (np.sign(S) * intermittency * np.asarray(b, dtype=float) * self.phi
                 * (self.R * self.g) ** 0.5 * self.D ** 1.5 * excess ** 1.5)
+
+    def friction_slope_fixed_width(self, Q, h, b):
+        return (0.17 * np.asarray(Q, dtype=float) * self.D ** (1 / 6.0)
+                / (np.asarray(b, dtype=float) * self.g ** 0.5
+                   * np.asarray(h, dtype=float) ** (5 / 3.0))) ** 2
