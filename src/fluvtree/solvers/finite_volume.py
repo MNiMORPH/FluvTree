@@ -398,7 +398,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         shows how many sections would change between self-formed and wall-bound
         over the step; that count scales with the length of the step."""
         hyd = self.hydraulics
-        if not (self.closure.self_formed and self.valley_confined):
+        if not (hyd.has_width_transition and self.closure.self_formed
+                and self.valley_confined):
             return sub
         Bnode = self._valley_width(z)
         Qn = np.where(hyd._wet, hyd._Q, 1.0)
@@ -550,6 +551,10 @@ class FiniteVolumeSolver(LongProfileSolver):
         keep = ~self._head
         nan = np.full(len(S), np.nan)
         b = nan if b is None else np.where(ok, b, np.nan)
+        if self.hydraulics is not None:      # the widths of the sections themselves
+            b = self.hydraulics.solve(z, self._valley_width(z))[1]["b"][
+                np.maximum(self._fu, 0)]
+            wall_bound = b >= Bv
         return dict(Q=self._fQ[keep], S=S[keep], B_valley=Bv[keep], b=b[keep],
                     wall_bound=(wall_bound & ok)[keep],
                     Q_s=self._fluxes(z)[keep],          # as the solve uses it
@@ -582,9 +587,8 @@ class FiniteVolumeSolver(LongProfileSolver):
             self.network.set_segment_field(s, "wall_bound",
                                            wall_bound[self._face_below[sl]])
             if self.hydraulics is not None:
-                self.network.set_segment_field(s, "h", self.hydraulics.h[sl].copy())
-                self.network.set_segment_field(
-                    s, "water_surface", z[sl] + self.hydraulics.h[sl])
+                for name, values in self.hydraulics.fields(z).items():
+                    self.network.set_segment_field(s, name, values[sl].copy())
 
 
 def _proposes(closure):

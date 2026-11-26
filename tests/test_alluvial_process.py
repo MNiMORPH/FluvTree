@@ -192,8 +192,12 @@ def test_hydraulic_radius_is_on_when_confined_and_off_for_grlp_and_srlp():
     # with backwater it is off for now, and asking for both says why
     assert not SandBed(backwater=True, water_level="normal",
                        **_SAND).closure.hydraulic_radius
-    with pytest.raises(NotImplementedError, match="not yet built"):
+    # (a single self-formed channel has no width to inherit below the discharge
+    # floor; a channel with a floodplain has, and takes the hydraulic radius)
+    with pytest.raises(NotImplementedError, match="floodplain=True"):
         SandBed(backwater=True, water_level="normal", hydraulic_radius=True, **_SAND)
+    assert SandBed(backwater=True, floodplain=True, water_level="normal",
+                   **_SAND).closure.hydraulic_radius
 
 
 def test_wall_bound_steady_slope_follows_the_hydraulic_radius_law():
