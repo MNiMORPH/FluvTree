@@ -317,7 +317,17 @@ through the river exchanges with the banks, or none of it, or some fraction.
   sediment discharge. This is AW's "channel first, then floodplain" (Sect. 3d): the no-exchange end member, with
   the constraint $H \ge 0$. If incision returns, the channel may form again.
 
-**Not settled:** how a channel re-forms on a reach that has filled, once the deposit has built out and the slope has
+**A channel that forms anew starts at an aspect ratio of 2:1** (AW, 2026-11-26): "Upon initial incision, let's
+have a channel's aspect ratio be 2:1. This should maximize bank drag and its ability to erode and widen into a new
+steady form." Reading for FluvTree: where a cell with no channel ($H = 0$) undergoes net erosion, the eroded volume
+is taken from a channel with $b = 2H$, so the first increment of erosion sets the channel's size
+($b H = 2H^2$ per unit length) and no seed dimension has to be chosen. The widening law (Sect. 2) then carries it
+towards its threshold width. $b = 2h$ is the rectangular section with the largest hydraulic radius for its area,
+half of whose wetted perimeter is bank, and it is the narrowest self-formed channel that the hydraulic-radius
+correction allows (`ENHANCEMENT-hydraulic-radius.md`): the new channel begins at the floor of the theory and widens
+from there.
+
+**Not settled:** whether, in a run, a channel re-forms on a reach that has filled, once the deposit has built out and the slope has
 returned. With no bank height the channel's share of the flow is only $b / B$; whether migration and incision then
 restart by themselves in this scheme has to be tried.
 
