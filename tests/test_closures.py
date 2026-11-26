@@ -190,3 +190,41 @@ def test_gravel_fixed_width_is_signed_and_scales_with_intermittency():
 def test_base_class_has_no_fixed_width_law():
     with pytest.raises(NotImplementedError):
         TransportClosure().sediment_discharge_fixed_width(1.0, 1e-3, 10.0)
+
+
+def _sand():
+    return SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+
+
+def test_sand_fixed_width_matches_self_formed_flux_at_self_formed_width():
+    c = _sand()
+    Q = np.array([50.0, 1200.0, 12000.0])
+    S = np.array([8e-4, 2e-4, 5e-5])
+    b_t = c.channel_width(Q, S)
+    assert np.allclose(c.sediment_discharge_fixed_width(Q, S, b_t),
+                       c.sediment_discharge(Q, S), rtol=1e-12, atol=0.0)
+    assert np.allclose(c.flow_depth_fixed_width(Q, S, b_t), c.channel_depth(S),
+                       rtol=1e-12)
+
+
+def test_sand_fixed_width_flux_is_engelund_hansen_on_the_manning_depth():
+    """Independent of the lumped coefficient: Engelund-Hansen,
+    ``q_s = (0.05 / C_f) sqrt(R g D) D tau***2.5`` with ``C_f = g n**2 / h**(1/3)``,
+    evaluated on the closure's own Manning depth."""
+    c = _sand()
+    Q, S, b = 12000.0, 1.5e-4, 1500.0
+    h = c.flow_depth_fixed_width(Q, S, b)
+    tau_star = h * S / (c.R * c.D)
+    C_f = c.g * c.n ** 2 / h ** (1 / 3.0)
+    q_s = 0.05 / C_f * (c.R * c.g * c.D) ** 0.5 * c.D * tau_star ** 2.5
+    assert c.sediment_discharge_fixed_width(Q, S, b) == pytest.approx(b * q_s,
+                                                                      rel=1e-12)
+
+
+def test_sand_fixed_width_is_signed_and_scales_with_intermittency():
+    c = _sand()
+    Q, S, b = 12000.0, 1.5e-4, 1500.0
+    Qs = c.sediment_discharge_fixed_width(Q, S, b)
+    assert Qs > 0
+    assert c.sediment_discharge_fixed_width(Q, -S, b) == pytest.approx(-Qs)
+    assert c.sediment_discharge_fixed_width(Q, S, b, 0.25) == pytest.approx(0.25 * Qs)
