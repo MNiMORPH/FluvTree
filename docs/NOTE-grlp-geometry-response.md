@@ -59,6 +59,8 @@ narrows and deepens, which should further decrease the slope. So this actually m
    slope lets sediment diffuse in from the boundary. `FiniteVolumeSolver` carries nothing up an adverse slope, so its
    outlet face is closed while the bed there is below base level; `DiffusionSolver`, which reproduces GRLP, has the
    same boundary as GRLP and has not been run for this.
+   AW (2026-11-26): this is a known consequence of the normal-flow assumption, which the backwater work addresses;
+   filed as GRLP issue #26 (https://github.com/MNiMORPH/GRLP/issues/26), labeled `wontfix`, left open.
 
 ## What it means for the thalweg and floodplain work
 
