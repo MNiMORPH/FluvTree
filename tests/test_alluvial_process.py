@@ -175,3 +175,46 @@ def test_picard_count_and_attrition_are_unconfined_only():
         GravelBed(D=0.05, niter=3)
     with pytest.raises(NotImplementedError, match="gravel attrition"):
         GravelBed(D=0.05, gravel_attrition=0.01)
+
+
+# --------------------------------------------------------------------------- #
+# hydraulic_radius: on for a river confined by its valley
+# --------------------------------------------------------------------------- #
+
+def test_hydraulic_radius_is_on_when_confined_and_off_for_grlp_and_srlp():
+    assert SandBed(**_SAND).closure.hydraulic_radius
+    assert GravelBed(D=0.05).closure.hydraulic_radius
+    assert not SandBed(valley_confined=False, **_SAND).closure.hydraulic_radius
+    assert not GravelBed(valley_confined=False).closure.hydraulic_radius
+    assert not SandBed(hydraulic_radius=False, **_SAND).closure.hydraulic_radius
+    with pytest.raises(ValueError, match="needs valley_confined=True"):
+        SandBed(valley_confined=False, hydraulic_radius=True, **_SAND)
+    # with backwater it is off for now, and asking for both says why
+    assert not SandBed(backwater=True, water_level="normal",
+                       **_SAND).closure.hydraulic_radius
+    with pytest.raises(NotImplementedError, match="not yet built"):
+        SandBed(backwater=True, water_level="normal", hydraulic_radius=True, **_SAND)
+
+
+def test_wall_bound_steady_slope_follows_the_hydraulic_radius_law():
+    """A deep, narrow wall-bound sand river: with the hydraulic radius the walls
+    slow the flow, and the same supply needs a steeper slope than the wide-channel
+    law gives. The steady slope inverts the closure's own fixed-width law."""
+    from scipy.optimize import brentq
+    from fluvtree.closures.sand import SandClosure
+    Q, B, S_wide = 12000.0, 300.0, 1.5e-4
+    wide, rh = SandClosure(**_SAND), SandClosure(hydraulic_radius=True, **_SAND)
+    Q_s_0 = float(wide.sediment_discharge_fixed_width(Q, S_wide, B))
+    S_rh = brentq(lambda S: rh.sediment_discharge_fixed_width(Q, S, B) - Q_s_0,
+                  0.5 * S_wide, 5 * S_wide)
+    assert S_rh > 1.05 * S_wide                          # a real difference here
+    x = 2000.0 * np.arange(0, 60.0)
+    rn = build_network([[]], [[]], [x], [S_wide * (x[-1] + 2000.0 - x)],
+                       [Q * np.ones(x.size)], [B * np.ones(x.size)],
+                       S0=S_wide, x_bl=x[-1] + 2000.0, z_bl=0.0, Q_s_0=Q_s_0)
+    proc = SandBed(rn, **_SAND)
+    for _ in range(40):
+        proc.step(3e10, nt=10)
+    slope = -np.diff(rn.get_segment_field(0, "z")) / np.diff(x)
+    assert rn.get_segment_field(0, "wall_bound").all()
+    assert np.allclose(slope, S_rh, rtol=1e-5)
