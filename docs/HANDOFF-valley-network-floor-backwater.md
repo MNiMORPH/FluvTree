@@ -57,6 +57,13 @@ steps. Build the COO triplets with numpy (fu/fd index arrays, `np.add.at` for th
 - Bedrock erosion itself (floor lowering by a stream-power or abrasion law with cover) would join this to
   `ENHANCEMENT-mechanistic-bedrock-erosion.md`.
 
+- Two robustness findings from the skills' runner (2026-11-27, 20,000 m3/s clear-water onset on a steep St. Croix):
+  (1) Picard did not converge on 23 of 120 steps at dt 10 yr (90 of 600 at 2 yr); under-relaxation or a Newton step on the
+  slope part would fix this inside the solver. (2) BDF2 is not bound-preserving: with no outflow (cover factor 0) a node
+  still drops by the extrapolated trend, (3/2) z = 2 z^n - (1/2) z^(n-1) + inflow, and a converged step left the bed 0.30 m
+  below bedrock. Switch to backward Euler where the cover is thin (or limit the history term). The runner
+  (`~/.claude/skills/river-valley-network/scripts/run_network.py`) works around both by undoing and retaking steps.
+
 ### 3.3 Self-formed <-> imposed (valley-wall) width
 - Now: per face, Q_s = max(threshold-width flux, fixed-width flux on the valley width): continuous in Q_s, kinked in
   dQ_s/dS. Picard handled it in every run so far. The master-equation unification (design note) is still open.
