@@ -48,12 +48,14 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
-from fluvtree.valley import RectangularValley
+from fluvtree.solvers.base import LongProfileSolver
 
 
-class DiffusionSolver(object):
+class DiffusionSolver(LongProfileSolver):
     """
-    Implicit power-law nonlinear-diffusion solver on a :class:`RiverNetwork`.
+    Implicit power-law nonlinear-diffusion solver on a :class:`RiverNetwork`: the
+    finite-difference member of the long-profile solvers (see
+    :class:`~fluvtree.solvers.base.LongProfileSolver`), matching GRLP and SRLP.
 
     Parameters
     ----------
@@ -77,56 +79,21 @@ class DiffusionSolver(object):
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
                  geometry=None):
-        self.network = network
-        self.closure = closure
+        super().__init__(network, closure, intermittency, sinuosity, geometry)
         self.p = float(closure.p)
         self.p_conductance = float(closure.conductance_exponent)
-        self.lambda_p = float(closure.lambda_p)
-        self.intermittency = float(intermittency)
-        self.sinuosity = float(sinuosity)
 
-        segs = list(network.segment_ids)
-        self._segs = segs
-        self._pos = {s: i for i, s in enumerate(segs)}   # seg id -> position
-
-        # Constant-in-time reach state: references into the network's own arrays.
-        self.x = [np.asarray(network.get_segment_field(s, "x"), float) for s in segs]
-        self.Q = [np.asarray(network.get_segment_field(s, "Q"), float) for s in segs]
-        self.B = [np.asarray(network.get_segment_field(s, "B"), float) for s in segs]
-        self._lengths = [len(xi) for xi in self.x]
-
-        # Global node ordering: segment by segment, as in GRLP's assembler.
-        self._starts = np.cumsum([0] + self._lengths)[:-1]
-        self._n = int(np.sum(self._lengths))
-
-        # Topology, resolved to positions in the segment list.
-        self._up = [sorted(self._pos[u] for u in network.upstream_segments(s))
-                    for s in segs]
-        self._down = []
-        for s in segs:
-            d = network.downstream_segment(s)
-            self._down.append(None if d is None else self._pos[d])
-
-        # Boundaries. Head slope S0 per channel head; base level at the outlet.
-        # A network-level Q_s_0 overrides S0 (converted per head via the closure).
-        Q_s_0 = network.graph.graph.get("Q_s_0")
-        self._S0 = [None] * len(segs)
-        for s in segs:
-            i = self._pos[s]
+        # Head slope S0 per channel head. A network-level Q_s_0 overrides S0
+        # (converted per head via the closure).
+        self._S0 = [None] * len(self._segs)
+        for i in range(len(self._segs)):
             if not self._up[i]:                     # channel head
-                u_node = network.edge_of(s)[0]
-                if Q_s_0 is not None:
-                    self._S0[i] = self._S0_from_Qs0(Q_s_0, self.Q[i][0])
+                if self._Q_s_0 is not None:
+                    self._S0[i] = self._S0_from_Qs0(self._Q_s_0, self.Q[i][0])
+                elif self._S0_field[i] is None:
+                    raise KeyError("S0")
                 else:
-                    self._S0[i] = float(network.get_node_field(u_node, "S0"))
-        outlet_seg = network.mouth_segments()[0]
-        outlet_node = network.edge_of(outlet_seg)[1]
-        self._mouth = self._pos[outlet_seg]
-        self.z_bl = float(network.get_node_field(outlet_node, "z_bl"))
-        try:
-            self.x_bl = float(network.get_node_field(outlet_node, "x_bl"))
-        except KeyError:
-            self.x_bl = None
+                    self._S0[i] = self._S0_field[i]
 
         self._check_confluence_sizes()
         self._land_area = self._compute_land_areas()
@@ -135,22 +102,6 @@ class DiffusionSolver(object):
         # in the assembler). Uniform closure -> one scalar for the whole network.
         self._C0_per_dt = (closure.k_Qs * self.intermittency
                            / ((1.0 - self.lambda_p) * self.sinuosity ** self.p))
-
-        # Valley-storage geometry (general, not transport-specific): the solve
-        # conserves stored sediment volume V, not elevation z, and recovers z through
-        # this geometry. Default is a rectangular valley from the network's own B
-        # field -- constant width, so the volume-first transform is an exact
-        # row-scaling that reproduces the constant-B model. Pass a ValleyGeometry for
-        # a z-varying (dynamic-B) valley. Flat, in the global node order.
-        B_flat = np.concatenate(self.B) if self.B else np.zeros(0)
-        self.geometry = (geometry if geometry is not None
-                         else RectangularValley(B_flat, self.lambda_p))
-
-        # Two-level BDF2 history, persisted across evolve() calls so the scheme
-        # engages even when the scheduler advances one step at a time. None until
-        # the solver has taken its self-starting first step.
-        self._zold2 = None      # z^{n-1}
-        self._dt_prev = None    # the previous step's dt (for variable-step weights)
 
     # ------------------------------------------------------------------ #
     # One-time setup
@@ -378,16 +329,6 @@ class DiffusionSolver(object):
     # ------------------------------------------------------------------ #
     # Time stepping
     # ------------------------------------------------------------------ #
-
-    def _pull_z(self):
-        """Read the current elevation off the network into working arrays."""
-        return [np.asarray(self.network.get_segment_field(s, "z"), float).copy()
-                for s in self._segs]
-
-    def _push_z(self, Z):
-        """Write the solved elevation back onto the network."""
-        for si, s in enumerate(self._segs):
-            self.network.set_segment_field(s, "z", Z[si].copy())
 
     def evolve(self, nt, dt, niter=3, tol=None, max_iter=100,
                source_rate=None, dynamic_source=None):
