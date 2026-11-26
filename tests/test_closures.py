@@ -246,3 +246,88 @@ def test_friction_slope_inverts_the_flow_depth(closure, Q, S, b):
     # the self-formed channel: depth and friction slope are inverse through h S
     h_self = closure.channel_depth(S)
     assert closure.friction_slope_self_formed(h_self) == pytest.approx(S, rel=1e-12)
+
+
+# --------------------------------------------------------------------------- #
+# Hydraulic radius in place of flow depth (hydraulic_radius=True)
+# --------------------------------------------------------------------------- #
+#
+# The reference is Wickert's note on the hydraulic-radius correction (GRLP issue
+# #20): the self-formed bed width, the true depth and the cofactor f have closed
+# forms there, written out below independently of the closure's own algebra.
+
+def _pair(kind):
+    if kind == "gravel":
+        kw = dict(D=0.03)
+        return (GravelClosure(**kw), GravelClosure(hydraulic_radius=True, **kw),
+                100.0, 0.005)
+    kw = dict(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+    return SandClosure(**kw), SandClosure(hydraulic_radius=True, **kw), 12000.0, 1.5e-4
+
+
+@pytest.mark.parametrize("kind", ["gravel", "sand"])
+def test_hydraulic_radius_self_formed_channel_matches_the_cofactor(kind):
+    wide, rh, Q, S = _pair(kind)
+    b_w, R_star = wide.channel_width(Q, S), wide.channel_depth(S)
+    # the note's closed forms (wide-shallow branch)
+    h_true = 0.25 * (b_w - np.sqrt(b_w ** 2 - 8 * R_star * b_w))
+    b_true = b_w - 2 * h_true
+    f = R_star / h_true
+    assert f == pytest.approx(b_true / b_w, rel=1e-12) and 0.9 < f < 1.0
+    assert rh.channel_width(Q, S) == pytest.approx(b_true, rel=1e-12)
+    assert rh.flow_depth_fixed_width(Q, S, b_true) == pytest.approx(h_true, rel=1e-10)
+    # the banks hold the hydraulic radius, not the depth, at channel_depth(S)
+    assert rh.hydraulic_radius_fixed_width(Q, S, b_true) == pytest.approx(R_star,
+                                                                         rel=1e-10)
+    # and the sediment discharge is the wide-channel law times f
+    assert rh.sediment_discharge(Q, S) == pytest.approx(
+        f * wide.sediment_discharge(Q, S), rel=1e-9)
+    # the fixed-width law meets it at the self-formed width (no step at the walls)
+    assert rh.sediment_discharge_fixed_width(Q, S, b_true) == pytest.approx(
+        rh.sediment_discharge(Q, S), rel=1e-12)
+
+
+@pytest.mark.parametrize("kind", ["gravel", "sand"])
+def test_hydraulic_radius_depth_satisfies_continuity_and_inverts(kind):
+    wide, rh, Q, S = _pair(kind)
+    for b in (0.02, 0.2, 1.0) * np.atleast_1d(wide.channel_width(Q, S)):
+        h = rh.flow_depth_fixed_width(Q, S, b)
+        R_h = b * h / (b + 2 * h)
+        u = rh._resistance_coefficient() * S ** 0.5 * R_h ** (2 / 3.0)
+        assert u * b * h == pytest.approx(Q, rel=1e-10)          # continuity
+        assert h > wide.flow_depth_fixed_width(Q, S, b)          # walls slow the flow
+        assert rh.friction_slope_fixed_width(Q, h, b) == pytest.approx(S, rel=1e-10)
+
+
+@pytest.mark.parametrize("kind", ["gravel", "sand"])
+def test_hydraulic_radius_returns_to_the_wide_channel_laws(kind):
+    wide, rh, Q, S = _pair(kind)
+    b = 50.0 * wide.channel_width(Q, S)            # very wide: h / b is tiny
+    h = wide.flow_depth_fixed_width(Q, S, b)
+    assert rh.flow_depth_fixed_width(Q, S, b) == pytest.approx(h, rel=3 * h / b)
+    if kind == "sand":                              # (gravel carries nothing there)
+        assert rh.sediment_discharge_fixed_width(Q, S, b) == pytest.approx(
+            wide.sediment_discharge_fixed_width(Q, S, b), rel=10 * h / b)
+
+
+@pytest.mark.parametrize("kind", ["gravel", "sand"])
+def test_no_self_formed_channel_below_the_discharge_floor(kind):
+    wide, rh, Q, S = _pair(kind)
+    R_star = wide.channel_depth(S)
+    Q_min = rh.minimum_self_formed_discharge(S)
+    # at the floor: twice as wide as deep, and half the wide-channel load
+    b = rh.channel_width(Q_min, S)
+    assert b == pytest.approx(4 * R_star, rel=1e-6)
+    assert rh.flow_depth_fixed_width(Q_min, S, b) == pytest.approx(2 * R_star, rel=1e-6)
+    assert rh.sediment_discharge(Q_min, S) == pytest.approx(
+        0.5 * wide.sediment_discharge(Q_min, S), rel=1e-5)
+    # continuous across it (the approach from above goes as a square root, so it
+    # is steep), and falling below it
+    above, below = (rh.sediment_discharge(q * Q_min, S)
+                    for q in (1 + 1e-7, 1 - 1e-7))
+    assert above == pytest.approx(below, rel=1e-2)
+    load = [rh.sediment_discharge(q * Q_min, S) / wide.sediment_discharge(q * Q_min, S)
+            for q in (0.9, 0.6, 0.3)]
+    assert load[0] > load[1] >= load[2] and load[0] < 0.5
+    if kind == "gravel":       # the bed falls below the threshold of motion: it stops
+        assert rh.sediment_discharge(0.5 * Q_min, S) == 0.0
