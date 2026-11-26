@@ -104,10 +104,31 @@ floodplain's, since the floodplain keeps its elevation and changes its width.
 | | meaning | source and values |
 |---|---|---|
 | $\Xi$ | fraction of the load exchanging with the banks (migration) | Wickert et al. (2013), Table 2 (read with its layout, 2026-11-27): braided unvegetated BV-1 1.02; the same vegetated, BV-2, 0.39; delta XES02 in five stages 0.11, 0.24, 0.25, 0.17, 0.11; delta DB03-2 (subcritical) 0.22; delta DB03-1 (supercritical) 0.06. Laboratory systems, noncohesive sediment. Lower for cohesive or vegetated banks; no field values. **Required input, no default** (AW, 2026-11-27); near 1 for a noncohesive braided river |
-| $U_w$ | widening rate scale | OTTAR: $k_d \tau_c$ or $3.6 k_E \tau^*_c D / \Delta t_m$; fast (days) for noncohesive gravel, decades or more where widening starts at a cohesive threshold |
+| $k_\mathrm{bank}$ (with $U_w = k_\mathrm{bank}\tau_c$) | **bank-erosion coefficient** (AW's name, 2026-11-27): bank retreat per unit excess bank stress, m/(Pa s) | OTTAR: $k_d \tau_c$ or $3.6 k_E \tau^*_c D / \Delta t_m$; fast (days) for noncohesive gravel, decades or more where widening starts at a cohesive threshold |
 | $k_n$ | narrowing by bed load | OTTAR: 0.121 for the Green River (sand), the one case constrained by data; 3e-4 to 5e-3 for gravel, weakly constrained |
 
-First version: $\Xi$ and the widening scale as required inputs with no defaults; the fast limits available by name.
+First version: $\Xi$ and the bank-erosion coefficient as required inputs with no defaults.
+
+**The bank-erosion coefficient in FluvTree's form.** One law for both kinds of bank,
+$E = k_\mathrm{bank}\,(\tau_\beta - \tau_c)^+\,(h \wedge H)/H$, with the threshold $\tau_c$ already held by the closure
+(the critical bank stress of the sand closure; $\tau^*_c (\rho_s - \rho) g D$ for gravel). OTTAR's cohesive
+coefficient $k_d$ is $k_\mathrm{bank}$ itself; its noncohesive law maps onto the same form with
+$k_\mathrm{bank} = 0.34\,k_E / \sqrt{\rho(\rho_s - \rho) g D}$ (manuscript form; the code's rate is 0.157 of it). It
+sets the widening time, $T_w = b H / (2 m h\,k_\mathrm{bank}\tau_c)$, and it does **not** set the migration rate, which
+is $\Xi$'s: $\dot\zeta = \Xi\,Q_s / ((1-\lambda_p) b h)$, times the intermittency.
+
+Sizes for the two test rivers (computed 2026-11-27; continuous bankfull flow unless an intermittency is given):
+
+| | gravel (b 103.7 m, H 0.588 m, $\tau_c$ 24.02 Pa) | sand (b 2,429.7 m, H 4.895 m, $\tau_c$ 6 Pa) |
+|---|---|---|
+| migration at $\Xi = 1$ | 6,735 m/yr | 2,352 m/yr |
+| $\Xi$ for 1 and 10 m/yr at intermittency 0.05 | 2.97e-3 and 2.97e-2 | 8.50e-3 and 8.50e-2 |
+| $k_\mathrm{bank}$ for a widening time of 1 yr and of 100 yr | 1.142e-7 and 1.142e-9 m/(Pa s) | 1.071e-5 and 1.071e-7 m/(Pa s) |
+| noncohesive, $k_E = 1$ and $3.4\times10^{-3}$ | 4.880e-4 and 1.659e-6 m/(Pa s); $T_w$ 0.000234 and 0.0688 yr | – |
+
+A check that ties the two: a bank that retreats at the migration rate needs an excess stress of
+$\dot\zeta / k_\mathrm{bank}$; if that is far above $\tau_c$ (that is, $\dot\zeta \gg U_w$), the banks could not
+erode as fast as $\Xi$ asks, and one of the two values is not right for the river.
 
 ## 9. What has been shown, and what has not
 
