@@ -160,6 +160,23 @@ First version: $\Xi$ and the widening scale as required inputs with no defaults;
    in its 2:1 form (Sect. 7), now for the onset of motion as well as for net erosion. Whether an incipient channel
    grows or refills has to be run. The steep sheet is then a phase at the delta front, not the state of the whole
    filled reach. The earlier candidate (a channel wherever a threshold channel is viable) is set aside.
+   *What the experiments show* (an agent's reading, 2026-11-26; `analysis-fan-literature/REPORT.md`, with sources
+   and what was read in full against abstract only; not checked again). Laboratory fans and fan deltas under steady
+   supply do cycle between unchannelized sheet flow, which stores sediment and steepens the surface, and channelized
+   flow, which incises and lowers it until backfilling from downstream ends it; this is reported from St. Anthony
+   Falls (Kim et al., 2006; Wickert et al., 2013) and from other laboratories. Two qualifications to AW's wording.
+   (1) The critical state is mostly described as the sheet's transport capacity reaching the supply, not the
+   threshold of motion: the sheet already moves sediment but cannot carry the full load (Hamilton et al., 2013;
+   van Dijk et al., 2009, from their abstracts); only Reitz and Jerolmack (2012) frame it as an entrainment slope.
+   That is the slope computed above for the model (2.45 and 3.27 times the channel's). (2) A contrast of that size
+   is matched only by local extremes on a 1-m delta (2.4 to 2.8, from the fits of Powell et al., 2012); slopes
+   averaged over a fan fluctuate by 1 to 10 %, and less on longer systems (Kim et al., 2006: roughly as flow depth
+   over reach length). So on a long reach the steep sheet is local. Parker et al. (1998) give sheet and channelized
+   flow as two closures of one transport law, and note that far above the threshold the two slopes coincide: the
+   contrast comes from transport near the threshold or from an exponent above 3/2, which is where the gravel and
+   sand closures sit. Kim and Jerolmack (2008) have a one-dimensional model with a time-varying flow width; its
+   full text was not obtained and is the one most worth reading.
+
 9. **One coefficient or two.** The migration relation and OTTAR's bed-load narrowing have the same form, but their
    measured coefficients are far apart: $\Xi$ of 0.06 to 1 in the laboratory against $k_n$ of 3e-4 to 5e-3 for
    gravel in OTTAR's calibrations, which would make narrowing a thousand times slower than migration. They come
