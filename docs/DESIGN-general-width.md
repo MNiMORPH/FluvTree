@@ -1,6 +1,6 @@
 # DESIGN: channel width, valley width, and a finite-volume solver for confined rivers
 
-Status: **agreed in outline with AW, 2026-11-26; nothing built yet.** Branch `feature/general-width`, from `main` at
+Status: **agreed with AW, 2026-11-26; project 1 (width) built on this branch, projects 2-4 to come (Sect. 7).** Branch `feature/general-width`, from `main` at
 ad1936d. This note is the plan the edits follow. Terms follow `DESIGN-structure-and-naming.md`: a *closure* is the
 physics, a *solver* is the numerics, a *process* composes the two on the network.
 
@@ -47,9 +47,10 @@ Consequences of the default:
 
 ## 4. Two solvers under one base
 
-- `DiffusionSolver` (existing, unchanged): the finite-difference solution of the Exner equation with the power law
-  `Q_s = k_Qs I Q S**p` substituted and expanded. It matches GRLP and SRLP and their analytical solutions, and it
-  serves `valley_confined=False`. Its coefficients assume one exponent, a flux linear in `Q`, and normal flow.
+- `DiffusionSolver` (existing; its numerics are unchanged): the finite-difference solution of the Exner equation
+  with the power law `Q_s = k_Qs I Q S**p` substituted and expanded, the equation behind the analytical solutions of
+  GRLP and SRLP. It reproduces GRLP and SRLP (their analytical solutions are not yet ported to FluvTree as tests;
+  `GRLP-parity-and-gaps.md`, Sect. C), and it serves `valley_confined=False`. Its coefficients assume one exponent, a flux linear in `Q`, and normal flow.
 - `FiniteVolumeSolver` (new): the Exner balance in conservative (flux) form. Each node is a cell; each face between
   cells carries one sediment flux from the closure; a cell changes by what crosses its faces. It takes any closure and
   any mix of self-formed and wall-bound faces.
@@ -104,9 +105,10 @@ it tests.
 
 1. **Width** (this branch). Done: (a) width selection, `fluvtree.width`; (b) `FiniteVolumeSolver` on
    `LongProfileSolver` (vectorized, damped Newton); (c) gravel and (d) sand fixed-width rates; (e) `valley_confined` through
-   `GravelBed`, `SandBed` and `DiffusionProcess`, with its warning and the grain-size error. To do: (f) `DiffusionSolver` moved onto
-   `LongProfileSolver` (a pure move, guarded by the bit-for-bit tests); (g) the warning where a segment with `Q = 0`
-   joins one with `Q > 0`; (h) example runs with a confined gravel-bed river; (i) README and changelog.
+   `GravelBed`, `SandBed` and `DiffusionProcess`, with its warning and the grain-size error; (f) `DiffusionSolver` moved onto
+   `LongProfileSolver` (a pure move, guarded by the comparisons with GRLP and SRLP); (g) a face with `Q = 0` carries
+   nothing, and a warning where such a segment joins one with flow; (i) README, changelog, naming spec, architecture
+   note and parity addendum. In hand: (h) example runs with a confined gravel-bed river (`examples/gravel_confined/`).
 2. **Backwater hydraulics, as an option.** A gradually-varied-flow implementation of the hydraulics step (Sect. 5).
 3. **The non-erodible bed.** `FixedBed` from placeholder to working code: an exponential taper of the transport
    capacity as the cover above the bedrock thins, with the general concept stated and a note on how to make it more
@@ -143,6 +145,12 @@ project 1, and the limit of a cell's outflow to the sediment above its floor in 
   1-km cells of a large sand river.
 - Gravel attrition (Sternberg fining) under confinement: its sink is written for the self-formed flux, so for now it is
   refused with `valley_confined=True`.
+- Documentation found out of date while writing the 2026-11-26 additions, and left as it was:
+  `fluvtree-engine-architecture.md` (status "to be built"; the process interface shown as `step(self, G, dt)` where the
+  code has `step(dt, nt=1)`; "Tier 2 is worth factoring out of GRLP eventually"; the door-1 table row);
+  `DESIGN-structure-and-naming.md` (`generate/` marked "planned" though it exists; the `processes/` line omits
+  `DiffusionProcess`; the solver bullet names Picard only); `examples/whitewater/ww_scenario.py` builds
+  `DiffusionSolver` directly, so it stays unconfined and issues no warning.
 - Per-head sediment supply (the frozen branch's handoff asks for it); `Q_s_0` is still one value for all heads.
 - An imposed width wider than the valley raises an error (my choice in `fluvtree.width`; AW to confirm).
 - A baseline discharge for switched-off tributaries (AW: local runoff, never zero); a warning where a segment with
