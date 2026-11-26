@@ -131,3 +131,8 @@ found in research runs will be appended below as dated entries (documentation on
   initial and switched states until this is fixed.
 - 2026-11-27: **BDF2 is not bound-preserving at the floor** (detailed in section 3.2): a converged step left a node 0.30 m
   below bedrock; the runner retakes such steps as backward Euler. Asked for: a bound-preserving time step where cover is thin.
+- 2026-11-27: **No public per-step head supply.** S0 / Q_s_0 are fixed when the solver is built; a head whose supply must
+  change every step (emulated upstream reach, q(t) by Duhamel convolution) had to enter through the `dynamic_source` hook.
+  Asked for: a supported, implicit per-head supply. Also: a sediment budget over a run is off by 1.1e-3 (relative) with
+  BDF2 but 7.1e-13 with backward Euler (skills' runner, `"scheme": "euler"` option), so BDF2 bookkeeping of sources deserves
+  a check.
