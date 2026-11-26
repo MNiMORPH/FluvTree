@@ -1,5 +1,5 @@
 """
-Sand-bed transport closure (SRLP) for the diffusion solver.
+Sand-bed transport closure (SRLP) for the long-profile solvers.
 
 A thin, external concrete closure: it subclasses ``fluvtree.closures.TransportClosure``
 and supplies the sand-bed transport law and hydraulic geometry. It depends on

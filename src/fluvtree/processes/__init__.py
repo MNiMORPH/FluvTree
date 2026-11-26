@@ -10,7 +10,9 @@ behavior; Rule an arbitrary supplied dz/dt). See docs/DESIGN-structure-and-namin
 from fluvtree.network import RiverNetwork
 from fluvtree.processes.base import Process
 from fluvtree.processes.grlp import GRLP
-from fluvtree.processes.alluvial import DiffusionProcess, GravelBed, SandBed
+from fluvtree.processes.alluvial import (
+    DiffusionProcess, GravelBed, SandBed, UnconfinedValleyWarning,
+)
 from fluvtree.processes.fixed_bed import FixedBed
 from fluvtree.processes.stream_power import StreamPower
 from fluvtree.processes.rule import Rule
@@ -22,6 +24,7 @@ from fluvtree.processes.transport_limited import TransportLimitedRate, default_k
 build_network = RiverNetwork.from_arrays
 
 __all__ = ["Process", "DiffusionProcess", "GravelBed", "SandBed",
+           "UnconfinedValleyWarning",
            "StreamPower", "FixedBed", "Rule",
            "GRLP", "build_network",
            "TransportLimitedRate", "default_k_Qs"]

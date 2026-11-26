@@ -1,5 +1,5 @@
 """
-Gravel-bed transport closure (GRLP) for the diffusion solver.
+Gravel-bed transport closure (GRLP) for the long-profile solvers.
 
 A thin, external concrete closure: it subclasses ``fluvtree.closures.TransportClosure``
 and supplies the gravel-bed transport law and hydraulic geometry. It depends on
