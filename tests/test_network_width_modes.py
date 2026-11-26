@@ -70,3 +70,26 @@ def test_confluence_steady_fluxes_sum_at_the_junction():
     trib = up < 2 * XT.size
     assert np.allclose(st["Q_s"][trib], QS_HEAD, rtol=1e-6)
     assert np.allclose(st["Q_s"][~trib], 2 * QS_HEAD, rtol=1e-6)
+
+
+def test_switched_off_tributary_carries_nothing_and_stays_put():
+    # A spillway that is "off": Q = 0 on tributary 1 (and no supply at its head, through S0 = 0).
+    zm = S_EQ * (X_BL - XM)
+    zt = zm[0] + S_EQ * (XM[0] - XT)
+    rn = build_network([[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
+                       z=[zt.copy(), zt.copy(), zm.copy()], Q=[np.full(XT.size, QT), np.zeros(XT.size), np.full(XM.size, QT)],
+                       B=[np.full(XT.size, BT)] * 2 + [np.full(XM.size, BM)], S0=[S_EQ, 0.0], x_bl=X_BL, z_bl=0.0)
+    sv = DiffusionSolver(rn, C, width_mode="capped")
+    z1_before = rn.get_segment_field(1, "z").copy()
+    z0 = np.concatenate([rn.get_segment_field(s, "z").copy() for s in (0, 1, 2)])
+    dt = 3e10
+    sv.evolve(nt=1, dt=dt, tol=1e-10, max_iter=500)
+    z1 = np.concatenate([rn.get_segment_field(s, "z") for s in (0, 1, 2)])
+    # unchanged to rounding (the volume-first transform divides (1 - lambda) B z by (1 - lambda) B)
+    assert np.allclose(rn.get_segment_field(1, "z"), z1_before, rtol=0, atol=1e-12)
+    st = sv.face_state()
+    up = sv._fu[sv._fu >= 0]
+    off = (up >= XT.size) & (up < 2 * XT.size)
+    assert np.all(st["Q_s"][off] == 0.0)
+    dV = np.sum((1.0 - C.lambda_p) * _storage_areas() * (z1 - z0))
+    assert dV == pytest.approx(dt * (QS_HEAD - st["Q_s"][-1]), rel=1e-8)
