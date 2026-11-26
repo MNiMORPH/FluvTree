@@ -47,6 +47,26 @@ Two consequences already seen:
 > this can also help us to choose how to partition the backwater effect up the channel versus on the floodplain
 > itself.
 
+## 2a. The GRLP conception, as AW states it (2026-11-26)
+
+> In GRLP, we use a single representative elevation with water and sediment moving in the way that allowed us to
+> have a straightforward analytical solution. What we are really saying inside of GRLP is that there is a channel of
+> some self-formed width that was smaller than that of the valley, and there is sediment moving through the channel,
+> and the channel is always held at its bankfull condition and flowing for a fraction of time that is given by the
+> intermittency. The sediment moving through the channel in this case is implicitly bed material sediment, which is
+> capable of causing aggradation and incision. We do not explicitly include suspended sediment because in our
+> conception, my initial conception, aggradation and channel-lateral migration would naturally just remove any
+> deposits of finer sediment and replace them with bed material sediment. And incision would therefore also go
+> through that bed material sediment, with any fine sediment that's there, which there shouldn't be in the
+> conception, being able to be instantly removed. This would just simply be grains sitting interstitially between
+> the gravels and therefore passively appearing and disappearing.
+
+What follows from it for this note: (1) the valley fill is bed material throughout, so the sediment balance acts
+over the whole valley width `B` (the limit `f_ch = 1`); (2) lateral migration is fast compared with aggradation and
+incision, which is what lets one representative elevation stand for the cross-section; (3) the channel is always
+self-formed and bankfull, so the representative elevation and the bankfull water surface move together; (4) fine
+sediment carries no volume in the balance.
+
 ## 3. A reading of them, in two stages
 
 ### Stage 2a: the hydraulics on a channel with a floodplain (standard; buildable now)
