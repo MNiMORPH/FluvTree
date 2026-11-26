@@ -48,6 +48,7 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
+from fluvtree.closures.base import TransportClosure
 from fluvtree.valley import RectangularValley
 
 
@@ -79,6 +80,12 @@ class DiffusionSolver(object):
                  geometry=None, width_mode=None):
         if width_mode not in (None, "valley", "capped"):
             raise ValueError("width_mode must be None, 'valley' or 'capped'")
+        if width_mode is not None and (
+                type(closure).sediment_discharge_fixed_width
+                is TransportClosure.sediment_discharge_fixed_width):
+            raise NotImplementedError(
+                "width_mode=%r needs a closure with a fixed-width law; %s has none"
+                % (width_mode, type(closure).__name__))
         self.width_mode = width_mode
         self.network = network
         self.closure = closure
