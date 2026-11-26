@@ -292,8 +292,15 @@ class FiniteVolumeSolver(LongProfileSolver):
     # Time stepping
     # ------------------------------------------------------------------ #
 
+    #: step-size control: cells that the wall-bound transition may cross in one
+    #: step, the most a step may grow over the one before it, and how many times a
+    #: step that does not converge is halved before it is accepted with a warning
+    transition_cells_per_step = 1
+    max_step_growth = 1.1
+    max_step_halvings = 12
+
     def evolve(self, nt, dt, tol=1e-6, max_iter=50, source_rate=None,
-               dynamic_source=None):
+               dynamic_source=None, step_control=True):
         """
         Advance ``nt`` steps of ``dt`` [s], writing ``z``, ``b`` and ``wall_bound``
         back to the network.
@@ -304,6 +311,20 @@ class FiniteVolumeSolver(LongProfileSolver):
         imbalance cannot be driven below rounding error on the fluxes, which is
         about ``1e-13`` of the sediment a cell passes on in one step (expressed as
         bed elevation), so a very small ``tol`` with a long step is unreachable.
+
+        **Step-size control** (``step_control=True``, the default). Each ``dt`` may
+        be covered in several shorter steps; the time advanced is always ``dt``.
+
+        - With ``hydraulics``, the length of a step is chosen ahead from one trial
+          linear solve: where a channel meets its valley walls, that place moves as
+          the bed evolves, and the iteration converges well only if it crosses about
+          one grid cell in a step. The trial solve shows how many cells it would
+          cross, and the step is shortened in proportion.
+        - A step that does not converge is retaken at half its length.
+        - A step grows by at most 10 % over the one before it.
+
+        ``step_control=False`` takes exactly one step per ``dt``. ``last_substeps``
+        holds the number of steps taken for the last ``dt``.
 
         ``source_rate`` and ``dynamic_source`` are as in
         :meth:`fluvtree.solvers.diffusion.DiffusionSolver.evolve`: a static
@@ -321,33 +342,84 @@ class FiniteVolumeSolver(LongProfileSolver):
             return rate * self._Lcell * self.geometry.storage_jacobian(z)
 
         z = np.concatenate(self._pull_z())
-        hyd, h = self.hydraulics, None
+        hyd, h, eq = self.hydraulics, None, None
         if hyd is not None:                     # the water surface over the start bed
             h, eq = hyd.solve(z, self._valley_width(z))
-        for _ in range(int(nt)):
-            a, b, c = self._bdf2_weights(dt)
+
+        def attempt(z, h, sub):
+            """One step of length ``sub`` from ``(z, h)``."""
+            a, b, c = self._bdf2_weights(sub)
             Vhist = b * self._stored_volume(z)
             if c:
                 Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
-            zold = z.copy()
             if hyd is None:
-                z, converged, imbalance = self._newton(z, a, Vhist, dt, src, tol,
-                                                       max_iter)
-            else:
-                z, h, eq, converged, imbalance = self._newton_coupled(
-                    z, h, a, Vhist, dt, src, tol, max_iter)
-            if not converged:
-                warnings.warn(
-                    "Newton did not converge to tol=%g m in %d iterations "
-                    "(sediment imbalance equivalent to %g m); result may be "
-                    "under-converged." % (tol, max_iter, imbalance), RuntimeWarning)
-            self._zold2 = self._split(zold)
-            self._dt_prev = dt
+                z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol, max_iter)
+                return z1, None, None, ok, imbalance
+            return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
+
+        for _ in range(int(nt)):
+            left, self.last_substeps = dt, 0
+            sub = dt if not step_control else min(dt, getattr(self, "_sub_next", dt))
+            while left > 0:
+                sub = min(sub, left)
+                if left - sub < 1e-9 * dt:               # do not leave a sliver
+                    sub = left
+                if step_control and hyd is not None:
+                    sub = self._step_for_transition(z, h, sub, src)
+                halvings = 0
+                while True:
+                    z1, h1, eq1, converged, imbalance = attempt(z, h, sub)
+                    if converged or not step_control \
+                            or halvings >= self.max_step_halvings:
+                        break
+                    sub, halvings = 0.5 * sub, halvings + 1
+                if not converged:
+                    warnings.warn(
+                        "Newton did not converge to tol=%g m in %d iterations "
+                        "(sediment imbalance equivalent to %g m); result may be "
+                        "under-converged." % (tol, max_iter, imbalance),
+                        RuntimeWarning)
+                self._zold2, self._dt_prev = self._split(z), sub
+                z, h, eq = z1, h1, eq1
+                left -= sub
+                self.last_substeps += 1
+                sub = sub * self.max_step_growth
+                self._sub_next = sub
         self._push_z(self._split(z))
         if hyd is not None:
             hyd.store(h, eq)
         self._write_width_fields(z)
         self._advance_clock(int(nt) * dt)
+
+    def _step_for_transition(self, z, h, sub, src):
+        """Shorten a step of length ``sub`` so that the place where the channel
+        meets its valley walls crosses about ``transition_cells_per_step`` grid
+        cells in it. One trial linear solve (a single Newton iterate, undamped)
+        shows how many sections would change between self-formed and wall-bound
+        over the step; that count scales with the length of the step."""
+        hyd = self.hydraulics
+        if not (self.closure.self_formed and self.valley_confined):
+            return sub
+        Bnode = self._valley_width(z)
+        Qn = np.where(hyd._wet, hyd._Q, 1.0)
+        free = hyd._wet.copy()                           # width not engineered
+        if self._imposed_node is not None:
+            free &= ~np.isfinite(self._imposed_node)
+        before = hyd._self_formed_excess(h, Qn, Bnode) > 0
+        if before[free].all() or not before[free].any():  # no transition anywhere
+            return sub
+        a, b, c = self._bdf2_weights(sub)
+        Vhist = b * self._stored_volume(z)
+        if c:
+            Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
+        res, _, J = self._coupled_system(z, h, a, Vhist, sub, src, True)
+        step = spsolve(sparse.csc_matrix(J), -res)
+        h_trial = np.maximum(h + step[self._n:], 1e-3 * h)
+        after = hyd._self_formed_excess(h_trial, Qn, Bnode) > 0
+        crossed = int(np.sum((before != after) & free))
+        if crossed <= self.transition_cells_per_step:
+            return sub
+        return sub * self.transition_cells_per_step / crossed
 
     def _newton(self, z, a, Vhist, dt, src, tol, max_iter):
         """Solve one step. Returns ``(z, converged, imbalance)``, the imbalance as
