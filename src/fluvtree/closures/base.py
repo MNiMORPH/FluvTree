@@ -71,3 +71,32 @@ class TransportClosure(object):
     def channel_depth(self, S):
         """Channel flow depth ``h`` (model-specific)."""
         raise NotImplementedError
+
+    # ---- valley-wall (fixed-width) flow; optional per closure ----
+
+    def sediment_discharge_fixed_width(self, Q, S, b, intermittency=1.0):
+        """Sediment discharge when the flow fills a fixed width ``b`` (valley wall to
+        valley wall) instead of a self-formed width. Optional: closures that support
+        wall-bound flow override it."""
+        raise NotImplementedError(
+            "%s has no fixed-width (valley-wall) transport law"
+            % type(self).__name__)
+
+    def sediment_discharge_capped(self, Q, S, B_valley, intermittency=1.0):
+        """Sediment discharge of a self-formed channel whose width is capped by the
+        valley walls: the channel width is ``min(channel_width(Q, S), B_valley)``.
+
+        Below the cap this is the closure's own threshold-width flux; once the
+        self-formed width would exceed ``B_valley`` the flow is wall-bound and
+        carries the fixed-width flux on ``B_valley``. For a law whose fixed-width
+        flux falls with width and matches the threshold-width flux at the threshold
+        width (Engelund-Hansen + Manning does), this is the larger of the two, so
+        the switch is continuous in ``Q_s``.
+        """
+        Qs_thr = self.sediment_discharge(Q, S, intermittency)
+        Qs_wall = self.sediment_discharge_fixed_width(Q, S, B_valley, intermittency)
+        return np.where(np.abs(Qs_wall) > np.abs(Qs_thr), Qs_wall, Qs_thr)
+
+    def effective_channel_width(self, Q, S, B_valley):
+        """Channel width capped by the valley walls, ``min(channel_width, B_valley)``."""
+        return np.minimum(self.channel_width(Q, np.abs(S)), B_valley)

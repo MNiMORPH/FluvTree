@@ -18,6 +18,8 @@ it means.
 Provenance: SRLP (MNiMORPH/SRLP) -- sand-bed transport, Manning friction.
 """
 
+import numpy as np
+
 from fluvtree.closures.base import TransportClosure
 
 
@@ -67,3 +69,30 @@ class SandClosure(TransportClosure):
     def channel_depth(self, S):
         # SRLP compute_flow_depth (paper draft Eq. 7)
         return (1 + self.epsilon) * self.tau_crit_bank / (self.rho * self.g * S)
+
+    # ---- valley-wall (fixed-width) flow ----
+    #
+    # The same Engelund-Hansen law and Manning friction as the threshold-width
+    # closure, but on a width ``b`` set by the valley walls rather than by the bank
+    # stress. Manning gives h = (n Q / (b S**0.5))**(3/5); Engelund-Hansen,
+    # q_s = 0.05 / C_f * sqrt(R g D) D tau***(5/2) with C_f = g n**2 / h**(1/3),
+    # then gives Q_s = k_w Q**(17/10) b**(-7/10) S**(33/20). At b equal to the
+    # threshold width the depth equals the threshold depth, so the two fluxes match
+    # exactly and the capped flux is continuous.
+
+    @property
+    def k_Qs_fixed_width(self):
+        """Lumped coefficient ``k_w`` of ``Q_s = k_w Q**1.7 b**-0.7 S**1.65``."""
+        return 0.05 * self.n ** (-3 / 10.0) / (self.g ** 0.5 * self.R ** 2 * self.D)
+
+    def sediment_discharge_fixed_width(self, Q, S, b, intermittency=1.0):
+        S = np.asarray(S, dtype=float)
+        return (np.sign(S) * self.k_Qs_fixed_width * intermittency
+                * np.asarray(Q, dtype=float) ** (17 / 10.0)
+                * np.asarray(b, dtype=float) ** (-7 / 10.0)
+                * np.abs(S) ** (33 / 20.0))
+
+    def flow_depth_fixed_width(self, Q, S, b):
+        """Manning normal depth of flow ``Q`` filling width ``b`` at slope ``S``."""
+        return (self.n * np.asarray(Q, dtype=float)
+                / (np.asarray(b, dtype=float) * np.abs(S) ** 0.5)) ** (3 / 5.0)

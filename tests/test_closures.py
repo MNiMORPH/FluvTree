@@ -118,3 +118,61 @@ def test_sand_width_and_depth_match_srlp():
     c = SandClosure(D=D, n=n, tau_crit_bank=tau)
     assert np.allclose(c.channel_width(Q, S), seg.b, rtol=0, atol=1e-12)
     assert np.allclose(c.channel_depth(S), seg.h, rtol=0, atol=1e-12)
+
+
+# --------------------------------------------------------------------------- #
+# Valley-wall (fixed-width) flow
+# --------------------------------------------------------------------------- #
+
+def _engelund_hansen_manning(Q, S, b, D, n, R=1.65, g=9.805):
+    """Independent first-principles Engelund-Hansen flux on a fixed width: Manning
+    normal depth, the Manning friction coefficient, then q_s per unit width."""
+    h = (n * Q / (b * S ** 0.5)) ** 0.6
+    Cf = g * n ** 2 / h ** (1 / 3.0)
+    tau_star = h * S / (R * D)
+    return b * 0.05 / Cf * np.sqrt(R * g * D) * D * tau_star ** 2.5
+
+
+def test_sand_fixed_width_flux_matches_first_principles():
+    sand = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+    for Q, S, b in ((1000., 2.7e-4, 3000.), (12000., 1.2e-4, 5150.),
+                    (30000., 1.58e-4, 2050.)):
+        assert sand.sediment_discharge_fixed_width(Q, S, b) == pytest.approx(
+            _engelund_hansen_manning(Q, S, b, 0.5e-3, 0.035), rel=1e-12)
+        h = sand.flow_depth_fixed_width(Q, S, b)
+        assert Q / (b * h) == pytest.approx(h ** (2 / 3.0) * S ** 0.5 / 0.035,
+                                            rel=1e-12)
+
+
+def test_sand_fixed_width_flux_is_continuous_at_the_threshold_width():
+    # At b equal to the self-formed width, the wall-bound and threshold-width
+    # fluxes are the same Engelund-Hansen + Manning flow.
+    sand = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+    for Q, S in ((1000., 2.7e-4), (12000., 1.2e-4), (30000., 1.58e-4)):
+        b_thr = sand.channel_width(Q, S)
+        assert sand.sediment_discharge_fixed_width(Q, S, b_thr) == pytest.approx(
+            sand.sediment_discharge(Q, S), rel=1e-12)
+        assert sand.flow_depth_fixed_width(Q, S, b_thr) == pytest.approx(
+            sand.channel_depth(S), rel=1e-12)
+
+
+def test_sand_capped_flux_switches_at_the_valley_walls():
+    sand = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+    Q, S = 12000., 1.2e-4
+    b_thr = sand.channel_width(Q, S)
+    wide, narrow = 2.0 * b_thr, 0.5 * b_thr
+    # free channel: the threshold-width flux and width
+    assert sand.sediment_discharge_capped(Q, S, wide) == sand.sediment_discharge(Q, S)
+    assert sand.effective_channel_width(Q, S, wide) == pytest.approx(b_thr)
+    # wall-bound: the fixed-width flux on the valley width, larger than self-formed
+    Qs_n = sand.sediment_discharge_capped(Q, S, narrow)
+    assert Qs_n == sand.sediment_discharge_fixed_width(Q, S, narrow)
+    assert Qs_n > sand.sediment_discharge(Q, S)
+    assert sand.effective_channel_width(Q, S, narrow) == narrow
+    # signed by the slope, like the threshold flux
+    assert sand.sediment_discharge_capped(Q, -S, narrow) == -Qs_n
+
+
+def test_gravel_has_no_fixed_width_law_yet():
+    with pytest.raises(NotImplementedError):
+        GravelClosure(D=0.02).sediment_discharge_fixed_width(100., 1e-3, 50.)
