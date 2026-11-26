@@ -189,3 +189,36 @@ SRLP):
 | **Network morphometry** | ~11 metrics (§E) | GRLP-context; maybe not core |
 | **Synthetic networks** | random-network generators (§F) | test/util; maybe not core |
 | **Discharge accumulation** | `update_Q` / A→Q (§G) | real gap; ties to DEM pipeline |
+
+---
+
+## Addendum, 2026-11-26 (branch `feature/general-width`)
+
+The audit above stands as dated. Since then, on this branch (checked against the
+code and `git log main..HEAD`):
+
+- **`DiffusionSolver` sits on a shared base.** The network access, the
+  valley-storage geometry, and the BDF2 history moved into `LongProfileSolver`
+  (`solvers/base.py`), which a second solver, `FiniteVolumeSolver`, shares. The
+  move leaves the comparisons against GRLP and SRLP passing. The line references
+  into `diffusion.py` above predate it.
+- **§B, channel width and flow depth.** The closures now also carry
+  fixed-width forms, `sediment_discharge_fixed_width(Q, S, b)` and
+  `flow_depth_fixed_width(Q, S, b)`, beside `channel_width` / `channel_depth`.
+  The gravel form is the fixed-width law of Wickert and Schildgen (2019),
+  Sect. 2.2. GRLP holds no fixed-width transport law (checked by search of the
+  local GRLP checkout at `0650410`), so here FluvTree goes past GRLP.
+- **§C, analytical baselines.** The three `analytical_threshold_width*`
+  solutions remain un-ported. One independent check from the 2019 paper now
+  exists: the threshold slope of a fixed-width gravel channel (Eq. 42), tested
+  on the closure (`tests/test_closures.py`) and as the steady state of an
+  engineered-width channel with no supply (`tests/test_finite_volume_solver.py`).
+- **Default behavior departs from GRLP.** `GravelBed` and `SandBed` now confine
+  the channel to its valley width by default; parity with GRLP and SRLP needs
+  `valley_confined=False`. The comparison tests that run through these
+  processes set it; the others drive `DiffusionSolver` directly.
+
+Already true on `main` before this branch, and not re-audited here: the
+volume-first transform and the storage-geometry primitives (§A1, §B) are in
+`fluvtree.valley` and `DiffusionSolver`, and a Shreve random-network topology
+generator (§F) is in `fluvtree.generate`.
