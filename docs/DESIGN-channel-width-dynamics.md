@@ -289,6 +289,64 @@ for both (algebra only; not yet checked against either code's numbers).
 returned. With no bank height the channel's share of the flow is only $b / B$; whether migration and incision then
 restart by themselves in this scheme has to be tried.
 
+## 3d. One formulation for normal flow and backwater: two stores, two fluxes, one exchange (a proposal)
+
+**AW's starting point (2026-11-26).** Material should land in the channel first. Deposition is the downstream
+gradient of the transport, which follows the shear stress. On the floodplain the stress is near or below the
+threshold for moving gravel or sand, so its transport and the gradient of it are close to zero; in the channel, even
+one that can no longer carry its load, sediment arriving from upstream fills it in. AW asked for a way to treat this
+filling that is consistent in the normal-flow reaches and in the backwater reaches.
+
+**Proposal** [FluvTree; Claude, for AW to weigh]. Give the channel and the floodplain each its own Exner balance, with
+its own bed-material discharge from the channel-and-floodplain hydraulics, and couple them by the sediment that
+lateral migration moves between them:
+
+$$(1-\lambda_p)\,b\,\frac{\partial z_t}{\partial t} = -\frac{\partial Q_{s,c}}{\partial x} - X, \qquad
+(1-\lambda_p)\,(B-b)\,\frac{\partial z_f}{\partial t} = -\frac{\partial Q_{s,f}}{\partial x} + X,$$
+
+- $z_t$ the thalweg and $z_f$ the floodplain; $H = z_f - z_t$ the bank height;
+- $Q_{s,c}$ the closure's rate in the channel, at the channel's width, hydraulic radius and the friction slope;
+- $Q_{s,f}$ the closure's rate on the floodplain, at the depth of water over it: the floodplain sediment discharge
+  that AW proposed as a second field, zero for gravel below its threshold and small for sand;
+- their sum is the conservation of bed material over the whole valley.
+
+**The exchange.** A channel that migrates at the rate $\dot\zeta$ cuts into a floodplain that stands $H$ above its
+bed and leaves behind a surface built up to the water surface of the formative flow, $h$ above its bed. The volume
+it moves from channel to floodplain, per unit length of valley and per unit time, is
+
+$$X = (1-\lambda_p)\,\dot\zeta\,(h - H), \qquad \dot\zeta \propto N \ \text{(Sect. 3c: the turnover of the banks).}$$
+
+It builds the floodplain where the flow is over bank ($H < h$) and planes it down where the flow is within its banks
+($H > h$), and it vanishes when the channel is exactly bankfull. Nothing here refers to an equilibrium depth: the
+target is the water surface that the hydraulics give.
+
+**What it does.**
+
+- *Normal flow, migration fast.* $H \to h$: the channel is bankfull as a result, not as an assumption. Whatever the
+  channel gains or loses is shared with the floodplain at once, so bed and floodplain move together over the valley
+  width. With the width at its threshold value this is GRLP.
+- *The four cases of Sect. 3b* follow without being listed: the divergence of the flux acts on the channel, and the
+  exchange moves the result towards $H = h$ at the rate of migration. One difference from AW's account: a channel
+  that is too shallow and incising also has its floodplain built up towards the water surface, where AW has nothing
+  happen on the floodplain.
+- *Backwater.* $Q_{s,c}$ falls, so $\dot\zeta$ falls and $X \to 0$ (for gravel exactly, at the threshold of motion;
+  for sand as the friction slope to a positive power, since $h$ stays finite). The convergence of $Q_{s,c}$ then
+  goes into the channel alone: the material lands in the channel first, the bank height falls, and the channel
+  fills. The floodplain receives nothing, because $Q_{s,f}$ and its gradient are near zero. Once $H = 0$ the reach
+  is one surface.
+- *After filling.* If the slope returns and the strip that was the channel carries sediment again,
+  $\dot\zeta > 0$ and $X = (1-\lambda_p)\,\dot\zeta\,h > 0$ moves sediment out of the strip: a bank height grows from
+  nothing. Whether this re-forms a channel in practice has to be run.
+
+**What it adds.** One more unknown per cell (the floodplain elevation, beside the thalweg and the depth), with
+couplings only between a cell and its neighbors, so the Newton system stays sparse; and one coefficient, the one
+that sets $N$, if $\dot\zeta$ is tied to it.
+
+**To check before building.** (1) That the fast-migration limit reproduces GRLP's long profile in a run. (2) How
+this exchange relates to the reworked-width closure of GRLP's `valley-realism` branch (Sect. 3c): both rest on the
+time for the channel to cross its floodplain; they are not the same expression. (3) The bookkeeping when the width
+$b$ changes, which moves area between the two stores.
+
 ## 4. What is not settled
 
 1. Values. $k_n$ is constrained by data in OTTAR only for the Green River (0.121, medium sand); gravel values are
