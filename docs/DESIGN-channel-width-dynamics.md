@@ -175,7 +175,7 @@ gradually faster as it becomes deeper.
 **In one line** [a restatement for FluvTree]: during incision the floodplain is planed down to one equilibrium depth
 above the thalweg, and is never raised,
 
-$$z_f \;\leftarrow\; \min\!ig(z_f,\; z_t + h_\mathrm{eq}ig), \qquad H = z_f - z_t \le h_\mathrm{eq},$$
+$$z_f \;\leftarrow\; \min\!\big(z_f,\; z_t + h_\mathrm{eq}\big), \qquad H = z_f - z_t \le h_\mathrm{eq},$$
 
 with $h_\mathrm{eq}$ the self-formed depth at the friction slope.
 
