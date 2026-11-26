@@ -120,3 +120,58 @@ def test_no_sediment_moves_up_an_adverse_slope():
     assert np.all(st["Q_s"][adverse] == 0.0)
     sv.evolve(nt=1, dt=3e9, tol=1e-10, max_iter=300)
     assert rn.get_segment_field(0, "z")[i] > z0[i]           # the pool fills
+
+
+# --------------------------------------------------------------------------- #
+# Tapered floor: cover factor g(h) = 1 - exp(-h / H) on each face's capacity
+# --------------------------------------------------------------------------- #
+
+H_COVER = 1.0
+
+
+def _tapered(z0, floor, Q_s_0):
+    rn = build_network([[]], [[]], x=[X.copy()], z=[z0.copy()], Q=[np.full(X.size, Q)],
+                       B=[np.full(X.size, 1.0e6)], S0=S_EQ, x_bl=X_BL, z_bl=0.0, Q_s_0=Q_s_0)
+    rn.set_segment_field(0, "z_floor", floor.copy())
+    return rn, DiffusionSolver(rn, C, width_mode="capped", floor_scale=H_COVER)
+
+
+def test_tapered_floor_holds_the_bed_on_a_thin_cover():
+    z0 = S_EQ * (X_BL - X)
+    floor = np.where(UP, z0 - 3.0, z0 - 1000.0)
+    rn, sv = _tapered(z0, floor, 0.1 * QS_EQ)              # starved: incision
+    for _ in range(20):
+        sv.evolve(nt=1, dt=3e10, tol=1e-8, max_iter=300)
+    h = rn.get_segment_field(0, "z") - floor
+    assert np.all(h >= -1e-6)
+    assert np.min(h[UP]) < 0.5 * H_COVER                     # it reached the bedrock
+
+
+def test_tapered_floor_one_step_conserves_sediment():
+    z0 = S_EQ * (X_BL - X)
+    floor = np.where(UP, z0 - 0.5, z0 - 1000.0)
+    Qs0 = 0.1 * QS_EQ
+    rn, sv = _tapered(z0, floor, Qs0)
+    dt = 3e10
+    sv.evolve(nt=1, dt=dt, tol=1e-10, max_iter=500)
+    z1 = rn.get_segment_field(0, "z")
+    Qs_out = sv.face_state()["Q_s"][-1]
+    dV = np.sum((1.0 - C.lambda_p) * 1.0e6 * _storage_length() * (z1 - z0))
+    assert dV == pytest.approx(dt * (Qs0 - Qs_out), rel=1e-8)
+
+
+def test_tapered_bedrock_reach_carries_its_supply_on_a_thin_cover():
+    z_low = S_EQ * (X_BL - X)
+    z_mid = np.interp(100e3, X, z_low)
+    floor = np.where(UP, z_mid + 3 * S_EQ * (100e3 - X), z_low - 1000.0)
+    z0 = np.where(UP, floor + 2.0, z_low)
+    rn, sv = _tapered(z0, floor, QS_EQ)
+    for _ in range(40):
+        sv.evolve(nt=10, dt=3e11, tol=1e-9, max_iter=300)
+    st = sv.face_state()
+    assert np.allclose(st["Q_s"], QS_EQ, rtol=1e-6)            # supply passes through
+    bed = st["cover"] < 3 * H_COVER
+    assert bed.sum() >= UP.sum() - 2                           # the bedrock reach
+    # on it, the cover is the thickness at which the cover factor passes the supply
+    cap = C.sediment_discharge(Q, st["S"][bed])
+    assert np.allclose(st["cover"][bed], -H_COVER * np.log(1 - QS_EQ / cap), rtol=1e-3)
