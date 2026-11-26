@@ -118,3 +118,75 @@ def test_sand_width_and_depth_match_srlp():
     c = SandClosure(D=D, n=n, tau_crit_bank=tau)
     assert np.allclose(c.channel_width(Q, S), seg.b, rtol=0, atol=1e-12)
     assert np.allclose(c.channel_depth(S), seg.h, rtol=0, atol=1e-12)
+
+
+# --------------------------------------------------------------------------- #
+# Fixed width: the channel width is given, not self-formed
+# --------------------------------------------------------------------------- #
+#
+# What these tests read is the closure's own output at a given width (flux, Shields
+# stress, depth), against the closure's own threshold-width relations: an identity
+# between two things the closure relates, with no derived expectation.
+
+def _gravel():
+    return GravelClosure(D=0.02)
+
+
+def test_gravel_fixed_width_matches_threshold_width_flux_at_threshold_width():
+    c = _gravel()
+    Q = np.array([5.0, 100.0, 2000.0])
+    S = np.array([0.02, 0.005, 0.0008])
+    b_t = c.channel_width(Q, S)
+    assert np.allclose(c.sediment_discharge_fixed_width(Q, S, b_t),
+                       c.sediment_discharge(Q, S), rtol=1e-12, atol=0.0)
+    assert np.allclose(c.shields_stress_fixed_width(Q, S, b_t),
+                       (1 + c.epsilon) * c.tau_star_c, rtol=1e-12)
+    assert np.allclose(c.flow_depth_fixed_width(Q, S, b_t), c.channel_depth(S),
+                       rtol=1e-12)
+
+
+def test_gravel_fixed_width_flux_rises_as_the_channel_narrows():
+    c = _gravel()
+    Q, S = 100.0, 0.005
+    b_t = c.channel_width(Q, S)
+    Qs = c.sediment_discharge_fixed_width(Q, S, b_t * np.array([0.25, 0.5, 1.0]))
+    assert Qs[0] > Qs[1] > Qs[2] > 0
+
+
+def test_gravel_fixed_width_carries_nothing_at_or_below_threshold():
+    c = _gravel()
+    Q, S = 100.0, 0.005
+    b_t = c.channel_width(Q, S)
+    # the bed reaches the threshold of motion at (1 + epsilon)**(5/3) threshold widths
+    b_c = (1 + c.epsilon) ** (5 / 3.0) * b_t
+    assert c.shields_stress_fixed_width(Q, S, b_c) == pytest.approx(c.tau_star_c,
+                                                                    rel=1e-12)
+    assert c.sediment_discharge_fixed_width(Q, S, 1.001 * b_c) == 0.0
+    assert c.sediment_discharge_fixed_width(Q, S, 0.999 * b_c) > 0.0
+
+
+def test_gravel_fixed_width_threshold_slope_matches_wickert_schildgen_eq42():
+    """Eq. 42: the slope at which a fixed-width channel stops moving gravel,
+    ``S = 4.57 g**(3/7) R**(10/7) tau*_c**(10/7) D**(9/7) / q**(6/7)``. The printed
+    4.57 is rounded, so agreement is to its three figures."""
+    c = _gravel()
+    Q, b = 100.0, 60.0
+    S_eq42 = (4.57 * c.g ** (3 / 7.0) * c.R ** (10 / 7.0)
+              * c.tau_star_c ** (10 / 7.0) * c.D ** (9 / 7.0) / (Q / b) ** (6 / 7.0))
+    assert c.shields_stress_fixed_width(Q, S_eq42, b) == pytest.approx(
+        c.tau_star_c, rel=2e-3)
+    assert c.sediment_discharge_fixed_width(Q, 0.98 * S_eq42, b) == 0.0
+    assert c.sediment_discharge_fixed_width(Q, 1.02 * S_eq42, b) > 0.0
+
+
+def test_gravel_fixed_width_is_signed_and_scales_with_intermittency():
+    c = _gravel()
+    Q, S, b = 100.0, 0.005, 60.0
+    Qs = c.sediment_discharge_fixed_width(Q, S, b)
+    assert c.sediment_discharge_fixed_width(Q, -S, b) == pytest.approx(-Qs)
+    assert c.sediment_discharge_fixed_width(Q, S, b, 0.25) == pytest.approx(0.25 * Qs)
+
+
+def test_base_class_has_no_fixed_width_law():
+    with pytest.raises(NotImplementedError):
+        TransportClosure().sediment_discharge_fixed_width(1.0, 1e-3, 10.0)
