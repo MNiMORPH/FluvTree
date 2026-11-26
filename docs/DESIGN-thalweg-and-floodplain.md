@@ -142,6 +142,43 @@ migration rate from the sediment discharge in this way (`set_lateral_migration_c
 This needs one coefficient, relating the re-forming rate to the sediment discharge, and it does not by itself say
 where the deposited bed material and fines go; those are the partitioning rules of Sect. 2b and 3.
 
+## 2d. The transition between the two modes: equilibrium as an attractor (a suggestion, 2026-11-26)
+
+AW's framing: within the normal-flow regime the discharge is constant and bankfull, as in GRLP; outside it the
+discharge is the same but the channel need not keep pace, and may fill, widen and narrow under its own rules. "Anything
+that is categorical and sharp seems necessarily wrong", and yet shallowing and broadening with deposition is the
+opposite of what the equilibrium channel does. AW's OTTAR (transient channel width from bank erosion and from sediment
+delivered to the banks, with a channel-and-floodplain depth relation) is held to the side as the fuller model.
+
+**Suggestion (Claude): do not switch; let the equilibrium geometry be the state the channel is drawn to, at a rate
+that the channel has to earn.**
+
+- Width: `db/dt = (b_eq - b) / T`, with `b_eq` the self-formed width for the discharge and the *friction* slope.
+  Widening (`b < b_eq`, banks above their threshold) is fast. Narrowing (`b > b_eq`) is built from sediment, so its
+  time is `T_n = b H / (k_n q_s)`: the channel's cross-section over its bed-material discharge per unit width, with a
+  dimensionless coefficient `k_n` (OTTAR's narrowing coefficient for noncohesive sediment plays this part).
+- Depth: the thalweg moves only by erosion and deposition of bed material; the bank height is the valley floor less
+  the thalweg.
+- Taken implicitly, `b_new = (b_old + (dt / T) b_eq) / (1 + dt / T)`: for `dt >> T` this is exactly `b_eq` (GRLP,
+  unchanged), and for `dt << T` the channel keeps the width it has.
+
+Why this is graceful: in normal flow the channel moves bed material, `T_n` is short beside the time over which slope
+changes, and the channel is slaved to its equilibrium. Into a backwater the bed-material discharge falls smoothly and
+`T_n` grows without bound, so the channel stops following the equilibrium (which there is the narrow, deep channel
+that would give the adverse thalweg) and instead keeps its width while its bed fills. One rule runs everywhere; the
+two modes are its limits; what moves a reach from one to the other is the continuous ratio `dt / T`.
+
+Sizes, for the self-formed bankfull channels of the two test rivers and `k_n = 1` (computed 2026-11-26):
+
+| | b | H | q_s | T_n at bankfull | fraction of the way to `b_eq` in a 5-yr step, with q_s at 100 %, 10 %, 1 %, 0.1 % |
+|---|---|---|---|---|---|
+| gravel (Q = 100 m3/s, S = 0.005, D = 0.03 m) | 103.7 m | 0.588 m | 8.173e-05 m2/s | 0.024 yr | 0.9953, 0.9548, 0.6786, 0.1743 |
+| sand (Q = 12,000 m3/s, S = 1.5e-4) | 2,429.7 m | 4.895 m | 2.376e-04 m2/s | 1.589 yr | 0.7588, 0.2393, 0.0305, 0.0031 |
+
+The times are in years of bankfull flow; the intermittency lengthens them. For the sand river `T_n` is already
+comparable with a 5-yr step at bankfull, so there the width would lag even in normal flow unless `k_n` is larger:
+the coefficient needs a value from AW or from OTTAR's calibrations before this is trusted.
+
 ## 3. A reading of them, in two stages
 
 ### Stage 2a: the hydraulics on a channel with a floodplain (standard; buildable now)
