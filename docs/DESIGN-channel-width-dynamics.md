@@ -132,8 +132,25 @@ fraction $1/(1+r)$ of the gap, which can be reported for each cell.
 
 **Bank height and thalweg** [FluvTree; OTTAR holds the bed fixed and has no rule]. The thalweg moves by
 conservation of bed material on the whole cross-section, and the bank height is the valley floor less the thalweg
-(`DESIGN-thalweg-and-floodplain.md`). Whether the bank height also relaxes towards its self-formed value, at the
-rates above, is not settled.
+(`DESIGN-thalweg-and-floodplain.md`).
+
+**The bank height must be free to change, or GRLP is not recovered** (AW's point, 2026-11-26, checked the same day).
+In GRLP the hydraulic geometry evolves through the width and, implicitly, through the depth, `h = C / S`. A channel
+whose bed is tied rigidly to its floodplain (a fixed bank height) cannot follow that depth. Measured with the frozen
+channel of `CompoundChannelFlow` on the sand test river (Q = 12,000 m3/s, initial slope 1.5e-4, channel 2,429.7 m
+wide and 4.895 m deep), run to steady state after a change of supply:
+
+| supply | GRLP/SRLP steady slope | self-formed solver | frozen channel | self-formed channel at the GRLP slope |
+|---|---|---|---|---|
+| x 2 | 3.4461e-04 (2.297 S0) | 3.4461e-04 | 2.2831e-04 (1.522 S0) | 6,411.9 m wide, 2.131 m deep |
+| x 0.5 | 6.5291e-05 (0.435 S0) | 6.5291e-05 | 1.0571e-04 (0.705 S0) | 920.7 m wide, 11.247 m deep |
+
+The frozen channel carries its supply at the wrong slope, in bank at 0.882 of its bank height in the first case and
+over bank at 1.066 in the second. So in the limit of fast adjustment both the width and the bank height must reach
+their self-formed values. The thalweg then moves relative to the valley floor, by meters in these cases, and it does
+so at little cost in sediment, because the channel's cross-section `b H` changes only as `S**(1/6)`: a channel that
+deepens also narrows. What remains to be chosen is the rate at which the bank height follows, which OTTAR does not
+give.
 
 ## 4. What is not settled
 
