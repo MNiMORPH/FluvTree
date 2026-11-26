@@ -1,0 +1,184 @@
+# DESIGN: a channel that evolves inside its valley (thalweg, floodplain, and their exchange)
+
+Status: **design for review, 2026-11-26; not built.** This note gathers the design reached in discussion with AW
+into one statement, lists the holes found in it and how each is filled or left open, and gives the plan. The
+discussion itself, in order, with AW's words, is in `DESIGN-thalweg-and-floodplain.md` and
+`DESIGN-channel-width-dynamics.md`; this note supersedes them as the plan of record.
+
+## 1. Principle
+
+GRLP's conception (AW): a channel of self-formed width, narrower than its valley, always at bankfull for a fraction
+of the time; bed material only; and lateral migration fast enough that the whole valley floor is reworked, so that
+one representative elevation stands for the cross-section. Fine sediment carries no volume.
+
+Any extension must return to this where its assumptions hold. The extension here keeps every assumption except one:
+it does not assume that lateral migration is fast. It gives the channel a rate at which it reworks its surroundings,
+set by the bed material it moves. Where that rate is high the model is GRLP; where the channel moves nothing, as in
+a backwater, it stops being GRLP, and no switch is thrown.
+
+## 2. Two cases in the code
+
+1. **Equilibrium width, no backwater** (exists; unchanged). The channel has its self-formed width at every
+   instant, limited by the valley walls (`valley_confined`); `valley_confined=False` is GRLP and SRLP exactly.
+2. **Evolving channel, with or without backwater** (this design). Whether there is a backwater is a property of
+   the downstream boundary (a water level, or normal depth), not a separate code path.
+
+Case 1 is the limit of case 2 for fast exchange and fast width adjustment, which gives the test that ties them.
+
+## 3. State and geometry (case 2)
+
+Per cell: the **thalweg** $z_t$, the **floodplain** elevation $z_f$, and the **channel width** $b$. The bank height
+is $H = z_f - z_t \ge 0$. The valley width $B$ is given. The thalweg is the profile that is continuous along the
+river and that the water flows over. A cell whose channel fills its valley ($b = B$) has no floodplain.
+
+## 4. Hydraulics (built: `CompoundChannelFlow`)
+
+Step backwater on the channel and its flat floodplain together (divided-channel method), solved with the bed in one
+Newton system. It gives, per cell, the flow depth $h$ in the channel, the friction slope $S_f$, and the channel's
+share of the discharge. Water above the bank tops ($h > H$) is overbank flow. The hydraulic radius is available.
+
+## 5. Sediment: two stores, two fluxes, one exchange
+
+Bed material only. Each part of the section carries what the closure gives for its own depth and the friction slope:
+
+$$Q_{s,c} = I\,b\,q_s(R_c, S_f), \qquad Q_{s,f} = I\,(B-b)\,q_s(R_f, S_f).$$
+
+$Q_{s,f}$ is zero for gravel below its threshold, which on a floodplain is nearly always, and small for sand. All of
+the sediment arrives along the channel. Each part has its own balance:
+
+$$(1-\lambda_p)\,b\,\frac{\partial z_t}{\partial t} = -\frac{\partial Q_{s,c}}{\partial x} - X + \dots, \qquad
+(1-\lambda_p)\,(B-b)\,\frac{\partial z_f}{\partial t} = -\frac{\partial Q_{s,f}}{\partial x} + X + \dots$$
+
+(the dots are the terms from a changing width, Sect. 6). Their sum conserves bed material over the valley.
+
+**The exchange** is the sediment that lateral migration moves from the channel to the floodplain. A channel that
+migrates at the rate $\dot\zeta$ cuts into a floodplain standing $H$ above its bed and leaves a surface built to the
+water surface of the formative flow, $h$ above its bed:
+
+$$X = (1-\lambda_p)\,\dot\zeta\,(h - H), \qquad
+\dot\zeta = \Xi\,\frac{Q_{s,c}}{(1-\lambda_p)\,b\,h} .$$
+
+The second relation is Eq. 29 of Wickert et al. (2013): $\Xi$ is the ratio of channel mobility to sediment flux,
+the fraction of the sediment in transport that exchanges with the banks.
+
+- $\Xi$ of order one: the channel hands its gains and losses to the floodplain as fast as they arise. $H \to h$,
+  so the channel is bankfull as a result; bed and floodplain move together over $B$. This is GRLP.
+- $\Xi = 0$: a channel that lives inside its floodplain. It incises without the floodplain following, and when it
+  aggrades it fills its own bed first ("channel first, then floodplain").
+- In a backwater $Q_{s,c}$ falls, so $\dot\zeta$ and $X$ fall with it, whatever $\Xi$ is: the deposit stays in the
+  channel and the channel fills.
+
+No equilibrium depth appears. The target of the exchange is the water surface that the hydraulics give.
+
+## 6. Channel width
+
+After OTTAR (`DESIGN-channel-width-dynamics.md`, Sect. 1 and 2): widening where the stress on the banks exceeds
+their threshold, narrowing by sediment delivered to the banks.
+
+$$\frac{\mathrm db}{\mathrm dt} = W - N, \qquad
+W = \frac{2\,U_w}{\tau_c}\,\frac{h \wedge H}{H}\,(\tau_\beta - \tau_c)^+, \qquad
+N = \frac{k_n\,\big[q_s(\tau_b) - q_s(\tau_\beta)\big]}{4\,(1-\lambda_p)\,H},$$
+
+with $\tau_\beta = \tau_b/(1+\varepsilon)$ the bank stress from the hydraulics, and $U_w$ the rate at which a bank
+retreats under an excess stress equal to its threshold. Near the threshold width this is a relaxation with time
+$T_w = b_\mathrm{thr} H / (2 m h U_w)$. In a backwater the stress is below both thresholds: $W = 0$ and, for gravel,
+$N = 0$; the channel keeps its width.
+
+**Sediment moved by a change of width.** Widening by $\mathrm db$ turns a strip of floodplain into channel and
+releases $(1-\lambda_p) H\,\mathrm db$ of bed material to the channel; narrowing takes the same from it. In the
+balances of Sect. 5 this is a term $+(1-\lambda_p) H\,\dot b$ on the channel's side, with nothing on the
+floodplain's, since the floodplain keeps its elevation and changes its width.
+
+## 7. Bounds, and a channel that forms anew
+
+- **$H \ge 0$.** A channel that has filled to the level of its floodplain is no channel: the cell is one surface of
+  width $B$, and its deposit spreads over it. The model cannot perch a channel above its floodplain; where nature
+  would avulse, the deposit spreads sideways.
+- **$b \le B$.**
+- **A new channel begins at an aspect ratio of 2:1** (AW). Where a cell with no channel undergoes net erosion, the
+  eroded volume is taken from a channel with $b = 2H$; its size is set by the volume eroded. It then widens under
+  Sect. 6. This is the narrowest self-formed channel of the hydraulic-radius correction.
+
+## 8. Parameters
+
+| | meaning | source and values |
+|---|---|---|
+| $\Xi$ | fraction of the load exchanging with the banks (migration) | Wickert et al. (2013), Table 2: 0.06 to 1.02 in nine laboratory systems with noncohesive sand (column to be confirmed against the printed table); lower for cohesive or vegetated banks, no values |
+| $U_w$ | widening rate scale | OTTAR: $k_d \tau_c$ or $3.6 k_E \tau^*_c D / \Delta t_m$; fast (days) for noncohesive gravel, decades or more where widening starts at a cohesive threshold |
+| $k_n$ | narrowing by bed load | OTTAR: 0.121 for the Green River (sand), the one case constrained by data; 3e-4 to 5e-3 for gravel, weakly constrained |
+
+First version: $\Xi$ and the widening scale as required inputs with no defaults; the fast limits available by name.
+
+## 9. What has been shown, and what has not
+
+- The frozen channel does not recover GRLP after a change of supply (steady slope 1.522 against 2.297 times the
+  initial for a doubling; 0.705 against 0.435 for a halving): the bank height must be free. Measured.
+- With water standing over the floodplain the channel's share of the flow falls and almost no bed material passes
+  (0.0001 % of the supply under two bank heights of water). Measured, with the channel frozen.
+- **The full-exchange limit reproduces GRLP.** A throwaway prototype of Sect. 5 (explicit, normal flow, gravel,
+  width at its threshold value, $\Xi = 1$; `analysis-two-store-prototype/`): after a doubling of supply the mean
+  elevation stays within 0.18 m of the single-store (GRLP-form) run while the bed rises 205 to 393 m at the head
+  over 60,000 yr, and the bank height equals the flow depth throughout ($H/h = 1.000$). Measured.
+- Not shown: partial and zero exchange (the same prototype is unstable there, Sect. 10, hole 7); the width law of
+  Sect. 6 in a run; a backwater with the exchange; a channel forming anew.
+
+## 10. Holes, and what is done about each
+
+**Filled.**
+
+1. *Which discharge sets the threshold width?* None is needed. Widening is driven by the bank stress that the
+   hydraulics give (Sect. 6), not by a comparison with a threshold width for a chosen discharge.
+2. *Where does the sediment go when the width changes?* Into or out of the channel's store, $(1-\lambda_p) H \dot b$
+   (Sect. 6). Without this term the scheme would not conserve bed material.
+3. *The rate at which the bank height adjusts.* No coefficient of its own: it follows from the exchange (Sect. 5),
+   at the rate of migration.
+4. *The equilibrium depth in a backwater* (very large, and it pulled the floodplain up). Removed: the exchange aims
+   at the water surface, not at an equilibrium depth.
+5. *Planing down "instantaneously".* It is limited by the flux, through the balances.
+6. *The downstream boundary.* The thalweg at base level is given, and a water level or normal depth; for the
+   floodplain at base level, the bank height of the last cell is carried (proposed).
+
+**Open.**
+
+7. **Time stepping.** The explicit prototype fails for $\Xi < 1$: with weak exchange the channel is a narrow store
+   and responds $B/b$ times faster, and a filling channel loses capacity as it fills, which speeds the filling.
+   The implicit solve and its step control exist; the bound $H \ge 0$ makes the BDF2 overshoot
+   (`ISSUE-bdf2-overshoot.md`) more exposed. Proposed: backward Euler for case 2 until that issue is settled.
+8. **A channel on a filled surface that is still receiving sediment.** With $H = 0$ the flow is valley-wide and
+   shallow, and for gravel it is below the threshold of motion (transport stops at 1.36 threshold widths). Then
+   nothing moves, the exchange is zero, and no channel can grow; the reach can only steepen until sheet flow moves
+   gravel. Nature would channelize sooner. AW's 2:1 rule starts a channel on net erosion; it does not cover this
+   case. For $\Xi$ in the measured range the prototype's channel never fills in a normally aggrading reach, so the
+   hole bites for small $\Xi$ and where a reach regrades behind a backwater. A candidate rule: a channel exists
+   wherever a threshold channel is viable at the friction slope (discharge above the floor $Q_\mathrm{min}$ of the
+   hydraulic-radius correction). Not decided.
+9. **One coefficient or two.** The migration relation and OTTAR's bed-load narrowing have the same form, but their
+   measured coefficients are far apart: $\Xi$ of 0.06 to 1 in the laboratory against $k_n$ of 3e-4 to 5e-3 for
+   gravel in OTTAR's calibrations, which would make narrowing a thousand times slower than migration. They come
+   from different systems (noncohesive laboratory sand; field rivers), and may not be the same process. Keep them
+   separate until that is understood.
+10. **OTTAR's equilibrium is not Parker's.** With $N > 0$ the balance of Sect. 6 sits slightly narrower than the
+    threshold channel (bank stress about 5 % above threshold in OTTAR's examples), so case 2 reaches GRLP only as
+    $N\,T_w \to 0$. The size of the difference for realistic values has not been computed.
+11. **Confluences.** Each store needs its own junction area; the channel fluxes of the tributaries enter the
+    trunk's channel, and the floodplain fluxes its floodplain. Not written out.
+12. **Fine sediment.** Excluded. A lake fills only from its upstream front, so the model understates how fast a
+    backwater fills and regrades (`ENHANCEMENT-lakes-and-fine-sediment.md`).
+13. **Which noncohesive widening rate** (OTTAR's code and manuscript differ by a factor of 0.157; note of
+    2026-11-26 in the OTTAR paper folder).
+
+## 11. Plan
+
+1. **Core scheme, exchange only.** $z_t$ and $z_f$ as unknowns beside $h$ in the Newton system; the two fluxes;
+   the exchange; $H \ge 0$; the width held at its threshold value. Backward Euler. Tests: conservation of bed
+   material to rounding; the full-exchange limit against case 1 on a transient (the prototype's result, in the real
+   solver); $\Xi = 0$ on aggradation (channel first, then floodplain) and on incision.
+2. **Backwater with the exchange.** A raised water level: the channel fills from the head of the backwater, the
+   floodplain receives nothing, the bank height neither grows nor does the thalweg go adverse.
+3. **Width dynamics** (Sect. 6), with the sediment of a changing width. Tests: the fast limits recover step 1; a
+   step change of discharge gives the widening time $T_w$.
+4. **A channel that forms anew** (2:1), and hole 8, on a reach that regrades behind a backwater.
+5. **Confluences**, then the research network.
+6. Then the items already queued: the non-erodible bed; BDF2 at a bound.
+
+Each step with its tests, each test shown to fail without the code it tests, and a report to AW at the end of each.

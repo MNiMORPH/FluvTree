@@ -1,5 +1,8 @@
 # DESIGN (draft): channel width that widens and narrows at its own rates, after OTTAR
 
+> **The plan of record is `DESIGN-evolving-channel.md`.** This note is the record of the discussion that led to
+> it, in order, and is kept for its reasoning, measurements and AW's own words.
+
 Status: **draft, 2026-11-26; nothing built.** The mathematics that the evolving-channel case of FluvTree would use,
 with OTTAR as its source. Companion to `DESIGN-thalweg-and-floodplain.md` (Sect. 2d and 2e) and to the reading of
 OTTAR in `analysis-ottar-reading/FINAL.md`.

@@ -1,5 +1,8 @@
 # DESIGN (draft): a continuous thalweg, a floodplain beside it, and backwater on the two together
 
+> **The plan of record is `DESIGN-evolving-channel.md`.** This note is the record of the discussion that led to
+> it, in order, and is kept for its reasoning, measurements and AW's own words.
+
 Status: **stage 2a built** (branch `feature/compound-backwater`, 2026-11-26; Sect. 6); stage 2b is a draft for
 discussion. AW: this step "is quite significant and possibly quite
 heavy". It follows `DESIGN-general-width.md` (width, backwater) and `ENHANCEMENT-hydraulic-radius.md` (step 1).
