@@ -79,6 +79,12 @@ Backwater is not built here, but three choices keep the door open:
 
 `DiffusionSolver` cannot take backwater; `FiniteVolumeSolver` is the class that grows.
 
+Downstream boundary under backwater (AW, 2026-11-26). Two quantities, with different jobs: the bed elevation at base
+level (`z_bl`, required, as now) closes the sediment balance; a water-surface elevation closes the flow. The water
+level is optional and must lie above the bed. With none given, the outlet is at normal depth and a warning is issued;
+the string `"normal"` selects normal depth on purpose and silences the warning. A water level given while backwater
+is off is ignored, with a warning. Project order: backwater before the non-erodible bed; the research runs wait.
+
 ## 6. Closures
 
 - **Gravel**, fixed width: Wickert and Schildgen (2019), Sect. 2.2.
@@ -123,7 +129,9 @@ project 1, and the limit of a cell's outflow to the sediment above its floor in 
 ## 9. Open
 
 - Rename of `DiffusionSolver` (Sect. 4).
-- Name of the imposed channel-width input field.
+- Name of the imposed channel-width input field: `b_imposed` or `b_fixed` (the term of Wickert and Schildgen, 2019);
+  AW to choose. It is not the valley width: it is for a channel known to be narrower than its valley.
+- An imposed width wider than the valley raises an error (my choice in `fluvtree.width`; AW to confirm).
 - A baseline discharge for switched-off tributaries (AW: local runoff, never zero); a warning where a segment with
   `Q = 0` joins one with `Q > 0`.
 - The time-stepping remedy for the BDF2 undershoot.
