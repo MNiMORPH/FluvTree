@@ -1,0 +1,83 @@
+# Changelog
+
+All notable changes to FluvTree are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Changed
+- **BREAKING: rivers honor their valley width by default.** `GravelBed`,
+  `SandBed`, and `DiffusionProcess` take a new argument, `valley_confined`,
+  which defaults to `True`: the channel takes its self-formed width until that
+  would exceed the valley width `B`, where the flow becomes wall-bound and the
+  closure's fixed-width transport law applies. Results change wherever the
+  self-formed width exceeds `B`. `valley_confined=False` restores the previous
+  behavior (that of GRLP and SRLP: the self-formed hydraulic geometry
+  everywhere, with no check against the valley width) and issues an
+  `UnconfinedValleyWarning` when the process is set up. Consequences of the new
+  default:
+  - A gravel-bed river needs a grain size `D`, because its self-formed width
+    depends on it. `GravelBed()` with no `D` now raises a `ValueError` that
+    says to supply `D` or to set `valley_confined=False`.
+  - `niter` (a fixed number of Picard iterations) is unconfined-only; passing
+    it with `valley_confined=True` raises a `ValueError`.
+  - `gravel_attrition` (Sternberg downstream fining) is unconfined-only,
+    because its sink is written for the flux of the self-formed channel;
+    passing it with `valley_confined=True` raises a `NotImplementedError`.
+  - The default `tol` is `1e-6` m when confined (the sediment imbalance of a
+    cell, as the bed-elevation change that it would cause) and remains `1e-4` m
+    when unconfined (the change in `z` between Picard iterates).
+  - The confined processes use the new `FiniteVolumeSolver`; the unconfined
+    ones use `DiffusionSolver`, as before.
+- `DiffusionSolver` now inherits from the new base class `LongProfileSolver`,
+  which holds the network access, the valley-storage geometry, and the BDF2
+  history that both long-profile solvers share. This is a move of code; the
+  comparisons against GRLP and SRLP guard it.
+- A long-profile solver now warns where a segment with `Q = 0` joins a segment
+  with `Q != 0`: the bed of the dry branch cannot follow the junction and may be
+  left hanging above it.
+
+### Added
+- `FiniteVolumeSolver` (`fluvtree.solvers.finite_volume`): the Exner balance in
+  conservative (flux) form, beside `DiffusionSolver`. Each node is a cell, and
+  each face between cells carries one sediment flux from the closure, so the
+  solver takes any closure and any mix of self-formed and wall-bound faces. A
+  damped Newton iteration drives the sediment imbalance of every cell to `tol`;
+  the flux derivative is taken numerically from the closure's own flux, and the
+  assembly is vectorized. Time integration is BDF2 on the stored volume, as in
+  `DiffusionSolver`. After each `evolve`, the solver writes the segment fields
+  `b` (channel width) and `wall_bound` to the network. No sediment moves up an
+  adverse bed slope, and a face with no water (`Q = 0`) carries no sediment.
+  Diagnostics: `face_state`, `boundary_fluxes`, and `stored_volume`.
+- `b_engineered`: an optional segment field that imposes a channel width from
+  outside (`nan` wherever none is imposed). It takes precedence over the width
+  that the closure proposes. An imposed width that exceeds the valley width
+  raises a `ValueError`.
+- `fluvtree.width.select_channel_width`: the one place where a channel width is
+  chosen. The closure proposes the width that it would form on its own; this
+  function selects `b` from that proposal, the valley width `B`, and any imposed
+  width, and flags where the flow is wall-bound. A closure never reads `B` and
+  never limits a width.
+- `LongProfileSolver` (`fluvtree.solvers.base`): the shared base of the two
+  long-profile solvers.
+- Fixed-width transport on the closure interface:
+  `TransportClosure.sediment_discharge_fixed_width(Q, S, b)` and
+  `flow_depth_fixed_width(Q, S, b)`, plus the marker `self_formed` (`False` for
+  a closure with no self-forming theory).
+  - `GravelClosure.sediment_discharge_fixed_width`: Wickert and Schildgen
+    (2019), Sect. 2.2. The coefficient is `0.17**(3/5)`, not the 0.345 printed
+    in the paper (the same number rounded), so that the flux equals the
+    threshold-width flux exactly at the threshold width. No transport at or
+    below the threshold. Also `shields_stress_fixed_width`.
+  - `SandClosure.sediment_discharge_fixed_width`: Engelund–Hansen on the
+    Manning depth, `Q_s = k_w Q**1.7 b**-0.7 S**1.65`, with the coefficient
+    `k_Qs_fixed_width`. It equals the self-formed flux at the self-formed
+    width.
+- `UnconfinedValleyWarning` (`fluvtree.processes.alluvial`).
+- Design and enhancement notes: `docs/DESIGN-general-width.md`,
+  `docs/ENHANCEMENT-hydraulic-radius.md`,
+  `docs/ENHANCEMENT-lakes-and-fine-sediment.md`, and
+  `docs/NOTE-bankfull-stage-and-intermittency.md`.
+- `README.md`: an introduction, a first run, and sections on channel width
+  against valley width and on the two solvers. This changelog.
