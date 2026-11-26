@@ -92,13 +92,22 @@ Backwater is not built here, but three choices keep the door open:
 
 ## 7. Order of work
 
-1. General width module: `B`, `b`, selection, `wall_bound`.
-2. `FiniteVolumeSolver`: vectorized assembly, damped Newton, base shared with `DiffusionSolver`.
-3. Gravel fixed-width rate. 4. Sand fixed-width rate.
-5. One bedrock-floor mechanism, with flux out of a cell limited by the sediment above its floor.
-6. The hanging-junction divergence and the BDF2 undershoot of the floor (reported in the frozen branch's handoff).
+Four projects, in AW's order (2026-11-26). Each comes with its tests, and each test is shown to fail without the code
+it tests.
 
-Each piece comes with its tests, and each test is shown to fail without the code it tests.
+1. **Width** (this branch). (a) Width selection: `B`, `b`, `wall_bound` – done, `fluvtree.width`. (b)
+   `FiniteVolumeSolver`: vectorized assembly, damped Newton, base shared with `DiffusionSolver`. (c) Gravel fixed-width
+   rate. (d) Sand fixed-width rate. (e) `valley_confined` through the processes, with its warning and the grain-size
+   error.
+2. **Backwater hydraulics, as an option.** A gradually-varied-flow implementation of the hydraulics step (Sect. 5).
+3. **The non-erodible bed.** `FixedBed` from placeholder to working code: an exponential taper of the transport
+   capacity as the cover above the bedrock thins, with the general concept stated and a note on how to make it more
+   realistic (Sect. 10).
+4. **BDF2 at the floor.** The time-stepping undershoot reported in the frozen branch's handoff. A note first; raise it
+   as an issue when it appears on `main`.
+
+The hanging-junction divergence from the frozen branch's handoff is addressed in two places: the Newton method in
+project 1, and the limit of a cell's outflow to the sediment above its floor in project 3.
 
 ## 8. Checks
 
@@ -127,3 +136,20 @@ Each piece comes with its tests, and each test is shown to fail without the code
   made from the hydraulic state and not from `Q` and bed slope alone.)
 - Carried from `DESIGN-master-equation-capped-width.md` (its own branch): closure naming; the `SandClosure` docstring
   on grain-threshold versus mud banks.
+
+## 10. Notes for the non-erodible bed (project 3)
+
+To begin with: one exponential taper, capacity times `1 - exp(-h/H)`, where `h` is the cover above the bedrock and `H`
+a relief scale. The concept: a bedrock surface is rough, so as the cover thins some bedrock is exposed while pools of
+sediment remain, and the approach to a bare bed is gradual. The sub-bed surface is not represented explicitly.
+
+Towards more realism later:
+
+- the taper is the fraction of the bed still covered at a mean cover `h`, that is, the cumulative distribution of
+  bedrock-surface height within a cell; a measured distribution could replace the exponential;
+- `H` is relief within a cell; relief between cells belongs in the floor elevation itself;
+- at steady state the covered fraction equals supply over capacity, the partial-cover relation of the bedrock-river
+  literature (Sklar and Dietrich, 2004; Turowski et al., 2007; Zhang et al., 2015: to be verified against the papers
+  before citing);
+- one minus the covered fraction is the exposed fraction that a tools-and-cover erosion law needs
+  (`ENHANCEMENT-mechanistic-bedrock-erosion.md`).
