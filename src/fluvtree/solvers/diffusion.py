@@ -82,7 +82,7 @@ class DiffusionSolver(object):
     """
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
-                 geometry=None, width_mode=None):
+                 geometry=None, width_mode=None, floor_scale=None):
         if width_mode not in (None, "valley", "capped"):
             raise ValueError("width_mode must be None, 'valley' or 'capped'")
         if width_mode is not None and (
@@ -169,6 +169,12 @@ class DiffusionSolver(object):
 
         self._Q_s_0 = Q_s_0
         self._active = None          # nodes held on a non-erodible floor
+        # With floor_scale H (m), the floor acts through a cover factor
+        # g(h) = 1 - exp(-h / H) on each face's capacity, h = alluvium thickness of the
+        # face's upstream node above the floor: export fades smoothly to zero as the
+        # cover thins, and a bedrock reach carries its supply on a thin cover. Without
+        # it, an active set holds nodes on the floor with explicit bypass.
+        self.floor_scale = None if floor_scale is None else float(floor_scale)
         self._floor_info = None
         if self.width_mode is not None:
             self._build_faces()
@@ -513,8 +519,15 @@ class DiffusionSolver(object):
             b = Bv.copy()
         else:
             b = self.closure.effective_channel_width(Q, S, Bv)
-        out = dict(Q=Q, S=S, B_valley=Bv, b=b, wall_bound=b >= Bv,
-                   Q_s=np.where(S > 0, self._face_flux_law(Q, S, Bv), 0.0))
+        Qs = np.where(S > 0, self._face_flux_law(Q, S, Bv), 0.0)
+        floor = self._read_floor()
+        if floor is not None and self.floor_scale is not None:
+            up = self._fu[keep]
+            cover = np.maximum(Z_flat[up] - floor[up], 0.0)
+            Qs = Qs * -np.expm1(-cover / self.floor_scale)
+        out = dict(Q=Q, S=S, B_valley=Bv, b=b, wall_bound=b >= Bv, Q_s=Qs)
+        if floor is not None:
+            out["cover"] = Z_flat[self._fu[keep]] - floor[self._fu[keep]]
         if self._floor_info is not None:            # bypass fluxes, last iterate
             out["Q_s_actual"] = self._floor_info["flux"][keep]
             out["on_floor"] = np.zeros(len(Q), bool) if self._active is None \
@@ -551,6 +564,20 @@ class DiffusionSolver(object):
         with np.errstate(divide="ignore", invalid="ignore"):
             Qs = np.where(S > 0, self._face_flux_law(self._fQ, S, Bv), 0.0)
             cond = np.where(S > 0, Qs / (S * self.sinuosity * self._fdx), 0.0)
+        # Cover factor: flux = K(S) g(h_u). The slope part stays Picard (g lagged in the
+        # conductance); the cover part is linearized in z_u (Newton), F ~ g c (z_u - z_d)
+        # + K g'(h*) (z_u - z_u*), which a lagged g alone cannot converge on a thin cover.
+        kgp = np.zeros(len(S))
+        if floor is not None and self.floor_scale is not None:
+            up = np.maximum(self._fu, 0)
+            h = Z_flat[up] - floor[up]
+            hp = np.maximum(h, 0.0)
+            g = np.where(self._fu >= 0, -np.expm1(-hp / self.floor_scale), 1.0)
+            # g' from above at h <= 0 too, so a node below the floor is pushed back by
+            # Newton; at convergence z_u = z_u* and that term vanishes (g = 0 there).
+            kgp = np.where(self._fu >= 0,
+                           Qs * np.exp(-hp / self.floor_scale) / self.floor_scale, 0.0)
+            Qs, cond = Qs * g, cond * g
         # head supply: the network Q_s_0, else the flux at the head slope S0
         Qs_head = np.zeros(len(S))
         for f in np.nonzero(head)[0]:
@@ -595,6 +622,12 @@ class DiffusionSolver(object):
                 continue
             c = cond[f]
             diag[u] += w[u] * c
+            if kgp[f]:                                   # cover term, linearized in z_u
+                diag[u] += w[u] * kgp[f]
+                RHS[u] += w[u] * kgp[f] * Z_flat[u]
+                if d >= 0 and not act[d]:
+                    rows.append(d); cols.append(u); vals.append(-w[d] * kgp[f])
+                    RHS[d] -= w[d] * kgp[f] * Z_flat[u]
             if d < 0:                                    # base level, Dirichlet
                 RHS[u] += w[u] * c * self.z_bl
                 continue
@@ -674,7 +707,7 @@ class DiffusionSolver(object):
             src_rate.append(r)
         Z = self._pull_z()
         floor = self._read_floor()
-        if floor is not None and self._active is None:
+        if floor is not None and self._active is None and self.floor_scale is None:
             self._active = np.concatenate(Z) <= floor
         for _ in range(int(nt)):
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
@@ -711,11 +744,10 @@ class DiffusionSolver(object):
                                               Vhist)
                 else:
                     LHS, RHS = self._assemble_faces(
-                        Z, dt, src, time_diag, z_hist, Vhist, floor,
-                        None if floor is None else self._active)
+                        Z, dt, src, time_diag, z_hist, Vhist, floor, self._active)
                 out = spsolve(LHS, RHS)
                 set_changed = False
-                if floor is not None:
+                if floor is not None and self.floor_scale is None:
                     # active set: hold nodes that would cut below the floor; release
                     # nodes whose downstream face cannot carry what they must pass on
                     info = self._floor_info
