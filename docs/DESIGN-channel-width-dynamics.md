@@ -269,6 +269,22 @@ deposit goes to the channel bed; the bank height falls towards zero. The channel
 would contain the bankfull flow, and in the end it is not there: the flow is valley-wide over a filled reach. This
 is AW's expectation.
 
+**Migration as a property of width adjustment (AW, 2026-11-26).** Channel migration is width adjustment in which
+the channel does not change its width in place but sweeps across its floodplain: one bank retreats while the other
+builds. A channel at OTTAR's equilibrium is doing exactly this in balance, widening at the rate $N$ and narrowing at
+the rate $N$. So the migration rate need not be a separate input: it is of the order of that turnover,
+$\dot\zeta \sim N$, and it goes to zero with the transport that feeds the narrowing, and with the excess bank stress
+that drives the widening.
+
+The two relations have the same form. From Sect. 2, $N_b = k_n\,\Delta q_s / [4\,(1-\lambda_p)\,H]$. GRLP's relation
+is $\dot\zeta = \Xi\,Q_s / [(1-\lambda_p)\,h\,\ell]$, with $\ell$ a reference length (a unit length in the code, the
+mean channel width in the relation it cites). With $\ell = b$ it is $\dot\zeta = \Xi\,q_s / [(1-\lambda_p)\,h]$, and
+
+$$\frac{\dot\zeta}{N_b} = \frac{4\,\Xi}{k_n}\,\frac{q_s}{\Delta q_s}\,\frac{H}{h} :$$
+
+a constant times two ratios that are near one for a gravel channel at bankfull. One coefficient could then serve
+for both (algebra only; not yet checked against either code's numbers).
+
 **Not settled:** how a channel re-forms on a reach that has filled, once the deposit has built out and the slope has
 returned. With no bank height the channel's share of the flow is only $b / B$; whether migration and incision then
 restart by themselves in this scheme has to be tried.
