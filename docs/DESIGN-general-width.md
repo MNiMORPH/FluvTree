@@ -1,0 +1,123 @@
+# DESIGN: channel width, valley width, and a finite-volume solver for confined rivers
+
+Status: **agreed in outline with AW, 2026-11-26; nothing built yet.** Branch `feature/general-width`, from `main` at
+ad1936d. This note is the plan the edits follow. Terms follow `DESIGN-structure-and-naming.md`: a *closure* is the
+physics, a *solver* is the numerics, a *process* composes the two on the network.
+
+## 1. Why
+
+A river cannot be wider than its valley. GRLP and SRLP let the channel take its self-formed width everywhere; where
+that width exceeds the valley width the flow is in fact wall-bound, deeper, and carries a different sediment load.
+The branch `feature/valley-wall-width` (frozen) added this for the sand-bed river alone, inside `DiffusionSolver`.
+Here it becomes general across closures, with the physics kept in the closures.
+
+## 2. Roles
+
+**General code owns the widths, and no physics.**
+
+- Valley width `B`: a known network field. It sets sediment storage in the Exner balance, and it confines the channel.
+  A later process may change it in time.
+- Channel width `b`: a separate network field, written every step.
+- Selection of `b`, in one place: (1) an imposed channel width where one is given; (2) otherwise the width the closure
+  proposes, limited to `B`; (3) otherwise `B`.
+- `wall_bound`: a per-face flag, true where `b` has reached `B`. Processes that widen a valley can read it.
+
+**Each closure (gravel, sand, bedrock) keeps all of its physics** – flow resistance, the transport or erosion law, the
+bank condition, thresholds – and answers two questions:
+
+1. What is your rate at discharge `Q`, channel width `b`, and friction slope `S_f`?
+2. What width would you form on your own at `Q` and `S_f`? (A closure with no self-forming theory answers "none".)
+
+A closure never reads `B` or the bed elevation, and never limits a width.
+
+## 3. The switch: `valley_confined`
+
+`valley_confined=True` is the default: every river honors its valley width. `valley_confined=False` returns to the
+GRLP and SRLP behavior (self-formed width everywhere) and issues one warning when the solver is built; the field `b` is
+still filled, so output shows where the channel exceeds its valley. `B` is never set to infinity to mean "no walls",
+because `B` is also the storage width.
+
+Consequences of the default:
+
+- results change wherever the self-formed width exceeds `B`;
+- the GRLP and SRLP bit-for-bit benchmarks run with `valley_confined=False`;
+- a gravel-bed river needs a grain size `D` (the self-formed width depends on it). With no `D` and the switch on,
+  the code stops with an error that says to supply `D` or to set `valley_confined=False`.
+
+## 4. Two solvers under one base
+
+- `DiffusionSolver` (existing, unchanged): the finite-difference solution of the Exner equation with the power law
+  `Q_s = k_Qs I Q S**p` substituted and expanded. It matches GRLP and SRLP and their analytical solutions, and it
+  serves `valley_confined=False`. Its coefficients assume one exponent, a flux linear in `Q`, and normal flow.
+- `FiniteVolumeSolver` (new): the Exner balance in conservative (flux) form. Each node is a cell; each face between
+  cells carries one sediment flux from the closure; a cell changes by what crosses its faces. It takes any closure and
+  any mix of self-formed and wall-bound faces.
+- A shared base holds what is common: network indexing, storage on `B`, BDF2 time stepping, sources, boundary data.
+
+Whether `DiffusionSolver` is renamed to pair with `FiniteVolumeSolver` is open (AW's call; the name is locked and on
+`origin/main`).
+
+**One nonlinear method.** For every cell the residual is the mass imbalance: storage change minus net face flux.
+`FiniteVolumeSolver` drives it to zero by Newton iteration with damping. Each face flux is linearized by its tangent,
+`F + (dF/dS)(S - S*)`, which couples the same two nodes as before. `DiffusionSolver` already carries the tangent's
+factor `p` (the `2p` in its stencil) from differentiating `S**p` exactly; this extends the same idea to a general flux.
+Every nonlinearity – slope exponent, the switch between self-formed and wall-bound, a transport threshold, cover over
+a bedrock floor, later backwater – enters through the flux function and its derivative. General code obtains the
+derivative from the closure's rate at a perturbed slope; a closure may supply an analytic one.
+
+The assembly is vectorized: face index arrays are built once, and no Python loop runs over faces.
+
+## 5. Backwater, as a guide now
+
+Backwater is not built here, but three choices keep the door open:
+
+1. closures receive a hydraulic state (`Q`, `b`, friction slope), not the bed; normal flow is the case in which the
+   friction slope equals the bed slope;
+2. a hydraulics step sits between the geometry and the closures, with normal flow as its only implementation;
+3. flow resistance (Manning for sand, Manning–Strickler for gravel) is written once, as the friction closure the
+   naming spec anticipates, and the transport closure uses it.
+
+`DiffusionSolver` cannot take backwater; `FiniteVolumeSolver` is the class that grows.
+
+## 6. Closures
+
+- **Gravel**, fixed width: Wickert and Schildgen (2019), Sect. 2.2.
+  `tau*_b = 0.17**0.6 Q**(3/5) S**(7/10) / (R g**(3/10) D**(9/10) b**(3/5))`,
+  `Q_s = b phi (R g)**0.5 D**1.5 (tau*_b - tau*_c)**1.5`, zero at or below threshold. The coefficient is
+  `0.17**0.6`, not the printed 0.345, so that the flux equals the threshold-width flux exactly at the threshold width
+  (checked 2026-11-26: ratio 1.000000, against 0.990689 with 0.345).
+- **Sand**, fixed width: Engelund–Hansen with Manning, `Q_s = k_w Q**1.7 b**-0.7 S**1.65`, as derived on the frozen
+  branch.
+- **Bedrock**: stream power has no width in it and is unchanged.
+
+## 7. Order of work
+
+1. General width module: `B`, `b`, selection, `wall_bound`.
+2. `FiniteVolumeSolver`: vectorized assembly, damped Newton, base shared with `DiffusionSolver`.
+3. Gravel fixed-width rate. 4. Sand fixed-width rate.
+5. One bedrock-floor mechanism, with flux out of a cell limited by the sediment above its floor.
+6. The hanging-junction divergence and the BDF2 undershoot of the floor (reported in the frozen branch's handoff).
+
+Each piece comes with its tests, and each test is shown to fail without the code it tests.
+
+## 8. Checks
+
+- Identity: fixed-width rate at the self-formed width equals the power-law rate, for every closure.
+- Analytical: uniform slope for an imposed supply; the threshold slope of Wickert and Schildgen (2019), Eq. 42, for
+  zero supply (gravel).
+- Conservation: storage change against boundary fluxes, on single reaches and confluences.
+- Agreement of the two solvers on a self-formed river. Measured on the frozen branch (1,600 nodes, sand): interior
+  nodes agree to 1e-9 m or better; the first ~20 nodes differ by up to 0.095 m, because the two apply the head supply
+  differently. Resolve this first.
+- Parity with `feature/valley-wall-width` on its own test cases and on the research network.
+
+## 9. Open
+
+- Rename of `DiffusionSolver` (Sect. 4).
+- Name of the imposed channel-width input field.
+- A baseline discharge for switched-off tributaries (AW: local runoff, never zero); a warning where a segment with
+  `Q = 0` joins one with `Q > 0`.
+- The time-stepping remedy for the BDF2 undershoot.
+- Under backwater: the self-formed width when depth exceeds normal depth, and water-surface conditions at junctions.
+- Carried from `DESIGN-master-equation-capped-width.md` (its own branch): closure naming; the `SandClosure` docstring
+  on grain-threshold versus mud banks.
