@@ -66,6 +66,9 @@ numerically. Nothing in the solver changes; each closure's fixed-width rate solv
   once `R_h` falls below `R* / (1 + epsilon)`.
 - Processes: `GravelBed` and `SandBed` take `hydraulic_radius`; the default is `True` for a river confined by its
   valley under normal flow, `False` with `valley_confined=False`, and `False` for now with `backwater`.
+- **Update, 2026-11-26:** the hydraulic radius under backwater is available with a channel of given width and a
+  floodplain (`backwater=True, floodplain=True`; `DESIGN-thalweg-and-floodplain.md`, Sect. 6). The item below stands
+  for the single self-formed channel.
 - **Not built: the hydraulic radius under backwater.** A self-formed section at a given depth needs its width and
   friction slope solved together, and below the floor the answer depends on the rule above; with the provisional rule
   the section relation is not single-valued. Asking for both raises `NotImplementedError`. This is the case AW wants

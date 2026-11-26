@@ -1,6 +1,7 @@
 # DESIGN (draft): a continuous thalweg, a floodplain beside it, and backwater on the two together
 
-Status: **draft for discussion; nothing built** (2026-11-26). AW: this step "is quite significant and possibly quite
+Status: **stage 2a built** (branch `feature/compound-backwater`, 2026-11-26; Sect. 6); stage 2b is a draft for
+discussion. AW: this step "is quite significant and possibly quite
 heavy". It follows `DESIGN-general-width.md` (width, backwater) and `ENHANCEMENT-hydraulic-radius.md` (step 1).
 
 ## 1. The problem
@@ -105,10 +106,63 @@ channel deepens and narrows to stay bankfull, it reaches the viability limit, an
   conserved. Heavy, and each rule is a modeling decision.
 - Both change what `z` means in the output, and so touch every reader of it (plots, the research runs).
 
-## 5. Questions for AW before stage 2a
+## 5. Questions for AW before stage 2a (answered 2026-11-26: "I agree with you here")
 
 1. Which elevation does the Exner balance move, and over what width: the thalweg over `b`, the valley floor over
    `B`, or a stated share (the `f_ch` form)? Stage 2a can keep today's balance (valley floor over `B`) and place the
    thalweg one bank height below it.
 2. Is holding `b` and `H` fixed in time acceptable for stage 2a, as a first look at ponding and partition?
 3. Roughness of the floodplain against that of the channel (one value, or a floodplain value).
+
+Taken as agreed: (1) today's balance is kept, the valley floor over `B`, with the thalweg one bank height below it;
+(2) `b` and `H` are held fixed in time; (3) the floodplain has the channel's flow resistance unless a Manning's `n`
+is given for it (my default; AW to confirm).
+
+## 6. Stage 2a as built
+
+`fluvtree.hydraulics.CompoundChannelFlow`, or `backwater=True, floodplain=True` on `GravelBed` and `SandBed`
+(`floodplain_manning_n` optional).
+
+- **Section.** A rectangular channel (`b`, bank height `H`) and a flat floodplain of width `B - b` at the bank tops.
+  Divided-channel method: conveyance `K = K_r A R**(2/3)` for each part, with the closure's own resistance
+  coefficient; friction slope `(Q / (K_channel + K_floodplain))**2`; the velocity head with the coefficient `alpha` of
+  the two parts. With the hydraulic radius, the channel's wetted perimeter is `b + 2 h` in bank and `b + 2 H` over
+  bank, and the floodplain's is `B - b + 2 y`. A cell whose channel fills its valley has no floodplain.
+- **Elevations.** `z`, which the sediment balance moves over `B`, is the valley floor; the water flows over the
+  thalweg, `z - H`. Fields written: `thalweg`, `bank_height`, `h` (channel depth), `water_surface`, `b`, `overbank`,
+  `Q_channel`.
+- **Channel given.** `b` and `H` are set when the hydraulics is bound: the self-formed channel of the initial bed
+  (limited to the valley, or engineered) and its normal depth, so the initial flow is bankfull; the optional field
+  `bank_height` overrides `H`.
+- **Sediment.** Only the channel moves bed material, at its own width, hydraulic radius and the section's friction
+  slope (the closure's rate per unit width).
+- **The hydraulic radius under backwater** is available with this section, since the channel's width is given.
+
+Measured (sand river, Q = 12,000 m3/s, valley slope 1.5e-4, valley 20 km wide; channel 2,429.7 m wide, banks
+4.895 m high):
+
+| water over the floodplain at base level | channel's share of the water | bed material passing the outlet |
+|---|---|---|
+| 0.5 bank heights | 49.8 % | 0.4074 % of the supply |
+| 1 bank height | 31.6 % | 0.0083 % |
+| 2 bank heights | 21.7 % | 0.0001 % |
+| 5 bank heights | 15.8 % | 0.0000 % |
+
+The single self-formed channel of `GraduallyVariedFlow`, given the same water-surface elevations above its `z`,
+passes 163.4 %, 100.0 %, 56.8 % and 26.4 % (there the first two are at or below its normal depth, since it reads `z`
+as the bed). With a normal outlet the flow is bankfull everywhere to rounding, the friction slope is the valley
+slope, and the channel carries the supply. A raised water level: 4 Newton iterations per 5-yr step, single steps, no
+warnings, with or without the hydraulic radius.
+
+Checks (`tests/test_compound_backwater.py`): bankfull uniform flow; the overbank section against a divided-channel
+calculation by hand; a rougher floodplain; smoothness at bankfull (continuous slope; a step of under half a percent
+in the derivative with the hydraulic radius, where the channel's wetted perimeter stops growing); a lake;
+conservation; the process option. Shown to fail when the floodplain carries no flow (4 tests), when the water flows
+over the valley floor instead of the thalweg (4), and when bed material is moved across the whole valley width (3).
+
+Seen, and left as it is: the `overbank` flag is true wherever the water is above the bank tops by any amount, so
+the exponentially small tail of a backwater curve flags reaches that are bankfull for every practical purpose (194
+of 201 nodes in one case).
+
+Not in this stage: any change of `b` or `H` in time (stage 2b). A reach that aggrades keeps its bank height, so its
+thalweg rises with the valley floor.

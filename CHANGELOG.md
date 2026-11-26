@@ -39,6 +39,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   left hanging above it.
 
 ### Added
+- Backwater on a channel with a flat floodplain:
+  `fluvtree.hydraulics.CompoundChannelFlow` (the divided-channel method), or
+  `backwater=True, floodplain=True` on `GravelBed` and `SandBed`
+  (`floodplain_manning_n` optional). The water flows over the thalweg, one bank
+  height below the valley floor `z`; only the channel's share of the discharge
+  moves bed material; the channel's width and bank height are those of the
+  initial bed, held fixed. Fields `thalweg`, `bank_height`, `overbank`,
+  `Q_channel`. The hydraulic radius is available under backwater with it.
 - Hydraulic radius in place of flow depth, as a closure option:
   `GravelClosure(..., hydraulic_radius=True)`, `SandClosure(..., hydraulic_radius=True)`
   (rectangular channel, `R_h = b h / (b + 2 h)`, in the flow resistance and the
