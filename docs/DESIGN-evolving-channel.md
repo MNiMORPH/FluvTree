@@ -103,7 +103,7 @@ floodplain's, since the floodplain keeps its elevation and changes its width.
 
 | | meaning | source and values |
 |---|---|---|
-| $\Xi$ | fraction of the load exchanging with the banks (migration) | Wickert et al. (2013), Table 2: 0.06 to 1.02 in nine laboratory systems with noncohesive sand (column to be confirmed against the printed table); lower for cohesive or vegetated banks, no values |
+| $\Xi$ | fraction of the load exchanging with the banks (migration) | Wickert et al. (2013), Table 2 (read with its layout, 2026-11-27): braided unvegetated BV-1 1.02; the same vegetated, BV-2, 0.39; delta XES02 in five stages 0.11, 0.24, 0.25, 0.17, 0.11; delta DB03-2 (subcritical) 0.22; delta DB03-1 (supercritical) 0.06. Laboratory systems, noncohesive sediment. Lower for cohesive or vegetated banks; no field values. **Required input, no default** (AW, 2026-11-27); near 1 for a noncohesive braided river |
 | $U_w$ | widening rate scale | OTTAR: $k_d \tau_c$ or $3.6 k_E \tau^*_c D / \Delta t_m$; fast (days) for noncohesive gravel, decades or more where widening starts at a cohesive threshold |
 | $k_n$ | narrowing by bed load | OTTAR: 0.121 for the Green River (sand), the one case constrained by data; 3e-4 to 5e-3 for gravel, weakly constrained |
 
