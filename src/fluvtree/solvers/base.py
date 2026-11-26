@@ -18,6 +18,8 @@ history. This base class holds that common part and no discretization:
 See docs/DESIGN-general-width.md.
 """
 
+import warnings
+
 import numpy as np
 
 from fluvtree.valley import RectangularValley
@@ -98,6 +100,18 @@ class LongProfileSolver(object):
             self.x_bl = float(network.get_node_field(outlet_node, "x_bl"))
         except KeyError:
             self.x_bl = None
+
+        # A branch with no water where it joins one that has some cannot follow
+        # the junction as it cuts down, and is left hanging above it.
+        for i, s in enumerate(segs):
+            d = self._down[i]
+            if d is not None and self.Q[i][-1] == 0 and self.Q[d][0] != 0:
+                warnings.warn(
+                    "segment %r carries no water (Q = 0) where it joins segment %r, "
+                    "which does: its bed cannot follow the junction and may be left "
+                    "hanging above it. A switched-off branch still collects its "
+                    "local runoff; consider giving it that discharge."
+                    % (s, segs[d]), UserWarning, stacklevel=3)
 
         # Valley-storage geometry (general, not transport-specific): the solve
         # conserves stored sediment volume V, not elevation z, and recovers z through

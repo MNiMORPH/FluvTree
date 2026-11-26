@@ -116,6 +116,9 @@ class FiniteVolumeSolver(LongProfileSolver):
         self._fu = np.array(up_n); self._fd = np.array(dn_n)
         self._fQ = np.abs(np.array(Qf, float)); self._fdx = np.array(dxf, float)
         self._fwa = np.array(wa); self._fwb = np.array(wb)
+        # a face with no water (a switched-off branch) carries no sediment
+        self._wet = self._fQ > 0
+        self._Q_safe = np.where(self._wet, self._fQ, 1.0)
         self._head = self._fu < 0
         self._outlet = self._fd < 0
         self._inner = ~self._head & ~self._outlet
@@ -182,9 +185,9 @@ class FiniteVolumeSolver(LongProfileSolver):
     def _face_flux(self, S, B_valley):
         """Sediment flux on every face at channel slope ``S`` (signed); zero up an
         adverse slope. Head faces are not meaningful here (they carry the supply)."""
-        ok = S > 0
+        ok = (S > 0) & self._wet
         S_safe = np.where(ok, S, 1.0)
-        _, _, F = self._width_and_flux(self._fQ, S_safe, B_valley, self._imposed)
+        _, _, F = self._width_and_flux(self._Q_safe, S_safe, B_valley, self._imposed)
         return np.where(ok, F, 0.0)
 
     def _slopes(self, z):
@@ -202,6 +205,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         for f, S0 in self._head_S0.items():
             if self._Q_s_0 is not None:
                 F[f] = self._Q_s_0
+            elif not self._wet[f] or S0 == 0:
+                F[f] = 0.0
             else:
                 if S0 is None:
                     raise ValueError("a channel head needs S0 or a network Q_s_0")
@@ -352,9 +357,10 @@ class FiniteVolumeSolver(LongProfileSolver):
         ``Q_s``. ``z`` (flat) defaults to the network's current elevation."""
         z = np.concatenate(self._pull_z()) if z is None else np.asarray(z, float)
         S, Bv = self._slopes(z)
-        ok = (S > 0) & ~self._head
+        ok = (S > 0) & ~self._head & self._wet
         S_safe = np.where(ok, S, 1.0)
-        b, wall_bound, _ = self._width_and_flux(self._fQ, S_safe, Bv, self._imposed)
+        b, wall_bound, _ = self._width_and_flux(self._Q_safe, S_safe, Bv,
+                                                self._imposed)
         keep = ~self._head
         nan = np.full(len(S), np.nan)
         b = nan if b is None else np.where(ok, b, np.nan)
@@ -379,9 +385,9 @@ class FiniteVolumeSolver(LongProfileSolver):
         """Each node carries the channel width and wall-bound flag of its
         downstream face."""
         S, Bv = self._slopes(z)
-        ok = (S > 0) & ~self._head
+        ok = (S > 0) & ~self._head & self._wet
         b, wall_bound, _ = self._width_and_flux(
-            self._fQ, np.where(ok, S, 1.0), Bv, self._imposed)
+            self._Q_safe, np.where(ok, S, 1.0), Bv, self._imposed)
         b = np.full(len(S), np.nan) if b is None else np.where(ok, b, np.nan)
         wall_bound = wall_bound & ok
         for si, s in enumerate(self._segs):
