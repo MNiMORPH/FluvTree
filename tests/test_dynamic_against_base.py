@@ -159,3 +159,24 @@ def test_steady_state_approaches_the_base_models_as_the_banks_respond_faster(nam
                           abs((solver.z_f - solver.z_t)[m] / h_b - 1)))
     assert errors[0] > errors[1] > errors[2]
     assert errors[2] < 2e-3
+
+
+@pytest.mark.parametrize("name, factor, dt_yr, steps", [
+    ("sand", 2.0, 250.0, 8), ("sand", 0.5, 25.0, 20), ("gravel", 2.0, 25.0, 20)])
+def test_fast_banks_do_not_shorten_the_step(name, factor, dt_yr, steps):
+    """Banks that respond in a millionth of a year make the width equation nearly a
+    constraint (bank stress at its threshold). The solver holds every trial state on
+    that constraint by solving each cell's width equation exactly, so a transient
+    after a change of supply is taken at the step asked for: no step is halved, and
+    each converges in a few iterations. (A Newton step in all four unknowns leaves
+    the constraint, and on the sand river could then finish only by halving its
+    step many times over, or not at all.)"""
+    r = RIVERS[name]
+    solver = EvolvingChannelSolver(net(r, factor), r["c"], Xi=1.0,
+                                   k_w=k_w_for_widening_time(r, 1e-6))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for _ in range(steps):
+            solver.evolve(1, dt_yr * YR)
+            assert solver.last_substeps == 1
+            assert solver.last_iterations <= 12

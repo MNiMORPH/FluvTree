@@ -46,8 +46,12 @@ width or depth during a run (tests/test_dynamic_guard.py); in steady normal flow
 the width law arrives near that width by itself, the nearer the faster the banks
 retreat against the rate of migration.
 
-Thalweg, floodplain, flow depth and channel width are solved together, by damped
-Newton iteration, with backward Euler in time. A strip of floodplain that becomes
+Thalweg, floodplain, flow depth and channel width are solved together, with
+backward Euler in time: a damped Newton iteration on the first three, in which the
+width of every cell is held on its own width equation at every trial state (one
+scalar root per cell, since that equation involves the cell alone). Banks that
+respond far faster than the step make the width equation nearly a constraint, and
+this keeps the iteration on it. A strip of floodplain that becomes
 channel, or the reverse, changes hands at the channel's expense or to its gain, so
 that the bed material of the cell is conserved. A channel that forms anew and
 confluences are later steps (docs/PLAN-dynamic-width-build.md). A cell whose channel
@@ -451,13 +455,76 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self.last_substeps += 1
         self._finish_step()
 
+    def _width(self, h, H, b, b_old, dt):
+        """The width that satisfies the width equation of every cell at depths ``h``
+        and bank heights ``H``: the root in ``b`` of ``(b - b_old) - dt db/dt``,
+        nearest the guess ``b``. The equation of a cell involves that cell alone,
+        so this is one scalar root per cell: bracketed, then Newton's method inside
+        the bracket with bisection as its fallback. ``nan`` where there is no root
+        inside the valley."""
+        B = self._Bn
+        w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
+
+        def g(x):
+            return w * ((x - b_old) - dt * self._section(h, H, x)["dbdt"])
+
+        b = np.clip(b, 1e-9 * B, (1.0 - 1e-12) * B)
+        gb = g(b)
+        lo, hi = b.copy(), b.copy()
+        glo, ghi = gb.copy(), gb.copy()
+        for _ in range(60):                                # widen the bracket
+            up, down = ghi < 0, glo > 0
+            if not (up.any() or down.any()):
+                break
+            hi = np.where(up, np.minimum(2.0 * hi, (1.0 - 1e-12) * B), hi)
+            lo = np.where(down, 0.5 * lo, lo)
+            ghi, glo = np.where(up, g(hi), ghi), np.where(down, g(lo), glo)
+        bad = (ghi < 0) | (glo > 0)
+        for _ in range(100):
+            done = (np.abs(gb) < 1e-12) | (hi - lo < 1e-14 * b) | bad
+            if done.all():
+                break
+            db = 1e-7 * b
+            slope = (g(b + db) - gb) / db
+            with np.errstate(divide="ignore", invalid="ignore"):
+                trial = b - gb / slope
+            inside = np.isfinite(trial) & (trial > lo) & (trial < hi)
+            trial = np.where(inside, trial, 0.5 * (lo + hi))
+            b = np.where(done, b, trial)
+            gb = np.where(done, gb, g(b))
+            below = gb < 0
+            lo, hi = np.where(below & ~done, b, lo), np.where(~below & ~done, b, hi)
+        return np.where(bad, np.nan, b)
+
+    def _reduced(self, zt, zf, h, b, old, dt, jacobian):
+        """The system with the width of every cell on its own equation
+        (:meth:`_width`): residuals of the two balances and of the energy equation,
+        and their Jacobian with respect to ``(z_t, z_f, h)`` with the width following
+        (the 4x4 block Jacobian with its width block eliminated). Solving the width
+        equation exactly at every trial state keeps a fast-responding width on its
+        constraint, which a Newton step in all four unknowns leaves by an amount
+        that grows with the square of the step."""
+        n = self._n
+        b = self._width(h, zf - zt, b, old[2], dt)
+        if not np.all(np.isfinite(b)):
+            return None, b, None
+        res, s, J = self._system(zt, zf, h, b, *old, dt, jacobian)
+        if not jacobian:
+            return res[:3 * n], b, None
+        J = J.tocsr()
+        A, Bc = J[:3 * n, :3 * n], J[:3 * n, 3 * n:]
+        C, D = J[3 * n:, :3 * n], J[3 * n:, 3 * n:].diagonal()
+        return res[:3 * n], b, (A - Bc @ sparse.diags(1.0 / D) @ C).tocsc()
+
     def _newton(self, dt, tol, max_iter):
         n = self._n
-        zt, zf, h, b = self.z_t.copy(), self.z_f.copy(), self.h.copy(), self.b.copy()
+        zt, zf, h = self.z_t.copy(), self.z_f.copy(), self.h.copy()
         old = (self.z_t, self.z_f, self.b)
-        res, s, J = self._system(zt, zf, h, b, *old, dt, True)
-        norm = np.max(np.abs(res))
+        res, b, J = self._reduced(zt, zf, h, self.b.copy(), old, dt, True)
         self.last_iterations = 0
+        if res is None:
+            return zt, zf, h, self.b.copy(), False, np.inf
+        norm = np.max(np.abs(res))
         for k in range(int(max_iter)):
             if norm < tol:
                 break
@@ -466,19 +533,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 break
             damp, improved = 1.0, False
             for _ in range(30):
-                zt2, zf2, h2, b2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
-                                    h + damp * step[2 * n:3 * n],
-                                    b + damp * step[3 * n:])
-                if np.all(h2 > 0) and np.all(b2 > 0) and np.all(b2 < self._Bn):
-                    res2 = self._system(zt2, zf2, h2, b2, *old, dt, False)[0]
-                    if np.all(np.isfinite(res2)) and np.max(np.abs(res2)) < norm:
+                zt2, zf2, h2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
+                                h + damp * step[2 * n:])
+                if np.all(h2 > 0):
+                    res2, b2, _ = self._reduced(zt2, zf2, h2, b, old, dt, False)
+                    if res2 is not None and np.all(np.isfinite(res2)) \
+                            and np.max(np.abs(res2)) < norm:
                         improved = True
                         break
                 damp *= 0.5
             if not improved:
                 break
-            zt, zf, h, b = zt2, zf2, h2, b2
-            res, s, J = self._system(zt, zf, h, b, *old, dt, True)
+            zt, zf, h = zt2, zf2, h2
+            res, b, J = self._reduced(zt, zf, h, b2, old, dt, True)
             norm = np.max(np.abs(res))
             self.last_iterations = k + 1
         return zt, zf, h, b, norm < tol, norm
