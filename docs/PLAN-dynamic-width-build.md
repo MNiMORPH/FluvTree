@@ -203,6 +203,13 @@ Only D1 stands before the start, and the build proceeds on it as proposed (Sect.
 Fines and lakes filling with suspended load; more field values of $\Xi$; the scoping numbers; engineered width in
 the dynamic solver; supercritical flow.
 
+**Put away for later (AW, 2026-11-27): the convergence variable.** "It might be good to see whether the right
+convergence variable is a length, is a dimensionless ratio, is a rate, is a rate of that dimensionless ratio." As
+built, every residual is a length with one tolerance (1e-6 m), and the width residual is scaled by `1 + dt/T_w`.
+To examine when the solver is stable enough to compare the candidates: a length; a ratio (to depth, width or bank
+height); a rate (the residual over the step); the rate of the ratio. The test of a candidate is whether one
+tolerance means the same thing across rivers, step lengths and bank response times.
+
 ## 9. Rules of work for this build
 
 1. One stage at a time, closed before the next opens. A stage is closed when its tests pass, each has been shown
