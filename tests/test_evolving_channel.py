@@ -206,3 +206,30 @@ def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
     for ratio, share in ((r90, 0.90), (r99, 0.99)):
         solver = EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=ratio * 8 * Xi)
         assert solver.b[0] / b_self == pytest.approx(share, abs=2e-3)
+
+
+def test_a_filling_channel_ends_as_a_notch_one_grain_deep_and_the_run_goes_on():
+    """No exchange and a doubled supply: the channel at the head fills. Its bank
+    height comes down to one grain and stays there, exactly; it is never lower.
+    What the channel can no longer hold is spread over the valley by the whole-cell
+    balance, so every step still conserves bed material, and no step is shortened
+    on the way into the closed state or after it."""
+    D = GRAVEL.D
+    solver = EvolvingChannelSolver(_net(2.0), GRAVEL, Xi=0.0, k_w=0.1)
+    dt = 0.02 * YR
+    head = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for _ in range(30):
+            before = solver.stored_volume()
+            solver.evolve(nt=1, dt=dt)
+            assert solver.last_substeps == 1
+            supplied, leaving = solver.boundary_fluxes()
+            assert solver.stored_volume() - before == pytest.approx(
+                dt * (supplied - leaving), rel=1e-7)
+            H = solver.z_f - solver.z_t
+            assert np.all(H >= D * (1 - 1e-9))
+            head.append(H[0])
+    assert head[0] > 10 * D                                     # it began open
+    assert head[-1] == pytest.approx(D, rel=1e-9)               # and ended a notch
+    assert np.sum(np.isclose(head, D, rtol=1e-9)) >= 10         # where it stayed
