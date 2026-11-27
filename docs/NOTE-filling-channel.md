@@ -1,9 +1,11 @@
 # A channel that fills: what the sand benchmark showed, and what was done about it
 
 First written 2026-11-27 at AW's request ("please document this in a useful way"); **rewritten the same day after
-stage 3's first work changed its main conclusion.** The working records, with every script and output, are
+stage 3's first work changed its main conclusion, and revised again that day when AW replaced the rule for where
+arriving sediment goes (Sect. 4, cause 4).** The working records, with every script and output, are
 `analysis-stage2-benchmark/README.md` and `analysis-stage3-closing/README.md`. Numbers here are from those output
-files. Solver: `EvolvingChannelSolver` at 76617c9, branch `feature/dynamic-width`.
+files. Solver: `EvolvingChannelSolver` at 93dd6df, branch `feature/dynamic-width`; Sect. 7 alone is from the
+solver at 76617c9 and says so.
 
 ## 1. In brief
 
@@ -13,10 +15,10 @@ files. Solver: `EvolvingChannelSolver` at 76617c9, branch `feature/dynamic-width
   1. banks faster than the time step (the width equation as a constraint);
   2. a Jacobian that was 44 % wrong beside the bank-stress threshold;
   3. no equation for a channel that has filled (now: a notch one grain deep);
-  4. the model kept sediment in the channel when the water had left it.
-- **The head channel does not fill when the sediment follows the water.** The filling reported earlier, and the
-  feedback offered to explain it, belonged to the old routing (cause 4). This corrects what the first version of
-  this note said.
+  4. the rule for where arriving sediment goes, channel or floodplain.
+- **At full exchange and with fast banks the head channel does not fill.** It runs overbank, widens, and returns
+  towards bankfull, as SRLP's implicit channel does. The filling reported in the first version of this note, and
+  the feedback offered to explain it, belonged to the first arrival rule (cause 4).
 - Still failing: aggradation at weak exchange (sand at $\Xi \le 0.1$; gravel at $\Xi = 0$ with long steps), and
   any run in which the channel reaches its valley walls.
 
@@ -49,8 +51,8 @@ two base models (finite volume; the GRLP / SRLP form) against each other.
 |---|---|---|---|
 | Gravel, doubled, 25 yr | 90.57 m | 1.041 m | 2.142 m |
 | Gravel, halved, 25 yr | 46.88 m | 0.486 m | 1.179 m |
-| Sand, doubled, 250 yr | 24.88 m | 0.014 m | 0.728 m |
-| Sand, doubled, 25 yr | 25.44 m | 0.014 m | 0.244 m |
+| Sand, doubled, 250 yr | 24.88 m | 0.015 m | 0.728 m |
+| Sand, doubled, 25 yr | 25.44 m | 0.015 m | 0.244 m |
 | Sand, halved, 25 yr | 12.02 m | 0.029 m | 0.107 m |
 
 **Step length** (`sand_closing_head_output.txt`): sand with the supply doubled converges at steps of 1,000, 250,
@@ -74,40 +76,72 @@ its root. The run that crawled to a stop at 1.3 yr converged there in five itera
 channel is never narrower than twice its bank height, and its bank never lower than one grain. A filled channel
 is that notch; the rest of its cell is one surface, and the whole-cell balance spreads over it what the notch
 cannot hold. A gravel channel with no exchange and a doubled supply now comes down to a bank height of one grain
-(0.0300 m) at 0.26 yr and stays there, every step converging in at most 4 iterations and conserving bed material
-(`analysis-stage3-closing/gravel_closure_output.txt`). Before, that run stopped at 0.28 yr.
+(0.0300 m) at 0.08 yr and stays there, every step converging (20 iterations in the first step, 2 to 4 once the
+channel is a notch) and conserving bed material (`analysis-stage3-closing/gravel_closure_output.txt`). Before the
+bounds, that run stopped at 0.28 yr. (With the arrival rule of 76617c9, which sent part of the supply to the
+floodplain with the water, the notch was reached at 0.26 yr; gravel's floodplain transports nothing, so the whole
+supply now enters the channel.)
 
-**4. Sediment that did not follow the water** (changed at eaaa9a9; **a choice of mine, for AW to accept or
-change**). Before: the supply and the channel's load stayed in the channel and the floodplain's load on the
-floodplain, whatever the water did. So when a doubled sand supply put most of the water overbank at the head, the
-whole supply still entered a channel that carried a fraction of the flow; that channel filled; and the sheet's
-load then landed on the next cell's floodplain while that cell's channel was starved. Now, from one section to the
-next, where the floodplain's share of the discharge falls, that fraction of the floodplain's load returns to the
-channel, and where it rises, that fraction of the channel's load leaves it; the supply at a head arrives in a
-channel and follows the water from there. In steady uniform flow nothing moves sideways by this rule: there the
-exchange by migration ($\Xi$) acts alone.
+**4. Where arriving sediment goes** (AW's rule, 2026-11-27; 29f22aa and 93dd6df). Each cell's channel and
+floodplain transport at their own capacities, from that cell's hydraulics alone. What must be given is where the
+load from upstream arrives. Three rules have been in the solver:
+
+| | Channel load | Floodplain load | Supply at the head |
+|---|---|---|---|
+| First (to 7f14146) | to the channel | to the floodplain | all to the channel |
+| Second (eaaa9a9; mine) | leaves the channel in proportion to the water that leaves it | returns in proportion to the water that returns | divided as the water |
+| **Now (93dd6df; AW's)** | leaves with the water that leaves, at the concentration of the layer above the banks | returns in proportion to the water that returns | divided as the head section divides its own transport |
+
+Under the first rule a doubled sand supply filled the head channel, and the sheet's load then landed on the next
+cell's floodplain while that cell's channel, holding all of the water, received nothing. The second rule assumed
+the load evenly mixed through the water. AW: that "depends on the Rouse number of the sediment"; the transport law
+gives the sediment discharge and the Rouse profile says where in the water column it is, so "the two are
+complementary". The water that goes over a bank comes from above the bank top and carries the mean concentration
+of that layer (`TransportClosure.load_above`), and never more than the load that stands there. AW also agreed that
+where a sheet flow meets a cell with a real channel, the flow and its load funnel into that channel.
+
+For the two test rivers almost nothing stands above the banks:
+
+| | Settling velocity | Rouse number | Part of the load above 0.84 of the depth |
+|---|---|---|---|
+| Sand river (0.5 mm, 4.895 m deep, slope 1.5e-4) | 0.0710 m/s | 2.04 | 1.07e-4 |
+| Gravel river (30 mm, 0.588 m deep, slope 0.005) | 0.804 m/s | 11.54 | below 1e-15 |
+
+**Choices in this rule that are mine, for AW to accept or change:** settling velocity by Ferguson and Church
+(2004); the base of the Rouse profile at 0.05 of the depth; velocity uniform over the depth (with a logarithmic
+profile the sand river's part above 0.84 of the depth is 1.32e-4); the concentration above the banks taken at the
+upstream section of each pair; the supply at the head divided as that section's transport, with the total held.
 
 ## 5. What the head channel does
 
-`analysis-stage3-closing/check_head_cell_output.txt`: sand, supply doubled, head cell.
+`analysis-stage3-closing/check_head_cell_output.txt`: sand, supply doubled, full exchange, banks responding in a
+millionth of a year; head cell.
 
 | Time | Bank height / flow depth, steps of 0.1 yr | The same, steps of 0.2 yr | Width, 0.1 yr |
 |---|---|---|---|
 | start | 1.0000 | 1.0000 | 2,430 m |
-| 1 yr | 0.8412 | 0.8447 | 4,643 m |
-| 2 yr | 0.8531 | 0.8534 | 5,108 m |
-| 4 yr | 0.8916 | 0.8907 | 5,515 m |
-| 6 yr | 0.9120 | 0.9114 | 5,712 m |
+| 1 yr | 0.7293 | 0.7367 | 4,599 m |
+| 2 yr | 0.6646 | 0.6704 | 4,841 m |
+| 2.4 yr | 0.6611 | 0.6656 | 4,959 m |
+| 4 yr | 0.6926 | 0.6929 | 5,400 m |
+| 6 yr | 0.7472 | 0.7463 | 5,711 m |
 
-The channel widens, runs overbank by about 15 % of its depth for a year or two, and returns towards bankfull at
-its new width. It does not fill. Two step lengths agree. This is what AW described: a sand-bed channel that moves
-quickly to its next equilibrium.
+The channel widens, runs overbank by up to a third of its depth at about two and a half years, and turns back
+towards bankfull as it goes on widening. It does not fill. Two step lengths agree. Under the second rule the
+excursion was half as deep (0.8412 at 1 yr), because part of the channel's load left with the water.
+
+Steps of 0.2 yr take 2 to 4 iterations each. Steps of 0.1 yr take 2 to 5 up to 2.1 yr and then 8 to 34 (mean 21),
+from the time the head's bank height stops falling; both runs converge at every step and agree. The cause has not
+been diagnosed (under the second rule the same run took 12 to 31, on the switch between water returning and
+water leaving).
 
 **What the first version of this note said, and why it was wrong.** It reported the head channel filling within
 about a year and a half (bank height 1.29 m after one year), called that the equations' own dynamics, and explained
 it by a feedback in which bank erosion returns to the channel what a rise of the bed stores. Those runs were
-right for the equations as then written. The filling came from cause 4, the routing; the sign reversal measured in
-`storage_sign_output.txt` was real for that system and has not been measured again for this one.
+right for the equations as then written, with the first arrival rule. Which part of that rule filled the channel
+has not been isolated; the present rule differs from it in two ways (returning water brings its load; the supply
+is divided at the head) and the channel stays open. The sign reversal measured in `storage_sign_output.txt` was
+real for that system and has not been measured again for this one.
 
 ## 6. Does the equilibrium have a channel?
 
@@ -129,6 +163,9 @@ when it can carry more than it receives, and its width then grows with its bank 
 widen it further. That reopening has not yet been run.
 
 ## 7. What still fails (`analysis-stage3-closing/sweep_output.txt`)
+
+**This section is from the solver at 76617c9, with the second arrival rule; the sweep is being run again on
+93dd6df.**
 
 Aggradation with fast banks, eight steps of 250 yr and eighty of 25 yr, each run given 20 s:
 
