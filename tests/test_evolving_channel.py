@@ -1,11 +1,13 @@
 """
 The evolving-channel solver: thalweg and floodplain as two stores of bed material,
-with an exchange by lateral migration (step 1 of docs/DESIGN-evolving-channel.md).
+with an exchange by lateral migration, and the channel width as a state that widens
+and narrows (docs/DESIGN-evolving-channel.md; docs/PLAN-dynamic-width-build.md,
+stage 1).
 
 What each test reads is what the mechanism sets: the thalweg and floodplain
 elevations and the channel width that the solver holds, the bed material stored in
-the valley against what crossed its boundaries, and, at full exchange, the bed of
-the existing self-formed solver on the same river.
+the valley against what crossed its boundaries, and, at full exchange with fast
+widening, the bed of the existing self-formed solver on the same river.
 """
 
 import warnings
@@ -33,65 +35,148 @@ def _net(supply_factor=1.0, valley=B):
         Q_s_0=supply_factor * QS_EQ)
 
 
+K_W_FAST = 4.880e-4          # m/(Pa s): noncohesive widening at k_E = 1 for this gravel
+
+
 def test_equilibrium_river_stays_put_and_bankfull():
+    """Widening alone (k_n = 0): the width law's equilibrium is the closure's width,
+    and the river that starts there does not move."""
     rn = _net()
-    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0)
-    z_f, z_t = solver.z_f.copy(), solver.z_t.copy()
-    assert np.allclose(solver.b, GRAVEL.channel_width(Q, S0))
+    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0, k_w=K_W_FAST, k_n=0.0)
+    z_f, z_t, b = solver.z_f.copy(), solver.z_t.copy(), solver.b.copy()
+    assert np.allclose(b, GRAVEL.channel_width(Q, S0))
     assert np.allclose(z_f - z_t, GRAVEL.channel_depth(S0))     # bankfull at the start
     solver.evolve(nt=3, dt=100 * YR)
     assert np.allclose(solver.z_f, z_f, atol=1e-8) and np.allclose(solver.z_t, z_t, atol=1e-8)
+    assert np.allclose(solver.b, b, atol=1e-8)
     assert np.allclose(rn.get_segment_field(0, "thalweg"), z_t, atol=1e-8)
     assert np.allclose(rn.get_segment_field(0, "bank_height"), solver.h, atol=1e-8)
 
 
+def test_river_at_the_width_laws_own_equilibrium_stays_put():
+    """With narrowing (k_n = 8 Xi) the equilibrium of W = N is narrower than the
+    closure's width and carries more than the closure's equilibrium load. A river
+    that starts there, supplied with what that channel carries, does not move."""
+    kw = dict(Xi=0.0545, k_w=K_W_FAST)
+    carried = EvolvingChannelSolver(_net(), GRAVEL, **kw).boundary_fluxes()[1]
+    solver = EvolvingChannelSolver(_net(carried / QS_EQ), GRAVEL, **kw)
+    z_f, z_t, b = solver.z_f.copy(), solver.z_t.copy(), solver.b.copy()
+    assert 0.99 < b[0] / GRAVEL.channel_width(Q, S0) < 0.9999    # narrower, slightly
+    assert carried > QS_EQ
+    solver.evolve(nt=3, dt=100 * YR)
+    assert np.allclose(solver.z_f, z_f, atol=1e-8) and np.allclose(solver.z_t, z_t, atol=1e-8)
+    assert np.allclose(solver.b, b, atol=1e-8)
+
+
 @pytest.mark.parametrize("factor", [2.0, 0.5])
-def test_each_step_conserves_bed_material(factor):
+@pytest.mark.parametrize("Xi, k_w", [(1.0, 1e-2), (0.1, 1e-4)])
+def test_each_step_conserves_bed_material(factor, Xi, k_w):
     """Backward Euler: the change of bed material stored in the valley over a step
     is the step times what entered at the head less what left at the outlet in the
-    new state. The channel width changes during these steps."""
+    new state. The channel width changes during these steps, and the strip that
+    changes hands is part of the store."""
     rn = _net(factor)
-    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0)
+    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=Xi, k_w=k_w)
     dt = 250 * YR
     b_start = solver.b.copy()
-    for _ in range(4):
-        before = solver.stored_volume()
-        solver.evolve(nt=1, dt=dt)
-        supplied, leaving = solver.boundary_fluxes()
-        change = solver.stored_volume() - before
-        assert abs(change) > 1e4
-        assert change == pytest.approx(dt * (supplied - leaving), rel=1e-6)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for _ in range(4):
+            before = solver.stored_volume()
+            solver.evolve(nt=1, dt=dt)
+            supplied, leaving = solver.boundary_fluxes()
+            change = solver.stored_volume() - before
+            assert abs(change) > 1e4
+            assert change == pytest.approx(dt * (supplied - leaving), rel=1e-9)
     assert np.max(np.abs(solver.b / b_start - 1)) > 0.2            # the width did change
 
 
 @pytest.mark.parametrize("factor", [2.0, 0.5])
-def test_full_exchange_follows_the_self_formed_solver(factor):
+def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
     """With Xi = 1 the channel hands its gains and losses to the floodplain as they
-    arise: it stays bankfull, and the valley floor follows the self-formed solver
-    (both on backward Euler here) to within about one bank height, while the bed
-    changes by tens of meters."""
+    arise, and with fast widening its width stays at the width law's equilibrium,
+    which is then the closure's: it stays bankfull, its width is the self-formed
+    solver's, and the valley floor follows that solver (both on backward Euler here)
+    to within about one bank height, while the bed changes by tens of meters. The
+    closure's equilibrium width is never asked for during the run
+    (test_dynamic_guard.py)."""
     rn, rn1 = _net(factor), _net(factor)
-    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0)
+    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0, k_w=1.0)
     case1 = FiniteVolumeSolver(rn1, GRAVEL)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         for _ in range(8):
             solver.evolve(nt=1, dt=250 * YR)
-            assert solver.last_iterations <= 8
+            assert solver.last_iterations <= 15
             case1._zold2 = None                                   # backward Euler
             case1.evolve(nt=1, dt=250 * YR, step_control=False)
     z1 = rn1.get_segment_field(0, "z")
     assert abs(z1[0] - S0 * X_BL) > 30.0                          # a large change
     assert np.max(np.abs(solver.z_f - z1)) < 1.5
+    assert np.allclose(solver.b, rn1.get_segment_field(0, "b"), rtol=5e-3)
     H = solver.z_f - solver.z_t
     assert np.allclose(H, solver.h, rtol=5e-3)                    # bankfull, unasked
     assert np.all(H > 0)
 
 
-def test_xi_is_required_and_a_valley_filling_channel_is_refused():
+def test_width_relaxes_at_the_widening_time():
+    """A channel made too narrow by a 2 % rise of discharge widens to its new
+    equilibrium at the rate of the linearized law, T_w = b H / (1.2 h k_w tau_c)
+    (bank stress falling as b**(-3/5); banks standing 1.2 flow depths, so that the
+    flow stays within them and the factor h / H of the law is in play). Backward
+    Euler then closes the fraction 1 / (1 + dt / T_w) of the gap in each step."""
+    k_w, dt = 1.142e-7, 0.1 * YR
+    rn = _net()
+    rn.set_segment_field(0, "thalweg", rn.get_segment_field(0, "z")
+                         - 1.2 * GRAVEL.channel_depth(S0))
+    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=0.0, k_w=k_w)
+    solver._Qn = 1.02 * solver._Qn
+    mid = X.size // 2
+    b = [solver.b[mid]]
+    for _ in range(120):                                          # ten widening times
+        solver.evolve(nt=1, dt=dt)
+        b.append(solver.b[mid])
+    b = np.array(b)
+    assert b[-1] / b[0] == pytest.approx(1.02, abs=1e-4)          # b ~ Q at one slope
+    H, h = (solver.z_f - solver.z_t)[mid], solver.h[mid]
+    T_w = b[-1] * H / (1.2 * h * k_w * GRAVEL.critical_bank_stress())
+    gap = b[-1] - b
+    assert gap[5] / gap[4] == pytest.approx(1.0 / (1.0 + dt / T_w), rel=2e-3)
+
+
+def test_width_holds_where_the_stress_is_below_both_thresholds():
+    """At half the discharge the bed of this river is below the threshold of motion
+    everywhere: the banks do not retreat and nothing is delivered to them, so the
+    width does not change, although the flow has."""
+    solver = EvolvingChannelSolver(_net(0.0), GRAVEL, Xi=0.3, k_w=1e-2)
+    b, h = solver.b.copy(), solver.h.copy()
+    solver._Qn = 0.5 * solver._Qn
+    solver.evolve(nt=3, dt=YR)
+    section = solver._section(solver.h, solver.z_f - solver.z_t, solver.b)
+    shields = solver.h * section["S"] / (GRAVEL.R * GRAVEL.D)
+    assert np.all(shields < GRAVEL.tau_star_c)
+    assert np.all(solver.h < 0.9 * h)                             # the flow did change
+    assert np.array_equal(solver.b, b)
+
+
+def test_coefficients_are_required_and_bad_starts_are_refused():
     with pytest.raises(TypeError):
-        EvolvingChannelSolver(_net(), GRAVEL)                     # no default
-    with pytest.raises(ValueError, match="zero or positive"):
-        EvolvingChannelSolver(_net(), GRAVEL, Xi=-0.1)
+        EvolvingChannelSolver(_net(), GRAVEL)                     # no default for Xi
+    with pytest.raises(TypeError):
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=1.0)             # nor for k_w
+    with pytest.raises(ValueError, match="Xi must be zero or positive"):
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=-0.1, k_w=1.0)
+    with pytest.raises(ValueError, match="k_w must be zero or positive"):
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=1.0, k_w=-1.0)
+    with pytest.raises(ValueError, match="k_n must be zero or positive"):
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=1.0, k_w=1.0, k_n=-1.0)
     with pytest.raises(NotImplementedError, match="as wide as its valley"):
-        EvolvingChannelSolver(_net(valley=60.0), GRAVEL, Xi=1.0)
+        EvolvingChannelSolver(_net(valley=60.0), GRAVEL, Xi=1.0, k_w=1.0)
+    # banks that build (k_n = 8 Xi) faster than they can retreat: no equilibrium
+    with pytest.raises(ValueError, match="no equilibrium"):
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=1.0, k_w=1.142e-7)
+
+
+def test_narrowing_coefficient_defaults_to_eight_xi():
+    assert EvolvingChannelSolver(_net(), GRAVEL, Xi=0.05, k_w=1.0).k_n == pytest.approx(0.4)
+    assert EvolvingChannelSolver(_net(), GRAVEL, Xi=0.05, k_w=1.0, k_n=0.01).k_n == 0.01
