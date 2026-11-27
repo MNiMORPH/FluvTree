@@ -140,6 +140,10 @@ erode as fast as $\Xi$ asks, and one of the two values is not right for the rive
   width at its threshold value, $\Xi = 1$; `analysis-two-store-prototype/`): after a doubling of supply the mean
   elevation stays within 0.18 m of the single-store (GRLP-form) run while the bed rises 205 to 393 m at the head
   over 60,000 yr, and the bank height equals the flow depth throughout ($H/h = 1.000$). Measured.
+- **The width law of Sect. 6 runs in the solver** (2026-11-27; `analysis-stage1-width-state/`): the width is a fourth
+  unknown per cell; it relaxes at $T_w$; it holds below both thresholds; bed material is conserved while it changes;
+  and at $\Xi = 1$ with fast widening the valley floor is within 0.944 m of the base model's over 89.3 m of bed
+  change. The order of building is now that of `PLAN-dynamic-width-build.md`, which replaces Sect. 11.
 - Not shown: partial and zero exchange (the same prototype is unstable there, Sect. 10, hole 7); the width law of
   Sect. 6 in a run; a backwater with the exchange; a channel forming anew.
 
