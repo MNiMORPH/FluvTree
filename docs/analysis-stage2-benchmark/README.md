@@ -72,6 +72,16 @@ So on this river full exchange is not fast: the exchange a cell can make scales 
 width (2 km over 2.4 to 6 km), and a doubled sand supply fills the head channel before the floodplain receives its
 share. That is the filling channel of `analysis-weak-exchange/`, met here at $\Xi = 1$.
 
+**AW's first guess, tried (2026-11-27).** "Sand-bed channels are generally very dynamic. If you need a first
+guess, a good first guess is generally whatever the next equilibrium is." `sand_equilibrium_guess.py`: the first
+guess of the step is taken from the solution of a longer step, which lies near the next equilibrium (bank height
+over flow depth 0.949 to 0.960 at 256 to 400 yr), and stepped down. The steps of 64 to 100 yr converge from it in
+4 iterations; the next ones, 16 to 25 yr, fail from it too, each stalling at the same state (bank height over flow
+depth 0.794 to 0.798). So the failure in this window is not a poor first guess: the branch on which the channel
+stays open ends between 25 and 50 yr, and a shorter step ends with the head channel closed, a state the solver has
+no equation for until stage 3. The guess is not added to the solver, since it changed no outcome here; it is the
+natural first guess for stage 3's step control once the closed state exists.
+
 **A reading that was tested and is withdrawn.** That the failure came from a backwater length of many cells
 (widening that feeds aggradation under a still water surface): `sand_backwater_length.py` (old solver) shows a
 sand river with 40-km cells (backwater length 0.8 of a cell) failing and a gravel river with 20-m cells (5.9
