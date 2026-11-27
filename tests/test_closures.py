@@ -331,3 +331,22 @@ def test_no_self_formed_channel_below_the_discharge_floor(kind):
     assert load[0] > load[1] >= load[2] and load[0] < 0.5
     if kind == "gravel":       # the bed falls below the threshold of motion: it stops
         assert rh.sediment_discharge(0.5 * Q_min, S) == 0.0
+
+
+# ---- critical bank stress: the threshold a dynamic channel width widens at ----
+
+@pytest.mark.parametrize("closure, S", [
+    (GravelClosure(D=0.03), 0.005),
+    (SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0), 1.5e-4),
+])
+def test_banks_of_the_self_formed_channel_sit_at_the_critical_bank_stress(closure, S):
+    """The identity that ties the two: at the closure's own equilibrium depth the
+    bank stress, bed stress over (1 + epsilon), is the critical bank stress."""
+    bank_stress = closure.rho * closure.g * closure.channel_depth(S) * S \
+        / (1 + closure.epsilon)
+    assert bank_stress == pytest.approx(closure.critical_bank_stress(), rel=1e-12)
+
+
+def test_base_class_has_no_critical_bank_stress():
+    with pytest.raises(NotImplementedError, match="critical bank stress"):
+        TransportClosure().critical_bank_stress()

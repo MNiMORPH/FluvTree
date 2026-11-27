@@ -115,6 +115,11 @@ class GravelClosure(TransportClosure):
         self._require_D()
         return self.g ** 0.5 / (0.17 * self.D ** (1 / 6.0))
 
+    def critical_bank_stress(self):
+        # noncohesive banks of the bed's own gravel: the threshold of grain motion
+        self._require_D()
+        return self.tau_star_c * (self.rho_s - self.rho) * self.g * self.D
+
     def _unit_sediment_discharge(self, R_h, S):
         excess = np.maximum(R_h * S / (self.R * self.D) - self.tau_star_c, 0.0)
         return self.phi * (self.R * self.g) ** 0.5 * self.D ** 1.5 * excess ** 1.5
