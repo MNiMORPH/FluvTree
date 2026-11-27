@@ -105,7 +105,7 @@ floodplain's, since the floodplain keeps its elevation and changes its width.
 |---|---|---|
 | $\Xi$ | fraction of the load exchanging with the banks (migration) | Wickert et al. (2013), Table 2 (read with its layout, 2026-11-27): braided unvegetated BV-1 1.02; the same vegetated, BV-2, 0.39; delta XES02 in five stages 0.11, 0.24, 0.25, 0.17, 0.11; delta DB03-2 (subcritical) 0.22; delta DB03-1 (supercritical) 0.06. Laboratory systems, noncohesive sediment. Lower for cohesive or vegetated banks; no field values. **Required input, no default** (AW, 2026-11-27); near 1 for a noncohesive braided river |
 | $k_w$ (with $U_w = k_w\tau_c$) | **widening coefficient** (AW's name, 2026-11-27; see `NOTE-widening-coefficient.md`): bank retreat per unit excess bank stress, m/(Pa s) | OTTAR: $k_d \tau_c$ or $3.6 k_E \tau^*_c D / \Delta t_m$; fast (days) for noncohesive gravel, decades or more where widening starts at a cohesive threshold |
-| $k_n$ | narrowing by bed load | OTTAR: 0.121 for the Green River (sand), the one case constrained by data; 3e-4 to 5e-3 for gravel, weakly constrained |
+| $k_n$ | narrowing by bed load | **Optional (AW, 2026-11-27). When not given, $k_n = 8\,\Xi$**, so that one coefficient serves exchange, migration and narrowing (`NOTE-narrowing-and-exchange.md`, Sect. 3a). To set it apart, OTTAR: 0.121 for the Green River (sand), the one case constrained by data; 3e-4 to 5e-3 for gravel, weakly constrained |
 
 First version: $\Xi$ and the widening coefficient as required inputs with no defaults.
 
@@ -228,6 +228,8 @@ erode as fast as $\Xi$ asks, and one of the two values is not right for the rive
    *Revised 2026-11-27 with field values of $\Xi$:* `NOTE-narrowing-and-exchange.md` gives the relation
    $\Xi = (k_n/4c)\,(\Delta q_s/q_s)\,(h/H)$ as a hypothesis; one coefficient is tenable for single-thread sand,
    and field gravel rivers ask for $k_n$ of 0.14 to 0.5, far above OTTAR's calibrated gravel values.
+   *Decided by AW, 2026-11-27:* combine them; $k_n$ stays as an optional input and defaults to a function of
+   $\Xi$ when not given. The function proposed is $k_n = 8\,\Xi$.
 10. **OTTAR's equilibrium is not Parker's.** With $N > 0$ the balance of Sect. 6 sits slightly narrower than the
     threshold channel (bank stress about 5 % above threshold in OTTAR's examples), so case 2 reaches GRLP only as
     $N\,T_w \to 0$. The size of the difference for realistic values has not been computed.
