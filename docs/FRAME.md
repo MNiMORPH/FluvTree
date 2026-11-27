@@ -25,12 +25,15 @@ with `critical_bank_stress()` on the closures; the initial channel is at the wid
 start with none is refused (`analysis-stage1-width-state/`). AW, 2026-11-27: Diamond Fork's `k_E` does not
 constrain widening; the `k_n = 8 Xi` default stands. **Stage 2 run, not closed** (`analysis-stage2-benchmark/`; `tests/test_dynamic_against_base.py`; suite 212
 passed): steady states of both rivers match an independent calculation to 1e-9 and close on the base models as
-`k_w` grows; gravel transients are within 1.04 m of the finite-volume base model over 90 m. **Open defect: on the
-sand river the first step does not converge at 25-yr steps** (head node; near-singular first Newton step; a
-one-sided-derivative mismatch at the bankfull kink found, set aside in `one_sided_partials.patch` because it did
-not cure it; hypothesis in the README: aggradation widens the channel and the widening feeds the aggradation where
-the backwater length is many cells). **Next action: AW's word on whether to diagnose the sand defect now or carry
-it into stage 3, whose subject (a solve that fails at a kink) it shares; and D3.** AW's rulings on stage 1's choices
+`k_w` grows; gravel transients are within 1.04 m of the finite-volume base model over 90 m. **The sand defect, diagnosed
+2026-11-27** (`analysis-stage2-benchmark/README.md`): (1) fast banks made the width equation a constraint that
+Newton's steps left; fixed at db1a23d by solving each cell's width equation exactly at every trial state and
+eliminating it from the Newton system (`_width`, `_reduced`; sand at 250-yr steps: 31 of 70 solves failed before,
+0 of 8 now); (2) with supply doubled the head channel fills within years (fails at 1 to 25-yr steps; converges at
+50 yr and more, at 0.1 yr, with Xi >= 3, or with cells of 10 km and more): the closing channel of stage 3, met at
+Xi = 1 because the exchange per cell scales with cell length over channel width. The backwater-length hypothesis
+was tested and withdrawn. Suite: 215 passed. **Next action: AW's word to close stage 2 and begin stage 3; D3.**
+AW's rulings on stage 1's choices
 (2026-11-27): (1) the refusal when the width law has no equilibrium: agreed, and the message must say what `k_w` or
 `k_n` would work (done, ac59b39; the limit is a channel narrower than 2:1, my proposal); (2) widening and narrowing
 only for the fraction of time the flow runs: "yes, absolutely"; intermittency should in truth depend on hydraulic
