@@ -18,6 +18,14 @@ dynamics and channel inception parked.
 Stages 0 to 6, the tests of each, the risks, and the decisions D1 to D5. Nothing in it is built. The "Next actions"
 list below predates it; the plan supersedes that list.
 
+**State of the build, 2026-11-27 (AW: "Begin with steps 1 through 3"; done).** Branch `feature/dynamic-width`
+(on `feature/evolving-channel`). Stage 0 closed: `tests/test_dynamic_guard.py` (strict expected failure, caught at
+`evolving_channel.py:183`), known-error note in `hydraulics.py` and the README. Stage 1, first trial done
+(`analysis-width-law-single-cell/`): the widening time matches; with `k_n = 8 Xi` the equilibrium width is 0.28 and
+0.51 of the closure's at the Fraser's and the Tanana's Xi with the slower noncohesive `k_w`, and within 0.2 % only
+with the fast one. **Next action: AW's word on D3 (the `k_n` default), then stage 1 proper (width in the Newton
+system).** Suite: 195 passed, 1 xfailed.
+
 ## Which artifact plays which role
 
 - `~/models/FluvTree` : checked out on `feature/valley-wall-width`, **FROZEN**. The research runs import its `src`
