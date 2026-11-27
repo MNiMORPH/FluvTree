@@ -51,12 +51,13 @@ assumptions hold. The physics stays in the closures; general code owns geometry 
 
 - **Field database for Xi** (`docs/analysis-migration-field-data/`, committed at faa128b; `rivers.csv` is tracked by
   `git add -f` because the repository ignores `*.csv`): 13 rows, 8 rivers. AW, 2026-11-27: "Save those numbers and
-  we'll hold onto them." Field Xi (bed load; `xi_output.txt`): Fraser 0.15, Jamuna 0.0982, Tanana 0.0344 to 0.061,
+  we'll hold onto them." Field Xi (bed load; `xi_output.txt`): Fraser 0.15 (1943-71 erosion) and 0.062 or 0.0545 (1952-84, same-survey budget or sampled; third search, committed and checked), Jamuna 0.0982, Tanana 0.0344 to 0.061,
   Sacramento 0.0305 to 0.603 (modeled flux), Powder 0.00835, Chippewa 0.00404; laboratory 0.06 to 1.02 as printed.
   Rows 1 to 11 were checked against their sources (`VERIFICATION.md`); rows 12 and 13 (Fraser, Jamuna) were
-  recomputed and not source-checked. None of the fluxes behind a Xi is morphological. A third agent was launched
-  2026-11-27 on morphological methods (sediment budgets, DEM differencing, path length); it writes
-  `MORPHOLOGICAL.md` and appends to `SOURCES.md` and `rivers.csv`, **uncommitted and unreviewed** until checked.
+  recomputed and not source-checked. None of the first 13 rows' Xi used a morphological flux. The third search (morphological
+  methods) is done and committed at 7870517: 19 rows, 11 rivers, `MORPHOLOGICAL.md`; its Fraser rows were checked
+  against McLean and Church (1999), its Chetco, Waimakariri and Ob' rows (no Xi) were not. Sources that need a
+  person (Ham's 2005 UBC thesis first) are listed in its Sect. 8.
   Open for AW: Table 2 of the 2013 paper prints Xi = P/q_s with no (1 - lambda_p), against its Eq. 29; the
   reference flow for b and h; the other choices listed in `REPORT.md`.
 - **Narrowing against exchange** (`docs/analysis-narrowing-vs-exchange/`): Xi = (k_n/4c) Dq_s/q_s as a hypothesis.
