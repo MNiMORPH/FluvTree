@@ -175,9 +175,10 @@ def test_fast_banks_do_not_shorten_the_step(name, factor, dt_yr, steps):
     step many times over, or not at all.)
 
     The last two cases, a doubled sand supply at steps of 25 yr and of 1 yr, also
-    need the sediment to follow the water: with the whole supply kept in a channel
-    that most of the water had left, the head channel filled and no step of 1 to
-    25 yr could be taken."""
+    need the arriving sediment placed as in tests/test_arrival_rule.py: with the
+    whole supply kept in a channel that most of the water had left, and a sheet's
+    load kept out of the channel below it, the head channel filled and no step of
+    1 to 25 yr could be taken."""
     r = RIVERS[name]
     solver = EvolvingChannelSolver(net(r, factor), r["c"], Xi=1.0,
                                    k_w=k_w_for_widening_time(r, 1e-6))
