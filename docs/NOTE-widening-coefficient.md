@@ -93,6 +93,9 @@ could not erode as fast as $\Xi$ asks, and one of the two values is not right fo
 Whether the two should be tied more closely waits on field data for $\Xi$ (rivers with both a bed-load discharge
 and a migration rate; being gathered in `analysis-migration-field-data/`).
 
+The field data are now in, and the coefficient that $\Xi$ relates to most directly is the narrowing coefficient,
+not this one: see `NOTE-narrowing-and-exchange.md`.
+
 ## 6. Not settled
 
 - Which form of the noncohesive law (Sect. 2).

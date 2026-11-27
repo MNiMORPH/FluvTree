@@ -10,9 +10,19 @@ Xi equivalent to OTTAR k_n:   case, k_n, r, Xi(c=1), Xi(c=2)
   OTTAR gravel high                  0.005  1.000   0.00125  0.000625
 
 k_n equivalent to field Xi (c=1 / c=2):
-  Fraser gravel        Xi=    0.15  k_n =      0.6 /      1.2
+  Fraser 1943-71       Xi=    0.15  k_n =      0.6 /      1.2
+  Fraser 1952-84 budget Xi=   0.062  k_n =    0.248 /    0.496
+  Fraser 1952-84 sampled Xi=  0.0545  k_n =    0.218 /    0.436
   Tanana low           Xi=  0.0344  k_n =    0.138 /    0.275
   Tanana high          Xi=   0.061  k_n =    0.244 /    0.488
   Powder (p=2.5)       Xi= 0.00835  k_n =   0.0912 /    0.182
   Chippewa (p=2.5)     Xi= 0.00404  k_n =   0.0441 /   0.0883
   Jamuna (p=2.5)       Xi=  0.0982  k_n =     1.07 /     2.15
+
+Ceiling from the lateral grain flux (k_n = 1, gravel, r = 1, h = H): Xi = 1/(4c)
+  c=1: Xi_max = 0.250
+  c=2: Xi_max = 0.125
+
+Green River with OTTAR's own Dq/q (AGENT-read from OTTAR step_out.txt: 4.35e-6 of 3.78e-5 m2/s):
+  r = 0.115  (capped law, q ~ tau^0.5, would give 0.087)
+  Xi = 0.00348 (c=1), 0.00174 (c=2)

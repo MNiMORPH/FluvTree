@@ -225,6 +225,9 @@ erode as fast as $\Xi$ asks, and one of the two values is not right for the rive
    gravel in OTTAR's calibrations, which would make narrowing a thousand times slower than migration. They come
    from different systems (noncohesive laboratory sand; field rivers), and may not be the same process. Keep them
    separate until that is understood.
+   *Revised 2026-11-27 with field values of $\Xi$:* `NOTE-narrowing-and-exchange.md` gives the relation
+   $\Xi = (k_n/4c)\,(\Delta q_s/q_s)\,(h/H)$ as a hypothesis; one coefficient is tenable for single-thread sand,
+   and field gravel rivers ask for $k_n$ of 0.14 to 0.5, far above OTTAR's calibrated gravel values.
 10. **OTTAR's equilibrium is not Parker's.** With $N > 0$ the balance of Sect. 6 sits slightly narrower than the
     threshold channel (bank stress about 5 % above threshold in OTTAR's examples), so case 2 reaches GRLP only as
     $N\,T_w \to 0$. The size of the difference for realistic values has not been computed.

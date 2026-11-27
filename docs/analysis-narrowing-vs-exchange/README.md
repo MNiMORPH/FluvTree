@@ -4,6 +4,9 @@ Written 2026-11-27 in answer to AW: "With these field numbers in hand, how does 
 the transport/exchange coefficient?" Numbers are from `kn_xi.py` (output in `kn_xi_output.txt`). The field values of
 Xi are those of `../analysis-migration-field-data/xi_output.txt` at commit faa128b.
 
+The fuller account, with the origin of the factor of 4, the Fraser 1952–84 rows and the ceiling on Xi, is
+`../NOTE-narrowing-and-exchange.md`; where the two differ, that note is the current one.
+
 ## The relation
 
 From `DESIGN-channel-width-dynamics.md`: narrowing by bed load is $N_b = k_n\,\Delta q_s / [4(1-\lambda_p)H]$ (both
