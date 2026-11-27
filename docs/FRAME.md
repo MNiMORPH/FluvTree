@@ -59,9 +59,11 @@ base at 0.05 of the depth, uniform velocity, the concentration taken at the upst
 divided as the head section's transport with the total held; the 2:1 lower bound on width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
 numbers); the scaling of the width residual; tolerance 1e-6 m.
 
-**Next actions:** (1) diagnose the stopped runs of `analysis-stage3-closing/sweep_output.txt` (now from 29a6db0:
-sand at Xi <= 0.3, gravel at Xi <= 0.01 or 0.03; cells do come down to the notch there), first checking whether
-they are slow or failing; (2) run the reopening of a notch; (3) a
+**Next actions:** (1) weak exchange (`analysis-stage3-closing/README.md`, "Weak exchange"): the sand runs fill and
+steepen and run on at 1-yr steps, but notch and channel cells alternate at the grid scale and no notch reopens; the
+gravel run crawls at the sheet's threshold of motion. Decide with AW what arrives where when a channel ends in a
+filled cell; (1b) cap the channel width at the valley width (AW, 2026-11-27: "Is it possible to simply cap the
+maximum channel width at the valley width?"), with a rule for a floodplain of zero width; (2) run the reopening of a notch; (3) a
 channel that reaches its valley walls (now refused); then stage 4, the backwater.
 
 **Corrections made today that a reader of older notes must know:** the "filling head channel" and the
