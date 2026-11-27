@@ -302,18 +302,26 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt,
                     widening=widening, narrowing=narrowing)
 
-    def _section_with_partials(self, h, H, b):
-        """The section at ``(h, H, b)`` and the derivatives of each of its outputs
-        with respect to each of the three (forward differences; every output of a
-        cell depends on that cell's own state alone)."""
+    def _section_with_partials(self, h, H, b, b_old, dt):
+        """The section at ``(h, H)`` with the width ``b`` on its own equation, and
+        the derivatives of each of its outputs, and of the width, with respect to
+        ``h`` and to ``H`` *with the width following* (forward differences, the width
+        equation solved again at each; every output of a cell depends on that cell's
+        own state alone).
+
+        The width is differenced through its root and not through the terms of its
+        equation: with fast banks the bank stress sits within a part in a million or
+        less of its threshold, and a difference of the widening rate itself would
+        step across that threshold."""
         s0 = self._section(h, H, b)
-        dh, db = 1e-7 * h, 1e-7 * b
-        keys = ("S", "E", "Qc", "Qf", "X", "dbdt")
+        dh = 1e-7 * h
+        keys = ("S", "E", "Qc", "Qf", "X")
         d = {}
-        for name, s1, step in (("h", self._section(h + dh, H, b), dh),
-                               ("H", self._section(h, H + dh, b), dh),
-                               ("b", self._section(h, H, b + db), db)):
-            d[name] = {k: (s1[k] - s0[k]) / step for k in keys}
+        for name, h1, H1 in (("h", h + dh, H), ("H", h, H + dh)):
+            b1 = self._width(h1, H1, b, b_old, dt)
+            s1 = self._section(h1, H1, b1)
+            d[name] = {k: (s1[k] - s0[k]) / dh for k in keys}
+            d[name]["b"] = (b1 - b) / dh
         return s0, d
 
     # ------------------------------------------------------------------ #
@@ -337,24 +345,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return "level", zt_bl + sb["E"][0], sb["S"][0]
 
     def _system(self, zt, zf, h, b, zt_old, zf_old, b_old, dt, jacobian):
-        """Residuals, each as a length [m]: the bed-material imbalance of the whole
-        cell (channel and floodplain), that of the floodplain, the energy equation,
-        and the width equation of every node; and the Jacobian with respect to
-        ``(z_t, z_f, h, b)``.
-
-        The width residual is divided by ``1 + dt / T_w``, with ``T_w`` the widening
-        time at the old width, so that it reads as the error of the width itself
-        however fast the banks respond."""
+        """Residuals, each as an elevation [m], with the width ``b`` of every cell on
+        its own equation (:meth:`_width`): the bed-material imbalance of the whole
+        cell (channel and floodplain), that of the floodplain, and the energy
+        equation of every node; and the Jacobian with respect to ``(z_t, z_f, h)``,
+        the width following."""
         n = self._n
         lam, B, Lc = self.lambda_p, self._Bn, self._Lcell
         H = zf - zt
         if jacobian:
-            s, d = self._section_with_partials(h, H, b)
+            s, d = self._section_with_partials(h, H, b, b_old, dt)
         else:
             s = self._section(h, H, b)
         c_B = dt / ((1.0 - lam) * B * Lc)                  # volume rate -> mean elevation
         c_f = dt / ((1.0 - lam) * (B - b) * Lc)            # -> floodplain elevation
-        w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
         Qc_in = self._supply.copy()
@@ -376,8 +380,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             G[o] = zt[o] + s["E"][o] - 0.5 * s["S"][o] * L[o] - (bc_a + 0.5 * bc_b * L[o])
         else:
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
-        R_b = w * ((b - b_old) - dt * s["dbdt"])
-        res = np.concatenate([R_t, R_f, G, R_b])
+        res = np.concatenate([R_t, R_f, G])
         if not jacobian:
             return res, s, None
 
@@ -389,21 +392,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         def add_section(r, cell, f):
             """Rows ``r`` hold a function of the section of cells ``cell`` whose
-            derivatives with respect to ``(h, H, b)`` are ``f(name)``: with respect to
+            derivatives with respect to ``(h, H)`` are ``f(name)``: with respect to
             z_t it is minus that with respect to H, with respect to z_f plus it."""
-            add(r, cell, -f("H")); add(r, n + cell, f("H"))
-            add(r, 2 * n + cell, f("h")); add(r, 3 * n + cell, f("b"))
+            add(r, cell, -f("H")); add(r, n + cell, f("H")); add(r, 2 * n + cell, f("h"))
 
-        # whole-cell balance
+        # whole-cell balance (the width appears in the store as well as in the fluxes)
         add(nodes, nodes, b / B)
         add(nodes, n + nodes, (B - b) / B)
-        add(nodes, 3 * n + nodes, (zt - zf) / B)
-        add_section(nodes, nodes, lambda k: c_B * (d[k]["Qc"] + d[k]["Qf"]))
+        add_section(nodes, nodes, lambda k: (zt - zf) / B * d[k]["b"]
+                    + c_B * (d[k]["Qc"] + d[k]["Qf"]))
         add_section(fd, fu, lambda k: -c_B[fd] * (d[k]["Qc"] + d[k]["Qf"])[fu])
-        # floodplain balance
+        # floodplain balance (and in the floodplain's own width, B - b)
         add(n + nodes, n + nodes, 1.0)
-        add(n + nodes, 3 * n + nodes, own * c_f / (B - b))
-        add_section(n + nodes, nodes, lambda k: c_f * (d[k]["Qf"] - Lc * d[k]["X"]))
+        add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
+                    + c_f * (d[k]["Qf"] - Lc * d[k]["X"]))
         add_section(n + fd, fu, lambda k: -c_f[fd] * d[k]["Qf"][fu])
         # energy
         add(2 * n + i, i, 1.0)
@@ -417,13 +419,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
-        # width
-        add(3 * n + nodes, 3 * n + nodes, w)
-        add_section(3 * n + nodes, nodes, lambda k: -w * dt * d[k]["dbdt"])
         J = sparse.csc_matrix(
             (np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
                              for r, v in zip(rows, vals)]),
-             (np.concatenate(rows), np.concatenate(cols))), shape=(4 * n, 4 * n))
+             (np.concatenate(rows), np.concatenate(cols))), shape=(3 * n, 3 * n))
         return res, s, J
 
     # ------------------------------------------------------------------ #
@@ -497,24 +496,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return np.where(bad, np.nan, b)
 
     def _reduced(self, zt, zf, h, b, old, dt, jacobian):
-        """The system with the width of every cell on its own equation
-        (:meth:`_width`): residuals of the two balances and of the energy equation,
-        and their Jacobian with respect to ``(z_t, z_f, h)`` with the width following
-        (the 4x4 block Jacobian with its width block eliminated). Solving the width
-        equation exactly at every trial state keeps a fast-responding width on its
+        """The system at a trial state: the width of every cell is first put on its
+        own equation (:meth:`_width`, from the guess ``b``), then the residuals and
+        the Jacobian are those of :meth:`_system`. Solving the width equation
+        exactly at every trial state keeps a fast-responding width on its
         constraint, which a Newton step in all four unknowns leaves by an amount
         that grows with the square of the step."""
-        n = self._n
         b = self._width(h, zf - zt, b, old[2], dt)
         if not np.all(np.isfinite(b)):
             return None, b, None
         res, s, J = self._system(zt, zf, h, b, *old, dt, jacobian)
-        if not jacobian:
-            return res[:3 * n], b, None
-        J = J.tocsr()
-        A, Bc = J[:3 * n, :3 * n], J[:3 * n, 3 * n:]
-        C, D = J[3 * n:, :3 * n], J[3 * n:, 3 * n:].diagonal()
-        return res[:3 * n], b, (A - Bc @ sparse.diags(1.0 / D) @ C).tocsc()
+        return res, b, J
 
     def _newton(self, dt, tol, max_iter):
         n = self._n

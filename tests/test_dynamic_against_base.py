@@ -19,6 +19,7 @@ import warnings
 import numpy as np
 import pytest
 from scipy.optimize import brentq
+from scipy.sparse.linalg import spsolve
 
 from fluvtree.processes import build_network
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
@@ -180,3 +181,31 @@ def test_fast_banks_do_not_shorten_the_step(name, factor, dt_yr, steps):
             solver.evolve(1, dt_yr * YR)
             assert solver.last_substeps == 1
             assert solver.last_iterations <= 12
+
+
+def test_jacobian_matches_differences_of_the_residual_with_fast_banks():
+    """With banks that respond in a millionth of a year the bank stress of a cell
+    sits within a part in a million, or in ten billion, of its threshold. The
+    Jacobian must still be that of the residual: here it is compared, for the
+    columns of the first five cells, with differences of the residual itself, at an
+    iterate of a step in which the head channel of the sand river is filling and its
+    neighbors are narrowing. (A Jacobian built from differences of the widening rate steps
+    across the threshold, and was 44 % off at the second cell.)"""
+    r = RIVERS["sand"]
+    s = EvolvingChannelSolver(net(r, 2.0), r["c"], Xi=1.0, k_w=k_w_for_widening_time(r, 1e-6))
+    n, dt = s._n, 0.1 * YR
+    s.evolve(13, dt)
+    old = (s.z_t, s.z_f, s.b)
+    x = np.concatenate([s.z_t, s.z_f, s.h])
+    res, b, J = s._reduced(x[:n], x[n:2 * n], x[2 * n:], s.b.copy(), old, dt, True)
+    for _ in range(2):                    # two Newton steps into the next time step
+        x = x + spsolve(J, -res)
+        res, b, J = s._reduced(x[:n], x[n:2 * n], x[2 * n:], b, old, dt, True)
+    J = J.toarray()
+    for block in range(3):
+        for node in range(5):
+            k = block * n + node
+            e = 1e-7 * (1.0 if block < 2 else x[k])
+            y = x.copy(); y[k] += e
+            column = (s._reduced(y[:n], y[n:2 * n], y[2 * n:], b, old, dt, False)[0] - res) / e
+            assert np.max(np.abs(J[:, k] - column)) < 1e-3 * np.max(np.abs(column))
