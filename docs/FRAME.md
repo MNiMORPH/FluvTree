@@ -60,7 +60,8 @@ assumptions hold. The physics stays in the closures; general code owns geometry 
   person (Ham's 2005 UBC thesis first) are listed in its Sect. 8.
   Open for AW: Table 2 of the 2013 paper prints Xi = P/q_s with no (1 - lambda_p), against its Eq. 29; the
   reference flow for b and h; the other choices listed in `REPORT.md`.
-- **Narrowing against exchange** (`docs/analysis-narrowing-vs-exchange/`): Xi = (k_n/4c) Dq_s/q_s as a hypothesis.
+- **Narrowing against exchange** (`docs/NOTE-narrowing-and-exchange.md`, the current account; script in
+  `docs/analysis-narrowing-vs-exchange/`): Xi = (k_n/4c) Dq_s/q_s as a hypothesis.
   The Green River's k_n (0.121) is equivalent to Xi of 0.007 to 0.011, beside the Powder and the Chippewa; OTTAR's
   gravel k_n is about 30 to 2,000 times below the Tanana and the Fraser.
 - **Kim and Jerolmack (2008)**: read in full 2026-11-27 (appendix excepted); notes in
