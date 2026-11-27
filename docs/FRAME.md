@@ -49,12 +49,19 @@ assumptions hold. The physics stays in the closures; general code owns geometry 
 
 ## In flight when this was written
 
-- **Field database for Xi** (`docs/analysis-migration-field-data/`): the first agent's 11 rows were checked
-  against their sources on 2026-11-27 (`VERIFICATION.md`, committed). A second agent was launched the same day to
-  resume the search from `SOURCES.md`; its additions to `rivers.csv`, `SOURCES.md` and `REPORT.md` are
-  **uncommitted and unreviewed** until checked the same way. Field Xi so far: 0.008 to 0.06 (Powder, Tanana), with
-  the Sacramento anywhere from 0.024 to 0.48 on a modeled flux. Open for AW: Table 2 of the 2013 paper prints
-  Xi = P/q_s with no (1 - lambda_p), against its Eq. 29.
+- **Field database for Xi** (`docs/analysis-migration-field-data/`, committed at faa128b; `rivers.csv` is tracked by
+  `git add -f` because the repository ignores `*.csv`): 13 rows, 8 rivers. AW, 2026-11-27: "Save those numbers and
+  we'll hold onto them." Field Xi (bed load; `xi_output.txt`): Fraser 0.15, Jamuna 0.0982, Tanana 0.0344 to 0.061,
+  Sacramento 0.0305 to 0.603 (modeled flux), Powder 0.00835, Chippewa 0.00404; laboratory 0.06 to 1.02 as printed.
+  Rows 1 to 11 were checked against their sources (`VERIFICATION.md`); rows 12 and 13 (Fraser, Jamuna) were
+  recomputed and not source-checked. None of the fluxes behind a Xi is morphological. A third agent was launched
+  2026-11-27 on morphological methods (sediment budgets, DEM differencing, path length); it writes
+  `MORPHOLOGICAL.md` and appends to `SOURCES.md` and `rivers.csv`, **uncommitted and unreviewed** until checked.
+  Open for AW: Table 2 of the 2013 paper prints Xi = P/q_s with no (1 - lambda_p), against its Eq. 29; the
+  reference flow for b and h; the other choices listed in `REPORT.md`.
+- **Narrowing against exchange** (`docs/analysis-narrowing-vs-exchange/`): Xi = (k_n/4c) Dq_s/q_s as a hypothesis.
+  The Green River's k_n (0.121) is equivalent to Xi of 0.007 to 0.011, beside the Powder and the Chippewa; OTTAR's
+  gravel k_n is about 30 to 2,000 times below the Tanana and the Fraser.
 - **Kim and Jerolmack (2008)**: read in full 2026-11-27 (appendix excepted); notes in
   `analysis-fan-literature/KIM-JEROLMACK-2008.md` and design hole 8. Its width is imposed, so it gives no trigger;
   it gives where channels start (slope maximum), how the channelized phase ends (backfilling from downstream; a
@@ -88,5 +95,6 @@ GitHub issues. Which form of OTTAR's noncohesive widening law (code or manuscrip
 - A channel frozen to its floodplain does not recover GRLP (slope 1.522 against 2.297 times initial for doubled
   supply): the bank height must be free.
 - The four-case table for bank height fails in a backwater; the exchange aimed at the water surface replaces it.
-- One coefficient for narrowing and migration is not supported: Xi (0.06 to 1.02, laboratory) against OTTAR's
-  k_n for gravel (3e-4 to 5e-3).
+- One coefficient for narrowing and migration is not supported for gravel: Xi (0.06 to 1.02, laboratory; 0.03 to
+  0.15, field) against OTTAR's k_n for gravel (3e-4 to 5e-3). For single-thread sand it is tenable (revised
+  2026-11-27, `analysis-narrowing-vs-exchange/`).
