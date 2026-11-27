@@ -306,8 +306,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         narrowing = (q_bed - c._unit_sediment_discharge(
             R_c / (1.0 + c.epsilon), S_f)) / (4.0 * (1.0 - self.lambda_p) * Hb)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
+        # the part of the channel's load that stands above its banks, and the
+        # concentration of that layer as a multiple of the channel's mean
+        top, lift = c.load_above(Hp / h, R_c, S_f)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            share = np.where(Qc + Qf > 0, Qf / np.where(Qc + Qf > 0, Qc + Qf, 1.0), 0.0)
         return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt,
-                    widening=widening, narrowing=narrowing, phi=K_f / Kt)
+                    widening=widening, narrowing=narrowing, phi=K_f / Kt,
+                    top=top, lift=lift, share=share)
 
     def _section_with_partials(self, h, H, b, b_old, dt):
         """The section at ``(h, H)`` with the width ``b`` on its own equation, and
@@ -322,7 +328,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         step across that threshold."""
         s0 = self._section(h, H, b)
         dh = 1e-7 * h
-        keys = ("S", "E", "Qc", "Qf", "X", "phi")
+        keys = ("S", "E", "Qc", "Qf", "X", "phi", "top", "lift", "share")
         d = {}
         for name, h1, H1 in (("h", h + dh, H), ("H", h, H + dh)):
             b1 = self._width(h1, H1, b, b_old, dt)
@@ -351,6 +357,34 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                            self._Qn[o:o + 1], self._Bn[o:o + 1])
         return "level", zt_bl + sb["E"][0], sb["S"][0]
 
+    def _arriving(self, s):
+        """What arrives from upstream, in all, and the part of it that arrives on the
+        floodplain. Where the floodplain's share of the discharge, phi, falls
+        from one section to the next, that fraction of the floodplain's water,
+        and of its load, returns to the channel. Where it rises, water leaves the
+        channel from above its banks and carries the concentration of that layer
+        (the Rouse profile; closure.load_above), and never more than the load
+        that stands there. The supply at a head is divided as the head section
+        divides its own transport between channel and floodplain."""
+        inner = self._inner
+        fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
+        phi = s["phi"]
+        pu, pd, Qcu, Qfu = phi[fu], phi[fd], s["Qc"][fu], s["Qf"][fu]
+        back = pd < pu                                     # water returns to the channel
+        with np.errstate(divide="ignore", invalid="ignore"):
+            keep = np.where(back, pd / np.where(back, pu, 1.0), 1.0)      # of Qf
+            leaves = np.where(back | (1.0 - pu < 1e-12), 0.0,
+                              (pd - pu) / np.where(pu < 1.0, 1.0 - pu, 1.0))
+        top, lift = s["top"][fu], s["lift"][fu]
+        capped = lift * leaves > top                       # all that stands there
+        out = np.where(capped, top, lift * leaves)         # of Qc
+        Q_in = self._supply.copy()
+        Qf_in = s["share"] * self._supply
+        np.add.at(Q_in, fd, Qcu + Qfu)
+        np.add.at(Qf_in, fd, keep * Qfu + out * Qcu)
+        return dict(Q_in=Q_in, Qf_in=Qf_in, back=back, keep=keep, leaves=leaves,
+                    capped=capped, out=out, pu=pu, pd=pd, Qcu=Qcu, Qfu=Qfu, lift=lift)
+
     def _system(self, zt, zf, h, b, zt_old, zf_old, b_old, dt, jacobian):
         """Residuals, each as an elevation [m], with the width ``b`` of every cell on
         its own equation (:meth:`_width`): the bed-material imbalance of the whole
@@ -368,23 +402,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         c_f = dt / ((1.0 - lam) * (B - b) * Lc)            # -> floodplain elevation
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
-        # What arrives from upstream, in all, and the part of it that arrives on the
-        # floodplain. Sediment follows the water: where the floodplain's share of
-        # the discharge, phi, falls from one section to the next, that fraction of
-        # the floodplain's water, and of its load, returns to the channel; where it
-        # rises, that fraction of the channel's water, and load, leaves it. The
-        # supply at a head arrives in a channel (phi = 0 above the head).
-        phi = s["phi"]
-        pu, pd, Qcu, Qfu = phi[fu], phi[fd], s["Qc"][fu], s["Qf"][fu]
-        back = pd < pu                                     # water returns to the channel
-        with np.errstate(divide="ignore", invalid="ignore"):
-            keep = np.where(back, pd / np.where(back, pu, 1.0), 1.0)      # of Qf
-            out = np.where(back | (1.0 - pu < 1e-12), 0.0,
-                           (pd - pu) / np.where(pu < 1.0, 1.0 - pu, 1.0))  # of Qc
-        Q_in = self._supply.copy()
-        Qf_in = phi * self._supply
-        np.add.at(Q_in, fd, Qcu + Qfu)
-        np.add.at(Qf_in, fd, keep * Qfu + out * Qcu)
+        a = self._arriving(s)
+        Q_in, Qf_in = a["Q_in"], a["Qf_in"]
+        back, keep, leaves, capped, out = (a[k] for k in (
+            "back", "keep", "leaves", "capped", "out"))
+        pu, pd, Qcu, Qfu, lift = (a[k] for k in ("pu", "pd", "Qcu", "Qfu", "lift"))
         mean_old = (b_old * zt_old + (B - b_old) * zf_old) / B
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
             + c_B * (s["Qc"] + s["Qf"] - Q_in)
@@ -430,18 +452,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # floodplain balance (and in the floodplain's own width, B - b)
         add(n + nodes, n + nodes, 1.0)
         add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
-                    + c_f * (d[k]["Qf"] - Lc * d[k]["X"] - self._supply * d[k]["phi"]))
-        # the floodplain's inflow depends on the cell above (its two loads and its
-        # phi) and on the cell's own phi
+                    + c_f * (d[k]["Qf"] - Lc * d[k]["X"] - self._supply * d[k]["share"]))
+        # the floodplain's inflow depends on the cell above (its two loads, its
+        # phi, and the load above its banks) and on the cell's own phi
         with np.errstate(divide="ignore", invalid="ignore"):
+            free = ~back & ~capped & (1.0 - pu >= 1e-12)   # out = lift * leaves
             f_pd = np.where(back, Qfu / np.where(back, pu, 1.0),
-                            np.where(1.0 - pu < 1e-12, 0.0,
-                                     Qcu / np.where(pu < 1.0, 1.0 - pu, 1.0)))
+                            np.where(free, lift * Qcu
+                                     / np.where(pu < 1.0, 1.0 - pu, 1.0), 0.0))
             f_pu = np.where(back, -pd * Qfu / np.where(back, pu, 1.0) ** 2,
-                            np.where(1.0 - pu < 1e-12, 0.0, -(1.0 - pd) * Qcu
-                                     / np.where(pu < 1.0, 1.0 - pu, 1.0) ** 2))
+                            np.where(free, -(1.0 - pd) * lift * Qcu
+                                     / np.where(pu < 1.0, 1.0 - pu, 1.0) ** 2, 0.0))
         add_section(n + fd, fu, lambda k: -c_f[fd] * (
-            keep * d[k]["Qf"][fu] + out * d[k]["Qc"][fu] + f_pu * d[k]["phi"][fu]))
+            keep * d[k]["Qf"][fu] + out * d[k]["Qc"][fu] + f_pu * d[k]["phi"][fu]
+            + Qcu * np.where(free, leaves * d[k]["lift"][fu],
+                             np.where(capped & ~back, d[k]["top"][fu], 0.0))))
         add_section(n + fd, fd, lambda k: -c_f[fd] * f_pd * d[k]["phi"][fd])
         # energy
         add(2 * n + i, i, 1.0)
