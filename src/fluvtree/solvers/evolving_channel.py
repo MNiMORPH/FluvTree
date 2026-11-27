@@ -7,11 +7,7 @@ gives the channel a bed of its own. Each cell has
 
 - a **thalweg** ``z_t`` (the channel bed, continuous along the river, which the water
   flows over), a **floodplain** ``z_f``, and a **channel width** ``b``; the bank
-  height is ``H = z_f - z_t`` and the valley width ``B`` is given. The channel
-  never disappears: its bank is never lower than one grain, and it is never
-  narrower than twice its bank height. A channel that has filled is that notch,
-  and the rest of its cell is one surface, over which the whole-cell balance
-  spreads what the notch cannot hold;
+  height is ``H = z_f - z_t >= 0`` and the valley width ``B`` is given;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
   of flow; all of the sediment arrives along the channel;
@@ -304,7 +300,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             R_c / (1.0 + c.epsilon), S_f)) / (4.0 * (1.0 - self.lambda_p) * Hb)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt,
-                    widening=widening, narrowing=narrowing)
+                    widening=widening, narrowing=narrowing, phi=K_f / Kt)
 
     def _section_with_partials(self, h, H, b, b_old, dt):
         """The section at ``(h, H)`` with the width ``b`` on its own equation, and
@@ -319,7 +315,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         step across that threshold."""
         s0 = self._section(h, H, b)
         dh = 1e-7 * h
-        keys = ("S", "E", "Qc", "Qf", "X")
+        keys = ("S", "E", "Qc", "Qf", "X", "phi")
         d = {}
         for name, h1, H1 in (("h", h + dh, H), ("H", h, H + dh)):
             b1 = self._width(h1, H1, b, b_old, dt)
@@ -365,13 +361,26 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         c_f = dt / ((1.0 - lam) * (B - b) * Lc)            # -> floodplain elevation
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
-        Qc_in = self._supply.copy()
-        Qf_in = np.zeros(n)
-        np.add.at(Qc_in, fd, s["Qc"][fu])
-        np.add.at(Qf_in, fd, s["Qf"][fu])
+        # What arrives from upstream, in all, and the part of it that arrives on the
+        # floodplain. Sediment follows the water: where the floodplain's share of
+        # the discharge, phi, falls from one section to the next, that fraction of
+        # the floodplain's water, and of its load, returns to the channel; where it
+        # rises, that fraction of the channel's water, and load, leaves it. The
+        # supply at a head arrives in a channel (phi = 0 above the head).
+        phi = s["phi"]
+        pu, pd, Qcu, Qfu = phi[fu], phi[fd], s["Qc"][fu], s["Qf"][fu]
+        back = pd < pu                                     # water returns to the channel
+        with np.errstate(divide="ignore", invalid="ignore"):
+            keep = np.where(back, pd / np.where(back, pu, 1.0), 1.0)      # of Qf
+            out = np.where(back | (1.0 - pu < 1e-12), 0.0,
+                           (pd - pu) / np.where(pu < 1.0, 1.0 - pu, 1.0))  # of Qc
+        Q_in = self._supply.copy()
+        Qf_in = phi * self._supply
+        np.add.at(Q_in, fd, Qcu + Qfu)
+        np.add.at(Qf_in, fd, keep * Qfu + out * Qcu)
         mean_old = (b_old * zt_old + (B - b_old) * zf_old) / B
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
-            + c_B * (s["Qc"] + s["Qf"] - Qc_in - Qf_in)
+            + c_B * (s["Qc"] + s["Qf"] - Q_in)
         own = s["Qf"] - Qf_in - Lc * s["X"]
         # Either the floodplain's balance holds, or the bank is at its lowest, one
         # grain, and the cell is one surface but for the notch: what the channel
@@ -414,8 +423,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # floodplain balance (and in the floodplain's own width, B - b)
         add(n + nodes, n + nodes, 1.0)
         add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
-                    + c_f * (d[k]["Qf"] - Lc * d[k]["X"]))
-        add_section(n + fd, fu, lambda k: -c_f[fd] * d[k]["Qf"][fu])
+                    + c_f * (d[k]["Qf"] - Lc * d[k]["X"] - self._supply * d[k]["phi"]))
+        # the floodplain's inflow depends on the cell above (its two loads and its
+        # phi) and on the cell's own phi
+        with np.errstate(divide="ignore", invalid="ignore"):
+            f_pd = np.where(back, Qfu / np.where(back, pu, 1.0),
+                            np.where(1.0 - pu < 1e-12, 0.0,
+                                     Qcu / np.where(pu < 1.0, 1.0 - pu, 1.0)))
+            f_pu = np.where(back, -pd * Qfu / np.where(back, pu, 1.0) ** 2,
+                            np.where(1.0 - pu < 1e-12, 0.0, -(1.0 - pd) * Qcu
+                                     / np.where(pu < 1.0, 1.0 - pu, 1.0) ** 2))
+        add_section(n + fd, fu, lambda k: -c_f[fd] * (
+            keep * d[k]["Qf"][fu] + out * d[k]["Qc"][fu] + f_pu * d[k]["phi"][fu]))
+        add_section(n + fd, fd, lambda k: -c_f[fd] * f_pd * d[k]["phi"][fd])
         # energy
         add(2 * n + i, i, 1.0)
         add_section(2 * n + i, i, lambda k: (d[k]["E"] - 0.5 * d[k]["S"] * L)[i])
@@ -451,8 +471,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         converge to ``tol`` [m] is retaken as two steps of half the length (up to 12
         times), and then accepted with a warning. ``last_substeps`` holds the number
         of steps that the last of the ``nt`` was taken in (1: no halving)."""
-        # The two bounds of the channel are part of the solve: the width in
-        # ``_width``, the bank height in the floodplain's row of ``_system``.
         for _ in range(int(nt)):
             self.last_substeps = 0
             self._advance(dt, tol, max_iter, 0)
@@ -569,9 +587,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return zt, zf, h, b, norm < tol, norm
 
     def _finish_step(self):
-        """After a step: refuse a channel as wide as its valley. (The lower bound of
-        the bank height is held inside the solve; the merging below is a guard that
-        a converged step does not reach.)"""
+        """After a step: hold the bank height at or above zero (a channel filled
+        past its banks becomes one surface with its floodplain, at the mean
+        elevation, which conserves the bed material of the cell)."""
         B = self._Bn
         self._check_width(self.b)
         over = self.z_t > self.z_f
