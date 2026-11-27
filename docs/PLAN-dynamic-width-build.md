@@ -1,0 +1,163 @@
+# Build plan: base models and dynamic models
+
+Written 2026-11-27 at AW's request ("Don't start building just yet. Just create plans and be organized."). **A plan
+for AW's review; nothing in it is built.** The physics is in `DESIGN-evolving-channel.md` (Sects. 5 to 7); this note
+is the order of work, the tests, and the points at which AW decides. `FRAME.md` holds the decisions.
+
+## 1. The two categories (AW, 2026-11-27)
+
+| | Base models | Dynamic models |
+|---|---|---|
+| What | GRLP and SRLP style | everything with a backwater, or with a channel and a floodplain |
+| Flow | normal | gradually varied (normal flow where nothing ponds the river) |
+| Channel width | the closure's equilibrium relation, capped by the valley | a state, changed by widening and narrowing |
+| Coefficients | none | $\Xi$, $k_w$, and $k_n$ (default $8\,\Xi$) |
+| Role | the models as published; **benchmarks** for the dynamic models | the new work |
+| Code | `DiffusionSolver`; `FiniteVolumeSolver` without `hydraulics` | `EvolvingChannelSolver` |
+
+**The rule:** no dynamic model calls the closure's equilibrium relation (`channel_width`, `channel_depth`,
+`friction_slope_self_formed`) during a run. It may call it once, to set an initial condition.
+
+**The tie:** a dynamic model in steady normal flow must arrive at the base model's profile, and at its width to
+within an offset that is computed, not fitted (Sect. 5, risk 1).
+
+## 2. Where the code breaks the rule today
+
+Calls of the equilibrium relation outside the closures (`grep`, 2026-11-27, at 76a4abe):
+
+| Where | What it does | Category | Under the rule |
+|---|---|---|---|
+| `solvers/finite_volume.py:189, 192` | width at the bed slope, normal flow | base | stays |
+| `hydraulics.py:241` | normal depth at the outlet | boundary condition | stays (to confirm at stage 1) |
+| `hydraulics.py:129, 156–157` | plain backwater: width at the local depth | dynamic | **breaks it** |
+| `hydraulics.py:416` | floodplain backwater: width set at the start, then held | dynamic | initial condition; allowed |
+| `solvers/evolving_channel.py:134` | initial width | dynamic | initial condition; allowed |
+| `solvers/evolving_channel.py:183, 187` | width at the friction slope, every evaluation | dynamic | **breaks it** |
+| `finite_volume.py:600`, `processes/alluvial.py:160` | a probe of whether the closure has a width | either | stays |
+
+## 3. Proposal: one dynamic solver
+
+The one-elevation backwater (level B of `OVERVIEW-back-to-basics.md`) has no width rule of its own once the
+equilibrium relation is taken from it. **Proposed:** it is not rebuilt. The dynamic category is one solver, the
+channel-and-floodplain solver, and "one elevation with a backwater" is its limit of fast exchange. The existing
+one-elevation backwater code stays, marked in its docstring and in the README as using the equilibrium width under a
+backwater, a known error, until the dynamic solver replaces it. The ways of running the model are then:
+
+| | Normal flow | Backwater |
+|---|---|---|
+| **Base** (equilibrium width, one elevation) | GRLP, SRLP | not offered |
+| **Dynamic** (width a state; channel and floodplain) | yes | yes |
+
+This is AW's to accept or change (decision D1).
+
+## 4. Stages
+
+Each stage ends with its tests passing, each test shown to fail without the code it tests, a commit per logical
+change, and a short report. No stage starts before the one above it is closed.
+
+**Stage 0. The guard.**
+- Build: a test that runs each dynamic solver for a few steps with the closure's `channel_width`, `channel_depth`
+  and `friction_slope_self_formed` replaced, after initialization, by functions that raise.
+- It asserts on: the calls themselves (the quantity the rule is about).
+- Expected: fails today (Sect. 2); marked as an expected failure until stage 1 closes, then made strict.
+- Also: the docstring and README note on the one-elevation backwater (if D1 is accepted).
+
+**Stage 1. Width as a state, normal flow.**
+- Build: $b$ as a fourth unknown per cell beside $z_t$, $z_f$, $h$; the width equation $\dot b = W - N$ (design
+  Sect. 6) inside the Newton system, backward Euler; the sediment of a changing width, $(1-\lambda_p) H \dot b$, in
+  the channel's balance; $b \le B$. Inputs: `Xi` and `k_w` required, `k_n` optional with default $8\,\Xi$. The
+  per-step width update outside the solve is not an option (it was unstable; `FRAME.md`, negative results).
+- Tests, with what each reads:
+  1. Conservation of bed material over a step with the width changing: stored volume against boundary fluxes.
+  2. No change at a steady state that is started at the width equation's own equilibrium: $z_t$, $z_f$, $b$.
+  3. Step change of discharge: the width relaxes with the time $T_w = b H / (2 m h\,k_w \tau_c)$ of the design;
+     read from $b(t)$.
+  4. Below both thresholds the width does not change: $b$ in a cell with the stress set low.
+  5. Stage 0's guard, now strict.
+- Needs from AW before it starts: D2 (which form of the noncohesive widening law, if any default mapping from
+  OTTAR is offered; not needed if `k_w` is simply a required number).
+
+**Stage 2. The benchmark against the base models.**
+- Build: nothing in the solver. A benchmark script and tests.
+- Tests: steady normal flow, and a transient after a change of supply, dynamic against base, in the limit of fast
+  exchange and fast widening. Reads: the profile (mean elevation), the width, the bank height against the flow
+  depth.
+- The width will not equal the closure's exactly (risk 1). The test compares it with the offset predicted from
+  $\dot\zeta / U_w$, and shows the offset vanishing as $k_w$ grows.
+- Report to AW: the size of the offset for field values of $\Xi$, and whether the default $k_n = 8\,\Xi$ survives it
+  (D3).
+
+**Stage 3. The bound and the filling channel.**
+- Build: the lower bound on bank height, one grain, inside the solve (a complementarity condition: either the
+  floodplain balance holds or the bank height is at its bound), so that the filled state has an equation.
+- Tests: weak and zero exchange on aggradation, "channel first, then floodplain"; conservation across the bound; a
+  filled cell and its neighbors at long time steps.
+- This is where the solver stalls now (`analysis-weak-exchange/`), and the bound alone did not cure it (risk 2).
+  The stage is closed only when the cases that fail in that sweep run.
+
+**Stage 4. Backwater.**
+- Build: nothing new expected; the solver already takes a water level.
+- Tests: a raised water level. The channel fills from the head of the backwater; the width holds where the stress is
+  below threshold and keeps its equilibrium upstream; the channel does not turn narrow and deep (reads: $b$ and
+  $H$ in the ponded reach against their starting values); conservation.
+- Comparison for the record: the same case in the existing one-elevation backwater, to show the error that
+  motivated the split.
+
+**Stage 5. The seed and a channel that forms anew.**
+- Build: the smallest channel, two grains wide and one grain deep (AW, 2026-11-27); growth from it at 2:1; then
+  widening under stage 1's law.
+- Tests: a filled cell steepens as a sheet and reopens from the seed; a lake stays filled; the result's sensitivity
+  to the seed's size (one grain against ten).
+- Needs from AW before it starts: D4 (the resistance law for the seed, risk 3) and D5 (sand, which has no threshold
+  of motion).
+- Not designed yet: how the channelized phase ends (backfilling; design hole 8).
+
+**Stage 6. After the single reach.** Confluences (design hole 11); the research network; then the queued projects
+(the non-erodible bed with an exponential taper; BDF2 at a bound).
+
+## 5. Risks known before building
+
+1. **The width equilibrium is not the closure's when $k_n = 8\,\Xi$.** At the balance $W = N$ the bank stress sits
+   above its threshold by the fraction $\dot\zeta / U_w$ (migration rate over the bank retreat rate at twice
+   threshold), so the channel is narrower than the base model's. For the gravel test river at continuous bankfull
+   flow (`analysis-width-equilibrium-offset/offset_output.txt`; first order, from the design's table):
+
+   | $\Xi$ | $k_w$ for a 1-yr widening time | noncohesive, $k_E = 3.4\times10^{-3}$ | noncohesive, $k_E = 1$ |
+   |---|---|---|---|
+   | 1 | 77.8 | 5.356 | 0.01821 |
+   | 0.15 | 11.67 | 0.8034 | 0.002731 |
+   | 0.0545 | 4.24 | 0.2919 | 0.0009923 |
+   | 0.0344 | 2.676 | 0.1842 | 0.0006263 |
+
+   Values near or above 1 mean that the narrowing default overwhelms the widening and the first-order estimate
+   itself no longer holds. So the return to GRLP is a limit in two coefficients, not in $\Xi$ alone, and the
+   default $k_n = 8\,\Xi$ is safe only with fast widening. Stage 2 measures this.
+2. **The stall at a filling channel.** A filling channel loses capacity as it fills, and Newton's line search
+   stalls before any cell reaches the bound. Giving the filled state an equation is necessary and was not
+   sufficient in the one trial. Candidates if stage 3 meets it again, none tried: a smoothed bound; a continuation
+   in the step; a different globalization of the Newton iteration. Whether the width as a state helps or hurts here
+   is not known.
+3. **The seed under the hydraulic-radius option.** With depth setting the stress, a one-grain seed reaches the
+   threshold of motion at 0.799 of the sheet's slope; with the hydraulic radius of a 2:1 slot it needs 2.016 times
+   the sheet's slope (`analysis-seed-channel/`).
+4. **Sand.** The narrowing law for sand rests on the transport law chosen for $\Delta q_s$, and suspended-load
+   narrowing is not in the model.
+5. **Four unknowns per cell** and a stiffer system (the widening time for noncohesive gravel is days). Step
+   control exists; its behavior with the width in the system is not known.
+
+## 6. Decisions for AW, each at the stage that needs it
+
+| | Decision | Needed before |
+|---|---|---|
+| D1 | One dynamic solver; the one-elevation backwater kept and marked, not rebuilt (Sect. 3) | stage 0 |
+| D2 | Whether to offer OTTAR's noncohesive mapping for `k_w`, and in which form (code or manuscript) | stage 1, only if a mapping is offered |
+| D3 | Whether $k_n = 8\,\Xi$ stays the default once stage 2 has measured the offset | end of stage 2 |
+| D4 | Resistance law for the seed | stage 5 |
+| D5 | The trigger for sand | stage 5 |
+
+Only D1 stands before the start.
+
+## 7. What this plan leaves parked
+
+Fines and lakes filling with suspended load; more field values of $\Xi$; the scoping numbers; engineered width in
+the dynamic solver; supercritical flow.
