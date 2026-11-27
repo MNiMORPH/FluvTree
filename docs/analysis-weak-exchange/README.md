@@ -47,3 +47,20 @@ A filled cell is the state that `DESIGN-evolving-channel.md` hole 8 describes: n
 below the threshold of motion for gravel, a surface that steepens until it moves and then cuts a new channel. That
 is the parked channel-inception work. Aggradation at weak exchange leads straight into it, so the bottom row of the
 grid cannot be finished for aggradation without deciding what a filled cell does.
+
+## Correction, 2026-11-27: the channel does close, at short steps
+
+`approach.py`, `approach_output.txt`. With steps of 0.02 yr (supply doubled, Xi = 0.01 and 0), the solver as
+committed fills the head cell in finite time and every step converges, the crossing step included: bank height
+0.58806, 0.43123, 0.26233, 0.11932, 0.00000 m at 0, 0.02, 0.04, 0.06, 0.08 yr (Xi = 0.01). There is no tapering
+approach. The sweep above asked for 250-yr steps, and the step halving stops at twelve halvings (about 0.06 yr),
+about the time the whole closure takes; so "never converges" there means "not at steps that span the closure",
+not "cannot close".
+
+`approach2.py`, `approach2_output.txt` (first part only; the step-length sweep in it was not run). After the head
+cell closes the run goes on for nine more steps of 0.02 yr at four iterations each, with the head cell closed and
+the bank height of the next cell growing against its flow depth (2.3130 at 0.26 yr). The step to 0.28 yr did not
+finish within the time allowed. Its cause is not found.
+
+Open: what fails at 0.28 yr; how long a step can be; whether short steps can be confined to the time a cell is
+closing.
