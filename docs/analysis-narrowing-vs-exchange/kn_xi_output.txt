@@ -1,0 +1,18 @@
+r = Dq_s/q_s: gravel near threshold (bank below threshold) r=1
+  sand, q_s ~ tau^1.5: r = 0.239
+  sand, q_s ~ tau^2.5: r = 0.366
+
+Xi equivalent to OTTAR k_n:   case, k_n, r, Xi(c=1), Xi(c=2)
+  Green R. (sand, constrained)       0.121  0.239   0.00724   0.00362
+  Green R. (sand, constrained)       0.121  0.366    0.0111   0.00554
+  Diamond Fork (gravel, weak)      0.00399  1.000  0.000997  0.000499
+  OTTAR gravel low                  0.0003  1.000   7.5e-05  3.75e-05
+  OTTAR gravel high                  0.005  1.000   0.00125  0.000625
+
+k_n equivalent to field Xi (c=1 / c=2):
+  Fraser gravel        Xi=    0.15  k_n =      0.6 /      1.2
+  Tanana low           Xi=  0.0344  k_n =    0.138 /    0.275
+  Tanana high          Xi=   0.061  k_n =    0.244 /    0.488
+  Powder (p=2.5)       Xi= 0.00835  k_n =   0.0912 /    0.182
+  Chippewa (p=2.5)     Xi= 0.00404  k_n =   0.0441 /   0.0883
+  Jamuna (p=2.5)       Xi=  0.0982  k_n =     1.07 /     2.15
