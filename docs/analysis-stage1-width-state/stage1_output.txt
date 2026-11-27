@@ -1,0 +1,18 @@
+A. full exchange (Xi = 1, k_n = 8 Xi) against the base model, as widening gets faster
+ x2.0 k_w=0.000488 |z_f - z_base| max  24.408 m of  89.3; b/b_base 0.7670..0.9728; H/h 0.9988..1.0000; iterations [10, 4, 4, 3, 3, 3, 3, 3]; warnings 0
+ x2.0 k_w=0.01     |z_f - z_base| max   2.144 m of  89.3; b/b_base 0.9860..1.0025; H/h 0.9982..1.0000; iterations [13, 5, 4, 4, 4, 3, 3, 3]; warnings 0
+ x2.0 k_w=0.1      |z_f - z_base| max   1.053 m of  89.3; b/b_base 0.9986..1.0040; H/h 0.9981..1.0000; iterations [13, 5, 4, 4, 4, 3, 3, 3]; warnings 0
+ x2.0 k_w=1        |z_f - z_base| max   0.944 m of  89.3; b/b_base 0.9999..1.0042; H/h 0.9981..1.0000; iterations [13, 5, 4, 4, 4, 3, 3, 3]; warnings 0
+ x0.5 k_w=0.000488 |z_f - z_base| max   7.454 m of  46.2; b/b_base 0.9175..0.9644; H/h 1.0000..1.0015; iterations [10, 5, 4, 4, 3, 3, 3, 3]; warnings 0
+ x0.5 k_w=0.01     |z_f - z_base| max   0.262 m of  46.2; b/b_base 0.9942..0.9983; H/h 1.0000..1.0014; iterations [11, 5, 4, 4, 3, 3, 3, 3]; warnings 0
+ x0.5 k_w=0.1      |z_f - z_base| max   0.480 m of  46.2; b/b_base 0.9969..0.9997; H/h 1.0000..1.0014; iterations [11, 5, 4, 4, 3, 3, 3, 3]; warnings 0
+ x0.5 k_w=1        |z_f - z_base| max   0.514 m of  46.2; b/b_base 0.9971..0.9999; H/h 1.0000..1.0014; iterations [11, 5, 4, 4, 3, 3, 3, 3]; warnings 0
+
+B. the initial channel: width law's equilibrium / closure's width, and what it carries / the closure's load
+ Xi=1.0     k_w=0.000488  b/closure 0.96642; carried/closure load 1.15198
+ Xi=0.15    k_w=0.000488  b/closure 0.99536; carried/closure load 1.02048
+ Xi=0.0545  k_w=0.000488  b/closure 0.99833; carried/closure load 1.00735
+ Xi=0.0344  k_w=0.000488  b/closure 0.99895; carried/closure load 1.00462
+ Xi=0.004   k_w=0.000488  b/closure 0.99988; carried/closure load 1.00054
+ Xi=0.0545  k_w=0.01      b/closure 0.99992; carried/closure load 1.00036
+ Xi=0.0545  k_w=1.659e-06 b/closure 0.28142; carried/closure load 6.17681
