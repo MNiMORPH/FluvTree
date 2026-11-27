@@ -19,14 +19,16 @@ Stages 0 to 6, the tests of each, the risks, and the decisions D1 to D5. Nothing
 list below predates it; the plan supersedes that list.
 
 **State of the build, 2026-11-27, end of day.** Branch `feature/dynamic-width` (on `feature/evolving-channel`),
-local only; tip 76617c9 plus documents; suite 219 passed. **Read `docs/NOTE-filling-channel.md` first: it is the
+local only; tip 93dd6df plus documents; suite 248 passed. **Read `docs/NOTE-filling-channel.md` first: it is the
 current account.** Stages 0, 1, 2 closed. **Stage 3 in progress** (`analysis-stage3-closing/README.md`).
 
 What the solver is now: `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, ...)`; unknowns of the Newton
 iteration `(z_t, z_f, h)`, with the width of each cell solved exactly on its own equation at every trial state
 (`_width`) and differenced through its root in the Jacobian; two lower bounds inside the solve (width at least
-twice the bank height; bank height at least one grain, as a complementarity in the floodplain's row); sediment
-routed between sections with the water that moves between channel and floodplain; `last_substeps`,
+twice the bank height; bank height at least one grain, as a complementarity in the floodplain's row); arriving
+sediment placed by `_arriving` (AW's rule: water returning to a channel brings its share of the floodplain's load;
+water leaving a channel carries the concentration of the layer above its banks, by the Rouse profile of
+`closure.load_above`; supply at a head divided as the head section's transport); `last_substeps`,
 `last_iterations`; start refused, with the workable `k_w` and `k_n` stated, if the width law has no equilibrium
 wider than 2:1.
 
@@ -35,19 +37,25 @@ Xi` stands; refusal at the start agreed, with guidance (done); widening and narr
 (hydrograph a possible later step); "We can never have channels shallower than 1 grain depth"; a first guess for
 sand is the next equilibrium; closed cells reopen if their equilibrium has a channel (agreed; now implicit in the
 bounds); the convergence variable to be examined later (plan, parked items); "take it through your best course of
-action here in stage 3".
+action here in stage 3"; **the arrival rule (Rouse profile for water leaving a channel; a sheet funnels into a real
+channel below; supply divided at the head); a channel that fills is acceptable (it stands in for avulsion; sheet
+flows organizing into braids is held off); GRLP and SRLP should match the dynamic channel when its lateral
+mobility and width adjustment are appropriate to them; fines, which build floodplains, are absent (plan, Sect. 8).**
 
-**Mine, awaiting AW:** the routing rule (sediment follows the water between sections); the 2:1 lower bound on
-width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
+**Mine, awaiting AW:** within his arrival rule, Ferguson and Church for the settling velocity, the Rouse profile's
+base at 0.05 of the depth, uniform velocity, the concentration taken at the upstream section, and the supply
+divided as the head section's transport with the total held; the 2:1 lower bound on width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
 numbers); the scaling of the width residual; tolerance 1e-6 m.
 
-**Next actions:** (1) diagnose the stopped runs of `analysis-stage3-closing/sweep_output.txt` (sand at Xi <= 0.1;
-gravel at Xi = 0), first checking whether they are slow or failing; (2) run the reopening of a notch; (3) a
+**Next actions:** (0) put the sweep rerun on 93dd6df into `analysis-stage3-closing/sweep_output.txt` and Sect. 7
+of the note (the recorded one is from 76617c9); (1) diagnose its stopped runs, first checking whether they are slow
+or failing; (2) run the reopening of a notch; (3) a
 channel that reaches its valley walls (now refused); then stage 4, the backwater.
 
 **Corrections made today that a reader of older notes must know:** the "filling head channel" and the
 "aggradation feeds widening" feedback of the first `NOTE-filling-channel.md` and of
-`analysis-stage2-benchmark/README.md` belonged to the old routing.
+`analysis-stage2-benchmark/README.md` belonged to the first arrival rule; the "sediment follows the water" rule of
+eaaa9a9 was replaced the same day by AW's (93dd6df).
 
 ## Which artifact plays which role
 
