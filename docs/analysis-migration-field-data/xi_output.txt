@@ -16,7 +16,7 @@ CHECK against Wickert et al. (2013) Table 2 (laboratory): Xi = P*b*h/Q_s with Q_
   BV-2        0.44  0.033   0.00334   0.0893    0.388     0.39
   laboratory range as tabulated: 0.06 to 1.02
 
-ROWS READ: 13
+ROWS READ: 19
 ----------------------------------------------------------------------------------------------------
 [1] Sacramento River | Segment 1, RM 195-170 (Hamilton City to Butte City); sediment flux at upstream end (Hamilton City)
     planform: meandering, gravel-sand bed, chute cutoffs (sinuosity about 1.35 per Dunne et al. 2010 Fig. 1)
@@ -162,7 +162,77 @@ ROWS READ: 13
     status: SECONDARY for every number (review chapter quoting FAP24, Sarker 1996, Sarker et al. 2003, 2014); migration and flux arithmetic done here. Order of magnitude on
     Xi_bed = 0.0982    Xi_bed+susp = 0.0334    Xi_susp_only = -
 ----------------------------------------------------------------------------------------------------
-ROWS WITH Xi_bed: 11 of 13;  rows with any Xi: 12
+[14] Fraser River | Agassiz to Mission, 45 km gravel-bed reach; MORPH-B flux at the upstream end (Agassiz-Rosedale Bridge); same surveys, same period
+    planform: wandering gravel-bed, frequent midchannel islands and low-order braiding (source, Sect. 2)
+    P_mig = 2.125 m/yr   (reach mean, eroded area per unit reach length: floodplain and island area eroded between the 1952 and 1984 surveys, 306 ha / 45 km / 32 yr (; period 1952-1984 (two complete channel surveys, 32 yr))
+    b = 512 m   (water-surface width at the Agassiz gauge at mean annual flood stage; ONE single-thread section at the upstream end, not the mean of the 45 k)
+    h = 6.6 m   (mean depth at the Agassiz gauge at mean annual flood stage (velocity 2.6 m/s))
+    Q_s bed = 75225 m3 solid/yr   (MORPH-B volumetric sediment budget: DEM differencing of the complete 1952 and 1984 bathymetric surveys in 28 cells, plus bank and island gra; period 1952-1984 (same two surveys as the erosion))
+    Q_s suspended = - m3 solid/yr   (not given in this paper (Agassiz suspended load is in the 1990 field-guide row))
+    lambda_p = 0.35 (row)
+    status: READ (all inputs). Choices made here: whole 45 km reach with the flux at its head; mean annual flood section for b and h; source porosity 0.4 for bulk to solid;
+    Xi_bed = 0.062    Xi_bed+susp = -    Xi_susp_only = -
+----------------------------------------------------------------------------------------------------
+[15] Fraser River | Agassiz to Mission, 45 km gravel-bed reach; SAMPLED flux at Agassiz (1967-1986) with the 1952-1984 erosion
+    planform: wandering gravel-bed, frequent midchannel islands and low-order braiding (source, Sect. 2)
+    P_mig = 2.125 m/yr   (reach mean, eroded area per unit reach length: floodplain and island area eroded between the 1952 and 1984 surveys, 306 ha / 45 km / 32 yr (; period 1952-1984 (two complete channel surveys, 32 yr))
+    b = 512 m   (water-surface width at the Agassiz gauge at mean annual flood stage; ONE single-thread section at the upstream end, not the mean of the 45 k)
+    h = 6.6 m   (mean depth at the Agassiz gauge at mean annual flood stage (velocity 2.6 m/s))
+    Q_s bed = 85660.4 m3 solid/yr   (SAMPLED gravel bed load at the Agassiz gauge, 'bed load sampling and rating', 227,000 t/yr (long-term gravel transport rate, 1967-1986); con; period 1967-1986 (Water Survey of Canada bed load measurements and rating))
+    Q_s suspended = - m3 solid/yr   (not given in this paper (Agassiz suspended load is in the 1990 field-guide row))
+    lambda_p = 0.35 (row)
+    status: READ (all inputs). Choices made here: as the MORPH-B row; grain density 2650 kg/m3
+    Xi_bed = 0.0545    Xi_bed+susp = -    Xi_susp_only = -
+----------------------------------------------------------------------------------------------------
+[16] Fraser River | Agassiz to Mission; MORPH-A step-length and Neill-type estimates at the upstream end (CIRCULAR, no Xi)
+    planform: wandering gravel-bed, frequent midchannel islands and low-order braiding (source, Sect. 2)
+    P_mig = 2.125 m/yr   (reach mean, eroded area per unit reach length: floodplain and island area eroded between the 1952 and 1984 surveys, 306 ha / 45 km / 32 yr (; period 1952-1984 (two complete channel surveys, 32 yr))
+    b = 512 m   (water-surface width at the Agassiz gauge at mean annual flood stage; ONE single-thread section at the upstream end, not the mean of the 45 k)
+    h = 6.6 m   (mean depth at the Agassiz gauge at mean annual flood stage (velocity 2.6 m/s))
+    Q_s bed = - m3 solid/yr   (MORPH-A, NOT INDEPENDENT: (1) 'morphological change', eroded island and floodplain area x gravel bank height upstream of each of five deposi; period 1952-1984 (step length); 1967-1987 (Neill's method, Herrling Island bend))
+    Q_s suspended = - m3 solid/yr   (not given in this paper (Agassiz suspended load is in the 1990 field-guide row))
+    lambda_p = 0.35 (row)
+    status: READ; circular (transport inferred from bank erosion)
+    Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = -
+    no Xi: missing bedload or suspended load
+----------------------------------------------------------------------------------------------------
+[17] Chetco River | lowermost 16 km of floodplain, about 18 km of channel (FPkm 0-16; lower 4.3 km tidal), Oregon; INCOMPLETE, no depth
+    planform: wandering gravel-bed, single channel with multichanneled reaches, alternate bars pinned by valley walls (source)
+    P_mig = 1.96 m/yr   (area of bar or floodplain mapped on the first photo set that was water on the second ('area of eroded bar', 152,000 + 204,000 + 102,000 m2),; period 1995-2008 (three photo intervals: 1995-2000, 2000-05, 2005-08))
+    b = - m   (not entered: the report gives low-flow channel widths of 45-96 m by reach (Table 1) and an active channel of about 300 m, no bankfull or flo)
+    h = - m   (not given as a reach mean (depths over 12 m at the bedrock-confined gauge pool in a 2- to 5-yr flood; mean bar height above thalweg 3 m))
+    Q_s bed = - m3 solid/yr   (MORPH-B (from planimetry), not entered as a number: net change of mapped bar area x reach-mean bar thickness above the thalweg (three thickn; period 1995-2008 (same photo intervals); equations: water years 1970-2008)
+    Q_s suspended = - m3 solid/yr   (not given)
+    lambda_p = 0.35 (row)
+    status: READ (Table 7 re-read by me; other fields from a reader agent's extraction of the same report). INCOMPLETE: no depth, no flood width
+    Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = -
+    no Xi: missing width, depth, bedload or suspended load
+----------------------------------------------------------------------------------------------------
+[18] Waimakariri River | Crossbank, near Christchurch: 3 km by 1 km braided gravel-bed reach; INCOMPLETE, no eroded area, width or depth
+    planform: braided gravel bed
+    P_mig = - m/yr   (not given in the source read (eroded and deposited VOLUMES only; areas are in Lane et al. 2003, not opened); period -)
+    b = - m   (not given (reach '1-km-wide'))
+    h = - m   (not given)
+    Q_s bed = - m3 solid/yr   (MORPH-C, not entered as a number: DEM differencing (photogrammetry and airborne laser, 1 m) gives 265,000 m3 eroded and 340,000 m3 deposited; period February 1999 to February 2000 (MORPH-C); long-term (MORPH-B, SECONDARY))
+    Q_s suspended = - m3 solid/yr   (not given)
+    lambda_p = 0.35 (row)
+    status: READ (volumes, step length, fluxes from the NIWA article); slope, D50 and mean flow from Hicks et al. (2002, IAHS Publ. 276), read in the first session; long-te
+    Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = -
+    no Xi: missing migration, width, depth, bedload or suspended load
+----------------------------------------------------------------------------------------------------
+[19] Ob' River | Ogurtsevo (below the Novosibirsk dam site) to Novosibirsk, 36 km; INCOMPLETE, no mean depth
+    planform: 'oseredok' type: mid-channel shoals with large stable islands, straight, along the right valley wall; sand bed with gravel and rock outcrops (source)
+    P_mig = 2.6 m/yr   (banks only: mean annual bank washout 2.6 m/yr x total length of the washout front 36 km (100 percent of the reach) / reach length 36 km. Veg; period 1901-1904 navigation chart against 1940-1948 topographic map ('average for 40 years'); before the dam)
+    b = 750 m   (midpoint of 'The width of the channel is 700-800 m' (stage not stated); the source also uses 'a mean width of the channel of about 1 km')
+    h = - m   (not entered: 'the depth ranges from 1.4 to 5.3 m', stage not stated, no mean)
+    Q_s bed = 2.34e+06 m3 solid/yr   (MORPH-B (from planimetry, closed with gauged suspended load): bed ('channel facies') load at Novosibirsk = total load from the mass curve (s; period long-term mean gauged suspended loads; bank volumes for the same 40 yr)
+    Q_s suspended = 4.91e+06 m3 solid/yr   (SUSP_M3_SOLID_PER_YR=4905660; gauged suspended load at Novosibirsk 6.5 million m3/yr at 2 t/m3 (x 2000/2650 here); Ogurtsevo 9.0)
+    lambda_p = 0.35 (row)
+    status: Table 10 READ by me on the page image; prose numbers READ by me in the OCR text (2.6 m/yr, 100 percent, 9.6 - 6.5 = 3.1, 700-800 m, 1.4 to 5.3 m, 2 t/m3); Table
+    Xi_bed = -    Xi_bed+susp = -    Xi_susp_only = -
+    no Xi: missing depth
+----------------------------------------------------------------------------------------------------
+ROWS WITH Xi_bed: 13 of 19;  rows with any Xi: 14
 
 SUMMARY (same numbers as above)
 river              reach                               P m/yr     b m    h m     Qs_bed   Xi_bed  Xi_bed+susp Xi_susp_only
@@ -179,3 +249,9 @@ Tanana River       E. Fairbanks braided reach: two SW    8.49     365   2.22   1
 Minnesota River    lower Minnesota River downstream o    0.38     107      5          -        -            -     0.000784
 Fraser River       wandering gravel-bed reach near Ag    4.49     512    6.6   6.57e+04     0.15       0.0015            -
 Jamuna (Brahmaputr Bangladesh, northern border to the     208 1.1e+04      5   7.57e+07   0.0982       0.0334            -
+Fraser River       Agassiz to Mission, 45 km gravel-b    2.12     512    6.6   7.52e+04    0.062            -            -
+Fraser River       Agassiz to Mission, 45 km gravel-b    2.12     512    6.6   8.57e+04   0.0545            -            -
+Fraser River       Agassiz to Mission; MORPH-A step-l    2.12     512    6.6          -        -            -            -
+Chetco River       lowermost 16 km of floodplain, abo    1.96       -      -          -        -            -            -
+Waimakariri River  Crossbank, near Christchurch: 3 km       -       -      -          -        -            -            -
+Ob' River          Ogurtsevo (below the Novosibirsk d     2.6     750      -   2.34e+06        -            -            -

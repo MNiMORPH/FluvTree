@@ -48,3 +48,20 @@ the main session**: the Fraser field guide (Church et al., 1990) refuses a scrip
 the mean annual flood) rests on the agent's reading of the page images. The statements above that no row pairs a
 measured flux with a reach-mean migration, and that the Tanana spans 0.0375 to 0.061 as a six-site range, are
 superseded by `REPORT.md`.
+
+## Third pass: the morphological-method rows (2026-11-27)
+
+A third agent added 6 rows (19 rows, 11 rivers) and `MORPHOLOGICAL.md`. `REPORT.md` and the sections above still
+say 13 rows and 8 rivers; they describe the state before this pass.
+
+- The 13 earlier rows are byte-identical to commit faa128b (`cmp` of the first 14 lines of `rivers.csv`).
+- Fraser, Agassiz to Mission, 1952–1984, both new rows with a Xi: I reopened McLean and Church (1999) and found
+  every input in its text: 45 km reach, 512 m width and 6.6 m mean depth at the mean annual flood, 306 ha eroded
+  against 278 ha deposited, budget inflow 4.012e6 m3 (1952–1984), gravel bulk density 1.6 t/m3 and porosity 0.4,
+  200e3 t/yr from the budget, 227e3 t/yr from bed-load sampling and rating (1967–1986). Recomputed apart from the
+  agent's script: P = 2.125 m/yr; Xi = 0.0620 (budget) and 0.0545 (sampled). Both agree with the rows.
+- Not checked by me: the Chetco, Waimakariri and Ob' rows (none carries a Xi), and every number marked AGENT in
+  `MORPHOLOGICAL.md`.
+- The earlier Fraser row (0.15) and these differ in the erosion rate (4.49 m/yr over 33.2 km, 1943–1971, against
+  2.125 m/yr over 45 km, 1952–1984) and in the bed load (65,660 against 75,225 and 85,660 m3 solid/yr); the section
+  is the same.
