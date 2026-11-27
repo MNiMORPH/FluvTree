@@ -31,8 +31,9 @@ Newton's steps left; fixed at db1a23d by solving each cell's width equation exac
 eliminating it from the Newton system (`_width`, `_reduced`; sand at 250-yr steps: 31 of 70 solves failed before,
 0 of 8 now); (2) with supply doubled the head channel fills within years (fails at 1 to 25-yr steps; converges at
 50 yr and more, at 0.1 yr, with Xi >= 3, or with cells of 10 km and more): the closing channel of stage 3, met at
-Xi = 1 because the exchange per cell scales with cell length over channel width. The backwater-length hypothesis
-was tested and withdrawn. Suite: 215 passed. **Next action: AW's word to close stage 2 and begin stage 3; D3.**
+Xi = 1 because the exchange per cell scales with cell length over channel width. The filling is in the equations (two step lengths agree; with fast
+banks a rise of the bed widens the channel and the eroded banks return about what the rise stored, so the solver's
+first short-step correction for a surplus lowers the bed: `storage_sign_output.txt`). The reopening is not shown. Suite: 215 passed. **Next action: AW's word to close stage 2 and begin stage 3; D3.**
 AW's rulings on stage 1's choices
 (2026-11-27): (1) the refusal when the width law has no equilibrium: agreed, and the message must say what `k_w` or
 `k_n` would work (done, ac59b39; the limit is a channel narrower than 2:1, my proposal); (2) widening and narrowing
