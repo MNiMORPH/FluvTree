@@ -82,10 +82,31 @@ stays open ends between 25 and 50 yr, and a shorter step ends with the head chan
 no equation for until stage 3. The guess is not added to the solver, since it changed no outcome here; it is the
 natural first guess for stage 3's step control once the closed state exists.
 
-**A reading that was tested and is withdrawn.** That the failure came from a backwater length of many cells
-(widening that feeds aggradation under a still water surface): `sand_backwater_length.py` (old solver) shows a
-sand river with 40-km cells (backwater length 0.8 of a cell) failing and a gravel river with 20-m cells (5.9
-cells) converging at once.
+**The filling is in the equations, not in the stepping (AW's question, 2026-11-27).**
+`sand_fine_steps_output.txt`, `storage_sign_output.txt`.
+
+- Two step lengths give the same path: at 1 yr the head channel's bank height is 1.290 m (steps of 0.1 yr) and
+  1.309 m (0.2 yr), down from 4.895 m, its width 4,553 m from 2,430 m, and its floodplain has risen 0.048 m. Both
+  runs stop near 1.3 to 1.4 yr, with the bank height at 0.42 to 0.53 of the flow depth and falling. No run gets
+  through the closure, so the reopening has not been seen: the long-step runs end with an open channel
+  (bank height over flow depth 0.868 at 50 yr, 0.989 at 1,600 yr; width 6,370 m), which does not show that the
+  short-step path arrives there.
+- Why it fills (`storage_sign.py`): with fast banks on this river the solver's first correction for a surplus of
+  sediment at the head is to *lower* the bed when the step is short (-436 m at 1e-4 yr, -15.1 m at 0.05 yr, for
+  surpluses of 7e-05 and 3.5e-02 m), and to raise it by meters with about 2,400 m of widening when it is longer
+  (+4.99 m at 0.1 yr). The sign turns between 0.05 and 0.1 yr. So a rise of the bed widens the channel, and the
+  strip of floodplain that the widening takes hands the channel about as much sediment as the rise stored, or
+  more. With slow banks (widening time 100 yr) the correction is the plain one (5.75e-04 m for 7e-05 m, the
+  surplus over the channel's share of the valley), and on the gravel river it is plain at every step length.
+- The same feedback is why steps shorter than about 0.05 yr fail at once on this river: backward Euler has no
+  sensible short step when stored sediment falls as the bed rises.
+
+**Correction to an earlier entry.** I wrote that the reading "widening feeds aggradation where the water surface
+does not follow the bed" had been tested and withdrawn. That test (`sand_backwater_length.py`) ran on the old
+solver, in which the stiff width equation (cause 1) made every fast-bank sand case fail, so it could not tell the
+two apart. With the fixed solver the picture is as above: the feedback is there with fast banks on the sand river
+and absent with slow banks or on gravel; long cells converge at 25-yr steps but are still near-singular at very
+short ones. How much the backwater length matters is not settled.
 
 **Still set aside:** `one_sided_partials.patch` (derivatives taken on one side of the bankfull kink). Not shown
 to change any outcome; to be looked at again in stage 3, where the bankfull state matters most.
