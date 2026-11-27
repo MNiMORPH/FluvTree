@@ -1,0 +1,161 @@
+"""
+The dynamic model against the base models (docs/PLAN-dynamic-width-build.md,
+stage 2): in steady normal flow the evolving-channel solver, which never asks the
+closure for its equilibrium width during a run, must arrive at the steady state of
+the GRLP and SRLP style models as its banks respond faster.
+
+What each test reads is what the solver holds at its steady state: the slope of the
+thalweg, the channel width and the bank height. They are compared with two things
+computed apart from the solver: the base model's steady state (the closure's
+self-formed channel carrying the supply), and the dynamic model's own steady state
+(bankfull, the width law in balance, the channel carrying the supply).
+
+The rivers and the two calculations are also used by the benchmark scripts of
+docs/analysis-stage2-benchmark/.
+"""
+
+import warnings
+
+import numpy as np
+import pytest
+from scipy.optimize import brentq
+
+from fluvtree.processes import build_network
+from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
+from fluvtree.closures.gravel import GravelClosure
+from fluvtree.closures.sand import SandClosure
+
+# Gravel: the river of test_evolving_channel.py. Sand: that of
+# test_finite_volume_solver.py, in a valley of 20 km.
+YR = 3.15e7
+RIVERS = {
+    "gravel": dict(c=GravelClosure(D=0.03), Q=100.0, B=500.0, S0=0.005,
+                   X=np.linspace(0.0, 100e3, 101)),
+    "sand": dict(c=SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0), Q=12000.0,
+                 B=20000.0, S0=1.5e-4, X=np.arange(0.0, 200e3 + 1.0, 2e3)),
+}
+
+
+def x_bl(r):
+    return r["X"][-1] + (r["X"][1] - r["X"][0])
+
+
+def load(r, factor=1.0):
+    """Bed-material supply: ``factor`` times the closure's load at the initial slope."""
+    return factor * float(r["c"].sediment_discharge(r["Q"], r["S0"]))
+
+
+def net(r, factor=1.0):
+    X = r["X"]
+    return build_network(
+        [[]], [[]], x=[X.copy()], z=[r["S0"] * (x_bl(r) - X)], Q=[np.full(X.size, r["Q"])],
+        B=[np.full(X.size, r["B"])], S0=r["S0"], x_bl=x_bl(r), z_bl=0.0,
+        Q_s_0=load(r, factor))
+
+
+def k_w_for_widening_time(r, years):
+    """k_w at which the self-formed channel of the initial slope has the widening
+    time T_w = b / (1.2 k_w tau_c)."""
+    c = r["c"]
+    return float(c.channel_width(r["Q"], r["S0"])) / (1.2 * c.critical_bank_stress() * years * YR)
+
+
+def base_steady(r, Qs):
+    """Steady state of the base model: slope at which the closure's self-formed
+    channel carries Qs, and its width and depth."""
+    c, Q = r["c"], r["Q"]
+    S = brentq(lambda S: float(c.sediment_discharge(Q, S)) - Qs, 1e-8, 1.0, xtol=1e-16)
+    return S, float(c.channel_width(Q, S)), float(c.channel_depth(S))
+
+
+def dynamic_steady(r, Qs, ratio):
+    """Steady state of the dynamic model in normal flow, computed apart from the
+    solver: bankfull (H = h), the width law in balance (k_w W = k_n N, with
+    ``ratio`` = k_w / k_n; ``np.inf`` for no narrowing), and the channel carrying
+    Qs. Wide-channel resistance, the closure's coefficient. Returns S, b, h."""
+    c, Q = r["c"], r["Q"]
+    K, tau_c, lam, eps = (c._resistance_coefficient(), c.critical_bank_stress(),
+                          c.lambda_p, c.epsilon)
+
+    def depth(b, S):
+        return (Q / (K * b * S ** 0.5)) ** 0.6
+
+    def law(b, S):                     # k_w W - k_n N, per unit k_n
+        h = depth(b, S)
+        widening = 2.0 * max(c.rho * c.g * h * S / (1 + eps) - tau_c, 0.0)
+        narrowing = float(c._unit_sediment_discharge(h, S)
+                          - c._unit_sediment_discharge(h / (1 + eps), S)) / (4 * (1 - lam) * h)
+        return ratio * widening - narrowing if np.isfinite(ratio) else widening
+
+    def width(S):
+        b_self = float(c.channel_width(Q, S))
+        if not np.isfinite(ratio):
+            return b_self
+        lo = b_self
+        while law(lo, S) <= 0:         # walk down to where the banks retreat
+            lo *= 0.99
+        return brentq(lambda b: law(b, S), lo, lo / 0.99, xtol=1e-13)
+
+    def excess(S):
+        b = width(S)
+        return b * float(c._unit_sediment_discharge(depth(b, S), S)) - Qs
+
+    S = brentq(excess, 0.05 * r["S0"], 20 * r["S0"], xtol=1e-16)
+    b = width(S)
+    return S, b, depth(b, S)
+
+
+def _to_steady(solver, dt=2e4 * YR, max_steps=400):
+    """Step until the valley floor no longer changes; returns the last change."""
+    last = np.inf
+    for _ in range(max_steps):
+        z = solver.z_f.copy()
+        solver.evolve(1, dt)
+        last = np.max(np.abs(solver.z_f - z))
+        if last < 1e-7:
+            break
+    return last
+
+
+def _steady_state(name, factor, years):
+    r = RIVERS[name]
+    solver = EvolvingChannelSolver(net(r, factor), r["c"], Xi=1.0,
+                                   k_w=k_w_for_widening_time(r, years))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        assert _to_steady(solver) < 1e-7
+    dx = r["X"][1] - r["X"][0]
+    S = (solver.z_t[:-1] - solver.z_t[1:]) / dx
+    return r, solver, S
+
+
+@pytest.mark.parametrize("name, factor, years", [
+    ("gravel", 2.0, 1e-4), ("gravel", 0.5, 1e-3), ("sand", 2.0, 1e-2), ("sand", 0.5, 1e-3)])
+def test_steady_state_is_the_one_computed_apart_from_the_solver(name, factor, years):
+    """After a change of supply the solver settles, everywhere along the reach, at
+    the slope, width and bank height of the steady state computed from the width
+    law and the transport law alone, and it is bankfull there."""
+    r, solver, S = _steady_state(name, factor, years)
+    S_p, b_p, h_p = dynamic_steady(r, load(r, factor), solver.k_w / solver.k_n)
+    H = solver.z_f - solver.z_t
+    assert np.allclose(S, S_p, rtol=1e-6)
+    assert np.allclose(solver.b, b_p, rtol=1e-6)
+    assert np.allclose(H, h_p, rtol=1e-6)
+    assert np.allclose(H, solver.h, rtol=1e-6)                    # bankfull, unasked
+    assert abs(S_p / r["S0"] - 1) > 0.1                           # the river did regrade
+
+
+@pytest.mark.parametrize("name, factor", [("gravel", 2.0), ("sand", 0.5)])
+def test_steady_state_approaches_the_base_models_as_the_banks_respond_faster(name, factor):
+    """The closure's equilibrium width is the limit of the width law for fast
+    widening: the steady slope, width and depth close on the base model's as k_w
+    grows, and reach it within 0.2 % at the fastest."""
+    errors = []
+    for years in (1e-3, 1e-4, 1e-6):
+        r, solver, S = _steady_state(name, factor, years)
+        S_b, b_b, h_b = base_steady(r, load(r, factor))
+        m = S.size // 2
+        errors.append(max(abs(S[m] / S_b - 1), abs(solver.b[m] / b_b - 1),
+                          abs((solver.z_f - solver.z_t)[m] / h_b - 1)))
+    assert errors[0] > errors[1] > errors[2]
+    assert errors[2] < 2e-3
