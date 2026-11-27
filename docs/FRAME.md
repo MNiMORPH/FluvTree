@@ -23,8 +23,14 @@ Stage 0 closed (guard test, now strict; known-error note on GRLP or SRLP with a 
 channel width is a fourth unknown per cell in `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, ...)`,
 with `critical_bank_stress()` on the closures; the initial channel is at the width law's own equilibrium and a
 start with none is refused (`analysis-stage1-width-state/`). AW, 2026-11-27: Diamond Fork's `k_E` does not
-constrain widening; the `k_n = 8 Xi` default stands. Suite: 205 passed. **Next action: stage 2, the benchmark
-against the base models (`tests/test_dynamic_against_base.py`), on AW's word.** AW's rulings on stage 1's choices
+constrain widening; the `k_n = 8 Xi` default stands. **Stage 2 run, not closed** (`analysis-stage2-benchmark/`; `tests/test_dynamic_against_base.py`; suite 212
+passed): steady states of both rivers match an independent calculation to 1e-9 and close on the base models as
+`k_w` grows; gravel transients are within 1.04 m of the finite-volume base model over 90 m. **Open defect: on the
+sand river the first step does not converge at 25-yr steps** (head node; near-singular first Newton step; a
+one-sided-derivative mismatch at the bankfull kink found, set aside in `one_sided_partials.patch` because it did
+not cure it; hypothesis in the README: aggradation widens the channel and the widening feeds the aggradation where
+the backwater length is many cells). **Next action: AW's word on whether to diagnose the sand defect now or carry
+it into stage 3, whose subject (a solve that fails at a kink) it shares; and D3.** AW's rulings on stage 1's choices
 (2026-11-27): (1) the refusal when the width law has no equilibrium: agreed, and the message must say what `k_w` or
 `k_n` would work (done, ac59b39; the limit is a channel narrower than 2:1, my proposal); (2) widening and narrowing
 only for the fraction of time the flow runs: "yes, absolutely"; intermittency should in truth depend on hydraulic

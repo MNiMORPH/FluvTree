@@ -107,7 +107,8 @@ The test river is gravel only; no sand river is in the test file yet.*
 - Needs from AW before it starts: D2 (which form of the noncohesive widening law, if any default mapping from
   OTTAR is offered; not needed if `k_w` is simply a required number).
 
-**Stage 2. The benchmark against the base models.**
+**Stage 2. The benchmark against the base models.** *Run 2026-11-27, not closed (4038dc4, 70114e8): steady states and gravel
+transients pass; sand transients do not converge at short steps (`analysis-stage2-benchmark/README.md`).*
 - Build: nothing in the solver. A benchmark script and tests.
 - Tests: steady normal flow, and a transient after a change of supply, dynamic against base, in the limit of fast
   exchange and fast widening. Reads: the profile (mean elevation), the width, the bank height against the flow
