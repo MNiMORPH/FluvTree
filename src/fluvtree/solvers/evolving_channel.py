@@ -14,10 +14,12 @@ gives the channel a bed of its own. Each cell has
   spreads what the notch cannot hold;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
-  of flow. From one section to the next the sediment follows the water: where the
-  floodplain's share of the discharge falls, that fraction of the floodplain's
-  load returns to the channel, and where it rises, that fraction of the channel's
-  load leaves it. The supply at a head arrives in a channel;
+  of flow. From one section to the next, where the floodplain's share of the
+  discharge falls, that fraction of the floodplain's load returns to the channel
+  with its water; where it rises, the water that leaves the channel does so from
+  above its banks and carries the concentration of that layer, by the Rouse
+  profile (``closure.load_above``). The supply at a head is divided as the head
+  section divides its own transport;
 - **an exchange** between them: a channel that migrates sideways cuts into a
   floodplain standing ``H`` above its bed and leaves a surface built to the water
   surface of the formative flow, ``h`` above its bed. With the migration rate of
