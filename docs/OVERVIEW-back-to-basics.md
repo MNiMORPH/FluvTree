@@ -7,6 +7,15 @@ goals that we developed of having more realistic channel and floodplain morphody
 **This is a proposal for AW's review, not a decision.** `FRAME.md` remains the record of state; this note is the
 map of what matters.
 
+**Revised by AW's decision of 2026-11-27 (later the same day).** Sect. 4 below had the channel width at the
+closure's equilibrium value in all three levels. That does not survive a backwater: at a low friction slope the
+relation narrows and deepens the channel without limit. AW's decision: the equilibrium-width relation is limited to
+the base GRLP and SRLP style models (level A), kept as benchmarks; levels B and C carry the width as a state and
+never call the relation during a run. Width dynamics therefore move from "parked" (Sect. 7) to core, and the
+coefficient count of the dynamic models is $\Xi$, $k_w$, and $k_n$ (default $8\,\Xi$). The 2:1 channel and the
+seed channel belong to the dynamic models only. Read Sects. 4, 5 and 7 with this in mind; `FRAME.md` holds the
+decision.
+
 ## 1. The goal, in two parts
 
 1. **Backwater hydraulics** in a long-profile model on a network: rivers that enter lakes, base-level rise, and

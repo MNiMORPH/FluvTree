@@ -83,6 +83,16 @@ dynamics and channel inception parked.
 
 ## Decisions AW has made (do not reopen without a new reason)
 
+**The split (AW, 2026-11-27).** The closure's equilibrium-width relation is limited to the base GRLP and SRLP
+style models (normal flow), which are kept as benchmarks. Every dynamic model (any backwater; channel and
+floodplain) carries its width as a state and must not call the relation during a run. Reason: evaluated at a
+backwater's low friction slope the relation narrows and deepens the channel without limit (gravel test river:
+103.687 m wide at a friction slope of 0.005, 7.064 m at 0.0005). The 2:1 channel and the seed (two grains wide, one
+grain deep) belong to the dynamic models only. As built on 2026-11-27 the code does NOT yet honor this: the plain
+backwater (`hydraulics.py`, width at the local depth), the floodplain backwater (width held from the start) and
+`EvolvingChannelSolver._section` (width at the friction slope) all use the relation. Width dynamics are therefore
+no longer parked.
+
 Valley confinement on by default, with his warning text when off. Solver names: `DiffusionSolver` (finite
 difference, GRLP/SRLP), `FiniteVolumeSolver`. Imposed width field `b_engineered`. Backwater before the non-erodible
 bed. Junctions share one water surface; supercritical flow deferred. Two cases in the code: equilibrium width with
