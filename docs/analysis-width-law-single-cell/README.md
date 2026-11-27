@@ -38,3 +38,15 @@ that can balance it is widening by excess bank stress in a straight channel. A m
 building bank with erosion of the opposite bank at a bend, which this one-dimensional law does not hold. If so, the
 relation $\Xi = k_n/8$ may describe the building bank of a migrating channel and still be the wrong default for
 the net change of width. Decision D3 of the plan; AW's to make.
+
+## AW's reply, 2026-11-27, and what it changes
+
+AW: "The diamond fork data do not constrain widening very well because that river was narrowing. So I would not take
+that value actually as representative. I think the problem is not the formulation, but is actually just the value
+being unrealistic." The middle column of the table above ($k_E$ = 3.4e-3) is therefore not evidence against the
+default. With fast noncohesive widening the default holds the width within 0.5 % of the closure's at field values
+of $\Xi$ (last column). The reading above stays a hypothesis without support from this trial; the default
+$k_n = 8\,\Xi$ stands, and D3 returns to the end of stage 2. What remains true as a property of the law: the
+width equilibrium sits near the closure's only when the bank retreat rate $U_w = k_w\tau_c$ is well above the
+migration rate $\dot\zeta$ (the design's "check that ties the two"), so a user's $k_w$ and $\Xi$ must be
+consistent with each other. No representative value of $k_E$ for noncohesive gravel is in hand.
