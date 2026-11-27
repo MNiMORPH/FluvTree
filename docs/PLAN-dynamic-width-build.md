@@ -109,7 +109,7 @@ The test river is gravel only; no sand river is in the test file yet.*
 
 **Stage 2. The benchmark against the base models.** *Run 2026-11-27 (4038dc4, 70114e8, db1a23d): steady states and transients pass on
 gravel and sand, except sand with supply doubled at steps of 1 to 25 yr, where the head channel fills: that case
-is stage 3's (`analysis-stage2-benchmark/README.md`). Closed on AW's word.*
+is stage 3's (`analysis-stage2-benchmark/README.md`). Closed 2026-11-27 (AW: "Okay, sounds good").*
 - Build: nothing in the solver. A benchmark script and tests.
 - Tests: steady normal flow, and a transient after a change of supply, dynamic against base, in the limit of fast
   exchange and fast widening. Reads: the profile (mean elevation), the width, the bank height against the flow
@@ -119,7 +119,9 @@ is stage 3's (`analysis-stage2-benchmark/README.md`). Closed on AW's word.*
 - Report to AW: the size of the offset for field values of $\Xi$, and whether the default $k_n = 8\,\Xi$ survives it
   (D3).
 
-**Stage 3. A channel that closes.**
+**Stage 3. A channel that closes.** *The order of work below is replaced by Sect. 8 of `NOTE-filling-channel.md`
+(2026-11-27), which adds the sand head channel at full exchange as a test case and the equilibrium test that
+decides which closed cells may reopen.*
 - This is the closing half of AW's seed channel (2026-11-27); stage 5 is the reopening half.
 - What is known (`analysis-weak-exchange/README.md`, correction): at steps of 0.02 yr the solver as committed closes
   the head cell in finite time, with every step converging. It fails at steps long enough to span the closure, and

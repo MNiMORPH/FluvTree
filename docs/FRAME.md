@@ -33,7 +33,8 @@ eliminating it from the Newton system (`_width`, `_reduced`; sand at 250-yr step
 50 yr and more, at 0.1 yr, with Xi >= 3, or with cells of 10 km and more): the closing channel of stage 3, met at
 Xi = 1 because the exchange per cell scales with cell length over channel width. The filling is in the equations (two step lengths agree; with fast
 banks a rise of the bed widens the channel and the eroded banks return about what the rise stored, so the solver's
-first short-step correction for a surplus lowers the bed: `storage_sign_output.txt`). The reopening is not shown. Suite: 215 passed. **Next action: AW's word to close stage 2 and begin stage 3; D3.**
+first short-step correction for a surplus lowers the bed: `storage_sign_output.txt`). The reopening is not shown. Suite: 215 passed. **Stage 2 closed. The account of it for a reader, and the order of work of stage 3: `docs/NOTE-filling-channel.md`.
+Next action: on AW's word, stage 3 beginning with the short check of that note's Sect. 8. Open with AW: D3; D1.**
 AW's rulings on stage 1's choices
 (2026-11-27): (1) the refusal when the width law has no equilibrium: agreed, and the message must say what `k_w` or
 `k_n` would work (done, ac59b39; the limit is a channel narrower than 2:1, my proposal); (2) widening and narrowing
