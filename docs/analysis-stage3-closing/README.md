@@ -10,6 +10,8 @@ solver it was last run on. Rivers: `tests/test_dynamic_against_base.py`.
 | `gravel_closure.py` | a gravel channel with no exchange filling to the notch and going on | 93dd6df |
 | `sweep.py` | aggradation on both rivers across the exchange strengths, two-fold and five-fold supply | 29a6db0 (run while other jobs were running; each run has 20 s of wall time) |
 | `which_cause.py` | the sand head-cell run with each part of the arrival rule switched off in turn | 29a6db0 |
+| `fill_steepen_reopen.py`, outputs `fill_steepen_reopen_{sand_0.1,sand_0,gravel_0.01}.txt` | weak exchange under a doubled supply, steps of 1 yr halved on a failed solve: filling, steepening, reopening | 771d9fc (same solver code as 93dd6df) |
+| `spill_trial.py` (no output file; result below) | trial of letting the load leave from the top of the column down where a channel ends in a filled cell | 771d9fc |
 
 ## What was done, in order
 
@@ -29,6 +31,33 @@ solver it was last run on. Rivers: `tests/test_dynamic_against_base.py`.
    stands above 0.84 of the depth, so the channel's load now stays in it. I expected the head channel to fill
    under this rule. It does not: bank height over flow depth falls to 0.66 at 2.4 yr and turns back (0.75 at
    6 yr), the two step lengths agreeing, and the transient stays within 0.015 m of the base model.
+
+## Weak exchange: fill, steepen, reopen? (AW, 2026-11-27: "I would expect the channels to fully fill. Then, the
+topography should steepen. Then, they should cut back in the notch on the steeper topography. I wonder if these
+would require shorter time steps, further iterations, or something else. Test them.")
+
+Measured (`fill_steepen_reopen_*.txt`), supply doubled, 330 s of wall time each:
+
+- **Sand, Xi = 0.1:** runs, to 634 yr in 689 steps with 91 failed solves (each a halving of a 1-yr step as a cell
+  closes). Cells fill to the notch from 4.5 yr; the valley-floor slope over the first five cells rises to 2.73
+  times its start. No notch reopens (0 cells). The notch cells are every second cell: 2, 4, ..., 44.
+- **Sand, Xi = 0:** the same: to 720 yr in 753 steps, 64 failed solves; notch cells 0, 2, ..., 54; slope 2.79
+  times its start; none reopens.
+- **Gravel, Xi = 0.01:** the head cell fills at 0.125 yr; the run then crawls (0.954 yr after 1,201 steps and
+  1,216 failed solves, steps near 5e-4 yr). At 0.914 yr the head cell's sheet is at 0.951 of the threshold of
+  motion on a friction slope of 0.01386 (start: 0.005) and carries nothing; its floodplain has risen 1.346 m while
+  the cells below have lowered by 0.10 m and less.
+
+So the sand runs of the sweep were slow at the sweep's long steps and not failing; they need steps short enough
+to take one closure at a time. The gravel run is something else, at the sheet's threshold of motion; not diagnosed.
+
+The alternation of notch and channel cells is at the scale of the grid. State at 100 yr (Xi = 0.1): a channel
+cell carries 1.0866 m3/s in its channel and the notch cell below carries 1.0556 m3/s as a sheet and nothing in its
+notch. Hypothesis, not tested: the channel's load arrives in the notch below (water leaving a channel takes only
+what stands above the banks, though here all of the water leaves), which keeps that notch filled, and the sheet's
+load then funnels into the next channel. `spill_trial.py` tried the extension (water taken from the top of the
+column down, so that all of the load leaves where all of the water does), with the committed Jacobian: the run
+stalled at 4 yr with 200 failed solves before any cell closed. Inconclusive.
 
 ## Open
 
