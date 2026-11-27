@@ -10,6 +10,18 @@ evolve inside its valley, so that lakes and backwaters fill realistically, while
 assumptions hold. The physics stays in the closures; general code owns geometry and numerics. AW's research runs
 (MississippiTerraces) will move to this once it surpasses the frozen sand branch.
 
+**How the work came to be what it is (AW's own account, 2026-11-27).** It began as the backwater, "one of 4 or so
+steps to create a more modern river long profile tool", continuing models he had written and concepts he already
+understood. The backwater exposed an inconsistency between an equilibrium hydraulic geometry and changing shear
+stresses: where the stress drops, the equilibrium relation gives "unrealistic, deep, narrow channels" (the gravel
+test river: 103.687 m wide at a friction slope of 0.005, 7.064 m at 0.0005), and the thalweg then forms an adverse
+slope (`NOTE-grlp-geometry-response.md`, `DESIGN-thalweg-and-floodplain.md`). Hence "we had to separate the channel
+and floodplain elevations in a way that was different from what we did inside GRLP and SRLP", and the work since
+has been how to do that well: width as a state, the notch, and where arriving sediment goes. The partitioning of
+sediment between channel and floodplain, with dynamic width and depth, is a project he had long considered; the
+long profile is a step beyond it. On this project the physics was not known in advance. AW: "I think we're finally
+close to the end."
+
 **Map of what is core and what is parked (proposal for AW, 2026-11-27): `docs/OVERVIEW-back-to-basics.md`.** Three
 levels: GRLP; GRLP with backwater; channel and floodplain with `Xi`. Width at equilibrium in all three; width
 dynamics and channel inception parked.
