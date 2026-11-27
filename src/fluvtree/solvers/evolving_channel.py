@@ -7,10 +7,17 @@ gives the channel a bed of its own. Each cell has
 
 - a **thalweg** ``z_t`` (the channel bed, continuous along the river, which the water
   flows over), a **floodplain** ``z_f``, and a **channel width** ``b``; the bank
-  height is ``H = z_f - z_t >= 0`` and the valley width ``B`` is given;
+  height is ``H = z_f - z_t`` and the valley width ``B`` is given. The channel
+  never disappears: its bank is never lower than one grain, and it is never
+  narrower than twice its bank height. A channel that has filled is that notch,
+  and the rest of its cell is one surface, over which the whole-cell balance
+  spreads what the notch cannot hold;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
-  of flow; all of the sediment arrives along the channel;
+  of flow. From one section to the next the sediment follows the water: where the
+  floodplain's share of the discharge falls, that fraction of the floodplain's
+  load returns to the channel, and where it rises, that fraction of the channel's
+  load leaves it. The supply at a head arrives in a channel;
 - **an exchange** between them: a channel that migrates sideways cuts into a
   floodplain standing ``H`` above its bed and leaves a surface built to the water
   surface of the formative flow, ``h`` above its bed. With the migration rate of
@@ -471,6 +478,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         converge to ``tol`` [m] is retaken as two steps of half the length (up to 12
         times), and then accepted with a warning. ``last_substeps`` holds the number
         of steps that the last of the ``nt`` was taken in (1: no halving)."""
+        # The two bounds of the channel are part of the solve: the width in
+        # ``_width``, the bank height in the floodplain's row of ``_system``.
         for _ in range(int(nt)):
             self.last_substeps = 0
             self._advance(dt, tol, max_iter, 0)
@@ -587,9 +596,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return zt, zf, h, b, norm < tol, norm
 
     def _finish_step(self):
-        """After a step: hold the bank height at or above zero (a channel filled
-        past its banks becomes one surface with its floodplain, at the mean
-        elevation, which conserves the bed material of the cell)."""
+        """After a step: refuse a channel as wide as its valley. (The lower bound of
+        the bank height is held inside the solve; the merging below is a guard that
+        a converged step does not reach.)"""
         B = self._Bn
         self._check_width(self.b)
         over = self.z_t > self.z_f
