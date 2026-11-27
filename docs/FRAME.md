@@ -75,7 +75,8 @@ Valley confinement on by default, with his warning text when off. Solver names: 
 difference, GRLP/SRLP), `FiniteVolumeSolver`. Imposed width field `b_engineered`. Backwater before the non-erodible
 bed. Junctions share one water surface; supercritical flow deferred. Two cases in the code: equilibrium width with
 no backwater, and an evolving channel with or without backwater. Track the thalweg in the evolving case. Bed
-material only; fines deferred. Backward Euler for the evolving case. `Xi` required, no default, with the table of
+material only; fines deferred. Backward Euler for the evolving case. `k_n` optional: when not given it defaults
+to a function of `Xi` (proposed: 8 Xi; `NOTE-narrowing-and-exchange.md`, Sect. 3a). `Xi` required, no default, with the table of
 2013 values. The widening parameter is the **widening coefficient**. A new channel starts at 2:1. The arithmetic
 cell mean is "a convenient default, not principled". GRLP's upstream sediment import after a base-level rise is a
 known normal-flow limitation: GRLP issue #26, closed as not planned.

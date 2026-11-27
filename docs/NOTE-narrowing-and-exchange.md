@@ -1,6 +1,6 @@
 # How the exchange coefficient and the narrowing coefficient relate
 
-Status: **documentation of a relation that is a hypothesis** (2026-11-27). $\Xi$ is in the code (required input of
+Status: **documentation of a relation that is a hypothesis, adopted by AW as the default** (2026-11-27; Sect. 3a). $\Xi$ is in the code (required input of
 `EvolvingChannelSolver`); $k_n$ is designed and not yet built (step 3 of `DESIGN-evolving-channel.md`). Numbers here
 are from `analysis-narrowing-vs-exchange/kn_xi.py` and `analysis-migration-field-data/xi_output.txt`.
 
@@ -63,6 +63,35 @@ bankfull has $\Xi \le 1/8 = 0.125$ ($c = 2$) or $1/4$ ($c = 1$). The sideways gr
 What makes this a hypothesis: (1) that the building bank of a migrating channel is built by this process alone, with
 no suspended load; (2) the value of $c$; (3) that $k_n$ calibrated with OTTAR's transport law carries over to
 FluvTree's.
+
+## 3a. In FluvTree: one coefficient by default (AW, 2026-11-27)
+
+AW: "I like the idea of combining the definitions. Perhaps we can keep the possibility to have them be separate, but
+when k_n is not defined, then it defaults to a function of Xi."
+
+So when the width dynamics are built (step 3 of `DESIGN-evolving-channel.md`):
+
+- `Xi` is required, as now.
+- `k_n` is optional. **When it is not given, $k_n = 8\,\Xi$**, and the narrowing law becomes
+
+$$\dot\delta = \frac{\Xi\,\Delta q_s}{(1-\lambda_p)\,H} \ \text{(one bank)}, \qquad
+N_b = \frac{2\,\Xi\,\Delta q_s}{(1-\lambda_p)\,H} \ \text{(the channel)} .$$
+
+  $\Xi$ is then the share of the downstream bed load that builds a bank, and for a gravel channel at bankfull the
+  building bank advances at the migration rate $\dot\zeta$.
+- When `k_n` is given, it is used as in Sect. 1 and the two are independent.
+
+Proposals in this that are not AW's words, for him to accept or change:
+
+1. The function is $k_n = 8\,\Xi$ ($c = 2$: each bank receives its own eighth). With $c = 1$ it would be
+   $4\,\Xi$.
+2. No cap. $\Xi > 1/8$ gives $k_n > 1$, outside OTTAR's stated range of 0 to 1. It is allowed, as the multi-thread
+   case in which more than two banks build; at $\Xi = 1$ narrowing is fast, in keeping with GRLP's channel that is
+   always at its equilibrium width.
+3. The definition of $\Xi$ in the migration and exchange laws does not change (it stays that of Wickert et al.,
+   2013, with $q_s$ and $h$). The alternative, to write migration with $\Delta q_s$ and $H$ as well, would draw the
+   sand and gravel field values together (Chippewa 0.011, Powder 0.0228, against 0.00404 and 0.00835) and would
+   change what $\Xi$ means for sand; held until the sand rows are better.
 
 ## 4. Against the numbers
 
