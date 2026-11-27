@@ -23,6 +23,10 @@ and this ``conductance_exponent`` off the closure rather than hard-coding them.
 
 import numpy as np
 
+#: Gauss-Legendre nodes and weights on (0, 1), for the Rouse integrals
+_GAUSS = (0.5 * (np.polynomial.legendre.leggauss(48)[0] + 1.0),
+          0.5 * np.polynomial.legendre.leggauss(48)[1])
+
 
 class TransportClosure(object):
     """
@@ -155,6 +159,60 @@ class TransportClosure(object):
         the bank stress exceeds it."""
         raise NotImplementedError(
             "%s has no critical bank stress" % type(self).__name__)
+
+    # Where the load is in the water column. The transport law gives the sediment
+    # discharge of a section and not its height above the bed; the Rouse profile
+    # gives that, and so the part of a channel's load that stands above its banks.
+
+    #: kinematic viscosity of water [m^2/s]
+    nu = 1.0e-6
+    #: von Karman's constant
+    kappa = 0.41
+    #: height of the base of the Rouse profile, as a fraction of the flow depth
+    rouse_reference_height = 0.05
+
+    def settling_velocity(self):
+        """Settling velocity [m/s] of the grain size ``D`` (Ferguson and Church,
+        2004, with their constants for natural grains, 18 and 1.0)."""
+        RgD = self.R * self.g * self.D
+        return RgD * self.D / (18.0 * self.nu + np.sqrt(0.75 * RgD * self.D ** 2))
+
+    def rouse_number(self, R_h, S):
+        """``w_s / (kappa u_*)`` with ``u_* = (g R_h S)**0.5``."""
+        with np.errstate(divide="ignore"):
+            return self.settling_velocity() / (
+                self.kappa * np.sqrt(self.g * R_h * np.maximum(S, 0.0)))
+
+    def load_above(self, eta, R_h, S):
+        """Of the load of a flow at hydraulic radius ``R_h`` and slope ``S``, the
+        part carried above the height ``eta`` (a fraction of the flow depth), and
+        the mean concentration of that upper layer as a multiple of the mean
+        concentration of the whole flow.
+
+        The load is distributed over the depth by the Rouse profile from
+        ``rouse_reference_height`` upwards, and the velocity is taken as uniform
+        over the depth. Both are zero at and above the water surface."""
+        a = self.rouse_reference_height
+        eta = np.atleast_1d(np.asarray(eta, dtype=float))
+        P = np.broadcast_to(self.rouse_number(R_h, S), eta.shape)
+        lo = np.clip(eta, a, 1.0)
+        x, w = _GAUSS
+
+        def integral(e0):
+            # from e0 to the surface, in the logarithm of the height
+            l0 = np.log(e0)[:, None]
+            e = np.exp(l0 * (1.0 - x[None, :]))
+            with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                c = ((1.0 - e) / e * (a / (1.0 - a))) ** P[:, None]
+            return np.sum(w[None, :] * np.nan_to_num(c) * e, axis=1) * (-l0[:, 0])
+
+        total = integral(np.full(eta.shape, a))
+        above = integral(lo)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            part = np.where(total > 0, above / np.where(total > 0, total, 1.0), 0.0)
+            layer = 1.0 - np.clip(eta, 0.0, 1.0)           # its share of the water
+            ratio = np.where(layer > 0, part / np.where(layer > 0, layer, 1.0), 0.0)
+        return part + 0.0, ratio
 
     def _unit_sediment_discharge(self, R_h, S):
         """Sediment discharge per unit bed width at hydraulic radius ``R_h`` and
