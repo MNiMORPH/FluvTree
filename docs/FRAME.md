@@ -10,6 +10,10 @@ evolve inside its valley, so that lakes and backwaters fill realistically, while
 assumptions hold. The physics stays in the closures; general code owns geometry and numerics. AW's research runs
 (MississippiTerraces) will move to this once it surpasses the frozen sand branch.
 
+**Map of what is core and what is parked (proposal for AW, 2026-11-27): `docs/OVERVIEW-back-to-basics.md`.** Three
+levels: GRLP; GRLP with backwater; channel and floodplain with `Xi`. Width at equilibrium in all three; width
+dynamics and channel inception parked.
+
 ## Which artifact plays which role
 
 - `~/models/FluvTree` : checked out on `feature/valley-wall-width`, **FROZEN**. The research runs import its `src`
