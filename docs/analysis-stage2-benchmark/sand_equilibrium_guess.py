@@ -1,3 +1,11 @@
+"""AW, 2026-11-27: "Sand-bed channels are generally very dynamic. If you need a first
+guess, a good first guess is generally whatever the next equilibrium is."
+Trial on the failing case (sand, supply doubled, Xi = 1, solver at db1a23d): the
+first guess of a step is the solution of a longer step from the same old state
+(which lies near the next equilibrium), stepped down by fours to the target step.
+Printed per stage: step length, converged or not, Newton iterations, lowest bank
+height / flow depth over the nodes, width at the head [m].
+"""
 import sys, warnings, time, numpy as np
 
 from rivers import RIVERS, YR, net, k_w_for_widening_time
