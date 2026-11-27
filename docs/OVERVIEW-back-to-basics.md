@@ -92,7 +92,10 @@ first thing that step 2 will show, and it is what would bring width dynamics bac
   when $k_n$ is left to its default $8\,\Xi$. AW, 2026-11-27: the combination "seems like a reasonable simplification,
   although not always necessary". It is best supported for gravel (`NOTE-narrowing-and-exchange.md`).
 
-## 6. Scoping: two numbers per river, before any more building
+## 6. Scoping: two numbers per river (deferred)
+
+**AW, 2026-11-27: this can wait; the focus is building the tool.** These numbers say which cell of the grid a given
+river needs. They do not change what is built, so they belong to applying the model, not to building it.
 
 1. **Does backwater matter?** Backwater length, flow depth over slope, against the length of the reach.
 2. **Does the channel keep up with its valley?** Reworking time, valley width over migration rate with
@@ -118,7 +121,7 @@ level C. Whether they come before it depends on what the terrace research is wai
 
 ## 9. Order of work proposed
 
-1. The two scoping numbers for the research rivers (Sect. 6).
+1. (Deferred by AW: the scoping numbers of Sect. 6.)
 2. AW's review of the stack from the bottom: width, then backwater, then the compound channel. These are levels A
    and B, and they are the goal's first half.
 3. Level C: weak exchange, then exchange under a backwater. Stop and look.
