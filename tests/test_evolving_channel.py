@@ -159,7 +159,7 @@ def test_width_holds_where_the_stress_is_below_both_thresholds():
     assert np.array_equal(solver.b, b)
 
 
-def test_coefficients_are_required_and_bad_starts_are_refused():
+def test_coefficients_are_required_and_a_valley_filling_channel_is_refused():
     with pytest.raises(TypeError):
         EvolvingChannelSolver(_net(), GRAVEL)                     # no default for Xi
     with pytest.raises(TypeError):
@@ -172,11 +172,37 @@ def test_coefficients_are_required_and_bad_starts_are_refused():
         EvolvingChannelSolver(_net(), GRAVEL, Xi=1.0, k_w=1.0, k_n=-1.0)
     with pytest.raises(NotImplementedError, match="as wide as its valley"):
         EvolvingChannelSolver(_net(valley=60.0), GRAVEL, Xi=1.0, k_w=1.0)
-    # banks that build (k_n = 8 Xi) faster than they can retreat: no equilibrium
-    with pytest.raises(ValueError, match="no equilibrium"):
-        EvolvingChannelSolver(_net(), GRAVEL, Xi=1.0, k_w=1.142e-7)
 
 
 def test_narrowing_coefficient_defaults_to_eight_xi():
     assert EvolvingChannelSolver(_net(), GRAVEL, Xi=0.05, k_w=1.0).k_n == pytest.approx(0.4)
     assert EvolvingChannelSolver(_net(), GRAVEL, Xi=0.05, k_w=1.0, k_n=0.01).k_n == 0.01
+
+
+def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
+    """Banks that build (k_n) faster than they can retreat (k_w) narrow the channel
+    past twice its depth. The solver refuses, and the limits that it states are the
+    real ones: just above its k_w the solver starts, at a channel just wider than
+    2:1, and just below it does not; and the ratios it gives for 90 % and 99 % of
+    the self-formed width produce those widths."""
+    import re
+    Xi = 0.0344
+    with pytest.raises(ValueError, match="no equilibrium") as refusal:
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.142e-7)
+    text = str(refusal.value)
+    k_w_min = float(re.search(r"give k_w above ([0-9.e+-]+)", text).group(1))
+    k_n_max = float(re.search(r"or k_n below ([0-9.e+-]+)", text).group(1))
+    r90, r99 = (float(v) for v in re.search(
+        r"needs k_w / k_n of ([0-9.e+-]+) m/\(Pa s\), and one at 99 %, ([0-9.e+-]+)",
+        text).groups())
+    with pytest.raises(ValueError, match="no equilibrium"):
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=0.98 * k_w_min)
+    started = EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.02 * k_w_min)
+    assert 2.0 < started.b[0] / started.h[0] < 2.5
+    with pytest.raises(ValueError, match="no equilibrium"):
+        EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.142e-7, k_n=1.02 * k_n_max)
+    EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.142e-7, k_n=0.98 * k_n_max)
+    b_self = GRAVEL.channel_width(Q, S0)
+    for ratio, share in ((r90, 0.90), (r99, 0.99)):
+        solver = EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=ratio * 8 * Xi)
+        assert solver.b[0] / b_self == pytest.approx(share, abs=2e-3)
