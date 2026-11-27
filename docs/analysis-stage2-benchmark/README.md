@@ -5,6 +5,14 @@ Scripts and their outputs: `steady.py` / `steady_output.txt`; `transient.py` / `
 `tests/test_dynamic_against_base.py` (re-exported by `rivers.py`). Solver at db1a23d unless a line says otherwise. All numbers below are from the
 output files.
 
+**Superseded in part, 2026-11-27 (later).** The sections below on the sand failure were written before stage 3
+found that the head channel's filling came from the routing of sediment (it stayed in the channel when the water
+left it). With the sediment following the water (eaaa9a9) the head channel does not fill and every step length
+converges. `steady_output.txt`, `transient_output.txt` and `sand_closing_head_output.txt` here have been
+regenerated with the solver at 76617c9; `sand_fine_steps_output.txt`, `storage_sign_output.txt`,
+`sand_equilibrium_guess_output.txt`, `sand_first_step_output.txt` and the 'filling' numbers quoted below are from
+the solver at db1a23d and describe that system. Current account: `../NOTE-filling-channel.md`.
+
 ## Measured
 
 **Steady state (both rivers, supply doubled and halved, $\Xi = 1$, $k_n = 8\,\Xi$).**

@@ -18,31 +18,36 @@ dynamics and channel inception parked.
 Stages 0 to 6, the tests of each, the risks, and the decisions D1 to D5. Nothing in it is built. The "Next actions"
 list below predates it; the plan supersedes that list.
 
-**State of the build, 2026-11-27.** Branch `feature/dynamic-width` (on `feature/evolving-channel`), local only.
-Stage 0 closed (guard test, now strict; known-error note on GRLP or SRLP with a backwater). **Stage 1 closed:** the
-channel width is a fourth unknown per cell in `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, ...)`,
-with `critical_bank_stress()` on the closures; the initial channel is at the width law's own equilibrium and a
-start with none is refused (`analysis-stage1-width-state/`). AW, 2026-11-27: Diamond Fork's `k_E` does not
-constrain widening; the `k_n = 8 Xi` default stands. **Stage 2 run, not closed** (`analysis-stage2-benchmark/`; `tests/test_dynamic_against_base.py`; suite 212
-passed): steady states of both rivers match an independent calculation to 1e-9 and close on the base models as
-`k_w` grows; gravel transients are within 1.04 m of the finite-volume base model over 90 m. **The sand defect, diagnosed
-2026-11-27** (`analysis-stage2-benchmark/README.md`): (1) fast banks made the width equation a constraint that
-Newton's steps left; fixed at db1a23d by solving each cell's width equation exactly at every trial state and
-eliminating it from the Newton system (`_width`, `_reduced`; sand at 250-yr steps: 31 of 70 solves failed before,
-0 of 8 now); (2) with supply doubled the head channel fills within years (fails at 1 to 25-yr steps; converges at
-50 yr and more, at 0.1 yr, with Xi >= 3, or with cells of 10 km and more): the closing channel of stage 3, met at
-Xi = 1 because the exchange per cell scales with cell length over channel width. The filling is in the equations (two step lengths agree; with fast
-banks a rise of the bed widens the channel and the eroded banks return about what the rise stored, so the solver's
-first short-step correction for a surplus lowers the bed: `storage_sign_output.txt`). The reopening is not shown. Suite: 215 passed. **Stage 2 closed. The account of it for a reader, and the order of work of stage 3: `docs/NOTE-filling-channel.md`.
-Next action: on AW's word, stage 3 beginning with the short check of that note's Sect. 8. Open with AW: D3; D1.**
-AW's rulings on stage 1's choices
-(2026-11-27): (1) the refusal when the width law has no equilibrium: agreed, and the message must say what `k_w` or
-`k_n` would work (done, ac59b39; the limit is a channel narrower than 2:1, my proposal); (2) widening and narrowing
-only for the fraction of time the flow runs: "yes, absolutely"; intermittency should in truth depend on hydraulic
-geometry, and a full daily hydrograph is a possible later step; (3) "We can never have channels shallower than 1
-grain depth"; no channel at all is, he believes, not an option, and the one-grain channel is the minimum; (4) the
-scaling of the width residual: explained to him, not ruled on.
-Old analysis scripts (`analysis-weak-exchange/*.py`) use the solver's earlier signature and need `k_w` to run.
+**State of the build, 2026-11-27, end of day.** Branch `feature/dynamic-width` (on `feature/evolving-channel`),
+local only; tip 76617c9 plus documents; suite 219 passed. **Read `docs/NOTE-filling-channel.md` first: it is the
+current account.** Stages 0, 1, 2 closed. **Stage 3 in progress** (`analysis-stage3-closing/README.md`).
+
+What the solver is now: `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, ...)`; unknowns of the Newton
+iteration `(z_t, z_f, h)`, with the width of each cell solved exactly on its own equation at every trial state
+(`_width`) and differenced through its root in the Jacobian; two lower bounds inside the solve (width at least
+twice the bank height; bank height at least one grain, as a complementarity in the floodplain's row); sediment
+routed between sections with the water that moves between channel and floodplain; `last_substeps`,
+`last_iterations`; start refused, with the workable `k_w` and `k_n` stated, if the width law has no equilibrium
+wider than 2:1.
+
+AW's rulings today: equilibrium relation only in the base models; Diamond Fork's `k_E` not representative, `k_n = 8
+Xi` stands; refusal at the start agreed, with guidance (done); widening and narrowing only while the flow runs
+(hydrograph a possible later step); "We can never have channels shallower than 1 grain depth"; a first guess for
+sand is the next equilibrium; closed cells reopen if their equilibrium has a channel (agreed; now implicit in the
+bounds); the convergence variable to be examined later (plan, parked items); "take it through your best course of
+action here in stage 3".
+
+**Mine, awaiting AW:** the routing rule (sediment follows the water between sections); the 2:1 lower bound on
+width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
+numbers); the scaling of the width residual; tolerance 1e-6 m.
+
+**Next actions:** (1) diagnose the stopped runs of `analysis-stage3-closing/sweep_output.txt` (sand at Xi <= 0.1;
+gravel at Xi = 0), first checking whether they are slow or failing; (2) run the reopening of a notch; (3) a
+channel that reaches its valley walls (now refused); then stage 4, the backwater.
+
+**Corrections made today that a reader of older notes must know:** the "filling head channel" and the
+"aggradation feeds widening" feedback of the first `NOTE-filling-channel.md` and of
+`analysis-stage2-benchmark/README.md` belonged to the old routing.
 
 ## Which artifact plays which role
 

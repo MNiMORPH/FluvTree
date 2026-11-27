@@ -119,7 +119,8 @@ is stage 3's (`analysis-stage2-benchmark/README.md`). Closed 2026-11-27 (AW: "Ok
 - Report to AW: the size of the offset for field values of $\Xi$, and whether the default $k_n = 8\,\Xi$ survives it
   (D3).
 
-**Stage 3. A channel that closes.** *The order of work below is replaced by Sect. 8 of `NOTE-filling-channel.md`
+**Stage 3. A channel that closes.** *In progress 2026-11-27 (3101596, 7f14146, eaaa9a9): the notch and the routing
+are in; `analysis-stage3-closing/README.md` lists what is open.* *The order of work below is replaced by Sect. 8 of `NOTE-filling-channel.md`
 (2026-11-27), which adds the sand head channel at full exchange as a test case and the equilibrium test that
 decides which closed cells may reopen.*
 - This is the closing half of AW's seed channel (2026-11-27); stage 5 is the reopening half.
