@@ -114,9 +114,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
-    gives the channel bed instead. If the width law has no equilibrium there (the
-    banks cannot retreat as fast as ``k_n`` builds them), the solver refuses to
-    start. Widening and narrowing act for the fraction of time ``intermittency``. After each :meth:`evolve` the fields ``z`` (floodplain),
+    gives the channel bed instead. If the width law has no equilibrium there wider
+    than twice its depth (the banks cannot retreat as fast as ``k_n`` builds them),
+    the solver refuses to start, and says what ``k_w`` or ``k_n`` would have to be. Widening and narrowing act for the fraction of time ``intermittency``. After each :meth:`evolve` the fields ``z`` (floodplain),
     ``thalweg``, ``b``, ``bank_height``, ``h``, ``water_surface``, ``overbank`` and
     ``Q_s_channel`` are written to the network.
     """
@@ -178,26 +178,55 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # width law's own equilibrium, W = N, for normal flow on the initial bed.
         b_hi = np.minimum(c.channel_width(self._Qn, S), 0.999 * self._Bn)
 
-        def rate(b):
+        def section(b):
             h = c.flow_depth_fixed_width(self._Qn, S, b)
-            H = np.where(given, zf - zt, h)
-            return self._section(h, H, b)["dbdt"], h
+            return self._section(h, np.where(given, zf - zt, h), b), h
+
+        def rate(b):
+            sec, h = section(b)
+            return sec["dbdt"], h
 
         # the widest width at which the banks still retreat, searched downwards
-        # from the bracket, then refined by bisection in log b
+        # from the bracket as far as a channel twice as wide as it is deep (the
+        # narrowest the model holds), then refined by bisection in log b
         lo, hi = b_hi.copy(), b_hi.copy()
         found = rate(b_hi)[0] > 0                          # wants to be wider still
+        # narrowing over widening, each per unit of its coefficient: the banks can
+        # hold a width only where k_w / k_n exceeds it
+        need = np.full(self._n, np.inf)
         for f in 10.0 ** (-4.0 * np.arange(1, 201) / 200.0):
             trial = f * b_hi
-            new = ~found & (rate(trial)[0] > 0)
+            sec, h = section(trial)
+            channel = trial >= 2.0 * h                     # no narrower than 2:1
+            new = ~found & channel & (sec["dbdt"] > 0)
             lo = np.where(new, trial, lo)
             hi = np.where(found | new, hi, trial)
             found |= new
+            with np.errstate(divide="ignore", invalid="ignore"):
+                need = np.minimum(need, np.where(
+                    channel & (sec["widening"] > 0),
+                    sec["narrowing"] / sec["widening"], np.inf))
         if not found.all():
+            bad = ~found
+
+            def needed(fraction):          # k_w / k_n that holds this share of b_hi
+                sec = section(fraction * b_hi)[0]
+                return float(np.max((sec["narrowing"] / sec["widening"])[bad]))
+
+            ratio = float(np.max(need[bad]))
+            fix = "give k_w above %.4g m/(Pa s)" % (ratio * self.k_n)
+            if self.k_w > 0:
+                fix += (", or k_n below %.4g (with the default k_n = 8 Xi, Xi below "
+                        "%.4g)" % (self.k_w / ratio, self.k_w / ratio / 8.0))
             raise ValueError(
-                "the width law has no equilibrium on the initial bed: with these "
-                "k_w and k_n the banks build faster than they can retreat. Raise "
-                "k_w, or give a smaller k_n (its default is 8 Xi).")
+                "the width law has no equilibrium on the initial bed: the banks "
+                "build (k_n = %.4g) faster than they can retreat (k_w = %.4g "
+                "m/(Pa s)), and the channel would narrow past twice its depth, the "
+                "narrowest channel the model holds. On this bed that needs k_w / "
+                "k_n above about %.4g m/(Pa s): %s. A channel at 90 %% of its "
+                "self-formed width needs k_w / k_n of %.4g m/(Pa s), and one at "
+                "99 %%, %.4g m/(Pa s)."
+                % (self.k_n, self.k_w, ratio, fix, needed(0.90), needed(0.99)))
         for _ in range(60):
             mid = np.sqrt(lo * hi)
             up = rate(mid)[0] > 0                          # still widening: root above
@@ -261,12 +290,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # is built over is never lower than one grain.
         Hb = np.maximum(Hp, c.D)
         tau_beta = c.rho * c.g * R_c * S_f / (1.0 + c.epsilon)
-        widening = 2.0 * self.k_w * np.minimum(h, Hb) / Hb \
-            * np.maximum(tau_beta - self._tau_c, 0.0)
-        narrowing = self.k_n * (q_bed - c._unit_sediment_discharge(
+        widening = 2.0 * np.minimum(h, Hb) / Hb \
+            * np.maximum(tau_beta - self._tau_c, 0.0)       # per unit k_w
+        narrowing = (q_bed - c._unit_sediment_discharge(
             R_c / (1.0 + c.epsilon), S_f)) / (4.0 * (1.0 - self.lambda_p) * Hb)
-        dbdt = self.intermittency * (widening - narrowing)
-        return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt)
+        dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
+        return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt,
+                    widening=widening, narrowing=narrowing)
 
     def _section_with_partials(self, h, H, b):
         """The section at ``(h, H, b)`` and the derivatives of each of its outputs
