@@ -1,0 +1,14 @@
+
+gravel river
+supply    dt    n  head dz |  dyn-FV dyn-dif  FV-dif | mean-FV mean-dif | b/b_FV            | H/h
+   2.0   250    8    89.30 |   1.038   4.370   3.331 |   1.172    4.504 | 0.9988..1.0040 | 0.9981..1.0000
+   2.0    25   80    90.57 |   1.041   3.183   2.142 |   1.175    3.317 | 0.9988..1.0042 | 0.9982..1.0000
+   0.5   250    8   -46.20 |   0.485   2.299   1.814 |   0.374    2.188 | 0.9969..0.9997 | 1.0000..1.0014
+   0.5    25   80   -46.88 |   0.486   1.665   1.179 |   0.375    1.554 | 0.9969..0.9997 | 1.0000..1.0014
+
+sand river
+supply    dt    n  head dz |  dyn-FV dyn-dif  FV-dif | mean-FV mean-dif | b/b_FV            | H/h
+   2.0   250    8    24.88 |   0.217   0.514   0.728 |   0.637    1.190 | 1.0005..1.0105 | 0.9907..0.9999
+   2.0    25   80  the dynamic solver did not converge in step 1 (RuntimeWarning; 60-s budget per run)
+   0.5   250    8   -11.75 |   0.029   0.372   0.343 |   0.570    0.558 | 0.9946..1.0001 | 1.0001..1.0035
+   0.5    25   80  the dynamic solver did not converge in step 1 (RuntimeWarning; 60-s budget per run)
