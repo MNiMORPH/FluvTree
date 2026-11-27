@@ -28,15 +28,29 @@ exchange falls with it whatever ``Xi`` is, and the deposit stays in the channel.
 
 The flow is the step backwater on the channel and its flat floodplain together (the
 divided-channel method of ``fluvtree.hydraulics.CompoundChannelFlow``), here with a
-channel that changes. Thalweg, floodplain and flow depth are solved together, by
-damped Newton iteration, with backward Euler in time.
+channel that changes.
 
-**This is the first step of docs/DESIGN-evolving-channel.md.** The channel width is
-held at its threshold (self-formed) value for the discharge and the friction slope
-of the section, solved with the rest of the state; the widening and narrowing rates,
-a channel that forms anew, and confluences are later steps. A strip of floodplain
-that becomes channel, or the reverse, changes hands at the channel's expense or to
-its gain, so that the bed material of the cell is conserved. A cell whose channel
+**The channel width is a state** (docs/DESIGN-evolving-channel.md, Sect. 6, after
+OTTAR). It widens where the stress on the banks exceeds their threshold and narrows
+by the bed load delivered to the banks,
+
+    db/dt = W - N,
+    W = 2 k_w (min(h, H) / H) max(tau_beta - tau_c, 0),
+    N = k_n [q_s(tau_b) - q_s(tau_beta)] / (4 (1 - lambda_p) H),
+
+with ``tau_b = rho g R S_f`` the bed stress from the hydraulics,
+``tau_beta = tau_b / (1 + epsilon)`` the bank stress, and ``tau_c`` the closure's
+critical bank stress. Where the stress is below both thresholds, as in a backwater,
+the width does not change. This solver never asks the closure for its equilibrium
+width or depth during a run (tests/test_dynamic_guard.py); in steady normal flow
+the width law arrives near that width by itself, the nearer the faster the banks
+retreat against the rate of migration.
+
+Thalweg, floodplain, flow depth and channel width are solved together, by damped
+Newton iteration, with backward Euler in time. A strip of floodplain that becomes
+channel, or the reverse, changes hands at the channel's expense or to its gain, so
+that the bed material of the cell is conserved. A channel that forms anew and
+confluences are later steps (docs/PLAN-dynamic-width-build.md). A cell whose channel
 would fill its valley is not yet supported.
 """
 
@@ -82,26 +96,46 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         A noncohesive braided river is therefore near 1. Vegetation and cohesive
         banks lower it; no field values are given there.
+    k_w : float
+        Widening coefficient [m/(Pa s)]: bank retreat per unit of bank stress in
+        excess of the closure's critical bank stress (docs/NOTE-widening-coefficient.md).
+        Required; it has no default. Near its equilibrium the width relaxes with
+        the time ``b / (1.2 k_w tau_c)``.
+    k_n : float, optional
+        Narrowing coefficient: the fraction of the sideways bed-load flux reaching
+        a bank that stays there (OTTAR). Default: ``8 Xi``, so that one coefficient
+        serves exchange, migration and narrowing
+        (docs/NOTE-narrowing-and-exchange.md).
     water_level : float or "normal"
         Water-surface elevation at base level, or ``"normal"`` for normal depth at
         the outlet (no backwater).
     floodplain_manning_n : float, optional
         Manning's roughness of the floodplain (default: the channel's resistance).
 
-    The initial channel is the self-formed channel of the initial bed and its normal
-    depth, so the initial flow is bankfull; the optional segment field ``thalweg``
-    gives the channel bed instead. After each :meth:`evolve` the fields ``z`` (floodplain),
+    The initial channel is at the equilibrium of the width law (``W = N``) for normal
+    flow on the initial bed, and bankfull; the optional segment field ``thalweg``
+    gives the channel bed instead. If the width law has no equilibrium there (the
+    banks cannot retreat as fast as ``k_n`` builds them), the solver refuses to
+    start. Widening and narrowing act for the fraction of time ``intermittency``. After each :meth:`evolve` the fields ``z`` (floodplain),
     ``thalweg``, ``b``, ``bank_height``, ``h``, ``water_surface``, ``overbank`` and
     ``Q_s_channel`` are written to the network.
     """
 
-    def __init__(self, network, closure, Xi, water_level="normal", intermittency=1.0,
-                 sinuosity=1.0, floodplain_manning_n=None, g=9.805):
+    def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
+                 intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
+                 g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
             raise ValueError("Xi must be zero or positive")
+        if not k_w >= 0:
+            raise ValueError("k_w must be zero or positive")
         self.Xi = float(Xi)
+        self.k_w = float(k_w)
+        self.k_n = 8.0 * self.Xi if k_n is None else float(k_n)
+        if not self.k_n >= 0:
+            raise ValueError("k_n must be zero or positive")
+        self._tau_c = float(closure.critical_bank_stress())
         self.water_level = water_level
         self.g = float(g)
         n = self._n
@@ -131,18 +165,48 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         zf = np.concatenate(self._pull_z())
         z_d = np.where(self._down < 0, self.z_bl, zf[np.maximum(self._down, 0)])
         S = np.maximum((zf - z_d) / self._Ldown, 1e-9)
-        b = c.channel_width(self._Qn, S)
-        H = c.flow_depth_fixed_width(self._Qn, S, b)
-        zt = zf - H
+        zt, given = np.full(self._n, np.nan), np.zeros(self._n, bool)
         for si, seg in enumerate(self._segs):
             sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
             try:
                 zt[sl] = np.asarray(self.network.get_segment_field(seg, "thalweg"), float)
+                given[sl] = True
             except KeyError:
                 pass
-        self.z_f, self.z_t = zf, zt
-        self.h = np.maximum(zf - zt, 1e-6)
-        self.b = self._section(self.h, zf - zt)["b"]
+
+        # The one use of the closure's equilibrium width: the upper bracket of the
+        # width law's own equilibrium, W = N, for normal flow on the initial bed.
+        b_hi = np.minimum(c.channel_width(self._Qn, S), 0.999 * self._Bn)
+
+        def rate(b):
+            h = c.flow_depth_fixed_width(self._Qn, S, b)
+            H = np.where(given, zf - zt, h)
+            return self._section(h, H, b)["dbdt"], h
+
+        # the widest width at which the banks still retreat, searched downwards
+        # from the bracket, then refined by bisection in log b
+        lo, hi = b_hi.copy(), b_hi.copy()
+        found = rate(b_hi)[0] > 0                          # wants to be wider still
+        for f in 10.0 ** (-4.0 * np.arange(1, 201) / 200.0):
+            trial = f * b_hi
+            new = ~found & (rate(trial)[0] > 0)
+            lo = np.where(new, trial, lo)
+            hi = np.where(found | new, hi, trial)
+            found |= new
+        if not found.all():
+            raise ValueError(
+                "the width law has no equilibrium on the initial bed: with these "
+                "k_w and k_n the banks build faster than they can retreat. Raise "
+                "k_w, or give a smaller k_n (its default is 8 Xi).")
+        for _ in range(60):
+            mid = np.sqrt(lo * hi)
+            up = rate(mid)[0] > 0                          # still widening: root above
+            lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+        b = hi
+        h = rate(b)[1]
+        zt = np.where(given, zt, zf - h)
+        self.z_f, self.z_t, self.b = zf, zt, b
+        self.h = np.maximum(h, 1e-6)
         self._check_width(self.b)
 
     def _check_width(self, b):
@@ -168,24 +232,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         K_f = self._Kfp * A_f * R_f ** (2 / 3.0)
         return W, y, A_c, R_c, K_c, A_f, R_f, K_f
 
-    def _section(self, h, H, Q=None, B=None):
-        """The section at channel depths ``h`` and bank heights ``H`` (negative bank
-        heights are taken as zero): the channel width at its threshold value for the
-        friction slope, the friction slope, specific energy, sediment discharge of
-        the channel and of the floodplain, and the exchange per unit length."""
+    def _section(self, h, H, b, Q=None, B=None):
+        """The section at channel depths ``h``, bank heights ``H`` (negative bank
+        heights are taken as zero) and channel widths ``b``: the friction slope,
+        specific energy, sediment discharge of the channel and of the floodplain,
+        the exchange per unit length, and the rate of change of the width."""
         c = self.closure
         Q = self._Qn if Q is None else Q
         B = self._Bn if B is None else B
         Hp = np.maximum(H, 0.0)
-        # width: b = b_thr(Q, S_f(b)). The threshold width falls as b**(-7/3) in a
-        # wide channel within its banks, so a Newton step in log b with that slope
-        # is exact there and close elsewhere.
-        b = np.minimum(c.channel_width(Q, np.full(np.shape(h), 1e-3)), 0.5 * B) \
-            + 0.0 * h
-        for _ in range(8):
-            Kt = sum(self._flow(h, Hp, b, Q, B)[i] for i in (4, 7))
-            target = c.channel_width(Q, (Q / Kt) ** 2)
-            b = np.minimum(b * (target / b) ** 0.3, 0.999 * B)
         W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
         Kt, A = K_c + K_f, A_c + A_f
         S_f = (Q / Kt) ** 2
@@ -198,28 +253,40 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
                 np.where(wet, R_f, 1.0), S_f), 0.0)
         E = h + alpha * u * u / (2.0 * self.g)
-        Qc = self.intermittency * b * c._unit_sediment_discharge(R_c, S_f)
+        q_bed = c._unit_sediment_discharge(R_c, S_f)
+        Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
-        return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, b=b)
+        # width: widening by the bank stress in excess of its threshold, narrowing
+        # by the bed load that the bank zone does not carry. The bank the deposit
+        # is built over is never lower than one grain.
+        Hb = np.maximum(Hp, c.D)
+        tau_beta = c.rho * c.g * R_c * S_f / (1.0 + c.epsilon)
+        widening = 2.0 * self.k_w * np.minimum(h, Hb) / Hb \
+            * np.maximum(tau_beta - self._tau_c, 0.0)
+        narrowing = self.k_n * (q_bed - c._unit_sediment_discharge(
+            R_c / (1.0 + c.epsilon), S_f)) / (4.0 * (1.0 - self.lambda_p) * Hb)
+        dbdt = self.intermittency * (widening - narrowing)
+        return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt)
 
-    def _section_with_partials(self, h, H):
-        """The section at ``(h, H)`` and the derivatives of each of its outputs with
-        respect to ``h`` and to ``H`` (forward differences; every output of a cell
-        depends on that cell's own state alone)."""
-        s0 = self._section(h, H)
-        dh = 1e-7 * h
-        sh = self._section(h + dh, H)
-        sH = self._section(h, H + dh)
-        keys = ("S", "E", "Qc", "Qf", "X", "b")
-        d_h = {k: (sh[k] - s0[k]) / dh for k in keys}
-        d_H = {k: (sH[k] - s0[k]) / dh for k in keys}
-        return s0, d_h, d_H
+    def _section_with_partials(self, h, H, b):
+        """The section at ``(h, H, b)`` and the derivatives of each of its outputs
+        with respect to each of the three (forward differences; every output of a
+        cell depends on that cell's own state alone)."""
+        s0 = self._section(h, H, b)
+        dh, db = 1e-7 * h, 1e-7 * b
+        keys = ("S", "E", "Qc", "Qf", "X", "dbdt")
+        d = {}
+        for name, s1, step in (("h", self._section(h + dh, H, b), dh),
+                               ("H", self._section(h, H + dh, b), dh),
+                               ("b", self._section(h, H, b + db), db)):
+            d[name] = {k: (s1[k] - s0[k]) / step for k in keys}
+        return s0, d
 
     # ------------------------------------------------------------------ #
     # The system: channel balance, floodplain balance, step backwater
     # ------------------------------------------------------------------ #
 
-    def _boundary(self, zt, H):
+    def _boundary(self, zt, H, b):
         """Downstream boundary of the flow at the outlet node."""
         o = self._out
         zt_bl = self.z_bl - max(H[o], 0.0)                 # thalweg at base level
@@ -231,45 +298,52 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if not h_b > 0:
             raise ValueError("the water level at base level is not above the "
                              "thalweg there")
-        sb = self._section(np.array([h_b]), H[o:o + 1], self._Qn[o:o + 1],
-                           self._Bn[o:o + 1])
+        sb = self._section(np.array([h_b]), H[o:o + 1], b[o:o + 1],
+                           self._Qn[o:o + 1], self._Bn[o:o + 1])
         return "level", zt_bl + sb["E"][0], sb["S"][0]
 
-    def _system(self, zt, zf, h, zt_old, zf_old, dt, jacobian):
-        """Residuals, each as an elevation [m]: the bed-material imbalance of the
-        whole cell (channel and floodplain), that of the floodplain, and the energy
-        equation of every node; and the Jacobian with respect to ``(z_t, z_f, h)``."""
+    def _system(self, zt, zf, h, b, zt_old, zf_old, b_old, dt, jacobian):
+        """Residuals, each as a length [m]: the bed-material imbalance of the whole
+        cell (channel and floodplain), that of the floodplain, the energy equation,
+        and the width equation of every node; and the Jacobian with respect to
+        ``(z_t, z_f, h, b)``.
+
+        The width residual is divided by ``1 + dt / T_w``, with ``T_w`` the widening
+        time at the old width, so that it reads as the error of the width itself
+        however fast the banks respond."""
         n = self._n
         lam, B, Lc = self.lambda_p, self._Bn, self._Lcell
         H = zf - zt
         if jacobian:
-            s, d_h, d_H = self._section_with_partials(h, H)
+            s, d = self._section_with_partials(h, H, b)
         else:
-            s = self._section(h, H)
-        b = s["b"]
+            s = self._section(h, H, b)
         c_B = dt / ((1.0 - lam) * B * Lc)                  # volume rate -> mean elevation
         c_f = dt / ((1.0 - lam) * (B - b) * Lc)            # -> floodplain elevation
+        w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
         Qc_in = self._supply.copy()
         Qf_in = np.zeros(n)
         np.add.at(Qc_in, fd, s["Qc"][fu])
         np.add.at(Qf_in, fd, s["Qf"][fu])
-        mean_old = (self.b * zt_old + (B - self.b) * zf_old) / B
+        mean_old = (b_old * zt_old + (B - b_old) * zf_old) / B
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
             + c_B * (s["Qc"] + s["Qf"] - Qc_in - Qf_in)
-        R_f = (zf - zf_old) + c_f * (s["Qf"] - Qf_in - Lc * s["X"])
-        kind, bc_a, bc_b = self._boundary(zt, H)
-        i, d, L = self._inn, self._down[self._inn], self._Ldown
+        own = s["Qf"] - Qf_in - Lc * s["X"]
+        R_f = (zf - zf_old) + c_f * own
+        kind, bc_a, bc_b = self._boundary(zt, H, b)
+        i, dn, L = self._inn, self._down[self._inn], self._Ldown
         o = self._out
         G = np.zeros(n)
         G[i] = (zt[i] + s["E"][i] - 0.5 * s["S"][i] * L[i]
-                - (zt[d] + s["E"][d] + 0.5 * s["S"][d] * L[i]))
+                - (zt[dn] + s["E"][dn] + 0.5 * s["S"][dn] * L[i]))
         if kind == "level":
             G[o] = zt[o] + s["E"][o] - 0.5 * s["S"][o] * L[o] - (bc_a + 0.5 * bc_b * L[o])
         else:
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
-        res = np.concatenate([R_t, R_f, G])
+        R_b = w * ((b - b_old) - dt * s["dbdt"])
+        res = np.concatenate([R_t, R_f, G, R_b])
         if not jacobian:
             return res, s, None
 
@@ -279,50 +353,43 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         def add(r, c, v):
             rows.append(r); cols.append(c); vals.append(v)
 
-        # an output's derivatives: with respect to z_t it is minus that with respect
-        # to H, with respect to z_f plus it, and with respect to h its own
-        tot_H = (d_H["b"] * (zt - zf) / B + c_B * (d_H["Qc"] + d_H["Qf"]))
-        tot_h = (d_h["b"] * (zt - zf) / B + c_B * (d_h["Qc"] + d_h["Qf"]))
-        add(nodes, nodes, b / B - tot_H)
-        add(nodes, n + nodes, (B - b) / B + tot_H)
-        add(nodes, 2 * n + nodes, tot_h)
-        up_H = d_H["Qc"] + d_H["Qf"]
-        up_h = d_h["Qc"] + d_h["Qf"]
-        add(fd, fu, c_B[fd] * up_H[fu])
-        add(fd, n + fu, -c_B[fd] * up_H[fu])
-        add(fd, 2 * n + fu, -c_B[fd] * up_h[fu])
-        own = s["Qf"] - Qf_in - Lc * s["X"]
-        fl_H = c_f * (d_H["Qf"] - Lc * d_H["X"]) + own * c_f / (B - b) * d_H["b"]
-        fl_h = c_f * (d_h["Qf"] - Lc * d_h["X"]) + own * c_f / (B - b) * d_h["b"]
-        add(n + nodes, nodes, -fl_H)
-        add(n + nodes, n + nodes, 1.0 + fl_H)
-        add(n + nodes, 2 * n + nodes, fl_h)
-        add(n + fd, fu, c_f[fd] * d_H["Qf"][fu])
-        add(n + fd, n + fu, -c_f[fd] * d_H["Qf"][fu])
-        add(n + fd, 2 * n + fu, -c_f[fd] * d_h["Qf"][fu])
-        own_H = d_H["E"] - 0.5 * d_H["S"] * L
-        own_h = d_h["E"] - 0.5 * d_h["S"] * L
-        add(2 * n + i, i, 1.0 - own_H[i])
-        add(2 * n + i, n + i, own_H[i])
-        add(2 * n + i, 2 * n + i, own_h[i])
-        dn_H = d_H["E"][d] + 0.5 * d_H["S"][d] * L[i]
-        dn_h = d_h["E"][d] + 0.5 * d_h["S"][d] * L[i]
-        add(2 * n + i, d, -1.0 + dn_H)
-        add(2 * n + i, n + d, -dn_H)
-        add(2 * n + i, 2 * n + d, -dn_h)
+        def add_section(r, cell, f):
+            """Rows ``r`` hold a function of the section of cells ``cell`` whose
+            derivatives with respect to ``(h, H, b)`` are ``f(name)``: with respect to
+            z_t it is minus that with respect to H, with respect to z_f plus it."""
+            add(r, cell, -f("H")); add(r, n + cell, f("H"))
+            add(r, 2 * n + cell, f("h")); add(r, 3 * n + cell, f("b"))
+
+        # whole-cell balance
+        add(nodes, nodes, b / B)
+        add(nodes, n + nodes, (B - b) / B)
+        add(nodes, 3 * n + nodes, (zt - zf) / B)
+        add_section(nodes, nodes, lambda k: c_B * (d[k]["Qc"] + d[k]["Qf"]))
+        add_section(fd, fu, lambda k: -c_B[fd] * (d[k]["Qc"] + d[k]["Qf"])[fu])
+        # floodplain balance
+        add(n + nodes, n + nodes, 1.0)
+        add(n + nodes, 3 * n + nodes, own * c_f / (B - b))
+        add_section(n + nodes, nodes, lambda k: c_f * (d[k]["Qf"] - Lc * d[k]["X"]))
+        add_section(n + fd, fu, lambda k: -c_f[fd] * d[k]["Qf"][fu])
+        # energy
+        add(2 * n + i, i, 1.0)
+        add_section(2 * n + i, i, lambda k: (d[k]["E"] - 0.5 * d[k]["S"] * L)[i])
+        add(2 * n + i, dn, -1.0)
+        add_section(2 * n + i, dn, lambda k: -(d[k]["E"][dn] + 0.5 * d[k]["S"][dn] * L[i]))
         oa = np.array([o])
         if kind == "level":
-            add(2 * n + oa, oa, 1.0 - own_H[oa])
-            add(2 * n + oa, n + oa, own_H[oa])
-            add(2 * n + oa, 2 * n + oa, own_h[oa])
+            add(2 * n + oa, oa, 1.0)
+            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - 0.5 * d[k]["S"] * L)[oa])
         else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
-            add(2 * n + oa, oa, -d_H["S"][oa] * L[oa])
-            add(2 * n + oa, n + oa, d_H["S"][oa] * L[oa] - 1.0)
-            add(2 * n + oa, 2 * n + oa, d_h["S"][oa] * L[oa])
+            add(2 * n + oa, n + oa, -1.0)
+            add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
+        # width
+        add(3 * n + nodes, 3 * n + nodes, w)
+        add_section(3 * n + nodes, nodes, lambda k: -w * dt * d[k]["dbdt"])
         J = sparse.csc_matrix(
             (np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
                              for r, v in zip(rows, vals)]),
-             (np.concatenate(rows), np.concatenate(cols))), shape=(3 * n, 3 * n))
+             (np.concatenate(rows), np.concatenate(cols))), shape=(4 * n, 4 * n))
         return res, s, J
 
     # ------------------------------------------------------------------ #
@@ -339,7 +406,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._advance_clock(int(nt) * dt)
 
     def _advance(self, dt, tol, max_iter, depth):
-        zt, zf, h, ok, norm = self._newton(dt, tol, max_iter)
+        zt, zf, h, b, ok, norm = self._newton(dt, tol, max_iter)
         if not ok and depth < 12:
             self._advance(0.5 * dt, tol, max_iter, depth + 1)
             self._advance(0.5 * dt, tol, max_iter, depth + 1)
@@ -348,14 +415,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
                           "result may be under-converged." % (tol, norm),
                           RuntimeWarning)
-        self.z_t, self.z_f, self.h = zt, zf, h
+        self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
         self._finish_step()
 
     def _newton(self, dt, tol, max_iter):
         n = self._n
-        zt, zf, h = self.z_t.copy(), self.z_f.copy(), self.h.copy()
-        zt_old, zf_old = self.z_t, self.z_f
-        res, s, J = self._system(zt, zf, h, zt_old, zf_old, dt, True)
+        zt, zf, h, b = self.z_t.copy(), self.z_f.copy(), self.h.copy(), self.b.copy()
+        old = (self.z_t, self.z_f, self.b)
+        res, s, J = self._system(zt, zf, h, b, *old, dt, True)
         norm = np.max(np.abs(res))
         self.last_iterations = 0
         for k in range(int(max_iter)):
@@ -366,29 +433,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 break
             damp, improved = 1.0, False
             for _ in range(30):
-                zt2, zf2, h2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
-                                h + damp * step[2 * n:])
-                if np.all(h2 > 0):
-                    res2 = self._system(zt2, zf2, h2, zt_old, zf_old, dt, False)[0]
+                zt2, zf2, h2, b2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
+                                    h + damp * step[2 * n:3 * n],
+                                    b + damp * step[3 * n:])
+                if np.all(h2 > 0) and np.all(b2 > 0) and np.all(b2 < self._Bn):
+                    res2 = self._system(zt2, zf2, h2, b2, *old, dt, False)[0]
                     if np.all(np.isfinite(res2)) and np.max(np.abs(res2)) < norm:
                         improved = True
                         break
                 damp *= 0.5
             if not improved:
                 break
-            zt, zf, h = zt2, zf2, h2
-            res, s, J = self._system(zt, zf, h, zt_old, zf_old, dt, True)
+            zt, zf, h, b = zt2, zf2, h2, b2
+            res, s, J = self._system(zt, zf, h, b, *old, dt, True)
             norm = np.max(np.abs(res))
             self.last_iterations = k + 1
-        return zt, zf, h, norm < tol, norm
+        return zt, zf, h, b, norm < tol, norm
 
     def _finish_step(self):
-        """After a step: keep the width the section arrived at, and hold the bank
-        height at or above zero (a channel filled past its banks becomes one surface
-        with its floodplain, at the mean elevation, which conserves the bed material
-        of the cell)."""
+        """After a step: hold the bank height at or above zero (a channel filled
+        past its banks becomes one surface with its floodplain, at the mean
+        elevation, which conserves the bed material of the cell)."""
         B = self._Bn
-        self.b = self._section(self.h, self.z_f - self.z_t)["b"]
         self._check_width(self.b)
         over = self.z_t > self.z_f
         if over.any():
@@ -408,13 +474,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def boundary_fluxes(self):
         """Bed material entering at the heads, and leaving through the outlet
         (channel plus floodplain) [m^3/s], for the current state."""
-        s = self._section(self.h, self.z_f - self.z_t)
+        s = self._section(self.h, self.z_f - self.z_t, self.b)
         o = self._out
         return float(self._supply.sum()), float(s["Qc"][o] + s["Qf"][o])
 
     def _write_fields(self):
         H = self.z_f - self.z_t
-        s = self._section(self.h, H)
+        s = self._section(self.h, H, self.b)
         out = {"z": self.z_f, "thalweg": self.z_t, "b": self.b, "bank_height": H,
                "h": self.h, "water_surface": self.z_t + self.h,
                "overbank": s["y"] > 0, "Q_s_channel": s["Qc"]}
