@@ -47,9 +47,9 @@ base at 0.05 of the depth, uniform velocity, the concentration taken at the upst
 divided as the head section's transport with the total held; the 2:1 lower bound on width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
 numbers); the scaling of the width residual; tolerance 1e-6 m.
 
-**Next actions:** (0) put the sweep rerun on 93dd6df into `analysis-stage3-closing/sweep_output.txt` and Sect. 7
-of the note (the recorded one is from 76617c9); (1) diagnose its stopped runs, first checking whether they are slow
-or failing; (2) run the reopening of a notch; (3) a
+**Next actions:** (1) diagnose the stopped runs of `analysis-stage3-closing/sweep_output.txt` (now from 29a6db0:
+sand at Xi <= 0.3, gravel at Xi <= 0.01 or 0.03; cells do come down to the notch there), first checking whether
+they are slow or failing; (2) run the reopening of a notch; (3) a
 channel that reaches its valley walls (now refused); then stage 4, the backwater.
 
 **Corrections made today that a reader of older notes must know:** the "filling head channel" and the

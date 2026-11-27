@@ -8,7 +8,8 @@ solver it was last run on. Rivers: `tests/test_dynamic_against_base.py`.
 | `check_head_cell.py` | the sand head cell after the supply doubles, at steps of 0.2 and 0.1 yr | 93dd6df |
 | `jacobian_at_failure.py` | the solver's Jacobian against differences of the residual, at the iterate where the run used to crawl | 3101596 (its output: largest mismatch 7e-5 of a block's largest entry; before, 0.44) |
 | `gravel_closure.py` | a gravel channel with no exchange filling to the notch and going on | 93dd6df |
-| `sweep.py` | aggradation on both rivers across the exchange strengths, two-fold and five-fold supply | 7f14146 with the routing of eaaa9a9 in the working tree (the same solver as eaaa9a9) |
+| `sweep.py` | aggradation on both rivers across the exchange strengths, two-fold and five-fold supply | 29a6db0 (run while other jobs were running; each run has 20 s of wall time) |
+| `which_cause.py` | the sand head-cell run with each part of the arrival rule switched off in turn | 29a6db0 |
 
 ## What was done, in order
 
@@ -37,6 +38,11 @@ solver it was last run on. Rivers: `tests/test_dynamic_against_base.py`.
 - The 0.1-yr sand run takes 2 to 5 iterations a step up to 2.1 yr and then 8 to 34, where the 0.2-yr run takes
   2 to 4 throughout. Not diagnosed. (Under the rule of eaaa9a9 it took 12 to 31, on the switch between "water
   returns" and "water leaves".)
-- Which part of the first arrival rule filled the sand head channel has not been isolated.
+- Answered by `which_cause.py`: the head channel stays open if and only if the supply is divided at the head;
+  returning water bringing its load decides whether the run survives a filled head channel; the Rouse profile
+  changes nothing for this sand; the two bounds are inactive whenever the channel stays open.
+- AW, 2026-11-27, on the head channel more than doubling its width: "Your rapidly widening sandbed river, as
+  you've noted, is dynamically nearly equal to what we would expect for a braided river." The model gives the
+  combined width and shared depth of the threads, not their number.
 - `../analysis-stage2-benchmark/one_sided_partials.patch` (derivatives on one side of the bankfull kink): still
   set aside; the Jacobian has been rewritten since and the patch no longer applies as written.

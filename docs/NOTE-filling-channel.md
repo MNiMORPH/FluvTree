@@ -4,8 +4,8 @@ First written 2026-11-27 at AW's request ("please document this in a useful way"
 stage 3's first work changed its main conclusion, and revised again that day when AW replaced the rule for where
 arriving sediment goes (Sect. 4, cause 4).** The working records, with every script and output, are
 `analysis-stage2-benchmark/README.md` and `analysis-stage3-closing/README.md`. Numbers here are from those output
-files. Solver: `EvolvingChannelSolver` at 93dd6df, branch `feature/dynamic-width`; Sect. 7 alone is from the
-solver at 76617c9 and says so.
+files. Solver: `EvolvingChannelSolver` at 93dd6df (29a6db0 for the two latest runs; the same solver code but for
+docstrings), branch `feature/dynamic-width`.
 
 ## 1. In brief
 
@@ -138,10 +138,31 @@ water leaving).
 **What the first version of this note said, and why it was wrong.** It reported the head channel filling within
 about a year and a half (bank height 1.29 m after one year), called that the equations' own dynamics, and explained
 it by a feedback in which bank erosion returns to the channel what a rise of the bed stores. Those runs were
-right for the equations as then written, with the first arrival rule. Which part of that rule filled the channel
-has not been isolated; the present rule differs from it in two ways (returning water brings its load; the supply
-is divided at the head) and the channel stays open. The sign reversal measured in `storage_sign_output.txt` was
-real for that system and has not been measured again for this one.
+right for the equations as then written, with the first arrival rule. The sign reversal measured in
+`storage_sign_output.txt` was real for that system and has not been measured again for this one.
+
+**Which change keeps the head channel open** (`analysis-stage3-closing/which_cause_output.txt`; AW asked,
+2026-11-27). The same run on the same solver, with the parts of the arrival rule switched off one at a time:
+
+| Returning water brings its load | Supply divided at the head | Rouse profile for leaving water | Head channel | Run |
+|---|---|---|---|---|
+| on | on | on | open; lowest bank height / depth 0.6656 at 2.4 yr | reaches 6 yr |
+| on | on | off | open; 0.6656 at 2.4 yr | reaches 6 yr |
+| off | on | on or off | open; 0.6820 at 2.2 yr | reaches 6 yr |
+| on | off | on or off | **fills to the notch by 1.4 yr** | reaches 6 yr |
+| off | off | off (the first rule) | **fills to the notch by 1.5 yr** | stops at 2.3 yr |
+
+1. **The division of the supply at the head decides whether the head channel stays open.** With it, the channel
+   stays open whatever the other two parts do; without it, the channel fills whatever they do. The share of the
+   supply that goes to the floodplain is small: 0.0074 at 0.2 yr, 0.0709 at 1 yr, 0.1198 at 2.4 yr, 0.0489 at
+   6 yr, while 9 to 33 % of the water was overbank.
+2. **Returning water bringing its load decides whether a run survives a filled channel.** With the head filled,
+   the run goes on to 6 yr when the sheet's load enters the channel below, and stops at 2.3 yr when it does not.
+3. **The Rouse profile changes nothing here** (Rouse number 2.04); it would for finer sediment.
+4. **The solver's two bounds are not active in any run in which the channel stays open** (no cell at the notch, none
+   at the 2:1 width). They are what lets the two filling runs pass through closure. The correction to the
+   Jacobian changes whether a step converges and not what it converges to.
+
 
 ## 6. Does the equilibrium have a channel?
 
@@ -164,20 +185,23 @@ widen it further. That reopening has not yet been run.
 
 ## 7. What still fails (`analysis-stage3-closing/sweep_output.txt`)
 
-**This section is from the solver at 76617c9, with the second arrival rule; the sweep is being run again on
-93dd6df.**
-
-Aggradation with fast banks, eight steps of 250 yr and eighty of 25 yr, each run given 20 s:
+Aggradation with fast banks, eight steps of 250 yr and eighty of 25 yr, each run given 20 s of wall time. Solver at
+29a6db0 (AW's arrival rule). The machine was running other jobs during this sweep, so a run near its 20 s may have
+stopped for that reason alone.
 
 | | Finishes | Stops |
 |---|---|---|
-| Gravel, supply doubled | $\Xi$ from 1 to 0.01 at both step lengths; 0.001 at 25 yr | $\Xi = 0.001$ at 250 yr; $\Xi = 0$ |
-| Sand, supply doubled | $\Xi$ = 1 and 0.3 | $\Xi \le 0.1$ |
-| Either, supply five-fold | | the channel reaches its valley walls, which the solver refuses, or the run stops |
+| Gravel, supply doubled | $\Xi$ from 1 to 0.03 at 250 yr; from 1 to 0.1 at 25 yr | weaker exchange |
+| Sand, supply doubled | $\Xi = 1$ | $\Xi \le 0.3$ |
+| Gravel, supply five-fold | | at $\Xi \ge 0.03$ (250 yr) or 0.1 (25 yr) the channel reaches its valley walls, which the solver refuses; weaker exchange stops |
+| Sand, supply five-fold | | every run stops |
 
-Where they finish, bed material is conserved to between 1e-9 and 1e-16 per step, and no cell closes: with the
-sediment following the water the channels run overbank (bank height down to 0.69 of the flow depth at
-$\Xi = 0.001$) and stay open. The stopped runs have not been diagnosed; a stop may be slowness and not failure.
+Where they finish, bed material is conserved to between 1e-9 and 1e-14 per step and no cell closes. In the stopped
+sand runs at 25 yr, one to four cells had come down to the notch (bank height one grain, 0.0005 m) in the
+state where the run stopped: at weak exchange the channel does fill, as AW expected. Under the second arrival rule
+more of these runs finished (gravel down to $\Xi = 0.01$, sand at 0.3), because that rule moved the channel's load
+onto the floodplain with the water. The stopped runs have not been diagnosed; a stop may be slowness and not
+failure.
 
 ## 8. To reproduce
 
@@ -188,7 +212,9 @@ With `/home/awickert/anaconda3/bin/python`, from the directory named:
 | `analysis-stage2-benchmark/steady.py`, `transient.py`, `sand_closing_head.py` | Sect. 3 |
 | `analysis-stage3-closing/check_head_cell.py 6` | Sect. 5 |
 | `analysis-stage3-closing/gravel_closure.py` | cause 3 |
+| `analysis-stage3-closing/which_cause.py` | Sect. 5, which change keeps the channel open (about 2 minutes) |
 | `analysis-stage3-closing/sweep.py` | Sect. 7 (about 15 minutes) |
 
-Tests: 219 in the suite; those of this work are in `tests/test_dynamic_against_base.py`,
-`tests/test_evolving_channel.py` and `tests/test_dynamic_guard.py`.
+Tests: 248 in the suite; those of this work are in `tests/test_dynamic_against_base.py`,
+`tests/test_evolving_channel.py`, `tests/test_dynamic_guard.py`, `tests/test_arrival_rule.py` and
+`tests/test_rouse_profile.py`.
