@@ -24,9 +24,13 @@ channel width is a fourth unknown per cell in `EvolvingChannelSolver(network, cl
 with `critical_bank_stress()` on the closures; the initial channel is at the width law's own equilibrium and a
 start with none is refused (`analysis-stage1-width-state/`). AW, 2026-11-27: Diamond Fork's `k_E` does not
 constrain widening; the `k_n = 8 Xi` default stands. Suite: 205 passed. **Next action: stage 2, the benchmark
-against the base models (`tests/test_dynamic_against_base.py`), on AW's word.** Proposals of stage 1 that AW has
-not ruled on: the refusal when the width law has no equilibrium; widening and narrowing scaled by the
-intermittency; the bank under a deposit never lower than one grain; the width residual scaled by `1 + dt/T_w`.
+against the base models (`tests/test_dynamic_against_base.py`), on AW's word.** AW's rulings on stage 1's choices
+(2026-11-27): (1) the refusal when the width law has no equilibrium: agreed, and the message must say what `k_w` or
+`k_n` would work (done, ac59b39; the limit is a channel narrower than 2:1, my proposal); (2) widening and narrowing
+only for the fraction of time the flow runs: "yes, absolutely"; intermittency should in truth depend on hydraulic
+geometry, and a full daily hydrograph is a possible later step; (3) "We can never have channels shallower than 1
+grain depth"; no channel at all is, he believes, not an option, and the one-grain channel is the minimum; (4) the
+scaling of the width residual: explained to him, not ruled on.
 Old analysis scripts (`analysis-weak-exchange/*.py`) use the solver's earlier signature and need `k_w` to run.
 
 ## Which artifact plays which role
