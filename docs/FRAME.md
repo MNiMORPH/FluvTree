@@ -38,13 +38,21 @@ dynamics and channel inception parked.
 4. `CompoundChannelFlow`: step backwater on a channel with a flat floodplain; channel geometry frozen.
 5. `solvers/evolving_channel.py`, `EvolvingChannelSolver`, step 1 of the design: thalweg, floodplain and depth as
    unknowns; two bed-material stores; exchange with `Xi` (Wickert et al., 2013, Eq. 29), required input; backward
-   Euler. **Works at full exchange (Xi = 1). Weak and zero exchange do not run** (steps halve without end).
+   Euler. **Incision runs at any Xi; aggradation runs for Xi >= 0.03 at doubled supply and fails where a channel
+   fills** (`analysis-weak-exchange/README.md`, 8531444): the filled state has no equation in the solve, and a
+   filling channel loses capacity, so Newton's line search stalls before any cell reaches H = 0. An experimental
+   bound plus "fill move" is in `git stash@{0}` and `analysis-weak-exchange/fillmove.patch`; it is not a fix.
 
 ## Next actions, in order
 
-1. Make weak and zero exchange converge in `EvolvingChannelSolver` (the channel is then a narrow store, and a
-   filling channel loses capacity; the bound `H >= 0`). This is hole 7 of the design. Test: Xi = 0 gives "channel
-   first, then floodplain" on aggradation, and incision without the floodplain.
+1. Decide with AW what a filled cell does, then build it. AW, 2026-11-27: a filled cell is one elevation by
+   definition; putting the old channel back at once is not physical; sheet flow and then a new channel at 2:1 is
+   the principled rule. His proposal, under discussion: the channel never shrinks below a **seed**, one grain deep
+   and two grains wide, which nucleates the new channel (`analysis-seed-channel/`: with the closure's default
+   resistance a one-grain seed reaches the threshold of motion at 0.799 of the sheet's slope; with the hydraulic
+   radius of a 2:1 slot it lags the sheet until 5 to 10 grains deep). Open in it: the solver's width is the
+   threshold width for the whole discharge at any bank height, so a seed two grains wide needs the width to be
+   free of that. Test when built: Xi = 0 gives "channel first, then floodplain" on aggradation.
 2. Plan step 2: a backwater with the exchange (channel fills from the head of the backwater; never narrow and deep).
 3. Plan step 3: width dynamics with the widening coefficient `k_w` and the narrowing coefficient `k_n`.
 4. Plan step 4: a channel forming anew at 2:1; the trigger is settled (design hole 8).
