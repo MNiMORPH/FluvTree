@@ -148,6 +148,14 @@ class TransportClosure(object):
         """``K`` of the resistance law ``u = K S**0.5 R_h**(2/3)``."""
         raise NotImplementedError
 
+    def critical_bank_stress(self):
+        """Shear stress [Pa] at which the bank material begins to move. The banks of
+        the self-formed channel sit at it: ``rho g channel_depth(S) S / (1 + epsilon)``.
+        A solver that carries the channel width as a state widens the channel where
+        the bank stress exceeds it."""
+        raise NotImplementedError(
+            "%s has no critical bank stress" % type(self).__name__)
+
     def _unit_sediment_discharge(self, R_h, S):
         """Sediment discharge per unit bed width at hydraulic radius ``R_h`` and
         slope ``S`` (``S >= 0``)."""

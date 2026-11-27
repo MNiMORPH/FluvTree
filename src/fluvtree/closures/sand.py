@@ -101,6 +101,9 @@ class SandClosure(TransportClosure):
     def _resistance_coefficient(self):
         return 1.0 / self.n                                  # Manning
 
+    def critical_bank_stress(self):
+        return self.tau_crit_bank
+
     def _unit_sediment_discharge(self, R_h, S):
         # Engelund-Hansen, q_s = 0.05 / C_f * sqrt(R g D) D tau***(5/2), with
         # C_f = g n**2 / R_h**(1/3) and tau* = R_h S / (R D)
