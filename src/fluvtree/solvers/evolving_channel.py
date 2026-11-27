@@ -429,8 +429,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def evolve(self, nt, dt, tol=1e-6, max_iter=50):
         """Advance ``nt`` steps of ``dt`` [s] by backward Euler. A step that does not
         converge to ``tol`` [m] is retaken as two steps of half the length (up to 12
-        times), and then accepted with a warning."""
+        times), and then accepted with a warning. ``last_substeps`` holds the number
+        of steps that the last of the ``nt`` was taken in (1: no halving)."""
         for _ in range(int(nt)):
+            self.last_substeps = 0
             self._advance(dt, tol, max_iter, 0)
         self._write_fields()
         self._advance_clock(int(nt) * dt)
@@ -446,6 +448,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                           "result may be under-converged." % (tol, norm),
                           RuntimeWarning)
         self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
+        self.last_substeps += 1
         self._finish_step()
 
     def _newton(self, dt, tol, max_iter):
