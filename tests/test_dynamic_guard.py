@@ -58,12 +58,8 @@ def test_the_guard_catches_a_call(monkeypatch):
         closure.friction_slope_self_formed(1.0)
 
 
-@pytest.mark.xfail(strict=True, raises=EquilibriumRelationCalled,
-                   reason="until the channel width is a state (plan, stage 1), the "
-                          "evolving-channel solver takes its width from the "
-                          "equilibrium relation at every evaluation")
 def test_evolving_channel_solver_does_not_call_the_equilibrium_relation(monkeypatch):
     closure = GravelClosure(D=0.03)
-    solver = EvolvingChannelSolver(_gravel_river(closure, 0.5), closure, Xi=1.0)
+    solver = EvolvingChannelSolver(_gravel_river(closure, 0.5), closure, Xi=1.0, k_w=1e-2)
     _forbid_equilibrium_relation(closure, monkeypatch)       # after initialization
     solver.evolve(nt=2, dt=10 * YR)
