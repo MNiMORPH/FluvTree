@@ -14,6 +14,10 @@ assumptions hold. The physics stays in the closures; general code owns geometry 
 levels: GRLP; GRLP with backwater; channel and floodplain with `Xi`. Width at equilibrium in all three; width
 dynamics and channel inception parked.
 
+**Build plan (2026-11-27, for AW's review; AW: "Don't start building just yet"): `docs/PLAN-dynamic-width-build.md`.**
+Stages 0 to 6, the tests of each, the risks, and the decisions D1 to D5. Nothing in it is built. The "Next actions"
+list below predates it; the plan supersedes that list.
+
 ## Which artifact plays which role
 
 - `~/models/FluvTree` : checked out on `feature/valley-wall-width`, **FROZEN**. The research runs import its `src`
