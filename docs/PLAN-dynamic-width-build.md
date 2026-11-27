@@ -37,10 +37,11 @@ Calls of the equilibrium relation outside the closures (`grep`, 2026-11-27, at 7
 
 ## 3. Proposal: one dynamic solver
 
-The one-elevation backwater (level B of `OVERVIEW-back-to-basics.md`) has no width rule of its own once the
+GRLP or SRLP with a backwater equation (level B of `OVERVIEW-back-to-basics.md`; called the "one-elevation
+backwater" in conversation, a name AW found confusing and that is dropped) has no width rule of its own once the
 equilibrium relation is taken from it. **Proposed:** it is not rebuilt. The dynamic category is one solver, the
 channel-and-floodplain solver, and "one elevation with a backwater" is its limit of fast exchange. The existing
-one-elevation backwater code stays, marked in its docstring and in the README as using the equilibrium width under a
+GRLP-with-backwater code stays, marked in its docstring and in the README as using the equilibrium width under a
 backwater, a known error, until the dynamic solver replaces it. The ways of running the model are then:
 
 | | Normal flow | Backwater |
@@ -60,7 +61,7 @@ change, and a short report. No stage starts before the one above it is closed.
   and `friction_slope_self_formed` replaced, after initialization, by functions that raise.
 - It asserts on: the calls themselves (the quantity the rule is about).
 - Expected: fails today (Sect. 2); marked as an expected failure until stage 1 closes, then made strict.
-- Also: the docstring and README note on the one-elevation backwater (if D1 is accepted).
+- Also: the docstring and README note on GRLP with a backwater (if D1 is accepted).
 
 **Stage 1. Width as a state, normal flow.**
 - Build: $b$ as a fourth unknown per cell beside $z_t$, $z_f$, $h$; the width equation $\dot b = W - N$ (design
@@ -100,7 +101,7 @@ change, and a short report. No stage starts before the one above it is closed.
 - Tests: a raised water level. The channel fills from the head of the backwater; the width holds where the stress is
   below threshold and keeps its equilibrium upstream; the channel does not turn narrow and deep (reads: $b$ and
   $H$ in the ponded reach against their starting values); conservation.
-- Comparison for the record: the same case in the existing one-elevation backwater, to show the error that
+- Comparison for the record: the same case in the existing GRLP with a backwater, to show the error that
   motivated the split.
 
 **Stage 5. The seed and a channel that forms anew.**
@@ -149,7 +150,7 @@ change, and a short report. No stage starts before the one above it is closed.
 
 | | Decision | Needed before |
 |---|---|---|
-| D1 | One dynamic solver; the one-elevation backwater kept and marked, not rebuilt (Sect. 3) | stage 0 |
+| D1 | One dynamic solver; GRLP with a backwater kept and marked, not rebuilt (Sect. 3) | stage 0 |
 | D2 | Whether to offer OTTAR's noncohesive mapping for `k_w`, and in which form (code or manuscript) | stage 1, only if a mapping is offered |
 | D3 | Whether $k_n = 8\,\Xi$ stays the default once stage 2 has measured the offset | end of stage 2 |
 | D4 | Resistance law for the seed | stage 5 |
