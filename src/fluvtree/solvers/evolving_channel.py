@@ -7,7 +7,11 @@ gives the channel a bed of its own. Each cell has
 
 - a **thalweg** ``z_t`` (the channel bed, continuous along the river, which the water
   flows over), a **floodplain** ``z_f``, and a **channel width** ``b``; the bank
-  height is ``H = z_f - z_t >= 0`` and the valley width ``B`` is given;
+  height is ``H = z_f - z_t`` and the valley width ``B`` is given. The channel
+  never disappears: its bank is never lower than one grain, and it is never
+  narrower than twice its bank height. A channel that has filled is that notch,
+  and the rest of its cell is one surface, over which the whole-cell balance
+  spreads what the notch cannot hold;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
   of flow; all of the sediment arrives along the channel;
@@ -369,7 +373,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
             + c_B * (s["Qc"] + s["Qf"] - Qc_in - Qf_in)
         own = s["Qf"] - Qf_in - Lc * s["X"]
-        R_f = (zf - zf_old) + c_f * own
+        # Either the floodplain's balance holds, or the bank is at its lowest, one
+        # grain, and the cell is one surface but for the notch: what the channel
+        # cannot hold is then spread over the valley by the whole-cell balance.
+        F = (zf - zf_old) + c_f * own
+        closed = (H - self.closure.D) < F
+        R_f = np.where(closed, H - self.closure.D, F)
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         i, dn, L = self._inn, self._down[self._inn], self._Ldown
         o = self._out
@@ -419,11 +428,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
-        J = sparse.csc_matrix(
+        J = sparse.csr_matrix(
             (np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
                              for r, v in zip(rows, vals)]),
              (np.concatenate(rows), np.concatenate(cols))), shape=(3 * n, 3 * n))
-        return res, s, J
+        if closed.any():                 # those rows read H - D: -1 on z_t, +1 on z_f
+            keep = np.ones(3 * n)
+            keep[n + nodes[closed]] = 0.0
+            c = nodes[closed]
+            J = sparse.diags(keep) @ J + sparse.csr_matrix(
+                (np.concatenate([-np.ones(c.size), np.ones(c.size)]),
+                 (np.concatenate([n + c, n + c]), np.concatenate([c, n + c]))),
+                shape=(3 * n, 3 * n))
+        return res, s, J.tocsc()
 
     # ------------------------------------------------------------------ #
     # Time stepping (backward Euler)
@@ -434,6 +451,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         converge to ``tol`` [m] is retaken as two steps of half the length (up to 12
         times), and then accepted with a warning. ``last_substeps`` holds the number
         of steps that the last of the ``nt`` was taken in (1: no halving)."""
+        # The two bounds of the channel are part of the solve: the width in
+        # ``_width``, the bank height in the floodplain's row of ``_system``.
         for _ in range(int(nt)):
             self.last_substeps = 0
             self._advance(dt, tol, max_iter, 0)
@@ -460,27 +479,34 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         nearest the guess ``b``. The equation of a cell involves that cell alone,
         so this is one scalar root per cell: bracketed, then Newton's method inside
         the bracket with bisection as its fallback. ``nan`` where there is no root
-        inside the valley."""
+        inside the valley.
+
+        The channel is never narrower than twice its bank height, nor its bank lower
+        than one grain: where the width equation asks for less, the width is that
+        bound, ``2 max(H, D)``."""
         B = self._Bn
+        floor = 2.0 * np.maximum(H, self.closure.D)
         w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
 
         def g(x):
             return w * ((x - b_old) - dt * self._section(h, H, x)["dbdt"])
 
-        b = np.clip(b, 1e-9 * B, (1.0 - 1e-12) * B)
+        b = np.clip(b, floor, (1.0 - 1e-12) * B)
         gb = g(b)
         lo, hi = b.copy(), b.copy()
         glo, ghi = gb.copy(), gb.copy()
         for _ in range(60):                                # widen the bracket
-            up, down = ghi < 0, glo > 0
+            up, down = ghi < 0, (glo > 0) & (lo > floor)
             if not (up.any() or down.any()):
                 break
             hi = np.where(up, np.minimum(2.0 * hi, (1.0 - 1e-12) * B), hi)
-            lo = np.where(down, 0.5 * lo, lo)
+            lo = np.where(down, np.maximum(0.5 * lo, floor), lo)
             ghi, glo = np.where(up, g(hi), ghi), np.where(down, g(lo), glo)
-        bad = (ghi < 0) | (glo > 0)
+        at_floor = glo > 0                                 # narrower than 2:1 asked for
+        b, gb = np.where(at_floor, floor, b), np.where(at_floor, 0.0, gb)
+        bad = (ghi < 0) & ~at_floor
         for _ in range(100):
-            done = (np.abs(gb) < 1e-12) | (hi - lo < 1e-14 * b) | bad
+            done = (np.abs(gb) < 1e-12) | (hi - lo < 1e-14 * b) | bad | at_floor
             if done.all():
                 break
             db = 1e-7 * b
@@ -543,9 +569,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return zt, zf, h, b, norm < tol, norm
 
     def _finish_step(self):
-        """After a step: hold the bank height at or above zero (a channel filled
-        past its banks becomes one surface with its floodplain, at the mean
-        elevation, which conserves the bed material of the cell)."""
+        """After a step: refuse a channel as wide as its valley. (The lower bound of
+        the bank height is held inside the solve; the merging below is a guard that
+        a converged step does not reach.)"""
         B = self._Bn
         self._check_width(self.b)
         over = self.z_t > self.z_f
