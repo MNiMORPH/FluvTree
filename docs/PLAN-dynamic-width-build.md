@@ -208,6 +208,13 @@ Only D1 stands before the start, and the build proceeds on it as proposed (Sect.
 Fines and lakes filling with suspended load; more field values of $\Xi$; the scoping numbers; engineered width in
 the dynamic solver; supercritical flow.
 
+**Fines (AW, 2026-11-27).** "Neither our gravel nor our sandbed approach include fine-grained sediment that can
+form floodplains. This is another component that I've been working in with GRLP, but have not gotten all the way
+done with yet." Consequence for this build: the floodplain here is built of bed material alone, so any result on
+how fast a floodplain keeps up with an aggrading channel (bank height during aggradation, whether a channel fills)
+is for a floodplain without its main building material. AW's GRLP work on fines is the place to start from when
+this is taken up.
+
 **Put away for later (AW, 2026-11-27): the convergence variable.** "It might be good to see whether the right
 convergence variable is a length, is a dimensionless ratio, is a rate, is a rate of that dimensionless ratio." As
 built, every residual is a length with one tolerance (1e-6 m), and the width residual is scaled by `1 + dt/T_w`.
