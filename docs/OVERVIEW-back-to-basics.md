@@ -58,6 +58,14 @@ Steps 1 to 5 are the goal. Steps 6 and 7 are where the complication grew faster 
 | B. GRLP with backwater | one elevation over the valley | step backwater, channel and floodplain | none | backwater matters; reworking is still quick |
 | C. Channel and floodplain | thalweg and floodplain | step backwater, channel and floodplain | $\Xi$ | reworking is slow against the forcing: terraces, incision that leaves the floodplain behind, a channel that fills first |
 
+**Level C also works without a backwater (AW's note, 2026-11-27).** The channel-and-floodplain exchange does not
+need a ponded reach: with normal depth at the outlet (`water_level="normal"`, the default of
+`EvolvingChannelSolver`) there is none, and every test of level C so far runs this way. So the table is two
+independent choices, the bed (one elevation, or channel and floodplain) and the flow (normal, or backwater), and
+level C covers both flows. One qualification on the code as built: level C always solves the gradually varied flow
+equations, which give close to normal flow where nothing ponds the river; it has no separate algebraic normal-flow
+path as levels A and B's solver does.
+
 In all three the channel width is the closure's equilibrium width, capped by the valley. No width dynamics, so no
 widening or narrowing coefficient. Level C at $\Xi = 1$ is level B.
 
