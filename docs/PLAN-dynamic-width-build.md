@@ -1,8 +1,9 @@
 # Build plan: base models and dynamic models
 
-Written 2026-11-27 at AW's request ("Don't start building just yet. Just create plans and be organized."). **A plan
-for AW's review; nothing in it is built.** The physics is in `DESIGN-evolving-channel.md` (Sects. 5 to 7); this note
-is the order of work, the tests, and the points at which AW decides. `FRAME.md` holds the decisions.
+**Final plan, 2026-11-27, at AW's request** ("could you create a final plan to build this code?"; earlier the same
+day: "Don't start building just yet. Just create plans and be organized."). **Nothing in it is built; building
+starts on AW's word.** The physics is in `DESIGN-evolving-channel.md` (Sects. 5 to 7); this note is the organization
+of the code, the order of work, the tests, and the points at which AW decides. `FRAME.md` holds the decisions.
 
 ## 1. The two categories (AW, 2026-11-27)
 
@@ -19,7 +20,7 @@ is the order of work, the tests, and the points at which AW decides. `FRAME.md` 
 `friction_slope_self_formed`) during a run. It may call it once, to set an initial condition.
 
 **The tie:** a dynamic model in steady normal flow must arrive at the base model's profile, and at its width to
-within an offset that is computed, not fitted (Sect. 5, risk 1).
+within an offset that is computed, not fitted (Sect. 6, risk 1).
 
 ## 2. Where the code breaks the rule today
 
@@ -49,9 +50,36 @@ backwater, a known error, until the dynamic solver replaces it. The ways of runn
 | **Base** (equilibrium width, one elevation) | GRLP, SRLP | not offered |
 | **Dynamic** (width a state; channel and floodplain) | yes | yes |
 
-This is AW's to accept or change (decision D1).
+This is AW's to accept or change (decision D1). The build proceeds on it as proposed: until the dynamic solver has
+replaced the old path, the only act it asks for is a note in a docstring and the README, which a different answer
+would undo in one commit.
 
-## 4. Stages
+## 4. How the code is organized
+
+- **Branch.** A new local branch, `feature/dynamic-width`, on top of `feature/evolving-channel`, in the worktree
+  `~/models/FluvTree-backwater`. Nothing is pushed or merged without AW's word.
+- **Base models:** `solvers/diffusion.py` and `solvers/finite_volume.py` (without `hydraulics`). Not edited by this
+  work, except for the note of D1. Their tests are the benchmarks and must stay green and unchanged.
+- **Dynamic model:** `solvers/evolving_channel.py`, class `EvolvingChannelSolver`. Signature after stage 1:
+  `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, water_level="normal", ...)`. `Xi` and `k_w` are
+  required and have no default; `k_n=None` means $8\,\Xi$.
+- **What the dynamic model may ask of a closure:** the unit sediment discharge at a hydraulic radius and a slope
+  (`_unit_sediment_discharge`), the resistance coefficient, the bank's critical stress, and `epsilon`. The first
+  two exist. The critical bank stress exists as numbers in each closure (`tau_crit_bank` for sand;
+  `tau_star_c`, `R`, `D` for gravel) and gets one method with one name in the base class, so that the width law is
+  written once for both. It may not ask for `channel_width`, `channel_depth` or `friction_slope_self_formed` after
+  initialization; the guard test holds it to that.
+- **State per cell:** thalweg $z_t$, floodplain $z_f$, flow depth $h$, channel width $b$: four unknowns, one Newton
+  system, backward Euler.
+- **Tests:** `tests/test_dynamic_guard.py` (stage 0); `tests/test_evolving_channel.py` (stages 1, 3, 4, 5);
+  `tests/test_dynamic_against_base.py` (stage 2). Test rivers: the gravel and sand rivers already in
+  `test_evolving_channel.py`.
+- **Diagnostics and benchmark scripts:** `docs/analysis-<topic>/`, each with its script, its output as written by
+  the script, and a short README. Numbers quoted anywhere come from those output files.
+- **Documents kept in step with the code:** `FRAME.md` at the end of every stage; `DESIGN-evolving-channel.md`
+  where the build changes the design; the README and changelog when a stage changes what a user can run.
+
+## 5. Stages
 
 Each stage ends with its tests passing, each test shown to fail without the code it tests, a commit per logical
 change, and a short report. No stage starts before the one above it is closed.
@@ -88,16 +116,23 @@ change, and a short report. No stage starts before the one above it is closed.
 - Report to AW: the size of the offset for field values of $\Xi$, and whether the default $k_n = 8\,\Xi$ survives it
   (D3).
 
-**Stage 3. The bound and the filling channel.**
+**Stage 3. A channel that closes.**
 - This is the closing half of AW's seed channel (2026-11-27); stage 5 is the reopening half.
-- Build: the lower bound on bank height, one grain, inside the solve (a complementarity condition: either the
-  floodplain balance holds or the bank height is at its bound), so that the filled state has an equation. A cell at
-  the bound is the seed itself: one grain deep and two grains wide, with the rest of the valley one surface. The
-  sediment of that change of width goes through stage 1's width term, so it is conserved.
-- Tests: weak and zero exchange on aggradation, "channel first, then floodplain"; conservation across the bound; a
-  filled cell and its neighbors at long time steps.
-- This is where the solver stalls now (`analysis-weak-exchange/`), and the bound alone did not cure it (risk 2).
-  The stage is closed only when the cases that fail in that sweep run.
+- What is known (`analysis-weak-exchange/README.md`, correction): at steps of 0.02 yr the solver as committed closes
+  the head cell in finite time, with every step converging. It fails at steps long enough to span the closure, and
+  at one later step (0.28 yr in that run) whose cause is not found.
+- Work, in this order:
+  1. Find what fails at that later step, on the stage-1 solver. Diagnosis before any change.
+  2. The closed state as a state of the solve: the lower bound on bank height, one grain (either the floodplain
+     balance holds or the bank height is at its bound). A cell at the bound is the seed itself: one grain deep and
+     two grains wide, with the rest of the valley one surface. The sediment of that change of width goes through
+     stage 1's width term, so it is conserved.
+  3. Step control that knows about closure: short steps while a cell is closing, long steps otherwise. If that is
+     not enough for long runs, the fallback is to choose which cells end a step closed and solve with them held
+     there, then check the choice (an active-set iteration; not tried).
+- Tests: the cases that fail in the sweep of `analysis-weak-exchange/` run to the end; zero exchange on
+  aggradation gives "channel first, then floodplain"; conservation across the bound; the cost of a run in which
+  cells close, in solver steps, against the same run at full exchange.
 
 **Stage 4. Backwater.**
 - Build: nothing new expected; the solver already takes a water level.
@@ -118,7 +153,7 @@ change, and a short report. No stage starts before the one above it is closed.
 **Stage 6. After the single reach.** Confluences (design hole 11); the research network; then the queued projects
 (the non-erodible bed with an exponential taper; BDF2 at a bound).
 
-## 5. Risks known before building
+## 6. Risks known before building
 
 1. **The width equilibrium is not the closure's when $k_n = 8\,\Xi$.** At the balance $W = N$ the bank stress sits
    above its threshold by the fraction $\dot\zeta / U_w$ (migration rate over the bank retreat rate at twice
@@ -150,7 +185,7 @@ change, and a short report. No stage starts before the one above it is closed.
 5. **Four unknowns per cell** and a stiffer system (the widening time for noncohesive gravel is days). Step
    control exists; its behavior with the width in the system is not known.
 
-## 6. Decisions for AW, each at the stage that needs it
+## 7. Decisions for AW, each at the stage that needs it
 
 | | Decision | Needed before |
 |---|---|---|
@@ -160,9 +195,28 @@ change, and a short report. No stage starts before the one above it is closed.
 | D4 | Resistance law for the seed | stage 5 |
 | D5 | The trigger for sand | stage 5 |
 
-Only D1 stands before the start.
+Only D1 stands before the start, and the build proceeds on it as proposed (Sect. 3).
 
-## 7. What this plan leaves parked
+## 8. What this plan leaves parked
 
 Fines and lakes filling with suspended load; more field values of $\Xi$; the scoping numbers; engineered width in
 the dynamic solver; supercritical flow.
+
+## 9. Rules of work for this build
+
+1. One stage at a time, closed before the next opens. A stage is closed when its tests pass, each has been shown
+   to fail without the code it tests, the whole suite is green, `FRAME.md` is current, and AW has a short report.
+2. One commit per logical change, local only.
+3. Before a test is written: the quantity the code touches, the quantity the test reads, and whether they are the
+   same object.
+4. A small executable trial before each design choice inside a stage; a result that surprises is followed before
+   the plan is.
+5. Any threshold, tolerance or default that AW did not ask for is stated to him as a proposal.
+6. A failure is diagnosed (inputs, situation, machinery, instrument) before it is fixed.
+
+## 10. First actions on AW's word
+
+1. Create `feature/dynamic-width`; run the suite to confirm the starting state (194 tests at 8531444).
+2. Stage 0: the guard test, expected to fail in the two places of Sect. 2; the note of D1.
+3. Stage 1, first trial: the width equation alone on one cell at fixed flow, to see its equilibrium and its
+   widening time before it enters the Newton system.
