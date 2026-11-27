@@ -84,14 +84,15 @@ would undo in one commit.
 Each stage ends with its tests passing, each test shown to fail without the code it tests, a commit per logical
 change, and a short report. No stage starts before the one above it is closed.
 
-**Stage 0. The guard.**
+**Stage 0. The guard.** *Closed 2026-11-27 (8823757, fb4c5df; strict at 86563be).*
 - Build: a test that runs each dynamic solver for a few steps with the closure's `channel_width`, `channel_depth`
   and `friction_slope_self_formed` replaced, after initialization, by functions that raise.
 - It asserts on: the calls themselves (the quantity the rule is about).
 - Expected: fails today (Sect. 2); marked as an expected failure until stage 1 closes, then made strict.
 - Also: the docstring and README note on GRLP with a backwater (if D1 is accepted).
 
-**Stage 1. Width as a state, normal flow.**
+**Stage 1. Width as a state, normal flow.** *Closed 2026-11-27 (4eb7d16, a1c24be; `analysis-stage1-width-state/`).
+The test river is gravel only; no sand river is in the test file yet.*
 - Build: $b$ as a fourth unknown per cell beside $z_t$, $z_f$, $h$; the width equation $\dot b = W - N$ (design
   Sect. 6) inside the Newton system, backward Euler; the sediment of a changing width, $(1-\lambda_p) H \dot b$, in
   the channel's balance; $b \le B$. Inputs: `Xi` and `k_w` required, `k_n` optional with default $8\,\Xi$. The

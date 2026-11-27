@@ -18,13 +18,16 @@ dynamics and channel inception parked.
 Stages 0 to 6, the tests of each, the risks, and the decisions D1 to D5. Nothing in it is built. The "Next actions"
 list below predates it; the plan supersedes that list.
 
-**State of the build, 2026-11-27 (AW: "Begin with steps 1 through 3"; done).** Branch `feature/dynamic-width`
-(on `feature/evolving-channel`). Stage 0 closed: `tests/test_dynamic_guard.py` (strict expected failure, caught at
-`evolving_channel.py:183`), known-error note in `hydraulics.py` and the README. Stage 1, first trial done
-(`analysis-width-law-single-cell/`): the widening time matches; with `k_n = 8 Xi` the equilibrium width is 0.28 and
-0.51 of the closure's at the Fraser's and the Tanana's Xi with the slower noncohesive `k_w`, and within 0.2 % only
-with the fast one. **Next action: AW's word on D3 (the `k_n` default), then stage 1 proper (width in the Newton
-system).** Suite: 195 passed, 1 xfailed.
+**State of the build, 2026-11-27.** Branch `feature/dynamic-width` (on `feature/evolving-channel`), local only.
+Stage 0 closed (guard test, now strict; known-error note on GRLP or SRLP with a backwater). **Stage 1 closed:** the
+channel width is a fourth unknown per cell in `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, ...)`,
+with `critical_bank_stress()` on the closures; the initial channel is at the width law's own equilibrium and a
+start with none is refused (`analysis-stage1-width-state/`). AW, 2026-11-27: Diamond Fork's `k_E` does not
+constrain widening; the `k_n = 8 Xi` default stands. Suite: 205 passed. **Next action: stage 2, the benchmark
+against the base models (`tests/test_dynamic_against_base.py`), on AW's word.** Proposals of stage 1 that AW has
+not ruled on: the refusal when the width law has no equilibrium; widening and narrowing scaled by the
+intermittency; the bank under a deposit never lower than one grain; the width residual scaled by `1 + dt/T_w`.
+Old analysis scripts (`analysis-weak-exchange/*.py`) use the solver's earlier signature and need `k_w` to run.
 
 ## Which artifact plays which role
 
