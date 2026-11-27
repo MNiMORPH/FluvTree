@@ -58,6 +58,15 @@ Steps 1 to 5 are the goal. Steps 6 and 7 are where the complication grew faster 
 | B. GRLP with backwater | one elevation over the valley | step backwater, channel and floodplain | none | backwater matters; reworking is still quick |
 | C. Channel and floodplain | thalweg and floodplain | step backwater, channel and floodplain | $\Xi$ | reworking is slow against the forcing: terraces, incision that leaves the floodplain behind, a channel that fills first |
 
+**The same choices as a 2x2 grid (AW, 2026-11-27).**
+
+| | Normal flow | Backwater |
+|---|---|---|
+| **One bed elevation over the valley** | GRLP (level A). Built. | Level B. Built. |
+| **Channel and floodplain, exchange at $\Xi$** | Level C. Runs at $\Xi = 1$; weak exchange does not yet converge. | Level C. Accepted by the solver (`water_level` as an elevation); not yet run or tested. |
+
+The top row has no new parameter; the bottom row has one. The bottom row at $\Xi = 1$ returns the top row.
+
 **Level C also works without a backwater (AW's note, 2026-11-27).** The channel-and-floodplain exchange does not
 need a ponded reach: with normal depth at the outlet (`water_level="normal"`, the default of
 `EvolvingChannelSolver`) there is none, and every test of level C so far runs this way. So the table is two
