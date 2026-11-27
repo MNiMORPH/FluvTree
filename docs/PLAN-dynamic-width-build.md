@@ -89,8 +89,11 @@ change, and a short report. No stage starts before the one above it is closed.
   (D3).
 
 **Stage 3. The bound and the filling channel.**
+- This is the closing half of AW's seed channel (2026-11-27); stage 5 is the reopening half.
 - Build: the lower bound on bank height, one grain, inside the solve (a complementarity condition: either the
-  floodplain balance holds or the bank height is at its bound), so that the filled state has an equation.
+  floodplain balance holds or the bank height is at its bound), so that the filled state has an equation. A cell at
+  the bound is the seed itself: one grain deep and two grains wide, with the rest of the valley one surface. The
+  sediment of that change of width goes through stage 1's width term, so it is conserved.
 - Tests: weak and zero exchange on aggradation, "channel first, then floodplain"; conservation across the bound; a
   filled cell and its neighbors at long time steps.
 - This is where the solver stalls now (`analysis-weak-exchange/`), and the bound alone did not cure it (risk 2).
@@ -105,8 +108,7 @@ change, and a short report. No stage starts before the one above it is closed.
   motivated the split.
 
 **Stage 5. The seed and a channel that forms anew.**
-- Build: the smallest channel, two grains wide and one grain deep (AW, 2026-11-27); growth from it at 2:1; then
-  widening under stage 1's law.
+- Build: growth from the seed (stage 3) at 2:1; then widening under stage 1's law.
 - Tests: a filled cell steepens as a sheet and reopens from the seed; a lake stays filled; the result's sensitivity
   to the seed's size (one grain against ten).
 - Needs from AW before it starts: D4 (the resistance law for the seed, risk 3) and D5 (sand, which has no threshold
