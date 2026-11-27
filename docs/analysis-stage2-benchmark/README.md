@@ -2,7 +2,7 @@
 
 Scripts and their outputs: `steady.py` / `steady_output.txt`; `transient.py` / `transient_output.txt`;
 `sand_first_step.py` / `sand_first_step_output.txt`. Rivers and the two independent steady-state calculations:
-`tests/test_dynamic_against_base.py` (re-exported by `rivers.py`). Solver at ac59b39. All numbers below are from the
+`tests/test_dynamic_against_base.py` (re-exported by `rivers.py`). Solver at db1a23d unless a line says otherwise. All numbers below are from the
 output files.
 
 ## Measured
@@ -26,34 +26,59 @@ solver, the finite-volume base model on backward Euler, and the GRLP / SRLP form
   from each other by more: 3.331 and 2.142 m (doubled), 1.814 and 1.179 m (halved).
 - Sand at 250-yr steps: within 0.217 m over 24.88 m (doubled) and 0.029 m over 11.75 m (halved); the two base
   models differ by 0.728 and 0.343 m.
-- **Sand at 25-yr steps: the dynamic solver does not converge in the first step**, for either change of supply.
+- Sand at 25-yr steps, supply halved: within 0.029 m over 12.02 m. Supply doubled: the solver does not converge
+  in the first step (below).
 
-## The sand failure: what was found
+(The transient numbers above are from the solver at db1a23d. Before that fix the sand runs at 250-yr steps finished
+only by halving their steps, and their difference from the finite-volume model was 0.217 m where it is now
+0.015 m.)
 
-- It is at the head node, in the first step, and at any step length tried down to 0.006 yr; with and without
-  narrowing; for a doubling and a halving. The 250-yr runs finish only through repeated halving of the step (31 of
-  70 solves failed in one of them).
-- `sand_first_step_output.txt`: for a step of 0.1 yr the first Newton step answers an imbalance of 6.96e-02 m with
-  3.993 m of thalweg, -3.408 m of flow depth and 1,894 m of width at the head (the channel is 2,411 m wide). The
-  gravel river's first step for a like imbalance (7.72e-02 m) is 0.1254 m, -0.02187 m and 4.401 m.
-- Along that step the width equation's residual grows at once (1.76e-03 at one ten-thousandth of the step), which
-  the linear model says it should not.
-- One cause of that mismatch was found and is not the whole of it: the derivatives with respect to depth and to
-  bank height are taken on opposite sides of the bankfull kink ($h = H$), where a river in full exchange sits
-  (relative error 1.0 in one Jacobian column against a one-sided difference). Taking both on the cell's own side
-  (`one_sided_partials.patch`) cut the mismatch about sevenfold (2.54e-04) and did not make any failing case
-  converge, so it is not applied.
+## The sand failure: two causes, one fixed (2026-11-27)
 
-## Reading (hypothesis; the arithmetic is mine and was not run)
+**1. Fast banks made the width equation a constraint that Newton's steps left. Fixed (db1a23d).**
 
-The sand river's backwater length (depth over slope, about 33 km) is many cells; the gravel river's (about 120 m)
-is a fraction of one. So when the sand bed rises in one cell the water surface hardly moves and the flow shoals.
-The stress rises, the banks retreat at once (fast widening), and the strip of floodplain that becomes channel hands
-its sediment to the channel. For a channel held at its bank threshold the width goes as depth to the power -7/6,
-which makes the sediment released by widening about (7/6)(H/h) times what the rise of the bed stores: more than
-it stores, at bankfull. If that is right, the near-singular first step is the equations' own feedback (aggradation
-widens the channel, and the widening feeds the aggradation), not an error of assembly, and it should weaken with
-slower widening, a shorter backwater length, or a longer cell. None of that has been tested.
+- Where: the head node, the first step; at every step length longer than about the widening time (sweep of the
+  widening time with the old solver: 1,000 yr converged at 25-yr steps, 10 yr needed 12.5-yr steps, 1 yr needed
+  0.2 yr, 0.01 yr needed 0.006 yr). With the width frozen the same step converged at once, in 6 iterations.
+- Mechanism: with banks far faster than the step the bank stress sits a hair above its threshold (0.5 % at a
+  widening time of 0.01 yr), so the width equation tolerates only a hair's change of stress. A Newton step that
+  moves bed, depth and width together leaves it by an amount that grows as the square of the step, and the line
+  search, which watches the largest residual, then accepts only slivers of each step
+  (`sand_first_step_output.txt`, from the old solver: the width residual grows from 1e-12 to 1.76e-03 at one
+  ten-thousandth of the step).
+- Fix: the width equation of a cell involves that cell alone, so the solver now solves it exactly, one scalar
+  root per cell, at every trial state, and eliminates it from the Newton system.
+- Measured: sand, supply doubled, 250-yr steps: 31 of 70 solves failed before; 8 solves, none failed, at most 6
+  iterations now. Sand, supply halved, 25-yr steps: no convergence before; 20 steps, none halved, now. The steady
+  states still match the independent calculation to 7e-9 (`steady_output.txt`).
+  `tests/test_dynamic_against_base.py::test_fast_banks_do_not_shorten_the_step` fails on the old solver in both
+  sand cases.
+
+**2. With the supply doubled, the channel at the head fills. Not a fault of sand; this is stage 3.**
+`sand_closing_head.py` / `sand_closing_head_output.txt` (solver at db1a23d).
+
+- Step length: the run converges at steps of 1,000, 250, 100 and 50 yr and at 0.1 yr, and fails at 25, 5 and
+  1 yr. The lowest bank height over flow depth after the first step falls as the step shortens (0.975, 0.948,
+  0.915, 0.868 at 1,000 to 50 yr), and at 0.1-yr steps it falls step by step (0.921, 0.885, 0.854, ... 0.720 after
+  eight): the channel at the head is filling, on a time scale of years.
+- Stronger exchange cures it: at 25-yr steps $\Xi$ = 3, 10 and 30 converge with the channel near bankfull
+  (0.950, 0.985 and 0.995 after the first step); $\Xi$ = 1 does not.
+- Longer cells cure it: 10-km and 40-km cells converge at 25-yr steps; 2-km cells do not.
+- In the failing step the iteration settles between two states a millimeter apart in depth whose Newton steps are
+  equal and opposite and grow without limit: a point where the Jacobian is singular, as at the fold of a
+  positive feedback, with no kink near it (all three head cells overbank and above the bank threshold).
+
+So on this river full exchange is not fast: the exchange a cell can make scales with its length over the channel's
+width (2 km over 2.4 to 6 km), and a doubled sand supply fills the head channel before the floodplain receives its
+share. That is the filling channel of `analysis-weak-exchange/`, met here at $\Xi = 1$.
+
+**A reading that was tested and is withdrawn.** That the failure came from a backwater length of many cells
+(widening that feeds aggradation under a still water surface): `sand_backwater_length.py` (old solver) shows a
+sand river with 40-km cells (backwater length 0.8 of a cell) failing and a gravel river with 20-m cells (5.9
+cells) converging at once.
+
+**Still set aside:** `one_sided_partials.patch` (derivatives taken on one side of the bankfull kink). Not shown
+to change any outcome; to be looked at again in stage 3, where the bankfull state matters most.
 
 ## Not done in stage 2
 
