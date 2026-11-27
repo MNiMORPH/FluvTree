@@ -135,7 +135,9 @@ change, and a short report. No stage starts before the one above it is closed.
    Values near or above 1 mean that the narrowing default overwhelms the widening and the first-order estimate
    itself no longer holds. So the return to GRLP is a limit in two coefficients, not in $\Xi$ alone, and the
    default $k_n = 8\,\Xi$ is safe only with fast widening. Stage 2 measures this.
-2. **The stall at a filling channel.** A filling channel loses capacity as it fills, and Newton's line search
+2. **The stall at a filling channel** (narrowed 2026-11-27: at steps of 0.02 yr the solver as committed closes the
+   head cell in finite time, every step converging; the failure is at steps that span the closure, and at one later
+   step whose cause is not found; `analysis-weak-exchange/README.md`, correction). A filling channel loses capacity as it fills, and Newton's line search
    stalls before any cell reaches the bound. Giving the filled state an equation is necessary and was not
    sufficient in the one trial. Candidates if stage 3 meets it again, none tried: a smoothed bound; a continuation
    in the step; a different globalization of the Newton iteration. Whether the width as a state helps or hurts here
