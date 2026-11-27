@@ -38,6 +38,17 @@ the bank threshold, and its width follows. Where that width would exceed the val
 width (or where a width is engineered), the width is given and the friction slope
 follows from the flow resistance at that width and depth.
 
+**Known error of the self-formed width in a backwater.** That width comes from the
+closure's equilibrium relation, which describes a channel shaped by normal flow at
+its bank threshold. In a ponded reach the stress is below that threshold and nothing
+reshapes the channel, yet the relation, evaluated at the low friction slope, returns
+a channel that is narrower and deeper the lower the slope (for a gravel river of
+100 m3/s and 30-mm grains: 103.7 m wide at a friction slope of 0.005, 7.1 m at
+0.0005). The equilibrium relation belongs to the normal-flow models; a backwater
+needs a channel width that is a state, which is the evolving-channel solver
+(docs/PLAN-dynamic-width-build.md). Wall-bound and engineered widths are not
+affected.
+
 **Junctions.** A tributary's last section steps down to the first section of the
 trunk like any other pair, so the branches at a junction share the water surface of
 the trunk section below them.

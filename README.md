@@ -194,6 +194,13 @@ model.add(ft.SandBed(D=0.5e-3, n=0.035, tau_crit_bank=6.0,
   A self-formed channel keeps its banks at their threshold stress; a wall-bound
   or engineered channel takes its friction slope from the closure's flow
   resistance.
+- **Known error:** a self-formed channel takes its width from the closure's
+  equilibrium relation, which describes a channel shaped by normal flow. In a
+  ponded reach that relation returns a channel that is narrower and deeper the
+  lower the friction slope, although nothing there reshapes the channel. Trust
+  `backwater=True` where the width is given (wall-bound or engineered). A
+  solver that carries the channel width as a state is in development
+  (`docs/PLAN-dynamic-width-build.md`).
 - The flow is taken as subcritical. Supercritical flow and waterfalls are not
   treated; a warning is issued if a section's Froude number reaches 1.
 - The solver chooses its own step length within each `dt` that is asked for.
