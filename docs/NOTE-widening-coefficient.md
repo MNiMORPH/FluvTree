@@ -65,7 +65,8 @@ depends on the banks (their height, threshold and erodibility) and not on the se
 
 **From the banks.** For noncohesive gravel banks even a small efficiency widens quickly: on the gravel test river
 $k_E = 1$ gives $k_w$ = 4.880e-4 m/(Pa s) and $T_w$ = 0.000234 yr, and $k_E = 3.4\times10^{-3}$ (OTTAR's value for
-Diamond Fork) gives 1.659e-6 m/(Pa s) and 0.0688 yr (manuscript form). For cohesive banks, on the sand test river,
+Diamond Fork) gives 1.659e-6 m/(Pa s) and 0.0688 yr (manuscript form). AW, 2026-11-27: Diamond Fork was
+narrowing, so its data constrain widening poorly and this value is not representative. For cohesive banks, on the sand test river,
 $k_w$ of 1e-6, 2e-4 and 1e-2 m/(Pa s) give $T_w$ of 10.7, 0.0536 and 0.00107 yr.
 
 **What OTTAR found**, as read by an agent (`analysis-ottar-reading/FINAL.md`; not checked again): a literature range
