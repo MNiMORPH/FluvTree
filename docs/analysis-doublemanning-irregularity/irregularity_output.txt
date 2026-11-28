@@ -1,0 +1,113 @@
+How much do irregularities of the floodplain and of the channel bed show in a
+stage-discharge record?  (AW, 2026-11-29: "use the data from my double Manning
+paper to evaluate the importance of floodplain and channel irregularities".)
+
+DATA.  Minnesota River near Jordan, the example of the doublemanning package
+(~/dataanalysis/doublemanning/examples/MinnesotaJordan/MinnesotaJordan.tsv; columns
+Discharge [cfs], Stage [ft], converted here; shift-adjusted USGS measurements,
+1934 to 2020 by the manuscript, no dates in the file). Channel width 100 m and
+slope 1e-4 as in the example's config.yaml. The manuscript's other two records
+have 3 and 0 overbank measurements and are not used.
+
+MODELS.  h = stage - z_b.  All have the package's channel term,
+Q_ch = b R_h**(5/3) S**0.5 / n, R_h = b h / (b + 2 min(h, h_bank)).
+  M0  the package's own function (doublemanning.ManningFit._manning): floodplain
+      k_fp (h - h_bank)**P above the bank top, nothing below. Fitted with the
+      package's bounds: this must reproduce the manuscript's Table 2.
+  F   floodplain with relief: its elevations spread evenly over h_bank +/- s_f, so
+      Q_fp = k_fp * mean of (h - z)_+**P over that spread (closed form).
+      s_f = 0 is M0.
+  C   channel bed with relief: bed elevations spread evenly over z_b +/- s_c; the
+      channel term is multiplied by [mean of (h - z)_+**(5/3)] / h**(5/3)
+      (wide-channel weighting of the depths). s_c = 0 is M0.
+  FC  both.
+FITS.  Least squares on Q, as the package does ("absolute"), and on ln Q
+("relative"), each from the M0 solution, bounds as the example's (n 0.025 to 0.06,
+P 1 to 4, z_b -1 to 1 m, h_bank 4 to 10 m), s_f in [0, 3] m, s_c in [0, 2] m.
+For each: parameters; RMSE of Q [m3/s]; rms of ln(Q_obs / Q_model); AIC against M0
+for the fit's own objective, n ln(RSS / RSS_M0) + 2 (extra parameters) (negative:
+the relief earns its parameter). Spreads: 16th to 84th percentile of 200 bootstrap
+resamples of the measurements.
+RESIDUALS.  Mean of ln(Q_obs / Q_M0) of the relative M0 fit in bins of stage
+about its bank top, with the standard error of that mean.
+ROLLOVER, WITH NO MODEL.  (AW: "Look at the data and consider what the rollover,
+which I gloss over, may look like.")  In windows of stage 0.6 m wide stepped by
+0.3 m: the slope of ln Q against stage by least squares, d ln Q / d stage [1/m],
+with its standard error; beside it the same slope of the fitted M0 and FC curves
+(relative fits) at the window's center. A rectangular channel alone has a slope
+that falls with stage (as (5/3) / h); the floodplain coming in makes it rise.
+Figure: rollover.png.
+
+measurements: 1118 read, 1118 kept (finite, Q > 0); stage 0.82 to 10.69 m; Q 2.9 to 3058.2 m3/s; mean Q 217.7 m3/s
+
+M0 by the package's function and curve_fit: n 0.0338, k_fp 138.3, P_fp 1.617, z_b 0.470 m, h_bank 5.796 m; RMSE 44.58 m3/s; RMSE / mean Q 0.205
+   manuscript, Table 2 (Jordan): n 0.034, k_fp 138, P_fp 1.62, z_b 0.47 m, h_bank 5.8 m; RMSE 44.6 m3/s; RMSE / mean Q 0.30
+   this file's model() at those parameters against the package's function: largest difference 0.00e+00 m3/s
+
+== fits on Q (absolute, as the package) ==
+model: n, k_fp, P_fp, z_b [m], h_bank [m], s_f [m], s_c [m] | RMSE [m3/s] | rms ln ratio | AIC against M0 | spreads over h_bank
+  M0  0.0338   138.4 1.617 +0.471 5.796    -     -   |   44.58 | 0.3240 |     -0.0 | 
+  F   0.0340   343.2 1.127 +0.461 6.537  1.124   -   |   44.27 | 0.3262 |    -13.3 | sf/h_bank 0.172
+  C   0.0333   145.7 1.588 +0.522 5.795    -   0.610 |   44.57 | 0.3397 |     +1.8 | sc/h_bank 0.105
+  FC  0.0338   342.2 1.127 +0.483 6.516  1.116 0.426 |   44.27 | 0.3334 |    -11.4 | sf/h_bank 0.171, sc/h_bank 0.065
+  FC, 200 bootstrap resamples (16th, 50th, 84th percentile): s_f 0.641 1.009 1.181 m; s_c 0.003 0.346 0.731 m; h_bank 5.701 6.480 6.618 m; P_fp 1.000 1.066 1.781
+  FC: share of resamples with s_f below 0.01 m: 0.07; with s_c below 0.01 m: 0.23
+
+== fits on ln Q (relative) ==
+model: n, k_fp, P_fp, z_b [m], h_bank [m], s_f [m], s_c [m] | RMSE [m3/s] | rms ln ratio | AIC against M0 | spreads over h_bank
+  M0  0.0333    85.6 1.901 +0.522 5.532    -     -   |   44.93 | 0.3166 |     -0.0 | 
+  F   0.0332   331.4 1.156 +0.522 6.508  1.141   -   |   44.37 | 0.3165 |     +1.6 | sf/h_bank 0.175
+  C   0.0333    85.8 1.898 +0.522 5.532    -   0.000 |   44.91 | 0.3166 |     +2.0 | sc/h_bank 0.000
+  FC  0.0332   331.7 1.155 +0.522 6.508  1.141 0.000 |   44.37 | 0.3165 |     +3.6 | sf/h_bank 0.175, sc/h_bank 0.000
+  FC, 200 bootstrap resamples (16th, 50th, 84th percentile): s_f 0.981 1.166 1.326 m; s_c 0.000 0.000 0.001 m; h_bank 6.381 6.507 6.666 m; P_fp 1.000 1.154 1.328
+  FC: share of resamples with s_f below 0.01 m: 0.00; with s_c below 0.01 m: 0.99
+
+residuals of the relative M0 fit about its bank top (h_bank 5.532 m): stage relative to the bank top [m], measurements, mean ln(Q_obs / Q_M0), its standard error
+  -6.00 to -4.00:  495  +0.0229  0.0186
+  -4.00 to -3.00:  189  -0.0334  0.0214
+  -3.00 to -2.00:  121  -0.0219  0.0187
+  -2.00 to -1.50:   50  -0.0032  0.0228
+  -1.50 to -1.00:   42  -0.0060  0.0241
+  -1.00 to -0.50:   45  -0.0311  0.0178
+  -0.50 to -0.25:   15  -0.0459  0.0306
+  -0.25 to +0.00:   21  -0.0187  0.0299
+  +0.00 to +0.25:   13  +0.0379  0.0290
+  +0.25 to +0.50:   10  +0.0606  0.0158
+  +0.50 to +1.00:   32  -0.0244  0.0222
+  +1.00 to +1.50:   23  -0.0092  0.0279
+  +1.50 to +2.50:   36  +0.0096  0.0163
+  +2.50 to +6.00:   26  +0.0019  0.0178
+measurements above the bank top of the relative M0 fit: 140 of 1118
+
+rollover with no model: window center (stage [m]; relative to the M0 bank top [m]), measurements, d ln Q / d stage [1/m] of the data, its standard error, of M0, of FC
+  1.20  -4.85   317  2.666  0.156  2.424  2.424
+  1.50  -4.55   262  1.638  0.169  1.671  1.671
+  1.80  -4.25   161  1.565  0.182  1.271  1.271
+  2.10  -3.95   135  0.848  0.162  1.024  1.024
+  2.40  -3.65   125  0.824  0.169  0.855  0.855
+  2.70  -3.35    99  1.033  0.156  0.733  0.733
+  3.00  -3.05    90  0.866  0.153  0.641  0.641
+  3.30  -2.75    81  0.355  0.136  0.568  0.568
+  3.60  -2.45    72  0.595  0.119  0.510  0.510
+  3.90  -2.15    70  0.525  0.132  0.462  0.462
+  4.20  -1.85    63  0.338  0.149  0.422  0.422
+  4.50  -1.55    51  0.622  0.103  0.388  0.388
+  4.80  -1.25    48  0.154  0.139  0.359  0.359
+  5.10  -0.95    51  0.414  0.118  0.333  0.333
+  5.40  -0.65    52  0.473  0.102  0.311  0.311
+  5.70  -0.35    48  0.269  0.083  0.292  0.292
+  6.00  -0.05    39  0.381  0.122  0.274  0.301
+  6.30  +0.25    32  0.367  0.120  0.382  0.363
+  6.60  +0.55    34  0.315  0.125  0.436  0.413
+  6.90  +0.85    31  0.408  0.149  0.462  0.447
+  7.20  +1.15    30  0.460  0.143  0.470  0.490
+  7.50  +1.45    32  0.571  0.116  0.466  0.493
+  7.80  +1.75    28  0.345  0.121  0.455  0.489
+  8.10  +2.05    20  0.505  0.103  0.441  0.478
+  8.40  +2.35    10  0.841  0.081  0.424  0.444
+  9.60  +3.55    10  0.556  0.092  0.355  0.316
+  9.90  +3.85    19  0.074  0.090  0.340  0.294
+  10.20  +4.15    13  0.584  0.148  0.325  0.274
+weighted mean slope of the data, windows centered 4.2 to 5.7 m (below the bank top): 0.389 +/- 0.044 per m; 6.6 to 8.1 m (above it): 0.431 +/- 0.046 per m (windows overlap by half, so the errors are understated)
+M0's slope jumps at its bank top (stage 6.05 m): 0.271 per m just below, 0.323 per m 0.05 m above
+figure written: rollover.png
