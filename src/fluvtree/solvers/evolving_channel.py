@@ -42,12 +42,16 @@ exchange falls with it whatever ``Xi`` is, and the deposit stays in the channel.
 
 The flow is a step backwater on the channel and its flat floodplain together (the
 divided-channel method of ``fluvtree.hydraulics.CompoundChannelFlow``), here with a
-channel that changes. The friction slope of the reach between two centers is the
-drop of the energy line between them over their distance, and the section of the
-upstream center carries the discharge at that slope. (With the mean of the two
-centers' friction slopes in its place, the trapezoid rule, a channel shape that
-alternates from cell to cell changes nothing at any face, and the solve has
-nothing to hold it by: docs/analysis-face-sections/.)
+channel that changes. Energy slopes are drops of the energy line (AW, 2026-11-28).
+That of the face between two centers is the drop from the one to the other over
+their distance; that of a center is the drop from the node above it to the node
+below, over that distance (at a head, which has no node above, the slope of the
+face below it); and every section, of a face or of a center, carries the discharge
+at its slope. (Two rules tried before this one: the slope of a reach as the mean of
+its two centers' friction slopes, with which a channel shape that alternates from
+cell to cell changes nothing at any face and the solve has nothing to hold it by;
+and as the friction slope of its upstream center alone, which is one-sided and
+costs accuracy. docs/analysis-face-sections/.)
 
 **The channel width is a state** (docs/DESIGN-evolving-channel.md, Sect. 6, after
 OTTAR). It widens where the stress on the banks exceeds their threshold and narrows
@@ -170,6 +174,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._Ldown = self._fdx[self._face_below] * self.sinuosity
         self._out = int(np.nonzero(self._down < 0)[0][0])
         self._inn = np.nonzero(self._down >= 0)[0]
+        # a center's energy slope is the drop of the energy line from the node
+        # above to the node below over their distance; where several nodes stand
+        # above (a confluence), each counts by its share of their discharge
+        fu, fd = self._fu[self._inner], self._fd[self._inner]
+        Q_above = np.zeros(n)
+        np.add.at(Q_above, fd, self._Qn[fu])
+        self._w_up = self._Qn[fu] / Q_above[fd]
+        self._L_up = np.zeros(n)
+        np.add.at(self._L_up, fd, self._w_up * self._Ldown[fu])
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
@@ -405,15 +418,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     _face_keys = ("Qc", "Qf", "phi", "top", "lift")
 
-    def _faces(self, h, H, b, s, d=None):
+    def _face_slope(self, zt, s):
+        """Energy slope at the face below every node but the outlet: the drop of
+        the energy line (thalweg ``zt`` plus the specific energy of the section
+        ``s``) from that node to the node below, over their distance."""
+        i, dn = self._inn, self._down[self._inn]
+        level = zt + s["E"]
+        return (level[i] - level[dn]) / self._Ldown[i]
+
+    def _faces(self, h, H, b, s, Sf, d=None):
         """The section at the face below every node, from which the sediment that
         crosses the face is computed. The state of a cell (thalweg, floodplain,
         channel width) is that of its center, and it changes linearly from one
         center to the next: the face, halfway, has the mean bank height, channel
-        width and valley width of its two cells. Its friction slope is that of the
-        reach, the drop of the energy line between the two centers over their
-        distance (the energy equation, which gives it as the friction slope of
-        the upstream center), and its flow depth is the one at which that section
+        width and valley width of its two cells. Its energy slope is ``Sf``, the
+        drop of the energy line between the two centers over their distance
+        (:meth:`_face_slope`), and its flow depth is the one at which that section
         carries the discharge at that slope. Below the outlet node there is no
         second center, and the section is the node's own.
 
@@ -424,7 +444,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         i, dn = self._inn, self._down[self._inn]
         Hf, bf = 0.5 * (H[i] + H[dn]), 0.5 * (b[i] + b[dn])
         Bf, Q = 0.5 * (self._Bn[i] + self._Bn[dn]), self._Qn[i]
-        Sf = s["S"][i]
         hf = self._face_depth(Hf, bf, Bf, Q, Sf, 0.5 * (h[i] + h[dn]))
         f0 = self._section(hf, Hf, bf, Q, Bf)
         sf = {k: s[k].copy() for k in self._face_keys}
@@ -439,16 +458,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             h1 = self._face_depth(args[0], args[1], Bf, Q, args[2], hf)
             f1 = self._section(h1, args[0], args[1], Q, Bf)
             P[name] = {k: (f1[k] - f0[k]) / e for k in self._face_keys}
+        L = self._Ldown[i]
         dF = {"own": {}, "dn": {}}
-        for side, j in (("own", i), ("dn", dn)):
+        for side, j, sign in (("own", i, 1.0), ("dn", dn, -1.0)):
+            dF[side]["z"] = {}                             # through the energy level
+            for k in self._face_keys:
+                arr = np.zeros(self._n)
+                arr[i] = sign * P["S"][k] / L
+                dF[side]["z"][k] = arr
             for name in ("h", "H"):
                 dF[side][name] = {}
                 for k in self._face_keys:
                     arr = d[name][k].copy() if side == "own" else np.zeros(self._n)
                     arr[i] = 0.5 * (P["b"][k] * d[name]["b"][j]
-                                    + (P["H"][k] if name == "H" else 0.0))
-                    if side == "own":
-                        arr[i] += P["S"][k] * d[name]["S"][i]
+                                    + (P["H"][k] if name == "H" else 0.0)) \
+                        + sign * P["S"][k] * d[name]["E"][j] / L
                     dF[side][name][k] = arr
         return sf, dF
 
@@ -504,7 +528,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
         # sediment crosses the faces: the sections there, not those of the centers
-        sf, dF = self._faces(h, H, b, s, d if jacobian else None)
+        i, dn, L = self._inn, self._down[self._inn], self._Ldown
+        level = zt + s["E"]                                # energy line at the centers
+        S_face = self._face_slope(zt, s)
+        if not np.all(S_face > 0):                         # no flow up the energy line
+            return None, s, None
+        sf, dF = self._faces(h, H, b, s, S_face, d if jacobian else None)
         a = self._arriving(sf, s["share"])
         Q_in, Qf_in = a["Q_in"], a["Qf_in"]
         back, keep, leaves, capped, out = (a[k] for k in (
@@ -521,12 +550,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         closed = (H - self.closure.D) < F
         R_f = np.where(closed, H - self.closure.D, F)
         kind, bc_a, bc_b = self._boundary(zt, H, b)
-        i, dn, L = self._inn, self._down[self._inn], self._Ldown
         o = self._out
+        # every center carries the discharge at its energy slope: the drop of the
+        # energy line from the node above to the node below (at a head, from the
+        # head itself), less its friction slope times that distance
+        Lc2, w = L + self._L_up, self._w_up
         G = np.zeros(n)
-        G[i] = zt[i] + s["E"][i] - s["S"][i] * L[i] - (zt[dn] + s["E"][dn])
+        np.add.at(G, fd, w * (level[fu] - level[fd]))
+        G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
         if kind == "level":
-            G[o] = zt[o] + s["E"][o] - s["S"][o] * L[o] - bc_a
+            G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
         else:
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
         res = np.concatenate([R_t, R_f, G])
@@ -556,6 +589,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 cf = {k: np.broadcast_to(v, np.shape(j))[ok] for k, v in coef.items()}
                 add_section(r[ok], cell[ok], lambda name, side=side, cf=cf, ok=ok: sum(
                     cf[k] * dF[side][name][k][j[ok]] for k in cf))
+                add(r[ok], cell[ok], sum(cf[k] * dF[side]["z"][k][j[ok]] for k in cf))
 
         # whole-cell balance (the width appears in the store as well as in the fluxes)
         add(nodes, nodes, b / B)
@@ -585,13 +619,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
         # energy
         add(2 * n + i, i, 1.0)
-        add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * L)[i])
+        add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[i])
         add(2 * n + i, dn, -1.0)
         add_section(2 * n + i, dn, lambda k: -d[k]["E"][dn])
+        m = np.ones(fd.size, bool) if kind == "level" else fd != o
+        add(2 * n + fd[m], fu[m], w[m])
+        add_section(2 * n + fd[m], fu[m], lambda k: w[m] * d[k]["E"][fu[m]])
+        add(2 * n + fd[m], fd[m], -w[m])
+        add_section(2 * n + fd[m], fd[m], lambda k: -w[m] * d[k]["E"][fd[m]])
         oa = np.array([o])
         if kind == "level":
             add(2 * n + oa, oa, 1.0)
-            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * L)[oa])
+            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[oa])
         else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
@@ -731,6 +770,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 break
             zt, zf, h = zt2, zf2, h2
             res, b, J = self._reduced(zt, zf, h, b2, old, dt, True)
+            if res is None:        # far from the solution a cell can have two widths
+                return zt, zf, h, b2, False, np.inf
             norm = np.max(np.abs(res))
             self.last_iterations = k + 1
         return zt, zf, h, b, norm < tol, norm
