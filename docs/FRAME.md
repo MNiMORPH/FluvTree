@@ -91,8 +91,9 @@ overbank (Debord against divided channel, hypothesis). AW: MASCARET as the indep
 as the comparison for the channel-floodplain model (not yet run; no license, so run and read, not copied).
 The Debord formula is built as an option of the flow alone, off by default (`floodplain_interaction="debord"`,
 cffe05a, 257 tests; `ENHANCEMENT-channel-floodplain-interaction.md`); with it the overbank difference from MASCARET
-is 5 to 6 mm. AW: same flow hydraulics first, transport next; the channel's shear stress under Debord is his to
-decide. He may go to a resolved cross-section (ray-isovel, flow tubes) before adding more to the two-part section,
+is 5 to 6 mm. AW: under Debord the stress is `rho C_f u^2` of the part's own velocity (built, 259 tests; the
+floodplain by the same rule is my extension, for him). Not yet run morphodynamically; the overbank backwater of
+the check is slow to solve with or without it (not diagnosed). He may go to a resolved cross-section (ray-isovel, flow tubes) before adding more to the two-part section,
 and wants solution methods kept ordered by complexity and run time.
 `analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
 narrowing on.
