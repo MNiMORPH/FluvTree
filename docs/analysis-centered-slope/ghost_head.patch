@@ -1,0 +1,88 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index ae812e3..908e886 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -85,6 +85,7 @@ import warnings
+ 
+ import numpy as np
+ from scipy import sparse
++from scipy.optimize import brentq
+ from scipy.sparse.linalg import spsolve
+ 
+ from fluvtree.solvers.finite_volume import FiniteVolumeSolver
+@@ -190,6 +191,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         self._supply = np.zeros(n)
+         heads = self._fd[self._head]
+         np.add.at(self._supply, heads, self._head_supply(self._Bn[self._fwa])[self._head])
++        # a head with a supply has a ghost face above it, one cell length up, whose
++        # energy slope is the one at which the head's section carries the supply
++        self._ghost = np.unique(heads[self._supply[heads] > 0])
++        self._L_up[self._ghost] = self._Ldown[self._ghost]
++        self._S_ghost = {}                                 # last root, per head
+         self._read_initial_channel()
+ 
+     # ------------------------------------------------------------------ #
+@@ -416,6 +422,30 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             x = np.where(bad, 0.5 * (lo + hi), x)
+         return np.exp(x)
+ 
++    def _ghost_slope(self, H, b, k):
++        """Energy slope of the ghost face above head node ``k``: the slope at which
++        the section of bank height ``H`` and channel width ``b`` (the head's own),
++        at the depth that carries the head's discharge, transports the supply."""
++        Q, B = self._Qn[k:k + 1], self._Bn[k:k + 1]
++        H, b = np.array([H]), np.array([b])
++        guess = [self.h[k]]
++
++        def f(x):
++            S = np.array([np.exp(x)])
++            hf = self._face_depth(H, b, B, Q, S, np.array(guess))
++            guess[0] = hf[0]
++            sec = self._section(hf, H, b, Q, B, rouse=False)
++            return (sec["Qc"][0] + sec["Qf"][0]) / self._supply[k] - 1.0
++
++        x0 = self._S_ghost.get(k)
++        lo, hi = (np.log(1e-9), 0.0) if x0 is None else (x0 - 0.5, x0 + 0.5)
++        flo, fhi = f(lo), f(hi)
++        while flo > 0 and lo > np.log(1e-12):
++            lo -= 2.0; flo = f(lo)
++        while fhi < 0 and hi < 2.0:
++            hi += 2.0; fhi = f(hi)
++        return np.exp(brentq(f, lo, hi, xtol=1e-14, rtol=1e-14))
++
+     _face_keys = ("Qc", "Qf", "phi", "top", "lift")
+ 
+     def _face_slope(self, zt, s):
+@@ -552,11 +582,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         kind, bc_a, bc_b = self._boundary(zt, H, b)
+         o = self._out
+         # every center carries the discharge at its energy slope: the drop of the
+-        # energy line from the node above to the node below (at a head, from the
+-        # head itself), less its friction slope times that distance
++        # energy line from the node above to the node below, less its friction
++        # slope times that distance. Above a head the energy line rises at the
++        # slope of the ghost face, over one cell length.
+         Lc2, w = L + self._L_up, self._w_up
+         G = np.zeros(n)
+         np.add.at(G, fd, w * (level[fu] - level[fd]))
++        gh = self._ghost
++        S_g = np.array([self._ghost_slope(H[k], b[k], k) for k in gh])
++        G[gh] += L[gh] * S_g
+         G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
+         if kind == "level":
+             G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
+@@ -622,6 +656,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[i])
+         add(2 * n + i, dn, -1.0)
+         add_section(2 * n + i, dn, lambda k: -d[k]["E"][dn])
++        for k, Sg in zip(gh, S_g):                         # the ghost face of a head
++            self._S_ghost[k] = np.log(Sg)
++            eH, eb = 1e-7 * max(H[k], self.closure.D), 1e-7 * b[k]
++            gH = (self._ghost_slope(H[k] + eH, b[k], k) - Sg) / eH
++            gb = (self._ghost_slope(H[k], b[k] + eb, k) - Sg) / eb
++            ka = np.array([k])
++            add_section(2 * n + ka, ka, lambda name: L[ka] * (
++                gb * d[name]["b"][ka] + (gH if name == "H" else 0.0)))
+         m = np.ones(fd.size, bool) if kind == "level" else fd != o
+         add(2 * n + fd[m], fu[m], w[m])
+         add_section(2 * n + fd[m], fu[m], lambda k: w[m] * d[k]["E"][fu[m]])

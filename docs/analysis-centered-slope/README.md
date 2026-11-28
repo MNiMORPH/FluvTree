@@ -70,6 +70,24 @@ $\Xi = 0.1$ and 40 yr the width falls down the reach in steps that alternate in 
 135 m). Hypothesis: a center's slope, the drop from the node above to the node below, does not see an energy
 line that alternates from cell to cell. It has not grown into filled cells in these runs.
 
+## Tried and set aside: a ghost face above the head set by the supply (`ghost_head.patch`, not in the tree)
+
+AW, 2026-11-28: "yes, use the ghost node". Built: a ghost face one cell length above each head, with the energy
+slope at which the head's own section carries the supply; the head's slope is then the drop from the ghost to the
+node below. Gravel, supply doubled, 1-km cells, 8 steps of 250 yr: head floodplain 594.300 m (self-formed solver
+594.300 m; without the ghost 594.245 m), largest difference along the reach 0.070 m. Supply halved: the first
+250-yr step in two or three parts, largest difference 0.104 m, and the steady-state test on 20,000-yr steps does
+not finish (solves fail down to steps of 5 yr and go on failing). The Jacobian matches differences at the head.
+
+AW, the same day: "I might have suggested too soon. In the past, we had slopes and hydraulic geometries in
+equilibrium with sediment supply. If this is not the case, or cannot reasonably be assumed to be the case, then
+keeping them separate might be necessary." That is the case here: the head's width and bank height are states,
+and the slope that carries the supply through the head's present shape is not the slope of an equilibrium. The
+supply also already enters as a flux in the head cell's balance, so the ghost gave it a second, immediate path
+into the head's flow depth. Hypothesis, not tested: that second path (ghost slope from the head's shape, shape
+from the head's depth, depth from the ghost slope) is what stalls the solve when the supply is cut. The head
+keeps the slope of the face below it, which is the same as extending the energy line upstream in a straight line.
+
 ## Tests (253 in the suite, 77 s; was 252, 34 s)
 
 - `tests/test_face_sections.py::test_energy_slopes_are_drops_of_the_energy_line_at_faces_and_at_centers`: after
