@@ -284,11 +284,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         K_f = self._Kfp * A_f * R_f ** (2 / 3.0)
         return W, y, A_c, R_c, K_c, A_f, R_f, K_f
 
-    def _section(self, h, H, b, Q=None, B=None):
+    def _section(self, h, H, b, Q=None, B=None, rouse=True):
         """The section at channel depths ``h``, bank heights ``H`` (negative bank
         heights are taken as zero) and channel widths ``b``: the friction slope,
         specific energy, sediment discharge of the channel and of the floodplain,
-        the exchange per unit length, and the rate of change of the width."""
+        the exchange per unit length, and the rate of change of the width.
+        ``rouse=False`` leaves out the load above the banks (``top``, ``lift``),
+        which the width law does not use."""
         c = self.closure
         Q = self._Qn if Q is None else Q
         B = self._Bn if B is None else B
@@ -320,7 +322,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         # the part of the channel's load that stands above its banks, and the
         # concentration of that layer as a multiple of the channel's mean
-        top, lift = c.load_above(Hp / h, R_c, S_f)
+        top, lift = c.load_above(Hp / h, R_c, S_f) if rouse else (None, None)
         with np.errstate(divide="ignore", invalid="ignore"):
             share = np.where(Qc + Qf > 0, Qf / np.where(Qc + Qf > 0, Qc + Qf, 1.0), 0.0)
         return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt,
@@ -654,7 +656,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
 
         def g(x):
-            return w * ((x - b_old) - dt * self._section(h, H, x)["dbdt"])
+            return w * ((x - b_old) - dt * self._section(h, H, x, rouse=False)["dbdt"])
 
         b = np.clip(b, floor, (1.0 - 1e-12) * B)
         gb = g(b)
