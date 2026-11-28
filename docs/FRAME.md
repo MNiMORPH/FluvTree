@@ -89,8 +89,11 @@ code usable as a dependency. `analysis-mascaret-check/README.md`: MASCARET's ste
 environment `mascaret`); fixed-bed water surfaces agree in bank (3.3 mm at normal flow) and differ by 26 to 29 mm
 overbank (Debord against divided channel, hypothesis). AW: MASCARET as the independent check of the flow; MAST-1D
 as the comparison for the channel-floodplain model (not yet run; no license, so run and read, not copied).
-AW holds the Debord formula as a design note, not built (`ENHANCEMENT-channel-floodplain-interaction.md`): he may
-go to a resolved cross-section (ray-isovel, flow tubes) before adding more to the two-part section.
+The Debord formula is built as an option of the flow alone, off by default (`floodplain_interaction="debord"`,
+cffe05a, 257 tests; `ENHANCEMENT-channel-floodplain-interaction.md`); with it the overbank difference from MASCARET
+is 5 to 6 mm. AW: same flow hydraulics first, transport next; the channel's shear stress under Debord is his to
+decide. He may go to a resolved cross-section (ray-isovel, flow tubes) before adding more to the two-part section,
+and wants solution methods kept ordered by complexity and run time.
 `analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
 narrowing on.
 
