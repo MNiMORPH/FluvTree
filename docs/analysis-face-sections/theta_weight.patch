@@ -1,0 +1,64 @@
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -404,6 +404,7 @@
+         return np.exp(x)
+ 
+     _face_keys = ("Qc", "Qf", "phi", "top", "lift")
++    _theta = 1.0
+ 
+     def _faces(self, h, H, b, s, d=None):
+         """The section at the face below every node, from which the sediment that
+@@ -424,7 +425,8 @@
+         i, dn = self._inn, self._down[self._inn]
+         Hf, bf = 0.5 * (H[i] + H[dn]), 0.5 * (b[i] + b[dn])
+         Bf, Q = 0.5 * (self._Bn[i] + self._Bn[dn]), self._Qn[i]
+-        Sf = s["S"][i]
++        th = self._theta
++        Sf = th * s["S"][i] + (1.0 - th) * s["S"][dn]
+         hf = self._face_depth(Hf, bf, Bf, Q, Sf, 0.5 * (h[i] + h[dn]))
+         f0 = self._section(hf, Hf, bf, Q, Bf)
+         sf = {k: s[k].copy() for k in self._face_keys}
+@@ -447,8 +449,8 @@
+                     arr = d[name][k].copy() if side == "own" else np.zeros(self._n)
+                     arr[i] = 0.5 * (P["b"][k] * d[name]["b"][j]
+                                     + (P["H"][k] if name == "H" else 0.0))
+-                    if side == "own":
+-                        arr[i] += P["S"][k] * d[name]["S"][i]
++                    arr[i] += (th if side == "own" else 1.0 - th) \
++                        * P["S"][k] * d[name]["S"][j]
+                     dF[side][name][k] = arr
+         return sf, dF
+ 
+@@ -524,9 +526,12 @@
+         i, dn, L = self._inn, self._down[self._inn], self._Ldown
+         o = self._out
+         G = np.zeros(n)
+-        G[i] = zt[i] + s["E"][i] - s["S"][i] * L[i] - (zt[dn] + s["E"][dn])
++        th = self._theta
++        G[i] = (zt[i] + s["E"][i] - th * s["S"][i] * L[i]
++                - (zt[dn] + s["E"][dn] + (1.0 - th) * s["S"][dn] * L[i]))
+         if kind == "level":
+-            G[o] = zt[o] + s["E"][o] - s["S"][o] * L[o] - bc_a
++            G[o] = zt[o] + s["E"][o] - th * s["S"][o] * L[o] \
++                - (bc_a + (1.0 - th) * bc_b * L[o])
+         else:
+             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
+         res = np.concatenate([R_t, R_f, G])
+@@ -585,13 +590,14 @@
+         add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
+         # energy
+         add(2 * n + i, i, 1.0)
+-        add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * L)[i])
++        add_section(2 * n + i, i, lambda k: (d[k]["E"] - th * d[k]["S"] * L)[i])
+         add(2 * n + i, dn, -1.0)
+-        add_section(2 * n + i, dn, lambda k: -d[k]["E"][dn])
++        add_section(2 * n + i, dn, lambda k: -(d[k]["E"][dn]
++                                               + (1.0 - th) * d[k]["S"][dn] * L[i]))
+         oa = np.array([o])
+         if kind == "level":
+             add(2 * n + oa, oa, 1.0)
+-            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * L)[oa])
++            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - th * d[k]["S"] * L)[oa])
+         else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
+             add(2 * n + oa, n + oa, -1.0)
+             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
