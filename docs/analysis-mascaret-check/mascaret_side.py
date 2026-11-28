@@ -15,10 +15,12 @@ import json, os, shutil, sys
 import numpy as np
 from telapy.api.masc import Mascaret
 DX = 100.0
+TAG = "_debord" if "debord" in sys.argv[1:] else ""     # FluvTree's side with the Debord formula
 print(__doc__)
+print("FluvTree's files: case_<name>_m<m>%s.json" % TAG)
 tpl = open("sarap_template.xcas").read()
 for name in ("normal_flow", "drawdown", "backwater_overbank"):
-    c = {m: json.load(open(f"case_{name}_m{m}.json")) for m in (1, 2, 4)}
+    c = {m: json.load(open(f"case_{name}_m{m}{TAG}.json")) for m in (1, 2, 4)}
     g = c[1]; xbl, b, B, bank = g["x_bl"], g["b"], g["B"], g["bank"]
     wd = f"work_{name}"; shutil.rmtree(wd, ignore_errors=True); os.makedirs(wd)
     zt0 = g["z_t"][0]; zt1 = g["z_bl_floodplain"] - bank; wf = 0.5 * (B - b); top = 60.0

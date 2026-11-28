@@ -1,6 +1,13 @@
-# Enhancement (held): interaction of channel and floodplain flow (the Debord formula)
+# Enhancement: interaction of channel and floodplain flow (the Debord formula)
 
-Status: **held as a design note, not built** (AW, 2026-11-28). His reason, as dictated: "I'm not sure how much
+Status: **built as an option for the flow alone, off by default** (`floodplain_interaction="debord"` on
+`EvolvingChannelSolver`, `CompoundChannelFlow`, and the process presets; cffe05a; AW, 2026-11-28: "Focus first on
+creating the same flow hydraulics. We can think about transport next."). With it, FluvTree's overbank water
+surface is within 5 to 6 mm of MASCARET's (was 26 to 29 mm; `analysis-mascaret-check/README.md`). **Open, AW's
+to decide: what the channel's shear stress, and so its transport and width, become under it** (Sect. "Bearing on
+the model"); and whether it becomes the default.
+
+Before that it was held as a design note (AW, 2026-11-28). His reason, as dictated: "I'm not sure how much
 complexity I want to add to this whole system before I just go more full complexity and solve, for example, array
 isoval solution across the channel cross-section and flow tubes downstream." "Array isoval" is a ray-isovel
 solution for the flow across the section (confirmed by AW). He added: "I want to make sure that different solution
@@ -49,22 +56,27 @@ banks, a 900 m floodplain, and Manning's n 0.03 in both:
 | 2.00 | 0.422 | 0.9000 | 0.9844 | 0.3305 | 0.3022 |
 
 Measured in this work (`analysis-mascaret-check/mascaret_side_output.txt`, sand river, base level 3.0 m above
-normal): FluvTree's water level is 26 to 29 mm above MASCARET's in about 7.8 m of depth, and the floodplain carries
-0.5651 of the discharge at the outlet in FluvTree against 0.5988 in MASCARET. Hypothesis, not tested: this
-difference is the Debord formula.
+normal): FluvTree's water level differs from MASCARET's by up to 26 to 29 mm in about 7.8 m of depth, and the
+floodplain carries 0.5651 of the discharge at the outlet in FluvTree against 0.5988 in MASCARET. With the option
+on: 5 to 6 mm, and 0.5994.
 
 ## Bearing on the model
 
-The channel's share of the discharge sets its shear stress, and through it the channel's transport capacity and
-the width that the channel holds. Debord lowers all three once the floodplain is wet.
+As built, the option changes the conveyances and nothing else: the channel's shear stress is still
+`rho g R_c S_f` with the section's friction slope, which under Debord is slightly higher at a given depth. Read off
+the formula (not from MASCARET, whose steady kernel stops at the water surface): the channel's own flow is slower
+by the factor `A`, so the stress consistent with it on the channel's bed would be `A**2 rho g R_c S_f`, up to 19 %
+lower for equal roughness, and with it the channel's transport capacity and the width that the channel holds.
+Not built; AW: transport next.
 
 ## What building it would take
 
-A factor on `K_c` and on `K_f` in the compound section, with their derivatives in depth, bank height, and width.
+Built: `fluvtree.hydraulics.debord_conveyances`, called where each of the two sections forms its conveyances
+(both sections are differenced numerically, so no derivatives were written). Tests: `tests/test_debord.py`.
 The constants 0.9 and 0.3 come from laboratory compound channels; this is a closure to choose, not a correction of
 an error.
 
 ## Not done
 
-- Debord in FluvTree's section, to test whether the overbank difference from MASCARET closes.
+- The channel's shear stress, transport, and width under the option (above).
 - Its effect on a morphodynamic run (channel width and floodplain deposition in overbank flow).
