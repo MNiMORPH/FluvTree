@@ -214,6 +214,31 @@ start with no equilibrium width); they are left in the solver, off. With the ban
 variant has failed solves from the first step and reaches 50 to 79 yr: **the case with a realistic bank speed is
 the one that does not run, and it is not diagnosed.** Every census above was taken at 1e-6 yr.
 
+## Newton's iteration in mean elevation and channel area (`area_newton.py`, `area_newton_*.txt`; 240 s each, four together)
+
+AW, 2026-11-28, on merging channel and floodplain into a single valley as the channel disappears: "Give it a
+try". Tried here: the iteration alone, in the unknowns (mean elevation of the valley floor, cross-sectional area
+of the channel below the floodplain, flow depth), with the equations, the seed and its bounds unchanged. The
+conversion was checked against differences (mean and area columns to 1.5e-4 of the largest entry, depth columns to
+0.7 % at a state with one cell on its width floor).
+
+| Widening time | Iteration | Reached | Steps | Failed solves |
+|---|---|---|---|---|
+| 1e-6 yr | the solver's | 984.625 yr | 1,146 | 184 (147 after 100 yr) |
+| 1e-6 yr | mean and area | 532.834 yr | 725 | 212 (158 between 1 and 10 yr) |
+| 0.07 yr | the solver's | 78.305 yr | 375 | 316 (300 between 10 and 100 yr) |
+| 0.07 yr | mean and area | 1.292 yr | 2,346 | 2,359 |
+
+The iteration in mean and area is worse at both bank speeds. Newton's method takes the same first-order step in
+any smooth set of unknowns; what differs is where a full or shortened step lands, and here that is worse. This
+trial does not test what the area form is for, a cell with no channel as an ordinary state: it keeps the seed's
+bounds.
+
+**Correction to the section above.** With the seed from Manning's n and instant banks I wrote that the run "is
+still taking steps at the budget". Two runs of that case under different loads on the machine end at 984.125 yr
+(1,011 steps, 38 failed solves) and at 984.625 yr (1,146 steps, 184 failed solves, 147 of them after 100 yr): the
+run stalls near 984 yr. The new seed moves the stall from 820 to 890 yr to about 984 yr and does not remove it.
+
 ## The switches in the solver (inventory)
 
 1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.

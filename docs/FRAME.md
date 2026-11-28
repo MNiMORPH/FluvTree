@@ -111,8 +111,10 @@ an option (`bank_taper_exponent`; must exceed 9 or the channel goes valley-wide 
 the stall. **What every continuous-law run now stops at: one cell's channel at its floor (0.06 m) with its bank at
 one grain, the solve a factor of two short of tolerance.** AW's decisions: stay with Newton; **the seed is
 as deep as the floodplain's roughness height (from its Manning's n) and 20 times as wide, a first guess** (built,
-273 tests; gravel 0.2045 m by 4.09 m). With it and instant banks the failed solves fall from 361 to 35 to 38 and
-the run no longer stalls before its budget. My two smooth-bound trials changed nothing and are in the solver,
+273 tests; gravel 0.2045 m by 4.09 m). With it and instant banks the stall moves from 820 to 890 yr to about
+984 yr (not removed; an earlier line of mine said it was). The seed's depth goes as n to the sixth power (4.2 m at
+n = 0.05): it needs a limit before use with a vegetated floodplain (AW's to set). Newton's iteration in mean
+elevation and channel area was tried and is worse (`area_newton.py`). My two smooth-bound trials changed nothing and are in the solver,
 off. **Open, and next: with the banks widening in 0.07 yr (OTTAR's scale) every variant fails from the first step
 and reaches 50 to 100 yr; not diagnosed (every census so far was at 1e-6 yr).** Then the width out of the inner
 root-finder. Outputs of earlier analyses in which a channel closes predate the new seed.

@@ -1,0 +1,7 @@
+Trial: Newton's iteration in the unknowns (mean elevation of the valley floor,
+solver: git af898df
+iteration: area; widening time 1e-06 yr; seed 0.2045 m by 4.090 m; supply 0.0169491 m3/s
+wall-time budget spent at 532.834 yr after 725 steps and 212 failed solves, 240 s; first failed solve at 0.000 yr
+failed solves by time: before 1 yr 17, 1 to 10 yr 158, 10 to 100 yr 37, after 100 yr 0
+iterations of the solves that converged: median 14, 90th percentile 20, most 47
+end: narrowest channel 78.85 m; cells with bank within 1 mm of the seed's 14; mean bank height 0.531 m
