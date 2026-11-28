@@ -130,7 +130,7 @@ def test_the_bank_taper_joins_the_excess_stress_in_value_and_slope():
     from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
     from test_dynamic_against_base import RIVERS, net, k_w_for_widening_time
     r = RIVERS["gravel"]
-    kw = dict(Xi=0.01, k_w=k_w_for_widening_time(r, 0.07))
+    kw = dict(Xi=0.01, k_w=k_w_for_widening_time(r, 0.3))   # banks above every join
     plain = EvolvingChannelSolver(net(r, 1.0), r["c"], **kw)
     tc = plain._tau_c
     t = tc * np.array([0.0, 0.5, 1.0, 1.1, 1.2, 2.0])
@@ -150,3 +150,23 @@ def test_the_bank_taper_joins_the_excess_stress_in_value_and_slope():
     np.testing.assert_allclose(tc * 6.0 / 5.0, 1.2 * tc, rtol=1e-15)
     with pytest.raises(ValueError):
         EvolvingChannelSolver(net(r, 1.0), r["c"], bank_taper_exponent=1.0, **kw)
+
+
+def test_fast_banks_with_a_gentle_taper_widen_to_the_valley():
+    """Below the bank threshold the narrowing of the tapered transport law goes as
+    the stress to the 9. A widening taper of exponent 6 falls more slowly, so with
+    fast banks widening exceeds narrowing at every width in the valley, and the
+    solver refuses the valley-wide channel; a taper of 20 holds a channel, wider
+    than the near-threshold one."""
+    from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
+    from test_dynamic_against_base import RIVERS, net, k_w_for_widening_time
+    r = RIVERS["gravel"]
+    c = GravelClosure(D=D, transport_law="wong_parker_tapered")
+    kw = dict(Xi=0.01, k_w=k_w_for_widening_time(r, 0.01))
+    with pytest.raises(NotImplementedError):
+        EvolvingChannelSolver(net(r, 1.0), c, bank_taper_exponent=6.0, **kw)
+    s = EvolvingChannelSolver(net(r, 1.0), c, bank_taper_exponent=20.0, **kw)
+    sharp = EvolvingChannelSolver(net(r, 1.0), c, **kw)
+    assert np.all(s.b > sharp.b) and np.all(s.b < 0.5 * s._Bn)
+    sec = s._section(s.h, s.z_f - s.z_t, s.b)
+    np.testing.assert_allclose(sec["dbdt"], 0.0, atol=1e-12 * s.k_w * s._tau_c)
