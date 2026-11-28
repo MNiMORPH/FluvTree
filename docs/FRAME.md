@@ -84,6 +84,14 @@ base at 0.05 of the depth, uniform velocity, the concentration taken at the upst
 divided as the head section's transport with the total held; the 2:1 lower bound on width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
 numbers); the scaling of the width residual; tolerance 1e-6 m.
 
+**Independent checks and other codes (2026-11-28).** `analysis-existing-codes/README.md`: six agents' survey; no
+code usable as a dependency. `analysis-mascaret-check/README.md`: MASCARET's steady kernel runs from Python (conda
+environment `mascaret`); fixed-bed water surfaces agree in bank (3.3 mm at normal flow) and differ by 26 to 29 mm
+overbank (Debord against divided channel, hypothesis). AW: MASCARET as the independent check of the flow; MAST-1D
+as the comparison for the channel-floodplain model (not yet run; no license, so run and read, not copied).
+`analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
+narrowing on.
+
 **Next actions:** (1) what is open after the centered slope (`analysis-centered-slope/README.md`, "Open"): the
 alternation of channel width from cell to cell (about 3.5 %, sand, $\Xi = 0$); the gravel run at $\Xi = 0.01$
 that crawls once its head fills; the first 250-yr step of the gravel river with halved supply, now taken in two
