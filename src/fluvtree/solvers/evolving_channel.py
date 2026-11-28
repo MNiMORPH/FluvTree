@@ -14,7 +14,12 @@ gives the channel a bed of its own. Each cell has
   spreads what the notch cannot hold;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
-  of flow. From one section to the next, where the floodplain's share of the
+  of flow. The state of a cell is that of its center, and the channel changes
+  continuously from one center to the next (AW, 2026-11-28): the sediment that
+  crosses the face between two cells is the capacity of the section there, which
+  has the mean bank height and channel width of the two, and across it channel
+  load stays in the channel and floodplain load on the floodplain. Inside a cell,
+  from the face above it to the face below, where the floodplain's share of the
   discharge falls, that fraction of the floodplain's load returns to the channel
   with its water; where it rises, the water that leaves the channel does so from
   above its banks and carries the concentration of that layer, by the Rouse
@@ -35,9 +40,14 @@ channel lives inside its floodplain: it incises alone, and when it aggrades it f
 its own bed first. In a backwater the channel's sediment discharge falls, so the
 exchange falls with it whatever ``Xi`` is, and the deposit stays in the channel.
 
-The flow is the step backwater on the channel and its flat floodplain together (the
+The flow is a step backwater on the channel and its flat floodplain together (the
 divided-channel method of ``fluvtree.hydraulics.CompoundChannelFlow``), here with a
-channel that changes.
+channel that changes. The friction slope of the reach between two centers is the
+drop of the energy line between them over their distance, and the section of the
+upstream center carries the discharge at that slope. (With the mean of the two
+centers' friction slopes in its place, the trapezoid rule, a channel shape that
+alternates from cell to cell changes nothing at any face, and the solve has
+nothing to hold it by: docs/analysis-face-sections/.)
 
 **The channel width is a state** (docs/DESIGN-evolving-channel.md, Sect. 6, after
 OTTAR). It widens where the stress on the banks exceeds their threshold and narrows
@@ -359,15 +369,102 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                            self._Qn[o:o + 1], self._Bn[o:o + 1])
         return "level", zt_bl + sb["E"][0], sb["S"][0]
 
-    def _arriving(self, s):
-        """What arrives from upstream, in all, and the part of it that arrives on the
-        floodplain. Where the floodplain's share of the discharge, phi, falls
-        from one section to the next, that fraction of the floodplain's water,
-        and of its load, returns to the channel. Where it rises, water leaves the
-        channel from above its banks and carries the concentration of that layer
-        (the Rouse profile; closure.load_above), and never more than the load
-        that stands there. The supply at a head is divided as the head section
-        divides its own transport between channel and floodplain."""
+    def _face_depth(self, H, b, B, Q, S, guess):
+        """Flow depth at which the section of bank height ``H``, channel width ``b``
+        and valley width ``B`` carries ``Q`` at the friction slope ``S``: Newton's
+        method in the logarithm of the depth, from ``guess``, and bisection where
+        that does not arrive."""
+        Hp = np.maximum(H, 0.0)
+        target = np.log(Q / np.sqrt(S))
+
+        def f(x):
+            fl = self._flow(np.exp(x), Hp, b, Q, B)
+            return np.log(fl[4] + fl[7]) - target
+
+        x = np.log(guess)
+        fx = f(x)
+        for _ in range(60):
+            if np.all(np.abs(fx) < 1e-13):
+                break
+            slope = (f(x + 1e-6) - fx) / 1e-6
+            with np.errstate(divide="ignore", invalid="ignore"):
+                step = np.clip(np.nan_to_num(-fx / slope), -2.0, 2.0)
+            x = x + step
+            fx = f(x)
+        bad = ~(np.abs(fx) < 1e-11)
+        if bad.any():                                      # conveyance rises with depth
+            lo, hi = np.log(guess) - 14.0, np.log(guess) + 14.0
+            for _ in range(100):
+                mid = 0.5 * (lo + hi)
+                up = f(mid) < 0
+                lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+            x = np.where(bad, 0.5 * (lo + hi), x)
+        return np.exp(x)
+
+    _face_keys = ("Qc", "Qf", "phi", "top", "lift")
+
+    def _faces(self, h, H, b, s, d=None):
+        """The section at the face below every node, from which the sediment that
+        crosses the face is computed. The state of a cell (thalweg, floodplain,
+        channel width) is that of its center, and it changes linearly from one
+        center to the next: the face, halfway, has the mean bank height, channel
+        width and valley width of its two cells. Its friction slope is that of the
+        reach, the drop of the energy line between the two centers over their
+        distance (the energy equation, which gives it as the friction slope of
+        the upstream center), and its flow depth is the one at which that section
+        carries the discharge at that slope. Below the outlet node there is no
+        second center, and the section is the node's own.
+
+        Returns the sections (arrays over nodes; the keys of ``_face_keys``) and,
+        with the partials ``d`` of the node sections, their derivatives with
+        respect to ``h`` and ``H`` of the node itself (``"own"``) and of the node
+        below (``"dn"``), the widths following."""
+        i, dn = self._inn, self._down[self._inn]
+        Hf, bf = 0.5 * (H[i] + H[dn]), 0.5 * (b[i] + b[dn])
+        Bf, Q = 0.5 * (self._Bn[i] + self._Bn[dn]), self._Qn[i]
+        Sf = s["S"][i]
+        hf = self._face_depth(Hf, bf, Bf, Q, Sf, 0.5 * (h[i] + h[dn]))
+        f0 = self._section(hf, Hf, bf, Q, Bf)
+        sf = {k: s[k].copy() for k in self._face_keys}
+        for k in self._face_keys:
+            sf[k][i] = f0[k]
+        if d is None:
+            return sf, None
+        P = {}
+        for name, e, args in (("H", 1e-7 * hf, (Hf + 1e-7 * hf, bf, Sf)),
+                              ("b", 1e-7 * bf, (Hf, bf + 1e-7 * bf, Sf)),
+                              ("S", 1e-7 * Sf, (Hf, bf, Sf + 1e-7 * Sf))):
+            h1 = self._face_depth(args[0], args[1], Bf, Q, args[2], hf)
+            f1 = self._section(h1, args[0], args[1], Q, Bf)
+            P[name] = {k: (f1[k] - f0[k]) / e for k in self._face_keys}
+        dF = {"own": {}, "dn": {}}
+        for side, j in (("own", i), ("dn", dn)):
+            for name in ("h", "H"):
+                dF[side][name] = {}
+                for k in self._face_keys:
+                    arr = d[name][k].copy() if side == "own" else np.zeros(self._n)
+                    arr[i] = 0.5 * (P["b"][k] * d[name]["b"][j]
+                                    + (P["H"][k] if name == "H" else 0.0))
+                    if side == "own":
+                        arr[i] += P["S"][k] * d[name]["S"][i]
+                    dF[side][name][k] = arr
+        return sf, dF
+
+    def _arriving(self, s, share=None):
+        """What arrives in a cell from upstream, in all, and the part of it that
+        arrives on the floodplain, from the sections ``s`` at the faces below the
+        nodes (:meth:`_faces`). Across a face the channel's load stays in the
+        channel and the floodplain's on the floodplain: the two cells share that
+        section. Inside a cell, between the face above it and the face below, water
+        moves sideways and takes sediment with it. Where the floodplain's share of
+        the discharge, phi, falls from the one face to the other, that fraction of
+        the floodplain's water, and of its load, returns to the channel. Where it
+        rises, water leaves the channel from above its banks and carries the
+        concentration of that layer (the Rouse profile; closure.load_above), and
+        never more than the load that stands there. The supply at a head is
+        divided by ``share``, the floodplain's part of the head section's own
+        transport (default: that of ``s``)."""
+        share = s["share"] if share is None else share
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
         phi = s["phi"]
@@ -381,7 +478,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         capped = lift * leaves > top                       # all that stands there
         out = np.where(capped, top, lift * leaves)         # of Qc
         Q_in = self._supply.copy()
-        Qf_in = s["share"] * self._supply
+        Qf_in = share * self._supply
         np.add.at(Q_in, fd, Qcu + Qfu)
         np.add.at(Qf_in, fd, keep * Qfu + out * Qcu)
         return dict(Q_in=Q_in, Qf_in=Qf_in, back=back, keep=keep, leaves=leaves,
@@ -404,15 +501,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         c_f = dt / ((1.0 - lam) * (B - b) * Lc)            # -> floodplain elevation
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]          # node -> node faces
-        a = self._arriving(s)
+        # sediment crosses the faces: the sections there, not those of the centers
+        sf, dF = self._faces(h, H, b, s, d if jacobian else None)
+        a = self._arriving(sf, s["share"])
         Q_in, Qf_in = a["Q_in"], a["Qf_in"]
         back, keep, leaves, capped, out = (a[k] for k in (
             "back", "keep", "leaves", "capped", "out"))
         pu, pd, Qcu, Qfu, lift = (a[k] for k in ("pu", "pd", "Qcu", "Qfu", "lift"))
         mean_old = (b_old * zt_old + (B - b_old) * zf_old) / B
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
-            + c_B * (s["Qc"] + s["Qf"] - Q_in)
-        own = s["Qf"] - Qf_in - Lc * s["X"]
+            + c_B * (sf["Qc"] + sf["Qf"] - Q_in)
+        own = sf["Qf"] - Qf_in - Lc * s["X"]
         # Either the floodplain's balance holds, or the bank is at its lowest, one
         # grain, and the cell is one surface but for the notch: what the channel
         # cannot hold is then spread over the valley by the whole-cell balance.
@@ -423,10 +522,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         i, dn, L = self._inn, self._down[self._inn], self._Ldown
         o = self._out
         G = np.zeros(n)
-        G[i] = (zt[i] + s["E"][i] - 0.5 * s["S"][i] * L[i]
-                - (zt[dn] + s["E"][dn] + 0.5 * s["S"][dn] * L[i]))
+        G[i] = zt[i] + s["E"][i] - s["S"][i] * L[i] - (zt[dn] + s["E"][dn])
         if kind == "level":
-            G[o] = zt[o] + s["E"][o] - 0.5 * s["S"][o] * L[o] - (bc_a + 0.5 * bc_b * L[o])
+            G[o] = zt[o] + s["E"][o] - s["S"][o] * L[o] - bc_a
         else:
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
         res = np.concatenate([R_t, R_f, G])
@@ -445,18 +543,31 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             z_t it is minus that with respect to H, with respect to z_f plus it."""
             add(r, cell, -f("H")); add(r, n + cell, f("H")); add(r, 2 * n + cell, f("h"))
 
+        def add_face(r, j, coef):
+            """Rows ``r`` hold a function of the sections at the faces below nodes
+            ``j``, with derivative ``coef[key]`` with respect to that section's
+            ``key``: each face depends on its node and on the node below."""
+            for side, cell in (("own", j), ("dn", self._down[j])):
+                ok = cell >= 0
+                if not ok.any():
+                    continue
+                cf = {k: np.broadcast_to(v, np.shape(j))[ok] for k, v in coef.items()}
+                add_section(r[ok], cell[ok], lambda name, side=side, cf=cf, ok=ok: sum(
+                    cf[k] * dF[side][name][k][j[ok]] for k in cf))
+
         # whole-cell balance (the width appears in the store as well as in the fluxes)
         add(nodes, nodes, b / B)
         add(nodes, n + nodes, (B - b) / B)
-        add_section(nodes, nodes, lambda k: (zt - zf) / B * d[k]["b"]
-                    + c_B * (d[k]["Qc"] + d[k]["Qf"]))
-        add_section(fd, fu, lambda k: -c_B[fd] * (d[k]["Qc"] + d[k]["Qf"])[fu])
+        add_section(nodes, nodes, lambda k: (zt - zf) / B * d[k]["b"])
+        add_face(nodes, nodes, {"Qc": c_B, "Qf": c_B})
+        add_face(fd, fu, {"Qc": -c_B[fd], "Qf": -c_B[fd]})
         # floodplain balance (and in the floodplain's own width, B - b)
         add(n + nodes, n + nodes, 1.0)
         add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
-                    + c_f * (d[k]["Qf"] - Lc * d[k]["X"] - self._supply * d[k]["share"]))
-        # the floodplain's inflow depends on the cell above (its two loads, its
-        # phi, and the load above its banks) and on the cell's own phi
+                    - c_f * (Lc * d[k]["X"] + self._supply * d[k]["share"]))
+        add_face(n + nodes, nodes, {"Qf": c_f})
+        # the floodplain's inflow depends on the face above (its two loads, its
+        # phi, and the load above its banks) and on the phi of the face below
         with np.errstate(divide="ignore", invalid="ignore"):
             free = ~back & ~capped & (1.0 - pu >= 1e-12)   # out = lift * leaves
             f_pd = np.where(back, Qfu / np.where(back, pu, 1.0),
@@ -465,20 +576,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             f_pu = np.where(back, -pd * Qfu / np.where(back, pu, 1.0) ** 2,
                             np.where(free, -(1.0 - pd) * lift * Qcu
                                      / np.where(pu < 1.0, 1.0 - pu, 1.0) ** 2, 0.0))
-        add_section(n + fd, fu, lambda k: -c_f[fd] * (
-            keep * d[k]["Qf"][fu] + out * d[k]["Qc"][fu] + f_pu * d[k]["phi"][fu]
-            + Qcu * np.where(free, leaves * d[k]["lift"][fu],
-                             np.where(capped & ~back, d[k]["top"][fu], 0.0))))
-        add_section(n + fd, fd, lambda k: -c_f[fd] * f_pd * d[k]["phi"][fd])
+        add_face(n + fd, fu, {
+            "Qf": -c_f[fd] * keep, "Qc": -c_f[fd] * out, "phi": -c_f[fd] * f_pu,
+            "lift": -c_f[fd] * Qcu * np.where(free, leaves, 0.0),
+            "top": -c_f[fd] * Qcu * np.where(capped & ~back, 1.0, 0.0)})
+        add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
         # energy
         add(2 * n + i, i, 1.0)
-        add_section(2 * n + i, i, lambda k: (d[k]["E"] - 0.5 * d[k]["S"] * L)[i])
+        add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * L)[i])
         add(2 * n + i, dn, -1.0)
-        add_section(2 * n + i, dn, lambda k: -(d[k]["E"][dn] + 0.5 * d[k]["S"][dn] * L[i]))
+        add_section(2 * n + i, dn, lambda k: -d[k]["E"][dn])
         oa = np.array([o])
         if kind == "level":
             add(2 * n + oa, oa, 1.0)
-            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - 0.5 * d[k]["S"] * L)[oa])
+            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * L)[oa])
         else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])

@@ -28,10 +28,10 @@ X_BL = X[-1] + (X[1] - X[0])
 QS_EQ = float(GRAVEL.sediment_discharge(Q, S0))
 
 
-def _net(supply_factor=1.0, valley=B):
+def _net(supply_factor=1.0, valley=B, x=X):
     return build_network(
-        [[]], [[]], x=[X.copy()], z=[S0 * (X_BL - X)], Q=[np.full(X.size, Q)],
-        B=[np.full(X.size, valley)], S0=S0, x_bl=X_BL, z_bl=0.0,
+        [[]], [[]], x=[x.copy()], z=[S0 * (X_BL - x)], Q=[np.full(x.size, Q)],
+        B=[np.full(x.size, valley)], S0=S0, x_bl=X_BL, z_bl=0.0,
         Q_s_0=supply_factor * QS_EQ)
 
 
@@ -96,27 +96,34 @@ def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
     """With Xi = 1 the channel hands its gains and losses to the floodplain as they
     arise, and with fast widening its width stays at the width law's equilibrium,
     which is then the closure's: it stays bankfull, its width is the self-formed
-    solver's, and the valley floor follows that solver (both on backward Euler here)
-    to within about one bank height, while the bed changes by tens of meters. The
-    closure's equilibrium width is never asked for during the run
-    (test_dynamic_guard.py)."""
-    rn, rn1 = _net(factor), _net(factor)
-    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0, k_w=1.0)
-    case1 = FiniteVolumeSolver(rn1, GRAVEL)
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        for _ in range(8):
-            solver.evolve(nt=1, dt=250 * YR)
-            assert solver.last_iterations <= 15
-            case1._zold2 = None                                   # backward Euler
-            case1.evolve(nt=1, dt=250 * YR, step_control=False)
-    z1 = rn1.get_segment_field(0, "z")
-    assert abs(z1[0] - S0 * X_BL) > 30.0                          # a large change
-    assert np.max(np.abs(solver.z_f - z1)) < 1.5
-    assert np.allclose(solver.b, rn1.get_segment_field(0, "b"), rtol=5e-3)
-    H = solver.z_f - solver.z_t
-    assert np.allclose(H, solver.h, rtol=5e-3)                    # bankfull, unasked
-    assert np.all(H > 0)
+    solver's to within 7 %, and the valley floor follows that solver (both on
+    backward Euler here) to within 4.5 m on 1-km cells, while the bed changes by
+    tens of meters. That difference is one of the grid: on cells half as long it
+    is little more than half as large. The closure's equilibrium width is never
+    asked for during the run (test_dynamic_guard.py)."""
+    gap = {}
+    for m in (1, 2):
+        x = np.arange(0.0, X_BL - 0.5 * (X[1] - X[0]) / m, (X[1] - X[0]) / m)
+        rn, rn1 = _net(factor, x=x), _net(factor, x=x)
+        solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0, k_w=1.0)
+        case1 = FiniteVolumeSolver(rn1, GRAVEL)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            for _ in range(8):
+                solver.evolve(nt=1, dt=250 * YR)
+                assert solver.last_iterations <= 15
+                case1._zold2 = None                               # backward Euler
+                case1.evolve(nt=1, dt=250 * YR, step_control=False)
+        z1 = rn1.get_segment_field(0, "z")
+        gap[m] = np.max(np.abs(solver.z_f - z1))
+        if m == 1:
+            assert abs(z1[0] - S0 * X_BL) > 30.0                  # a large change
+            assert gap[1] < 4.5
+            assert np.allclose(solver.b, rn1.get_segment_field(0, "b"), rtol=0.07)
+        H = solver.z_f - solver.z_t
+        assert np.allclose(H, solver.h, rtol=5e-3)                # bankfull, unasked
+        assert np.all(H > 0)
+    assert gap[2] < 0.6 * gap[1]
 
 
 def test_width_relaxes_at_the_widening_time():
