@@ -67,10 +67,17 @@ definite problem. We should consider averaging either at cell centers or cell fa
 sounds like the answer is to calculate the energy slope on the faces"; built at f269b62
 (`analysis-centered-slope/README.md`).
 
+**AW's rulings on the centered slope (2026-11-28).** The head's slope is that of the face below it, the energy
+line extended upstream in a straight line (accepted: "I agree with your approach on the upstream boundary
+condition ... effectively, as you note, making a ghost node for constant slope"; a ghost face set by the supply
+was tried first at his word and set aside, `analysis-centered-slope/README.md`). A trial state with the energy
+line rising downstream is refused (accepted: total energy falls downstream). Gravel agreement is a readout and
+not a goal ("let's allow gravel progress to fall out of progress on making the equation and discretization
+better"). A center's depth as the mean of its faces' depths (a step towards his staggered proposal) was tried and
+set aside, same README.
+
 **Mine, awaiting AW (2026-11-28, centered slope):** at a confluence each node above counts by its share of their
-discharge; the head's slope is that of the face below it; a trial state with the energy line rising downstream
-is refused; the gravel test's limits (0.15 m, 2.5 % in width, the difference under 0.6 of itself on cells half as
-long).
+discharge (flow solver only; he asked what "counts" meant and has not ruled).
 
 **Mine, awaiting AW:** within his arrival rule, Ferguson and Church for the settling velocity, the Rouse profile's
 base at 0.05 of the depth, uniform velocity, the concentration taken at the upstream section, and the supply
