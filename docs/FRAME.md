@@ -31,8 +31,9 @@ Stages 0 to 6, the tests of each, the risks, and the decisions D1 to D5. Nothing
 list below predates it; the plan supersedes that list.
 
 **State of the build, 2026-11-28.** Branch `feature/dynamic-width` (on `feature/evolving-channel`),
-local only; solver at 5045a44 plus documents; suite 252 passed. **Sediment now crosses each face at the capacity
-of the section there (AW's proposal, 2026-11-28; `analysis-face-sections/README.md`).** **Read `docs/NOTE-filling-channel.md` first: it is the
+local only; solver at f269b62 plus documents; suite 253 passed. **Sediment crosses each face at the capacity
+of the section there (AW's proposal, 2026-11-28; `analysis-face-sections/README.md`), and every energy slope, of a
+face or of a center, is a drop of the energy line (AW, same day; `analysis-centered-slope/README.md`).** **Read `docs/NOTE-filling-channel.md` first: it is the
 current account.** Stages 0, 1, 2 closed. **Stage 3 in progress** (`analysis-stage3-closing/README.md`).
 
 What the solver is now: `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, ...)`; unknowns of the Newton
@@ -40,8 +41,9 @@ iteration `(z_t, z_f, h)`, with the width of each cell solved exactly on its own
 (`_width`) and differenced through its root in the Jacobian; two lower bounds inside the solve (width at least
 twice the bank height; bank height at least one grain, as a complementarity in the floodplain's row); arriving
 the sediment crossing a face from the section at the face (`_faces`: mean bank height and width of its two
-cells, the reach's friction slope, the depth that carries the discharge); the energy equation with the upstream
-center's friction slope for the reach (not the trapezoid rule, under which the face scheme is close to singular);
+cells, the energy slope between its two centers (`_face_slope`), the depth that carries the discharge); every
+center carrying the discharge at the drop of the energy line from the node above it to the node below (a head:
+the face below it);
 sideways movement inside a cell, between its two faces, by `_arriving` (AW's rule: water returning to a channel brings its share of the floodplain's load;
 water leaving a channel carries the concentration of the layer above its banks, by the Rouse profile of
 `closure.load_above`; supply at a head divided as the head section's transport); `last_substeps`,
@@ -61,22 +63,25 @@ mobility and width adjustment are appropriate to them; fines, which build floodp
 **AW's rulings on the face sections (2026-11-28).** Accepted: the face's flow depth solved so that the face carries
 the discharge ("simply necessary"); the outlet cell's own section for what leaves; exchange and width law at the
 cell's own section. NOT accepted: the reach's friction slope from its upstream center alone ("this feels like a
-definite problem. We should consider averaging either at cell centers or cell faces"). Under discussion; see
-`analysis-face-sections/README.md` for the mean (fails: alternating mode) and the weights 0.75, 0.6, 0.55.
+definite problem. We should consider averaging either at cell centers or cell faces"). His rule in its place: "it
+sounds like the answer is to calculate the energy slope on the faces"; built at f269b62
+(`analysis-centered-slope/README.md`).
 
-**Mine, awaiting AW (2026-11-28, face sections):** the gravel test's tolerances (4.5 m, 7 % in width, and the
-difference under 0.6 of itself on cells half as long); they follow from the one-sided slope and change with it.
+**Mine, awaiting AW (2026-11-28, centered slope):** at a confluence each node above counts by its share of their
+discharge; the head's slope is that of the face below it; a trial state with the energy line rising downstream
+is refused; the gravel test's limits (0.15 m, 2.5 % in width, the difference under 0.6 of itself on cells half as
+long).
 
 **Mine, awaiting AW:** within his arrival rule, Ferguson and Church for the settling velocity, the Rouse profile's
 base at 0.05 of the depth, uniform velocity, the concentration taken at the upstream section, and the supply
 divided as the head section's transport with the total held; the 2:1 lower bound on width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
 numbers); the scaling of the width residual; tolerance 1e-6 m.
 
-**Next actions:** (1) what the face sections left open (`analysis-face-sections/README.md`, "Open"): the gravel
-run at $\Xi = 0.01$ that crawls once its head fills; the first-order error on 1-km gravel cells (4.0 m of 90.6 m
-against the base model, was 1.0 m); millimeter-scale alternation of bank heights on a full sheet (sand,
-$\Xi = 0$, after 1,440 yr); rerun `check_head_cell.py`, `which_cause.py` and `sweep.py` on the face scheme and
-bring Sects. 5 to 7 of the note up to date; run speed (AW, 2026-11-28: "At some point though, it'll be good to see
+**Next actions:** (1) what is open after the centered slope (`analysis-centered-slope/README.md`, "Open"): the
+alternation of channel width from cell to cell (about 3.5 %, sand, $\Xi = 0$); the gravel run at $\Xi = 0.01$
+that crawls once its head fills; the first 250-yr step of the gravel river with halved supply, now taken in two
+halves; the suite at 77 s (was 34 s); rerun `check_head_cell.py`, `which_cause.py` and `sweep.py` on this scheme
+and bring Sects. 5 to 7 of the note up to date; run speed (AW, 2026-11-28: "At some point though, it'll be good to see
 what we can do to manage run speed"; 0.07 s per step of 101 cells, nearly all in the width root-finding); (1b) cap the channel width at the valley width (AW, 2026-11-27: "Is it possible to simply cap the
 maximum channel width at the valley width?"), with a rule for a floodplain of zero width; (2) run the reopening of a notch; (3) a
 channel that reaches its valley walls (now refused); then stage 4, the backwater.

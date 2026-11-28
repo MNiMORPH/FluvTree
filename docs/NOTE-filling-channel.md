@@ -7,7 +7,9 @@ arriving sediment goes (Sect. 4, cause 4).** The working records, with every scr
 files. Branch `feature/dynamic-width`.
 
 **Revised 2026-11-28: sediment now crosses each face at the capacity of the section there (AW's proposal; Sect. 4,
-cause 5; record in `analysis-face-sections/README.md`).** Solver at 5045a44. Sects. 1, 3 and 4 are current. Sects.
+cause 5; record in `analysis-face-sections/README.md`), and, later that day, every energy slope is a drop of
+the energy line, at faces and at centers (AW; `analysis-centered-slope/README.md`).** Solver at f269b62. Sects. 1
+and 4 are current; the table of Sect. 3 is of 5045a44. Sects.
 5, 6 and 7 hold runs made at 93dd6df and 29a6db0, before that change, and have not been rerun; each says so.
 
 ## 1. In brief
@@ -25,9 +27,11 @@ cause 5; record in `analysis-face-sections/README.md`).** Solver at 5045a44. Sec
   towards bankfull, as SRLP's implicit channel does. The filling reported in the first version of this note, and
   the feedback offered to explain it, belonged to the first arrival rule (cause 4).
 - **At weak exchange the sand river no longer breaks into alternating filled cells and channel cells.** With the
-  supply doubled and $\Xi = 0.1$, no cell fills in 2,000 yr of 1-yr steps and no solve fails.
-- The face sections cost accuracy on coarse gravel cells: 4.0 m from the base model over 90.6 m of bed change on
-  1-km cells, where it was 1.0 m. The difference halves with the cell length.
+  supply doubled, no cell fills in 2,000 yr of 1-yr steps and no solve fails, at $\Xi = 0.1$ and at $\Xi = 0$.
+- **With energy slopes taken from the energy line at faces and at centers, the dynamic model is closer to the
+  base model than it has been:** 0.15 m over 89.3 m of bed change on 1-km gravel cells (1.0 m before the face
+  sections; 4.0 m with the face sections and a one-sided slope).
+- An alternation of channel width from cell to cell, of about 3.5 %, remains at $\Xi = 0$.
 - Still failing or slow: the gravel river at $\Xi = 0.01$ once its head has filled, and any run in which the
   channel reaches its valley walls. The sweep of Sect. 7 has not been rerun.
 
@@ -135,22 +139,27 @@ geometry in any given cell refers to the geometry in the center of that cell ...
 continuous change in hydraulic geometry from the cell upstream through the present cell to the cell downstream."
 
 Now the sediment crossing a face is the capacity of the section at the face: the mean bank height and channel
-width of its two cells, the friction slope of the reach between them, and the flow depth at which that section
+width of its two cells, the energy slope of the reach between them, and the flow depth at which that section
 carries the discharge at that slope. Channel load crosses to channel and floodplain load to floodplain. The rule
-of cause 4 remains for the water that moves sideways inside a cell, between its two faces. The energy equation
-gives the friction slope of a reach as that of its upstream center; with the mean of the two centers, a channel
-shape alternating from cell to cell changed nothing at any face and the solve could not hold it
-(`analysis-face-sections/README.md`).
+of cause 4 remains for the water that moves sideways inside a cell, between its two faces.
 
-| Sand, supply doubled, 1-yr steps | Before | With face sections |
-|---|---|---|
-| $\Xi = 0.1$ | notch at every second cell from 2 to 44; 91 failed solves in 634 yr | no cell fills; no failed solve in 2,000 yr |
-| $\Xi = 0$ | notch cells 0, 2, ..., 54; 64 failed solves in 720 yr | no cell fills for 1,440 yr, then the whole reach is a sheet; 2 failed solves in 2,000 yr |
+Energy slopes are drops of the energy line (AW, 2026-11-28: "it sounds like the answer is to calculate the energy
+slope on the faces"). That of a face is the drop between its two centers over their distance; that of a center is
+the drop from the node above it to the node below. Two rules came before it. With the slope of a reach as the
+mean of its two centers' friction slopes, a channel shape alternating from cell to cell changed nothing at any
+face and the solve could not hold it. With the slope of a reach as the friction slope of its upstream center
+alone, the solve held and the sand river ran, but the rule is one-sided, AW did not accept it, and it cost 4.0 m
+on 1-km gravel cells (`analysis-face-sections/README.md`, `analysis-centered-slope/README.md`).
 
-**Choices in this that are mine, for AW to accept or change:** the flow depth at the face solved and not
-interpolated (an interpolated water surface gave a face between a 0.90 and a 0.85 m³/s cell a capacity of 4.40 or
-0.44 m³/s); the friction slope of a reach taken from its upstream center; the outlet cell's own section for what
-leaves the reach; the exchange and the width law left at the cell's own section.
+| Sand, supply doubled, 1-yr steps | Before | Face sections, one-sided slope | Face sections, slopes from the energy line |
+|---|---|---|---|
+| $\Xi = 0.1$ | notch at every second cell from 2 to 44; 91 failed solves in 634 yr | no cell fills; no failed solve in 2,000 yr | the same |
+| $\Xi = 0$ | notch cells 0, 2, ..., 54; 64 failed solves in 720 yr | no cell fills for 1,440 yr, then the whole reach is a sheet; 2 failed solves in 2,000 yr | no cell fills in 2,000 yr; no failed solve; the shoalest channel falls to 0.088 of its flow depth at 1,299 yr and deepens again |
+
+**AW's rulings (2026-11-28):** the flow depth at the face solved and not interpolated, accepted; the outlet cell's
+own section for what leaves the reach, accepted; the exchange and the width law at the cell's own section,
+accepted. **Mine, for AW:** at a confluence each node above counts by its share of their discharge; the head's
+slope is that of the face below it.
 
 ## 5. What the head channel does
 
