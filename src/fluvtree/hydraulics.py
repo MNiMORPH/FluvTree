@@ -432,7 +432,8 @@ class CompoundChannelFlow(GraduallyVariedFlow):
         channel's own flow resistance.
     floodplain_interaction : None or "debord", optional
         ``"debord"``: the Debord formula for the drag of the floodplain flow on
-        the channel flow (:func:`debord_conveyances`). Default: none (the
+        the channel flow (:func:`debord_conveyances`); the channel's bed stress
+        is then that of its own mean velocity. Default: none (the
         divided-channel method).
 
     Fields written after each ``evolve``: ``h`` (flow depth in the channel, above
@@ -484,7 +485,9 @@ class CompoundChannelFlow(GraduallyVariedFlow):
 
     def compound_section(self, h, Q, B, nodes=slice(None)):
         """The compound section at channel depths ``h`` (above the thalweg): a dict
-        of the friction slope ``S_f``, specific energy ``E``, mean velocity ``u``,
+        of the friction slope ``S_f``, the friction slope of the channel's own mean
+        velocity ``S_channel`` (the slope in its bed stress), specific energy ``E``,
+        mean velocity ``u``,
         the channel's hydraulic radius ``R_channel`` and discharge ``Q_channel``,
         and the depth over the floodplain ``y_floodplain``."""
         b, H = self.channel_width[nodes], self.bank_height[nodes]
@@ -510,14 +513,18 @@ class CompoundChannelFlow(GraduallyVariedFlow):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(A_f > 0, K_f ** 3 / np.where(A_f > 0, A_f, 1.0) ** 2,
                                 0.0)) / (K ** 3 / A ** 2)
-        return dict(S_f=(Q / K) ** 2, E=h + alpha * u * u / (2.0 * self.g), u=u,
+        S_f = (Q / K) ** 2
+        S_c = S_f       # the slope in the channel's bed stress: of its own velocity
+        if self.floodplain_interaction == "debord":
+            S_c = (Q * K_c / (K * A_c * self._K_r * R_c ** (2 / 3.0))) ** 2
+        return dict(S_f=S_f, S_channel=S_c, E=h + alpha * u * u / (2.0 * self.g), u=u,
                     R_channel=R_c, Q_channel=Q * K_c / K, y_floodplain=y)
 
     def _evaluate(self, h, Q, B, half_range):
         s = self.solver
         cs = self.compound_section(h, Q, B)
         F = (s.intermittency * self.channel_width
-             * s.closure._unit_sediment_discharge(cs["R_channel"], cs["S_f"]))
+             * s.closure._unit_sediment_discharge(cs["R_channel"], cs["S_channel"]))
         return self.channel_width, cs["S_f"], cs["E"], cs["u"], F
 
     def _outlet_boundary(self, z, Q_out, B_out, imposed_out, out):
