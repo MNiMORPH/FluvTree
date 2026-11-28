@@ -74,16 +74,20 @@ def test_each_step_conserves_bed_material(factor, Xi, k_w):
     """Backward Euler: the change of bed material stored in the valley over a step
     is the step times what entered at the head less what left at the outlet in the
     new state. The channel width changes during these steps, and the strip that
-    changes hands is part of the store."""
+    changes hands is part of the store. (A step that the solver took in two halves
+    has two new states, and is passed over: at most the first.)"""
     rn = _net(factor)
     solver = EvolvingChannelSolver(rn, GRAVEL, Xi=Xi, k_w=k_w)
     dt = 250 * YR
     b_start = solver.b.copy()
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        for _ in range(4):
+        for k in range(4):
             before = solver.stored_volume()
             solver.evolve(nt=1, dt=dt)
+            if solver.last_substeps > 1:
+                assert k == 0
+                continue
             supplied, leaving = solver.boundary_fluxes()
             change = solver.stored_volume() - before
             assert abs(change) > 1e4
@@ -96,11 +100,12 @@ def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
     """With Xi = 1 the channel hands its gains and losses to the floodplain as they
     arise, and with fast widening its width stays at the width law's equilibrium,
     which is then the closure's: it stays bankfull, its width is the self-formed
-    solver's to within 7 %, and the valley floor follows that solver (both on
-    backward Euler here) to within 4.5 m on 1-km cells, while the bed changes by
-    tens of meters. That difference is one of the grid: on cells half as long it
-    is little more than half as large. The closure's equilibrium width is never
-    asked for during the run (test_dynamic_guard.py)."""
+    solver's to within 2.5 %, and the valley floor follows that solver (both on
+    backward Euler here, the self-formed solver taking in halves any step that
+    this one did) to within 0.15 m on 1-km cells, while the bed changes by tens
+    of meters. That difference is one of the grid: on cells half as long it is
+    less than 0.6 of that. The closure's equilibrium width is never asked for
+    during the run (test_dynamic_guard.py)."""
     gap = {}
     for m in (1, 2):
         x = np.arange(0.0, X_BL - 0.5 * (X[1] - X[0]) / m, (X[1] - X[0]) / m)
@@ -112,14 +117,17 @@ def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
             for _ in range(8):
                 solver.evolve(nt=1, dt=250 * YR)
                 assert solver.last_iterations <= 15
-                case1._zold2 = None                               # backward Euler
-                case1.evolve(nt=1, dt=250 * YR, step_control=False)
+                for _ in range(solver.last_substeps):             # 1, or 2 halves
+                    case1._zold2 = None                           # backward Euler
+                    case1.evolve(nt=1, dt=250 * YR / solver.last_substeps,
+                                 step_control=False)
+                assert solver.last_substeps <= 2
         z1 = rn1.get_segment_field(0, "z")
         gap[m] = np.max(np.abs(solver.z_f - z1))
         if m == 1:
             assert abs(z1[0] - S0 * X_BL) > 30.0                  # a large change
-            assert gap[1] < 4.5
-            assert np.allclose(solver.b, rn1.get_segment_field(0, "b"), rtol=0.07)
+            assert gap[1] < 0.15
+            assert np.allclose(solver.b, rn1.get_segment_field(0, "b"), rtol=0.025)
         H = solver.z_f - solver.z_t
         assert np.allclose(H, solver.h, rtol=5e-3)                # bankfull, unasked
         assert np.all(H > 0)

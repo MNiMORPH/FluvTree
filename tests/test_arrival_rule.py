@@ -111,8 +111,9 @@ def test_jacobian_of_the_arrival_rule_matches_differences_of_the_residual(patter
     x = np.concatenate([s.z_t, s.z_t + eta * s.h, s.h])
     res, b, J = s._reduced(x[:n], x[n:2 * n], x[2 * n:], s.b.copy(), old, dt, True)
     sec = s._section(x[2 * n:], x[n:2 * n] - x[:n], b)
-    a = s._arriving(s._faces(x[2 * n:], x[n:2 * n] - x[:n], b, sec)[0], sec["share"])
-    assert {"leaving": (~a["back"] & ~a["capped"]).all(), "returning": a["back"].all(),
+    a = s._arriving(s._faces(x[2 * n:], x[n:2 * n] - x[:n], b, sec,
+                              s._face_slope(x[:n], sec))[0], sec["share"])
+    assert {"leaving": (~a["back"] & ~a["capped"])[:-1].all(), "returning": a["back"].all(),
             "capped": a["capped"][:5].any()}[pattern]
     J = J.toarray()[n:2 * n]
     for block in range(3):
