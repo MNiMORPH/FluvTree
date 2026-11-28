@@ -119,3 +119,34 @@ def test_the_self_formed_channel_carries_the_law_at_its_own_stress(law):
 def test_an_unknown_law_is_refused():
     with pytest.raises(ValueError):
         _c(transport_law="meyer_peter_mueller")
+
+
+def test_the_bank_taper_joins_the_excess_stress_in_value_and_slope():
+    """Read: the excess bank stress to which widening is proportional
+    (``EvolvingChannelSolver._bank_excess``). Expected: by default
+    max(tau - tau_c, 0); with the exponent p, tau - tau_c at and above the join
+    tau_c p / (p - 1), (tau_j - tau_c) (tau / tau_j)**p below it, and the same
+    logarithmic slope p on both sides of the join. p = 6 joins at 1.2 tau_c."""
+    from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
+    from test_dynamic_against_base import RIVERS, net, k_w_for_widening_time
+    r = RIVERS["gravel"]
+    kw = dict(Xi=0.01, k_w=k_w_for_widening_time(r, 0.07))
+    plain = EvolvingChannelSolver(net(r, 1.0), r["c"], **kw)
+    tc = plain._tau_c
+    t = tc * np.array([0.0, 0.5, 1.0, 1.1, 1.2, 2.0])
+    np.testing.assert_array_equal(plain._bank_excess(t), np.maximum(t - tc, 0.0))
+    for p in (6.0, 3.0):
+        s = EvolvingChannelSolver(net(r, 1.0), r["c"], bank_taper_exponent=p, **kw)
+        tj = tc * p / (p - 1)
+        up = tj * np.array([1.0, 1.01, 2.0])
+        np.testing.assert_allclose(s._bank_excess(up), up - tc, rtol=1e-14)
+        dn = tj * np.array([0.1, 0.5, 0.999999])
+        np.testing.assert_allclose(s._bank_excess(dn), (tj - tc) * (dn / tj) ** p,
+                                   rtol=1e-13)
+        for side in (-1.0, 1.0):
+            a, b = tj * (1 + side * 1e-6), tj * (1 + side * 2e-6)
+            slope = np.log(s._bank_excess(b) / s._bank_excess(a)) / np.log(b / a)
+            np.testing.assert_allclose(slope, p, rtol=1e-4)
+    np.testing.assert_allclose(tc * 6.0 / 5.0, 1.2 * tc, rtol=1e-15)
+    with pytest.raises(ValueError):
+        EvolvingChannelSolver(net(r, 1.0), r["c"], bank_taper_exponent=1.0, **kw)

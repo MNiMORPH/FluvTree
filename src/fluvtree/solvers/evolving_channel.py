@@ -58,7 +58,9 @@ OTTAR). It widens where the stress on the banks exceeds their threshold and narr
 by the bed load delivered to the banks,
 
     db/dt = W - N,
-    W = 2 k_w (min(h, H) / H) max(tau_beta - tau_c, 0),
+    W = 2 k_w (min(h, H) / H) max(tau_beta - tau_c, 0),      (or tapered below
+                                                             the threshold:
+                                                             bank_taper_exponent)
     N = k_n [q_s(tau_b) - q_s(tau_beta)] / (4 (1 - lambda_p) H),
 
 with ``tau_b = rho g R S_f`` the bed stress from the hydraulics,
@@ -129,6 +131,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         excess of the closure's critical bank stress (docs/NOTE-widening-coefficient.md).
         Required; it has no default. Near its equilibrium the width relaxes with
         the time ``b / (1.2 k_w tau_c)``.
+    bank_taper_exponent : float, optional
+        Default (``None``): the banks do not retreat at or below their critical
+        stress. With an exponent ``p > 1`` the excess bank stress, in place of
+        ``max(tau_beta - tau_c, 0)``, is ``tau_beta - tau_c`` above a join and
+        ``(tau_j - tau_c) (tau_beta / tau_j)**p`` below it, with the join where the
+        two have the same value and slope, ``tau_j = tau_c p / (p - 1)``: the
+        banks then retreat at every stress above zero, ever more slowly. ``p = 6``
+        puts the join at ``1.2 tau_c`` and is the tail of the tapered gravel
+        transport law (``W*`` as the stress to the 7.5, the load to the 9) to the
+        power 2/3, as the excess stress is to Wong and Parker's load. With a
+        taper, very fast banks no longer hold the channel at its bank threshold
+        (the near-threshold channel of GRLP): the width is where widening and
+        narrowing balance.
     k_n : float, optional
         Narrowing coefficient: the fraction of the sideways bed-load flux reaching
         a bank that stays there (OTTAR). Default: ``8 Xi``, so that one coefficient
@@ -158,7 +173,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
-                 floodplain_interaction=None, g=9.805):
+                 floodplain_interaction=None, bank_taper_exponent=None, g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -171,6 +186,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if not self.k_n >= 0:
             raise ValueError("k_n must be zero or positive")
         self._tau_c = float(closure.critical_bank_stress())
+        if bank_taper_exponent is not None and not bank_taper_exponent > 1:
+            raise ValueError("bank_taper_exponent must exceed 1")
+        self.bank_taper_exponent = bank_taper_exponent
         self.water_level = water_level
         self.g = float(g)
         n = self._n
@@ -273,6 +291,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 "self-formed width needs k_w / k_n of %.4g m/(Pa s), and one at "
                 "99 %%, %.4g m/(Pa s)."
                 % (self.k_n, self.k_w, ratio, fix, needed(0.90), needed(0.99)))
+        if self.bank_taper_exponent is not None:
+            # tapered banks still retreat at the closure's width: the balance of
+            # widening and narrowing is wider, as far as the valley allows
+            wider = rate(b_hi)[0] > 0
+            hi = np.where(wider, 0.999 * self._Bn, hi)
         for _ in range(60):
             mid = np.sqrt(lo * hi)
             up = rate(mid)[0] > 0                          # still widening: root above
@@ -352,7 +375,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Hb = np.maximum(Hp, c.D)
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
-            * np.maximum(tau_beta - self._tau_c, 0.0)       # per unit k_w
+            * self._bank_excess(tau_beta)                   # per unit k_w
         narrowing = (q_bed - c._unit_sediment_discharge(
             R_c / (1.0 + c.epsilon), S_c)) / (4.0 * (1.0 - self.lambda_p) * Hb)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
@@ -365,6 +388,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     y=y, dbdt=dbdt,
                     widening=widening, narrowing=narrowing, phi=K_f / Kt,
                     top=top, lift=lift, share=share)
+
+    def _bank_excess(self, tau_beta):
+        """The bank stress in excess of its threshold, to which widening is
+        proportional: zero at and below the threshold, or tapered below a join
+        (``bank_taper_exponent``)."""
+        tc, p = self._tau_c, self.bank_taper_exponent
+        if p is None:
+            return np.maximum(tau_beta - tc, 0.0)
+        tj = tc * p / (p - 1.0)
+        return np.where(tau_beta >= tj, tau_beta - tc,
+                        (tj - tc) * (np.maximum(tau_beta, 0.0) / tj) ** p)
 
     def _section_with_partials(self, h, H, b, b_old, dt):
         """The section at ``(h, H)`` with the width ``b`` on its own equation, and
