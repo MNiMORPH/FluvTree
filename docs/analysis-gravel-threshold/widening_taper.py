@@ -31,6 +31,8 @@ s._seed_height = float(os.environ.get("SEED_H", s._seed_height))
 s._seed_aspect = float(os.environ.get("SEED_ASPECT", s._seed_aspect))
 s._bound_smoothing = float(os.environ.get("BOUND_MU", s._bound_smoothing))
 s._narrowing_fade_power = float(os.environ.get("FADE_Q", s._narrowing_fade_power))
+s._floodplain_relief = float(os.environ.get("FP_RELIEF", s._floodplain_relief))   # trial, 2026-11-29
+print("floodplain relief: elevations spread evenly over +/- %g m about the bank top" % s._floodplain_relief)
 sec0 = s._section(s.h, s.z_f - s.z_t, s.b)
 s._supply = np.where(s._supply > 0, 2.0 * (sec0["Qc"] + sec0["Qf"]), 0.0)
 print(__doc__.strip().splitlines()[0])

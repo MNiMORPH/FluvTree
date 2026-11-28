@@ -61,6 +61,43 @@ bank top and reaches 0.47 a meter above.
    chosen for what it does to the dispersal of sediment and to the numerics, within that bound, without
    contradicting the one record that has enough overbank measurements.
 
+## The split in the solver: a rectangular channel and a floodplain with relief
+
+AW, 2026-11-29: "A rectangular channel below and a floodplain with variable relief seems a good possibility, and
+allows us to keep the rectangular channel approximation." Built as a trial in `EvolvingChannelSolver`
+(`_floodplain_relief`, off by default; the commit after f0ea04c): the two stores and the width law are unchanged;
+the floodplain's elevations are spread evenly over the height s above and below the bank top; its area, its
+conveyance (closed form) and its load (16-point quadrature) are those of bands each at its own depth. At s = 1e-9 m
+the section is the flat one (friction slope to 2e-8, floodplain load to 1e-6).
+
+**Runs** (`../analysis-gravel-threshold/relief_*.txt`; gravel test river, tapered transport, seed from Manning's n,
+supply twice the initial channel's load, 1-yr steps halved on a failed solve, 240 s each, six together; bank top
+initially 0.588 m above the channel bed at 1e-6 yr):
+
+| Widening time | Relief s | Reached | Failed solves | Head channel at the end: width, bank height |
+|---|---|---|---|---|
+| 0.07 yr | 0 | 78.260 yr | 270 | |
+| 0.07 yr | 0.03 m | 70.141 yr | 64 | |
+| 0.07 yr | 0.05 m | 2,000 yr (186 s) | 23 | 114.46 m, 0.460 m |
+| 0.07 yr | 0.08 m | 2,000 yr (96 s) | 0 | 104.20 m, 0.513 m |
+| 0.07 yr | 0.10 m | 2,000 yr (135 s; 154 s in the first batch) | 32 | 94.99 m, 0.575 m |
+| 0.07 yr | 0.12 m | 2,000 yr (85 s) | 0 | 83.89 m, 0.671 m |
+| 0.07 yr | 0.15 m | 1,949.004 yr | 60 | 65.31 m, 0.909 m |
+| 0.07 yr | 0.20 m | 32.289 yr | 86 | |
+| 1e-6 yr | 0 | 980.344 yr | 50 | |
+| 1e-6 yr | 0.10 m | 144.156 yr | 60 | |
+| 1e-6 yr | 0.20 m | 13.594 yr | 49 | |
+
+Conservation with relief (0.07 yr, s = 0.08 m, 300 steps of 1 yr, none failed): stored volume gained over the
+supply less the outflow summed over the steps, 1.0000000414; worst single step 3.6e-7 of its own budget.
+
+Reading (hypotheses): (1) with banks of a realistic speed, a relief of 0.05 to 0.15 m, 0.09 to 0.26 of the initial
+bank height, lets the run through; that is the size the Jordan record allows (up to about 0.2). (2) The relief
+is not only a numerical device: the channel at 2,000 yr is narrower and deeper the larger the relief (114 m to
+65 m), so its size must be chosen on physical grounds. (3) Not explained: why 0.03 m is too little, why 0.2 m
+fails (it is about the seed's depth, 0.2045 m, and the channels then become 26 m wide with banks 2.4 to 3.3 m
+high), and why instant banks do worse with relief.
+
 ## Notes for the manuscript (found on the way; not acted on)
 
 - The example file has 1,118 measurements; the manuscript says 1,131.

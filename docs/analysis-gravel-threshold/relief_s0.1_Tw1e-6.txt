@@ -1,0 +1,13 @@
+floodplain relief: elevations spread evenly over +/- 0.1 m about the bank top
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 23dbfe0 (working tree)
+law wong_parker_tapered; bank taper none; widening time 1e-06 yr (k_w 0.1142 m/(Pa s)); k_n 0.08
+smallest channel kept: bank 0.2045 m, width 4.090 m (8.18e-03 of the valley); bound on the bank height comes on over 0 m; narrowing fades with power 0
+initial channel: width 103.687 m (GRLP's 103.687), depth 0.5881 m, bank stress over its threshold 0.9292, load 0.00437559 m3/s; supply 0.00875118 m3/s
+  t 1.000 yr: head width 85.62 m, bank height 0.500 m, depth 0.5797 m, bank stress / threshold 1.000; narrowest channel 85.62 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 2.000 yr: head width 60.89 m, bank height 0.434 m, depth 0.5739 m, bank stress / threshold 1.000; narrowest channel 60.89 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 5.000 yr: head width 9.65 m, bank height 0.342 m, depth 0.5522 m, bank stress / threshold 1.000; narrowest channel 9.65 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 20.000 yr: head width 22.50 m, bank height 0.287 m, depth 0.4792 m, bank stress / threshold 1.000; narrowest channel 22.50 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 100.000 yr: head width 126.65 m, bank height 0.395 m, depth 0.4445 m, bank stress / threshold 1.000; narrowest channel 47.21 m (cell 1); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 144.156 yr: head width 122.58 m, bank height 0.494 m, depth 0.4930 m, bank stress / threshold 1.000; narrowest channel 78.18 m (cell 2); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+wall-time budget spent at 144.156 yr after 191 steps and 60 failed solves, 240 s; first failed solve at 116.000 yr; narrowest channel of the run 4.09 m
