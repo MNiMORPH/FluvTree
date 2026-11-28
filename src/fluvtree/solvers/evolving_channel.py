@@ -8,10 +8,13 @@ gives the channel a bed of its own. Each cell has
 - a **thalweg** ``z_t`` (the channel bed, continuous along the river, which the water
   flows over), a **floodplain** ``z_f``, and a **channel width** ``b``; the bank
   height is ``H = z_f - z_t`` and the valley width ``B`` is given. The channel
-  never disappears: its bank is never lower than one grain, and it is never
-  narrower than twice its bank height. A channel that has filled is that notch,
-  and the rest of its cell is one surface, over which the whole-cell balance
-  spreads what the notch cannot hold;
+  never disappears: a cell whose channel fills keeps a **seed**, a notch that
+  stands for the relief of the floodplain's surface (``seed_height``, by default
+  the roughness height that the floodplain's flow resistance implies, and 20
+  times as wide), from which the river cuts in again. No bank is lower than the
+  seed's and no channel narrower than the seed or than twice its bank height. A
+  channel that has filled is that notch, and the rest of its cell is one
+  surface, over which the whole-cell balance spreads what the notch cannot hold;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
   of flow. The state of a cell is that of its center, and the channel changes
@@ -131,6 +134,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         excess of the closure's critical bank stress (docs/NOTE-widening-coefficient.md).
         Required; it has no default. Near its equilibrium the width relaxes with
         the time ``b / (1.2 k_w tau_c)``.
+    seed_height, seed_aspect : float, optional
+        The smallest channel that a cell keeps when its channel fills: the seed
+        from which the river cuts in again. It stands for the relief of the
+        floodplain's surface and is not a channel that carries the river.
+        ``seed_height`` [m] is its bank height; default: the roughness height of
+        the floodplain that its flow resistance implies,
+        ``k_s = (8.1 g**0.5 n)**6`` with ``n`` the floodplain's Manning's n (the
+        Manning-Strickler relation). ``seed_aspect`` is its width over its height
+        (default 20, a first guess). No bank is lower than the seed's, and no
+        channel narrower than the seed nor than twice its own bank height.
     bank_taper_exponent : float, optional
         Default (``None``): the banks do not retreat at or below their critical
         stress. With an exponent ``p > 1`` the excess bank stress, in place of
@@ -173,7 +186,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
-                 floodplain_interaction=None, bank_taper_exponent=None, g=9.805):
+                 floodplain_interaction=None, bank_taper_exponent=None,
+                 seed_height=None, seed_aspect=20.0, g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -189,9 +203,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if bank_taper_exponent is not None and not bank_taper_exponent > 1:
             raise ValueError("bank_taper_exponent must exceed 1")
         self.bank_taper_exponent = bank_taper_exponent
-        # the smallest channel a cell keeps (the seed of reincision): its bank
-        # height, and its width as a multiple of the bank height
-        self._seed_height, self._seed_aspect = float(closure.D), 2.0
         self.water_level = water_level
         self.g = float(g)
         n = self._n
@@ -215,6 +226,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
+        # the smallest channel a cell keeps, the seed of reincision: its bank
+        # height (default: the roughness height of the floodplain, from its flow
+        # resistance by the Manning-Strickler relation u / u* = 8.1 (h / k_s)**(1/6))
+        # and its width as a multiple of that height
+        self._seed_height = float((8.1 * self.g ** 0.5 / self._Kfp) ** 6
+                                  if seed_height is None else seed_height)
+        self._seed_aspect = float(seed_aspect)
+        if not (self._seed_height > 0 and self._seed_aspect > 0):
+            raise ValueError("seed_height and seed_aspect must be positive")
+        # Two trials, off (docs/analysis-gravel-threshold/DIAGNOSIS.md: neither
+        # lowered the count of failed solves): the bound on the bank height coming
+        # on over this height [m], and narrowing fading towards the least width
+        # with this power.
+        self._bound_smoothing = 0.0
+        self._narrowing_fade_power = 0.0
         self.floodplain_interaction = _check_floodplain_interaction(
             floodplain_interaction)
         # upstream supply of bed material, per node (all of it into the channel)
@@ -374,13 +400,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         X = self.Xi * Qc * (h - Hp) / (b * h)
         # width: widening by the bank stress in excess of its threshold, narrowing
         # by the bed load that the bank zone does not carry. The bank the deposit
-        # is built over is never lower than one grain.
+        # is built over is never lower than the seed's.
         Hb = np.maximum(Hp, self._seed_height)
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
             * self._bank_excess(tau_beta)                   # per unit k_w
         narrowing = (q_bed - c._unit_sediment_discharge(
             R_c / (1.0 + c.epsilon), S_c)) / (4.0 * (1.0 - self.lambda_p) * Hb)
+        if self._narrowing_fade_power:     # nothing is left to narrow at the least width
+            narrowing = narrowing * np.maximum(
+                1.0 - (self._least_width(Hp) / b) ** self._narrowing_fade_power, 0.0)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         # the part of the channel's load that stands above its banks, and the
         # concentration of that layer as a multiple of the channel's mean
@@ -391,6 +420,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     y=y, dbdt=dbdt,
                     widening=widening, narrowing=narrowing, phi=K_f / Kt,
                     top=top, lift=lift, share=share)
+
+    def _least_width(self, H):
+        """The least width of a channel with bank height ``H``: the seed's width,
+        and never less than twice the bank height."""
+        return np.maximum(2.0 * np.maximum(H, 0.0),
+                          self._seed_aspect * self._seed_height)
 
     def _bank_excess(self, tau_beta):
         """The bank stress in excess of its threshold, to which widening is
@@ -608,8 +643,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # grain, and the cell is one surface but for the notch: what the channel
         # cannot hold is then spread over the valley by the whole-cell balance.
         F = (zf - zf_old) + c_f * own
-        closed = (H - self._seed_height) < F
-        R_f = np.where(closed, H - self._seed_height, F)
+        a = H - self._seed_height
+        mu = self._bound_smoothing
+        if mu > 0:       # the lesser of the two, rounded over the height mu
+            root = np.sqrt((a - F) ** 2 + 4.0 * mu * mu)
+            R_f = 0.5 * (a + F - root)
+            w_a = 0.5 * (1.0 - (a - F) / root)             # weight of the bound
+            closed = None
+        else:
+            closed = a < F
+            R_f = np.where(closed, a, F)
+            w_a = closed.astype(float)
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         o = self._out
         # every center carries the discharge at its energy slope: the drop of the
@@ -699,13 +743,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             (np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
                              for r, v in zip(rows, vals)]),
              (np.concatenate(rows), np.concatenate(cols))), shape=(3 * n, 3 * n))
-        if closed.any():                 # those rows read H - D: -1 on z_t, +1 on z_f
-            keep = np.ones(3 * n)
-            keep[n + nodes[closed]] = 0.0
-            c = nodes[closed]
+        if np.any(w_a > 0):     # the bound's share of those rows reads H - H_seed:
+            keep = np.ones(3 * n)                          # -1 on z_t, +1 on z_f
+            keep[n + nodes] = 1.0 - w_a
             J = sparse.diags(keep) @ J + sparse.csr_matrix(
-                (np.concatenate([-np.ones(c.size), np.ones(c.size)]),
-                 (np.concatenate([n + c, n + c]), np.concatenate([c, n + c]))),
+                (np.concatenate([-w_a, w_a]),
+                 (np.concatenate([n + nodes, n + nodes]), np.concatenate([nodes, n + nodes]))),
                 shape=(3 * n, 3 * n))
         return res, s, J.tocsc()
 
@@ -748,11 +791,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the bracket with bisection as its fallback. ``nan`` where there is no root
         inside the valley.
 
-        The channel is never narrower than twice its bank height, nor its bank lower
-        than one grain: where the width equation asks for less, the width is that
-        bound, ``2 max(H, D)``."""
+        The channel is never narrower than its least width (:meth:`_least_width`):
+        where the width equation asks for less, the width is that bound."""
         B = self._Bn
-        floor = self._seed_aspect * np.maximum(H, self._seed_height)
+        floor = self._least_width(H)
         w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
 
         def g(x):
