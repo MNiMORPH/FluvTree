@@ -115,7 +115,15 @@ as deep as the floodplain's roughness height (from its Manning's n) and 20 times
 984 yr (not removed; an earlier line of mine said it was). The seed's depth goes as n to the sixth power (4.2 m at
 n = 0.05): it needs a limit before use with a vegetated floodplain (AW's to set). Newton's iteration in mean
 elevation and channel area was tried and is worse (`area_newton.py`). My two smooth-bound trials changed nothing and are in the solver,
-off. **Open, and next: with the banks widening in 0.07 yr (OTTAR's scale) every variant fails from the first step
+off. **2026-11-29: a floodplain with relief runs the realistic-bank case.** AW: the binary split is the core
+problem; keep a rectangular channel (width by the OTTAR-like laws) and give the floodplain relief, as a rating
+curve's rollover implies. `analysis-doublemanning-irregularity/README.md`: his Minnesota River record allows a
+floodplain relief of up to about 0.2 of the bank height and does not require it; bed relief does not show. Trial
+in the solver (`_floodplain_relief`, off): at a widening time of 0.07 yr, relief of 0.05 to 0.12 m takes the
+gravel run to 2,000 yr (0 failed solves at 0.08 and 0.12 m; 78 yr without). Open: the final channel depends on
+the relief (114 to 65 m wide); 0.2 m fails; instant banks do worse with relief; sand not run; not yet a public
+option, its size and shape are AW's to choose.
+**Before that: with the banks widening in 0.07 yr (OTTAR's scale) every variant fails from the first step
 and reaches 50 to 100 yr; not diagnosed (every census so far was at 1e-6 yr).** Then the width out of the inner
 root-finder. Outputs of earlier analyses in which a channel closes predate the new seed.
 `analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
