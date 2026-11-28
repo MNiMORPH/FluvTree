@@ -2,8 +2,12 @@
 
 Status: **held as a design note, not built** (AW, 2026-11-28). His reason, as dictated: "I'm not sure how much
 complexity I want to add to this whole system before I just go more full complexity and solve, for example, array
-isoval solution across the channel cross-section and flow tubes downstream." I read "array isoval" as a ray-isovel
-solution for the flow across the section (my reading of the dictation, not confirmed by AW). So the choice held
+isoval solution across the channel cross-section and flow tubes downstream." "Array isoval" is a ray-isovel
+solution for the flow across the section (confirmed by AW). He added: "I want to make sure that different solution
+methods retain some amount of simplicity versus complexity, and that we have different solutions versus solution
+times nicely categorized. I believe Debord could be used, but I would like to think more about it first." So the
+decision is his and pending; the wider aim is a set of solution methods ordered by complexity and run time, each
+kept simple at its own level. The choice held
 open here is between (1) a factor on each conveyance of the present two-part section, and (2) leaving the two-part
 section as it is until a resolved cross-section replaces it.
 
