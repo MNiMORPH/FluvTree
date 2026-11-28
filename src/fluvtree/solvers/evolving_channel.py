@@ -241,6 +241,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # with this power.
         self._bound_smoothing = 0.0
         self._narrowing_fade_power = 0.0
+        # A trial (docs/analysis-doublemanning-irregularity): relief of the
+        # floodplain, its elevations spread evenly over this height [m] above and
+        # below the bank top (0: a flat floodplain).
+        self._floodplain_relief = 0.0
         self.floodplain_interaction = _check_floodplain_interaction(
             floodplain_interaction)
         # upstream supply of bed material, per node (all of it into the channel)
@@ -357,6 +361,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         A_f = W * y
         R_f = A_f / (W + 2.0 * y) if use_R else y
         K_f = self._Kfp * A_f * R_f ** (2 / 3.0)
+        s = self._floodplain_relief
+        if s > 0:
+            # a floodplain with relief: its elevations spread evenly over the
+            # height s above and below the bank top, each band flowing at its own
+            # depth (wide flow). y is then the mean depth over the floodplain, and
+            # R_f the depth that gives its conveyance at that area.
+            x = h - Hp
+            up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+            y = (up ** 2 - dn ** 2) / (4.0 * s)
+            m53 = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
+            A_f = W * y
+            with np.errstate(divide="ignore", invalid="ignore"):
+                R_f = np.where(y > 0, (m53 / np.where(y > 0, y, 1.0)) ** 1.5, 0.0)
+            K_f = self._Kfp * W * m53
         if self.floodplain_interaction == "debord":
             K_c, K_f = debord_conveyances(K_c, K_f, A_c, A_f, R_c, R_f,
                                           self._K, self._Kfp)
@@ -394,6 +412,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 / (Kt ** 3 / A ** 2)
             Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
                 np.where(wet, R_f, 1.0), S_p), 0.0)
+        if self._floodplain_relief > 0:    # each band carries the load of its own depth
+            xg, wg = np.polynomial.legendre.leggauss(16)
+            Qf = np.zeros_like(h)
+            for xk, wk in zip(xg, wg):
+                dk = np.maximum(h - Hp - self._floodplain_relief * xk, 0.0)
+                Qf = Qf + 0.5 * wk * np.where(
+                    dk > 0, c._unit_sediment_discharge(np.where(dk > 0, dk, 1.0), S_p), 0.0)
+            Qf = self.intermittency * W * Qf
         E = h + alpha * u * u / (2.0 * self.g)
         q_bed = c._unit_sediment_discharge(R_c, S_c)
         Qc = self.intermittency * b * q_bed
