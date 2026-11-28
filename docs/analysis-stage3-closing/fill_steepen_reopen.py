@@ -22,7 +22,9 @@ load goes as the Shields stress to the 3/2 with no threshold. `smooth`: the exce
 stress x = tau* - tau*_c is replaced by (x + sqrt(x**2 + d**2)) / 2 with
 d = 0.1 tau*_c (my value), which keeps the threshold and takes out its corner. In
 both, the banks keep their threshold, and the supply is set to twice the load of
-the initial channel under that law.
+the initial channel under that law. Any other name is a law of
+../analysis-threshold-literature/laws.py (tail7.5, tail14.2, gamma3.69, gamma7.49,
+parker1990, wilcock_crowe), with the same treatment of banks and supply.
 """
 import sys, time
 import numpy as np
@@ -36,6 +38,10 @@ r = RIVERS[name]; c = r["c"]
 tau_c_library = getattr(c, "tau_star_c", np.nan)
 if law != "library":
     import copy, types
+    if law not in ("no_threshold", "smooth"):
+        sys.path.insert(0, '/home/awickert/models/FluvTree-backwater/docs/analysis-threshold-literature')
+        import laws
+        LAW = laws.by_name(law)
     c = copy.copy(c)
     def unit(self, R_h, S, law=law):
         x = R_h * S / (self.R * self.D) - (0.0 if law == "no_threshold" else self.tau_star_c)
@@ -44,7 +50,8 @@ if law != "library":
         elif law == "smooth":
             excess = 0.5 * (x + np.sqrt(x * x + (0.1 * self.tau_star_c) ** 2))
         else:
-            raise ValueError(law)
+            return (self.R * self.g) ** 0.5 * self.D ** 1.5 * LAW(
+                R_h * S / (self.R * self.D), phi=self.phi, tc=self.tau_star_c)
         return self.phi * (self.R * self.g) ** 0.5 * self.D ** 1.5 * excess ** 1.5
     c._unit_sediment_discharge = types.MethodType(unit, c)
 s = EvolvingChannelSolver(net(r, 2.0), c, Xi=Xi, k_w=k_w_for_widening_time(r, 1e-6))
