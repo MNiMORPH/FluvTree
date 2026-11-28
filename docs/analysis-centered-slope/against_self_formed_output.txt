@@ -1,0 +1,11 @@
+Gravel river, Xi = 1, fast widening (k_w = 1), supply x factor, 8 steps of 250 yr:
+evolving-channel solver of this tree against the self-formed finite-volume solver on
+backward Euler.  gap: largest difference of valley floor [m] along the reach; width:
+largest relative difference of channel width; substeps: steps the evolving-channel
+solver took for each of the 8.
+factor 2, cells   1000 m: gap 0.0707 m; width 0.0101; head: this 594.245 FV 594.300; substeps [1, 1, 1, 1, 1, 1, 1, 1]
+factor 2, cells    500 m: gap 0.0267 m; width 0.0051; head: this 595.298 FV 595.303; substeps [1, 1, 1, 1, 1, 1, 1, 1]
+factor 2, cells    250 m: gap 0.0153 m; width 0.0026; head: this 595.815 FV 595.808; substeps [1, 1, 1, 1, 1, 1, 1, 1]
+factor 0.5, cells   1000 m: gap 0.1026 m; width 0.0194; head: this 458.763 FV 458.797; substeps [2, 1, 1, 1, 1, 1, 1, 1]
+factor 0.5, cells    500 m: gap 0.0808 m; width 0.0099; head: this 458.179 FV 458.244; substeps [2, 1, 1, 1, 1, 1, 1, 1]
+factor 0.5, cells    250 m: gap 0.0759 m; width 0.0050; head: this 457.893 FV 457.965; substeps [2, 1, 1, 1, 1, 1, 1, 1]
