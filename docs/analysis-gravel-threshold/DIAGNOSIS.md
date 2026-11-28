@@ -103,11 +103,61 @@ either bound (0 cells with the bank at one grain, 0 at the width floor), where t
 1 to 5. Wilcock and Crowe's supply is a quarter of Wong and Parker's (its load at the channel's stress is lower),
 and the gamma average carries far more over the floodplain at low stress.
 
+## A taper on the widening law (AW, 2026-11-28; `widening_taper.py`, `widening_taper_*.txt`)
+
+AW: "Widening zero below bank threshold ... Could we also apply a taper to this based on what we've done for the
+sediment transport formula?" Built as `bank_taper_exponent` on the solver (off by default): the excess bank
+stress is `tau - tau_c` above a join and `(tau_j - tau_c)(tau / tau_j)**p` below, `tau_j = tau_c p / (p - 1)`.
+
+**Equilibrium channel of the test river** (k_n = 0.08; GRLP's width 103.687 m; valley 500 m; tapered transport):
+
+| Bank taper exponent | Widening time 1e-6 yr | 1e-4 yr | 0.01 yr | 0.07 yr | 0.1 yr |
+|---|---|---|---|---|---|
+| none | 103.7 m | | 102.6 m | 93.0 m | 85.9 m |
+| 6 | valley-wide | | valley-wide | valley-wide | valley-wide |
+| 9 | valley-wide | valley-wide | valley-wide | 101.6 m | 86.0 m |
+| 12 | valley-wide | valley-wide | 204.3 m | 93.9 m | 85.9 m |
+| 20 | 434.1 m | 229.0 m | 120.8 m | 93.0 m | 85.9 m |
+| 50 | 150.4 m | 125.3 m | 104.4 m | 93.0 m | 85.9 m |
+
+Below the bank threshold the narrowing of the tapered transport law goes as the stress to the 9; a widening
+taper of exponent 9 or less falls more slowly, and nothing then stops the channel short of the valley walls. From
+a widening time of 0.15 yr up, the equilibrium bank stress is above the join and the taper changes nothing (73.1 m
+at 1.233 of the threshold, with or without).
+
+**The runs** (supply twice the initial channel's load; 200 s each):
+
+| Transport | Bank taper | Widening time | Reached | Failed solves | First failure |
+|---|---|---|---|---|---|
+| tapered | none | 1e-6 yr | 882.286 yr | 326 | 820 yr |
+| tapered | none | 0.07 yr | 97.341 yr | 309 | 66 yr |
+| tapered | 12 | 0.07 yr | 101.418 yr | 292 | 67 yr |
+| tapered | 20 | 0.07 yr | 97.436 yr | 316 | 66 yr |
+| tapered | 20 | 0.01 yr | 490.078 yr | 216 | 0 yr |
+| sharp | 20 | 0.07 yr | 6.536 yr | 263 | 0 yr |
+
+The bank taper does not move the stall. Every one of these runs ends with one cell's channel at 0.06 m, the floor
+of two grains, and its bank at one grain: reading C above.
+
+**The late failures of the tapered law, closer** (from `diagnose_wong_parker_tapered.txt`, 399 failed solves after
+820 yr): the cell of the largest residual has its bank between 0.9 and 1.1 grains in 80 % and its width at the
+floor in 82 %; the residual at failure has a median of 1.76e-06 m against the tolerance of 1e-6 m (73 % are below
+1e-5 m), at steps with a median of 6.1e-05 yr. The solves stop a factor of two short of the tolerance. Under the
+taper of 14.2 and under Parker (1990) the late failures differ: median residual 1.3e-04 and 1.6e-04 m, largest in
+a cell whose bank is 24 to 28 grains high, with a neighbor at the bounds; not untangled.
+
+AW on the bounds (2026-11-28): the one-grain bank height is his and is physical; "I feel like it shouldn't be too
+big of a problem. Same with width." On water on or off the floodplain: keep the switch if it causes no trouble (it
+is the switch flipped in 84 of 178 no-descent failures under the sharp law and in 3 of 387 under the taper); if it
+did, floodplain topography could give a gradual spill, as in the rollover of a rating curve ("just one idea and
+not a directive"). On a rising energy line: the refusal is physics; none of the failed solves of the census ends
+on it.
+
 ## The switches in the solver (inventory)
 
 1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.
 2. Widening: zero at and below the bank threshold (OTTAR's); a cliff when the widening time is 1e-6 yr.
-3. Bank height not less than one grain: `where(closed, H - D, F)` in the floodplain's row (mine).
+3. Bank height not less than one grain: `where(closed, H - D, F)` in the floodplain's row (AW's bound; the form is mine).
 4. Width not less than twice the bank height or two grains (mine).
 5. Water on the floodplain: depth over the floodplain `max(h - H, 0)`.
 6. The arrival rule between faces: branches on whether the floodplain's share of the water rises or falls.

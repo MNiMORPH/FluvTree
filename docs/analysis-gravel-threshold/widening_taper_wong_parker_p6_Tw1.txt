@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/awickert/models/FluvTree-backwater/docs/analysis-gravel-threshold/widening_taper.py", line 22, in <module>
+    s = EvolvingChannelSolver(net(r, 2.0), c, Xi=Xi, k_w=k_w_for_widening_time(r, T_w),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 221, in __init__
+    self._read_initial_channel()
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 285, in _read_initial_channel
+    raise ValueError(
+ValueError: the width law has no equilibrium on the initial bed: the banks build (k_n = 0.08) faster than they can retreat (k_w = 1.142e-07 m/(Pa s)), and the channel would narrow past twice its depth, the narrowest channel the model holds. On this bed that needs k_w / k_n above about 1.918e-06 m/(Pa s): give k_w above 1.534e-07 m/(Pa s), or k_n below 0.05953 (with the default k_n = 8 Xi, Xi below 0.007441). A channel at 90 % of its self-formed width needs k_w / k_n of 1.553e-05 m/(Pa s), and one at 99 %, 1.671e-05 m/(Pa s).

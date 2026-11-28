@@ -106,7 +106,10 @@ floodplain's load being exactly zero (taper on the floodplain's load alone moves
 870 yr). The width equation has several roots and a cliff at the bank threshold (widening time 1e-6 yr), and the
 residual jumps when a root ceases to exist. Late failures (640 to 870 yr): a channel closing, at the solver's own
 two bounds (bank at one grain, width floor). AW: "any binary switch in any of these functions will cause things
-to break"; keep the near-threshold channel as a special case for GRLP. No remedy built yet.
+to break"; keep the near-threshold channel as a special case for GRLP. A taper on the widening law is built as
+an option (`bank_taper_exponent`; must exceed 9 or the channel goes valley-wide with fast banks) and does not move
+the stall. **What every continuous-law run now stops at: one cell's channel at its floor (0.06 m) with its bank at
+one grain, the solve a factor of two short of tolerance.** Next: the enforcement of those two bounds.
 `analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
 narrowing on.
 
