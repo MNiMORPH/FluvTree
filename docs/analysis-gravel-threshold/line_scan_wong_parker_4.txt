@@ -1,0 +1,57 @@
+At a failed solve: is the residual smooth along Newton's direction, and how many
+widths does the width equation allow?
+
+Arguments: law (as diagnose.py), index of the failed solve to stop at (0 = first).
+The run is that of diagnose.py up to that failed solve. Then, at its last iterate:
+(1) the residual norm, the width of the cell with the largest residual, and that
+    cell's switches, along the Newton step at 2,001 evenly spaced fractions of the
+    step from 0 to the fraction given as third argument (default 1): the largest
+    change of the norm between neighboring points over the median change (a jump
+    shows as a large ratio), and where the width jumps;
+(2) the width equation of that cell at the last iterate: g(b) = (b - b_old) - dt
+    db/dt at 4,000 widths from its lower bound to the valley width: sign changes
+    (roots), and widening and narrowing rates at each root.
+
+solver: git 5bfed84
+law wong_parker; failed solve 4 at t = 0.0000 yr, dt = 6.250e-02 yr, after 27 iterations; residual 2.510e-02 m, largest in cell 0
+
+(1) along the Newton step, fractions 0 to 1:
+  size of the step: largest change of z_t 4.792e-02 m (cell 0), of z_f 4.667e-04 m (cell 0), of h 1.440e-03 m (cell 1)
+  log-spaced fractions (fraction: norm or why refused):
+    1e-12: norm 2.510202e-02 (at 0: 2.510202e-02)
+    1e-11: norm 2.510202e-02 (at 0: 2.510202e-02)
+    1e-10: norm 2.510202e-02 (at 0: 2.510202e-02)
+    1e-09: norm 7.520870e-01 (at 0: 2.510202e-02)
+    1e-08: norm 7.520871e-01 (at 0: 2.510202e-02)
+    1e-07: norm 7.520872e-01 (at 0: 2.510202e-02)
+    1e-06: norm 7.520885e-01 (at 0: 2.510202e-02)
+    1e-05: norm 7.521015e-01 (at 0: 2.510202e-02)
+    1e-04: norm 7.522320e-01 (at 0: 2.510202e-02)
+    1e-03: norm 7.535328e-01 (at 0: 2.510202e-02)
+    1e-02: norm 7.661639e-01 (at 0: 2.510202e-02)
+    1e-01: norm 8.628929e-01 (at 0: 2.510202e-02)
+    1e+00: norm 1.737749e+00 (at 0: 2.510202e-02)
+  states refused: 0 of 2001; residual norm at fraction 0: 2.5102e-02; lowest along the line: 2.5102e-02 at fraction 0
+  change of the norm between neighbors: median 4.88e-04, largest 7.28e-01 (ratio 1491) at fraction 0
+  width of cell 0 along the line: from 94.08 to 103.69 m; change between neighbors: median 0.00e+00 m, largest 9.41e+00 m at fraction 0
+  switch 'closed' of cell 0 changes 0 times
+  switch 'floor' of cell 0 changes 0 times
+  switch 'wet' of cell 0 changes 0 times
+  samples (fraction, norm, width of cell 0):
+    0  2.510202e-02  94.077
+    0.1  8.628929e-01  103.687
+    0.2  9.602493e-01  103.687
+    0.3  1.058223e+00  103.687
+    0.4  1.156491e+00  103.687
+    0.5  1.254762e+00  103.687
+    0.6  1.352770e+00  103.687
+    0.7  1.450276e+00  103.687
+    0.8  1.547065e+00  103.687
+    0.9  1.642946e+00  103.687
+    1  1.737749e+00  103.687
+
+(2) the width equation of cell 0 at the last iterate (h 0.5817 m, H 0.5152 m, b_old 103.687 m, valley 500 m):
+  lower bound 1.030 m; g at the bound -5.582e+08 m; sign changes (roots): 1
+    root near b = 103.367 m: widening 0.000e+00, narrowing 1.554e-06 (rates per unit k_w, k_n); channel Shields stress / threshold 1.0173; friction slope 0.00429
+  the solver's width for this cell at the last iterate: 94.077 m
+  channel Shields stress / threshold across those widths: 63.2201 at the bound, 0.0530 at the valley; bank at threshold where it is 1.2000

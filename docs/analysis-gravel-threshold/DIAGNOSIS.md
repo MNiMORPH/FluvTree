@@ -1,0 +1,124 @@
+# Why the solves fail, law by law (2026-11-28)
+
+AW, 2026-11-28: "Diagnose all of the laws that you have tried with knowledge about the solver that you're using.
+See if you can find a reason why the numerics failed on one versus the other. Note that this could be related to
+the Newton solver and parts of the numerics, and or it could be related to the actual computed fluxes."
+
+**What exists.** A census of every failed solve under seven laws (`diagnose.py`, `diagnose_<law>.txt`), a scan of
+the residual along Newton's direction at two failed solves of the sharp law (`line_scan.py`,
+`line_scan_wong_parker_{0,4}.txt`, `width_probe.py`), and a switch experiment that puts the taper on one flux at a
+time (`hybrid.py`, `hybrid_*.txt`). Same run throughout: gravel test river, supply doubled, Xi = 0.01, 1-yr steps
+halved on a failed solve, banks widening in 1e-6 yr. Solver 5bfed84 (flow, transport and Newton as at 147460a).
+`diagnose.py` repeats the solver's Newton iteration line for line and is checked against it bit for bit on the
+first 40 solves of each run.
+
+## Measured
+
+**1. Census (330 s each, seven run together).**
+
+| Law | Reached | Failed solves | First failure | Where the largest residual is | How the failed solves end | What the full Newton step would flip (no-descent failures) |
+|---|---|---|---|---|---|---|
+| Wong and Parker, sharp | 8.894 yr | 221 | 0 yr | head cell, 218 of 221 | no descent 178, 50 iterations 43 | water on or off a floodplain 84, nothing 70, bank at one grain 27, width floor 4 |
+| tapered, m = 7.5 | 891.415 yr | 399 | 820 yr | cells 2 and 3 (327 of 399), floodplain row 323 | no descent 387, 50 iterations 12 | bank at one grain 324, nothing 22, width floor 8 |
+| tapered, m = 14.2 | 636.876 yr | 227 | 0 yr (9), then 218 in the last quarter | head cell 200 | no descent 224 | nothing 191, bank at one grain 22, width floor 11; 211 of 227 cycle between active sets |
+| Parker (1990) | 651.720 yr | 136 | 0 yr (7), then 129 in the last quarter | cells 0 and 1 (127) | no descent 117, 50 iterations 19 | width floor 56, nothing 39, bank at one grain 18 |
+| Wilcock and Crowe (2003) | 2,000 yr (end) | 8 | 0 yr (3), 13.9 to 14.9 yr (5) | head cell, 8 of 8 | no descent 6, 50 iterations 2 | water on or off a floodplain 2 |
+| gamma average, shape 7.49 | 2,000 yr | 1 | 0 yr | head cell | 50 iterations | |
+| gamma average, shape 3.69 | 2,000 yr | 0 | | | | |
+
+Solves that converge take 2 to 3 iterations at the median under every law.
+
+**2. The Jacobian** (first three failures of each kind, each law; solver's against differences of the residual).
+Sharp law: mismatch 8e-5 to 3e-4 against a largest entry of 17 to 22, with one exception below; a Newton step
+built from the differenced Jacobian finds no descent either, or only at dampings of 1e-6 to 5e-4. So the failures
+of the sharp law are not a wrong Jacobian. Two cases where differences disagree strongly: (a) sharp law, t = 0,
+dt = 1/16 yr: 7.6e6 against 2.0 in the head cell's energy row, which is a jump of the residual and not a slope
+(item 4); (b) tapered, t = 820 yr: 355 against a largest entry of 403, energy row of cell 11, whose width is at its
+lower bound (0.2 m). Case (b) is not examined.
+
+**3. First failed solve of the sharp law** (`line_scan_wong_parker_0.txt`; t = 0, dt = 1 yr, 27 iterations,
+residual 0.684 m in the head cell). The head channel is 3.5 m wide at that iterate (it started at 103.7 m). The
+Newton step asks for 9,197 m of thalweg and 1,224 m of depth in the head cell. Along it the residual does not
+fall at any fraction from 1e-12 up; from 1e-3 the energy line rises downstream, from 1e-2 a depth is negative.
+The width equation of the head cell has three roots there: 3.40 m (banks at their threshold), 7.64 m, and
+103.66 m (channel at 0.36 of the threshold of motion: no widening, no narrowing, the width it had).
+
+**4. A jump** (`line_scan_wong_parker_4.txt`, `width_probe_output.txt`; t = 0, dt = 1/16 yr). At 1e-9 of the
+Newton step the residual goes from 0.0251 m to 0.752 m and the head channel's width from 94.08 m to 103.69 m. The
+iterates had followed the width 97.0, 95.1, 94.6, ..., 94.077 m, which is the width at which the bank stress is
+exactly at its threshold (1.2000 of the threshold of motion). Just narrower, the width residual is -200 m (at
+94.076 m); at 94.077 m it is -5e-8 m; wider, it is negative as far as 103.48 m, where it has its one true root.
+The solver's width at the failed iterate is therefore not a root: it is the corner of the widening law, accepted
+because the residual there is within the width solver's tolerance.
+
+**5. Which flux needs the taper** (`hybrid_*.txt`, 150 s each, eight run together; taper of exponent 7.5).
+
+| Taper on | Reached | Failed solves | First failure |
+|---|---|---|---|
+| nothing (sharp) | 7.391 yr | 72 | 0 yr |
+| the bank zone's load (narrowing) | 7.000 yr | 62 | 0 yr |
+| the channel bed's load | 3.359 yr | 77 | 0 yr |
+| channel bed and bank zone | 3.422 yr | 73 | 0 yr |
+| the floodplain's load | 875.984 yr | 59 | 870 yr |
+| floodplain and bank zone | 872.562 yr | 53 | 870 yr |
+| floodplain and channel bed | 872.783 yr | 55 | 867 yr |
+| all three | 873.627 yr | 109 | 820 yr |
+
+**6. Widening time** (`hybrid_{-,fcn}_Tw*.txt`; AW: is the near-threshold channel built in as a switch?). With the
+banks widening in 0.07 yr and not 1e-6 yr: sharp law 31.047 yr with 142 failed solves, the first at 0 yr; all
+tapered 103.397 yr with 247 failed solves, the first at 79 yr. The initial channel is then 91.5 m wide with its
+banks at 1.078 of their threshold and carries 0.0133 m3/s against a supply of 0.0169, so this is not the same
+experiment as the others. At 1 yr and 10 yr the solver refuses to start (no equilibrium of the width law wider
+than twice the depth at k_n = 0.08).
+
+## Reading (hypotheses, each with what supports it)
+
+**A. Early failures are the floodplain's load being exactly zero.** Supported by 5: the taper on the floodplain's
+load alone moves the first failure from 0 yr to 870 yr, and the taper anywhere else does nothing. Mechanism, from
+3: when water leaves the head channel the channel narrows to a few meters; its bed then carries almost no weight
+in the cell's sediment balance (3.5 m of 500 m), and with the sharp law the sheet over the floodplain carries
+nothing and has no derivative, so no unknown of the cell can balance the supply: Newton's step is 9,000 m. The
+laws that have a load on the floodplain at any stress run through this state in their iterations (the head
+channel is 0.5 m wide at 1 yr under the taper, and the solve converges).
+
+**B. The width equation has a switch in it, and it makes the residual jump.** Supported by 4. The widening law is
+zero at and below the bank threshold and, with the banks responding in 1e-6 yr, falls by 200 m of residual in a
+millimeter of width beside it. With narrowing that grows as the channel narrows, the backward-Euler width equation
+is not monotonic in the width and can have three roots (3). The root that holds the banks at threshold ceases to
+exist as the channel shoals, and the width must go to another root 9 m away; Newton's method cannot cross that.
+The width law itself is OTTAR's (widening linear in the excess bank stress and zero below it; narrowing by the
+difference of bed load between mid-channel and bank), with no separate branch for a near-threshold channel. The
+near-threshold channel enters through the test's widening time of 1e-6 yr, which turns the widening law into a
+constraint. A widening time of 0.07 yr does not remove the failures (6), so this is not the whole of it.
+
+**C. Late failures are a channel closing.** Supported by 1: under the continuous laws the failed solves from 640
+to 870 yr are in cells whose bank is near one grain and whose width is at its lower bound (0.1 to 0.2 m), in the
+floodplain's row, and the Newton step flips the switch "bank at one grain" (324 of 387 under the taper of 7.5) or
+"width at its lower bound" (56 of 117 under Parker 1990), often cycling between two active sets (211 of 227 under
+the taper of 14.2). These two bounds are the solver's own (7f14146), written as `where(closed, H - D, F)` and
+`max(b, 2 max(H, D))`. This is the closing of a channel of stage 3, reached now because the runs go far enough.
+
+**D. Why Wilcock and Crowe and the gamma average finish.** Not tested. Observed: their runs end with no cell at
+either bound (0 cells with the bank at one grain, 0 at the width floor), where the three laws that stall end with
+1 to 5. Wilcock and Crowe's supply is a quarter of Wong and Parker's (its load at the channel's stress is lower),
+and the gamma average carries far more over the floodplain at low stress.
+
+## The switches in the solver (inventory)
+
+1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.
+2. Widening: zero at and below the bank threshold (OTTAR's); a cliff when the widening time is 1e-6 yr.
+3. Bank height not less than one grain: `where(closed, H - D, F)` in the floodplain's row (mine).
+4. Width not less than twice the bank height or two grains (mine).
+5. Water on the floodplain: depth over the floodplain `max(h - H, 0)`.
+6. The arrival rule between faces: branches on whether the floodplain's share of the water rises or falls.
+7. A trial state whose energy line rises downstream is refused.
+8. Which root of the width equation the width solver returns (the nearest to its guess).
+
+## Not done
+
+- No remedy is built. Candidates, untested: the width as an unknown of the Newton system and not a root solved
+  inside it; the two bounds as smooth functions; unknowns that are volumes of the two stores (width times
+  elevation) so that a channel of vanishing width has vanishing weight without a singular Jacobian; a limit on the
+  Newton step.
+- The Jacobian mismatch at a cell on its width floor (2, case b).
+- The census for Wilcock and Crowe at a supply equal to Wong and Parker's.
