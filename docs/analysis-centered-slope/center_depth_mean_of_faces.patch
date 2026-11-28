@@ -1,0 +1,79 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index ae812e3..ca8dc34 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -416,7 +416,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             x = np.where(bad, 0.5 * (lo + hi), x)
+         return np.exp(x)
+ 
+-    _face_keys = ("Qc", "Qf", "phi", "top", "lift")
++    _face_keys = ("Qc", "Qf", "phi", "top", "lift", "hf")
+ 
+     def _face_slope(self, zt, s):
+         """Energy slope at the face below every node but the outlet: the drop of
+@@ -446,6 +446,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         Bf, Q = 0.5 * (self._Bn[i] + self._Bn[dn]), self._Qn[i]
+         hf = self._face_depth(Hf, bf, Bf, Q, Sf, 0.5 * (h[i] + h[dn]))
+         f0 = self._section(hf, Hf, bf, Q, Bf)
++        f0["hf"] = hf
++        s = dict(s, hf=h)                                  # below the outlet: its own
++        if d is not None:
++            d = {name: dict(d[name], hf=np.full(self._n, 1.0 if name == "h" else 0.0))
++                 for name in d}
+         sf = {k: s[k].copy() for k in self._face_keys}
+         for k in self._face_keys:
+             sf[k][i] = f0[k]
+@@ -457,6 +462,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+                               ("S", 1e-7 * Sf, (Hf, bf, Sf + 1e-7 * Sf))):
+             h1 = self._face_depth(args[0], args[1], Bf, Q, args[2], hf)
+             f1 = self._section(h1, args[0], args[1], Q, Bf)
++            f1["hf"] = h1
+             P[name] = {k: (f1[k] - f0[k]) / e for k in self._face_keys}
+         L = self._Ldown[i]
+         dF = {"own": {}, "dn": {}}
+@@ -554,12 +560,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         # every center carries the discharge at its energy slope: the drop of the
+         # energy line from the node above to the node below (at a head, from the
+         # head itself), less its friction slope times that distance
+-        Lc2, w = L + self._L_up, self._w_up
++        # EXPERIMENT: the flow depth of a center is the mean of the depths at the
++        # face above it and the face below it (a head: the face below it)
++        w = self._w_up
++        has_up = self._L_up > 0
++        cu = np.where(has_up, 0.5, 0.0)                    # weight of the faces above
+         G = np.zeros(n)
+-        np.add.at(G, fd, w * (level[fu] - level[fd]))
+-        G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
++        np.add.at(G, fd, -cu[fd] * w * sf["hf"][fu])
++        G[i] += h[i] - (1.0 - cu[i]) * sf["hf"][i]
+         if kind == "level":
+-            G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
++            G[o] = zt[o] + s["E"][o] - s["S"][o] * L[o] - bc_a
+         else:
+             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
+         res = np.concatenate([R_t, R_f, G])
+@@ -618,19 +628,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             "top": -c_f[fd] * Qcu * np.where(capped & ~back, 1.0, 0.0)})
+         add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
+         # energy
+-        add(2 * n + i, i, 1.0)
+-        add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[i])
+-        add(2 * n + i, dn, -1.0)
+-        add_section(2 * n + i, dn, lambda k: -d[k]["E"][dn])
+-        m = np.ones(fd.size, bool) if kind == "level" else fd != o
+-        add(2 * n + fd[m], fu[m], w[m])
+-        add_section(2 * n + fd[m], fu[m], lambda k: w[m] * d[k]["E"][fu[m]])
+-        add(2 * n + fd[m], fd[m], -w[m])
+-        add_section(2 * n + fd[m], fd[m], lambda k: -w[m] * d[k]["E"][fd[m]])
++        add(2 * n + i, 2 * n + i, 1.0)
++        add_face(2 * n + i, i, {"hf": -(1.0 - cu[i])})
++        m = fd != o
++        add_face(2 * n + fd[m], fu[m], {"hf": -(cu[fd] * w)[m]})
+         oa = np.array([o])
+         if kind == "level":
+             add(2 * n + oa, oa, 1.0)
+-            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[oa])
++            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * L)[oa])
+         else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
+             add(2 * n + oa, n + oa, -1.0)
+             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
