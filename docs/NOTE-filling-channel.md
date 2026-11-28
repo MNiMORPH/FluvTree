@@ -4,23 +4,32 @@ First written 2026-11-27 at AW's request ("please document this in a useful way"
 stage 3's first work changed its main conclusion, and revised again that day when AW replaced the rule for where
 arriving sediment goes (Sect. 4, cause 4).** The working records, with every script and output, are
 `analysis-stage2-benchmark/README.md` and `analysis-stage3-closing/README.md`. Numbers here are from those output
-files. Solver: `EvolvingChannelSolver` at 93dd6df (29a6db0 for the two latest runs; the same solver code but for
-docstrings), branch `feature/dynamic-width`.
+files. Branch `feature/dynamic-width`.
+
+**Revised 2026-11-28: sediment now crosses each face at the capacity of the section there (AW's proposal; Sect. 4,
+cause 5; record in `analysis-face-sections/README.md`).** Solver at 5045a44. Sects. 1, 3 and 4 are current. Sects.
+5, 6 and 7 hold runs made at 93dd6df and 29a6db0, before that change, and have not been rerun; each says so.
 
 ## 1. In brief
 
 - The dynamic model returns to GRLP and SRLP at steady state and in transients, on gravel and on sand, at every
   step length tried from 0.1 to 1,000 yr.
-- The sand river's failures had **three causes in the solver and one in the model**, all now fixed:
+- The sand river's failures had **three causes in the solver and two in the model**, all now fixed:
   1. banks faster than the time step (the width equation as a constraint);
   2. a Jacobian that was 44 % wrong beside the bank-stress threshold;
   3. no equation for a channel that has filled (now: a notch one grain deep);
-  4. the rule for where arriving sediment goes, channel or floodplain.
+  4. the rule for where arriving sediment goes, channel or floodplain;
+  5. sediment leaving a cell at the capacity of that cell's section alone, so that a sheet-flow cell and a
+     channel cell had no section between them (now: the section at the face, with the mean shape of the two).
 - **At full exchange and with fast banks the head channel does not fill.** It runs overbank, widens, and returns
   towards bankfull, as SRLP's implicit channel does. The filling reported in the first version of this note, and
   the feedback offered to explain it, belonged to the first arrival rule (cause 4).
-- Still failing: aggradation at weak exchange (sand at $\Xi \le 0.1$; gravel at $\Xi = 0$ with long steps), and
-  any run in which the channel reaches its valley walls.
+- **At weak exchange the sand river no longer breaks into alternating filled cells and channel cells.** With the
+  supply doubled and $\Xi = 0.1$, no cell fills in 2,000 yr of 1-yr steps and no solve fails.
+- The face sections cost accuracy on coarse gravel cells: 4.0 m from the base model over 90.6 m of bed change on
+  1-km cells, where it was 1.0 m. The difference halves with the cell length.
+- Still failing or slow: the gravel river at $\Xi = 0.01$ once its head has filled, and any run in which the
+  channel reaches its valley walls. The sweep of Sect. 7 has not been rerun.
 
 ## 2. The setting
 
@@ -49,16 +58,21 @@ two base models (finite volume; the GRLP / SRLP form) against each other.
 
 | River, supply, step | Bed change | Dynamic against base | Base models against each other |
 |---|---|---|---|
-| Gravel, doubled, 25 yr | 90.57 m | 1.041 m | 2.142 m |
-| Gravel, halved, 25 yr | 46.88 m | 0.486 m | 1.179 m |
-| Sand, doubled, 250 yr | 24.88 m | 0.015 m | 0.728 m |
-| Sand, doubled, 25 yr | 25.44 m | 0.015 m | 0.244 m |
-| Sand, halved, 25 yr | 12.02 m | 0.029 m | 0.107 m |
+| Gravel, doubled, 25 yr | 90.57 m | 4.027 m | 2.142 m |
+| Gravel, halved, 25 yr | 46.88 m | 2.133 m | 1.179 m |
+| Sand, doubled, 250 yr | 24.88 m | 0.023 m | 0.728 m |
+| Sand, doubled, 25 yr | 25.44 m | 0.023 m | 0.244 m |
+| Sand, halved, 25 yr | 12.02 m | 0.028 m | 0.107 m |
 
-**Step length** (`sand_closing_head_output.txt`): sand with the supply doubled converges at steps of 1,000, 250,
-100, 50, 25, 5, 1 and 0.1 yr, with no solve failing. Before, it failed from 1 to 25 yr.
+Before the face sections (cause 5) the "dynamic against base" column read 1.041, 0.486, 0.015, 0.015 and 0.029 m.
+Under grid refinement the face scheme, the scheme before it, and the base model close on the same head elevation
+(596.2 to 596.3 m for the gravel river with its supply doubled), each in proportion to the cell length; on 1-km
+cells they stand 5.9, 3.0 and 2.0 m from it (`analysis-face-sections/refine_output.txt`).
 
-## 4. The four causes
+**Step length** (`sand_closing_head_output.txt`, at 93dd6df, not rerun): sand with the supply doubled converges at
+steps of 1,000, 250, 100, 50, 25, 5, 1 and 0.1 yr, with no solve failing. Before, it failed from 1 to 25 yr.
+
+## 4. The five causes
 
 **1. Banks faster than the step** (fixed at db1a23d). With fast banks the bank stress sits a hair above its
 threshold, so the width equation tolerates only a hair's change in stress. Corrections to bed, depth and width
@@ -112,7 +126,35 @@ For the two test rivers almost nothing stands above the banks:
 profile the sand river's part above 0.84 of the depth is 1.32e-4); the concentration above the banks taken at the
 upstream section of each pair; the supply at the head divided as that section's transport, with the total held.
 
+**5. A face with the shape of the cell above it** (AW's proposal, 2026-11-28; dc10873). Until then the sediment
+leaving a cell was the capacity of that cell's own section, handed whole to the next cell, and the arrival rule of
+cause 4 reconciled the two sections. Where a sheet-flow cell met a channel cell, the rule sent the whole of the
+sheet's load into the channel with its water: a switch. At weak exchange the sand river broke into filled cells
+and channel cells in alternation (every second cell from 2 to 44 at $\Xi = 0.1$). AW: "the channel hydraulic
+geometry in any given cell refers to the geometry in the center of that cell ... we have and must require a
+continuous change in hydraulic geometry from the cell upstream through the present cell to the cell downstream."
+
+Now the sediment crossing a face is the capacity of the section at the face: the mean bank height and channel
+width of its two cells, the friction slope of the reach between them, and the flow depth at which that section
+carries the discharge at that slope. Channel load crosses to channel and floodplain load to floodplain. The rule
+of cause 4 remains for the water that moves sideways inside a cell, between its two faces. The energy equation
+gives the friction slope of a reach as that of its upstream center; with the mean of the two centers, a channel
+shape alternating from cell to cell changed nothing at any face and the solve could not hold it
+(`analysis-face-sections/README.md`).
+
+| Sand, supply doubled, 1-yr steps | Before | With face sections |
+|---|---|---|
+| $\Xi = 0.1$ | notch at every second cell from 2 to 44; 91 failed solves in 634 yr | no cell fills; no failed solve in 2,000 yr |
+| $\Xi = 0$ | notch cells 0, 2, ..., 54; 64 failed solves in 720 yr | no cell fills for 1,440 yr, then the whole reach is a sheet; 2 failed solves in 2,000 yr |
+
+**Choices in this that are mine, for AW to accept or change:** the flow depth at the face solved and not
+interpolated (an interpolated water surface gave a face between a 0.90 and a 0.85 m³/s cell a capacity of 4.40 or
+0.44 m³/s); the friction slope of a reach taken from its upstream center; the outlet cell's own section for what
+leaves the reach; the exchange and the width law left at the cell's own section.
+
 ## 5. What the head channel does
+
+*Runs of this section: solver at 93dd6df, before the face sections (cause 5). Not rerun.*
 
 `analysis-stage3-closing/check_head_cell_output.txt`: sand, supply doubled, full exchange, banks responding in a
 millionth of a year; head cell.
@@ -185,6 +227,9 @@ widen it further. That reopening has not yet been run.
 
 ## 7. What still fails (`analysis-stage3-closing/sweep_output.txt`)
 
+*This sweep: solver at 29a6db0, before the face sections (cause 5). Not rerun; the weak-exchange sand runs that
+stop here now finish (`analysis-face-sections/README.md`).*
+
 Aggradation with fast banks, eight steps of 250 yr and eighty of 25 yr, each run given 20 s of wall time. Solver at
 29a6db0 (AW's arrival rule). The machine was running other jobs during this sweep, so a run near its 20 s may have
 stopped for that reason alone.
@@ -214,7 +259,8 @@ With `/home/awickert/anaconda3/bin/python`, from the directory named:
 | `analysis-stage3-closing/gravel_closure.py` | cause 3 |
 | `analysis-stage3-closing/which_cause.py` | Sect. 5, which change keeps the channel open (about 2 minutes) |
 | `analysis-stage3-closing/sweep.py` | Sect. 7 (about 15 minutes) |
+| `analysis-face-sections/refine.py`, `face_capacity.py`, `final_pattern.py`; `analysis-stage3-closing/fill_steepen_reopen.py` | Sect. 4, cause 5 |
 
-Tests: 248 in the suite; those of this work are in `tests/test_dynamic_against_base.py`,
+Tests: 252 in the suite; `tests/test_face_sections.py` for cause 5; those of this work are in `tests/test_dynamic_against_base.py`,
 `tests/test_evolving_channel.py`, `tests/test_dynamic_guard.py`, `tests/test_arrival_rule.py` and
 `tests/test_rouse_profile.py`.

@@ -120,7 +120,9 @@ is stage 3's (`analysis-stage2-benchmark/README.md`). Closed 2026-11-27 (AW: "Ok
   (D3).
 
 **Stage 3. A channel that closes.** *In progress 2026-11-27 (3101596, 7f14146, eaaa9a9, then 29f22aa and 93dd6df):
-the notch and AW's arrival rule (Rouse profile) are in; `analysis-stage3-closing/README.md` lists what is open.* *The order of work below is replaced by Sect. 8 of `NOTE-filling-channel.md`
+the notch and AW's arrival rule (Rouse profile) are in; `analysis-stage3-closing/README.md` lists what is open.
+2026-11-28 (dc10873): sediment crosses each face at the capacity of the section there (AW's proposal), which removes
+the alternation of filled and channel cells at weak exchange; `analysis-face-sections/README.md` lists what is open.* *The order of work below is replaced by Sect. 8 of `NOTE-filling-channel.md`
 (2026-11-27), which adds the sand head channel at full exchange as a test case and the equilibrium test that
 decides which closed cells may reopen.*
 - This is the closing half of AW's seed channel (2026-11-27); stage 5 is the reopening half.

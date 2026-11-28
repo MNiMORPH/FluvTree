@@ -1,5 +1,10 @@
 # Stage 3: a channel that closes (work of 2026-11-27; not closed)
 
+**2026-11-28: the solver changed after every run recorded here** (sediment at the faces, dc10873;
+`../analysis-face-sections/README.md`, which holds the reruns of `fill_steepen_reopen.py`). The outputs in this
+folder are those of the solvers named in the table and have not been regenerated; `which_cause.py` and
+`spill_trial.py` override `_arriving`, whose arguments changed, and do not run as they stand.
+
 The account for a reader is `../NOTE-filling-channel.md`. This is the record: each script with the commit of the
 solver it was last run on. Rivers: `tests/test_dynamic_against_base.py`.
 

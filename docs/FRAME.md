@@ -30,15 +30,19 @@ dynamics and channel inception parked.
 Stages 0 to 6, the tests of each, the risks, and the decisions D1 to D5. Nothing in it is built. The "Next actions"
 list below predates it; the plan supersedes that list.
 
-**State of the build, 2026-11-27, end of day.** Branch `feature/dynamic-width` (on `feature/evolving-channel`),
-local only; tip 93dd6df plus documents; suite 248 passed. **Read `docs/NOTE-filling-channel.md` first: it is the
+**State of the build, 2026-11-28.** Branch `feature/dynamic-width` (on `feature/evolving-channel`),
+local only; solver at 5045a44 plus documents; suite 252 passed. **Sediment now crosses each face at the capacity
+of the section there (AW's proposal, 2026-11-28; `analysis-face-sections/README.md`).** **Read `docs/NOTE-filling-channel.md` first: it is the
 current account.** Stages 0, 1, 2 closed. **Stage 3 in progress** (`analysis-stage3-closing/README.md`).
 
 What the solver is now: `EvolvingChannelSolver(network, closure, Xi, k_w, k_n=None, ...)`; unknowns of the Newton
 iteration `(z_t, z_f, h)`, with the width of each cell solved exactly on its own equation at every trial state
 (`_width`) and differenced through its root in the Jacobian; two lower bounds inside the solve (width at least
 twice the bank height; bank height at least one grain, as a complementarity in the floodplain's row); arriving
-sediment placed by `_arriving` (AW's rule: water returning to a channel brings its share of the floodplain's load;
+the sediment crossing a face from the section at the face (`_faces`: mean bank height and width of its two
+cells, the reach's friction slope, the depth that carries the discharge); the energy equation with the upstream
+center's friction slope for the reach (not the trapezoid rule, under which the face scheme is close to singular);
+sideways movement inside a cell, between its two faces, by `_arriving` (AW's rule: water returning to a channel brings its share of the floodplain's load;
 water leaving a channel carries the concentration of the layer above its banks, by the Rouse profile of
 `closure.load_above`; supply at a head divided as the head section's transport); `last_substeps`,
 `last_iterations`; start refused, with the workable `k_w` and `k_n` stated, if the width law has no equilibrium
@@ -54,15 +58,22 @@ channel below; supply divided at the head); a channel that fills is acceptable (
 flows organizing into braids is held off); GRLP and SRLP should match the dynamic channel when its lateral
 mobility and width adjustment are appropriate to them; fines, which build floodplains, are absent (plan, Sect. 8).**
 
+**Mine, awaiting AW (2026-11-28, face sections):** the face's flow depth solved, not interpolated; the reach's
+friction slope from its upstream center; the outlet cell's own section for what leaves; exchange and width law at
+the cell's own section; the gravel test's tolerances (4.5 m, 7 % in width, and the difference under 0.6 of itself
+on cells half as long).
+
 **Mine, awaiting AW:** within his arrival rule, Ferguson and Church for the settling velocity, the Rouse profile's
 base at 0.05 of the depth, uniform velocity, the concentration taken at the upstream section, and the supply
 divided as the head section's transport with the total held; the 2:1 lower bound on width during a run; D1 (GRLP or SRLP with a backwater left in place, marked); D3 (`k_n` default, with stage 2's
 numbers); the scaling of the width residual; tolerance 1e-6 m.
 
-**Next actions:** (1) weak exchange (`analysis-stage3-closing/README.md`, "Weak exchange"): the sand runs fill and
-steepen and run on at 1-yr steps, but notch and channel cells alternate at the grid scale and no notch reopens; the
-gravel run crawls at the sheet's threshold of motion. Decide with AW what arrives where when a channel ends in a
-filled cell; (1b) cap the channel width at the valley width (AW, 2026-11-27: "Is it possible to simply cap the
+**Next actions:** (1) what the face sections left open (`analysis-face-sections/README.md`, "Open"): the gravel
+run at $\Xi = 0.01$ that crawls once its head fills; the first-order error on 1-km gravel cells (4.0 m of 90.6 m
+against the base model, was 1.0 m); millimeter-scale alternation of bank heights on a full sheet (sand,
+$\Xi = 0$, after 1,440 yr); rerun `check_head_cell.py`, `which_cause.py` and `sweep.py` on the face scheme and
+bring Sects. 5 to 7 of the note up to date; run speed (AW, 2026-11-28: "At some point though, it'll be good to see
+what we can do to manage run speed"; 0.07 s per step of 101 cells, nearly all in the width root-finding); (1b) cap the channel width at the valley width (AW, 2026-11-27: "Is it possible to simply cap the
 maximum channel width at the valley width?"), with a rule for a floodplain of zero width; (2) run the reopening of a notch; (3) a
 channel that reaches its valley walls (now refused); then stage 4, the backwater.
 
