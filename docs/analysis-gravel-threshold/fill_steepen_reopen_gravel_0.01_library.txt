@@ -1,0 +1,42 @@
+Weak exchange under aggradation: does a channel fill, the valley floor steepen,
+and the notch cut back in?  (AW, 2026-11-27)
+
+Rivers of tests/test_dynamic_against_base.py, supply doubled, banks responding in
+1e-6 yr, k_n = 8 Xi. Arguments: river, Xi, target step [yr], end [yr], wall-time
+budget [s]. The step is halved when a solve fails (down to target / 2**20) and
+doubled after a success, up to the target; nothing else is changed in the solver.
+
+Per line (printed when the count of notch cells changes, and at times spaced by a
+factor 1.25): time [yr]; step taken [yr]; Newton iterations of that step; failed
+solves since the last line; cells at the notch (bank height at one grain) and the
+first and last of them; cells that were a notch at some earlier time and are not
+now (reopened); lowest bank height / flow depth over the cells that are not a
+notch; valley-floor slope between cells 0 and 5 over its starting value; width of
+the head channel [m]; Shields stress of the flow over the head cell's floodplain
+over the threshold of motion of the closure as it is in the library (0 where the
+floodplain is dry).
+
+Optional sixth argument, the transport law (AW, 2026-11-28: is the threshold of
+motion what stops the gravel run once a channel has filled?). `no_threshold`: the
+load goes as the Shields stress to the 3/2 with no threshold. `smooth`: the excess
+stress x = tau* - tau*_c is replaced by (x + sqrt(x**2 + d**2)) / 2 with
+d = 0.1 tau*_c (my value), which keeps the threshold and takes out its corner. In
+both, the banks keep their threshold, and the supply is set to twice the load of
+the initial channel under that law.
+
+solver: git d357cf9
+river gravel: D 0.03 m, Q 100 m3/s, valley 500 m, slope 0.005; supply x 2; Xi 0.01; target step 1 yr; end 2000 yr; budget 330 s; transport law: library
+
+        t        dt  it fail notch first..last reopened min H/h open slope/start   b head sheet tau*/tau*_c
+    0.109  6.25e-02  14    6     1        0..0        0       0.9972      1.0055    101.4            0.4738
+    1.234  5.00e-01   3    2     1        0..0        0       0.9934      1.0516    101.4            0.5425
+    1.359  1.25e-01   4    3     1        0..0        0       0.9928      1.0567    101.4            0.5490
+    1.609  2.50e-01   3    0     1        0..0        0       0.9917      1.0669    101.4            0.5621
+    1.984  1.25e-01   2    5     1        0..0        0       0.9915      1.0823    101.4            0.5817
+    2.484  2.50e-01   3    3     1        0..0        0       0.9918      1.1032    101.4            0.6080
+    3.984  1.00e+00  18    0     1        0..0        0       0.8178      1.1614    101.4            0.6792
+    4.984  1.00e+00   3    0     1        0..0        0       0.7138      1.1953    101.4            0.7193
+    6.047  2.50e-01   3   25     1        0..0        0       0.5984      1.2320    101.4            0.7617
+    7.484  6.25e-02   2   31     1        0..0        0       0.4901      1.2824    101.4            0.8184
+
+wall-time budget spent at 8.953 yr after 954 steps and 968 failed solves, 330 s

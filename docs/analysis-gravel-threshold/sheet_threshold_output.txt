@@ -1,0 +1,13 @@
+The gravel river of the tests with its channel filled: the discharge as a sheet
+over the whole valley width (wide flow, R = h, the closure's own resistance and
+transport law). At what slope does the sheet reach the threshold of motion, and at
+what slope does it carry the supply?
+Run: PYTHONPATH=../../src python sheet_threshold.py
+gravel river: Q 100 m3/s, valley 500 m, slope 0.005, D 0.03 m, threshold Shields stress 0.0495
+sheet over the whole valley at slope 0.0050: depth 0.229 m, Shields stress 0.0231 = 0.467 of threshold, load 0 m3/s
+sheet over the whole valley at slope 0.0100: depth 0.186 m, Shields stress 0.0375 = 0.758 of threshold, load 0 m3/s
+sheet over the whole valley at slope 0.0150: depth 0.165 m, Shields stress 0.0499 = 1.007 of threshold, load 0.0002931 m3/s
+slope at which that sheet reaches the threshold: 0.01484 = 2.97 x the starting slope
+slope at which the sheet carries 1 x the starting load (0.008475 m3/s): 0.01635 = 3.27 x the starting slope
+slope at which the sheet carries 2 x the starting load (0.01695 m3/s): 0.01726 = 3.45 x the starting slope
+the self-formed channel at the starting slope: width 103.7 m, depth 0.588 m, Shields stress 0.0594 = 1.200 of threshold
