@@ -89,7 +89,9 @@ class DiffusionProcess(Process):
         height with a flat floodplain beside it
         (:class:`~fluvtree.hydraulics.CompoundChannelFlow`); water above the bank
         tops is overbank flow, and only the channel's share moves bed material.
-        ``floodplain_manning_n`` gives the floodplain its own roughness.
+        ``floodplain_manning_n`` gives the floodplain its own roughness, and
+        ``floodplain_interaction="debord"`` adds the Debord formula for the drag
+        of the floodplain flow on the channel flow.
     water_level : float or "normal", optional
         With ``backwater``: the water-surface elevation at base level [m], or
         ``"normal"`` for normal depth at the outlet. If it is not given, normal
@@ -118,7 +120,8 @@ class DiffusionProcess(Process):
     def __init__(self, network=None, closure=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
                  valley_confined=True, backwater=False, water_level=None,
-                 floodplain=False, floodplain_manning_n=None):
+                 floodplain=False, floodplain_manning_n=None,
+                 floodplain_interaction=None):
         self.closure = closure
         self.valley_confined = bool(valley_confined)
         self.backwater = bool(backwater)
@@ -139,7 +142,8 @@ class DiffusionProcess(Process):
                 raise ValueError("backwater needs valley_confined=True")
             self._hydraulics = (
                 CompoundChannelFlow(water_level,
-                                    floodplain_manning_n=floodplain_manning_n)
+                                    floodplain_manning_n=floodplain_manning_n,
+                                    floodplain_interaction=floodplain_interaction)
                 if floodplain else GraduallyVariedFlow(water_level))
         elif floodplain:
             raise ValueError("floodplain=True needs backwater=True")
@@ -229,7 +233,8 @@ class GravelBed(DiffusionProcess):
                  gravel_attrition=None, uplift=None, source_sink=None,
                  valley_confined=True, backwater=False, water_level=None,
                  hydraulic_radius=None, floodplain=False,
-                 floodplain_manning_n=None, **closure_kwargs):
+                 floodplain_manning_n=None, floodplain_interaction=None,
+                 **closure_kwargs):
         if hydraulic_radius is None:
             hydraulic_radius = bool(valley_confined) and (not backwater or floodplain)
         super().__init__(network, GravelClosure(D=D, hydraulic_radius=hydraulic_radius,
@@ -238,7 +243,8 @@ class GravelBed(DiffusionProcess):
                          uplift=uplift, source_sink=source_sink,
                          valley_confined=valley_confined, backwater=backwater,
                          water_level=water_level, floodplain=floodplain,
-                         floodplain_manning_n=floodplain_manning_n)
+                         floodplain_manning_n=floodplain_manning_n,
+                         floodplain_interaction=floodplain_interaction)
 
 
 class SandBed(DiffusionProcess):
@@ -253,7 +259,8 @@ class SandBed(DiffusionProcess):
                  tol=None, niter=None, uplift=None, source_sink=None,
                  valley_confined=True, backwater=False, water_level=None,
                  hydraulic_radius=None, floodplain=False,
-                 floodplain_manning_n=None, **closure_kwargs):
+                 floodplain_manning_n=None, floodplain_interaction=None,
+                 **closure_kwargs):
         if hydraulic_radius is None:
             hydraulic_radius = bool(valley_confined) and (not backwater or floodplain)
         super().__init__(
@@ -263,4 +270,5 @@ class SandBed(DiffusionProcess):
             tol=tol, niter=niter, uplift=uplift, source_sink=source_sink,
             valley_confined=valley_confined, backwater=backwater,
             water_level=water_level, floodplain=floodplain,
-            floodplain_manning_n=floodplain_manning_n)
+            floodplain_manning_n=floodplain_manning_n,
+            floodplain_interaction=floodplain_interaction)
