@@ -153,6 +153,38 @@ did, floodplain topography could give a gradual spill, as in the rollover of a r
 not a directive"). On a rising energy line: the refusal is physics; none of the failed solves of the census ends
 on it.
 
+## The size of the smallest channel (`seed_*.txt`; `widening_taper.py` with SEED_H, SEED_ASPECT; 240 s each, eight together)
+
+AW, 2026-11-28: the one-grain, two-grain channel was kept "to seed reincision and end periods of aggradation ...
+and help numerical smoothness. It sounds like it's doing the opposite right now." My hypothesis: a channel of
+1.2e-4 of the valley has no weight in the cell's balances, and a larger one would cure the stall. Tested with the
+hard bounds as they are and only their sizes changed (tapered transport, sharp bank threshold):
+
+| Least bank height | Least width | Widening time | Reached | Failed solves | First failure |
+|---|---|---|---|---|---|
+| 0.03 m (one grain) | 0.06 m | 1e-6 yr | 890.724 yr | 361 | 820 yr |
+| 0.03 m | 3 m | 1e-6 yr | 926.283 yr | 202 | 0 yr |
+| 0.2 m | 0.4 m | 1e-6 yr | 950.000 yr | 63 | 13 yr |
+| 0.2 m | 10 m | 1e-6 yr | 949.344 yr | 53 | 0 yr |
+| 0.1 m | 10 m | 1e-6 yr | 63.117 yr | 203 | 0 yr |
+| 0.03 m | 0.06 m | 0.07 yr (200 s; from above) | 97.341 yr | 309 | 66 yr |
+| 0.03 m | 3 m | 0.07 yr | 153.927 yr | 289 | 0 yr |
+| 0.1 m | 10 m | 0.07 yr | 77.692 yr | 309 | 0 yr |
+| 0.2 m | 10 m | 0.07 yr | 50.877 yr | 218 | 0 yr |
+
+The hypothesis is not supported: no size cures the stall, the result is not monotonic in either size, and a wider
+least width brings failed solves forward to the first step (the head channel meets that bound in year 1). A
+deeper least bank lowers the count of failed solves with instant banks (361 to 53 or 63) and does not at 0.07 yr.
+Every run still ends with cells at one bound or both. Reading: the size of the bounds matters less than their
+form, a hard either-or.
+
+AW's decisions, same day: the seed's depth from the floodplain's Manning's n ("Good idea to use Manning's N for the
+seed. That works well."); stay with Newton's method ("Let's stick with Newton for now."); on the seed's width, "if
+we start to make it much wider, it's like there actually is a channel present. Should we simply include a minimum
+channel size, which is another threshold, or what else?" Proposed to him, not built: no floor; narrowing fades as
+the width nears the seed's and filling fades as the bank height nears the seed's depth, so that the laws stop
+short of the seed.
+
 ## The switches in the solver (inventory)
 
 1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.
