@@ -1,11 +1,11 @@
 # Enhancement: interaction of channel and floodplain flow (the Debord formula)
 
-Status: **built as an option for the flow alone, off by default** (`floodplain_interaction="debord"` on
-`EvolvingChannelSolver`, `CompoundChannelFlow`, and the process presets; cffe05a; AW, 2026-11-28: "Focus first on
-creating the same flow hydraulics. We can think about transport next."). With it, FluvTree's overbank water
-surface is within 5 to 6 mm of MASCARET's (was 26 to 29 mm; `analysis-mascaret-check/README.md`). **Open, AW's
-to decide: what the channel's shear stress, and so its transport and width, become under it** (Sect. "Bearing on
-the model"); and whether it becomes the default.
+Status: **built as an option, off by default** (`floodplain_interaction="debord"` on `EvolvingChannelSolver`,
+`CompoundChannelFlow`, and the process presets). Flow (cffe05a; AW, 2026-11-28: "Focus first on creating the same
+flow hydraulics. We can think about transport next."): with it, FluvTree's overbank water surface is within 5 to
+6 mm of MASCARET's (was 26 to 29 mm; `analysis-mascaret-check/README.md`). Stress (the commit after; AW: "use the
+rho CF U squared one with Debord"): each part is stressed by its own mean velocity (Sect. "Bearing on the model").
+Open: no morphodynamic run with it yet; whether it becomes the default is AW's.
 
 Before that it was held as a design note (AW, 2026-11-28). His reason, as dictated: "I'm not sure how much
 complexity I want to add to this whole system before I just go more full complexity and solve, for example, array
@@ -62,12 +62,22 @@ on: 5 to 6 mm, and 0.5994.
 
 ## Bearing on the model
 
-As built, the option changes the conveyances and nothing else: the channel's shear stress is still
-`rho g R_c S_f` with the section's friction slope, which under Debord is slightly higher at a given depth. Read off
-the formula (not from MASCARET, whose steady kernel stops at the water surface): the channel's own flow is slower
-by the factor `A`, so the stress consistent with it on the channel's bed would be `A**2 rho g R_c S_f`, up to 19 %
-lower for equal roughness, and with it the channel's transport capacity and the width that the channel holds.
-Not built; AW: transport next.
+Without drag between the parts, `rho g R S_f` with the section's friction slope is `rho C_f u**2` of each part's
+own mean velocity, with `C_f = g / (K_r**2 R**(1/3))` (checked on a backwater in which the friction slope falls to
+0.028 of the bed slope: the two agree to twelve digits at every cell). With Debord they part, because the channel
+is slowed by the factor `A`. AW, 2026-11-28: "use a friction factor that is appropriate for equating the rho CF U
+squared equation and the depth-slope product ... and use the rho CF U squared one with Debord."
+
+As built: with the option, the slope in a part's stress is the friction slope of that part's own mean velocity,
+`S_part = (u_part / (K_r R**(2/3)))**2`, so that `rho g R S_part = rho C_f u_part**2`. It goes into the
+channel's transport, the bank stress and the narrowing of the width law, and the Rouse profile; the section's
+friction slope stays in the energy equation. **My extension, for AW:** the floodplain's transport takes the
+floodplain's own velocity by the same rule (he named the channel).
+
+Measured (sand river, base level 3.0 m above normal, one 5-yr step, 1-km cells): where the floodplain carries
+2.4 m of water the channel's stress is 0.8100 of the depth-slope value and the floodplain's load 1.21 times its
+value at the section's slope; with 0.41 m over the floodplain, 0.9833 and 1.05. Engelund and Hansen's load goes as
+the stress to the 5/2, so 0.81 in stress is 0.59 in the channel's load.
 
 ## What building it would take
 
@@ -78,5 +88,7 @@ an error.
 
 ## Not done
 
-- The channel's shear stress, transport, and width under the option (above).
 - Its effect on a morphodynamic run (channel width and floodplain deposition in overbank flow).
+- The overbank backwater used for the check is hard for the solver with or without the option: without it, the
+  first 5-yr step takes 2 substeps and the second did not finish in 250 s; with it, the first takes 13 substeps
+  (38.6 s). Not diagnosed.
