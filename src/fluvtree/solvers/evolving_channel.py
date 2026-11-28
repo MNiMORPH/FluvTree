@@ -87,6 +87,7 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
+from fluvtree.hydraulics import debord_conveyances, _check_floodplain_interaction
 from fluvtree.solvers.finite_volume import FiniteVolumeSolver
 
 
@@ -138,6 +139,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the outlet (no backwater).
     floodplain_manning_n : float, optional
         Manning's roughness of the floodplain (default: the channel's resistance).
+    floodplain_interaction : None or "debord", optional
+        ``"debord"``: the Debord formula for the drag of the floodplain flow on
+        the channel flow (:func:`fluvtree.hydraulics.debord_conveyances`), in the
+        conveyances alone: the channel's shear stress is still that of its
+        hydraulic radius and the section's friction slope. Default: none (the
+        divided-channel method).
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -150,7 +157,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
-                 g=9.805):
+                 floodplain_interaction=None, g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -186,6 +193,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
+        self.floodplain_interaction = _check_floodplain_interaction(
+            floodplain_interaction)
         # upstream supply of bed material, per node (all of it into the channel)
         self._supply = np.zeros(n)
         heads = self._fd[self._head]
@@ -295,6 +304,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         A_f = W * y
         R_f = A_f / (W + 2.0 * y) if use_R else y
         K_f = self._Kfp * A_f * R_f ** (2 / 3.0)
+        if self.floodplain_interaction == "debord":
+            K_c, K_f = debord_conveyances(K_c, K_f, A_c, A_f, R_c, R_f,
+                                          self._K, self._Kfp)
         return W, y, A_c, R_c, K_c, A_f, R_f, K_f
 
     def _section(self, h, H, b, Q=None, B=None, rouse=True):

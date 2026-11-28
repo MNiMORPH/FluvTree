@@ -66,6 +66,33 @@ from scipy.sparse.linalg import spsolve
 from fluvtree.width import select_channel_width, mean_excess
 
 
+def debord_conveyances(K_c, K_f, A_c, A_f, R_c, R_f, K_r_channel, K_r_floodplain):
+    """The conveyances of a channel and its floodplain with the Debord formula for
+    the drag of the floodplain flow on the channel flow (as in MASCARET,
+    ``Sarap/repar.f90``; fitted to experiments on laboratory compound channels).
+
+    The channel's conveyance is multiplied by ``A`` and the floodplain's by
+    ``sqrt(1 + (A_c / A_f) (1 - A**2))``. With ``r = R_f / R_c`` the ratio of the
+    hydraulic radii, ``A = A_0 = 0.9 (K_r_floodplain / K_r_channel)**(1/6)`` for
+    ``r >= 0.3`` and ``A = (1 - A_0) / 2 * cos(pi r / 0.3) + (1 + A_0) / 2`` below,
+    so that ``A = 1`` at bankfull: the divided-channel method, without the drag."""
+    A0 = 0.9 * (K_r_floodplain / K_r_channel) ** (1 / 6.0)
+    r = R_f / R_c
+    A = np.where(r >= 0.3, A0,
+                 0.5 * (1.0 - A0) * np.cos(np.pi * np.minimum(r, 0.3) / 0.3)
+                 + 0.5 * (1.0 + A0))
+    wet = A_f > 0
+    gain = np.sqrt(1.0 + np.where(wet, A_c / np.where(wet, A_f, 1.0), 0.0)
+                   * (1.0 - A * A))
+    return A * K_c, gain * K_f
+
+
+def _check_floodplain_interaction(name):
+    if name not in (None, "debord"):
+        raise ValueError('floodplain_interaction must be None or "debord"')
+    return name
+
+
 class BackwaterWarning(UserWarning):
     """Issued by :class:`GraduallyVariedFlow` about its boundary or its validity."""
 
@@ -403,6 +430,10 @@ class CompoundChannelFlow(GraduallyVariedFlow):
     floodplain_manning_n : float, optional
         Manning's roughness of the floodplain. Default: the floodplain has the
         channel's own flow resistance.
+    floodplain_interaction : None or "debord", optional
+        ``"debord"``: the Debord formula for the drag of the floodplain flow on
+        the channel flow (:func:`debord_conveyances`). Default: none (the
+        divided-channel method).
 
     Fields written after each ``evolve``: ``h`` (flow depth in the channel, above
     the thalweg), ``water_surface``, ``thalweg``, ``bank_height``, ``b`` (the channel
@@ -412,9 +443,12 @@ class CompoundChannelFlow(GraduallyVariedFlow):
 
     has_width_transition = False
 
-    def __init__(self, water_level=None, g=9.805, floodplain_manning_n=None):
+    def __init__(self, water_level=None, g=9.805, floodplain_manning_n=None,
+                 floodplain_interaction=None):
         super().__init__(water_level, g)
         self.floodplain_manning_n = floodplain_manning_n
+        self.floodplain_interaction = _check_floodplain_interaction(
+            floodplain_interaction)
 
     def bind(self, solver):
         super().bind(solver)
@@ -467,6 +501,9 @@ class CompoundChannelFlow(GraduallyVariedFlow):
         A_f = W * y
         R_f = A_f / np.where(has_fp, W + (2.0 * y if use_R else 0.0), 1.0)
         K_f = self._K_fp * A_f * R_f ** (2 / 3.0)
+        if self.floodplain_interaction == "debord":
+            K_c, K_f = debord_conveyances(K_c, K_f, A_c, A_f, R_c, R_f,
+                                          self._K_r, self._K_fp)
         K, A = K_c + K_f, A_c + A_f
         u = Q / A
         with np.errstate(divide="ignore", invalid="ignore"):
