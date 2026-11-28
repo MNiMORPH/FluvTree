@@ -1,0 +1,9 @@
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 2727582 (working tree)
+law wong_parker; bank taper 20.0; widening time 0.07 yr (k_w 1.631e-06 m/(Pa s)); k_n 0.08
+initial channel: width 91.543 m (GRLP's 103.687), depth 0.6337 m, bank stress over its threshold 1.0776, load 0.0132757 m3/s; supply 0.0265514 m3/s
+  t 1.047 yr: head width 89.91 m, bank height 1.0 grains, depth 0.2334 m, bank stress / threshold 0.537; narrowest channel 89.62 m (cell 3); cells with bank at one grain 1, width at its floor 0
+  t 2.016 yr: head width 89.91 m, bank height 1.0 grains, depth 0.2227 m, bank stress / threshold 0.610; narrowest channel 89.36 m (cell 3); cells with bank at one grain 1, width at its floor 0
+  t 5.109 yr: head width 90.39 m, bank height 1.0 grains, depth 0.2026 m, bank stress / threshold 0.791; narrowest channel 7.34 m (cell 1); cells with bank at one grain 1, width at its floor 0
+  t 6.536 yr: head width 0.06 m, bank height 1.0 grains, depth 0.2021 m, bank stress / threshold 0.888; narrowest channel 0.06 m (cell 0); cells with bank at one grain 1, width at its floor 1
+wall-time budget spent at 6.536 yr after 249 steps and 263 failed solves, 200 s; first failed solve at 0.000 yr; narrowest channel of the run 0.06 m
