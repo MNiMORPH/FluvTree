@@ -95,3 +95,54 @@ def test_the_given_channel_with_a_floodplain_takes_the_same_option():
                                   plain._K_r, plain._K_fp)
     np.testing.assert_allclose(c1["S_f"], (Q / (Kc2 + Kf2)) ** 2, rtol=1e-13)
     np.testing.assert_allclose(c1["Q_channel"], Q * Kc2 / (Kc2 + Kf2), rtol=1e-13)
+
+
+def test_under_debord_each_part_is_stressed_by_its_own_velocity():
+    """AW, 2026-11-28: with Debord the bed stress is ``rho C_f u**2``, with the
+    friction factor that makes it the depth-slope product where there is no drag.
+    Read: the slopes that the section puts into the stress of the channel and of
+    the floodplain, and the channel's load. Expected: ``rho g R S`` with them is
+    ``rho C_f u**2`` of the part's own mean velocity, ``C_f = g / (K_r**2
+    R**(1/3))``; the channel's load is the closure's at that slope; and without
+    the option both slopes are the section's friction slope itself."""
+    plain, deb = _sand_solver(), _sand_solver(floodplain_interaction="debord")
+    c = deb.closure
+    H, b, Q, B = deb.z_f - deb.z_t, deb.b, deb._Qn, deb._Bn
+    h = H * (0.8 + 0.6 * (np.arange(deb._n) % 5) / 4.0)
+    over = h > H
+    s = deb._section(h, H, b)
+    W, y, A_c, R_c, K_c, A_f, R_f, K_f = deb._flow(h, H, b, Q, B)
+    u_c = Q * K_c / (K_c + K_f) / A_c
+    C_f = c.g / (deb._K ** 2 * R_c ** (1 / 3.0))
+    np.testing.assert_allclose(c.rho * c.g * R_c * s["S_channel"],
+                               c.rho * C_f * u_c ** 2, rtol=1e-13)
+    u_f = Q[over] * (K_f / (K_c + K_f))[over] / A_f[over]
+    C_ff = c.g / (deb._Kfp ** 2 * R_f[over] ** (1 / 3.0))
+    np.testing.assert_allclose(c.rho * c.g * R_f[over] * s["S_floodplain"][over],
+                               c.rho * C_ff * u_f ** 2, rtol=1e-13)
+    assert np.all(s["S_channel"][over] < s["S"][over])       # slowed by the floodplain
+    assert np.all(s["S_floodplain"][over] > s["S"][over])    # pulled along by the channel
+    np.testing.assert_allclose(s["S_channel"][~over], s["S"][~over], rtol=1e-13)
+    np.testing.assert_allclose(
+        s["Qc"], deb.intermittency * b * c._unit_sediment_discharge(R_c, s["S_channel"]),
+        rtol=1e-14)
+    s0 = plain._section(h, H, b)
+    assert s0["S_channel"] is s0["S"] and s0["S_floodplain"] is s0["S"]
+
+
+def test_the_given_channel_moves_its_load_at_its_own_velocity_under_debord():
+    """Read: the sediment discharge of ``CompoundChannelFlow._evaluate``.
+    Expected: the closure's at the slope of the channel's own mean velocity."""
+    from test_compound_backwater import _setup, Q, B
+    _, solver, deb, c, _ = _setup(hydraulic_radius=True,
+                                  floodplain_interaction="debord")
+    h = deb.bank_height * 1.3
+    cs = deb.compound_section(h, Q, B)
+    u_c = cs["Q_channel"] / (deb.channel_width * h)
+    S_c = (u_c / (deb._K_r * cs["R_channel"] ** (2 / 3.0))) ** 2
+    np.testing.assert_allclose(cs["S_channel"], S_c, rtol=1e-13)
+    assert np.all(cs["S_channel"] < cs["S_f"])
+    F = deb._evaluate(h, Q, B, None)[4]
+    np.testing.assert_allclose(
+        F, solver.intermittency * deb.channel_width
+        * c._unit_sediment_discharge(cs["R_channel"], S_c), rtol=1e-13)

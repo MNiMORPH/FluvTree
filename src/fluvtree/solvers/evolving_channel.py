@@ -141,10 +141,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Manning's roughness of the floodplain (default: the channel's resistance).
     floodplain_interaction : None or "debord", optional
         ``"debord"``: the Debord formula for the drag of the floodplain flow on
-        the channel flow (:func:`fluvtree.hydraulics.debord_conveyances`), in the
-        conveyances alone: the channel's shear stress is still that of its
-        hydraulic radius and the section's friction slope. Default: none (the
-        divided-channel method).
+        the channel flow (:func:`fluvtree.hydraulics.debord_conveyances`). The
+        boundary stress of the channel and of the floodplain, which move the
+        sediment and the banks, are then each that of the part's own mean
+        velocity, ``rho C_f u**2``. Default: none (the divided-channel method,
+        in which that stress is ``rho g R S_f`` for both).
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -325,32 +326,43 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         S_f = (Q / Kt) ** 2
         u = Q / A
         wet = y > 0
+        # the slope in each part's boundary stress, rho g R S = rho C_f u**2 with
+        # C_f = g / (K_r**2 R**(1/3)): the friction slope of that part's own mean
+        # velocity. Without drag between the parts it is the section's.
+        S_c = S_p = S_f
+        if self.floodplain_interaction == "debord":
+            S_c = (Q * K_c / (Kt * A_c * self._K * R_c ** (2 / 3.0))) ** 2
+            with np.errstate(divide="ignore", invalid="ignore"):
+                S_p = np.where(wet, (Q * K_f / (Kt * np.where(wet, A_f, 1.0) * self._Kfp
+                                                * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
+                               S_f)
         with np.errstate(divide="ignore", invalid="ignore"):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
             Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
-                np.where(wet, R_f, 1.0), S_f), 0.0)
+                np.where(wet, R_f, 1.0), S_p), 0.0)
         E = h + alpha * u * u / (2.0 * self.g)
-        q_bed = c._unit_sediment_discharge(R_c, S_f)
+        q_bed = c._unit_sediment_discharge(R_c, S_c)
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
         # width: widening by the bank stress in excess of its threshold, narrowing
         # by the bed load that the bank zone does not carry. The bank the deposit
         # is built over is never lower than one grain.
         Hb = np.maximum(Hp, c.D)
-        tau_beta = c.rho * c.g * R_c * S_f / (1.0 + c.epsilon)
+        tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
             * np.maximum(tau_beta - self._tau_c, 0.0)       # per unit k_w
         narrowing = (q_bed - c._unit_sediment_discharge(
-            R_c / (1.0 + c.epsilon), S_f)) / (4.0 * (1.0 - self.lambda_p) * Hb)
+            R_c / (1.0 + c.epsilon), S_c)) / (4.0 * (1.0 - self.lambda_p) * Hb)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         # the part of the channel's load that stands above its banks, and the
         # concentration of that layer as a multiple of the channel's mean
-        top, lift = c.load_above(Hp / h, R_c, S_f) if rouse else (None, None)
+        top, lift = c.load_above(Hp / h, R_c, S_c) if rouse else (None, None)
         with np.errstate(divide="ignore", invalid="ignore"):
             share = np.where(Qc + Qf > 0, Qf / np.where(Qc + Qf > 0, Qc + Qf, 1.0), 0.0)
-        return dict(S=S_f, E=E, Qc=Qc, Qf=Qf, X=X, y=y, dbdt=dbdt,
+        return dict(S=S_f, S_channel=S_c, S_floodplain=S_p, E=E, Qc=Qc, Qf=Qf, X=X,
+                    y=y, dbdt=dbdt,
                     widening=widening, narrowing=narrowing, phi=K_f / Kt,
                     top=top, lift=lift, share=share)
 
