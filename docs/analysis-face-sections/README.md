@@ -1,5 +1,10 @@
 # Sediment at the faces: a channel that changes continuously from cell to cell (2026-11-28)
 
+**Superseded in one part, the same day.** The friction slope of a reach taken from its upstream center, which
+this record describes and whose cost in accuracy it measures, was replaced at f269b62 by energy slopes taken from
+the energy line at faces and at centers: `../analysis-centered-slope/README.md`. The face sections themselves
+stand. Numbers below are of the solver at 5045a44.
+
 **What exists.** `EvolvingChannelSolver` (dc10873; speed-up 5045a44) computes the sediment that crosses the face
 between two cells from the section at that face. In the sand river at weak exchange with a doubled supply, the
 grid-scale alternation of filled cells and channel cells is gone: at $\Xi = 0.1$ no cell fills in 2,000 yr and no
