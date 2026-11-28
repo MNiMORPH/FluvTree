@@ -18,6 +18,10 @@ the solver at db1a23d and describe that system. Current account: `../NOTE-fillin
 4.007 and 4.027 m (doubled; were 1.038 and 1.041), 2.120 and 2.133 m (halved; were 0.485 and 0.486); sand 0.023 m
 (doubled; was 0.015), 0.028 m (halved; was 0.029). The numbers under "Measured" below are the earlier ones.
 
+**2026-11-28, later.** Regenerated again at f269b62, with every energy slope a drop of the energy line
+(`../analysis-centered-slope/README.md`). Steady ratios unchanged. Transient, dynamic against finite volume: gravel
+0.150 and 0.149 m (doubled), 0.130 and 0.081 m (halved); sand 0.074 and 0.075 m (doubled), 0.012 m (halved).
+
 ## Measured
 
 **Steady state (both rivers, supply doubled and halved, $\Xi = 1$, $k_n = 8\,\Xi$).**
