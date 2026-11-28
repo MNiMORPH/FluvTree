@@ -223,14 +223,20 @@ def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
         assert solver.b[0] / b_self == pytest.approx(share, abs=2e-3)
 
 
-def test_a_filling_channel_ends_as_a_notch_one_grain_deep_and_the_run_goes_on():
+def test_a_filling_channel_ends_as_the_seed_and_the_run_goes_on():
     """No exchange and a doubled supply: the channel at the head fills. Its bank
-    height comes down to one grain and stays there, exactly; it is never lower.
+    height comes down to the seed's and stays there, exactly; it is never lower.
+    The seed (AW, 2026-11-28) is as deep as the roughness height that the
+    floodplain's flow resistance implies, k_s = (8.1 g**0.5 n)**6, and 20 times as
+    wide; no channel is narrower.
     What the channel can no longer hold is spread over the valley by the whole-cell
     balance, so every step still conserves bed material, and no step is shortened
     on the way into the closed state or after it."""
-    D = GRAVEL.D
     solver = EvolvingChannelSolver(_net(2.0), GRAVEL, Xi=0.0, k_w=0.1)
+    n_fp = 0.17 * GRAVEL.D ** (1 / 6.0) / GRAVEL.g ** 0.5    # the gravel's own resistance
+    D = (8.1 * solver.g ** 0.5 * n_fp) ** 6
+    assert solver._seed_height == pytest.approx(D, rel=1e-12)
+    assert 6.0 * GRAVEL.D < D < 7.0 * GRAVEL.D
     dt = 0.02 * YR
     head = []
     with warnings.catch_warnings():
@@ -244,7 +250,8 @@ def test_a_filling_channel_ends_as_a_notch_one_grain_deep_and_the_run_goes_on():
                 dt * (supplied - leaving), rel=1e-7)
             H = solver.z_f - solver.z_t
             assert np.all(H >= D * (1 - 1e-9))
+            assert np.all(solver.b >= 20.0 * D * (1 - 1e-12))
             head.append(H[0])
-    assert head[0] > 10 * D                                     # it began open
-    assert head[-1] == pytest.approx(D, rel=1e-9)               # and ended a notch
+    assert head[0] > 2 * D                                      # it began open
+    assert head[-1] == pytest.approx(D, rel=1e-9)               # and ended as the seed
     assert np.sum(np.isclose(head, D, rtol=1e-9)) >= 10         # where it stayed
