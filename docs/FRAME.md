@@ -58,10 +58,14 @@ channel below; supply divided at the head); a channel that fills is acceptable (
 flows organizing into braids is held off); GRLP and SRLP should match the dynamic channel when its lateral
 mobility and width adjustment are appropriate to them; fines, which build floodplains, are absent (plan, Sect. 8).**
 
-**Mine, awaiting AW (2026-11-28, face sections):** the face's flow depth solved, not interpolated; the reach's
-friction slope from its upstream center; the outlet cell's own section for what leaves; exchange and width law at
-the cell's own section; the gravel test's tolerances (4.5 m, 7 % in width, and the difference under 0.6 of itself
-on cells half as long).
+**AW's rulings on the face sections (2026-11-28).** Accepted: the face's flow depth solved so that the face carries
+the discharge ("simply necessary"); the outlet cell's own section for what leaves; exchange and width law at the
+cell's own section. NOT accepted: the reach's friction slope from its upstream center alone ("this feels like a
+definite problem. We should consider averaging either at cell centers or cell faces"). Under discussion; see
+`analysis-face-sections/README.md` for the mean (fails: alternating mode) and the weights 0.75, 0.6, 0.55.
+
+**Mine, awaiting AW (2026-11-28, face sections):** the gravel test's tolerances (4.5 m, 7 % in width, and the
+difference under 0.6 of itself on cells half as long); they follow from the one-sided slope and change with it.
 
 **Mine, awaiting AW:** within his arrival rule, Ferguson and Church for the settling velocity, the Rouse profile's
 base at 0.05 of the depth, uniform velocity, the concentration taken at the upstream section, and the supply
