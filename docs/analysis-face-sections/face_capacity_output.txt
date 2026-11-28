@@ -1,0 +1,13 @@
+What section stands between a sheet-flow cell and a channel cell?  Cells 4 (at
+the notch) and 5 (channel) of the sand river at 40.5 yr in the run with sediment
+taken from the upstream cell (../analysis-stage3-closing/
+fill_steepen_reopen_sand_0.1.txt; bank height, flow depth and width as printed
+there).  The face has the mean bank height and width of the two.  Three choices for
+its flow depth and friction slope; per choice: friction slope, flow depth [m], share
+of the water over the floodplain, channel load, floodplain load, their sum [m3/s].
+cell 4 (sheet), its own section                            S 4.790e-04  h  0.976  phi 1.000  Qc 0.000  Qf 0.896  sum 0.896
+cell 5 (channel), its own section                          S 2.503e-04  h  2.934  phi 0.042  Qc 0.847  Qf 0.002  sum 0.849
+face: mean depth; slope at which it carries Q              S 9.150e-04  h  1.955  phi 0.534  Qc 3.427  Qf 0.972  sum 4.399
+face: mean depth; mean of the two slopes (does not carry Q) S 3.647e-04  h  1.955  phi 0.534  Qc 0.344  Qf 0.097  sum 0.441
+face: depth that carries Q at the mean of the two slopes   S 3.647e-04  h  2.227  phi 0.635  Qc 0.497  Qf 0.285  sum 0.782
+face: depth that carries Q at the sheet cell's slope       S 4.790e-04  h  2.139  phi 0.609  Qc 0.877  Qf 0.417  sum 1.294

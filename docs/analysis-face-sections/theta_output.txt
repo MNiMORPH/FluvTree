@@ -1,0 +1,15 @@
+The friction slope of a reach as theta * (upstream center's) + (1 - theta) *
+(downstream center's): theta = 1 is this tree, theta = 0.5 the trapezoid rule.
+Needs theta_weight.patch applied to the solver (it adds the class attribute
+_theta); not part of the tree.  Per theta: Newton iterations of 14 steps of 0.1 yr
+(sand, supply x 2, Xi = 1, banks responding in 1e-6 yr), 'fail' where a step does
+not converge in 50; head floodplain [m] after 8 steps of 250 yr (gravel, supply
+x 2) on cells of 1 km, 500 m and 250 m.
+theta 1.0 sand iterations [4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+   gravel head floodplain: ['590.293', '593.122', '594.639']
+theta 0.75 sand iterations [5, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+   gravel head floodplain: ['592.153', '594.144', '595.173']
+theta 0.6 sand iterations ['fail']
+   gravel head floodplain: ['593.366', '594.782', '595.500']
+theta 0.55 sand iterations ['fail']
+   gravel head floodplain: ['593.787', '594.998', '595.610']
