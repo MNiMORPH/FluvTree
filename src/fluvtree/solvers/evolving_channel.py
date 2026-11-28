@@ -189,6 +189,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if bank_taper_exponent is not None and not bank_taper_exponent > 1:
             raise ValueError("bank_taper_exponent must exceed 1")
         self.bank_taper_exponent = bank_taper_exponent
+        # the smallest channel a cell keeps (the seed of reincision): its bank
+        # height, and its width as a multiple of the bank height
+        self._seed_height, self._seed_aspect = float(closure.D), 2.0
         self.water_level = water_level
         self.g = float(g)
         n = self._n
@@ -372,7 +375,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # width: widening by the bank stress in excess of its threshold, narrowing
         # by the bed load that the bank zone does not carry. The bank the deposit
         # is built over is never lower than one grain.
-        Hb = np.maximum(Hp, c.D)
+        Hb = np.maximum(Hp, self._seed_height)
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
             * self._bank_excess(tau_beta)                   # per unit k_w
@@ -605,8 +608,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # grain, and the cell is one surface but for the notch: what the channel
         # cannot hold is then spread over the valley by the whole-cell balance.
         F = (zf - zf_old) + c_f * own
-        closed = (H - self.closure.D) < F
-        R_f = np.where(closed, H - self.closure.D, F)
+        closed = (H - self._seed_height) < F
+        R_f = np.where(closed, H - self._seed_height, F)
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         o = self._out
         # every center carries the discharge at its energy slope: the drop of the
@@ -749,7 +752,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         than one grain: where the width equation asks for less, the width is that
         bound, ``2 max(H, D)``."""
         B = self._Bn
-        floor = 2.0 * np.maximum(H, self.closure.D)
+        floor = self._seed_aspect * np.maximum(H, self._seed_height)
         w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
 
         def g(x):
