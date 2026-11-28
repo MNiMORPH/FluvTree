@@ -95,22 +95,25 @@ def test_the_supply_at_a_head_divides_as_the_head_section_divides_its_transport(
 def test_jacobian_of_the_arrival_rule_matches_differences_of_the_residual(pattern):
     """The floodplain rows, where the rule acts, in the columns of the first six
     cells, at states set by hand in which water leaves the channels, returns to
-    them, or leaves more than the layer above the banks holds. So that the load
-    above the banks is large enough to be seen, the closure is given a von Karman
-    constant ten times too large (a Rouse number of 0.2)."""
+    them, or leaves more than the layer above the banks holds, between the faces
+    of a cell. So that the load above the banks is large enough to be seen, the
+    closure is given a von Karman constant ten times too large (a Rouse number of
+    0.2). (Bank heights that alternate from cell to cell would not do for the
+    third: every face then has the same section, and no water moves sideways.)"""
     r = RIVERS["sand"]
     c = copy.copy(r["c"])
     c.kappa = 4.1
     s = EvolvingChannelSolver(net(r, 2.0), c, Xi=1.0, k_w=k_w_for_widening_time(r, 0.01))
     n, dt = s._n, 0.1 * 3.15e7
     eta = {"leaving": np.linspace(0.95, 0.60, n), "returning": np.linspace(0.60, 0.95, n),
-           "capped": np.where(np.arange(n) % 2 == 0, 0.999, 0.30)}[pattern]
+           "capped": 0.75 + 0.2 * np.sin(0.9 * np.arange(n))}[pattern]
     old = (s.z_t, s.z_f, s.b)
     x = np.concatenate([s.z_t, s.z_t + eta * s.h, s.h])
     res, b, J = s._reduced(x[:n], x[n:2 * n], x[2 * n:], s.b.copy(), old, dt, True)
-    a = s._arriving(s._section(x[2 * n:], x[n:2 * n] - x[:n], b))
+    sec = s._section(x[2 * n:], x[n:2 * n] - x[:n], b)
+    a = s._arriving(s._faces(x[2 * n:], x[n:2 * n] - x[:n], b, sec)[0], sec["share"])
     assert {"leaving": (~a["back"] & ~a["capped"]).all(), "returning": a["back"].all(),
-            "capped": a["capped"].any()}[pattern]
+            "capped": a["capped"][:5].any()}[pattern]
     J = J.toarray()[n:2 * n]
     for block in range(3):
         for node in range(6):
