@@ -1,0 +1,8 @@
+Which flux needs the taper?  The run of diagnose.py (gravel test river, supply
+solver: git 5bfed84
+widening time 0.07 yr; initial channel: width 91.543 m, depth 0.6337 m, bank stress over its threshold 1.077607, load 0.0132757 m3/s (supply 0.016949)
+  t 1.000 yr: head channel width 0.64 m, bank height 0.3179 m (10.6 grains), depth 0.5392 m; cells with bank at one grain 0
+  t 2.000 yr: head channel width 0.61 m, bank height 0.3029 m (10.1 grains), depth 0.5196 m; cells with bank at one grain 0
+  t 5.000 yr: head channel width 0.98 m, bank height 0.3256 m (10.9 grains), depth 0.5321 m; cells with bank at one grain 0
+  t 103.397 yr: head channel width 100.88 m, bank height 0.6602 m (22.0 grains), depth 0.5784 m; cells with bank at one grain 1
+taper on 'fcn': wall-time budget spent at 103.397 yr after 326 steps and 247 failed solves, 151 s; first failed solve at 79.000 yr

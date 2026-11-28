@@ -100,8 +100,13 @@ channel fills is supported (`analysis-gravel-threshold/README.md`: sharp law 8.9
 Wilcock and Crowe the end, 2,000 yr). The gravel closure now takes `transport_law` (147460a, 271 tests):
 `wong_parker` (default, for equivalence with GRLP), `wong_parker_tapered` (power-law tail joined in value and
 slope; m = 7.5 joins at 1.2 tau*_c, the self-formed channel's stress), `parker_1990`, `wilcock_crowe`.
-Literature and the math: `analysis-threshold-literature/README.md`. Open: what stops the tapered runs late; the
-head channel narrowing to 0.5 m in year 1 under the taper; names and the default exponent are mine, for AW.
+Literature and the math: `analysis-threshold-literature/README.md`. Names and the default exponent are mine,
+for AW. **Diagnosis of the failed solves: `analysis-gravel-threshold/DIAGNOSIS.md`.** Early failures: the
+floodplain's load being exactly zero (taper on the floodplain's load alone moves the first failure from 0 to
+870 yr). The width equation has several roots and a cliff at the bank threshold (widening time 1e-6 yr), and the
+residual jumps when a root ceases to exist. Late failures (640 to 870 yr): a channel closing, at the solver's own
+two bounds (bank at one grain, width floor). AW: "any binary switch in any of these functions will cause things
+to break"; keep the near-threshold channel as a special case for GRLP. No remedy built yet.
 `analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
 narrowing on.
 

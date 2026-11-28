@@ -1,0 +1,68 @@
+Why does a solve fail?  The run of ../analysis-stage3-closing/fill_steepen_reopen.py
+(gravel test river, supply doubled, Xi = 0.01, 1-yr target step halved on a failed
+solve), with Newton's iteration of the solver repeated here line for line so that
+each failed solve can be described.  (AW, 2026-11-28: "Diagnose all of the laws
+... find a reason why the numerics failed on one versus the other ... the Newton
+solver and parts of the numerics, and or ... the actual computed fluxes.")
+
+Arguments: law (a transport_law of GravelClosure, with ":m" for the taper exponent;
+or gamma7.49 etc. of ../analysis-threshold-literature/laws.py), wall-time budget [s],
+most failed solves to record.
+
+The instrument is checked first: for the first 40 solves its result must equal the
+solver's own `_newton` bit for bit.
+
+For every failed solve: time, step, how it ended, iterations, the residual norm
+[m], and where the largest residual is: the equation (cell = whole-cell sediment
+balance, fp = floodplain balance or bank at one grain, energy) and the cell.
+How a solve can end:
+  refused_start   the start state has an energy line that rises downstream, or a
+                  cell with no width inside the valley
+  no_descent      no shortening of the Newton step (30 halvings) lowers the residual
+  refused_step    after an accepted step, an energy line rising or no width
+  max_iter        50 iterations without reaching 1e-6 m
+  nonfinite       the linear solve returned a non-finite step
+Switches (the 'active set'): per cell, bank at one grain (closed), width at its
+lower bound 2 max(H, D) (floor), water over the floodplain (wet).  For each failed
+solve: the number of distinct active sets among its iterates, whether the last one
+had been left and come back to (cycle), and, for no_descent, how many cells'
+switches the full Newton step would flip and which.
+For the first 3 failures of each kind: the solver's Jacobian against differences
+of the residual at the last iterate (largest mismatch over the largest entry), its
+condition number, and whether a Newton step with the differenced Jacobian finds
+descent where the solver's did not.
+
+solver: git 5bfed84
+law wilcock_crowe; supply 0.00413792 m3/s; budget 330 s; at most 100000 failed solves recorded
+
+failed solves:
+t 0.0000 dt 1.00e+00 max_iter      its 50 norm 1.48e-01; largest in cell of cell 0; active sets 5 in 51 iterates
+     0: H/D 15, H/h 0.779, b 71.5, tau_c*/c 1.200, tau_fp*/c 0.265 | 1: H/D 18.9, H/h 0.977, b 104.3, tau_c*/c 1.200, tau_fp*/c 0.028
+     Jacobian: largest mismatch 6.81e-05 (row cell 10, column z_t 10; solver 5.809e-01, differences 5.809e-01) against largest entry 1.74e+01; condition 9.3e+01; step with the differenced Jacobian: descent at damping 4.77e-07 to 1.48e-01 m
+t 0.0000 dt 5.00e-01 no_descent    its 34 norm 6.59e-02; largest in cell of cell 0; active sets 3 in 35 iterates; full step flips closed [] floor [] wet [8, 19]
+     0: H/D 16.6, H/h 0.857, b 89.1, tau_c*/c 1.200, tau_fp*/c 0.172 | 1: H/D 19.2, H/h 0.986, b 104.3, tau_c*/c 1.200, tau_fp*/c 0.016
+     Jacobian: largest mismatch 8.54e+06 (row energy 0, column z_t 0; solver 6.215e-01, differences 8.540e+06) against largest entry 1.47e+07; condition 8.4e+07; step with the differenced Jacobian: descent at damping 1.49e-08 to 6.59e-02 m
+t 0.0000 dt 2.50e-01 max_iter      its 50 norm 2.65e-02; largest in energy of cell 0; active sets 6 in 51 iterates
+     0: H/D 15, H/h 0.832, b 98.8, tau_c*/c 1.111, tau_fp*/c 0.186 | 1: H/D 20, H/h 1.025, b 104.5, tau_c*/c 1.200, tau_fp*/c dry
+     Jacobian: largest mismatch 9.83e-04 (row energy 0, column z_t 0; solver 6.746e+01, differences 6.746e+01) against largest entry 1.14e+02; condition 2.5e+03; step with the differenced Jacobian: descent at damping 0.00781 to 2.64e-02 m
+t 13.8750 dt 1.00e+00 no_descent    its  8 norm 1.89e-01; largest in energy of cell 0; active sets 4 in 9 iterates
+     0: H/D 2.26, H/h 0.261, b 16.5, tau_c*/c 0.907, tau_fp*/c 0.671 | 1: H/D 11.9, H/h 0.832, b 131.4, tau_c*/c 1.200, tau_fp*/c 0.202
+     Jacobian: largest mismatch 2.54e+00 (row energy 0, column z_t 0; solver 2.996e+02, differences 2.970e+02) against largest entry 3.00e+02; condition 3.3e+03; step with the differenced Jacobian: no descent either
+t 14.3750 dt 1.00e+00 no_descent    its  3 norm 5.02e-01; largest in energy of cell 0; active sets 2 in 4 iterates
+     0: H/D 0.857, H/h 0.118, b 15.5, tau_c*/c 0.788, tau_fp*/c 0.695 | 1: H/D 12.4, H/h 0.874, b 139.4, tau_c*/c 1.200, tau_fp*/c 0.152
+     Jacobian: largest mismatch 8.60e-01 (row energy 0, column z_t 0; solver 1.714e+02, differences 1.705e+02) against largest entry 1.71e+02; condition 4.0e+03; step with the differenced Jacobian: no descent either
+t 14.3750 dt 5.00e-01 no_descent    its  7 norm 1.30e-01; largest in energy of cell 0; active sets 4 in 8 iterates; full step flips closed [] floor [] wet [41, 60, 62, 75, 77, 80]
+     0: H/D 2.83, H/h 0.306, b 14.2, tau_c*/c 0.965, tau_fp*/c 0.669 | 1: H/D 11.6, H/h 0.814, b 127.9, tau_c*/c 1.200, tau_fp*/c 0.224
+t 14.6250 dt 5.00e-01 no_descent    its  2 norm 1.50e-01; largest in energy of cell 0; active sets 2 in 3 iterates
+     0: H/D 2.4, H/h 0.272, b 10.8, tau_c*/c 0.929, tau_fp*/c 0.677 | 1: H/D 11.6, H/h 0.816, b 129.1, tau_c*/c 1.200, tau_fp*/c 0.221
+t 14.8750 dt 5.00e-01 no_descent    its 19 norm 3.16e-01; largest in energy of cell 0; active sets 2 in 20 iterates
+     0: H/D 6.47e-08, H/h 0.000, b 12.0, tau_c*/c 0.693, tau_fp*/c 0.693 | 1: H/D 12.3, H/h 0.873, b 140.4, tau_c*/c 1.200, tau_fp*/c 0.152
+
+reached the end at 2000.000 yr after 2006 steps and 8 failed solves, 143 s
+first failed solve at t = 0.000 yr; failed solves by quarter of the time reached: [8, 0, 0, 0]
+how they ended: {'max_iter': 2, 'no_descent': 6}
+largest residual in: {'cell': 2, 'energy': 6} ; cells: {0: 8}
+distinct active sets per failed solve: median 3.5, most 6; cycles: {False: 8}
+no_descent: the full step flips a switch of kind: {'wet': 2}
+iterations of the solves that converged: median 2, 90th percentile 2, most 27
+final state: cells with bank at one grain 0; with width at its floor 0; with water over the floodplain 15 of 101

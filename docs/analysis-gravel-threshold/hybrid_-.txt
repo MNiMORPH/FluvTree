@@ -1,0 +1,7 @@
+Which flux needs the taper?  The run of diagnose.py (gravel test river, supply
+solver: git 5bfed84
+  t 1.234 yr: head channel width 101.41 m, bank height 0.0300 m (1.0 grains), depth 0.2355 m; cells with bank at one grain 1
+  t 2.047 yr: head channel width 101.41 m, bank height 0.0300 m (1.0 grains), depth 0.2286 m; cells with bank at one grain 1
+  t 5.000 yr: head channel width 101.41 m, bank height 0.0300 m (1.0 grains), depth 0.2109 m; cells with bank at one grain 1
+  t 7.391 yr: head channel width 101.41 m, bank height 0.0300 m (1.0 grains), depth 0.2011 m; cells with bank at one grain 1
+taper on '-': wall-time budget spent at 7.391 yr after 72 steps and 72 failed solves, 152 s; first failed solve at 0.000 yr
