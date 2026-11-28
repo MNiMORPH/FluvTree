@@ -185,12 +185,41 @@ channel size, which is another threshold, or what else?" Proposed to him, not bu
 the width nears the seed's and filling fades as the bank height nears the seed's depth, so that the laws stop
 short of the seed.
 
+## The seed from Manning's n, 20 times as wide as deep (`seed20_*.txt`; 240 s each, eight with the test suite running)
+
+AW, 2026-11-28: "For the moment, let's have the seed be 20 times as wide as it is deep. Use this as a first guess."
+Built (the commit after 5c0569e): seed depth `k_s = (8.1 g**0.5 n)**6` from the floodplain's Manning's n (the
+relation and its constant are my choice), width 20 times that: 0.2045 m by 4.09 m on the gravel river (n 0.03026),
+0.4894 m by 9.79 m on the sand river (n 0.035). With it, two trials of mine, each switchable: the bank-height
+bound rounded over 0.1 mm (`_bound_smoothing`), and narrowing fading towards the least width as
+`1 - (least / b)**4` (`_narrowing_fade_power`). Tapered transport, sharp bank threshold:
+
+| Widening time | Bank bound | Narrowing | Reached | Steps | Failed solves |
+|---|---|---|---|---|---|
+| 1e-6 yr | hard | to the floor | 984.125 yr | 1,011 | 38 |
+| 1e-6 yr | rounded | to the floor | 916.219 yr | 941 | 35 |
+| 1e-6 yr | hard | fading | 870.219 yr | 895 | 35 |
+| 1e-6 yr | rounded | fading | 820.219 yr | 845 | 35 |
+| 0.07 yr | hard | to the floor | 78.257 yr | 323 | 264 |
+| 0.07 yr | rounded | to the floor | 78.805 yr | 272 | 210 |
+| 0.07 yr | hard | fading | 49.640 yr | 189 | 153 |
+| 0.07 yr | rounded | fading | 54.986 yr | 182 | 142 |
+
+(Times reached are not comparable to better than the load on the machine: the suite ran beside these and took
+148 s where it takes 80.) Against the one-grain seed with instant banks (890.724 yr, 1,236 steps, 361 failed
+solves, the first at 820 yr and then without end): the new seed has 35 to 38 failed solves and is still taking
+steps at the budget. The two trials change nothing that these runs can show, and with both on, two tests of the
+suite fail (`test_steady_state_is_the_one_computed_apart_from_the_solver[gravel-0.5-0.001]` and the refusal of a
+start with no equilibrium width); they are left in the solver, off. With the banks widening in 0.07 yr every
+variant has failed solves from the first step and reaches 50 to 79 yr: **the case with a realistic bank speed is
+the one that does not run, and it is not diagnosed.** Every census above was taken at 1e-6 yr.
+
 ## The switches in the solver (inventory)
 
 1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.
 2. Widening: zero at and below the bank threshold (OTTAR's); a cliff when the widening time is 1e-6 yr.
-3. Bank height not less than one grain: `where(closed, H - D, F)` in the floodplain's row (AW's bound; the form is mine).
-4. Width not less than twice the bank height or two grains (mine).
+3. Bank height not less than the seed's (was one grain): `where(closed, H - H_seed, F)` in the floodplain's row (AW's bound; the form is mine).
+4. Width not less than twice the bank height or the seed's width (20 seed heights; was two grains).
 5. Water on the floodplain: depth over the floodplain `max(h - H, 0)`.
 6. The arrival rule between faces: branches on whether the floodplain's share of the water rises or falls.
 7. A trial state whose energy line rises downstream is refused.

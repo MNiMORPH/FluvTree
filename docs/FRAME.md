@@ -109,9 +109,13 @@ two bounds (bank at one grain, width floor). AW: "any binary switch in any of th
 to break"; keep the near-threshold channel as a special case for GRLP. A taper on the widening law is built as
 an option (`bank_taper_exponent`; must exceed 9 or the channel goes valley-wide with fast banks) and does not move
 the stall. **What every continuous-law run now stops at: one cell's channel at its floor (0.06 m) with its bank at
-one grain, the solve a factor of two short of tolerance.** Larger hard bounds do not cure it (seed runs in
-DIAGNOSIS.md). AW: seed depth from the floodplain's Manning's n; stay with Newton. Next: the two bounds as smooth
-fades of narrowing and of filling (proposed to AW, not built); then the width out of the inner root-finder.
+one grain, the solve a factor of two short of tolerance.** AW's decisions: stay with Newton; **the seed is
+as deep as the floodplain's roughness height (from its Manning's n) and 20 times as wide, a first guess** (built,
+273 tests; gravel 0.2045 m by 4.09 m). With it and instant banks the failed solves fall from 361 to 35 to 38 and
+the run no longer stalls before its budget. My two smooth-bound trials changed nothing and are in the solver,
+off. **Open, and next: with the banks widening in 0.07 yr (OTTAR's scale) every variant fails from the first step
+and reaches 50 to 100 yr; not diagnosed (every census so far was at 1e-6 yr).** Then the width out of the inner
+root-finder. Outputs of earlier analyses in which a channel closes predate the new seed.
 `analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
 narrowing on.
 

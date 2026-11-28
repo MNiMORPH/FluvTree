@@ -1,5 +1,7 @@
 # A channel that fills: what the sand benchmark showed, and what was done about it
 
+**2026-11-28, later: the smallest channel a cell keeps is no longer one grain deep and two wide.** It is the seed: as deep as the roughness height that the floodplain's Manning's n implies and 20 times as wide (AW; `analysis-gravel-threshold/DIAGNOSIS.md`). Where this note says "one grain", read "the seed's depth"; its runs predate the change.
+
 First written 2026-11-27 at AW's request ("please document this in a useful way"); **rewritten the same day after
 stage 3's first work changed its main conclusion, and revised again that day when AW replaced the rule for where
 arriving sediment goes (Sect. 4, cause 4).** The working records, with every script and output, are

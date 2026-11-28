@@ -1,0 +1,11 @@
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 4068f15 (working tree)
+law wong_parker_tapered; bank taper none; widening time 0.07 yr (k_w 1.631e-06 m/(Pa s)); k_n 0.08
+smallest channel kept: bank 0.2045 m, width 4.090 m (8.18e-03 of the valley); bound on the bank height comes on over 0.0001 m; narrowing fades with power 4
+initial channel: width 93.037 m (GRLP's 103.687), depth 0.6276 m, bank stress over its threshold 1.0672, load 0.0126386 m3/s; supply 0.0252772 m3/s
+  t 1.109 yr: head width 50.86 m, bank height 0.205 m, depth 0.3896 m, bank stress / threshold 0.860; narrowest channel 50.86 m (cell 0); cells with bank within 1 mm of its least 1, width within 5 % of its least 0
+  t 2.422 yr: head width 4.59 m, bank height 0.205 m, depth 0.4012 m, bank stress / threshold 1.084; narrowest channel 4.59 m (cell 0); cells with bank within 1 mm of its least 1, width within 5 % of its least 0
+  t 5.422 yr: head width 5.80 m, bank height 0.205 m, depth 0.3822 m, bank stress / threshold 1.422; narrowest channel 5.80 m (cell 0); cells with bank within 1 mm of its least 1, width within 5 % of its least 0
+  t 20.422 yr: head width 18.87 m, bank height 0.239 m, depth 0.3968 m, bank stress / threshold 1.798; narrowest channel 12.99 m (cell 1); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 54.986 yr: head width 95.09 m, bank height 1.446 m, depth 0.5563 m, bank stress / threshold 1.353; narrowest channel 5.80 m (cell 2); cells with bank within 1 mm of its least 1, width within 5 % of its least 0
+wall-time budget spent at 54.986 yr after 182 steps and 142 failed solves, 241 s; first failed solve at 0.000 yr; narrowest channel of the run 4.09 m
