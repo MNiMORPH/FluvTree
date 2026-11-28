@@ -13,6 +13,11 @@ have been regenerated with the solver at 93dd6df (`steady_output.txt` came out i
 `sand_equilibrium_guess_output.txt`, `sand_first_step_output.txt` and the 'filling' numbers quoted below are from
 the solver at db1a23d and describe that system. Current account: `../NOTE-filling-channel.md`.
 
+**2026-11-28.** `steady_output.txt` and `transient_output.txt` regenerated at 5045a44, with sediment at the faces
+(`../analysis-face-sections/README.md`). Steady ratios unchanged. Transient, dynamic against finite volume: gravel
+4.007 and 4.027 m (doubled; were 1.038 and 1.041), 2.120 and 2.133 m (halved; were 0.485 and 0.486); sand 0.023 m
+(doubled; was 0.015), 0.028 m (halved; was 0.029). The numbers under "Measured" below are the earlier ones.
+
 ## Measured
 
 **Steady state (both rivers, supply doubled and halved, $\Xi = 1$, $k_n = 8\,\Xi$).**
