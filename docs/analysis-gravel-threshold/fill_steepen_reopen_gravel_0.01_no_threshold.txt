@@ -1,0 +1,69 @@
+law no_threshold: supply set to twice the initial channel's load, 0.249099 m3/s (library law: 0.016949)
+Weak exchange under aggradation: does a channel fill, the valley floor steepen,
+and the notch cut back in?  (AW, 2026-11-27)
+
+Rivers of tests/test_dynamic_against_base.py, supply doubled, banks responding in
+1e-6 yr, k_n = 8 Xi. Arguments: river, Xi, target step [yr], end [yr], wall-time
+budget [s]. The step is halved when a solve fails (down to target / 2**20) and
+doubled after a success, up to the target; nothing else is changed in the solver.
+
+Per line (printed when the count of notch cells changes, and at times spaced by a
+factor 1.25): time [yr]; step taken [yr]; Newton iterations of that step; failed
+solves since the last line; cells at the notch (bank height at one grain) and the
+first and last of them; cells that were a notch at some earlier time and are not
+now (reopened); lowest bank height / flow depth over the cells that are not a
+notch; valley-floor slope between cells 0 and 5 over its starting value; width of
+the head channel [m]; Shields stress of the flow over the head cell's floodplain
+over the threshold of motion of the closure as it is in the library (0 where the
+floodplain is dry).
+
+Optional sixth argument, the transport law (AW, 2026-11-28: is the threshold of
+motion what stops the gravel run once a channel has filled?). `no_threshold`: the
+load goes as the Shields stress to the 3/2 with no threshold. `smooth`: the excess
+stress x = tau* - tau*_c is replaced by (x + sqrt(x**2 + d**2)) / 2 with
+d = 0.1 tau*_c (my value), which keeps the threshold and takes out its corner. In
+both, the banks keep their threshold, and the supply is set to twice the load of
+the initial channel under that law.
+
+solver: git d357cf9
+river gravel: D 0.03 m, Q 100 m3/s, valley 500 m, slope 0.005; supply x 2; Xi 0.01; target step 1 yr; end 2000 yr; budget 330 s; transport law: no_threshold
+
+        t        dt  it fail notch first..last reopened min H/h open slope/start   b head sheet tau*/tau*_c
+    1.000  5.00e-01   3    3     0           -        0       0.5562      1.1832     38.9            0.5326
+    2.000  1.00e+00   3    0     0           -        0       0.5572      1.2666     52.3            0.5313
+    3.000  1.00e+00   3    0     0           -        0       0.5621      1.3231     61.6            0.5254
+    4.000  1.00e+00   3    0     0           -        0       0.5698      1.3641     69.8            0.5163
+    5.000  1.00e+00   3    0     0           -        0       0.5780      1.3953     77.0            0.5064
+    6.000  1.00e+00   3    0     0           -        0       0.5862      1.4200     83.3            0.4965
+    8.000  1.00e+00   3    0     0           -        0       0.6016      1.4573     93.9            0.4781
+   10.000  1.00e+00   2    0     0           -        0       0.6154      1.4845    102.3            0.4615
+   12.000  1.00e+00   2    0     0           -        0       0.6279      1.5056    109.4            0.4465
+   15.000  1.00e+00   2    0     0           -        0       0.6444      1.5300    118.0            0.4267
+   19.000  1.00e+00   2    0     0           -        0       0.6633      1.5544    127.0            0.4041
+   23.438  1.00e+00   2   15     0           -        0       0.6761      1.5740    133.0            0.3887
+   28.438  1.00e+00   2    0     0           -        0       0.6926      1.5911    139.8            0.3689
+   36.438  1.00e+00   2    0     0           -        0       0.7144      1.6122    148.2            0.3427
+   44.438  1.00e+00   2    0     0           -        0       0.7320      1.6283    154.6            0.3211
+   55.703  1.00e+00   2   13     0           -        0       0.7471      1.6448    160.0            0.3020
+   69.703  1.00e+00   2    0     0           -        0       0.7569      1.6581    163.6            0.2891
+   87.703  1.00e+00   2    0     0           -        0       0.7647      1.6702    166.5            0.2784
+  108.703  1.00e+00   2    0     0           -        0       0.7668      1.6792    167.8            0.2744
+  135.703  1.00e+00   2    0     0           -        0       0.7626      1.6859    167.5            0.2775
+  169.703  1.00e+00   2    0     0           -        0       0.7522      1.6907    165.9            0.2856
+  212.703  1.00e+00   2    0     0           -        0       0.7402      1.6942    163.7            0.2961
+  265.094  1.00e+00   2   50     0           -        0       0.7286      1.6970    161.4            0.3067
+  331.828  1.00e+00   2   33     0           -        0       0.2471      1.6315     21.7            0.6342
+  406.188  2.44e-04   6   94     1        6..6        0       0.1888      1.6329     21.7            0.6344
+  406.203  7.81e-03   3    0     2        4..6        0       0.4545      1.6330     21.6            0.6344
+  406.219  3.91e-03   4    4     3        4..8        0       0.4545      1.6332     21.6            0.6344
+  406.368  1.56e-02   2   12     2        4..8        1       0.1391      1.6339     21.6            0.6344
+  414.336  1.00e+00   2    0     2        4..8        1       0.1417      1.6397     21.7            0.6348
+  517.821  1.00e+00   2   45     2        4..8        1       0.1418      1.6397     21.7            0.6348
+  646.821  1.00e+00   2    0     2        4..8        1       0.1428      1.6431     21.7            0.6351
+  807.821  1.00e+00   2    0     2        4..8        1       0.1438      1.6466     21.7            0.6354
+ 1009.821  1.00e+00   2    0     2        4..8        1       0.1449      1.6502     21.7            0.6358
+ 1262.446  1.00e+00   1   39     2        4..8        1       0.1459      1.6540     21.8            0.6361
+ 1578.446  1.00e+00   1    0     2        4..8        1       0.1469      1.6579     21.8            0.6364
+ 1972.446  1.00e+00   1    0     2        4..8        1       0.1479      1.6617     21.8            0.6368
+
+reached the end at 2000.000 yr after 2276 steps and 308 failed solves, 225 s
