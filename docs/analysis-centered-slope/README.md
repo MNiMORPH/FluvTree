@@ -88,6 +88,19 @@ into the head's flow depth. Hypothesis, not tested: that second path (ghost slop
 from the head's depth, depth from the ghost slope) is what stalls the solve when the supply is cut. The head
 keeps the slope of the face below it, which is the same as extending the energy line upstream in a straight line.
 
+## Tried and set aside: a center's flow depth as the mean of the depths at its two faces (`center_depth_mean_of_faces.patch`, not in the tree)
+
+AW, 2026-11-28, after HEC-RAS's warning that a slope across two reaches gives "leap-frog errors": "A staggered grid
+sounds like the right answer ... keep all the fluxes, all the energy, everything like that on the edges, and then
+in the centers simply compute mass balances". The smallest step in that direction: no energy slope at a center;
+its flow depth is the mean of the depths solved at the face above it and the face below it (a head: the face
+below). Same check as for the centered slope (`centered_check.py` of the session; gravel, supply doubled, widening
+time 1e-6 yr, 8 steps of 250 yr; sand, $\Xi = 0.1$, 40 steps of 1 yr): gravel head floodplain 593.909 m (centered
+slope 594.150 m; self-formed solver 594.300 m); sand channel widths of the first ten cells 4,389.6, 4,367.0,
+4,398.3, 4,104.2, 4,043.5, 3,730.9, 3,684.9, 3,393.0, 3,426.8, 3,240.6 m, which fall in pairs (centered slope:
+4,765.3, 4,743.5, 4,561.4, 4,318.8, 4,157.5, 3,942.1, 3,807.3, 3,607.7, 3,499.5, 3,333.0 m). Worse on both. This
+is one variant, not the whole of AW's proposal (flow depths as unknowns at the edges was not built).
+
 ## Tests (253 in the suite, 77 s; was 252, 34 s)
 
 - `tests/test_face_sections.py::test_energy_slopes_are_drops_of_the_energy_line_at_faces_and_at_centers`: after
