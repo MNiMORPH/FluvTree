@@ -1,0 +1,66 @@
+law wilcock_crowe: supply set to twice the initial channel's load, 0.00413792 m3/s (library law: 0.016949)
+Weak exchange under aggradation: does a channel fill, the valley floor steepen,
+and the notch cut back in?  (AW, 2026-11-27)
+
+Rivers of tests/test_dynamic_against_base.py, supply doubled, banks responding in
+1e-6 yr, k_n = 8 Xi. Arguments: river, Xi, target step [yr], end [yr], wall-time
+budget [s]. The step is halved when a solve fails (down to target / 2**20) and
+doubled after a success, up to the target; nothing else is changed in the solver.
+
+Per line (printed when the count of notch cells changes, and at times spaced by a
+factor 1.25): time [yr]; step taken [yr]; Newton iterations of that step; failed
+solves since the last line; cells at the notch (bank height at one grain) and the
+first and last of them; cells that were a notch at some earlier time and are not
+now (reopened); lowest bank height / flow depth over the cells that are not a
+notch; valley-floor slope between cells 0 and 5 over its starting value; width of
+the head channel [m]; Shields stress of the flow over the head cell's floodplain
+over the threshold of motion of the closure as it is in the library (0 where the
+floodplain is dry).
+
+Optional sixth argument, the transport law (AW, 2026-11-28: is the threshold of
+motion what stops the gravel run once a channel has filled?). `no_threshold`: the
+load goes as the Shields stress to the 3/2 with no threshold. `smooth`: the excess
+stress x = tau* - tau*_c is replaced by (x + sqrt(x**2 + d**2)) / 2 with
+d = 0.1 tau*_c (my value), which keeps the threshold and takes out its corner. In
+both, the banks keep their threshold, and the supply is set to twice the load of
+the initial channel under that law. Any other name is a law of
+../analysis-threshold-literature/laws.py (tail7.5, tail14.2, gamma3.69, gamma7.49,
+parker1990, wilcock_crowe), with the same treatment of banks and supply.
+
+solver: git d8e22b7
+river gravel: D 0.03 m, Q 100 m3/s, valley 500 m, slope 0.005; supply x 2; Xi 0.01; target step 1 yr; end 2000 yr; budget 330 s; transport law: wilcock_crowe
+
+        t        dt  it fail notch first..last reopened min H/h open slope/start   b head sheet tau*/tau*_c
+    1.875  1.00e+00   3    3     0           -        0       0.1480      1.0195     99.7            0.4954
+    2.875  1.00e+00   3    0     0           -        0       0.1560      1.0289     98.7            0.5075
+    3.875  1.00e+00   3    0     0           -        0       0.1594      1.0382     97.4            0.5197
+    4.875  1.00e+00   3    0     0           -        0       0.1614      1.0474     95.7            0.5319
+    6.875  1.00e+00   3    0     0           -        0       0.1651      1.0660     91.1            0.5564
+    7.875  1.00e+00   3    0     0           -        0       0.1675      1.0753     87.9            0.5686
+    9.875  1.00e+00   3    0     0           -        0       0.1748      1.0940     79.2            0.5934
+   11.875  1.00e+00   3    0     0           -        0       0.1946      1.1124     65.4            0.6178
+   14.625  2.50e-01   3    3     0           -        0       0.2917      1.1360     24.8            0.6540
+   18.625  1.00e+00   3    2     0           -        0       0.4161      1.1670      5.4            0.7007
+   23.625  1.00e+00   3    0     0           -        0       0.3755      1.2086      9.5            0.7495
+   28.625  1.00e+00   3    0     0           -        0       0.3376      1.2501     15.4            0.7949
+   35.625  1.00e+00   2    0     0           -        0       0.2901      1.3067     25.7            0.8519
+   44.625  1.00e+00   2    0     0           -        0       0.2418      1.3733     37.6            0.9098
+   55.625  1.00e+00   2    0     0           -        0       0.2090      1.4416     45.0            0.9492
+   69.625  1.00e+00   2    0     0           -        0       0.2081      1.5098     63.3            0.9503
+   87.625  1.00e+00   2    0     0           -        0       0.2226      1.5854     76.2            0.9329
+  108.625  1.00e+00   2    0     0           -        0       0.2269      1.6749     79.7            0.9277
+  135.625  1.00e+00   2    0     0           -        0       0.2114      1.7902     83.6            0.9464
+  169.625  1.00e+00   2    0     0           -        0       0.2122      1.9055    100.4            0.9453
+  212.625  1.00e+00   2    0     0           -        0       0.2189      2.0329    105.4            0.9373
+  265.625  1.00e+00   2    0     0           -        0       0.2161      2.1842    111.8            0.9407
+  331.625  1.00e+00   2    0     0           -        0       0.2232      2.3341    123.9            0.9321
+  413.625  1.00e+00   2    0     0           -        0       0.2260      2.4962    128.1            0.9288
+  517.625  1.00e+00   2    0     0           -        0       0.2337      2.6391    138.3            0.9195
+  646.625  1.00e+00   2    0     0           -        0       0.2408      2.7249    145.6            0.9110
+  808.625  1.00e+00   2    0     0           -        0       0.2517      2.7541    153.9            0.8980
+ 1010.625  1.00e+00   2    0     0           -        0       0.2669      2.7682    163.6            0.8797
+ 1262.625  1.00e+00   2    0     0           -        0       0.2884      2.7659    174.3            0.8539
+ 1578.625  1.00e+00   2    0     0           -        0       0.3140      2.7432    185.3            0.8172
+ 1972.625  1.00e+00   2    0     0           -        0       0.3458      2.6925    199.9            0.7536
+
+reached the end at 2000.000 yr after 2006 steps and 8 failed solves, 100 s

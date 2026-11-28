@@ -95,6 +95,13 @@ is 5 to 6 mm. AW: under Debord the stress is `rho C_f u^2` of the part's own vel
 floodplain by the same rule is my extension, for him). Not yet run morphodynamically; the overbank backwater of
 the check is slow to solve with or without it (not diagnosed). He may go to a resolved cross-section (ray-isovel, flow tubes) before adding more to the two-part section,
 and wants solution methods kept ordered by complexity and run time.
+**Gravel transport laws (2026-11-28).** AW's guess that the threshold of motion stops the gravel run once a
+channel fills is supported (`analysis-gravel-threshold/README.md`: sharp law 8.95 yr in 330 s; tapered 910 yr;
+Wilcock and Crowe the end, 2,000 yr). The gravel closure now takes `transport_law` (147460a, 271 tests):
+`wong_parker` (default, for equivalence with GRLP), `wong_parker_tapered` (power-law tail joined in value and
+slope; m = 7.5 joins at 1.2 tau*_c, the self-formed channel's stress), `parker_1990`, `wilcock_crowe`.
+Literature and the math: `analysis-threshold-literature/README.md`. Open: what stops the tapered runs late; the
+head channel narrowing to 0.5 m in year 1 under the taper; names and the default exponent are mine, for AW.
 `analysis-centered-slope/width_alternation_output.txt`: the width alternation at Xi = 0 is 9 times smaller with
 narrowing on.
 

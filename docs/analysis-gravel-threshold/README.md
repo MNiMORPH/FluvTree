@@ -34,6 +34,28 @@ and 0.249099 m3/s (`no_threshold`), against 0.016949 m3/s with the library's law
 therefore carries 15 times the load and is a different river; it shows that the solver runs when the switch is
 absent, and no more.
 
+## Laws from the literature (same run; `fill_steepen_reopen_gravel_0.01_<law>.txt`; six run together, 330 s each)
+
+AW, 2026-11-28: "Let's take a data-driven rounding". The laws are those of
+`../analysis-threshold-literature/laws.py`, and four of them are now options of the library's gravel closure
+(`GravelClosure(transport_law=...)`, 147460a; the library's and the script's laws agree to rounding).
+
+| Transport law | Supply (twice the initial channel's load) | Reached | Failed solves | Largest valley-floor slope over its start (lines printed) |
+|---|---|---|---|---|
+| Wong and Parker, sharp (library default; from above) | 0.016949 m3/s | 8.953 yr | 968 | 1.28 |
+| Wong and Parker tapered, m = 7.5 (`tail7.5`) | 0.0169491 | 909.561 yr | 545 | 2.83 at 265 yr |
+| Wong and Parker tapered, m = 14.2 (`tail14.2`) | 0.0169491 | 636.877 yr | 349 | 3.08 at 414 yr |
+| Parker (1990), one size (`parker1990`) | 0.0194498 | 651.720 yr | 210 | 2.93 at 136 yr |
+| Wilcock and Crowe (2003), one size, no sand (`wilcock_crowe`) | 0.00413792 | 2,000 yr (the end), 100 s | 8 | 2.77 at 1,263 yr |
+| Wong and Parker averaged over a gamma distribution of local stress, shape 7.49 (`gamma7.49`) | 0.0435378 | 2,000 yr, 93 s | 1 | 2.42 at 70 yr |
+| the same, shape 3.69 (`gamma3.69`) | 0.0637201 | 2,000 yr, 84 s | 0 | 2.26 at 70 yr |
+
+The tapered runs take 1-yr steps with no failed solve for the first 265 yr and more; their failed solves come
+late (from about 870 yr with m = 7.5, 640 yr with m = 14.2 and with Parker 1990), when cells 1 to 11 fill. The
+initial channel is the same under every law (103.687 m wide, 0.588 m deep). Not explained: with m = 7.5 the head
+channel narrows to 0.5 m in the first year before it widens again (166 m at 265 yr); what stops the three runs
+that do not reach the end.
+
 ## Reading (hypotheses; nothing below is tested beyond the table)
 
 1. The threshold is what stops this run. It acts in two ways. *As physics:* a filled gravel channel is a valley
