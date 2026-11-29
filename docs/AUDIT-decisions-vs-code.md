@@ -1,5 +1,14 @@
 # Audit: decisions made against what the code does (2026-11-29)
 
+> **Status at the end of 2026-11-29** (the list below is as it was written that morning). 1: the capacity rule,
+> the width relaxation and the channel that is erased and formed are now defaults; the tapered law is still an
+> argument of the closure; relief, the blend and Debord are off and set aside by AW. 2: a valley-wide channel is
+> erased, no error. 3 and 4: there is no seed. 5: faces unchanged (mean geometry); the capacity rule removes the
+> one-sided drain of a head channel. 6: reopening needs both the floodplain balance and more leaving than
+> arriving. 7: not built. 8: relief set aside. 9: the forming channel has its own share of the water by
+> conveyance. Tests now exist for the erased and formed channel, the capacity rule, the blend, the width
+> relaxation, and two whole runs (`tests/test_dynamic_runs.py`); relief has none. Docstrings rewritten.
+
 AW: "search for other changes to the code that haven't been properly made ... decisions that we have made that we
 think should be implemented but have not been implemented. This is an area where I will not debug successfully
 because I will believe that the code is different than it actually is."

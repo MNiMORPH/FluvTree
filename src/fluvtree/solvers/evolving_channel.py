@@ -22,14 +22,17 @@ gives the channel a bed of its own. Each cell has
   of flow. The state of a cell is that of its center, and the channel changes
   continuously from one center to the next (AW, 2026-11-28): the sediment that
   crosses the face between two cells is the capacity of the section there, which
-  has the mean bank height and channel width of the two, and across it channel
-  load stays in the channel and floodplain load on the floodplain. Inside a cell,
-  from the face above it to the face below, where the floodplain's share of the
-  discharge falls, that fraction of the floodplain's load returns to the channel
-  with its water; where it rises, the water that leaves the channel does so from
-  above its banks and carries the concentration of that layer, by the Rouse
-  profile (``closure.load_above``). The supply at a head is divided as the head
-  section divides its own transport;
+  has the mean bank height and channel width of the two. The faces give the
+  fluxes; the cell divides its own gain or loss of bed material, what leaves by
+  the face below less what arrives (the supply at a head included), between its
+  floodplain and its channel as its own section divides its transport capacity
+  (``sediment_partition="capacity"``, the default; AW, 2026-11-29). A channel
+  that carries more per unit width than its floodplain therefore fills faster
+  than the floodplain rises, to a bank height of zero, and cuts faster. (The
+  rule before it, ``"rouse"``, is held and deprecated: the two loads kept apart
+  across a face, and sediment moved sideways inside a cell with the water, the
+  load above the banks by the Rouse profile, ``closure.load_above``; a head's
+  supply divided as the head section divides its own transport);
 - **an exchange** between them: a channel that migrates sideways cuts into a
   floodplain standing ``H`` above its bed and leaves a surface built to the water
   surface of the formative flow, ``h`` above its bed. With the migration rate of
@@ -77,15 +80,31 @@ the width law arrives near that width by itself, the nearer the faster the banks
 retreat against the rate of migration.
 
 Thalweg, floodplain, flow depth and channel width are solved together, with
-backward Euler in time: a damped Newton iteration on the first three, in which the
-width of every cell is held on its own width equation at every trial state (one
-scalar root per cell, since that equation involves the cell alone). Banks that
-respond far faster than the step make the width equation nearly a constraint, and
-this keeps the iteration on it. A strip of floodplain that becomes
-channel, or the reverse, changes hands at the channel's expense or to its gain, so
-that the bed material of the cell is conserved. A channel that forms anew and
-confluences are later steps (docs/PLAN-dynamic-width-build.md). A cell whose channel
-would fill its valley is not yet supported.
+backward Euler in time for the first three: a damped Newton iteration on them, in
+which the width of every cell is put on its own width law at every trial state
+(that law involves the cell alone). By default the width over a step is a
+relaxation towards the balance of widening and narrowing (AW, 2026-11-29;
+docs/note-width-relaxation; ``_width_relaxation``): from the width at the start of
+the step, in 16 parts of the step, each an exponential approach to the balance at
+the law's own rate at the width that part begins with. It has one value for any
+step and never passes the balance. (``_width_relaxed = False``: the backward-Euler
+root of the width law, the way before it, which can have three roots over a long
+step.) A strip of floodplain that becomes channel, or the reverse, changes hands
+at the channel's expense or to its gain, so that the bed material of the cell is
+conserved.
+
+A step is taken in parts where a solve does not converge (``_march``): the part is
+halved, or cut to just short of the time forecast for a channel to fill. Between
+parts, channels are erased and formed (first bullet above). Not built: a
+confluence in this solver; the smallest channel's own share of the water is by
+conveyance at the cell's present friction slope. Set aside for later (AW,
+2026-11-29), in the code and off: relief of the floodplain
+(``_floodplain_relief``) and the blend of a channel into its floodplain
+(``channel_blend``). Trials that failed are still here, off
+(``_bound_smoothing``, ``_narrowing_fade_power``, ``_narrowing_explicit``,
+``_width_substeps``, ``_velocity_head_factor``, ``_switch_between_steps = False``
+with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
+docs/CHECKLIST-gravel-river.md.
 """
 
 import warnings
@@ -193,7 +212,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
     gives the channel bed instead. If the width law has no equilibrium there wider
     than twice its depth (the banks cannot retreat as fast as ``k_n`` builds them),
-    the solver refuses to start, and says what ``k_w`` or ``k_n`` would have to be. Widening and narrowing act for the fraction of time ``intermittency``. After each :meth:`evolve` the fields ``z`` (floodplain),
+    the solver refuses to start, and says what ``k_w`` or ``k_n`` would have to be.
+    Widening and narrowing act for the fraction of time ``intermittency``. A cell
+    with no channel has ``thalweg`` equal to ``z`` and a ``bank_height`` of zero; its
+    ``b`` is then a label and not a channel's width. After each :meth:`evolve` the
+    fields ``z`` (floodplain),
     ``thalweg``, ``b``, ``bank_height``, ``h``, ``water_surface``, ``overbank`` and
     ``Q_s_channel`` are written to the network.
     """

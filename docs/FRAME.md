@@ -3,6 +3,30 @@
 Written 2026-11-27 before a context compaction. Read this first, then verify every structural fact below with git
 before acting. Roles and next actions, not a results log.
 
+## State at the end of 2026-11-29 (read this before the sections below, which are older)
+
+The record of the day, in order, with every number and file, is the Log at the end of
+`CHECKLIST-gravel-river.md`. What the dynamic-channel solver (`src/fluvtree/solvers/evolving_channel.py`, branch
+`feature/dynamic-width`, local only) is now, by default:
+
+- **No seed channel.** A cell may have no channel (one surface). `_march` erases a channel that has filled, is as
+  wide as 0.99 of its valley, or is as narrow as twice its bank height; it forms one where a cell with none has
+  more bed material leaving than arriving, as the smallest channel that does not heal (`_nucleus`).
+- **Bed material divided inside a cell by capacity** (`sediment_partition="capacity"`); faces pass the total.
+  The Rouse rule is held and deprecated (`"rouse"`).
+- **Width as a relaxation** towards widening = narrowing, in 16 parts of a step (`_width_relaxed`,
+  `_width_relaxation`). It is slow (suite about 5 minutes) and of first order in the step.
+- **Set aside by AW for later, in the code and off:** floodplain relief (`_floodplain_relief`), the blend of a
+  channel into its floodplain (`channel_blend`). His words to keep: the "discrete definition of channel versus
+  floodplain is something that we need to find a way to actually truly blend, rather than simply finding better
+  and better patches for."
+
+Checks: `analysis-working-code/` (budget over 2,000 yr; against the base model), `tests/test_dynamic_runs.py`.
+What AW has asked for next, in his order: the sand-bed river with the same recipe; then a tightening of the code,
+"which may result in a fairly complete rewrite". Until then messy is accepted. Open: speed of the width
+relaxation; the realistic case has no independent target but its own steady state; `AUDIT-decisions-vs-code.md`
+items 5 and 7.
+
 ## Why this work exists
 
 AW wants FluvTree to (1) honor valley walls for any river type, (2) compute backwater, and (3) let the channel
