@@ -378,4 +378,12 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   of 5 yr: 414 parts, 18 channels erased, 40.22 yr/s. Budget error over throughput 5e-7 at most.
   Not tested: three or more tributaries at one node; tributaries of unlike slope or grain size; a tributary
   with no channel at the junction (the cases above erase at heads only).
+- 2026-11-30, AW on the junction rule: "I agree with your trunk [stream] proportionality." And: a tributary
+  network is a binary directed graph, so junctions of three or more wait; a one-to-one join of two rivers is to
+  be tested. Done: one river as a single segment against the same river as two segments in series (split after
+  node 29 and after node 2), dynamic solver at realistic banks: sand with supply x2 (20 steps of 5 yr) and x5
+  (12 steps, a channel erased), gravel x2 (15 yr, the head channel erased): floodplain, thalweg, width and depth
+  identical (difference 0.00e+00), same parts, same erasures; the base model likewise. Test:
+  `test_two_segments_in_series_are_the_river_they_make` (three cases; it also shows that a junction stretched by
+  half a cell does change the answer, so the comparison is not blind to the junction). 304 tests.
 
