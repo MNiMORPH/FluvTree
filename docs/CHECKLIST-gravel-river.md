@@ -153,4 +153,27 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   (e) Audit 9: the newborn channel gets "whatever fraction of the discharge goes through the new channel";
   iterative; erosion of the floodplain builds a channel of equilibrium geometry with the area of what was
   eroded, which takes flow and erodes further: a positive feedback that is real.
+- 2026-11-29, **the seed removed; channels erased and formed** (AW: "remove the seed entirely ... a valley-wide
+  channel will also become a floodplain, and your [newborn] channel will have only its share of the flow ...
+  necessary to do together"). In the solver, default, no switch: `seed_height` and `seed_aspect` are gone from
+  the constructor and the seed from the bank laws; a cell with no channel is one surface (`z_t = z_f`), its
+  width a label. `_march` erases a channel between parts where its bank is below 0.1 mm, where it is as wide as
+  0.99 of its valley (the old refusal is gone), or where it is as narrow as twice its bank height (**mine, for
+  AW:** his too-narrow rule applied to a channel that exists); thalweg and floodplain go to their mean. It forms
+  one where a cell with none had more leaving than arriving and a floodplain balance that would deepen a channel:
+  `_nucleus`, the smallest channel that does not heal, found with the channel's own share of the water by
+  conveyance (scan of bank heights from 0.01 to 30 times the sheet's depth, 36 values; widths from twice the bank
+  height to 0.99 of the valley, 120 values: both grids mine). `nucleus_probe_output.txt`, 0.07-yr banks, one
+  section: at a floor slope of 0.011 the smallest channel is 0.25 m deep and up to 12.4 m wide with 0.10 of the
+  water; at 0.005, 0.45 m and 8.9 m. Below that size narrowing, which goes as one over the bank height, wins at
+  every width. Tests (278 pass): the filling test rewritten for an erased channel; the forming channel is the
+  smallest that holds; forming and erasing conserve bed material; each shown to fail with its mechanism broken.
+  **Filling runs, banks 0.07 yr, width relaxed, six together** (`noseed_relaxed*_s*.txt`): relief 0.2 m,
+  2,000 yr in 193 s (3 erased, 3 formed); 0.1 m, 105 yr in 276 s (5, 5); 0.03 m, 56 yr in 271 s (12, 12); none,
+  58 yr in 280 s (15, 15). With the seed and the relaxation: 0.1 m 2,000 yr in 100 s, none 2,000 yr in 246 s. So
+  three of four are slower than with the seed. Lead (0.1 m alone, profile): 131 solves for 102 parts with 74
+  residual evaluations each, and the forming routine negligible: the solves are hard, not the switching. Every
+  erased channel was formed again. Not diagnosed.
+  The older scripts of `analysis-gravel-threshold` that set `seed_height` or `_seed_height` no longer run as
+  written (their outputs stand as records of the model with a seed). `NOTE-filling-channel.md` describes the seed.
 

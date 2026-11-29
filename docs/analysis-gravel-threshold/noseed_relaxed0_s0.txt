@@ -1,0 +1,4 @@
+width over a step: backward Euler root
+The gravel fill case through the solver's own time stepping (evolve, steps of
+solver: git 1757c7f (working tree); relief 0 m; switch; widening time 0.07 yr
+wall-time budget spent: 57 yr in 285 s; 213 parts of steps in all (156 beyond one per year); channels erased 45, formed 44; steps accepted unconverged 115127; head: width 0.0 m, bank height 0.000 m; narrowest channel of the cells that have one 10.14 m; cells closed 1

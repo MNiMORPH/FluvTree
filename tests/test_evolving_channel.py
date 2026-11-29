@@ -223,32 +223,24 @@ def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
         assert solver.b[0] / b_self == pytest.approx(share, abs=2e-3)
 
 
-def test_a_filling_channel_ends_as_the_seed_and_the_run_goes_on():
-    """No exchange and a doubled supply: the channel at the head fills. Its bank
-    height comes down to the seed's and stays there, exactly; it is never lower.
-    The step in which it arrives is taken in parts, one of them ending at the time
-    forecast for the closing (AW, 2026-11-29); the steps before it are taken in
-    one, and within ten steps after it the run is back to one part a step.
-    The seed (AW, 2026-11-28) is as deep as the roughness height that the
-    floodplain's flow resistance implies, k_s = (8.1 g**0.5 n)**6, and 20 times as
-    wide; no channel is narrower.
-    What the channel can no longer hold is spread over the valley by the whole-cell
-    balance, so every step still conserves bed material, and no step is shortened
-    on the way into the closed state or after it."""
+def test_a_filling_channel_is_erased_and_the_run_goes_on():
+    """No exchange and a doubled supply: the channel at the head fills. There is
+    no seed channel (AW, 2026-11-29): when the bank has come down, the channel is
+    erased, and its cell is one surface, with bank height exactly zero; no bank is
+    ever below zero. What the cell cannot pass on is spread over the valley by the
+    whole-cell balance, so every step conserves bed material, the step in which
+    the channel is erased included (thalweg and floodplain are put at their mean
+    over the valley). Every step sums to the length asked for, and no solve is
+    left unconverged."""
     solver = EvolvingChannelSolver(_net(2.0), GRAVEL, Xi=0.0, k_w=0.1)
-    n_fp = 0.17 * GRAVEL.D ** (1 / 6.0) / GRAVEL.g ** 0.5    # the gravel's own resistance
-    D = (8.1 * solver.g ** 0.5 * n_fp) ** 6
-    assert solver._seed_height == pytest.approx(D, rel=1e-12)
-    assert 6.0 * GRAVEL.D < D < 7.0 * GRAVEL.D
     dt = 0.02 * YR
-    head, split, events = [], [], []
+    head, erased = [], []
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         for _ in range(30):
             before = solver.stored_volume()
             solver.evolve(nt=1, dt=dt)
-            split.append(solver.last_substeps > 1)
-            events.append(solver.last_events)
+            erased.append(solver.last_erased)
             assert sum(solver.last_substep_lengths) == pytest.approx(dt, rel=1e-12)
             supplied, leaving = solver.boundary_fluxes()
             # one backward-Euler step meets its budget; a step in parts nearly so
@@ -257,12 +249,69 @@ def test_a_filling_channel_ends_as_the_seed_and_the_run_goes_on():
                 dt * (supplied - leaving),
                 rel=1e-7 if solver.last_substeps == 1 else 5e-6)
             H = solver.z_f - solver.z_t
-            assert np.all(H >= D * (1 - 1e-9))
-            assert np.all(solver.b >= 20.0 * D * (1 - 1e-12))
+            assert np.all(H >= 0)
+            assert np.all(solver.b > 0) and np.all(solver.b < solver._Bn)
             head.append(H[0])
-    assert head[0] > 2 * D                                      # it began open
-    assert head[-1] == pytest.approx(D, rel=1e-9)               # and ended as the seed
-    closing = int(np.flatnonzero(events)[0])                    # the step it closed in
-    assert np.count_nonzero(events) == 1 and split[closing]
-    assert not any(split[:closing]) and not any(split[closing + 10:])
-    assert np.sum(np.isclose(head, D, rtol=1e-9)) >= 10         # where it stayed
+    assert head[0] > 0.1                                        # it began open
+    assert sum(erased) >= 1                                     # a channel was erased
+    assert head[-1] == 0.0 and solver._closed[0]                # the head has none
+    assert np.sum(np.array(head) == 0.0) >= 10                  # and stayed so
+
+
+def test_the_channel_that_forms_is_the_smallest_that_does_not_heal():
+    """A cell with no channel, on a floor steeper than the initial one. The channel
+    that forms there (AW, 2026-11-29) has, with its own share of the water,
+    banks that retreat and widening no less than narrowing; it is no narrower
+    than twice its bank height and narrower than its valley; and with a bank four
+    fifths as high, no width has both: a smaller channel does not hold."""
+    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=0.1)
+    j, S = 3, 0.011
+    solver.h = solver.h.copy()
+    solver.h[j] = 0.18                                     # the sheet of water there
+    H, b, h = solver._nucleus(j, S)
+    Q, B = solver._Qn[j:j + 1], solver._Bn[j:j + 1]
+    one = np.ones(1)
+    sec = solver._section(h * one, H * one, b * one, Q=Q, B=B, only_width=True)
+    assert sec["dbdt"][0] >= 0 and sec["widening"][0] > 0
+    assert 2.0 * H <= b < 0.99 * B[0]
+    low = 0.8 * H
+    bs = np.exp(np.linspace(np.log(2 * low), np.log(0.99 * B[0]), 400))
+    o = np.ones_like(bs)
+    hs = solver._face_depth(low * o, bs, B * o, Q * o, S * o, (0.18 + low) * o)
+    sec = solver._section(hs, low * o, bs, Q=Q * o, B=B * o, only_width=True)
+    assert not np.any((sec["dbdt"] >= 0) & (sec["widening"] > 0))
+
+
+def test_forming_and_erasing_a_channel_conserve_bed_material():
+    """A channel is cut into a cell that has none, and the floor raised by what is
+    cut; a channel as wide as its valley is erased, thalweg and floodplain put at
+    their mean. Expected: each step's change of the stored bed material is its
+    budget, supply less outflow, as for any other step."""
+    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=1e-6)
+    dt = 1e-3 * YR
+    solver.evolve(nt=1, dt=dt)
+    n = solver._n
+    # cell 3: no channel, and told that it is cutting down; cell 6: valley-wide
+    mean = (solver.b * solver.z_t + (solver._Bn - solver.b) * solver.z_f) / solver._Bn
+    solver.z_t, solver.z_f = solver.z_t.copy(), solver.z_f.copy()
+    surface = solver.z_t[3] + solver.h[3]
+    solver.z_t[3] = solver.z_f[3] = mean[3]
+    solver.h = solver.h.copy()
+    solver.h[3] = surface - mean[3]
+    solver._closed[3] = True
+    solver._F_ok = np.where(np.arange(n) == 3, -1.0, 1.0)
+    solver._net_accepted = np.where(np.arange(n) == 3, 1.0, -1.0)
+    b = solver.b.copy()
+    zt6 = solver.z_f[6] - (solver.z_f[6] - solver.z_t[6]) * b[6] / (0.995 * solver._Bn[6])
+    solver.z_t[6], b[6] = zt6, 0.995 * solver._Bn[6]       # same volume, valley-wide
+    solver.b = b
+    before = solver.stored_volume()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        solver.evolve(nt=1, dt=dt)
+    assert solver.last_births == 1 and solver.last_erased >= 1
+    assert solver._closed[6] and solver.z_t[6] == solver.z_f[6]
+    supplied, leaving = solver.boundary_fluxes()
+    change = solver.stored_volume() - before
+    scale = (1 - solver.lambda_p) * solver._Lcell[3] * solver._Bn[3] * 1e-3   # 1 mm on a cell
+    assert abs(change - dt * (supplied - leaving)) < 1e-3 * scale
