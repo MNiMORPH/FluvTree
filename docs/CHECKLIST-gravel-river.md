@@ -360,4 +360,22 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   Tests added to `tests/test_dynamic_runs.py`: the two comparisons; doubled supply a step at a time (head rise
   5.3827 m as a record); a channel that widens to its valley is erased (shown to fail with that erasure off).
   Not done for sand: a confluence (the second half of item 11); fines and overbank deposits (item 12).
+- 2026-11-30, **confluences in the dynamic solver** (AW: "one of the core purposes"; checklist item 11, second
+  half, and the "confluence weighting" of item 13). `analysis-confluence/`. The solver already ran a confluence;
+  what was wrong was at the junction: the face below a tributary took the mean of the tributary's widths and the
+  whole trunk cell's, so at a steady state of the base model the junction nodes drifted (last tributary node
+  1,214.8 to 1,360.9 m, bank 4.895 to 4.441 m; `first_look_grlp_x1.txt`). Changed (**mine, for AW**): that face
+  takes the trunk cell's channel and valley widths by the tributary's share of the discharge arriving there
+  (`_q_share`; 1 where one node stands above; the bank height's mean is unchanged). Then the steady state holds
+  exactly (`shared_grlp_x1.txt`: floodplain less base 0.0000 m, loads 0.28862 + 0.28862 = 0.57725), and with the
+  supply doubled the floodplain is within 0.0809 m of the base model after 1,000 yr (0.1404 m before).
+  Tests, `tests/test_dynamic_confluence.py` (301 pass): steady state for equal (6,000 + 6,000) and unequal
+  (8,000 + 4,000 m3/s) tributaries; doubled supply against the base model, budget with two heads; Jacobian at the
+  junction by central differences; shown to fail without the share in the faces, and without it in the Jacobian.
+  Runs at realistic banks, four together (`confluence_*_x*.txt`), none with an unconverged solve, the two
+  tributaries alike to 1e-11 m: gravel, supply x2, 500 yr: 514 parts, the two head channels erased, none formed,
+  6.18 yr/s; gravel x0.5: 500 parts, 24.34 yr/s; sand x2, 2,000 yr: 2,000 parts, 39.69 yr/s; sand x5, 400 steps
+  of 5 yr: 414 parts, 18 channels erased, 40.22 yr/s. Budget error over throughput 5e-7 at most.
+  Not tested: three or more tributaries at one node; tributaries of unlike slope or grain size; a tributary
+  with no channel at the junction (the cases above erase at heads only).
 
