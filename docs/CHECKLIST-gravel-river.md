@@ -62,3 +62,11 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   95 yr. A cell stays closed 0.8 to 1.8 yr (median) and open 4 to 15 yr between passes. At the switches: width
   at its least (4.09 m) while closed; bank stress 0.88 to 1.6 of its threshold; widening and narrowing each 100
   to 1,800 m/yr, narrowing ahead by 300 to 400.
+- 2026-11-29, item 1, the seed (AW: "What is the purpose of the seed channel, and what is the purpose of its
+  size?"). AW agrees: no bank laws on the seed (his concern: not another binary switch); one parameter for the
+  floodplain's relief and the seed's depth, the seed perhaps "one of many, let's say, sinusoidal undulations
+  across the floodplain". Not built. `notch_budget_output.txt`: into the notch of closed cell 3 at 80 yr comes
+  the whole channel load of the reopened cell above, 0.0644 m3/s (2.5 times the supply), all of it in the
+  channel; across the face below leave 0.0192 in the channel and 0.0028 over the floodplain, the face having the
+  mean width of the 4-m notch and the 100-m channel below; the surplus is spread over the valley by the
+  whole-cell balance; the cell reopens at 81.56 yr when the arriving load has fallen to 0.033.
