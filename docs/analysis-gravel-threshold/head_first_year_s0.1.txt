@@ -1,0 +1,27 @@
+The head cells in the first years after the supply doubles.
+Gravel fill case (tapered transport, Xi = 0.01, banks 0.07 yr, supply doubled,
+width as a relaxation, no seed), relief from the command line, through evolve in
+steps of a year, for the number of years given. Every solve is listed as it is
+tried (length of the part, converged or failed, iterations), and after every
+accepted part the state of cells 0, 1 and 2: channel or none; bank height H [m];
+width b [m]; depth in the channel h [m]; share of the water over the floodplain;
+the channel's load over the supply; and channels erased and formed so far.
+Run: PYTHONPATH=../../src python head_first_year_probe.py 0 3
+relief 0.1 m; supply 0.0139 m3/s
+start    t 0.0000 yr | 0 channel H 0.628 b 93.04 h 0.628 phi 0.04 Qc/supply 0.50 | 1 channel H 0.628 b 93.04 h 0.628 phi 0.04 Qc/supply 0.50 | 2 channel H 0.628 b 93.04 h 0.628 phi 0.04 Qc/supply 0.50 | erased 0 formed 0
+   solve of 1.000e+00 yr: FAILED, 6 iterations, residual 1.3e-01 m
+   solve of 5.000e-01 yr: FAILED, 8 iterations, residual 6.2e-02 m
+   solve of 2.500e-01 yr: FAILED, 50 iterations, residual 2.6e-02 m
+   solve of 1.250e-01 yr: converged, 27 iterations, residual 3.2e-12 m
+accepted t 0.1250 yr | 0 channel H 0.481 b 88.03 h 0.565 phi 0.20 Qc/supply 0.43 | 1 channel H 0.681 b 93.32 h 0.624 phi 0.00 Qc/supply 0.92 | 2 channel H 0.654 b 91.05 h 0.629 phi 0.02 Qc/supply 0.89 | erased 0 formed 0
+   solve of 2.500e-01 yr: FAILED, 5 iterations, residual 4.4e-02 m
+   solve of 1.250e-01 yr: converged, 9 iterations, residual 2.0e-07 m
+accepted t 0.2500 yr | 0 channel H 0.193 b 86.99 h 0.372 phi 0.60 Qc/supply 0.01 | 1 channel H 0.811 b 94.52 h 0.618 phi 0.00 Qc/supply 0.94 | 2 channel H 0.718 b 91.26 h 0.638 phi 0.00 Qc/supply 0.88 | erased 0 formed 0
+   solve of 2.500e-01 yr: converged, 4 iterations, residual 3.0e-10 m
+accepted t 0.5000 yr | 0 channel H 0.136 b 85.76 h 0.328 phi 0.67 Qc/supply 0.01 | 1 channel H 0.854 b 96.25 h 0.609 phi 0.00 Qc/supply 0.97 | 2 channel H 0.798 b 90.88 h 0.641 phi 0.00 Qc/supply 0.88 | erased 0 formed 0
+   solve of 5.000e-01 yr: converged, 4 iterations, residual 2.2e-08 m
+accepted t 1.0000 yr | 0 channel H 0.140 b 82.76 h 0.330 phi 0.68 Qc/supply 0.01 | 1 channel H 0.816 b 98.22 h 0.598 phi 0.00 Qc/supply 1.00 | 2 channel H 0.834 b 91.50 h 0.637 phi 0.00 Qc/supply 0.89 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 4 iterations, residual 1.1e-10 m
+accepted t 2.0000 yr | 0 channel H 0.146 b 75.12 h 0.333 phi 0.70 Qc/supply 0.01 | 1 channel H 0.732 b 101.23 h 0.582 phi 0.00 Qc/supply 1.05 | 2 channel H 0.829 b 92.06 h 0.634 phi 0.00 Qc/supply 0.90 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 3 iterations, residual 1.2e-08 m
+accepted t 3.0000 yr | 0 channel H 0.153 b 64.63 h 0.340 phi 0.72 Qc/supply 0.02 | 1 channel H 0.661 b 103.96 h 0.568 phi 0.00 Qc/supply 1.10 | 2 channel H 0.810 b 92.58 h 0.630 phi 0.00 Qc/supply 0.90 | erased 0 formed 0
