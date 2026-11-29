@@ -25,6 +25,8 @@ s = EvolvingChannelSolver(net(r, 2.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 
 s._floodplain_relief = relief; s._width_relaxed = True
 s._velocity_head_factor = float(__import__("os").environ.get("VELOCITY_HEAD", 1.0))      # trial, 2026-11-29
 print("share of the velocity head kept in the energy equation: %g" % s._velocity_head_factor)
+s._reform = __import__("os").environ.get("REFORM", "0") == "1"                              # trial, 2026-11-29
+print("channels that fill: %s" % ("erased, and reformed at the width of balance where a channel can exist" if s._reform else "kept as the seed"))
 sec0 = s._section(s.h, s.z_f - s.z_t, s.b)
 s._supply = np.where(s._supply > 0, 2.0 * (sec0["Qc"] + sec0["Qf"]), 0.0)
 n, Hs, tol = s._n, s._seed_height, 1e-6
