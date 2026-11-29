@@ -1,0 +1,5 @@
+width over a step: backward Euler root
+closed cells carry the seed's width; bank laws act
+The gravel fill case through the solver's own time stepping (evolve, steps of
+solver: git 5caf370 (working tree); relief 0 m; switch; widening time 0.07 yr
+wall-time budget spent: 116 yr in 280 s; 1124 parts of steps in all (1008 beyond one per year); closings met 212; steps accepted unconverged 0; head: width 12.0 m, bank height 0.293 m; narrowest channel 4.09 m; cells closed 0

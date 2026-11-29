@@ -17,6 +17,8 @@ s = EvolvingChannelSolver(net(r, 2.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 
 s._floodplain_relief = relief; s._switch_between_steps = mode == "switch"
 import os
 s._closed_width_threshold = os.environ.get("CLOSED_WIDTH", "") == "threshold"       # trial, 2026-11-29
+s._width_relaxed = os.environ.get("WIDTH_RELAXED", "0") == "1"                        # trial, 2026-11-29
+print("width over a step: %s" % ("relaxation towards the balance of widening and narrowing" if s._width_relaxed else "backward Euler root"))
 print("closed cells carry %s" % ("the width of the channel with banks at threshold on the floor's slope; no bank laws" if s._closed_width_threshold else "the seed's width; bank laws act"))
 sec0 = s._section(s.h, s.z_f - s.z_t, s.b)
 s._supply = np.where(s._supply > 0, 2.0 * (sec0["Qc"] + sec0["Qf"]), 0.0)
