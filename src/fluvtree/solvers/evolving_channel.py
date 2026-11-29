@@ -261,6 +261,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._switch_between_steps = False
         self._closed_fixed = None
         self._closed = None
+        self._part = None
         self.last_events = 0
         self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
@@ -817,9 +818,62 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_substeps = 0
             self.last_substep_lengths = []
             self.last_events = 0
-            self._advance(dt, tol, max_iter, 0)
+            if self._switch_between_steps:
+                self._march(dt, tol, max_iter)
+            else:
+                self._advance(dt, tol, max_iter, 0)
         self._write_fields()
         self._advance_clock(int(nt) * dt)
+
+    def _march(self, dt, tol, max_iter):
+        """One step of length ``dt`` with each cell's open or closed state held
+        through every solve (``_switch_between_steps``), in parts whose length is
+        managed here: halved after a failed solve, ended at the time forecast for a
+        channel's closing, doubled after a part that went through; the length in
+        use is kept for the next step."""
+        Hs = self._seed_height
+        if self._closed is None:
+            self._closed = (self.z_f - self.z_t) <= Hs * (1.0 + 1e-9)
+        left = float(dt)
+        part = min(self._part or dt, dt)
+        while left > 1e-12 * dt:
+            part = min(part, left)
+            self._closed_fixed = self._closed.copy()
+            H0 = self.z_f - self.z_t
+            zt, zf, h, b, ok, norm = self._newton(part, tol, max_iter)
+            if not ok:
+                if part > dt * 2.0 ** -24:
+                    part *= 0.5
+                    continue
+                warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
+                              "result may be under-converged." % (tol, norm),
+                              RuntimeWarning)
+            else:
+                H1 = zf - zt
+                low = ~self._closed & (H1 < Hs - 1e-9)   # an open channel below the seed
+                if low.any():
+                    self.last_events += 1
+                    frac = float(np.min((H0[low] - Hs) / (H0[low] - H1[low])))
+                    near = low & (H0 - Hs < 1e-4)
+                    if frac < 1e-6 and near.any():       # at the seed already: closed
+                        self._closed = self._closed | near
+                    elif frac < 1e-6:
+                        part *= 0.5
+                    else:
+                        part *= 0.98 * frac              # to the forecast closing
+                    continue
+            self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
+            self.last_substeps += 1
+            self.last_substep_lengths.append(part)
+            if ok:
+                H1 = zf - zt
+                newly = ~self._closed & (H1 - Hs < 1e-4) & (H1 < H0)
+                reopen = self._closed & (self._F_accepted < 0)
+                self._closed = (self._closed | newly) & ~reopen
+            self._finish_step()
+            left -= part
+            part = min(2.0 * part, dt)
+        self._part = part
 
     def _advance(self, dt, tol, max_iter, depth, events=0):
         """One step of length ``dt``, in parts where it must be.
