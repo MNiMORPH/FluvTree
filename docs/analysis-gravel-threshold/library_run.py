@@ -5,7 +5,7 @@ no seed channel (channels erased and formed, 2026-11-29), supply twice the initi
 Arguments: floodplain relief [m]; "switch" or "free" (cells' open or closed state
 decided between steps, or at every trial state); widening time [yr]; budget [s].
 Run: PYTHONPATH=../../src python library_run.py 0.2 switch 0.07 240"""
-import sys, time, warnings
+import os, sys, time, warnings
 import numpy as np
 sys.path.insert(0, '/home/awickert/models/FluvTree-backwater/docs/analysis-stage2-benchmark')
 from rivers import RIVERS, YR, net, k_w_for_widening_time
@@ -13,7 +13,9 @@ from fluvtree.closures.gravel import GravelClosure
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 relief, mode, T_w, budget = float(sys.argv[1]), sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
 r = RIVERS["gravel"]; c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
-s = EvolvingChannelSolver(net(r, 2.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, T_w))
+s = EvolvingChannelSolver(net(r, 2.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, T_w),
+                          sediment_partition=os.environ.get("PARTITION", "rouse"))
+print("bed material divided within a cell by: %s" % s.sediment_partition)
 s._floodplain_relief = relief; s._switch_between_steps = mode == "switch"
 import os
 s._width_relaxed = os.environ.get("WIDTH_RELAXED", "0") == "1"                        # trial, 2026-11-29

@@ -224,4 +224,22 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   30 yr, cells 0 to 3 with widths 32.8, 9.4, 22.7, 27.9 m, the two differ by 0.3 to 3 % at faces 0 to 3
   (0.02091 against 0.02034; 0.01661 against 0.01666; 0.01373 against 0.01408; 0.01242 against 0.01222), while
   the cell above alone gives 0.03090, 0.00961, 0.00984, 0.00307. Not built; reported to AW.
+- 2026-11-29, **a second rule for dividing bed material inside a cell** (AW: "provide a channel plus floodplain
+  combined sediment load as input to each cell, and have that cell itself partition it based on channel and
+  floodplain sediment transport capacities ... the individual cell would partition morphological evolution, and
+  the faces would provide the fluxes"; as an option beside the Rouse rule, "You can switch one or the other").
+  Built: `sediment_partition="capacity"` on the solver (name mine), default `"rouse"` (unchanged). The
+  floodplain's balance is its rise plus the cell's net export times the floodplain's share of the cell's own
+  transport, over the floodplain's area; a head's supply is part of what arrives, with no rule of its own. Tests
+  in `tests/test_capacity_partition.py` (282 pass). Filling runs, banks 0.07 yr, width relaxed, no seed, six
+  together, 270 s (`partition_*_s*.txt`):
+  no relief: capacity 2,000 yr in 171 s, 12 parts beyond one a year, 2 channels erased, none formed, the two
+  head cells without a channel at the end; rouse 74 yr in 275 s, 145 parts beyond, 20 erased, 16 formed.
+  0.03 m: capacity 2,000 yr in 242 s, 14 beyond, 3 erased, 1 formed; rouse 54 yr in 270 s.
+  0.1 m: capacity 15 yr in 298 s, 148 beyond, none erased or formed; rouse 126 yr in 280 s. Not diagnosed.
+  Not yet checked for the capacity rule: the bed-material budget over a whole run; the end state against anything
+  independent.
+  AW, same turn: "In both of these cases, each cell may simply receive a total load from above, and then may use
+  its internal rule to partition it." The Rouse option is not yet of that form: it still keeps the two loads
+  apart across a face. What its rule inside a cell would be needs his word.
 
