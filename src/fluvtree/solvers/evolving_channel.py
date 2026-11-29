@@ -285,7 +285,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._net_accepted = None
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
         # the balance of widening and narrowing (``_width_relaxation``).
-        self._width_relaxed = False
+        self._width_relaxed = True
+        # the parts of a step in which the relaxation of the width is taken
+        # (``_width_relaxation``)
+        self._width_relax_parts = 16
         # A trial: the share of the velocity head kept in the specific energy
         # (1: all of it; 0: the water surface alone drives the flow).
         self._velocity_head_factor = 1.0
@@ -1179,16 +1182,56 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             still = todo & ~crossed
             lo = np.where(still, x, lo)
             at_bound |= still & ((x >= cap) | (x <= floor))
-        for _ in range(40):                                # bisect the bracket
+        for _ in range(20):                                # bisect the bracket
             mid = 0.5 * (lo + hi)
             same = np.sign(G(mid)) == np.sign(g0)
             lo = np.where(found & same, mid, lo)
             hi = np.where(found & ~same, mid, hi)
-        b_eq = np.where(found, 0.5 * (lo + hi), lo)         # lo is the bound where none
-        gap = b_eq - x0
-        with np.errstate(divide="ignore", invalid="ignore"):
-            arg = np.where(gap != 0, dt * g0 / np.where(gap != 0, gap, 1.0), 0.0)
-        return np.where(moving & (gap != 0), b_eq - gap * np.exp(-arg), x0)
+        # then by the secant inside the bracket, to rounding: the width is
+        # differenced through this root for the Jacobian, and a root known to one
+        # part in 1e12 gave derivatives with noise of one part in a thousand
+        g_lo, g_hi = G(lo), G(hi)
+        for _ in range(6):                                 # the Illinois form
+            with np.errstate(divide="ignore", invalid="ignore"):
+                x = lo - g_lo * (hi - lo) / (g_hi - g_lo)
+            x = np.where(np.isfinite(x) & (x >= np.minimum(lo, hi))
+                         & (x <= np.maximum(lo, hi)), x, 0.5 * (lo + hi))
+            gx = G(x)
+            same = np.sign(gx) == np.sign(g0)
+            # the end that is kept a second time has its value halved
+            g_hi = np.where(same, 0.5 * g_hi, gx)
+            g_lo = np.where(same, gx, 0.5 * g_lo)
+            lo, hi = np.where(same, x, lo), np.where(same, hi, x)
+        # the balance is where the rate changes sign, which with a sharp bank
+        # threshold is a corner of the rate (not where it is smallest, and not
+        # found by the secant): bisect whatever bracket is still open
+        for _ in range(60):
+            if np.all(~found | (np.abs(hi - lo) <= 4e-16 * np.abs(lo) + 1e-300)):
+                break
+            mid = 0.5 * (lo + hi)
+            same = np.sign(G(mid)) == np.sign(g0)
+            lo = np.where(found & same, mid, lo)
+            hi = np.where(found & ~same, mid, hi)
+        root = 0.5 * (lo + hi)
+        self._last_bracket = np.where(found, np.abs(hi - lo) / np.maximum(root, 1e-300), 0.0)
+        b_eq = np.where(found, root, lo)                    # lo is the bound where none
+        # The approach to the balance, in parts of the step: over each, the
+        # exponential with the law's own rate at the width that part begins with.
+        # One part is the single exponential of the note; more follow a rate that
+        # changes along the way (narrowing reinforces itself), towards the law's
+        # own solution at this depth and bank height, T(b) = integral of db / G.
+        m = max(int(self._width_relax_parts), 1)
+        x, g = x0, g0
+        for k in range(m):
+            gap = b_eq - x
+            with np.errstate(divide="ignore", invalid="ignore"):
+                arg = np.where(gap != 0, (dt / m) * g / np.where(gap != 0, gap, 1.0), 0.0)
+            # the rate must still point at the balance (it does between the start
+            # and the balance; at the balance itself nothing moves)
+            x = np.where(moving & (gap != 0) & (arg > 0), b_eq - gap * np.exp(-arg), x)
+            if k < m - 1:
+                g = G(x)
+        return x
 
     def _width_root(self, h, H, b, b_old, dt):
         """The width that satisfies the width equation of every cell at depths ``h``
