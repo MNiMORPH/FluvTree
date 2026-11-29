@@ -1,0 +1,39 @@
+Can one step go through the filling of a channel?
+Gravel fill case (tapered transport, Xi = 0.01, banks 0.07 yr, supply doubled,
+width as a relaxation, no seed, no cross-valley relief), the first step.
+A. Reference: the solver's own stepping to the time T (it shortens its parts).
+B. One step of T with every cell keeping its channel (as the solver first tries).
+C. One step of T in which the cells forecast to fill within T have no channel at
+   the end of the step: they are solved as one surface from the start (thalweg and
+   floodplain at their mean, which holds the bed material), the others as before.
+   The forecast: bank height over the rate at which the bank falls at the start,
+   that rate from one backward-Euler solve of a thousandth of a year.
+For B and C: converged or not, iterations. For A and C: the mean elevation over
+the valley of cells 0 to 3 less its starting value [m] (what the bed-material
+balance fixes), the bank height, and for C the floodplain balance F of each cell
+without a channel (F < 0: the balance would cut a channel; F >= 0: none is right).
+Run: PYTHONPATH=../../src python fill_through_probe.py 1 5 25
+
+==== one step of 1 yr
+A. reference: 8 parts; cells without a channel: []
+B. all channels kept: FAILED, 48 iterations, residual 1.1e+00 m
+C. forecast time to fill [yr], cells 0 to 3: 0.0959 27 inf 8.96e+05; solved without a channel: [0]
+   FAILED, 50 iterations, residual 7.8e-01 m; floodplain balance F of the cells without a channel [m]: -1.231e+00
+   change of mean elevation, cells 0 to 3 [m]: reference +1.4756 -0.0806 -0.0914 -0.0490 | one step +1.2170 -0.0408 +0.0368 -0.0032
+   bank height, cells 0 to 3 [m]: reference 0.041 0.654 0.877 0.795 | one step 0.000 0.774 0.510 0.634
+
+==== one step of 5 yr
+A. reference: 13 parts; cells without a channel: []
+B. all channels kept: FAILED, 33 iterations, residual 3.5e-01 m
+C. forecast time to fill [yr], cells 0 to 3: 0.0959 27 inf 8.96e+05; solved without a channel: [0]
+   converged, 7 iterations, residual 2.7e-11 m; floodplain balance F of the cells without a channel [m]: -5.651e+00
+   change of mean elevation, cells 0 to 3 [m]: reference +6.4134 +0.3307 -0.2078 -0.1778 | one step +5.7949 +0.5813 -0.0238 -0.0767
+   bank height, cells 0 to 3 [m]: reference 0.249 0.295 0.636 0.734 | one step 0.000 0.331 0.605 0.683
+
+==== one step of 25 yr
+A. reference: 34 parts; cells without a channel: []
+B. all channels kept: FAILED, 12 iterations, residual 2.9e+01 m
+C. forecast time to fill [yr], cells 0 to 3: 0.0959 27 inf 8.96e+05; solved without a channel: [0]
+   FAILED, 12 iterations, residual 2.7e+01 m; floodplain balance F of the cells without a channel [m]: -3.079e-01
+   change of mean elevation, cells 0 to 3 [m]: reference +18.2526 +10.3321 +3.0588 +0.2209 | one step +6.6078 +2.7084 +2.0712 +1.1804
+   bank height, cells 0 to 3 [m]: reference 0.241 0.242 0.262 0.374 | one step 0.000 0.611 0.445 0.427
