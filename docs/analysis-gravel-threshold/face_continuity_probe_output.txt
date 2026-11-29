@@ -1,0 +1,107 @@
+Is what a face carries between what its two cells carry? Gravel fill case as
+water_surface_probe.py (no cross-valley relief, width relaxed, seed kept), at
+70 yr. For the faces below cells 0 to 9: the value at the cell above, at the
+face, and at the cell below, of: channel width b [m]; bank height H [m]; flow
+depth in the channel h [m]; water-surface elevation [m]; share of the water over
+the floodplain phi; channel load Qc and floodplain load Qf [m3/s]; and the
+channel's volume concentration of bed material, Qc / (water in the channel).
+"between" is yes where the face's value lies between its two cells' values.
+Run: PYTHONPATH=../../src python face_continuity_probe.py
+
+b: cell above | face | cell below | between
+   0  135 | 81.611 | 28.225 | yes
+   1  28.225 | 29.926 | 31.627 | yes
+   2  31.627 | 26.087 | 20.547 | yes
+   3  20.547 | 20.292 | 20.037 | yes
+   4  20.037 | 30.772 | 41.507 | yes
+   5  41.507 | 57.647 | 73.787 | yes
+   6  73.787 | 83.544 | 93.301 | yes
+   7  93.301 | 93.283 | 93.266 | yes
+   8  93.266 | 92.931 | 92.597 | yes
+   9  92.597 | 92.53 | 92.463 | yes
+
+H: cell above | face | cell below | between
+   0  0.39704 | 0.33534 | 0.27363 | yes
+   1  0.27363 | 0.26295 | 0.25226 | yes
+   2  0.25226 | 0.25231 | 0.25236 | yes
+   3  0.25236 | 0.25714 | 0.26191 | yes
+   4  0.26191 | 0.29416 | 0.3264 | yes
+   5  0.3264 | 0.38653 | 0.44665 | yes
+   6  0.44665 | 0.51133 | 0.57601 | yes
+   7  0.57601 | 0.59905 | 0.62209 | yes
+   8  0.62209 | 0.62778 | 0.63347 | yes
+   9  0.63347 | 0.6352 | 0.63694 | yes
+
+h: cell above | face | cell below | between
+   0  0.42741 | 0.45377 | 0.4404 | NO
+   1  0.4404 | 0.42117 | 0.41001 | yes
+   2  0.41001 | 0.41352 | 0.41729 | yes
+   3  0.41729 | 0.4217 | 0.43317 | yes
+   4  0.43317 | 0.46219 | 0.48904 | yes
+   5  0.48904 | 0.53111 | 0.55989 | yes
+   6  0.55989 | 0.59253 | 0.60728 | yes
+   7  0.60728 | 0.61911 | 0.62559 | yes
+   8  0.62559 | 0.6286 | 0.63024 | yes
+   9  0.63024 | 0.63078 | 0.63106 | yes
+
+water surface: cell above | face | cell below | between
+   0  531.8 | 527.85 | 523.85 | yes
+   1  523.85 | 518.34 | 512.83 | yes
+   2  512.83 | 507.24 | 501.66 | yes
+   3  501.66 | 496.02 | 490.4 | yes
+   4  490.4 | 486.06 | 481.73 | yes
+   5  481.73 | 478.5 | 475.25 | yes
+   6  475.25 | 472.56 | 469.84 | yes
+   7  469.84 | 467.31 | 464.78 | yes
+   8  464.78 | 462.29 | 459.8 | yes
+   9  459.8 | 457.31 | 454.83 | yes
+
+phi: cell above | face | cell below | between
+   0  0.031908 | 0.35337 | 0.76814 | yes
+   1  0.76814 | 0.75444 | 0.75088 | yes
+   2  0.75088 | 0.79077 | 0.8324 | yes
+   3  0.8324 | 0.83126 | 0.83611 | NO
+   4  0.83611 | 0.73849 | 0.63813 | yes
+   5  0.63813 | 0.46736 | 0.287 | yes
+   6  0.287 | 0.15368 | 0.03013 | yes
+   7  0.03013 | 0.014153 | 0.00076691 | yes
+   8  0.00076691 | 6.807e-05 | 0 | yes
+   9  0 | 0 | 0 | yes
+
+Qc: cell above | face | cell below | between
+   0  0.030841 | 0.025034 | 0.015407 | yes
+   1  0.015407 | 0.02307 | 0.022927 | NO
+   2  0.022927 | 0.019923 | 0.01633 | yes
+   3  0.01633 | 0.016848 | 0.012163 | NO
+   4  0.012163 | 0.014209 | 0.013725 | NO
+   5  0.013725 | 0.01317 | 0.01401 | NO
+   6  0.01401 | 0.012591 | 0.013542 | NO
+   7  0.013542 | 0.012488 | 0.01275 | NO
+   8  0.01275 | 0.012479 | 0.012541 | NO
+   9  0.012541 | 0.012487 | 0.012511 | NO
+
+Qf: cell above | face | cell below | between
+   0  5.4064e-12 | 1.2925e-06 | 0.00014903 | yes
+   1  0.00014903 | 0.00034611 | 0.00035986 | yes
+   2  0.00035986 | 0.00047424 | 0.00060776 | yes
+   3  0.00060776 | 0.00061531 | 0.0002928 | NO
+   4  0.0002928 | 6.8646e-05 | 1.4559e-05 | yes
+   5  1.4559e-05 | 1.1651e-06 | 5.7247e-08 | yes
+   6  5.7247e-08 | 1.1989e-09 | 1.6594e-13 | yes
+   7  1.6594e-13 | 2.3033e-15 | 3.1999e-22 | yes
+   8  3.1999e-22 | 6.3625e-28 | 0 | yes
+   9  0 | 0 | 0 | yes
+
+channel concentration: cell above | face | cell below | between
+   0  0.00031857 | 0.00038714 | 0.0006645 | yes
+   1  0.0006645 | 0.00093948 | 0.0009203 | NO
+   2  0.0009203 | 0.00095219 | 0.00097433 | yes
+   3  0.00097433 | 0.0009985 | 0.00074214 | NO
+   4  0.00074214 | 0.00054335 | 0.00037927 | yes
+   5  0.00037927 | 0.00024725 | 0.00019649 | yes
+   6  0.00019649 | 0.00014877 | 0.00013963 | yes
+   7  0.00013963 | 0.00012668 | 0.0001276 | NO
+   8  0.0001276 | 0.0001248 | 0.00012541 | NO
+   9  0.00012541 | 0.00012487 | 0.00012511 | NO
+
+faces of 10 whose value lies between the two cells': {'b': np.int64(10), 'H': np.int64(10), 'h': np.int64(9), 'water surface': np.int64(10), 'phi': np.int64(9), 'Qc': np.int64(2), 'Qf': np.int64(9), 'channel concentration': np.int64(5)}
