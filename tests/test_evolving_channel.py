@@ -226,6 +226,9 @@ def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
 def test_a_filling_channel_ends_as_the_seed_and_the_run_goes_on():
     """No exchange and a doubled supply: the channel at the head fills. Its bank
     height comes down to the seed's and stays there, exactly; it is never lower.
+    The step in which it arrives is taken in parts, one of them ending at the time
+    forecast for the closing (AW, 2026-11-29); the steps before it are taken in
+    one, and within ten steps after it the run is back to one part a step.
     The seed (AW, 2026-11-28) is as deep as the roughness height that the
     floodplain's flow resistance implies, k_s = (8.1 g**0.5 n)**6, and 20 times as
     wide; no channel is narrower.
@@ -238,20 +241,28 @@ def test_a_filling_channel_ends_as_the_seed_and_the_run_goes_on():
     assert solver._seed_height == pytest.approx(D, rel=1e-12)
     assert 6.0 * GRAVEL.D < D < 7.0 * GRAVEL.D
     dt = 0.02 * YR
-    head = []
+    head, split, events = [], [], []
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         for _ in range(30):
             before = solver.stored_volume()
             solver.evolve(nt=1, dt=dt)
-            assert solver.last_substeps == 1
+            split.append(solver.last_substeps > 1)
+            events.append(solver.last_events)
+            assert sum(solver.last_substep_lengths) == pytest.approx(dt, rel=1e-12)
             supplied, leaving = solver.boundary_fluxes()
+            # one backward-Euler step meets its budget; a step in parts nearly so
+            # (its budget is the sum over its parts, each at its own outflow)
             assert solver.stored_volume() - before == pytest.approx(
-                dt * (supplied - leaving), rel=1e-7)
+                dt * (supplied - leaving),
+                rel=1e-7 if solver.last_substeps == 1 else 5e-6)
             H = solver.z_f - solver.z_t
             assert np.all(H >= D * (1 - 1e-9))
             assert np.all(solver.b >= 20.0 * D * (1 - 1e-12))
             head.append(H[0])
     assert head[0] > 2 * D                                      # it began open
     assert head[-1] == pytest.approx(D, rel=1e-9)               # and ended as the seed
+    closing = int(np.flatnonzero(events)[0])                    # the step it closed in
+    assert np.count_nonzero(events) == 1 and split[closing]
+    assert not any(split[:closing]) and not any(split[closing + 10:])
     assert np.sum(np.isclose(head, D, rtol=1e-9)) >= 10         # where it stayed
