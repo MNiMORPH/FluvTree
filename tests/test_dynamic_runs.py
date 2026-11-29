@@ -1,0 +1,133 @@
+"""
+Whole runs of the dynamic-channel solver as it stands by default (no seed channel,
+bed material divided by capacity, width as a relaxation, flat floodplain), on the
+gravel test river with its supply doubled. Two kinds of check:
+
+- a known comparison: where the model is built to meet the base model (full
+  exchange, banks that respond at once), it must follow FiniteVolumeSolver given
+  the same supply and the same steps;
+- a filling river at a realistic bank speed, with what must hold in any such run
+  (the budget of bed material, no bank below zero, no solve left unconverged, a
+  filled channel erased and not formed again), and one number kept as a record
+  of what the code gave on 2026-11-29 (marked as such: it is not a truth).
+"""
+import os
+import sys
+import warnings
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "docs",
+                                "analysis-stage2-benchmark"))
+from rivers import RIVERS, YR, x_bl, net, k_w_for_widening_time    # noqa: E402
+
+from fluvtree.closures.gravel import GravelClosure           # noqa: E402
+from fluvtree.processes import build_network                 # noqa: E402
+from fluvtree.solvers import FiniteVolumeSolver              # noqa: E402
+from fluvtree.solvers.evolving_channel import EvolvingChannelSolver  # noqa: E402
+
+
+def _valley_mean(s):
+    return (s.b * s.z_t + (s._Bn - s.b) * s.z_f) / s._Bn
+
+
+def _count_budget(solver):
+    """Sum, over every part of every step from now on, of the part's length times
+    (supply less outflow at its end); read it as ``budget[0]``."""
+    budget = [0.0]
+    finish = solver._finish_step
+
+    def finished():
+        finish()
+        supplied, leaving = solver.boundary_fluxes()
+        budget[0] += solver.last_substep_lengths[-1] * (supplied - leaving)
+    solver._finish_step = finished
+    return budget
+
+
+def test_with_full_exchange_and_instant_banks_a_run_follows_the_base_model():
+    """Xi = 1, banks of widening time 1e-6 yr, Wong and Parker's law; supply twice
+    the initial load, the same number for both models (the network's Q_s_0); 20
+    steps of 100 yr, the base model on backward Euler in the same parts.
+    Expected: both hold that supply; every step is taken in one part; the budget
+    of bed material closes over the run; and while the head rises by more than
+    80 m, the valley-mean elevation stays within 0.35 m of the base model's bed
+    and the floodplain within 0.2 m (0.283 m and 0.149 m when written)."""
+    r = RIVERS["gravel"]
+    rn, rb = net(r, 2.0), net(r, 2.0)
+    s = EvolvingChannelSolver(rn, r["c"], Xi=1.0, k_w=k_w_for_widening_time(r, 1e-6))
+    fv = FiniteVolumeSolver(rb, r["c"])
+    assert s.sediment_partition == "capacity" and s._width_relaxed and not s.channel_blend
+    supply = rn.graph.graph["Q_s_0"]
+    assert s._supply.sum() == pytest.approx(supply, rel=1e-12)
+    assert fv._head_supply(np.concatenate(fv.B))[fv._head].sum() == pytest.approx(supply, rel=1e-12)
+    budget = _count_budget(s)
+    m0, v0 = _valley_mean(s).copy(), s.stored_volume()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for _ in range(20):
+            s.evolve(1, 100 * YR)
+            assert s.last_substeps == 1
+            for part in s.last_substep_lengths:
+                fv._zold2 = None                                  # backward Euler
+                fv.evolve(nt=1, dt=part, step_control=False)
+    change = s.stored_volume() - v0
+    assert change == pytest.approx(budget[0], rel=1e-9)
+    zb = rb.get_segment_field(0, "z")
+    m = _valley_mean(s)
+    assert m[0] - m0[0] > 80.0
+    assert np.max(np.abs(m - zb)) < 0.35
+    assert np.max(np.abs(s.z_f - zb)) < 0.2
+
+
+def _filling_river():
+    """The filling case of docs/analysis-working-code: Xi = 0.01, banks of widening
+    time 0.07 yr, the tapered law, supply twice the load of the solver's own
+    initial channel."""
+    r = RIVERS["gravel"]
+    c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
+    X = r["X"]
+
+    def network(Qs):
+        return build_network(
+            [[]], [[]], x=[X.copy()], z=[r["S0"] * (x_bl(r) - X)],
+            Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])], S0=r["S0"],
+            x_bl=x_bl(r), z_bl=0.0, Q_s_0=Qs)
+    k_w = k_w_for_widening_time(r, 0.07)
+    first = EvolvingChannelSolver(network(1e-3), c, Xi=0.01, k_w=k_w)
+    sec = first._section(first.h, first.z_f - first.z_t, first.b)
+    Qs = 2.0 * float((sec["Qc"] + sec["Qf"])[0])
+    return EvolvingChannelSolver(network(Qs), c, Xi=0.01, k_w=k_w), Qs
+
+
+def test_a_filling_river_runs_on_through_the_loss_of_its_head_channel():
+    """Twelve steps of a year. The doubled supply fills the head channel within
+    weeks. Expected: that channel is erased in the first year, and the head cell
+    then has none (thalweg and floodplain at one level) to the end; no channel
+    forms again; no bank is ever below zero; no solve is left unconverged; from
+    the second year every step is taken in one part; and the budget of bed
+    material closes over the run, the erasure included."""
+    s, Qs = _filling_river()
+    assert s._supply.sum() == pytest.approx(Qs, rel=1e-12)
+    budget = _count_budget(s)
+    m0, v0 = _valley_mean(s).copy(), s.stored_volume()
+    erased, formed, parts = [], [], []
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=".*did not converge.*")
+        warnings.simplefilter("ignore", RuntimeWarning)           # NumPy's, in cells with no bank
+        warnings.filterwarnings("error", message=".*did not converge.*")
+        for _ in range(12):
+            s.evolve(1, YR)
+            erased.append(s.last_erased)
+            formed.append(s.last_births)
+            parts.append(s.last_substeps)
+            assert np.all(s.z_f - s.z_t >= 0)
+    assert erased[0] == 1 and sum(erased) == 1 and sum(formed) == 0
+    assert s._closed[0] and s.z_t[0] == s.z_f[0] and not s._closed[1:].any()
+    assert parts[0] > 1 and parts[1:] == [1] * 11
+    change = s.stored_volume() - v0
+    assert change == pytest.approx(budget[0], rel=1e-7)
+    # a record of what the code gave on 2026-11-29, to notice a change by: the
+    # head's valley-mean elevation had risen 12.0242 m
+    assert _valley_mean(s)[0] - m0[0] == pytest.approx(12.0242, rel=0.01)
