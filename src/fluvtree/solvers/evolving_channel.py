@@ -268,6 +268,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the last call of ``evolve``'s step.
         self.last_births = 0
         self.last_erased = 0
+        # a channel is gone where chi, the measure in which it out-carries its
+        # floodplain per unit width (``_section``), is below this (chi comes to
+        # zero only in the limit)
+        self._chi_gone = 0.01
         self._fill_rate = None
         self._net_accepted = None
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
@@ -529,7 +533,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             o = np.ones_like(bs)
             h = self._face_depth(H * o, bs, B * o, Q * o, S * o, (y0 + H) * o)
             sec = self._section(h, H * o, bs, Q=Q * o, B=B * o, only_width=True)
-            pos = np.flatnonzero((sec["dbdt"] >= 0) & (sec["widening"] > 0))
+            pos = np.flatnonzero((sec["dbdt"] >= 0) & (sec["widening"] > 0)
+                                 & (sec["chi"] >= 2.0 * self._chi_gone))
             if pos.size:
                 k = pos[-1]
                 return None if k == bs.size - 1 else (H, bs[k], h[k])
@@ -965,7 +970,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         after a part that went through; the length in use is kept for the next
         step. Between parts, channels are erased and formed:
 
-        - erased, where the bank is lower than 0.1 mm, the channel as wide as 0.99
+        - erased, where the channel carries no more bed material per unit width
+          than its floodplain does in the mean (chi below ``_chi_gone``: the point
+          at which taking it away changes no transport; AW, 2026-11-29), where
+          the bank is lower than 0.1 mm, the channel as wide as 0.99
           of its valley, or as narrow as twice its bank height: thalweg and
           floodplain are put at their mean over the valley, which conserves the
           bed material, and the water surface stays;
@@ -1025,8 +1033,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / step)
                 self._F_ok = self._F_accepted.copy()
                 self._net_accepted = self._last_net_ok.copy()
+                chi = self._section(h, H1, b, only_width=True)["chi"]
                 erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
-                                         | (b <= 2.0 * H1 * (1.0 + 1e-3)))
+                                         | (b <= 2.0 * H1 * (1.0 + 1e-3))
+                                         | (chi < self._chi_gone))
                 if erase.any():
                     mean = (b * zt + (B - b) * zf) / B
                     surface = zt + h
