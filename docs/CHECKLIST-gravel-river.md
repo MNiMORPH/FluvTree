@@ -345,4 +345,19 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   closed, none formed; the head's rise of 12.0242 m kept as a record.
   (4) Docstrings of the solver rewritten; status header on the audit; state section at the top of `FRAME.md`.
   293 tests pass in 297 s.
+- 2026-11-29, runtime and **the sand-bed river** (AW: "Continue with the sand-bed case"; checklist item 11, its
+  first half). `analysis-working-code/run_river.py` and `run_*.txt`.
+  Runtime, gravel filling case alone (101 cells, steps of 1 yr, `run_gravel.txt`): 2.44 model yr per wall second
+  over the first 200 yr, 7.05 over 1,692 yr (240 s); from 1,000 yr on about 0.06 s a step.
+  Sand river (D 0.5 mm, n 0.035, Q 12,000 m3/s, valley 20 km, slope 1.5e-4, 101 cells of 2 km), defaults, no
+  change to the solver needed. Supply doubled, 2,000 steps of 1 yr, four runs together: Xi 0.1 and banks 0.07 yr:
+  2,000 parts, none unconverged, no channel erased, 28.45 yr/s, budget 1.5e-06; Xi 0.01, 0.07 yr: 18.73 yr/s,
+  1.4e-09; Xi 0.1, 1 yr: 2,001 parts, 27.79 yr/s; Xi 1, 1e-6 yr: 31.18 yr/s. Supply halved (Xi 0.1, 0.07 yr):
+  2,000 parts, banks to 12.3 m, 31.81 yr/s. Supply five times: Xi 0.1: channels widen to their valley and 11 are
+  erased by 1,680 yr, none formed, none unconverged, 11.19 yr/s; Xi 0.01: 295 parts for 203 steps, 1.26 yr/s
+  (slow, converging; not looked into). Against the base model with full exchange and instant banks, 20 steps of
+  100 yr: floodplain within 0.0747 m (supply x2, head +25.240 m) and 0.0118 m (x0.5, -11.862 m).
+  Tests added to `tests/test_dynamic_runs.py`: the two comparisons; doubled supply a step at a time (head rise
+  5.3827 m as a record); a channel that widens to its valley is erased (shown to fail with that erasure off).
+  Not done for sand: a confluence (the second half of item 11); fines and overbank deposits (item 12).
 
