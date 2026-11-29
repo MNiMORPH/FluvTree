@@ -115,3 +115,21 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   residuals of 1e-4 to 1e-3 m. Relief 0.03 m: the same, in 65 to 70, 75 to 80 and 85 to 90 yr.
   AW, of the pulses of closing and reopening that travel down the reach: "These are the exact pulses and styles
   of propagating instabilities or just irregularities that we would like to remove."
+- 2026-11-29, item 1, the water surface over the alternating cells (AW: "tell me what the water surface elevation
+  is doing at these locations"). `water_surface_probe_output.txt`, `froude_probe_output.txt` (no cross-valley
+  relief, 70 yr): the water surface is parallel to the valley floor to within 1 % in cells 1 to 3 (slopes 0.0110
+  to 0.0113) and does not alternate; sheet 0.16 to 0.17 m over the floodplain, 0.41 to 0.44 m in the channels.
+  Channel Froude number 0.90 to 0.97 in cells 1 to 4 (floodplain 0.76 to 0.83); dE/dh of the section negative in
+  seven of the top eight cells (-0.06 to -0.44). Normal flow 0.40 m deep on this gravel reaches Fr = 1 at a slope
+  of 0.01219. The solver issued no warning. **My reading that this near-critical flow is what makes the solves
+  fail was tested and is refuted** (`stuck_probe_s0_vh0.txt`, `_vh0.5`, `stuck_probe_s0.03_vh0.txt`; trial
+  `_velocity_head_factor`): with no velocity head in the energy equation the run without relief reaches 107 yr in
+  290 s with 224 failed solves, 176 of them still in the energy row (with the velocity head: 2,000 yr in 246 s);
+  with half of it, 106 yr. What the sampled failed solve shows instead (`stuck_scan_s0.txt`; 70.5 yr): the
+  residual rises along Newton's step from the first 1e-8 of it, smoothly; the solver's Jacobian differs from
+  central differences by 72.8 against a largest entry of 307.5 in the energy row and by 2.36 against 15.5 in the
+  whole-cell row, both at cell 4, whose channel is 4.20 m wide (its least: 4.09 m); and a step built from the
+  differenced Jacobian does not lower the residual either. The residual has a corner at that state: the least
+  width.
+  Relief and the Froude number, one section (cell 2 at 70 yr, depth 0.41 m): channel Froude number 0.96, 0.94,
+  0.91, 0.77 and dE/dh -0.22, -0.17, -0.06, +0.26 at reliefs of 0, 0.05, 0.1, 0.2 m.

@@ -269,6 +269,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
         # the balance of widening and narrowing (``_width_relaxation``).
         self._width_relaxed = False
+        # A trial: the share of the velocity head kept in the specific energy
+        # (1: all of it; 0: the water surface alone drives the flow).
+        self._velocity_head_factor = 1.0
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -468,7 +471,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 Qf = Qf + 0.5 * wk * np.where(
                     dk > 0, c._unit_sediment_discharge(np.where(dk > 0, dk, 1.0), S_p), 0.0)
             Qf = self.intermittency * W * Qf
-        E = h + alpha * u * u / (2.0 * self.g)
+        E = h + self._velocity_head_factor * alpha * u * u / (2.0 * self.g)
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
         relax = self.Xi * Qc / (b * h)                     # X per unit of h - H

@@ -23,6 +23,8 @@ relief, budget, t_log = float(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3
 r = RIVERS["gravel"]; c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
 s = EvolvingChannelSolver(net(r, 2.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 0.07))
 s._floodplain_relief = relief; s._width_relaxed = True
+s._velocity_head_factor = float(__import__("os").environ.get("VELOCITY_HEAD", 1.0))      # trial, 2026-11-29
+print("share of the velocity head kept in the energy equation: %g" % s._velocity_head_factor)
 sec0 = s._section(s.h, s.z_f - s.z_t, s.b)
 s._supply = np.where(s._supply > 0, 2.0 * (sec0["Qc"] + sec0["Qf"]), 0.0)
 n, Hs, tol = s._n, s._seed_height, 1e-6
@@ -58,6 +60,43 @@ while year < 2000 and time.time() - t0 < budget:
                 if t >= t_log and shown < 60:
                     shown += 1
                     print("  fail t %.4f part %.2e its %d norm %.2e in %s of cell %d: %s" % (t, part, s.last_iterations, norm, ROW[k // n], k % n, describe(k % n, zt, zf, h, b)))
+            if t >= t_log and __import__("os").environ.get("SCAN") and res is not None:
+                # along Newton's step from the last iterate: is the residual smooth?
+                from scipy.sparse.linalg import spsolve
+                old3 = (s.z_t, s.z_f, s.b)
+                r0, b0, J = s._reduced(zt, zf, h, b, old3, part * YR, True)
+                step = spsolve(J, -r0); kk = int(np.argmax(np.abs(r0))) % n
+                print("  SCAN at t %.4f, part %.2e: residual %.3e m, largest in %s of cell %d; step: z_t %.2e, z_f %.2e, h %.2e m (largest)" % (
+                    t, part, np.abs(r0).max(), ROW[int(np.argmax(np.abs(r0))) // n], kk, np.abs(step[:n]).max(), np.abs(step[n:2*n]).max(), np.abs(step[2*n:]).max()))
+                print("  fraction of the step | residual norm | widths of cells %d to %d | rate of width change of those cells [m/yr]" % (max(kk - 2, 0), min(kk + 2, n - 1)))
+                sl = slice(max(kk - 2, 0), min(kk + 3, n))
+                for a in [0.0] + [10.0 ** e for e in range(-10, 1)] + [0.02, 0.05, 0.2, 0.5]:
+                    z1, z2, h2 = zt + a * step[:n], zf + a * step[n:2*n], h + a * step[2*n:]
+                    if not np.all(h2 > 0): print("   %.0e: a depth not positive" % a); continue
+                    rr, bb, _ = s._reduced(z1, z2, h2, b, old3, part * YR, False)
+                    if rr is None: print("   %.0e: refused" % a); continue
+                    rate = s._section(h2, z2 - z1, bb, only_width=True)["dbdt"] * YR
+                    print("   %8.1e | %.6e | %s | %s" % (a, np.abs(rr).max(), " ".join("%7.2f" % x for x in bb[sl]), " ".join("%+9.2e" % x for x in rate[sl])))
+                # the solver's Jacobian against differences of the residual, here
+                x = np.concatenate([zt, zf, h]); Ja = J.toarray(); Jd = np.full_like(Ja, np.nan)
+                for jj in range(3 * n):
+                    for e in ((1e-7 if jj < 2 * n else 1e-7 * x[jj]),):
+                        x1 = x.copy(); x1[jj] += e; x2 = x.copy(); x2[jj] -= e
+                        r1 = s._reduced(x1[:n], x1[n:2*n], x1[2*n:], b, old3, part * YR, False)[0]
+                        r2 = s._reduced(x2[:n], x2[n:2*n], x2[2*n:], b, old3, part * YR, False)[0]
+                        if r1 is not None and r2 is not None: Jd[:, jj] = (r1 - r2) / (2 * e)
+                dd = np.abs(Ja - Jd)
+                print("  Jacobian against central differences (step 1e-7): by row block, largest mismatch / largest entry:")
+                for bi in range(3):
+                    blkd = dd[bi * n:(bi + 1) * n]; i2 = np.unravel_index(np.nanargmax(blkd), blkd.shape)
+                    print("    %-10s %.3e / %.3e; worst: row cell %d, column %s of cell %d: solver %+.4e, differences %+.4e" % (
+                        ROW[bi], np.nanmax(blkd), np.abs(Ja[bi * n:(bi + 1) * n]).max(), i2[0], ("z_t", "z_f", "h")[i2[1] // n], i2[1] % n, Ja[bi * n + i2[0], i2[1]], Jd[bi * n + i2[0], i2[1]]))
+                st2 = np.linalg.solve(np.nan_to_num(Jd), -r0)
+                for a in (1e-4, 1e-2, 0.1, 0.5, 1.0):
+                    xx = x + a * st2
+                    rr = s._reduced(xx[:n], xx[n:2*n], xx[2*n:], b, old3, part * YR, False)[0] if np.all(xx[2*n:] > 0) else None
+                    print("    step from the differenced Jacobian, fraction %.0e: residual %s" % (a, "refused" if rr is None else "%.4e" % np.abs(rr).max()))
+                sys.exit(0)
             if part > 2.0 ** -24: part *= 0.5; continue
         else:
             H1 = zf - zt; low = ~closed & (H1 < Hs - 1e-9)
