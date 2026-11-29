@@ -94,3 +94,9 @@ years | wall s | parts | failed solves | retaken to a closing | switches | short
   fail t 90.0000 part 1.41e-03 its 50 norm 1.55e-03 in energy of cell 2: 1 open H-seed +6.27e-01 b 113.66 (least 4.09) phi 0.000 bank/c 1.094 db/dt +1.1 | 2 open H-seed +1.21e-01 b 4.43 (least 4.09) phi 0.955 bank/c 1.488 db/dt +237.7 | 3 open H-seed +4.88e-02 b 55.61 (least 4.09) phi 0.595 bank/c 1.437 db/dt -66.7
   fail t 90.0178 part 1.40e-02 its 38 norm 4.11e+00 in energy of cell 2: 1 open H-seed +6.51e-01 b 113.66 (least 4.09) phi 0.000 bank/c 1.093 db/dt +0.3 | 2 open H-seed +1.13e-01 b 51.62 (least 4.09) phi 0.594 bank/c 1.052 db/dt -169.9 | 3 closed H-seed -4.64e-14 b 44.98 (least 4.09) phi 0.715 bank/c 1.352 db/dt -353.0
   90-95   |   84.0 |    72 |    34 |     9 |    5 | 6.9e-06
+  95-100  |   53.2 |    78 |    31 |    13 |    6 | 6.8e-06
+
+stopped at 100.00 yr after 274 s
+failed solves by cell of the largest residual: {0: 27, 1: 9, 2: 12, 3: 18, 4: 18, 5: 20, 6: 17, 7: 2, 8: 1}
+failed solves by row: {'energy': 93, 'cell': 31}
+steps retaken to a forecast closing, by cell: {np.int64(0): 10, np.int64(2): 27, np.int64(3): 6, np.int64(4): 33, np.int64(5): 3, np.int64(6): 4, np.int64(7): 4, np.int64(8): 5}
