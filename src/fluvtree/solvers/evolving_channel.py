@@ -262,6 +262,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._closed_fixed = None
         self._closed = None
         self._part = None
+        # The exchange between channel and floodplain is taken over the step as
+        # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
+        # times the step, the older way, which at a large Xi or a long step makes
+        # the floodplain's residual enormous at trial states.
+        self._exchange_relaxed = True
         self.last_events = 0
         self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
@@ -443,6 +448,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         q_bed = c._unit_sediment_discharge(R_c, S_c)
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
+        relax = self.Xi * Qc / (b * h)                     # X per unit of h - H
         # width: widening by the bank stress in excess of its threshold, narrowing
         # by the bed load that the bank zone does not carry. The bank the deposit
         # is built over is never lower than the seed's.
@@ -462,6 +468,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         with np.errstate(divide="ignore", invalid="ignore"):
             share = np.where(Qc + Qf > 0, Qf / np.where(Qc + Qf > 0, Qc + Qf, 1.0), 0.0)
         return dict(S=S_f, S_channel=S_c, S_floodplain=S_p, E=E, Qc=Qc, Qf=Qf, X=X,
+                    relax=relax,
                     y=y, dbdt=dbdt,
                     widening=widening, narrowing=narrowing, phi=K_f / Kt,
                     top=top, lift=lift, share=share)
@@ -496,7 +503,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         step across that threshold."""
         s0 = self._section(h, H, b)
         dh = 1e-7 * h
-        keys = ("S", "E", "Qc", "Qf", "X", "phi", "top", "lift", "share")
+        keys = ("S", "E", "Qc", "Qf", "X", "relax", "phi", "top", "lift", "share")
         d = {}
         for name, h1, H1 in (("h", h + dh, H), ("H", h, H + dh)):
             b1 = self._width(h1, H1, b, b_old, dt)
@@ -683,11 +690,29 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         mean_old = (b_old * zt_old + (B - b_old) * zf_old) / B
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
             + c_B * (sf["Qc"] + sf["Qf"] - Q_in)
-        own = sf["Qf"] - Qf_in - Lc * s["X"]
-        # Either the floodplain's balance holds, or the bank is at its lowest, one
-        # grain, and the cell is one surface but for the notch: what the channel
-        # cannot hold is then spread over the valley by the whole-cell balance.
-        F = (zf - zf_old) + c_f * own
+        relaxed = self._exchange_relaxed
+        if relaxed:
+            # The exchange closes the gap between the bank top and the water surface
+            # at the rate rho per time (migration at Xi's rate over the two stores).
+            # Taken over the step as that relaxation, and not as its rate at the end
+            # of the step times the step: with E = exp(-rho dt), the floodplain's
+            # balance without the exchange holds in the share E, and "bank top at
+            # the water surface" in the share 1 - E. E -> 1 is no exchange; E -> 0
+            # is channel and floodplain moving as one (GRLP); to first order in
+            # rho dt it is the balance with the exchange as a rate.
+            own = sf["Qf"] - Qf_in
+            rho_dt = dt * s["relax"] * B / ((1.0 - lam) * b * (B - b))
+            E = np.exp(-rho_dt)
+            gap = np.maximum(H, 0.0) - h
+            F0 = (zf - zf_old) + c_f * own
+            F = F0 * E + (b / B) * gap * (1.0 - E)
+        else:
+            own = sf["Qf"] - Qf_in - Lc * s["X"]
+            # Either the floodplain's balance holds, or the bank is at its lowest,
+            # the seed's, and the cell is one surface but for the notch: what the
+            # channel cannot hold is then spread over the valley by the whole-cell
+            # balance.
+            F = (zf - zf_old) + c_f * own
         a = H - self._seed_height
         mu = self._bound_smoothing
         if mu > 0:       # the lesser of the two, rounded over the height mu
@@ -753,7 +778,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # floodplain balance (and in the floodplain's own width, B - b)
         add(n + nodes, n + nodes, 1.0)
         add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
-                    - c_f * (Lc * d[k]["X"] + self._supply * d[k]["share"]))
+                    - c_f * ((0.0 if relaxed else Lc * d[k]["X"])
+                             + self._supply * d[k]["share"]))
         add_face(n + nodes, nodes, {"Qf": c_f})
         # the floodplain's inflow depends on the face above (its two loads, its
         # phi, and the load above its banks) and on the phi of the face below
@@ -791,6 +817,25 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             (np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
                              for r, v in zip(rows, vals)]),
              (np.concatenate(rows), np.concatenate(cols))), shape=(3 * n, 3 * n))
+        if relaxed:             # the rows above are those of F0: F = F0 E + ...
+            scale = np.ones(3 * n)
+            scale[n + nodes] = E
+            A = F0 - (b / B) * gap                         # dF / dE
+            c_rho = dt * B / (1.0 - lam)
+
+            def extra(k):
+                d_rho = c_rho * (d[k]["relax"] / (b * (B - b))
+                                 - s["relax"] * (B - 2.0 * b) / (b * (B - b)) ** 2
+                                 * d[k]["b"])
+                d_gap = (H > 0).astype(float) if k == "H" else -np.ones(n)
+                return (-A * E * d_rho + (b / B) * (1.0 - E) * d_gap
+                        + gap * (1.0 - E) / B * d[k]["b"])
+            eH, eh = extra("H"), extra("h")
+            J = sparse.diags(scale) @ J + sparse.csr_matrix(
+                (np.concatenate([-eH, eH, eh]),
+                 (np.concatenate([n + nodes] * 3),
+                  np.concatenate([nodes, n + nodes, 2 * n + nodes]))),
+                shape=(3 * n, 3 * n))
         if np.any(w_a > 0):     # the bound's share of those rows reads H - H_seed:
             keep = np.ones(3 * n)                          # -1 on z_t, +1 on z_f
             keep[n + nodes] = 1.0 - w_a
