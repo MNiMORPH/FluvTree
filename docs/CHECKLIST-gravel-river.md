@@ -89,3 +89,11 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   the law integrated finely gives 120.9 m, and over 10 yr from 250 m it has three roots (94.4, 188.7, 221.7 m;
   fine integration 230.9 m); the relaxation b_eq + (b0 - b_eq) exp(-dt G(b0) / (b_eq - b0)) gives 134.2 m and
   234.9 m, one answer always.
+- 2026-11-29, item 1, AW: two reasons for which no channel forms. Too wide: the channel with its banks at their
+  strength would be as wide as the valley ("it's just all floodplain still"; an existing channel under
+  wall-to-wall flow persists until it is erased). Too narrow: "no stable channel that can hold exactly its
+  critical stress on its banks ... so impossibly narrow that the hydraulic radius would not allow it."
+  `analysis-gravel-threshold/too_narrow_output.txt` (gravel, 30 mm, with the hydraulic radius): a rectangle's
+  hydraulic radius is largest at twice as wide as deep, so a threshold channel needs Q >= 8 K S**0.5 R***(8/3),
+  R* = (1 + epsilon) tau*_c R D / S; this least discharge goes as S**(-13/6). At S = 0.005: 4.54 m3/s. For
+  Q = 100 m3/s: none below S = 0.00120 (too narrow), none above S = 0.01927 (as wide as the 500 m valley).
