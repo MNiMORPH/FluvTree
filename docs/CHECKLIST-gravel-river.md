@@ -250,4 +250,12 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   m3/s, valley 500 m, slope 0.005, channel 93 m, depth solved; computed in the session, not saved as a file):
   floodplain's share of the section's load at a bank of 0.10 m: 0.1134 with no relief, 0.1384 at 0.03 m, 0.3994
   at 0.1 m, 0.8599 at 0.2 m; at a bank of 0.30 m: 0.0003, 0.0004, 0.0027, 0.0325; at 0.63 m: 0 in all.
+- 2026-11-29, the capacity rule with 0.1 m of relief: slow or failed? (AW). Slow: no solve was accepted
+  unconverged. `head_capacity_s0.1.txt` (150 s, alone, to 12.8 yr): failed solves by year: 4 in year 0, none in
+  years 1 to 7 (one solve a year, 3 iterations), then 23, 23, 20, 21 in years 8, 10, 11, 12. The head channel
+  does not fill: bank 0.043 to 0.049 m through year 8, with 0.78 to 0.93 of the water over the floodplain, while
+  its width falls from 85.65 m (1 yr) to 24.55 m (8 yr) and 8.93 m (8.69 yr); the failures begin there. After
+  that the width goes back and forth (47.69 m at 9 yr, 22.00 at 10, 28.31 at 11, 25.06 at 12), and at 12.34 yr
+  the head's bank is 0.205 m with the bank of cell 1 down to 0.139 m, back to 0.081 and 0.375 m by 12.43 yr.
+  With no relief under the same rule the two head cells end without a channel.
 
