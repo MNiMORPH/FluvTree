@@ -1,0 +1,83 @@
+What arrives in, and leaves, the notch of a closed cell?
+Gravel test river, tapered transport, Xi = 0.01, banks 0.07 yr, flat floodplain,
+supply twice the initial channel's load; the solver's own stepping to 80 yr, then
+quarter-year steps to 82 yr (cell 3 is closed from 79.57 to 81.56 yr in
+flicker_probe_output.txt). At each time, for every closed cell and the cell above
+it: the loads [m3/s] crossing its upstream and downstream faces in the channel and
+over the floodplain, what the arrival rule moves sideways inside the cell, and the
+exchange by migration; and F, the floodplain's balance over the step (the cell
+reopens where F < 0).
+Run: PYTHONPATH=../../src python notch_budget.py
+t = 80.00 yr; supply 0.02528 m3/s; cells closed: [3]
+  cell  2 (open; width 102.11 m, bank 2.752 m, depth 0.529 m, water over floodplain 0.000):
+     crossing the face above: channel 4.253e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 4.253e-02, floodplain 0.000e+00
+     crossing the face below: channel 6.436e-02, floodplain 0.000e+00; exchange channel to floodplain -1.704e-02
+     channel: in less out -4.797e-03; floodplain: in less out -1.704e-02; whole cell -2.183e-02 m3/s
+  cell  3 (closed; width   4.09 m, bank 0.205 m, depth 0.387 m, water over floodplain 0.972):
+     crossing the face above: channel 6.436e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 6.436e-02, floodplain 0.000e+00
+     crossing the face below: channel 1.918e-02, floodplain 2.778e-03; exchange channel to floodplain 2.117e-03
+     channel: in less out +4.306e-02; floodplain: in less out -6.608e-04; whole cell +4.240e-02 m3/s; F over the last step +3.005e-02 m
+t = 80.25 yr; supply 0.02528 m3/s; cells closed: [3]
+  cell  2 (open; width 110.86 m, bank 2.362 m, depth 0.511 m, water over floodplain 0.000):
+     crossing the face above: channel 3.783e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 3.783e-02, floodplain 0.000e+00
+     crossing the face below: channel 4.986e-02, floodplain 0.000e+00; exchange channel to floodplain -1.012e-02
+     channel: in less out -1.906e-03; floodplain: in less out -1.012e-02; whole cell -1.203e-02 m3/s
+  cell  3 (closed; width   4.09 m, bank 0.205 m, depth 0.387 m, water over floodplain 0.972):
+     crossing the face above: channel 4.986e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 4.986e-02, floodplain 0.000e+00
+     crossing the face below: channel 1.939e-02, floodplain 3.578e-03; exchange channel to floodplain 2.069e-03
+     channel: in less out +2.840e-02; floodplain: in less out -1.509e-03; whole cell +2.689e-02 m3/s; F over the last step +2.032e-02 m
+t = 80.50 yr; supply 0.02528 m3/s; cells closed: [3]
+  cell  2 (open; width 115.42 m, bank 2.042 m, depth 0.504 m, water over floodplain 0.000):
+     crossing the face above: channel 3.480e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 3.480e-02, floodplain 0.000e+00
+     crossing the face below: channel 4.198e-02, floodplain 0.000e+00; exchange channel to floodplain -6.713e-03
+     channel: in less out -4.659e-04; floodplain: in less out -6.713e-03; whole cell -7.179e-03 m3/s
+  cell  3 (closed; width   4.09 m, bank 0.205 m, depth 0.387 m, water over floodplain 0.972):
+     crossing the face above: channel 4.198e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 4.198e-02, floodplain 0.000e+00
+     crossing the face below: channel 1.958e-02, floodplain 4.071e-03; exchange channel to floodplain 2.035e-03
+     channel: in less out +2.037e-02; floodplain: in less out -2.037e-03; whole cell +1.834e-02 m3/s; F over the last step +1.486e-02 m
+t = 80.75 yr; supply 0.02528 m3/s; cells closed: [3]
+  cell  2 (open; width 117.60 m, bank 1.779 m, depth 0.502 m, water over floodplain 0.000):
+     crossing the face above: channel 3.279e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 3.279e-02, floodplain 0.000e+00
+     crossing the face below: channel 3.740e-02, floodplain 0.000e+00; exchange channel to floodplain -4.800e-03
+     channel: in less out +1.868e-04; floodplain: in less out -4.800e-03; whole cell -4.613e-03 m3/s
+  cell  3 (closed; width   4.09 m, bank 0.205 m, depth 0.388 m, water over floodplain 0.972):
+     crossing the face above: channel 3.740e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 3.740e-02, floodplain 0.000e+00
+     crossing the face below: channel 1.973e-02, floodplain 4.331e-03; exchange channel to floodplain 2.002e-03
+     channel: in less out +1.567e-02; floodplain: in less out -2.329e-03; whole cell +1.334e-02 m3/s; F over the last step +1.163e-02 m
+t = 81.00 yr; supply 0.02528 m3/s; cells closed: [3]
+  cell  2 (open; width 118.28 m, bank 1.562 m, depth 0.503 m, water over floodplain 0.000):
+     crossing the face above: channel 3.143e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 3.143e-02, floodplain 0.000e+00
+     crossing the face below: channel 3.459e-02, floodplain 0.000e+00; exchange channel to floodplain -3.615e-03
+     channel: in less out +4.599e-04; floodplain: in less out -3.615e-03; whole cell -3.155e-03 m3/s
+  cell  3 (closed; width   4.09 m, bank 0.205 m, depth 0.388 m, water over floodplain 0.972):
+     crossing the face above: channel 3.459e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 3.459e-02, floodplain 0.000e+00
+     crossing the face below: channel 1.987e-02, floodplain 4.430e-03; exchange channel to floodplain 1.968e-03
+     channel: in less out +1.275e-02; floodplain: in less out -2.462e-03; whole cell +1.028e-02 m3/s; F over the last step +9.648e-03 m
+t = 81.25 yr; supply 0.02528 m3/s; cells closed: [3]
+  cell  2 (open; width 118.04 m, bank 1.381 m, depth 0.506 m, water over floodplain 0.000):
+     crossing the face above: channel 3.048e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 3.048e-02, floodplain 0.000e+00
+     crossing the face below: channel 3.273e-02, floodplain 8.132e-22; exchange channel to floodplain -2.811e-03
+     channel: in less out +5.635e-04; floodplain: in less out -2.811e-03; whole cell -2.247e-03 m3/s
+  cell  3 (closed; width   4.09 m, bank 0.205 m, depth 0.388 m, water over floodplain 0.972):
+     crossing the face above: channel 3.273e-02, floodplain 8.132e-22; arriving after sideways transfer: channel 3.273e-02, floodplain 8.132e-22
+     crossing the face below: channel 2.000e-02, floodplain 4.423e-03; exchange channel to floodplain 1.932e-03
+     channel: in less out +1.080e-02; floodplain: in less out -2.492e-03; whole cell +8.305e-03 m3/s; F over the last step +8.341e-03 m
+t = 81.50 yr; supply 0.02528 m3/s; cells closed: []
+t = 81.75 yr; supply 0.02528 m3/s; cells closed: [4]
+  cell  3 (open; width  91.95 m, bank 3.176 m, depth 0.543 m, water over floodplain 0.000):
+     crossing the face above: channel 5.276e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 5.276e-02, floodplain 0.000e+00
+     crossing the face below: channel 9.802e-02, floodplain 0.000e+00; exchange channel to floodplain -3.399e-02
+     channel: in less out -1.127e-02; floodplain: in less out -3.399e-02; whole cell -4.526e-02 m3/s
+  cell  4 (closed; width   4.09 m, bank 0.205 m, depth 0.383 m, water over floodplain 0.971):
+     crossing the face above: channel 9.802e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 9.802e-02, floodplain 0.000e+00
+     crossing the face below: channel 1.604e-02, floodplain 2.730e-03; exchange channel to floodplain 2.553e-03
+     channel: in less out +7.943e-02; floodplain: in less out -1.774e-04; whole cell +7.925e-02 m3/s; F over the last step +4.511e-02 m
+t = 82.00 yr; supply 0.02528 m3/s; cells closed: [4]
+  cell  3 (open; width 107.43 m, bank 2.697 m, depth 0.508 m, water over floodplain 0.000):
+     crossing the face above: channel 4.518e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 4.518e-02, floodplain 0.000e+00
+     crossing the face below: channel 6.679e-02, floodplain 0.000e+00; exchange channel to floodplain -1.722e-02
+     channel: in less out -4.397e-03; floodplain: in less out -1.722e-02; whole cell -2.161e-02 m3/s
+  cell  4 (closed; width   4.09 m, bank 0.205 m, depth 0.384 m, water over floodplain 0.972):
+     crossing the face above: channel 6.679e-02, floodplain 0.000e+00; arriving after sideways transfer: channel 6.679e-02, floodplain 0.000e+00
+     crossing the face below: channel 1.591e-02, floodplain 4.592e-03; exchange channel to floodplain 2.449e-03
+     channel: in less out +4.843e-02; floodplain: in less out -2.143e-03; whole cell +4.629e-02 m3/s; F over the last step +2.428e-02 m
