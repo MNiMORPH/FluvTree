@@ -1,3 +1,6 @@
+> **2026-11-29: the seed described below no longer exists.** A cell whose channel fills has no channel; one
+> forms again as the smallest channel that does not heal (`CHECKLIST-gravel-river.md`, log of that date).
+
 # A channel that fills: what the sand benchmark showed, and what was done about it
 
 **2026-11-28, later: the smallest channel a cell keeps is no longer one grain deep and two wide.** It is the seed: as deep as the roughness height that the floodplain's Manning's n implies and 20 times as wide (AW; `analysis-gravel-threshold/DIAGNOSIS.md`). Where this note says "one grain", read "the seed's depth"; its runs predate the change.

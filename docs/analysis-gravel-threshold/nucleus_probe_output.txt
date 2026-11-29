@@ -1,0 +1,63 @@
+The smallest channel that can exist in a valley floor with no channel.
+Gravel test river (Q 100 m3/s, valley 500 m, D 30 mm, tapered transport,
+Xi = 0.01 so k_n = 0.08, banks of widening time 0.07 yr, no bank taper, no
+cross-valley relief). One section with a flat floor at the friction slope S; a
+rectangular channel of bank height H and width b is cut into it and the flow
+divides by conveyance, so the channel has its share of the water. G is the rate
+of change of the width, widening less narrowing [m/yr], with the seed's height
+taken out of the bank laws (seed_height 1e-12 m). For each S: the depth of the
+sheet of water with no channel; then for each H the largest G over widths from 2 H
+to 0.99 of the valley, and the width at which it occurs; then the smallest H of
+the scan at which some width has G >= 0 (the smallest channel that does not
+heal), its widths of balance, and its share of the water.
+Run: PYTHONPATH=../../src python nucleus_probe.py
+
+S = 0.0030: sheet 0.267 m deep with no channel; Shields stress of the sheet over the banks' threshold: 0.272
+   H 0.0010 m: largest G -5.227e-01 m/yr at b = 495.00 m
+   H 0.0040 m: largest G -1.314e-01 m/yr at b = 495.00 m
+   H 0.0158 m: largest G -3.314e-02 m/yr at b = 495.00 m
+   H 0.0631 m: largest G -8.445e-03 m/yr at b = 495.00 m
+   H 0.2512 m: largest G -2.195e-03 m/yr at b = 495.00 m
+   H 1.0000 m: largest G +4.835e+02 m/yr at b = 2.00 m
+   H 3.9811 m: largest G +4.135e+03 m/yr at b = 7.96 m
+   smallest channel that does not heal: H = 0.7943 m; G >= 0 for widths 1.59 to 11.93 m; its share of the water 0.032 to 0.226; depth in it 1.026 m
+
+S = 0.0050: sheet 0.229 m deep with no channel; Shields stress of the sheet over the banks' threshold: 0.389
+   H 0.0010 m: largest G -1.306e+01 m/yr at b = 495.00 m
+   H 0.0040 m: largest G -3.284e+00 m/yr at b = 495.00 m
+   H 0.0158 m: largest G -8.287e-01 m/yr at b = 495.00 m
+   H 0.0631 m: largest G -2.116e-01 m/yr at b = 495.00 m
+   H 0.2512 m: largest G -5.487e-02 m/yr at b = 495.00 m
+   H 1.0000 m: largest G +2.030e+03 m/yr at b = 2.00 m
+   H 3.9811 m: largest G +5.601e+03 m/yr at b = 7.96 m
+   smallest channel that does not heal: H = 0.4467 m; G >= 0 for widths 0.89 to 8.94 m; its share of the water 0.011 to 0.105; depth in it 0.663 m
+
+S = 0.0080: sheet 0.199 m deep with no channel; Shields stress of the sheet over the banks' threshold: 0.541
+   H 0.0010 m: largest G -2.523e+02 m/yr at b = 495.00 m
+   H 0.0040 m: largest G -6.345e+01 m/yr at b = 495.00 m
+   H 0.0158 m: largest G -1.602e+01 m/yr at b = 495.00 m
+   H 0.0631 m: largest G -4.099e+00 m/yr at b = 495.00 m
+   H 0.2512 m: largest G -1.060e+00 m/yr at b = 495.00 m
+   H 1.0000 m: largest G +4.147e+03 m/yr at b = 2.00 m
+   H 3.9811 m: largest G +7.028e+03 m/yr at b = 7.96 m
+   smallest channel that does not heal: H = 0.3162 m; G >= 0 for widths 0.63 to 50.99 m; its share of the water 0.006 to 0.425; depth in it 0.468 m
+
+S = 0.0110: sheet 0.181 m deep with no channel; Shields stress of the sheet over the banks' threshold: 0.676
+   H 0.0010 m: largest G -1.876e+03 m/yr at b = 495.00 m
+   H 0.0040 m: largest G -4.719e+02 m/yr at b = 495.00 m
+   H 0.0158 m: largest G -1.192e+02 m/yr at b = 495.00 m
+   H 0.0631 m: largest G -3.055e+01 m/yr at b = 495.00 m
+   H 0.2512 m: largest G +1.523e+01 m/yr at b = 0.50 m
+   H 1.0000 m: largest G +6.073e+03 m/yr at b = 2.00 m
+   H 3.9811 m: largest G +8.014e+03 m/yr at b = 7.96 m
+   smallest channel that does not heal: H = 0.2512 m; G >= 0 for widths 0.50 to 12.38 m; its share of the water 0.004 to 0.102; depth in it 0.423 m
+
+S = 0.0150: sheet 0.165 m deep with no channel; Shields stress of the sheet over the banks' threshold: 0.840
+   H 0.0010 m: largest G -1.324e+04 m/yr at b = 495.00 m
+   H 0.0040 m: largest G -3.331e+03 m/yr at b = 495.00 m
+   H 0.0158 m: largest G -8.419e+02 m/yr at b = 495.00 m
+   H 0.0631 m: largest G -2.161e+02 m/yr at b = 495.00 m
+   H 0.2512 m: largest G +1.795e+02 m/yr at b = 0.50 m
+   H 1.0000 m: largest G +8.411e+03 m/yr at b = 2.00 m
+   H 3.9811 m: largest G +8.959e+03 m/yr at b = 7.96 m
+   smallest channel that does not heal: H = 0.2512 m; G >= 0 for widths 0.50 to 149.27 m; its share of the water 0.005 to 0.867; depth in it 0.312 m

@@ -7,14 +7,16 @@ gives the channel a bed of its own. Each cell has
 
 - a **thalweg** ``z_t`` (the channel bed, continuous along the river, which the water
   flows over), a **floodplain** ``z_f``, and a **channel width** ``b``; the bank
-  height is ``H = z_f - z_t`` and the valley width ``B`` is given. The channel
-  never disappears: a cell whose channel fills keeps a **seed**, a notch that
-  stands for the relief of the floodplain's surface (``seed_height``, by default
-  the roughness height that the floodplain's flow resistance implies, and 20
-  times as wide), from which the river cuts in again. No bank is lower than the
-  seed's and no channel narrower than the seed or than twice its bank height. A
-  channel that has filled is that notch, and the rest of its cell is one
-  surface, over which the whole-cell balance spreads what the notch cannot hold;
+  height is ``H = z_f - z_t`` and the valley width ``B`` is given. A cell need
+  not have a channel (AW, 2026-11-29): one whose channel has filled, has become
+  as wide as its valley, or has become as narrow as twice its bank height is one
+  surface (``z_t = z_f``), and what it cannot pass on is spread over the valley
+  by the whole-cell balance. A channel forms in such a cell where more bed
+  material leaves it than arrives, as the smallest channel that does not heal
+  there: the lowest bank at which, with the channel's own share of the water,
+  some width has widening no less than narrowing, at the widest such width
+  (``_nucleus``). It is cut out of the floor, and the floor raised by what is
+  cut, between two steps. There is no seed channel;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
   of flow. The state of a cell is that of its center, and the channel changes
@@ -134,16 +136,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         excess of the closure's critical bank stress (docs/NOTE-widening-coefficient.md).
         Required; it has no default. Near its equilibrium the width relaxes with
         the time ``b / (1.2 k_w tau_c)``.
-    seed_height, seed_aspect : float, optional
-        The smallest channel that a cell keeps when its channel fills: the seed
-        from which the river cuts in again. It stands for the relief of the
-        floodplain's surface and is not a channel that carries the river.
-        ``seed_height`` [m] is its bank height; default: the roughness height of
-        the floodplain that its flow resistance implies,
-        ``k_s = (8.1 g**0.5 n)**6`` with ``n`` the floodplain's Manning's n (the
-        Manning-Strickler relation). ``seed_aspect`` is its width over its height
-        (default 20, a first guess). No bank is lower than the seed's, and no
-        channel narrower than the seed nor than twice its own bank height.
     bank_taper_exponent : float, optional
         Default (``None``): the banks do not retreat at or below their critical
         stress. With an exponent ``p > 1`` the excess bank stress, in place of
@@ -187,7 +179,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
-                 seed_height=None, seed_aspect=20.0, g=9.805):
+                 g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -226,15 +218,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
-        # the smallest channel a cell keeps, the seed of reincision: its bank
-        # height (default: the roughness height of the floodplain, from its flow
-        # resistance by the Manning-Strickler relation u / u* = 8.1 (h / k_s)**(1/6))
-        # and its width as a multiple of that height
-        self._seed_height = float((8.1 * self.g ** 0.5 / self._Kfp) ** 6
-                                  if seed_height is None else seed_height)
-        self._seed_aspect = float(seed_aspect)
-        if not (self._seed_height > 0 and self._seed_aspect > 0):
-            raise ValueError("seed_height and seed_aspect must be positive")
         # Two trials, off (docs/analysis-gravel-threshold/DIAGNOSIS.md: neither
         # lowered the count of failed solves): the bound on the bank height coming
         # on over this height [m], and narrowing fading towards the least width
@@ -250,7 +233,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._narrowing_explicit = False
         # A trial: the width equation taken in this many parts of the step.
         self._width_substeps = 1
-        # Which cells are closed (bank held at the seed's height) is decided
+        # Which cells are closed (no channel: one surface, bank height zero) is decided
         # between steps and held through each solve (``_march``; AW, 2026-11-29),
         # and a step that meets a closing ends at the time forecast for it.
         # ``_closed`` is that state and ``_closed_fixed`` what a solve uses.
@@ -260,19 +243,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._closed_fixed = None
         self._closed = None
         self._part = None
-        # A trial (AW, 2026-11-29): a closed cell carries the width of the channel
-        # it would cut, the closure's with its banks at their threshold on the
-        # valley floor's slope, with no bank laws acting; and it reopens into
-        # that width, and only where that channel fits the valley.
-        self._closed_width_threshold = False
-        self._b_closed = None
-        # A trial (AW, 2026-11-29): no seed. A cell whose channel has filled is one
-        # surface (bank height zero; no bank laws; it carries the width that a
-        # channel would have there). A channel forms again where the cell is
-        # cutting down and a channel can exist: the closure's threshold channel
-        # fits the valley, and the width at which widening equals narrowing is no
-        # narrower than twice its depth. It is born at that width.
-        self._reform = False
+        # There is no seed (AW, 2026-11-29). A cell with no channel is one surface.
+        # A channel is erased when it has filled, when it is as wide as its valley,
+        # or when it is as narrow as twice its bank height; one forms where a cell
+        # with none is cutting down, as the smallest channel that does not heal
+        # there (``_nucleus``). ``last_births`` and ``last_erased`` count these in
+        # the last call of ``evolve``'s step.
+        self.last_births = 0
+        self.last_erased = 0
+        self._fill_rate = None
+        self._net_accepted = None
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
         # the balance of widening and narrowing (``_width_relaxation``).
         self._width_relaxed = False
@@ -450,9 +430,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                S_f)
         q_bed = c._unit_sediment_discharge(R_c, S_c)
         # width: widening by the bank stress in excess of its threshold, narrowing
-        # by the bed load that the bank zone does not carry. The bank the deposit
-        # is built over is never lower than the seed's.
-        Hb = np.maximum(Hp, self._seed_height)
+        # by the bed load that the bank zone does not carry (1e-9 m: a guard for
+        # the division where there is no bank, in cells whose width is given).
+        Hb = np.maximum(Hp, 1e-9)
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
             * self._bank_excess(tau_beta)                   # per unit k_w
@@ -494,50 +474,33 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     top=top, lift=lift, share=share)
 
     def _least_width(self, H):
-        """The least width of a channel with bank height ``H``: the seed's width,
-        and never less than twice the bank height. With ``_reform`` there is no
-        seed: twice the bank height, or twice the floodplain's roughness height
-        where the bank is lower than that."""
-        if self._reform:
-            return 2.0 * np.maximum(H, self._seed_height)
-        return np.maximum(2.0 * np.maximum(H, 0.0),
-                          self._seed_aspect * self._seed_height)
+        """The least width of a channel with bank height ``H``: twice that height."""
+        return 2.0 * np.maximum(H, 0.0)
 
-    @property
-    def _closed_height(self):
-        """The bank height at which a cell is closed: the seed's, or none at all
-        (``_reform``: a closed cell is one surface)."""
-        return 0.0 if self._reform else self._seed_height
-
-    def _balance_width(self, S):
-        """The width at which widening equals narrowing for bankfull normal flow on
-        the slopes ``S`` (the search of :meth:`_read_initial_channel`), and whether
-        there is one no narrower than twice its depth."""
-        c = self.closure
-        b_hi = np.minimum(c.channel_width(self._Qn, S), 0.999 * self._Bn)
-
-        def rate(b):
-            h = c.flow_depth_fixed_width(self._Qn, S, b)
-            return self._section(h, h, b, only_width=True)["dbdt"], h
-
-        lo, hi = b_hi.copy(), b_hi.copy()
-        found = rate(b_hi)[0] > 0
-        if self.bank_taper_exponent is not None:
-            hi = np.where(found, 0.999 * self._Bn, hi)
-        for f in 10.0 ** (-4.0 * np.arange(1, 101) / 100.0):
-            if found.all():
-                break
-            trial = f * b_hi
-            g, h = rate(trial)
-            new = ~found & (trial >= 2.0 * h) & (g > 0)
-            lo = np.where(new, trial, lo)
-            hi = np.where(found | new, hi, trial)
-            found |= new
-        for _ in range(50):
-            mid = np.sqrt(lo * hi)
-            up = rate(mid)[0] > 0
-            lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
-        return hi, found
+    def _nucleus(self, j, S):
+        """The smallest channel that does not heal in cell ``j``, which has none:
+        a rectangular channel cut into the valley floor, with its share of the
+        water by conveyance at the friction slope ``S``. Bank heights are scanned
+        upwards from a hundredth of the depth of the water over the floor; at the
+        first at which some width from twice the bank height to 0.99 of the
+        valley's has banks that retreat (stress above their threshold) and
+        widening no less than narrowing, the channel is that bank height at the
+        widest such width (the balance that holds). Returns bank
+        height, width and flow depth, or ``None``: no such channel up to thirty
+        times the water's depth, or the widest is the valley's."""
+        Q, B, y0 = self._Qn[j], self._Bn[j], self.h[j]
+        for H in y0 * 10.0 ** np.linspace(-2.0, 1.5, 36):
+            bs = np.exp(np.linspace(np.log(2.0 * H), np.log(0.99 * B), 120))
+            if not bs[0] < bs[-1]:
+                return None
+            o = np.ones_like(bs)
+            h = self._face_depth(H * o, bs, B * o, Q * o, S * o, (y0 + H) * o)
+            sec = self._section(h, H * o, bs, Q=Q * o, B=B * o, only_width=True)
+            pos = np.flatnonzero((sec["dbdt"] >= 0) & (sec["widening"] > 0))
+            if pos.size:
+                k = pos[-1]
+                return None if k == bs.size - 1 else (H, bs[k], h[k])
+        return None
 
     def _bank_excess(self, tau_beta):
         """The bank stress in excess of its threshold, to which widening is
@@ -780,12 +743,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             F = F0 * phi + u * (1.0 - phi) - u_old * (E - phi)
         else:
             own = sf["Qf"] - Qf_in - Lc * s["X"]
-            # Either the floodplain's balance holds, or the bank is at its lowest,
-            # the seed's, and the cell is one surface but for the notch: what the
-            # channel cannot hold is then spread over the valley by the whole-cell
-            # balance.
+            # Either the floodplain's balance holds, or the cell has no channel and
+            # is one surface (bank height zero): what arrives is then spread over
+            # the valley by the whole-cell balance.
             F = (zf - zf_old) + c_f * own
-        a = H - self._closed_height
+        a = H
         self._last_net = sf["Qc"] + sf["Qf"] - Q_in        # leaving less arriving
         mu = self._bound_smoothing
         if mu > 0:       # the lesser of the two, rounded over the height mu
@@ -794,7 +756,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             w_a = 0.5 * (1.0 - (a - F) / root)             # weight of the bound
             closed = None
         else:
-            # which cells are at the seed is decided here, at every trial state,
+            # which cells have no channel is decided here, at every trial state,
             # or, as a trial, held through the solve (``_closed_fixed``)
             closed = (a < F) if self._closed_fixed is None else self._closed_fixed
             R_f = np.where(closed, a, F)
@@ -910,7 +872,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  (np.concatenate([n + nodes] * 3),
                   np.concatenate([nodes, n + nodes, 2 * n + nodes]))),
                 shape=(3 * n, 3 * n))
-        if np.any(w_a > 0):     # the bound's share of those rows reads H - H_seed:
+        if np.any(w_a > 0):     # the bound's share of those rows reads H:
             keep = np.ones(3 * n)                          # -1 on z_t, +1 on z_f
             keep[n + nodes] = 1.0 - w_a
             J = sparse.diags(keep) @ J + sparse.csr_matrix(
@@ -937,6 +899,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_substeps = 0
             self.last_substep_lengths = []
             self.last_events = 0
+            self.last_births = 0
+            self.last_erased = 0
             if self._switch_between_steps:
                 self._march(dt, tol, max_iter)
             else:
@@ -945,71 +909,86 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._advance_clock(int(nt) * dt)
 
     def _march(self, dt, tol, max_iter):
-        """One step of length ``dt`` with each cell's open or closed state held
-        through every solve (``_switch_between_steps``), in parts whose length is
-        managed here: halved after a failed solve, ended at the time forecast for a
-        channel's closing, doubled after a part that went through; the length in
-        use is kept for the next step."""
-        Hs = self._closed_height
+        """One step of length ``dt`` with each cell's state (a channel, or none)
+        held through every solve, in parts whose length is managed here: halved
+        after a failed solve, or cut to just short of the time forecast for a
+        channel to fill (from the rate at which its banks fell over the part
+        before) where that is sooner, doubled
+        after a part that went through; the length in use is kept for the next
+        step. Between parts, channels are erased and formed:
+
+        - erased, where the bank is lower than 0.1 mm, the channel as wide as 0.99
+          of its valley, or as narrow as twice its bank height: thalweg and
+          floodplain are put at their mean over the valley, which conserves the
+          bed material, and the water surface stays;
+        - formed, where a cell with none had more bed material leaving than
+          arriving over the last part and its floodplain balance would deepen a
+          channel: the smallest channel that does not heal (:meth:`_nucleus`), cut
+          out of the floor with the floor raised by what is cut."""
+        B = self._Bn
         if self._closed is None:
-            self._closed = (self.z_f - self.z_t) <= Hs * (1.0 + 1e-9)
+            self._closed = (self.z_f - self.z_t) <= 0.0
         left = float(dt)
         part = min(self._part or dt, dt)
         while left > 1e-12 * dt:
             part = min(part, left)
-            if self._closed_width_threshold or self._reform:
-                # the channel that a closed cell would cut: the closure's, with its
-                # banks at their threshold on the valley floor's slope at the start
-                # of the part; none where that channel would not fit the valley
-                z_d = np.where(self._down < 0, self.z_bl,
-                               self.z_f[np.maximum(self._down, 0)])
-                S_fl = np.maximum((self.z_f - z_d) / self._Ldown, 1e-9)
-                b_thr = self.closure.channel_width(self._Qn, S_fl)
-                self._fits = np.isfinite(b_thr) & (b_thr < 0.9 * self._Bn)
-                self._b_closed = np.minimum(np.where(np.isfinite(b_thr), b_thr,
-                                                     0.9 * self._Bn), 0.9 * self._Bn)
-                if self._reform:
-                    # its width is the one at which widening equals narrowing
-                    # there; no channel where there is none twice as wide as deep
-                    b_bal, exists = self._balance_width(S_fl)
-                    self._fits = self._fits & exists
-                    self._b_closed = np.where(self._fits, b_bal, self._b_closed)
-            self._closed_fixed = self._closed.copy()
+            if self._net_accepted is not None:
+                born = np.flatnonzero(self._closed & (self._F_ok < 0)
+                                      & (self._net_accepted > 0))
+                self._net_accepted = None                  # asked once per part
+                if born.size:
+                    S = self._section(self.h, self.z_f - self.z_t, self.b)["S"]
+                    zt, zf, h, b = (a.copy() for a in (self.z_t, self.z_f, self.h, self.b))
+                    for j in born:
+                        nucleus = self._nucleus(j, S[j])
+                        if nucleus is None:
+                            continue
+                        H, b[j], h[j] = nucleus
+                        zf[j] += H * b[j] / B[j]
+                        zt[j] = zf[j] - H
+                        self._closed[j] = False
+                        self.last_births += 1
+                        self.last_events += 1
+                    self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
+                    self._fill_rate = None
             H0 = self.z_f - self.z_t
+            self._closed_fixed = self._closed.copy()
             zt, zf, h, b, ok, norm = self._newton(part, tol, max_iter)
             if not ok:
                 if part > dt * 2.0 ** -24:
-                    part *= 0.5
+                    # to just short of the time forecast for a channel to fill,
+                    # where that is sooner than half the part; else half the part
+                    short = 0.5 * part
+                    if self._fill_rate is not None:
+                        fills = ~self._closed & (self._fill_rate > 0)
+                        if fills.any():
+                            short = min(short, 0.98 * float(np.min(
+                                H0[fills] / self._fill_rate[fills])))
+                    part = max(short, dt * 2.0 ** -25)
                     continue
                 warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
                               "result may be under-converged." % (tol, norm),
                               RuntimeWarning)
-            else:
-                H1 = zf - zt
-                low = ~self._closed & (H1 < Hs - 1e-9)   # an open channel below the seed
-                if low.any():
-                    self.last_events += 1
-                    frac = float(np.min((H0[low] - Hs) / (H0[low] - H1[low])))
-                    near = low & (H0 - Hs < 1e-4)
-                    if frac < 1e-6 and near.any():       # at the seed already: closed
-                        self._closed = self._closed | near
-                    elif frac < 1e-6:
-                        part *= 0.5
-                    else:
-                        part *= 0.98 * frac              # to the forecast closing
-                    continue
             self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
             self.last_substeps += 1
             self.last_substep_lengths.append(part)
             if ok:
                 H1 = zf - zt
-                newly = ~self._closed & (H1 - Hs < 1e-4) & (H1 < H0)
-                reopen = self._closed & (self._F_accepted < 0)
-                if self._closed_width_threshold or self._reform:
-                    reopen = reopen & self._fits           # no channel that does not fit
-                if self._reform:                           # and only a cell cutting down
-                    reopen = reopen & (self._net_accepted > 0)
-                self._closed = (self._closed | newly) & ~reopen
+                self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / part)
+                self._F_ok = self._F_accepted.copy()
+                self._net_accepted = self._last_net_ok.copy()
+                erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
+                                         | (b <= 2.0 * H1 * (1.0 + 1e-3)))
+                if erase.any():
+                    mean = (b * zt + (B - b) * zf) / B
+                    surface = zt + h
+                    self.z_t = np.where(erase, mean, zt)
+                    self.z_f = np.where(erase, mean, zf)
+                    self.h = np.where(erase, np.maximum(surface - mean, 1e-6), h)
+                    self.b = np.where(erase, np.minimum(b, 0.99 * B), b)
+                    self._closed = self._closed | erase
+                    self.last_erased += int(erase.sum())
+                    self.last_events += int(erase.sum())
             self._finish_step()
             left -= part
             part = min(2.0 * part, dt)
@@ -1019,16 +998,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """One step of length ``dt``, in parts where it must be.
 
         A cell's channel is open (its floodplain balance holds) or closed (its bank
-        is held at the seed's height). That state is decided between steps and held
+        is held at zero: no channel). That state is decided between steps and held
         through each solve, so that Newton's iteration never switches it (with
         ``_switch_between_steps``; otherwise it is decided at every trial state and
         nothing below applies). An open
-        channel that would pass below the seed's height within the step ends a
+        channel that would pass below zero within the step ends a
         shorter step at the time it arrives there (forecast by interpolation over
         the step just tried), and is closed from then on; a closed cell whose
         floodplain balance says its channel would deepen is opened for the next
         step."""
-        Hs = self._seed_height
+        Hs = 0.0
         switch = self._switch_between_steps
         if switch and self._closed is None:
             self._closed = (self.z_f - self.z_t) <= Hs * (1.0 + 1e-9)
@@ -1045,11 +1024,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                           RuntimeWarning)
         if ok and switch and events < 60:
             H1 = zf - zt
-            low = ~self._closed & (H1 < Hs - 1e-9)       # an open channel below the seed
+            low = ~self._closed & (H1 < Hs - 1e-9)       # an open channel below zero
             if low.any():
                 near = low & (H0 - Hs < 1e-4)
                 self.last_events += 1
-                if near.any():                           # at the seed already: closed
+                if near.any():                           # at zero already: closed
                     self._closed = self._closed | near
                     self._advance(dt, tol, max_iter, depth, events + 1)
                     return
@@ -1084,12 +1063,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 out = self._width_root(h, H, out, out, dt / m)
                 if not np.all(np.isfinite(out)):
                     break
-        if (self._closed_width_threshold or self._reform) \
-                and self._closed_fixed is not None and self._b_closed is not None:
-            # a closed cell has no banks to retreat or to build: its width is the
-            # one given for it (the closure's channel with its banks at their
-            # threshold on the floor's slope), and the bank laws are not asked
-            out = np.where(self._closed_fixed, self._b_closed, out)
+        if self._closed_fixed is not None:
+            # a cell with no channel has no banks to retreat or to build: its
+            # width is a label, kept, and the bank laws are not asked
+            out = np.where(self._closed_fixed, b_old, out)
         return out
 
     def _width_relaxation(self, h, H, b_old, dt):
@@ -1228,7 +1205,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return zt, zf, h, self.b.copy(), False, np.inf
         norm = np.max(np.abs(res))
         self._F_accepted = self._last_F.copy()
-        self._net_accepted = self._last_net.copy()
+        self._last_net_ok = self._last_net.copy()
         for k in range(int(max_iter)):
             if norm < tol:
                 break
@@ -1255,16 +1232,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 return zt, zf, h, b2, False, np.inf
             norm = np.max(np.abs(res))
             self._F_accepted = self._last_F.copy()
-            self._net_accepted = self._last_net.copy()
+            self._last_net_ok = self._last_net.copy()
             self.last_iterations = k + 1
         return zt, zf, h, b, norm < tol, norm
 
     def _finish_step(self):
-        """After a step: refuse a channel as wide as its valley. (The lower bound of
-        the bank height is held inside the solve; the merging below is a guard that
-        a converged step does not reach.)"""
+        """After a step. (The lower bound of the bank height is held inside the
+        solve; the merging below is a guard that a converged step does not reach.)"""
         B = self._Bn
-        self._check_width(self.b)
         over = self.z_t > self.z_f
         if over.any():
             mean = (self.b * self.z_t + (B - self.b) * self.z_f) / B
