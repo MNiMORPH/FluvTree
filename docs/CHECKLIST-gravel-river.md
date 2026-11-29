@@ -133,3 +133,24 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   width.
   Relief and the Froude number, one section (cell 2 at 70 yr, depth 0.41 m): channel Froude number 0.96, 0.94,
   0.91, 0.77 and dE/dh -0.22, -0.17, -0.06, +0.26 at reliefs of 0, 0.05, 0.1, 0.2 m.
+- 2026-11-29, AW's rulings on the audit (`AUDIT-decisions-vs-code.md`), to build, none built yet:
+  (a) The width relaxation and the reforming channel "should be on by default." Tried: six tests fail (by the
+  relaxation: arrival-rule Jacobian [returning]; bed-material conservation [1.0-0.01-0.5]; self-formed solver
+  [0.5], 37 iterations against a limit of 15; width relaxes at the widening time, 0.9117 against 0.9231. By the
+  reforming trial: the guard against calling the closure's equilibrium relation; the filling test that expects
+  the seed). Filling runs, banks 0.07 yr (`reform*_relaxed*_s*.txt`, `default_check_*.txt`): relaxation alone,
+  relief 0.1 m: 2,000 yr in 100 s (root: 82 s). With the reforming trial: 0.03 m 1,873 yr in 270 s (100 yr
+  before); 0.05 m 2,000 yr in 201 s; 0.2 m 1,846 yr in 270 s; 0.1 m 133 yr in 272 s; none, 113 yr in 270 s.
+  Defaults left off until the tests are settled and 0.1 m is understood.
+  (b) Audit 2: "When a channel is valley-wide, it becomes the floodplain with no channel. An inset channel can
+  form later through the reforming equilibrium."
+  (c) Audit 3 and 4: "we should entirely remove the seed channel ... scour this out of everything. There is no
+  seed channel. It's okay to not have a channel."
+  (d) Audit 5: the mean width at a face stays; "we have to make sure everything else is continuous too, including
+  sediment concentration, sediment and transport, flow". Measured (`face_continuity_probe_output.txt`, 70 yr, top
+  10 faces): the face's value lies between its two cells' at 10 faces for width, bank height and water surface,
+  9 for depth, floodplain share and floodplain load, 5 for the channel's concentration, 2 for the channel's load.
+  (e) Audit 9: the newborn channel gets "whatever fraction of the discharge goes through the new channel";
+  iterative; erosion of the floodplain builds a channel of equilibrium geometry with the area of what was
+  eroded, which takes flow and erodes further: a positive feedback that is real.
+
