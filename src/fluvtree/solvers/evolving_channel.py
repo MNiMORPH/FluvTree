@@ -250,15 +250,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._narrowing_explicit = False
         # A trial: the width equation taken in this many parts of the step.
         self._width_substeps = 1
-        # A trial, off (docs/analysis-gravel-threshold/DIAGNOSIS.md): which cells
-        # are closed (bank held at the seed's height) decided between steps and
-        # held through each solve (``_advance``), with a step that meets a closing
-        # ended at the time forecast for it. ``_closed`` is that state and
-        # ``_closed_fixed`` what a solve uses (None: decided anew at every trial
-        # state). As the rule for every run it makes very long steps fail (a
-        # 20,000-yr step of the steady-state tests) and is therefore not the
-        # default.
-        self._switch_between_steps = False
+        # Which cells are closed (bank held at the seed's height) is decided
+        # between steps and held through each solve (``_march``; AW, 2026-11-29),
+        # and a step that meets a closing ends at the time forecast for it.
+        # ``_closed`` is that state and ``_closed_fixed`` what a solve uses.
+        # ``_switch_between_steps = False`` is the older way: the state decided
+        # anew at every trial state of the iteration (``_advance``).
+        self._switch_between_steps = True
         self._closed_fixed = None
         self._closed = None
         self._part = None
@@ -850,10 +848,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # ------------------------------------------------------------------ #
 
     def evolve(self, nt, dt, tol=1e-6, max_iter=50):
-        """Advance ``nt`` steps of ``dt`` [s] by backward Euler. A step that does not
-        converge to ``tol`` [m] is retaken as two steps of half the length (up to 12
-        times), and then accepted with a warning. A step in which a channel closes
-        is taken in two parts, the first ending when it closes (:meth:`_advance`).
+        """Advance ``nt`` steps of ``dt`` [s] by backward Euler. Each is taken in
+        one part where it can be, and otherwise in parts (:meth:`_march`): a part
+        whose solve does not converge to ``tol`` [m] is halved, and a part in
+        which a channel would close ends at the time forecast for the closing.
         ``last_substeps`` holds the number of steps that the last of the ``nt`` was
         taken in (1: in one), ``last_substep_lengths`` their lengths [s], and
         ``last_events`` the closings met in it."""
