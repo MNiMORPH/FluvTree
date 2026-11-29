@@ -133,8 +133,11 @@ channel vs. overbank deposit. (This is a possible later addition here; do not wo
 of Wickert et al. (2013, Sect. 7.4): `f_ch = f_w + f_d (1 - p_R)[1 - exp(-R h / aggradation rate)]`, the same
 exponential with the burial time in place of the step. AW: the form "may help us to more rapidly incorporate
 fine sediments and overbank deposits more completely" (fines are parked; this is the hook for them). With the
-relaxation the very long steps go through with the switch on, so the switch is the default. Target now: the cells
-that flicker between open and closed (flat floodplain, 70 to 130 yr); forecasts by time integral.
+relaxation the very long steps go through with the switch on, so the switch is the default. **The first form of
+the relaxation (adb8b3a) was wrong and slowed the filling runs eightfold; corrected in the commit after b2858b0
+(DIAGNOSIS.md): any change to the solver's defaults must be checked on `relaxed_vs_rate.py`-style filling runs,
+which the suite does not contain.** Target now: the cells that flicker between open and closed (flat floodplain,
+70 to 130 yr; relief 0.2 m, first decades); forecasts by time integral.
 **Earlier on 2026-11-29: the forecast-and-switch (AW's idea).** `DIAGNOSIS.md`, section of 2026-11-29: under a
 doubled supply the head channel fills in weeks and then collapses (widening off below its threshold, narrowing
 unopposed); `schematic.png` shows it. In the solver, off by default (`_switch_between_steps`): each cell's open or
