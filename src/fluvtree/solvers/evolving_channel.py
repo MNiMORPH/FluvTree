@@ -149,16 +149,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         taper, very fast banks no longer hold the channel at its bank threshold
         (the near-threshold channel of GRLP): the width is where widening and
         narrowing balance.
-    sediment_partition : "rouse" or "capacity", optional
+    sediment_partition : "capacity" or "rouse", optional
         How bed material is divided between the channel and the floodplain of a
-        cell. ``"rouse"`` (default): across a face the channel's load stays in the
-        channel and the floodplain's on the floodplain, and inside a cell sediment
-        moves sideways with the water (the load above the banks by the Rouse
-        profile); a supply at a head is divided as the head section divides its
-        own transport. ``"capacity"`` (AW, 2026-11-29): the faces pass the sum of
+        cell. ``"capacity"`` (default; AW, 2026-11-29): the faces pass the sum of
         the two loads, and the cell divides its own gain or loss of bed material,
         what leaves less what arrives, between its floodplain and its channel as
-        its own section divides its transport capacity.
+        its own section divides its transport capacity. ``"rouse"``: held, and
+        deprecated for the moment (AW, 2026-11-29). Across a face the channel's
+        load stays in the channel and the floodplain's on the floodplain, and
+        inside a cell sediment moves sideways with the water (the load above the
+        banks by the Rouse profile); a supply at a head is divided as the head
+        section divides its own transport.
     k_n : float, optional
         Narrowing coefficient: the fraction of the sideways bed-load flux reaching
         a bank that stays there (OTTAR). Default: ``8 Xi``, so that one coefficient
@@ -189,7 +190,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
-                 sediment_partition="rouse", g=9.805):
+                 sediment_partition="capacity", g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:

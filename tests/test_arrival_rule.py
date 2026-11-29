@@ -29,7 +29,8 @@ def _overbank_state(solver, bank_height_over_depth):
 def _sand_solver():
     r = RIVERS["sand"]
     return EvolvingChannelSolver(net(r, 2.0), r["c"], Xi=1.0,
-                                 k_w=k_w_for_widening_time(r, 1e-6))
+                                 k_w=k_w_for_widening_time(r, 1e-6),
+                              sediment_partition="rouse")
 
 
 def test_water_leaving_a_channel_carries_the_concentration_above_its_banks():
@@ -103,7 +104,8 @@ def test_jacobian_of_the_arrival_rule_matches_differences_of_the_residual(patter
     r = RIVERS["sand"]
     c = copy.copy(r["c"])
     c.kappa = 4.1
-    s = EvolvingChannelSolver(net(r, 2.0), c, Xi=1.0, k_w=k_w_for_widening_time(r, 0.01))
+    s = EvolvingChannelSolver(net(r, 2.0), c, Xi=1.0, k_w=k_w_for_widening_time(r, 0.01),
+                              sediment_partition="rouse")
     n, dt = s._n, 0.1 * 3.15e7
     eta = {"leaving": np.linspace(0.95, 0.60, n), "returning": np.linspace(0.60, 0.95, n),
            "capped": 0.75 + 0.2 * np.sin(0.9 * np.arange(n))}[pattern]
