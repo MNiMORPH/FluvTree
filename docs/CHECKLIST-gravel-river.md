@@ -54,3 +54,11 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
 ## Log
 
 (One line per item as it is taken: date, what was decided or done, commit.)
+
+- 2026-11-29, item 1 opened. `analysis-gravel-threshold/flicker_probe.py` (flat floodplain, banks 0.07 yr; 2,000 yr
+  in 193 s alone, 299 failed solves): 73 switches of state over 14 cells (2 to 12 a cell), not thousands; the
+  "closings met" counted before were retaken steps. From 79 yr a single closed cell travels downstream, cell 2
+  to cell 10, each reopening followed within 0.004 to 0.03 yr by the closing of the next; a second pass from
+  95 yr. A cell stays closed 0.8 to 1.8 yr (median) and open 4 to 15 yr between passes. At the switches: width
+  at its least (4.09 m) while closed; bank stress 0.88 to 1.6 of its threshold; widening and narrowing each 100
+  to 1,800 m/yr, narrowing ahead by 300 to 400.
