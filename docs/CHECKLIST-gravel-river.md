@@ -322,4 +322,27 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   to 2.34e-08 of the change in storage (5.65e-07 m over the valley floor). **No valid comparison with the base
   model for case B yet:** the script ran the base model on the network's own supply, not on the dynamic
   model's 0.025277 m3/s, so the 11 to 17 m it prints is a difference of supplies, not of models.
+- 2026-11-29, AW: move forward "in a semi-automated way": the width relaxation the default; a matched-supply
+  comparison as a test; tests of filling rivers; unit tests and known comparisons with GRLP; docstrings and
+  notes; messy is accepted until the sand river runs, then a tightening. Done:
+  (1) **Width relaxation the default** (ee479ed). Found on the way: its balance width was known to 1e-7 only
+  (the Jacobian noisy; the filling test hung with instant banks): now to rounding, by bisection where the
+  secant stalls at a sharp bank threshold; a tolerance of 1e-13 still failed five tests. One exponential over a
+  long step lagged a narrowing channel (supply halved, 250-yr step: 94.56 m against 58.63 m by 1-yr steps; the
+  backward-Euler root 62.26 m): now in 16 parts of the step (59.17 m). Cost: suite 270 to 306 s (65 s before).
+  Accuracy for a slowly adjusting width at a step of T_w / 12: rate 1.1085 of the law's (root: 0.9654); both go
+  to 1 as the step shrinks. At fixed depth against the law integrated finely (`tests/test_width_relaxation.py`):
+  median error 0.2 % of the change over 0.05 yr, worst cell 5.8 % (a channel just starting to narrow). A trial
+  of the note's exact form (time-to-width integral on nodes) was no better at 24 to 96 nodes and is not in the
+  code (saved in the session's scratchpad only).
+  (2) **Matched supply** (`analysis-working-code/matched_supply.py`, `_output.txt`): with 0.025277 m3/s in both,
+  the realistic case differs from the base model by 3.9 m (25 yr), 5.0 (50), 5.3 (100), 15.7 m (200 yr); head rise
+  37.850 m against 53.461 m at 200 yr. Not an error by my reading: at banks of 0.07 yr the dynamic channel is
+  narrower than the closure's and carries more (its initial load 0.012639 against the closure's 0.008475 m3/s).
+  The base model is a target only for full exchange and instant banks; that comparison, at one supply for both,
+  is `tests/test_dynamic_runs.py` (0.283 m over 90 m of rise).
+  (3) **Filling river test** (same file): 12 yr, head channel erased in year 1, one part a year after, budget
+  closed, none formed; the head's rise of 12.0242 m kept as a record.
+  (4) Docstrings of the solver rewritten; status header on the audit; state section at the top of `FRAME.md`.
+  293 tests pass in 297 s.
 
