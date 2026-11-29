@@ -328,6 +328,43 @@ AW, same day: "Can the trial be run with a time integral to better forecast chan
 yes; the closing by the fill rates at both ends of the tried step, the reopening by stepping to the zero of the
 balance summed over steps. Not built.
 
+## 2026-11-29, evening: the exchange as a relaxation; the switch as the default
+
+AW: "it seems to become more difficult for the solver as Xi goes towards 1. But in fact, the solution method
+should become much, much easier, because now we're unifying the channel and the floodplain. Is there a way to ...
+asymptote towards some simplified state, as opposed to having some value so high that it's starting to cause
+problems with our stability?"
+
+Built (adb8b3a, corrected in the commit after b2858b0): with `u = (b/B)(H - h)`, the exchange is
+`du/dt = -rho u + r`, `rho = Xi Q_c B / ((1 - porosity) b**2 h (B - b))`, `r` what the other fluxes do to `u`. Over
+a step, with `r` steady: row `F0 phi + u (1 - phi) - u_old (E - phi)`, `x = rho dt`, `E = exp(-x)`,
+`phi = (1 - E)/x`. Tests: `tests/test_exchange_relaxed.py`. It is the form of Wickert et al. (2013), Eq. 14, 23
+and 25: the old rate form overstated the transfer by `x / (1 - exp(-x))`, their Eq. 25 with `n = x`, about 2,600
+at the failed 31-yr step (hand arithmetic).
+
+**The long step, cells held open** (largest residual met; iterations): 31.25 yr, 17 m, 8; 62.5 yr, 32 m, 9;
+125 yr, 61 m, 10; 250 yr, 1,306 m, no convergence. Rate form: 2,379; 7,096; 20,838; 61,103 m, none converging.
+With it the switch is the default (b2858b0) and the suite passes in 87 s (276 tests); the steady-state test that
+took 530 s with the switch takes 18 s.
+
+**A first form that was wrong, and what caught it** (`library_run5_*.txt`, `relaxed_vs_rate_*.txt`). adb8b3a took
+the other fluxes first and the relaxation after: row `F0 E + u (1 - E)`. At large `x` that row says `u = 0`
+whatever the other fluxes do. In a closed cell whose notch is 4 m wide, `x` is about 150 in a 1-yr step (hand
+arithmetic), and the row then asked the cell to reopen at every step. Measured side by side (flat floodplain,
+banks 0.07 yr, 150 s): that form 13 yr, 177 failed solves, 120 closings; the rate form 96 yr. The suite did not
+catch it (no test runs a filling river for years). The corrected form: 100 yr in 152 s, 216 failed solves, 81
+closings; the rate form beside it 100 yr in 151 s, 218 and 119. With relief 0.2 m: 13 yr in 159 s and 13 yr in
+170 s (263 and 297 closings): this run is inside its stretch of repeated closings when the budget ends.
+
+AW, on the result: "you implement it into a resurfacing timescale for the fluvial surface, and it turns from an
+unbounded value into a bounded exponential." And, of his Eq. 31 (2013, Sect. 7.4; channel against overbank
+deposit, `f_ch = f_w + f_d (1 - p_R)[1 - exp(-R h / aggradation rate)]`): "the form that you have derived here
+may help us to more rapidly incorporate fine sediments and overbank deposits more completely." Held for later.
+
+**Target now (AW: "These flickering cells should definitely be our target"):** the stretches in which a few cells
+close and reopen repeatedly: flat floodplain 70 to 130 yr (226 of 229 closings, 205 of 240 s); relief 0.2 m, the
+first 13 yr and more.
+
 ## The switches in the solver (inventory)
 
 1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.

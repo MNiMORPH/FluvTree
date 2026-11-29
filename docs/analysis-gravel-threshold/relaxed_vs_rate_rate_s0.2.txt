@@ -1,0 +1,3 @@
+  rate:    5 yr at   30 s: parts 47, closings 40, failed solves 36; head b 52.76 H 4.3835; cells closed 0
+  rate:   10 yr at  100 s: parts 176, closings 169, failed solves 160; head b 48.71 H 3.9263; cells closed 0
+rate, relief 0.2 m: 13 yr in 170 s; parts 304; closings 297; failed solves 286

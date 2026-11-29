@@ -1,0 +1,3 @@
+  relaxed:    5 yr at   40 s: parts 57, closings 48, failed solves 40; head b 53.39 H 4.4332; cells closed 0
+  relaxed:   10 yr at  100 s: parts 165, closings 156, failed solves 144; head b 48.82 H 3.9405; cells closed 0
+relaxed, relief 0.2 m: 13 yr in 159 s; parts 272; closings 263; failed solves 248
