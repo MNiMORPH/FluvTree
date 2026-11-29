@@ -243,11 +243,16 @@ def test_a_filling_channel_is_erased_and_the_run_goes_on():
             erased.append(solver.last_erased)
             assert sum(solver.last_substep_lengths) == pytest.approx(dt, rel=1e-12)
             supplied, leaving = solver.boundary_fluxes()
-            # one backward-Euler step meets its budget; a step in parts nearly so
-            # (its budget is the sum over its parts, each at its own outflow)
-            assert solver.stored_volume() - before == pytest.approx(
-                dt * (supplied - leaving),
-                rel=1e-7 if solver.last_substeps == 1 else 5e-6)
+            # one backward-Euler step meets its budget to within the solver's
+            # tolerance (1e-6 m of residual in every cell); a step in parts nearly
+            # so (its budget is the sum over its parts, each at its own outflow)
+            change = solver.stored_volume() - before
+            budget = dt * (supplied - leaving)
+            if solver.last_substeps == 1:
+                assert abs(change - budget) <= 1e-6 * (1 - solver.lambda_p) * np.sum(
+                    solver._Bn * solver._Lcell)
+            else:
+                assert change == pytest.approx(budget, rel=5e-6)
             H = solver.z_f - solver.z_t
             assert np.all(H >= 0)
             assert np.all(solver.b > 0) and np.all(solver.b < solver._Bn)
