@@ -128,8 +128,12 @@ doubled supply the head channel fills in weeks and then collapses (widening off 
 unopposed); `schematic.png` shows it. In the solver, off by default (`_switch_between_steps`): each cell's open or
 closed state held through a solve, a step ended at the forecast closing. With it and a floodplain relief of 0.05
 to 0.2 m the gravel run at a 0.07-yr bank speed goes to 2,000 yr (1,277 yr in 240 s at 0.2 m through `evolve`,
-against 25). Not solved: the flat floodplain (the cell chatters on the boundary), relief 0.3 m, instant banks
-with relief; as the default the switch breaks very long steps (three tests). Failed and off: narrowing at the
+against 25). The switch has its own step management (`_march`). **The flat floodplain also runs with it** (1,915 yr
+in 240 s alone on the machine; the "chatter" I reported was a wrong reopening test in my trial script), with a
+costly stretch from 70 to 130 yr. Not solved: relief 0.3 m and 0.03 m; as the default the switch breaks very long
+steps (three tests), because the exchange term reaches 75 times the channel's load at trial states with high
+banks, which the old either-or was hiding. **Waiting on AW: limit the exchange by the channel's load (A), or
+change Newton's safeguard (B). Next of mine: the forecast by time integrals (closing and reopening).** Failed and off: narrowing at the
 start-of-step width, the width in parts of a step, the smooth bounds, the area unknowns. **The recipe that runs:
 tapered transport, seed from Manning's n, floodplain relief of 0.05 m or more, the switch. Next: sand river and a
 confluence with that recipe; tests for relief and switch; then make relief and switch public options with AW's

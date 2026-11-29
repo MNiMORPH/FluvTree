@@ -1,0 +1,30 @@
+Flat floodplain: what is the cell doing when it switches between open and closed
+at nearly every step?  The run of active_set.py (states held through a solve,
+closings forecast; banks 0.07 yr), with every switch after 60 yr printed, and at
+the end the cell that switched most, solved both ways over one step of 0.01 yr
+from the same state: held closed (what does its floodplain balance say, F?) and
+held open (where does its bank go?).
+Run: PYTHONPATH=../../src python chatter_probe.py
+t 71.22725 yr, step 2.51e-03 yr: cell 4 closes (F = -8.442e-14 m); bank - seed 3.46e-05 m, width 4.09 m (least 4.09), depth 0.388 m, water over the floodplain 0.972, bank stress / threshold 1.327, channel load 1.702e-03, floodplain load 6.065e-04 m3/s
+t 74.12438 yr, step 2.14e-02 yr: cell 2 closes (F = -1.978e-13 m); bank - seed 8.44e-06 m, width 4.09 m (least 4.09), depth 0.384 m, water over the floodplain 0.971, bank stress / threshold 1.415, channel load 2.181e-03, floodplain load 9.741e-04 m3/s
+t 75.45108 yr, step 6.85e-01 yr: cell 4 reopens (F = -5.420e-02 m); bank - seed -4.64e-14 m, width 4.09 m (least 4.09), depth 0.386 m, water over the floodplain 0.972, bank stress / threshold 1.356, channel load 1.859e-03, floodplain load 7.145e-04 m3/s
+t 79.43545 yr, step 6.25e-02 yr: cell 2 reopens (F = -4.160e-03 m); bank - seed 6.73e-14 m, width 4.09 m (least 4.09), depth 0.392 m, water over the floodplain 0.973, bank stress / threshold 1.247, channel load 1.307e-03, floodplain load 3.858e-04 m3/s
+t 79.56337 yr, step 2.46e-04 yr: cell 3 closes (F = -3.519e-15 m); bank - seed 2.35e-05 m, width 6.26 m (least 4.09), depth 0.376 m, water over the floodplain 0.955, bank stress / threshold 1.560, channel load 4.656e-03, floodplain load 1.891e-03 m3/s
+t 81.90831 yr, step 6.25e-02 yr: cell 3 reopens (F = -1.320e-02 m); bank - seed 1.05e-14 m, width 4.09 m (least 4.09), depth 0.388 m, water over the floodplain 0.972, bank stress / threshold 1.322, channel load 1.679e-03, floodplain load 5.926e-04 m3/s
+t 81.91394 yr, step 5.63e-03 yr: cell 4 closes (F = +4.913e-11 m); bank - seed 7.66e-05 m, width 25.90 m (least 4.09), depth 0.363 m, water over the floodplain 0.821, bank stress / threshold 1.587, channel load 2.035e-02, floodplain load 1.403e-03 m3/s
+t 81.92520 yr, step 1.13e-02 yr: cell 4 reopens (F = -6.550e-03 m); bank - seed -4.64e-14 m, width 22.22 m (least 4.09), depth 0.365 m, water over the floodplain 0.845, bank stress / threshold 1.595, channel load 1.774e-02, floodplain load 1.582e-03 m3/s
+t 81.95264 yr, step 3.28e-03 yr: cell 4 closes (F = +2.594e-13 m); bank - seed 1.41e-05 m, width 14.09 m (least 4.09), depth 0.369 m, water over the floodplain 0.900, bank stress / threshold 1.614, channel load 1.167e-02, floodplain load 2.057e-03 m3/s
+t 84.09093 yr, step 6.25e-02 yr: cell 4 reopens (F = -5.810e-03 m); bank - seed 1.05e-14 m, width 4.09 m (least 4.09), depth 0.385 m, water over the floodplain 0.972, bank stress / threshold 1.380, channel load 1.988e-03, floodplain load 8.119e-04 m3/s
+t 84.12246 yr, step 1.01e-04 yr: cell 5 closes (F = -3.132e-15 m); bank - seed 3.25e-06 m, width 9.29 m (least 4.09), depth 0.374 m, water over the floodplain 0.934, bank stress / threshold 1.555, channel load 6.834e-03, floodplain load 1.737e-03 m3/s
+t 85.95462 yr, step 3.12e-02 yr: cell 5 reopens (F = -4.294e-03 m); bank - seed 1.05e-14 m, width 4.09 m (least 4.09), depth 0.386 m, water over the floodplain 0.972, bank stress / threshold 1.366, channel load 1.908e-03, floodplain load 7.507e-04 m3/s
+t 85.97239 yr, step 2.15e-03 yr: cell 6 closes (F = +2.757e-11 m); bank - seed 5.91e-05 m, width 10.45 m (least 4.09), depth 0.381 m, water over the floodplain 0.928, bank stress / threshold 1.397, channel load 5.307e-03, floodplain load 7.821e-04 m3/s
+t 87.53616 yr, step 6.25e-02 yr: cell 6 reopens (F = -5.649e-02 m); bank - seed 1.05e-14 m, width 4.09 m (least 4.09), depth 0.391 m, water over the floodplain 0.972, bank stress / threshold 1.264, channel load 1.390e-03, floodplain load 4.268e-04 m3/s
+
+reached 2000.521 yr after 2281 steps and 160 failed solves in 95 s; switches by cell: {np.int64(3): 8, np.int64(0): 6, np.int64(4): 6, np.int64(5): 6, np.int64(2): 4, np.int64(10): 4}
+cell 3 now: closed False; bank - seed 2.25e-01 m, width 121.14 m (least 4.09), depth 0.468 m, water over the floodplain 0.045, bank stress / threshold 1.138, channel load 2.452e-02, floodplain load 1.515e-11 m3/s
+its neighbors: cell 2: bank - seed 2.24e-01 m, width 121.65 m (least 4.09), depth 0.466 m, water over the floodplain 0.045, bank stress / threshold 1.139, channel load 2.473e-02, floodplain load 1.456e-11 m3/s
+               cell 4: bank - seed 2.27e-01 m, width 120.62 m (least 4.09), depth 0.469 m, water over the floodplain 0.046, bank stress / threshold 1.137, channel load 2.430e-02, floodplain load 1.574e-11 m3/s
+  one step of 0.01 yr with cell 3 held closed: converged False; its bank ends 1.083e-01 m above the seed's height; its F = +nan m; its width 119.09 m
+  one step of 0.10 yr with cell 3 held closed: converged False; its bank ends 1.502e-01 m above the seed's height; its F = +nan m; its width 109.36 m
+  one step of 0.01 yr with cell 3 held open: converged True; its bank ends 2.254e-01 m above the seed's height; its F = -8.936e-15 m; its width 121.14 m
+  one step of 0.10 yr with cell 3 held open: converged True; its bank ends 2.254e-01 m above the seed's height; its F = +5.190e-13 m; its width 121.14 m
