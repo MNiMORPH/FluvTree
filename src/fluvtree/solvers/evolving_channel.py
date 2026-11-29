@@ -462,11 +462,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                                 * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
                                S_f)
         q_bed = c._unit_sediment_discharge(R_c, S_c)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
-                np.where(wet, R_f, 1.0), S_p), 0.0)
         rel = self._floodplain_relief
-        if rel > 0:                        # each band carries the load of its own depth
+        lean = only_width and not self.channel_blend       # the width law alone
+        if lean:
+            Qf = None
+        else:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
+                    np.where(wet, R_f, 1.0), S_p), 0.0)
+        if rel > 0 and not lean:           # each band carries the load of its own depth
             xg, wg = _GAUSS_16
             dk = np.maximum((h - Hp)[None, :] - rel * xg[:, None], 0.0)
             qk = np.where(dk > 0, c._unit_sediment_discharge(
@@ -488,7 +492,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             Hb = Hp
         Hb = np.maximum(Hb, 1e-9)
         with np.errstate(divide="ignore", invalid="ignore"):
-            chi = np.where(q_bed > 0, np.clip(
+            chi = None if lean else np.where(q_bed > 0, np.clip(
                 1.0 - Qf / (self.intermittency * W) / np.where(q_bed > 0, q_bed, 1.0),
                 0.0, 1.0), 1.0)
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
@@ -547,9 +551,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             o = np.ones_like(bs)
             h = self._face_depth(H * o, bs, B * o, Q * o, S * o, (y0 + H) * o)
             sec = self._section(h, H * o, bs, Q=Q * o, B=B * o, only_width=True)
-            pos = np.flatnonzero((sec["dbdt"] >= 0) & (sec["widening"] > 0)
-                                 & ((sec["chi"] >= 2.0 * self._chi_gone)
-                                    | (not self.channel_blend)))
+            ok = (sec["dbdt"] >= 0) & (sec["widening"] > 0)
+            if self.channel_blend:
+                ok = ok & (sec["chi"] >= 2.0 * self._chi_gone)
+            pos = np.flatnonzero(ok)
             if pos.size:
                 k = pos[-1]
                 return None if k == bs.size - 1 else (H, bs[k], h[k])
@@ -1048,10 +1053,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / step)
                 self._F_ok = self._F_accepted.copy()
                 self._net_accepted = self._last_net_ok.copy()
-                chi = self._section(h, H1, b, only_width=True)["chi"]
                 erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
-                                         | (b <= 2.0 * H1 * (1.0 + 1e-3))
-                                         | (self.channel_blend & (chi < self._chi_gone)))
+                                         | (b <= 2.0 * H1 * (1.0 + 1e-3)))
+                if self.channel_blend:
+                    erase = erase | (~self._closed & (self._section(
+                        h, H1, b, only_width=True)["chi"] < self._chi_gone))
                 if erase.any():
                     mean = (b * zt + (B - b) * zf) / B
                     surface = zt + h
@@ -1187,9 +1193,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             same = np.sign(G(mid)) == np.sign(g0)
             lo = np.where(found & same, mid, lo)
             hi = np.where(found & ~same, mid, hi)
-        # then by the secant inside the bracket, to rounding: the width is
-        # differenced through this root for the Jacobian, and a root known to one
-        # part in 1e12 gave derivatives with noise of one part in a thousand
+        # then the root inside the bracket to rounding: the width is differenced
+        # through this root for the Jacobian, and a root known to one part in 1e7
+        # (or in 1e13, with banks that respond at once) gave derivatives too
+        # noisy for Newton's iteration
         g_lo, g_hi = G(lo), G(hi)
         for _ in range(6):                                 # the Illinois form
             with np.errstate(divide="ignore", invalid="ignore"):
