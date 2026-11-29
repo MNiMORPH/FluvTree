@@ -1,0 +1,67 @@
+"""
+A channel blends into its floodplain (AW, 2026-11-29): the bank that the bank laws
+see is the mean height of the floodplain above the channel's bed, and the laws act
+in the measure in which the channel carries more bed material per unit width than
+its floodplain does in the mean.
+"""
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "docs",
+                                "analysis-stage2-benchmark"))
+from rivers import RIVERS, net, k_w_for_widening_time        # noqa: E402
+
+from fluvtree.closures.gravel import GravelClosure           # noqa: E402
+from fluvtree.solvers.evolving_channel import EvolvingChannelSolver  # noqa: E402
+
+
+def _solver(relief):
+    r = RIVERS["gravel"]
+    c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
+    s = EvolvingChannelSolver(net(r, 1.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 0.07))
+    s._floodplain_relief = relief
+    return s
+
+
+def _sections(s, H):
+    one = np.ones_like(H)
+    return s._section(0.45 * one, H, 60.0 * one, Q=100.0 * one, B=500.0 * one)
+
+
+def test_the_bank_seen_is_the_mean_height_of_the_floodplain_above_the_bed():
+    """Relief 0.1 m: the floodplain's ground from 0.1 m below the bank top to 0.1 m
+    above. Read: the bank height in the bank laws. Expected: the mean, over 200,001
+    elevations spread evenly, of each one's height above the bed where it is
+    above; the bank height itself from 0.1 m up; and, with no relief, the bank
+    height itself."""
+    H = np.array([-0.05, 0.0, 0.045, 0.1, 0.2, 0.6])
+    zeta = np.linspace(-0.1, 0.1, 200001)
+    expected = np.array([np.maximum(Hk + zeta, 0.0).mean() for Hk in H])
+    seen = _sections(_solver(0.1), H)["bank_seen"]
+    np.testing.assert_allclose(seen, expected, rtol=1e-4)      # the sum over elevations
+    np.testing.assert_allclose(seen[3:], H[3:], rtol=1e-12)
+    np.testing.assert_allclose(_sections(_solver(0.0), H[2:])["bank_seen"], H[2:], rtol=1e-12)
+
+
+def test_the_bank_laws_act_as_the_channel_out_carries_its_floodplain():
+    """Read: the rate of change of the width, and its measure chi. Expected: chi is
+    1 less the floodplain's load per unit width over the channel's, never below
+    0; it is 1 where the floodplain is dry and 0 where the floodplain carries as
+    much; and the rate is chi times the widening less the narrowing."""
+    for relief in (0.0, 0.1):
+        s = _solver(relief)
+        H = np.array([0.6, 0.3, 0.1, 0.045, 0.01, 0.0])
+        sec = _sections(s, H)
+        q_c = sec["Qc"] / 60.0
+        q_f = sec["Qf"] / (500.0 - 60.0)
+        np.testing.assert_allclose(sec["chi"], np.clip(1.0 - q_f / q_c, 0.0, 1.0),
+                                   rtol=1e-12, atol=1e-14)
+        assert sec["chi"][0] == 1.0 and sec["Qf"][0] == 0.0
+        assert np.all(np.diff(sec["chi"]) <= 0)                 # less, the shallower
+        np.testing.assert_allclose(
+            sec["dbdt"], sec["chi"] * (s.k_w * sec["widening"] - s.k_n * sec["narrowing"]),
+            rtol=1e-12, atol=1e-30)
+    # with a flat floodplain the two carry alike where there is no bank
+    assert _sections(_solver(0.0), np.array([0.0]))["chi"][0] < 1e-3

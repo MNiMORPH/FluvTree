@@ -268,4 +268,17 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   1,348 yr (5 erased, 2 formed); 0.05 m: 47 yr (13, 10); 0.1 m: 1,959 yr (1, 0) against 15 yr before the rule;
   0.2 m: 53 yr (23, 2; 21 cells without a channel); 0.3 m: 55 yr (21, 2; 19 without). The starting channel's
   bank is 0.63 m. `relief_erase_rouse_s*.txt` are the same six with the Rouse rule (the script's default then).
+- 2026-11-29, **the switch replaced by a blend** (AW: binary switches are "incompatible with our solution method
+  ... what we need is a rule that allows the channel to gradually blend into the floodplain"; he chose "the
+  depth at which the channel and corrugated floodplain carry the same load per unit width as the point to which
+  the channel vanishes", the floodplain's mean for now and not its deep points). Built, default, the relief
+  switch of the entry above removed: (1) the bank in the bank laws is the mean height of the floodplain above
+  the bed, `H_b = [max(H + s, 0)**2 - max(H - s, 0)**2] / (4 s)`; (2) widening and narrowing are both multiplied
+  by `chi = clip(1 - q_f / q_c, 0, 1)`, `q_f` the floodplain's load per unit of its width and `q_c` the
+  channel's. The relief's quadrature is now one call. Tests: `tests/test_channel_blend.py` (284 pass), each
+  shown to fail without its part of the blend.
+  **Filling runs, capacity rule, six together, 270 s (`blend_capacity_s*.txt`): no relief 2,000 yr in 192 s (29
+  parts beyond one a year); with relief all slow: 0.03 m 34 yr; 0.05 m 17 yr; 0.1 m 28 yr; 0.2 m 24 yr; 0.3 m
+  53 yr; 64 to 91 parts beyond one a year in each.** With the switch: 0.03 m 1,348 yr, 0.1 m 1,959 yr. Head bank
+  heights at the end of the blended runs: 1.717 m (0.03), 2.892 m (0.05), 0.439 m (0.1). Not diagnosed.
 

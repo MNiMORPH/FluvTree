@@ -98,6 +98,9 @@ from fluvtree.hydraulics import debord_conveyances, _check_floodplain_interactio
 from fluvtree.solvers.finite_volume import FiniteVolumeSolver
 
 
+_GAUSS_16 = np.polynomial.legendre.leggauss(16)    # for the floodplain's relief
+
+
 class EvolvingChannelSolver(FiniteVolumeSolver):
     """
     Thalweg and floodplain as two stores of bed material, with an exchange by lateral
@@ -443,10 +446,35 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                                 * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
                                S_f)
         q_bed = c._unit_sediment_discharge(R_c, S_c)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
+                np.where(wet, R_f, 1.0), S_p), 0.0)
+        rel = self._floodplain_relief
+        if rel > 0:                        # each band carries the load of its own depth
+            xg, wg = _GAUSS_16
+            dk = np.maximum((h - Hp)[None, :] - rel * xg[:, None], 0.0)
+            qk = np.where(dk > 0, c._unit_sediment_discharge(
+                np.where(dk > 0, dk, 1.0), np.broadcast_to(S_p, dk.shape)), 0.0)
+            Qf = self.intermittency * W * (0.5 * wg[:, None] * qk).sum(axis=0)
         # width: widening by the bank stress in excess of its threshold, narrowing
-        # by the bed load that the bank zone does not carry (1e-9 m: a guard for
-        # the division where there is no bank, in cells whose width is given).
-        Hb = np.maximum(Hp, 1e-9)
+        # by the bed load that the bank zone does not carry. A channel blends into
+        # its floodplain (AW, 2026-11-29), in two ways. The bank that these laws
+        # see is the mean height of the floodplain above the channel's bed, over
+        # the ground that is higher than the bed: the bank height itself where the
+        # channel is deeper than the relief (1e-9 m: a guard for the division
+        # where there is none). And both laws act in the measure chi in which the
+        # channel carries more bed material per unit width than its floodplain
+        # does in the mean: 1 where the floodplain carries none, 0 where the two
+        # carry alike, which is where the channel has vanished into it.
+        if rel > 0:
+            Hb = (np.maximum(H + rel, 0.0) ** 2 - np.maximum(H - rel, 0.0) ** 2) / (4.0 * rel)
+        else:
+            Hb = Hp
+        Hb = np.maximum(Hb, 1e-9)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            chi = np.where(q_bed > 0, np.clip(
+                1.0 - Qf / (self.intermittency * W) / np.where(q_bed > 0, q_bed, 1.0),
+                0.0, 1.0), 1.0)
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
             * self._bank_excess(tau_beta)                   # per unit k_w
@@ -455,23 +483,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if self._narrowing_fade_power:     # nothing is left to narrow at the least width
             narrowing = narrowing * np.maximum(
                 1.0 - (self._least_width(Hp) / b) ** self._narrowing_fade_power, 0.0)
-        dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
+        dbdt = chi * self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         if only_width:
-            return dict(dbdt=dbdt, widening=widening, narrowing=narrowing)
+            return dict(dbdt=dbdt, widening=widening, narrowing=narrowing, chi=chi,
+                        bank_seen=Hb)
         with np.errstate(divide="ignore", invalid="ignore"):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
-            Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
-                np.where(wet, R_f, 1.0), S_p), 0.0)
-        if self._floodplain_relief > 0:    # each band carries the load of its own depth
-            xg, wg = np.polynomial.legendre.leggauss(16)
-            Qf = np.zeros_like(h)
-            for xk, wk in zip(xg, wg):
-                dk = np.maximum(h - Hp - self._floodplain_relief * xk, 0.0)
-                Qf = Qf + 0.5 * wk * np.where(
-                    dk > 0, c._unit_sediment_discharge(np.where(dk > 0, dk, 1.0), S_p), 0.0)
-            Qf = self.intermittency * W * Qf
         E = h + self._velocity_head_factor * alpha * u * u / (2.0 * self.g)
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
@@ -483,7 +502,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             share = np.where(Qc + Qf > 0, Qf / np.where(Qc + Qf > 0, Qc + Qf, 1.0), 0.0)
         return dict(S=S_f, S_channel=S_c, S_floodplain=S_p, E=E, Qc=Qc, Qf=Qf, X=X,
                     relax=relax,
-                    y=y, dbdt=dbdt,
+                    y=y, dbdt=dbdt, chi=chi, bank_seen=Hb,
                     widening=widening, narrowing=narrowing, phi=K_f / Kt,
                     top=top, lift=lift, share=share)
 
@@ -504,8 +523,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         times the water's depth, or the widest is the valley's."""
         Q, B, y0 = self._Qn[j], self._Bn[j], self.h[j]
         for H in y0 * 10.0 ** np.linspace(-2.0, 1.5, 36):
-            if H <= self._floodplain_relief:               # no deeper than the relief
-                continue
             bs = np.exp(np.linspace(np.log(2.0 * H), np.log(0.99 * B), 120))
             if not bs[0] < bs[-1]:
                 return None
@@ -948,9 +965,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         after a part that went through; the length in use is kept for the next
         step. Between parts, channels are erased and formed:
 
-        - erased, where the bank is lower than 0.1 mm or than the floodplain's
-          relief (its bed then no lower than the floodplain's lowest ground: AW,
-          2026-11-29, a channel that is floodplain-like is none), as wide as 0.99
+        - erased, where the bank is lower than 0.1 mm, the channel as wide as 0.99
           of its valley, or as narrow as twice its bank height: thalweg and
           floodplain are put at their mean over the valley, which conserves the
           bed material, and the water surface stays;
@@ -1010,8 +1025,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / step)
                 self._F_ok = self._F_accepted.copy()
                 self._net_accepted = self._last_net_ok.copy()
-                erase = ~self._closed & ((H1 < max(1e-4, self._floodplain_relief))
-                                         | (b >= 0.99 * B)
+                erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
                                          | (b <= 2.0 * H1 * (1.0 + 1e-3)))
                 if erase.any():
                     mean = (b * zt + (B - b) * zf) / B
