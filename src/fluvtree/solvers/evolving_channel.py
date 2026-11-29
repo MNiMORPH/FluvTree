@@ -245,6 +245,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # floodplain, its elevations spread evenly over this height [m] above and
         # below the bank top (0: a flat floodplain).
         self._floodplain_relief = 0.0
+        # A trial (docs/analysis-gravel-threshold/DIAGNOSIS.md): in the width
+        # equation, narrowing taken at the width of the start of the step.
+        self._narrowing_explicit = False
+        # A trial: the width equation taken in this many parts of the step.
+        self._width_substeps = 1
+        # A trial, off (docs/analysis-gravel-threshold/DIAGNOSIS.md): which cells
+        # are closed (bank held at the seed's height) decided between steps and
+        # held through each solve (``_advance``), with a step that meets a closing
+        # ended at the time forecast for it. ``_closed`` is that state and
+        # ``_closed_fixed`` what a solve uses (None: decided anew at every trial
+        # state). As the rule for every run it makes very long steps fail (a
+        # 20,000-yr step of the steady-state tests) and is therefore not the
+        # default.
+        self._switch_between_steps = False
+        self._closed_fixed = None
+        self._closed = None
+        self.last_events = 0
+        self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
             floodplain_interaction)
         # upstream supply of bed material, per node (all of it into the channel)
@@ -677,9 +695,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             w_a = 0.5 * (1.0 - (a - F) / root)             # weight of the bound
             closed = None
         else:
-            closed = a < F
+            # which cells are at the seed is decided here, at every trial state,
+            # or, as a trial, held through the solve (``_closed_fixed``)
+            closed = (a < F) if self._closed_fixed is None else self._closed_fixed
             R_f = np.where(closed, a, F)
             w_a = closed.astype(float)
+        self._last_F, self._last_a = F, a
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         o = self._out
         # every center carries the discharge at its energy slope: the drop of the
@@ -785,31 +806,89 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def evolve(self, nt, dt, tol=1e-6, max_iter=50):
         """Advance ``nt`` steps of ``dt`` [s] by backward Euler. A step that does not
         converge to ``tol`` [m] is retaken as two steps of half the length (up to 12
-        times), and then accepted with a warning. ``last_substeps`` holds the number
-        of steps that the last of the ``nt`` was taken in (1: no halving)."""
+        times), and then accepted with a warning. A step in which a channel closes
+        is taken in two parts, the first ending when it closes (:meth:`_advance`).
+        ``last_substeps`` holds the number of steps that the last of the ``nt`` was
+        taken in (1: in one), ``last_substep_lengths`` their lengths [s], and
+        ``last_events`` the closings met in it."""
         # The two bounds of the channel are part of the solve: the width in
         # ``_width``, the bank height in the floodplain's row of ``_system``.
         for _ in range(int(nt)):
             self.last_substeps = 0
+            self.last_substep_lengths = []
+            self.last_events = 0
             self._advance(dt, tol, max_iter, 0)
         self._write_fields()
         self._advance_clock(int(nt) * dt)
 
-    def _advance(self, dt, tol, max_iter, depth):
+    def _advance(self, dt, tol, max_iter, depth, events=0):
+        """One step of length ``dt``, in parts where it must be.
+
+        A cell's channel is open (its floodplain balance holds) or closed (its bank
+        is held at the seed's height). That state is decided between steps and held
+        through each solve, so that Newton's iteration never switches it (with
+        ``_switch_between_steps``; otherwise it is decided at every trial state and
+        nothing below applies). An open
+        channel that would pass below the seed's height within the step ends a
+        shorter step at the time it arrives there (forecast by interpolation over
+        the step just tried), and is closed from then on; a closed cell whose
+        floodplain balance says its channel would deepen is opened for the next
+        step."""
+        Hs = self._seed_height
+        switch = self._switch_between_steps
+        if switch and self._closed is None:
+            self._closed = (self.z_f - self.z_t) <= Hs * (1.0 + 1e-9)
+        self._closed_fixed = self._closed.copy() if switch else None
+        H0 = self.z_f - self.z_t
         zt, zf, h, b, ok, norm = self._newton(dt, tol, max_iter)
         if not ok and depth < 12:
-            self._advance(0.5 * dt, tol, max_iter, depth + 1)
-            self._advance(0.5 * dt, tol, max_iter, depth + 1)
+            self._advance(0.5 * dt, tol, max_iter, depth + 1, events)
+            self._advance(0.5 * dt, tol, max_iter, depth + 1, events)
             return
         if not ok:
             warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
                           "result may be under-converged." % (tol, norm),
                           RuntimeWarning)
+        if ok and switch and events < 60:
+            H1 = zf - zt
+            low = ~self._closed & (H1 < Hs - 1e-9)       # an open channel below the seed
+            if low.any():
+                near = low & (H0 - Hs < 1e-4)
+                self.last_events += 1
+                if near.any():                           # at the seed already: closed
+                    self._closed = self._closed | near
+                    self._advance(dt, tol, max_iter, depth, events + 1)
+                    return
+                first = 0.98 * dt * float(np.min((H0[low] - Hs) / (H0[low] - H1[low])))
+                self._advance(first, tol, max_iter, depth, events + 1)
+                self._advance(dt - first, tol, max_iter, depth, events + 1)
+                return
         self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
         self.last_substeps += 1
+        self.last_substep_lengths.append(dt)
+        if ok and switch:
+            H1 = zf - zt
+            newly = ~self._closed & (H1 - Hs < 1e-4) & (H1 < H0)    # arrived, still filling
+            reopen = self._closed & (self._F_accepted < 0)          # would deepen
+            self._closed = (self._closed | newly) & ~reopen
         self._finish_step()
 
     def _width(self, h, H, b, b_old, dt):
+        """The width at the end of the step (:meth:`_width_root`), or, with
+        ``_width_substeps`` above 1, the width reached from ``b_old`` in that many
+        equal parts of the step, each the root nearest the width before it: the
+        width then follows its path in time at this trial state's depth and bank
+        height, and does not depend on the guess ``b``."""
+        m = int(self._width_substeps)
+        if m <= 1:
+            return self._width_root(h, H, b, b_old, dt)
+        for _ in range(m):
+            b_old = self._width_root(h, H, b_old, b_old, dt / m)
+            if not np.all(np.isfinite(b_old)):
+                break
+        return b_old
+
+    def _width_root(self, h, H, b, b_old, dt):
         """The width that satisfies the width equation of every cell at depths ``h``
         and bank heights ``H``: the root in ``b`` of ``(b - b_old) - dt db/dt``,
         nearest the guess ``b``. The equation of a cell involves that cell alone,
@@ -823,8 +902,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         floor = self._least_width(H)
         w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
 
-        def g(x):
-            return w * ((x - b_old) - dt * self._section(h, H, x, rouse=False)["dbdt"])
+        if self._narrowing_explicit:
+            # Narrowing at the width of the start of the step (at this trial state's
+            # depth and bank height); widening at the new width. Narrowing grows as
+            # the channel narrows, and taken at the new width over a long step it
+            # gives the equation several roots (a channel that stays wide, and one
+            # that has collapsed within the step). Widening falls as the channel
+            # widens, so with it alone at the new width the root is the only one.
+            N_old = self._section(h, H, np.clip(b_old, floor, (1.0 - 1e-12) * B),
+                                  rouse=False)["narrowing"]
+
+            def g(x):
+                W = self._section(h, H, x, rouse=False)["widening"]
+                return w * ((x - b_old) - dt * self.intermittency
+                            * (self.k_w * W - self.k_n * N_old))
+        else:
+            def g(x):
+                return w * ((x - b_old)
+                            - dt * self._section(h, H, x, rouse=False)["dbdt"])
 
         b = np.clip(b, floor, (1.0 - 1e-12) * B)
         gb = g(b)
@@ -878,6 +973,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if res is None:
             return zt, zf, h, self.b.copy(), False, np.inf
         norm = np.max(np.abs(res))
+        self._F_accepted = self._last_F.copy()
         for k in range(int(max_iter)):
             if norm < tol:
                 break
@@ -888,7 +984,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             for _ in range(30):
                 zt2, zf2, h2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
                                 h + damp * step[2 * n:])
-                if np.all(h2 > 0):
+                if np.all(h2 > 0) and (self._closed_fixed is None or np.all(
+                        (zf2 - zt2)[~self._closed_fixed] > 0)):   # no bank upside down
                     res2, b2, _ = self._reduced(zt2, zf2, h2, b, old, dt, False)
                     if res2 is not None and np.all(np.isfinite(res2)) \
                             and np.max(np.abs(res2)) < norm:
@@ -902,6 +999,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if res is None:        # far from the solution a cell can have two widths
                 return zt, zf, h, b2, False, np.inf
             norm = np.max(np.abs(res))
+            self._F_accepted = self._last_F.copy()
             self.last_iterations = k + 1
         return zt, zf, h, b, norm < tol, norm
 
