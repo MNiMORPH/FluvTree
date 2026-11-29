@@ -123,7 +123,16 @@ in the solver (`_floodplain_relief`, off): at a widening time of 0.07 yr, relief
 gravel run to 2,000 yr (0 failed solves at 0.08 and 0.12 m; 78 yr without). Open: the final channel depends on
 the relief (114 to 65 m wide); 0.2 m fails; instant banks do worse with relief; sand not run; not yet a public
 option, its size and shape are AW's to choose.
-**Later on 2026-11-29: the forecast-and-switch (AW's idea).** `DIAGNOSIS.md`, section of 2026-11-29: under a
+**2026-11-29, evening: the exchange as a relaxation, and the switch as the default (both AW's ideas; adb8b3a,
+b2858b0; 276 tests).** The exchange between channel and floodplain is taken over the step as a relaxation of the
+bank top to the water surface, `E = exp(-rho dt)`: bounded, and the GRLP state at fast migration or long steps.
+AW: "you implement it into a resurfacing timescale for the fluvial surface, and it turns from an unbounded value
+into a bounded exponential"; it "looks like the recent GRLP work I was doing, based on Wickert et al. (2013), for
+channel vs. overbank deposit. (This is a possible later addition here; do not worry too much about it yet.)"
+**Held for later, AW's: that GRLP work on channel against overbank deposit as an addition here.** With the
+relaxation the very long steps go through with the switch on, so the switch is the default. Target now: the cells
+that flicker between open and closed (flat floodplain, 70 to 130 yr); forecasts by time integral.
+**Earlier on 2026-11-29: the forecast-and-switch (AW's idea).** `DIAGNOSIS.md`, section of 2026-11-29: under a
 doubled supply the head channel fills in weeks and then collapses (widening off below its threshold, narrowing
 unopposed); `schematic.png` shows it. In the solver, off by default (`_switch_between_steps`): each cell's open or
 closed state held through a solve, a step ended at the forecast closing. With it and a floodplain relief of 0.05
