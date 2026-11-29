@@ -149,3 +149,69 @@ def test_jacobian_at_a_confluence_matches_differences_of_the_residual():
                 scale = np.max(np.abs(column[rows]))
                 if scale > 0:
                     assert np.max(np.abs(J[rows, k] - column[rows])) < 1e-4 * scale
+
+
+# ---------------------------------------------------------------------- #
+# One river joined to one river (AW, 2026-11-30)
+# ---------------------------------------------------------------------- #
+
+def _one_and_two_segments(r, Qs, cut, gap=1.0):
+    """The same river as one segment, and as two in series that meet after node
+    ``cut - 1``; ``gap`` stretches the distance across the junction (1: as in the
+    single segment)."""
+    from rivers import x_bl
+    X = r["X"]
+    z = r["S0"] * (x_bl(r) - X)
+    Q, B = np.full(X.size, r["Q"]), np.full(X.size, r["B"])
+    kw = dict(S0=r["S0"], x_bl=x_bl(r) + (gap - 1.0) * (X[1] - X[0]), z_bl=0.0, Q_s_0=Qs)
+    one = build_network([[]], [[]], x=[X.copy()], z=[z.copy()], Q=[Q.copy()],
+                        B=[B.copy()], **kw)
+    X2 = X[cut:] + (gap - 1.0) * (X[1] - X[0])
+    two = build_network([[], [0]], [[1], []], x=[X[:cut].copy(), X2],
+                        z=[z[:cut].copy(), z[cut:].copy()], Q=[Q[:cut].copy(), Q[cut:].copy()],
+                        B=[B[:cut].copy(), B[cut:].copy()], **kw)
+    return one, two
+
+
+@pytest.mark.parametrize("river, Xi, factor, dt_yr, steps, cut", [
+    ("sand", 0.1, 2.0, 5.0, 20, 30),        # a doubled supply, the join in mid-reach
+    ("sand", 0.1, 2.0, 5.0, 20, 3),         # the join near the head
+    ("gravel", 0.01, 2.0, 1.0, 2, 3),       # the head channel fills and is erased
+])
+def test_two_segments_in_series_are_the_river_they_make(river, Xi, factor, dt_yr, steps, cut):
+    """A river given as two segments joined one to one is the same river as one
+    segment: after the same steps, floodplain, thalweg, width and depth agree at
+    every node, in the same number of parts, with the same channels erased. (That
+    the comparison can see the junction: with the distance across it stretched
+    by half a cell, the two do differ.)"""
+    from fluvtree.closures.gravel import GravelClosure
+    r = RIVERS[river]
+    c = r["c"] if river == "sand" else GravelClosure(D=0.03, transport_law="wong_parker_tapered")
+    k_w = k_w_for_widening_time(r, 0.07)
+    first = EvolvingChannelSolver(_one_and_two_segments(r, 1e-6, cut)[0], c, Xi=Xi, k_w=k_w)
+    sec = first._section(first.h, first.z_f - first.z_t, first.b)
+    Qs = factor * float((sec["Qc"] + sec["Qf"])[0])
+
+    def run(network):
+        s = EvolvingChannelSolver(network, c, Xi=Xi, k_w=k_w)
+        parts = erased = 0
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            warnings.filterwarnings("error", message=".*did not converge.*")
+            for _ in range(steps):
+                s.evolve(1, dt_yr * YR)
+                parts += s.last_substeps
+                erased += s.last_erased
+        return s, parts, erased
+
+    one, two = _one_and_two_segments(r, Qs, cut)
+    assert len(list(one.segment_ids)) == 1 and len(list(two.segment_ids)) == 2
+    (s1, p1, e1), (s2, p2, e2) = run(one), run(two)
+    assert (p1, e1) == (p2, e2)
+    if river == "gravel":
+        assert e1 == 1
+    for name in ("z_f", "z_t", "b", "h"):
+        np.testing.assert_allclose(getattr(s2, name), getattr(s1, name), rtol=1e-12, atol=1e-12)
+    if river == "sand" and cut == 30:
+        s3 = run(_one_and_two_segments(r, Qs, cut, gap=1.5)[1])[0]
+        assert np.max(np.abs(s3.z_f - s1.z_f)) > 1e-4
