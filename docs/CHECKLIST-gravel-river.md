@@ -206,4 +206,15 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   13 and 34 parts of the solver's stepping; lengths past about 0.3 yr take 3 to 8 iterations each; four or five
   of the solves of each are the failed tries on the way down to a length that converges (0.004 to 0.02 yr).
   Not in the solver yet.
+- 2026-11-29, what holds the head's 4-cm channel (AW: "Were you able to form it and maintain it based simply on
+  sediment transport moving from the channel to the floodplain?"). No. `head_shallow_channel_probe_output.txt`,
+  1 yr: exchange from channel to floodplain over the cell 0.000003 m3/s of a supply of 0.02528. The supply is
+  divided at the head as the head section divides its own transport: 0.01323 to the channel (86.67 m wide),
+  0.01204 to the floodplain; the channel passes 0.01073 through the face below, the floodplain 0.00000; thalweg
+  and floodplain then rise at 1.4060 and 1.4073 m/yr. Shields stress 0.660 (channel) and 0.549 (floodplain) of
+  critical: both on the taper's tail; the cell's own loads are 0.000033 and 0.000030 m3/s.
+  AW asks for a forecast of the channel's shape at the end of a step; proposal given to him the same day (not
+  built): mean elevation and slopes from the one-surface model's implicit step; on those, each cell's bank
+  height and width relaxed exponentially from their present values to their balance (bank: thalweg and
+  floodplain rising alike; width: widening = narrowing); that state as Newton's first guess.
 
