@@ -14,7 +14,7 @@ from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 relief, mode, T_w, budget = float(sys.argv[1]), sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
 r = RIVERS["gravel"]; c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
 s = EvolvingChannelSolver(net(r, 2.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, T_w),
-                          sediment_partition=os.environ.get("PARTITION", "rouse"))
+                          sediment_partition=os.environ.get("PARTITION", "capacity"))
 print("bed material divided within a cell by: %s" % s.sediment_partition)
 s._floodplain_relief = relief; s._switch_between_steps = mode == "switch"
 import os
