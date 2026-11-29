@@ -691,19 +691,31 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         relaxed = self._exchange_relaxed
         if relaxed:
             # The exchange closes the gap between the bank top and the water surface
-            # at the rate rho per time (migration at Xi's rate over the two stores).
-            # Taken over the step as that relaxation, and not as its rate at the end
-            # of the step times the step: with E = exp(-rho dt), the floodplain's
-            # balance without the exchange holds in the share E, and "bank top at
-            # the water surface" in the share 1 - E. E -> 1 is no exchange; E -> 0
-            # is channel and floodplain moving as one (GRLP); to first order in
-            # rho dt it is the balance with the exchange as a rate.
+            # at the rate rho per time (migration at Xi's rate over the two stores):
+            # with u = (b / B)(H - h), du/dt = -rho u + r, r what everything else
+            # does to u. Over the step this is taken as that relaxation with r
+            # steady, and not as the exchange's rate at the end of the step times
+            # the step. With x = rho dt, E = exp(-x), phi = (1 - E) / x, and F0 the
+            # floodplain's balance without the exchange (the exchange's own part
+            # of the floodplain's change), the row is
+            #     F0 phi + u (1 - phi) - u_old (E - phi) .
+            # x -> 0: F0 + x (u + u_old) / 2, the exchange as a rate (trapezoid).
+            # x -> infinity: u = -F0 / x, the bank top at the water surface but
+            # for what the other fluxes do in a relaxation time: channel and
+            # floodplain move as one (GRLP). The row never exceeds the sizes of F0
+            # and u, whatever x.
             own = sf["Qf"] - Qf_in
-            rho_dt = dt * s["relax"] * B / ((1.0 - lam) * b * (B - b))
-            E = np.exp(-rho_dt)
+            x_r = dt * s["relax"] * B / ((1.0 - lam) * b * (B - b))
+            E = np.exp(-x_r)
+            small = x_r < 1e-5
+            xs = np.where(small, 1.0, x_r)
+            phi = np.where(small, 1.0 - 0.5 * x_r, -np.expm1(-xs) / xs)
+            dphi = np.where(small, -0.5 + x_r / 3.0, (E - phi) / xs)   # d phi / d x
             gap = np.maximum(H, 0.0) - h
+            u = (b / B) * gap
+            u_old = (b_old / B) * (np.maximum(zf_old - zt_old, 0.0) - self.h)
             F0 = (zf - zf_old) + c_f * own
-            F = F0 * E + (b / B) * gap * (1.0 - E)
+            F = F0 * phi + u * (1.0 - phi) - u_old * (E - phi)
         else:
             own = sf["Qf"] - Qf_in - Lc * s["X"]
             # Either the floodplain's balance holds, or the bank is at its lowest,
@@ -815,19 +827,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             (np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
                              for r, v in zip(rows, vals)]),
              (np.concatenate(rows), np.concatenate(cols))), shape=(3 * n, 3 * n))
-        if relaxed:             # the rows above are those of F0: F = F0 E + ...
+        if relaxed:             # the rows above are those of F0
             scale = np.ones(3 * n)
-            scale[n + nodes] = E
-            A = F0 - (b / B) * gap                         # dF / dE
+            scale[n + nodes] = phi
+            # dF / dx at fixed F0, u: through phi and through E
+            dF_dx = (F0 - u + u_old) * dphi + u_old * E
             c_rho = dt * B / (1.0 - lam)
 
             def extra(k):
-                d_rho = c_rho * (d[k]["relax"] / (b * (B - b))
-                                 - s["relax"] * (B - 2.0 * b) / (b * (B - b)) ** 2
-                                 * d[k]["b"])
+                d_x = c_rho * (d[k]["relax"] / (b * (B - b))
+                               - s["relax"] * (B - 2.0 * b) / (b * (B - b)) ** 2
+                               * d[k]["b"])
                 d_gap = (H > 0).astype(float) if k == "H" else -np.ones(n)
-                return (-A * E * d_rho + (b / B) * (1.0 - E) * d_gap
-                        + gap * (1.0 - E) / B * d[k]["b"])
+                d_u = (b / B) * d_gap + gap / B * d[k]["b"]
+                return dF_dx * d_x + (1.0 - phi) * d_u
             eH, eh = extra("H"), extra("h")
             J = sparse.diags(scale) @ J + sparse.csr_matrix(
                 (np.concatenate([-eH, eH, eh]),

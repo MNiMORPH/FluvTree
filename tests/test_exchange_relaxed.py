@@ -4,14 +4,17 @@ The exchange between channel and floodplain over a step (AW, 2026-11-29).
 Lateral migration at the rate set by ``Xi`` closes the gap between the bank top
 and the water surface. Its rate at the end of a step, times the step, has no bound:
 at ``Xi = 1`` and a trial state with high banks it is tens of times the channel's
-load. Taken as the relaxation it is, with ``E = exp(-rho dt)``, the floodplain's
-row is
+load. Taken as the relaxation it is, ``du/dt = -rho u + r`` for
+``u = (b / B)(H - h)`` with ``r`` (what everything else does to ``u``) steady over
+the step, the floodplain's row is, with ``x = rho dt``, ``E = exp(-x)``,
+``phi = (1 - E) / x``,
 
-    F0 E + (b / B) (H - h) (1 - E),
+    F0 phi + u (1 - phi) - u_old (E - phi),
 
-``F0`` the floodplain's balance without the exchange: no exchange at ``E = 1``,
-channel and floodplain moving as one (GRLP) at ``E = 0``, and the balance with the
-exchange as a rate to first order in ``rho dt``.
+``F0`` the floodplain's balance without the exchange. No exchange: ``F0``. Small
+``x``: ``F0 + x (u + u_old) / 2``, the exchange as a rate. Large ``x``:
+``u = -(F0 - u + u_old) / x``, the bank top at the water surface but for what the
+other fluxes do in a relaxation time: channel and floodplain as one (GRLP).
 """
 
 import numpy as np
@@ -38,44 +41,56 @@ def _floodplain_rows(s, zt, zf, h, dt):
     return s._system(zt, zf, h, s.b, s.z_t, s.z_f, s.b, dt, False)[0][n:2 * n]
 
 
+def _pieces(s, zt, zf, h, dt):
+    """x = rho dt, u and u_old of the state, computed apart from the solver's row."""
+    sec = s._section(h, zf - zt, s.b)
+    x = dt * sec["relax"] * s._Bn / ((1 - s.lambda_p) * s.b * (s._Bn - s.b))
+    u = s.b / s._Bn * ((zf - zt) - h)
+    u_old = s.b / s._Bn * ((s.z_f - s.z_t) - s.h)
+    return x, u, u_old
+
+
 def test_no_exchange_and_full_exchange_are_its_two_ends():
     """Read: the floodplain's rows. Expected: with Xi = 0 the rows of the balance
     alone, whichever way the exchange is taken; with Xi = 1 over a very long step,
-    (b / B)(H - h): the bank top at the water surface."""
+    u + (F0 - u + u_old) / x: the bank top at the water surface, but for the other
+    fluxes' work in one relaxation time."""
     s, zt, zf, h = _state(0.0, True)
     s0, _, _, _ = _state(0.0, False)
     np.testing.assert_array_equal(_floodplain_rows(s, zt, zf, h, 3 * YR),
                                   _floodplain_rows(s0, zt, zf, h, 3 * YR))
     s, zt, zf, h = _state(1.0, True)
-    rows = _floodplain_rows(s, zt, zf, h, 1e5 * YR)
-    moving = s._section(h, zf - zt, s.b)["Qc"] > 0     # no load, no migration
-    assert moving.sum() > 50
-    np.testing.assert_allclose(rows[moving],
-                               (s.b / s._Bn * ((zf - zt) - h))[moving], rtol=1e-9)
+    dt = 1e5 * YR
+    rows = _floodplain_rows(s, zt, zf, h, dt)
+    F0 = _floodplain_rows(s0, zt, zf, h, dt)
+    x, u, u_old = _pieces(s, zt, zf, h, dt)
+    moving = x > 0                                     # no load, no migration
+    assert moving.sum() > 50 and x[moving].min() > 1e4
+    np.testing.assert_allclose(
+        rows[moving], u[moving] + (F0 - u + u_old)[moving] / x[moving],
+        rtol=1e-9, atol=1e-12)
+    assert np.all(np.abs(rows[moving] - u[moving]) < 1e-3 * np.abs(u[moving]) + 1e-2)
 
 
 def test_it_is_the_rate_form_to_first_order_in_the_step():
-    """Read: the floodplain's rows at one state, by the relaxation and by the rate
-    at the end of the step, over a step in which the exchange closes 1e-3 of the
-    gap. The row of the relaxation, divided by E, is the same equation as the rate
-    form's with rho dt replaced by exp(rho dt) - 1. Expected: the two differ by
-    about half of 1e-3 of the exchange's own part of the row, and not by a share
-    of it of order one."""
+    """Read: the floodplain's rows at one state over a step in which the exchange
+    closes 1e-3 of the gap. Expected: the row over phi is F0 + x (u + u_old) / 2,
+    the exchange as a rate (the mean of its start and end), to within a share of
+    the exchange's own part of the order of x, and not of order one."""
     Xi = 0.01
     s, zt, zf, h = _state(Xi, True)
-    r, _, _, _ = _state(Xi, False)
     n0, _, _, _ = _state(0.0, False)                   # the rows without exchange
-    sec = s._section(h, zf - zt, s.b)
-    rho = sec["relax"] * s._Bn / ((1 - s.lambda_p) * s.b * (s._Bn - s.b))
-    dt = 1e-3 / rho.max()
-    a, b_, c = (_floodplain_rows(x, zt, zf, h, dt) for x in (s, r, n0))
-    part = np.abs(b_ - c)                              # the exchange's own part
-    moving = part > 0                                  # no load, no migration
+    x1 = _pieces(s, zt, zf, h, 1.0)[0]
+    dt = 1e-3 / x1.max()
+    x, u, u_old = _pieces(s, zt, zf, h, dt)
+    rows, F0 = (_floodplain_rows(k, zt, zf, h, dt) for k in (s, n0))
+    moving = x > 0
     assert moving.sum() > 50
-    np.testing.assert_array_equal(a[~moving], b_[~moving])
-    E = np.exp(-rho * dt)
-    off = np.abs(a / E - b_)[moving] / part[moving]
-    assert np.max(off) < 1e-3 and np.max(off) > 1e-4   # near rho dt / 2 at most
+    np.testing.assert_array_equal(rows[~moving], F0[~moving])
+    phi = -np.expm1(-x[moving]) / x[moving]
+    part = np.abs(x * (u + u_old) / 2)[moving]         # the exchange's own part
+    off = np.abs(rows[moving] / phi - (F0 + x * (u + u_old) / 2)[moving]) / part
+    assert np.max(off) < 1e-3
 
 
 def test_the_row_stays_small_where_the_rate_form_is_enormous():
