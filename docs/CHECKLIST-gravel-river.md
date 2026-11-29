@@ -70,3 +70,22 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   channel; across the face below leave 0.0192 in the channel and 0.0028 over the floodplain, the face having the
   mean width of the 4-m notch and the 100-m channel below; the surplus is spread over the valley by the
   whole-cell balance; the cell reopens at 81.56 yr when the arriving load has fallen to 0.033.
+- 2026-11-29, item 1, AW's rules for a channel that reforms. (a) "When is it important to have a channel and when
+  is it not? If the entire system is aggrading ... having a channel is not necessary ... if a channel is
+  incising, then it is intrinsically necessary." (b) Downcutting is "overall more sediment moving out of a cell
+  than there is moving into a cell"; then a channel "will come into existence if it is capable to do so", that
+  is, if it can have a geometry with the stress on its banks equal to their strength: gravel, (1 + epsilon)
+  tau*_c; sand, (1 + epsilon) tau_beta,crit. If not, no channel forms. (c) Its width: "let's use the widening
+  equals narrowing definition", with iteration if needed (this keeps the ruling of 2026-11-27 that the dynamic
+  model's width is its own; the closure's threshold channel is the test of existence only). (d) On my remark
+  that a newborn channel narrows at once: "I'm really not so sure ... it will also start to deepen at once,
+  which should increase stress on the banks." Accepted: a channel that cuts down takes water back from the
+  floodplain, which the width law alone does not see. (e) To consider: the widening and narrowing laws recast as
+  a relaxation in time towards the width at which they balance.
+  Trials: `closed_width_*.txt` (closed cells at the closure's threshold width, no bank laws; bank still at the
+  roughness height; reopening test unchanged): flat floodplain 112 yr in 286 s against 114 yr without, and 1,096
+  retaken steps against 200: no gain. `width_relaxation_output.txt` (one cell, bankfull normal flow, fixed
+  slope): the law has one equilibrium there, 93.037 m; backward Euler over 1 yr from 150 m gives 97.9 m where
+  the law integrated finely gives 120.9 m, and over 10 yr from 250 m it has three roots (94.4, 188.7, 221.7 m;
+  fine integration 230.9 m); the relaxation b_eq + (b0 - b_eq) exp(-dt G(b0) / (b_eq - b0)) gives 134.2 m and
+  234.9 m, one answer always.
