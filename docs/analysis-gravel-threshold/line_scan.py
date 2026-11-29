@@ -27,7 +27,10 @@ Xi, target, tol, max_iter = 0.01, 1.0, 1e-6, 50
 r = RIVERS["gravel"]
 name, _, m = law.partition(":")
 c = GravelClosure(D=r["c"].D, transport_law=name, **({"taper_exponent": float(m)} if m else {}))
-s = EvolvingChannelSolver(net(r, 2.0), c, Xi=Xi, k_w=k_w_for_widening_time(r, 1e-6))
+s = EvolvingChannelSolver(net(r, 2.0), c, Xi=Xi, k_w=k_w_for_widening_time(r, float(__import__("os").environ.get("T_W", 1e-6))))
+s._floodplain_relief = float(__import__("os").environ.get("FP_RELIEF", 0.0))
+print("environment: widening time T_W = %s yr; floodplain relief FP_RELIEF = %g m; seed %.4f m by %.3f m" % (
+    __import__("os").environ.get("T_W", "1e-6"), s._floodplain_relief, s._seed_height, s._seed_aspect * s._seed_height))
 sec0 = s._section(s.h, s.z_f - s.z_t, s.b)
 s._supply = np.where(s._supply > 0, 2.0 * (sec0["Qc"] + sec0["Qf"]), 0.0)
 n, D = s._n, c.D
@@ -99,7 +102,7 @@ for j, a in enumerate(f):
     if r2 is None: continue
     N[j], bk[j] = np.max(np.abs(r2)), b2[k]
     H2 = z2 - z1
-    closed[j] = r2[n + k] == H2[k] - D; floor[j] = b2[k] == 2 * max(H2[k], D); wet[j] = h2[k] > max(H2[k], 0)
+    closed[j] = r2[n + k] == H2[k] - s._seed_height; floor[j] = b2[k] == s._least_width(H2[k:k + 1])[0]; wet[j] = h2[k] > max(H2[k], 0)
 ok = np.isfinite(N)
 print("  states refused: %d of %d; residual norm at fraction 0: %.4e; lowest along the line: %.4e at fraction %.4g" % (
     (~ok).sum(), f.size, N[0], np.nanmin(N), f[np.nanargmin(N)]))
@@ -119,7 +122,7 @@ for j in range(0, f.size, 200): print("    %.4g  %.6e  %.3f" % (f[j], N[j], bk[j
 
 print("\n(2) the width equation of cell %d at the last iterate (h %.4f m, H %.4f m, b_old %.3f m, valley %.0f m):" % (
     k, h[k], (zf - zt)[k], old[2][k], s._Bn[k]))
-Hk = (zf - zt)[k]; lo = 2 * max(Hk, D)
+Hk = (zf - zt)[k]; lo = float(s._least_width(np.array([Hk]))[0])
 bb = np.linspace(lo, 0.999 * s._Bn[k], 4000)
 one = lambda x: np.full(bb.size, x)
 sec = s._section(one(h[k]), one(Hk), bb, Q=one(s._Qn[k]), B=one(s._Bn[k]), rouse=False)

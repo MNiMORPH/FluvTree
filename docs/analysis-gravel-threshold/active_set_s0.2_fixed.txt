@@ -1,0 +1,13 @@
+Forecast the closing of a channel and switch its state between steps, not inside
+solver: git 37a0079 (working tree); floodplain relief 0.2 m; state of each cell fixed through a solve
+  t 1.00 yr at 10 s: 4 steps, 4 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 78.4 m, bank 2.780 m; narrowest 31.48 m
+  t 2.00 yr at 11 s: 5 steps, 4 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 68.4 m, bank 3.965 m; narrowest 4.09 m
+  t 5.00 yr at 22 s: 20 steps, 7 failed solves, 4 steps retaken to an event, 1 switches of state; cells closed 1; head width 52.0 m, bank 4.493 m; narrowest 4.09 m
+  t 10.00 yr at 23 s: 25 steps, 7 failed solves, 4 steps retaken to an event, 1 switches of state; cells closed 1; head width 48.8 m, bank 3.953 m; narrowest 4.09 m
+  t 20.00 yr at 24 s: 35 steps, 7 failed solves, 4 steps retaken to an event, 1 switches of state; cells closed 1; head width 45.0 m, bank 3.509 m; narrowest 4.09 m
+  t 50.00 yr at 26 s: 65 steps, 7 failed solves, 4 steps retaken to an event, 1 switches of state; cells closed 1; head width 42.7 m, bank 2.598 m; narrowest 4.09 m
+  t 100.01 yr at 57 s: 123 steps, 16 failed solves, 4 steps retaken to an event, 2 switches of state; cells closed 0; head width 45.7 m, bank 2.068 m; narrowest 45.65 m
+  t 200.01 yr at 63 s: 223 steps, 16 failed solves, 4 steps retaken to an event, 2 switches of state; cells closed 0; head width 43.0 m, bank 1.932 m; narrowest 42.97 m
+  t 500.01 yr at 82 s: 523 steps, 16 failed solves, 4 steps retaken to an event, 2 switches of state; cells closed 0; head width 40.2 m, bank 1.779 m; narrowest 40.23 m
+  t 1000.01 yr at 105 s: 1023 steps, 16 failed solves, 4 steps retaken to an event, 2 switches of state; cells closed 0; head width 38.8 m, bank 1.695 m; narrowest 38.78 m
+reached the end at 2000.000 yr after 2023 steps, 16 failed solves, 4 steps retaken to an event, 2 switches of state, 149 s; head: width 37.7 m, bank height 1.631 m; narrowest channel 37.73 m

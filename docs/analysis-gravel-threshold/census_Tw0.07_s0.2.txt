@@ -1,0 +1,97 @@
+environment: widening time T_W = 0.07 yr; floodplain relief FP_RELIEF = 0.2 m; seed 0.2045 m by 4.090 m
+Why does a solve fail?  The run of ../analysis-stage3-closing/fill_steepen_reopen.py
+(gravel test river, supply doubled, Xi = 0.01, 1-yr target step halved on a failed
+solve), with Newton's iteration of the solver repeated here line for line so that
+each failed solve can be described.  (AW, 2026-11-28: "Diagnose all of the laws
+... find a reason why the numerics failed on one versus the other ... the Newton
+solver and parts of the numerics, and or ... the actual computed fluxes.")
+
+Arguments: law (a transport_law of GravelClosure, with ":m" for the taper exponent;
+or gamma7.49 etc. of ../analysis-threshold-literature/laws.py), wall-time budget [s],
+most failed solves to record.
+
+The instrument is checked first: for the first 40 solves its result must equal the
+solver's own `_newton` bit for bit.
+
+For every failed solve: time, step, how it ended, iterations, the residual norm
+[m], and where the largest residual is: the equation (cell = whole-cell sediment
+balance, fp = floodplain balance or bank at one grain, energy) and the cell.
+How a solve can end:
+  refused_start   the start state has an energy line that rises downstream, or a
+                  cell with no width inside the valley
+  no_descent      no shortening of the Newton step (30 halvings) lowers the residual
+  refused_step    after an accepted step, an energy line rising or no width
+  max_iter        50 iterations without reaching 1e-6 m
+  nonfinite       the linear solve returned a non-finite step
+Switches (the 'active set'): per cell, bank at one grain (closed), width at its
+lower bound 2 max(H, D) (floor), water over the floodplain (wet).  For each failed
+solve: the number of distinct active sets among its iterates, whether the last one
+had been left and come back to (cycle), and, for no_descent, how many cells'
+switches the full Newton step would flip and which.
+For the first 3 failures of each kind: the solver's Jacobian against differences
+of the residual at the last iterate (largest mismatch over the largest entry), its
+condition number, and whether a Newton step with the differenced Jacobian finds
+descent where the solver's did not.
+
+solver: git 37a0079
+law wong_parker_tapered; supply 0.00344144 m3/s; budget 150 s; at most 100000 failed solves recorded
+
+failed solves:
+t 0.0000 dt 1.00e+00 no_descent    its  7 norm 7.43e-01; largest in cell of cell 0; active sets 2 in 8 iterates
+     0: H/D 25, H/h 1.158, b 88.4, tau_c*/c 1.272, tau_fp*/c 0.124 | 1: H/D 20.4, H/h 0.971, b 78.0, tau_c*/c 1.271, tau_fp*/c 0.285
+     Jacobian: largest mismatch 7.55e-05 (row fp 20, column z_t 21; solver 1.904e-04, differences 2.659e-04) against largest entry 1.91e+01; condition 2.3e+06; step with the differenced Jacobian: no descent either
+t 0.0000 dt 5.00e-01 no_descent    its  4 norm 3.73e-01; largest in cell of cell 0; active sets 2 in 5 iterates
+     0: H/D 26.1, H/h 1.196, b 88.3, tau_c*/c 1.266, tau_fp*/c 0.090 | 1: H/D 20.2, H/h 0.963, b 77.7, tau_c*/c 1.260, tau_fp*/c 0.290
+     Jacobian: largest mismatch 3.26e-05 (row fp 35, column z_t 36; solver 8.225e-05, differences 1.148e-04) against largest entry 2.08e+01; condition 7.8e+06; step with the differenced Jacobian: no descent either
+t 0.0000 dt 2.50e-01 max_iter      its 50 norm 2.09e-01; largest in energy of cell 1; active sets 2 in 51 iterates
+     0: H/D 29, H/h 1.305, b 87.6, tau_c*/c 1.251, tau_fp*/c dry | 1: H/D 18.5, H/h 0.893, b 70.2, tau_c*/c 1.220, tau_fp*/c 0.339 | 2: H/D 21.3, H/h 1.022, b 84.9, tau_c*/c 1.255, tau_fp*/c 0.243
+     Jacobian: largest mismatch 1.34e-05 (row fp 35, column z_t 36; solver 3.405e-05, differences 4.749e-05) against largest entry 2.47e+01; condition 3.8e+05; step with the differenced Jacobian: descent at damping 1.49e-08 to 2.09e-01 m
+t 0.1250 dt 2.50e-01 no_descent    its 17 norm 3.94e-02; largest in energy of cell 2; active sets 2 in 18 iterates
+     1: H/D 35.9, H/h 1.580, b 85.3, tau_c*/c 1.255, tau_fp*/c dry | 2: H/D 19.1, H/h 0.908, b 70.6, tau_c*/c 1.235, tau_fp*/c 0.328 | 3: H/D 21.4, H/h 1.040, b 86.6, tau_c*/c 1.274, tau_fp*/c 0.234
+     Jacobian: largest mismatch 5.46e-06 (row cell 1, column h 2; solver 1.216e+00, differences 1.216e+00) against largest entry 2.46e+01; condition 2.7e+07; step with the differenced Jacobian: no descent either
+t 2.0000 dt 1.00e+00 no_descent    its 31 norm 7.86e-02; largest in fp of cell 2; active sets 4 in 32 iterates, cycle; full step flips closed [2] floor [] wet [6]
+     1: H/D 111, H/h 2.983, b 48.5, tau_c*/c 1.219, tau_fp*/c dry | 2: H/D 4.2, H/h 0.356, b 4.1 (floor), tau_c*/c 0.550, tau_fp*/c 0.434 | 3: H/D 29.4, H/h 1.422, b 94.1, tau_c*/c 1.287, tau_fp*/c dry
+t 2.0000 dt 5.00e-01 no_descent    its 17 norm 2.73e-02; largest in fp of cell 2; active sets 4 in 18 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 110, H/h 3.057, b 51.0, tau_c*/c 1.213, tau_fp*/c dry | 2: H/D 5.91, H/h 0.438, b 4.1 (floor), tau_c*/c 0.631, tau_fp*/c 0.435 | 3: H/D 28.1, H/h 1.354, b 93.7, tau_c*/c 1.290, tau_fp*/c dry
+t 2.2500 dt 5.00e-01 no_descent    its 19 norm 5.39e-02; largest in fp of cell 2; active sets 4 in 20 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 113, H/h 3.037, b 48.6, tau_c*/c 1.217, tau_fp*/c dry | 2: H/D 5.02, H/h 0.398, b 4.1 (floor), tau_c*/c 0.585, tau_fp*/c 0.432 | 3: H/D 29, H/h 1.401, b 94.3, tau_c*/c 1.285, tau_fp*/c dry
+t 2.2500 dt 2.50e-01 no_descent    its 16 norm 2.39e-02; largest in fp of cell 2; active sets 4 in 17 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 111, H/h 3.068, b 50.4, tau_c*/c 1.212, tau_fp*/c dry | 2: H/D 6.02, H/h 0.443, b 4.1 (floor), tau_c*/c 0.634, tau_fp*/c 0.434 | 3: H/D 28.1, H/h 1.362, b 94.1, tau_c*/c 1.287, tau_fp*/c dry
+t 2.2500 dt 1.25e-01 no_descent    its 16 norm 8.81e-03; largest in fp of cell 2; active sets 3 in 17 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 109, H/h 3.080, b 51.8, tau_c*/c 1.210, tau_fp*/c dry | 2: H/D 6.52, H/h 0.463, b 4.1 (floor), tau_c*/c 0.660, tau_fp*/c 0.435 | 3: H/D 27.7, H/h 1.338, b 93.9, tau_c*/c 1.289, tau_fp*/c dry
+t 2.2500 dt 6.25e-02 no_descent    its 15 norm 2.60e-03; largest in fp of cell 2; active sets 2 in 16 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 108, H/h 3.085, b 52.6, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.73, H/h 0.471, b 4.1 (floor), tau_c*/c 0.671, tau_fp*/c 0.436 | 3: H/D 27.4, H/h 1.322, b 93.7, tau_c*/c 1.291, tau_fp*/c dry
+t 2.2500 dt 3.12e-02 no_descent    its 14 norm 4.65e-04; largest in fp of cell 2; active sets 2 in 15 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.1, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.8, H/h 0.474, b 4.1 (floor), tau_c*/c 0.675, tau_fp*/c 0.436 | 3: H/D 27.2, H/h 1.310, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.010
+t 2.2656 dt 3.12e-02 no_descent    its 15 norm 1.07e-03; largest in fp of cell 2; active sets 2 in 16 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.086, b 52.8, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.78, H/h 0.473, b 4.1 (floor), tau_c*/c 0.674, tau_fp*/c 0.436 | 3: H/D 27.3, H/h 1.318, b 93.6, tau_c*/c 1.292, tau_fp*/c 0.003
+t 2.2656 dt 1.56e-02 no_descent    its 17 norm 2.53e-04; largest in fp of cell 2; active sets 2 in 18 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.1, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.81, H/h 0.475, b 4.1 (floor), tau_c*/c 0.676, tau_fp*/c 0.437 | 3: H/D 27.2, H/h 1.311, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.009
+t 2.2656 dt 7.81e-03 no_descent    its 11 norm 3.52e-05; largest in fp of cell 2; active sets 2 in 12 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.2, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.82, H/h 0.475, b 4.1 (floor), tau_c*/c 0.676, tau_fp*/c 0.437 | 3: H/D 27.1, H/h 1.306, b 93.4, tau_c*/c 1.293, tau_fp*/c 0.013
+t 2.2695 dt 7.81e-03 no_descent    its 15 norm 7.41e-05; largest in fp of cell 2; active sets 2 in 16 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.1, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.81, H/h 0.475, b 4.1 (floor), tau_c*/c 0.676, tau_fp*/c 0.437 | 3: H/D 27.2, H/h 1.309, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.010
+t 2.2695 dt 3.91e-03 no_descent    its 18 norm 8.58e-06; largest in fp of cell 2; active sets 2 in 19 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.2, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.82, H/h 0.475, b 4.1 (floor), tau_c*/c 0.676, tau_fp*/c 0.437 | 3: H/D 27.1, H/h 1.306, b 93.4, tau_c*/c 1.293, tau_fp*/c 0.013
+t 2.2715 dt 3.91e-03 no_descent    its 15 norm 2.26e-05; largest in fp of cell 2; active sets 2 in 16 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.2, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.82, H/h 0.475, b 4.1 (floor), tau_c*/c 0.676, tau_fp*/c 0.437 | 3: H/D 27.1, H/h 1.308, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.011
+t 2.2734 dt 3.91e-03 no_descent    its 16 norm 4.68e-05; largest in fp of cell 2; active sets 2 in 17 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.1, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.82, H/h 0.475, b 4.1 (floor), tau_c*/c 0.676, tau_fp*/c 0.437 | 3: H/D 27.2, H/h 1.309, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.010
+t 2.2754 dt 3.91e-03 no_descent    its 15 norm 1.08e-04; largest in fp of cell 2; active sets 2 in 16 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.1, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.81, H/h 0.475, b 4.1 (floor), tau_c*/c 0.676, tau_fp*/c 0.437 | 3: H/D 27.2, H/h 1.310, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.009
+t 2.2773 dt 3.91e-03 no_descent    its  8 norm 2.74e-04; largest in fp of cell 2; active sets 2 in 9 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.1, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.81, H/h 0.474, b 4.1 (floor), tau_c*/c 0.675, tau_fp*/c 0.436 | 3: H/D 27.2, H/h 1.311, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.009
+t 2.2793 dt 3.91e-03 no_descent    its 15 norm 8.03e-04; largest in fp of cell 2; active sets 2 in 16 iterates, cycle; full step flips closed [2] floor [] wet []
+     1: H/D 107, H/h 3.087, b 53.1, tau_c*/c 1.209, tau_fp*/c dry | 2: H/D 6.79, H/h 0.474, b 4.1 (floor), tau_c*/c 0.674, tau_fp*/c 0.436 | 3: H/D 27.1, H/h 1.307, b 93.5, tau_c*/c 1.293, tau_fp*/c 0.012
+t 6.2773 dt 1.00e+00 max_iter      its 50 norm 4.62e-02; largest in cell of cell 4; active sets 3 in 51 iterates, cycle
+     3: H/D 15.7, H/h 0.682, b 4.1 (floor), tau_c*/c 1.117, tau_fp*/c 0.443 | 4: H/D 20.7, H/h 1.002, b 82.4, tau_c*/c 1.296, tau_fp*/c 0.271 | 5: H/D 20.8, H/h 0.999, b 81.7, tau_c*/c 1.281, tau_fp*/c 0.267
+     Jacobian: largest mismatch 9.68e-05 (row energy 3, column z_t 3; solver 9.588e+01, differences 9.588e+01) against largest entry 9.76e+01; condition 4.4e+05; step with the differenced Jacobian: descent at damping 0.000122 to 4.62e-02 m
+
+wall-time budget spent at 6.277 yr after 25 steps and 22 failed solves, 153 s
+first failed solve at t = 0.000 yr; failed solves by quarter of the time reached: [4, 17, 0, 1]
+how they ended: {'no_descent': 20, 'max_iter': 2}
+largest residual in: {'cell': 3, 'energy': 2, 'fp': 17} ; cells: {0: 2, 1: 1, 2: 18, 4: 1}
+distinct active sets per failed solve: median 2.0, most 4; cycles: {False: 4, True: 18}
+no_descent: the full step flips a switch of kind: {'closed': 17, 'wet': 1}
+iterations of the solves that converged: median 4, 90th percentile 10, most 38
+final state: cells with bank at the seed's 0; with width at its floor 0; with water over the bank top 15 of 101

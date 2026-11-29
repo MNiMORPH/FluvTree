@@ -53,7 +53,10 @@ if law.startswith("gamma"):
 else:
     name, _, m = law.partition(":")
     c = GravelClosure(D=r["c"].D, transport_law=name, **({"taper_exponent": float(m)} if m else {}))
-s = EvolvingChannelSolver(net(r, 2.0), c, Xi=Xi, k_w=k_w_for_widening_time(r, 1e-6))
+s = EvolvingChannelSolver(net(r, 2.0), c, Xi=Xi, k_w=k_w_for_widening_time(r, float(__import__("os").environ.get("T_W", 1e-6))))
+s._floodplain_relief = float(__import__("os").environ.get("FP_RELIEF", 0.0))
+print("environment: widening time T_W = %s yr; floodplain relief FP_RELIEF = %g m; seed %.4f m by %.3f m" % (
+    __import__("os").environ.get("T_W", "1e-6"), s._floodplain_relief, s._seed_height, s._seed_aspect * s._seed_height))
 sec0 = s._section(s.h, s.z_f - s.z_t, s.b)
 s._supply = np.where(s._supply > 0, 2.0 * (sec0["Qc"] + sec0["Qf"]), 0.0)
 n, D = s._n, c.D
@@ -66,8 +69,8 @@ BLOCK = ("cell", "fp", "energy")
 
 def active(zt, zf, h, b, res):
     H = zf - zt
-    closed = res[n:2 * n] == H - D
-    floor = b == 2.0 * np.maximum(H, D)
+    closed = res[n:2 * n] == H - s._seed_height
+    floor = b == s._least_width(H)
     wet = h > np.maximum(H, 0.0)
     return closed, floor, wet
 
@@ -164,7 +167,7 @@ def cell_state(info, k):
     for j in (k - 1, k, k + 1):
         if 0 <= j < n:
             out.append("%d: H/D %.3g, H/h %.3f, b %.1f%s, tau_c*/c %.3f, tau_fp*/c %s" % (
-                j, H[j] / D, H[j] / h[j], b[j], " (floor)" if b[j] == 2 * max(H[j], D) else "",
+                j, H[j] / D, H[j] / h[j], b[j], " (floor)" if b[j] == s._least_width(H[j:j + 1])[0] else "",
                 R_c[j] * S[j] / tc, "%.3f" % (R_f[j] * S[j] / tc) if y[j] > 0 else "dry"))
     return " | ".join(out)
 
@@ -229,5 +232,5 @@ print("distinct active sets per failed solve: median %s, most %s; cycles: %s" % 
 print("no_descent: the full step flips a switch of kind:", dict(flipk))
 print("iterations of the solves that converged: median %.0f, 90th percentile %.0f, most %d" % (
     np.median(its_ok), np.percentile(its_ok, 90), max(its_ok)))
-print("final state: cells with bank at one grain %d; with width at its floor %d; with water over the floodplain %d of %d" % (
-    int((H <= D * (1 + 1e-6)).sum()), int((s.b == 2 * np.maximum(H, D)).sum()), int((s.h > np.maximum(H, 0)).sum()), n))
+print("final state: cells with bank at the seed's %d; with width at its floor %d; with water over the bank top %d of %d" % (
+    int((H <= s._seed_height * (1 + 1e-6)).sum()), int((s.b == s._least_width(H)).sum()), int((s.h > np.maximum(H, 0)).sum()), n))
