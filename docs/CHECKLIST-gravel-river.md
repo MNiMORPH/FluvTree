@@ -258,4 +258,14 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   that the width goes back and forth (47.69 m at 9 yr, 22.00 at 10, 28.31 at 11, 25.06 at 12), and at 12.34 yr
   the head's bank is 0.205 m with the bank of cell 1 down to 0.139 m, back to 0.081 and 0.375 m by 12.43 yr.
   With no relief under the same rule the two head cells end without a channel.
+- 2026-11-29, a channel that is floodplain-like is none (AW: "when the channel becomes simply floodplain-like,
+  then it ceases to be a channel ... a consistent rule that works whether or not we have any floodplain
+  topography"). Built, default: a channel is erased where its bank is no higher than the relief `s` (elevations
+  spread from `-s` to `+s` about the bank top, so at a bank of `s` the channel's bed is level with the
+  floodplain's lowest ground), and none forms that shallow. **The threshold `H <= s` is mine, for AW.** With no
+  relief it is the rule as before. 282 pass; no test of its own yet. Filling runs, capacity rule, banks 0.07 yr,
+  width relaxed, six together, 270 s (`relief_erase_capacity_s*.txt`): none: 2,000 yr in 176 s; 0.03 m:
+  1,348 yr (5 erased, 2 formed); 0.05 m: 47 yr (13, 10); 0.1 m: 1,959 yr (1, 0) against 15 yr before the rule;
+  0.2 m: 53 yr (23, 2; 21 cells without a channel); 0.3 m: 55 yr (21, 2; 19 without). The starting channel's
+  bank is 0.63 m. `relief_erase_rouse_s*.txt` are the same six with the Rouse rule (the script's default then).
 

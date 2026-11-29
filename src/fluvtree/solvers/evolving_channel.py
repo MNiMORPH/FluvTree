@@ -504,6 +504,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         times the water's depth, or the widest is the valley's."""
         Q, B, y0 = self._Qn[j], self._Bn[j], self.h[j]
         for H in y0 * 10.0 ** np.linspace(-2.0, 1.5, 36):
+            if H <= self._floodplain_relief:               # no deeper than the relief
+                continue
             bs = np.exp(np.linspace(np.log(2.0 * H), np.log(0.99 * B), 120))
             if not bs[0] < bs[-1]:
                 return None
@@ -946,7 +948,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         after a part that went through; the length in use is kept for the next
         step. Between parts, channels are erased and formed:
 
-        - erased, where the bank is lower than 0.1 mm, the channel as wide as 0.99
+        - erased, where the bank is lower than 0.1 mm or than the floodplain's
+          relief (its bed then no lower than the floodplain's lowest ground: AW,
+          2026-11-29, a channel that is floodplain-like is none), as wide as 0.99
           of its valley, or as narrow as twice its bank height: thalweg and
           floodplain are put at their mean over the valley, which conserves the
           bed material, and the water surface stays;
@@ -1006,7 +1010,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / step)
                 self._F_ok = self._F_accepted.copy()
                 self._net_accepted = self._last_net_ok.copy()
-                erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
+                erase = ~self._closed & ((H1 < max(1e-4, self._floodplain_relief))
+                                         | (b >= 0.99 * B)
                                          | (b <= 2.0 * H1 * (1.0 + 1e-3)))
                 if erase.any():
                     mean = (b * zt + (B - b) * zf) / B
