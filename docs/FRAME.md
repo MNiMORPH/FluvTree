@@ -129,7 +129,10 @@ bank top to the water surface, `E = exp(-rho dt)`: bounded, and the GRLP state a
 AW: "you implement it into a resurfacing timescale for the fluvial surface, and it turns from an unbounded value
 into a bounded exponential"; it "looks like the recent GRLP work I was doing, based on Wickert et al. (2013), for
 channel vs. overbank deposit. (This is a possible later addition here; do not worry too much about it yet.)"
-**Held for later, AW's: that GRLP work on channel against overbank deposit as an addition here.** With the
+**Held for later, AW's: that GRLP work on channel against overbank deposit as an addition here.** It is Eq. 31
+of Wickert et al. (2013, Sect. 7.4): `f_ch = f_w + f_d (1 - p_R)[1 - exp(-R h / aggradation rate)]`, the same
+exponential with the burial time in place of the step. AW: the form "may help us to more rapidly incorporate
+fine sediments and overbank deposits more completely" (fines are parked; this is the hook for them). With the
 relaxation the very long steps go through with the switch on, so the switch is the default. Target now: the cells
 that flicker between open and closed (flat floodplain, 70 to 130 yr); forecasts by time integral.
 **Earlier on 2026-11-29: the forecast-and-switch (AW's idea).** `DIAGNOSIS.md`, section of 2026-11-29: under a
