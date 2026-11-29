@@ -22,7 +22,9 @@ gives the channel a bed of its own. Each cell has
   of flow. The state of a cell is that of its center, and the channel changes
   continuously from one center to the next (AW, 2026-11-28): the sediment that
   crosses the face between two cells is the capacity of the section there, which
-  has the mean bank height and channel width of the two. The faces give the
+  has the mean bank height and channel width of the two (below a confluence, the
+  cell below counted by the tributary's share of the discharge arriving there, so
+  that two tributaries do not each see the whole trunk). The faces give the
   fluxes; the cell divides its own gain or loss of bed material, what leaves by
   the face below less what arrives (the supply at a head included), between its
   floodplain and its channel as its own section divides its transport capacity
@@ -95,9 +97,10 @@ conserved.
 
 A step is taken in parts where a solve does not converge (``_march``): the part is
 halved, or cut to just short of the time forecast for a channel to fill. Between
-parts, channels are erased and formed (first bullet above). Not built: a
-confluence in this solver; the smallest channel's own share of the water is by
-conveyance at the cell's present friction slope. Set aside for later (AW,
+parts, channels are erased and formed (first bullet above); the smallest channel's
+own share of the water is by conveyance at the cell's present friction slope.
+Confluences are taken as any other faces, with the share described above
+(tests/test_dynamic_confluence.py). Set aside for later (AW,
 2026-11-29), in the code and off: relief of the floodplain
 (``_floodplain_relief``) and the blend of a channel into its floodplain
 (``channel_blend``). Trials that failed are still here, off
@@ -262,6 +265,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Q_above = np.zeros(n)
         np.add.at(Q_above, fd, self._Qn[fu])
         self._w_up = self._Qn[fu] / Q_above[fd]
+        # a node's share of the discharge that arrives in the node below it
+        self._q_share = np.ones(n)
+        self._q_share[fu] = self._w_up
         self._L_up = np.zeros(n)
         np.add.at(self._L_up, fd, self._w_up * self._Ldown[fu])
         self._K = closure._resistance_coefficient()
@@ -694,8 +700,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         respect to ``h`` and ``H`` of the node itself (``"own"``) and of the node
         below (``"dn"``), the widths following."""
         i, dn = self._inn, self._down[self._inn]
-        Hf, bf = 0.5 * (H[i] + H[dn]), 0.5 * (b[i] + b[dn])
-        Bf, Q = 0.5 * (self._Bn[i] + self._Bn[dn]), self._Qn[i]
+        # below a confluence the cell below is shared: each face above it takes
+        # that cell's channel and valley widths by its share of the discharge
+        # arriving there (1 where one node stands above)
+        wq = self._q_share[i]
+        Hf, bf = 0.5 * (H[i] + H[dn]), 0.5 * (b[i] + wq * b[dn])
+        Bf, Q = 0.5 * (self._Bn[i] + wq * self._Bn[dn]), self._Qn[i]
         hf = self._face_depth(Hf, bf, Bf, Q, Sf, 0.5 * (h[i] + h[dn]))
         f0 = self._section(hf, Hf, bf, Q, Bf)
         sf = {k: s[k].copy() for k in self._face_keys}
@@ -712,7 +722,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             P[name] = {k: (f1[k] - f0[k]) / e for k in self._face_keys}
         L = self._Ldown[i]
         dF = {"own": {}, "dn": {}}
-        for side, j, sign in (("own", i, 1.0), ("dn", dn, -1.0)):
+        for side, j, sign, wb in (("own", i, 1.0, 1.0), ("dn", dn, -1.0, wq)):
             dF[side]["z"] = {}                             # through the energy level
             for k in self._face_keys:
                 arr = np.zeros(self._n)
@@ -722,7 +732,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 dF[side][name] = {}
                 for k in self._face_keys:
                     arr = d[name][k].copy() if side == "own" else np.zeros(self._n)
-                    arr[i] = 0.5 * (P["b"][k] * d[name]["b"][j]
+                    arr[i] = 0.5 * (wb * P["b"][k] * d[name]["b"][j]
                                     + (P["H"][k] if name == "H" else 0.0)) \
                         + sign * P["S"][k] * d[name]["E"][j] / L
                     dF[side][name][k] = arr
