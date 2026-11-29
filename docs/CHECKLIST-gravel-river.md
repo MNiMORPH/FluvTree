@@ -183,4 +183,15 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   it converged in 30 of 30 on the bed at the start of the part and in 30 of 30 on the bed of the failed iterate,
   in 0 to 5 iterations. No failed part was shorter than 1e-3 yr (smallest 9.4e-2 yr and 3.3e-3 yr). Both runs
   fail first in the first year (parts of 1 yr down to 0.03 yr), at cells 0 and 1.
+- 2026-11-29, the head in the first years (`head_first_year_s0.txt`, `_s0.1.txt`; AW: is there a channel when the
+  runs first fail?). There is: all cells have channels, none erased or formed in three years. No relief: the head
+  channel's bank falls from 0.628 m to 0.146 m in 0.055 yr and to 0.040 m by 0.117 yr; the solves of 1 yr down to
+  0.0156 yr fail (seven) and the one of 0.0078 yr converges; afterwards parts of 0.5 yr converge in 2 to 5
+  iterations with the head at a bank of 0.04 to 0.07 m, 0.77 to 0.90 of its water over the floodplain, and a
+  channel load of 0.00 to 0.01 of the supply. Relief 0.1 m: four failed solves, then the same with a bank of
+  0.14 m. Found on the way: a last part cut short by the end of a step shortened the next step's first part
+  (0.0078 yr, then doubling again, every year). Fixed in `_march`; two runs together, 240 s
+  (`noseed_stepfix_s*.txt`): 0.1 m 129 yr (102 before), none 75 yr (58 before). The filling test's budget
+  tolerance for a one-part step is now the solver's tolerance over the valley's area (it was a relative 1e-7,
+  tighter than the solve).
 

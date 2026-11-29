@@ -931,7 +931,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         left = float(dt)
         part = min(self._part or dt, dt)
         while left > 1e-12 * dt:
-            part = min(part, left)
+            step = min(part, left)         # the last part of a step may be shorter
             if self._net_accepted is not None:
                 born = np.flatnonzero(self._closed & (self._F_ok < 0)
                                       & (self._net_accepted > 0))
@@ -953,12 +953,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     self._fill_rate = None
             H0 = self.z_f - self.z_t
             self._closed_fixed = self._closed.copy()
-            zt, zf, h, b, ok, norm = self._newton(part, tol, max_iter)
+            zt, zf, h, b, ok, norm = self._newton(step, tol, max_iter)
             if not ok:
-                if part > dt * 2.0 ** -24:
+                if step > dt * 2.0 ** -24:
                     # to just short of the time forecast for a channel to fill,
                     # where that is sooner than half the part; else half the part
-                    short = 0.5 * part
+                    short = 0.5 * step
                     if self._fill_rate is not None:
                         fills = ~self._closed & (self._fill_rate > 0)
                         if fills.any():
@@ -971,10 +971,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                               RuntimeWarning)
             self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
             self.last_substeps += 1
-            self.last_substep_lengths.append(part)
+            self.last_substep_lengths.append(step)
             if ok:
                 H1 = zf - zt
-                self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / part)
+                self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / step)
                 self._F_ok = self._F_accepted.copy()
                 self._net_accepted = self._last_net_ok.copy()
                 erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
@@ -990,8 +990,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     self.last_erased += int(erase.sum())
                     self.last_events += int(erase.sum())
             self._finish_step()
-            left -= part
-            part = min(2.0 * part, dt)
+            left -= step
+            if step == part:               # a part cut by the end of the step does not
+                part = min(2.0 * part, dt) # shorten the next step's
         self._part = part
 
     def _advance(self, dt, tol, max_iter, depth, events=0):
