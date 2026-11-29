@@ -1,0 +1,14 @@
+narrowing in the width equation at the width of the start of the step
+floodplain relief: elevations spread evenly over +/- 0.1 m about the bank top
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 37a0079 (working tree)
+law wong_parker_tapered; bank taper none; widening time 1e-06 yr (k_w 0.1142 m/(Pa s)); k_n 0.08
+smallest channel kept: bank 0.2045 m, width 4.090 m (8.18e-03 of the valley); bound on the bank height comes on over 0 m; narrowing fades with power 0
+initial channel: width 103.687 m (GRLP's 103.687), depth 0.5881 m, bank stress over its threshold 0.9292, load 0.00437559 m3/s; supply 0.00875118 m3/s
+  t 1.000 yr: head width 84.21 m, bank height 0.495 m, depth 0.5796 m, bank stress / threshold 1.000; narrowest channel 84.21 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 2.000 yr: head width 56.95 m, bank height 0.427 m, depth 0.5740 m, bank stress / threshold 1.000; narrowest channel 56.95 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 5.375 yr: head width 9.74 m, bank height 0.340 m, depth 0.5498 m, bank stress / threshold 1.000; narrowest channel 9.74 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 20.375 yr: head width 22.90 m, bank height 0.286 m, depth 0.4778 m, bank stress / threshold 1.000; narrowest channel 22.90 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 100.375 yr: head width 126.74 m, bank height 0.396 m, depth 0.4450 m, bank stress / threshold 1.000; narrowest channel 47.13 m (cell 1); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 129.750 yr: head width 129.85 m, bank height 0.557 m, depth 0.4844 m, bank stress / threshold 1.000; narrowest channel 16.13 m (cell 1); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+wall-time budget spent at 129.750 yr after 175 steps and 59 failed solves, 240 s; first failed solve at 0.000 yr; narrowest channel of the run 4.09 m

@@ -1,0 +1,9 @@
+Forecast the closing of a channel and switch its state between steps, not inside
+solver: git 37a0079 (working tree); floodplain relief 0 m; state of each cell free through a solve
+  t 1.11 yr at 14 s: 13 steps, 15 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 1; head width 52.4 m, bank 0.205 m; narrowest 52.45 m
+  t 2.98 yr at 15 s: 17 steps, 16 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 1; head width 4.1 m, bank 0.205 m; narrowest 4.09 m
+  t 5.98 yr at 15 s: 20 steps, 16 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 1; head width 4.1 m, bank 0.205 m; narrowest 4.09 m
+  t 10.98 yr at 15 s: 25 steps, 16 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 10.5 m, bank 0.238 m; narrowest 10.49 m
+  t 20.98 yr at 16 s: 35 steps, 16 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 19.3 m, bank 0.240 m; narrowest 13.05 m
+  t 50.98 yr at 16 s: 65 steps, 16 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 68.1 m, bank 0.269 m; narrowest 4.09 m
+wall-time budget spent at 78.291 yr after 361 steps, 302 failed solves, 0 steps retaken to an event, 0 switches of state, 240 s; head: width 139.9 m, bank height 1.336 m; narrowest channel 4.09 m

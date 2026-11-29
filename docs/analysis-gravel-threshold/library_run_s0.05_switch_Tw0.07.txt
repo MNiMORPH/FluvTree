@@ -1,0 +1,3 @@
+The gravel fill case through the solver's own time stepping (evolve, steps of
+solver: git 37a0079 (working tree); relief 0.05 m; switch; widening time 0.07 yr
+reached the end: 2000 yr in 152 s; 2013 parts of steps in all (13 beyond one per year); closings met 4; steps accepted unconverged 0; head: width 114.5 m, bank height 0.460 m; narrowest channel 92.66 m; cells closed 0

@@ -123,6 +123,17 @@ in the solver (`_floodplain_relief`, off): at a widening time of 0.07 yr, relief
 gravel run to 2,000 yr (0 failed solves at 0.08 and 0.12 m; 78 yr without). Open: the final channel depends on
 the relief (114 to 65 m wide); 0.2 m fails; instant banks do worse with relief; sand not run; not yet a public
 option, its size and shape are AW's to choose.
+**Later on 2026-11-29: the forecast-and-switch (AW's idea).** `DIAGNOSIS.md`, section of 2026-11-29: under a
+doubled supply the head channel fills in weeks and then collapses (widening off below its threshold, narrowing
+unopposed); `schematic.png` shows it. In the solver, off by default (`_switch_between_steps`): each cell's open or
+closed state held through a solve, a step ended at the forecast closing. With it and a floodplain relief of 0.05
+to 0.2 m the gravel run at a 0.07-yr bank speed goes to 2,000 yr (1,277 yr in 240 s at 0.2 m through `evolve`,
+against 25). Not solved: the flat floodplain (the cell chatters on the boundary), relief 0.3 m, instant banks
+with relief; as the default the switch breaks very long steps (three tests). Failed and off: narrowing at the
+start-of-step width, the width in parts of a step, the smooth bounds, the area unknowns. **The recipe that runs:
+tapered transport, seed from Manning's n, floodplain relief of 0.05 m or more, the switch. Next: sand river and a
+confluence with that recipe; tests for relief and switch; then make relief and switch public options with AW's
+choices of shape and size.**
 **Before that: with the banks widening in 0.07 yr (OTTAR's scale) every variant fails from the first step
 and reaches 50 to 100 yr; not diagnosed (every census so far was at 1e-6 yr).** Then the width out of the inner
 root-finder. Outputs of earlier analyses in which a channel closes predate the new seed.

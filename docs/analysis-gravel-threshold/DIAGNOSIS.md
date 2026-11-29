@@ -239,6 +239,58 @@ still taking steps at the budget". Two runs of that case under different loads o
 (1,011 steps, 38 failed solves) and at 984.625 yr (1,146 steps, 184 failed solves, 147 of them after 100 yr): the
 run stalls near 984 yr. The new seed moves the stall from 820 to 890 yr to about 984 yr and does not remove it.
 
+## 2026-11-29: the realistic bank speed (widening time 0.07 yr), probed
+
+AW: "I mean sensitive for its ability to create solutions. Probe why the problems are occurring and solve them as
+you can. If you cannot: present me with a schematic of the channel and floodplain and I will try to help."
+Tapered transport, seed from Manning's n, supply twice the initial channel's load throughout. Solver 37a0079 with
+the trials of the commit that follows it.
+
+**1. The first failed solve** (`line_scan.py`, T_W=0.07, flat floodplain; t = 0, dt = 1 yr): at 0.011 of the
+Newton step the head channel's width goes from 4.09 m (its least) to 93.04 m and the residual changes by 2.78 m.
+The width equation there has roots near 7.4 m and 92.9 m, and at its least width it still asks for less. Census
+(`census_Tw0.07_s0.txt`, 150 s): 121 failed solves; in the 116 with no descent the full step flips the width's
+floor in 80, water over the bank top in 73, the closed state in 45; 89 of 121 cycle.
+
+**2. The head cell in steps of 0.01 yr** (`head_collapse.py`, `head_collapse_output.txt`, `schematic.png`): 6 yr in
+27 s with 14 failed solves. At the start widening and narrowing are each 165.9 m/yr on a channel 93.0 m wide. The
+channel fills to the seed's depth by 0.05 to 0.11 yr (forecast from the starting imbalance: 25,587 m3 of room
+against 0.012639 m3/s, 0.0642 yr); bank stress falls to 0.69 of its threshold and widening is zero; narrowing
+grows from 11 to 233 m/yr and the width reaches its least, 4.09 m, at 1.5 yr, with 0.97 of the water over the
+floodplain; from 2 yr widening returns (80 to 1,247 m/yr) and narrowing stays ahead (406 to 1,568 m/yr).
+
+**3. Remedies tried** (time reached in 240 s; failed solves):
+
+| Remedy | Flat floodplain | Relief 0.1 m | Relief 0.2 m | Files |
+|---|---|---|---|---|
+| none (1-yr steps, halve and double) | 78 yr; 270 | 2,000 yr; 32 | 32 yr; 86 | `relief_*`, `step_control_double_*` |
+| narrowing at the start-of-step width | 47 yr; 197 | 57 yr; 51 | 58 yr; 60 | `explicit_*` |
+| the width in 16 parts of each step (300 s) | 1.4 yr; 45 | 1.9 yr; 16 | 7.2 yr; 12 | `path_m16_*` |
+| both bank rates slower by 10, 40, 160 | 60, 29, 37 yr; 235, 217, 219 | 40x: 50 yr; 160x: 31 yr | | `slow_banks_*` |
+| gentler step control (by Newton's iteration count) | 76 yr; 282 | 2,000 yr; 36 | 768 yr; 64 | `step_control_gentle_*` |
+| state of each cell held through a solve, closing forecast (script) | 75 yr; 330; 1,116 switches | 2,000 yr; 32; 0 | 2,000 yr (149 s); 16; 2 | `active_set_*` |
+| the same in the solver's own stepping (`evolve`, 1-yr steps; eight together) | | 2,000 yr | 1,277 yr (free: 25 yr) | `library_run_*` |
+
+Also through `evolve` with the switch: relief 0.05 m, 2,000 yr (4 closings); 0.15 m, 2,000 yr (free: 1,643 yr);
+0.3 m, 11 yr (145 closings); instant banks with 0.1 m, 150 yr. With relief 0.03 m by the script: 73 yr, 472
+switches.
+
+**4. Reading.** (a) The model's channel collapses fast under this forcing, and that is real to the model: filling
+in weeks, set by the supply and the size of the cell; then widening shut off at its threshold and narrowing
+unopposed. (b) Slower banks do not help, so the speed of the bank laws is not what stops the runs; the filling
+is. (c) Neither treatment of the width equation's time-stepping helps, though its several roots are where the
+failed solves show. (d) Holding each cell's state through a solve and stepping to the forecast closing removes
+the stall where the floodplain has relief (0.05 to 0.2 m). On a flat floodplain a cell sits on the boundary
+between open and closed and switches at nearly every step (1,116 switches in 75 yr). (e) As the default the
+switch makes the 250-yr and 20,000-yr steps of three tests fail (one test: 530 s), because the either-or inside
+the iteration had been bounding wild trial states; it is in the solver off (`_switch_between_steps`).
+
+AW on the narrowing law (2026-11-29): "Channel collapse may be physical, but the acceleration of channel collapse
+is numerically hard. It is also existing only in my theory with limited testing. We can provide a simpler
+narrowing rule here if that helps the numerics." Held: the slow-bank runs say it would not help the numerics. For
+him on physical grounds, later: the law divides by the bank height (1,500 m/yr on a 4-m channel with 0.2-m banks)
+and has no limit from the load the channel carries.
+
 ## The switches in the solver (inventory)
 
 1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.
