@@ -1,0 +1,306 @@
+The head cells in the first years after the supply doubles.
+Gravel fill case (tapered transport, Xi = 0.01, banks 0.07 yr, supply doubled,
+width as a relaxation, no seed), relief from the command line, through evolve in
+steps of a year, for the number of years given. Every solve is listed as it is
+tried (length of the part, converged or failed, iterations), and after every
+accepted part the state of cells 0, 1 and 2: channel or none; bank height H [m];
+width b [m]; depth in the channel h [m]; share of the water over the floodplain;
+the channel's load over the supply; and channels erased and formed so far.
+Run: PYTHONPATH=../../src python head_first_year_probe.py 0 3
+relief 0.1 m; supply 0.0139 m3/s
+start    t 0.0000 yr | 0 channel H 0.628 b 93.04 h 0.628 phi 0.04 Qc/supply 0.50 | 1 channel H 0.628 b 93.04 h 0.628 phi 0.04 Qc/supply 0.50 | 2 channel H 0.628 b 93.04 h 0.628 phi 0.04 Qc/supply 0.50 | erased 0 formed 0
+   solve of 1.000e+00 yr: FAILED, 17 iterations, residual 1.3e-01 m
+   solve of 5.000e-01 yr: FAILED, 6 iterations, residual 6.2e-02 m
+   solve of 2.500e-01 yr: FAILED, 50 iterations, residual 2.6e-02 m
+   solve of 1.250e-01 yr: converged, 27 iterations, residual 3.1e-12 m
+accepted t 0.1250 yr | 0 channel H 0.481 b 88.04 h 0.565 phi 0.20 Qc/supply 0.43 | 1 channel H 0.681 b 93.32 h 0.624 phi 0.00 Qc/supply 0.92 | 2 channel H 0.654 b 91.05 h 0.630 phi 0.02 Qc/supply 0.89 | erased 0 formed 0
+   solve of 2.500e-01 yr: FAILED, 8 iterations, residual 4.4e-02 m
+   solve of 1.250e-01 yr: converged, 10 iterations, residual 3.8e-08 m
+accepted t 0.2500 yr | 0 channel H 0.160 b 87.32 h 0.347 phi 0.64 Qc/supply 0.01 | 1 channel H 0.826 b 94.60 h 0.618 phi 0.00 Qc/supply 0.95 | 2 channel H 0.726 b 91.14 h 0.639 phi 0.00 Qc/supply 0.88 | erased 0 formed 0
+   solve of 2.500e-01 yr: converged, 4 iterations, residual 2.0e-07 m
+accepted t 0.5000 yr | 0 channel H 0.064 b 86.79 h 0.270 phi 0.76 Qc/supply 0.00 | 1 channel H 0.893 b 96.61 h 0.607 phi 0.00 Qc/supply 0.97 | 2 channel H 0.821 b 90.59 h 0.643 phi 0.00 Qc/supply 0.87 | erased 0 formed 0
+   solve of 5.000e-01 yr: converged, 4 iterations, residual 1.1e-07 m
+accepted t 1.0000 yr | 0 channel H 0.045 b 85.65 h 0.253 phi 0.78 Qc/supply 0.00 | 1 channel H 0.870 b 99.10 h 0.593 phi 0.00 Qc/supply 1.01 | 2 channel H 0.885 b 91.16 h 0.639 phi 0.00 Qc/supply 0.88 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 5 iterations, residual 4.9e-10 m
+accepted t 2.0000 yr | 0 channel H 0.043 b 82.43 h 0.247 phi 0.79 Qc/supply 0.00 | 1 channel H 0.784 b 102.84 h 0.573 phi 0.00 Qc/supply 1.08 | 2 channel H 0.892 b 91.69 h 0.636 phi 0.00 Qc/supply 0.89 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 4 iterations, residual 9.2e-07 m
+accepted t 3.0000 yr | 0 channel H 0.043 b 77.91 h 0.244 phi 0.80 Qc/supply 0.00 | 1 channel H 0.709 b 106.40 h 0.556 phi 0.00 Qc/supply 1.15 | 2 channel H 0.886 b 92.25 h 0.632 phi 0.00 Qc/supply 0.90 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 4 iterations, residual 2.4e-09 m
+accepted t 4.0000 yr | 0 channel H 0.044 b 71.70 h 0.242 phi 0.82 Qc/supply 0.00 | 1 channel H 0.645 b 109.80 h 0.540 phi 0.00 Qc/supply 1.22 | 2 channel H 0.873 b 92.76 h 0.629 phi 0.00 Qc/supply 0.91 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 3 iterations, residual 6.8e-09 m
+accepted t 5.0000 yr | 0 channel H 0.044 b 63.47 h 0.240 phi 0.84 Qc/supply 0.00 | 1 channel H 0.592 b 112.74 h 0.526 phi 0.00 Qc/supply 1.28 | 2 channel H 0.856 b 93.29 h 0.626 phi 0.00 Qc/supply 0.92 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 3 iterations, residual 4.7e-08 m
+accepted t 6.0000 yr | 0 channel H 0.045 b 52.90 h 0.239 phi 0.86 Qc/supply 0.00 | 1 channel H 0.548 b 114.31 h 0.514 phi 0.01 Qc/supply 1.33 | 2 channel H 0.826 b 93.72 h 0.623 phi 0.00 Qc/supply 0.92 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 3 iterations, residual 4.8e-08 m
+accepted t 7.0000 yr | 0 channel H 0.046 b 39.87 h 0.239 phi 0.89 Qc/supply 0.00 | 1 channel H 0.514 b 114.68 h 0.504 phi 0.03 Qc/supply 1.37 | 2 channel H 0.789 b 94.07 h 0.621 phi 0.00 Qc/supply 0.93 | erased 0 formed 0
+   solve of 1.000e+00 yr: converged, 3 iterations, residual 5.6e-07 m
+accepted t 8.0000 yr | 0 channel H 0.049 b 24.55 h 0.241 phi 0.93 Qc/supply 0.00 | 1 channel H 0.487 b 113.52 h 0.497 phi 0.05 Qc/supply 1.41 | 2 channel H 0.755 b 94.42 h 0.619 phi 0.00 Qc/supply 0.93 | erased 0 formed 0
+   solve of 1.000e+00 yr: FAILED, 50 iterations, residual 3.1e-03 m
+   solve of 5.000e-01 yr: converged, 3 iterations, residual 2.4e-07 m
+accepted t 8.5000 yr | 0 channel H 0.055 b 14.57 h 0.247 phi 0.96 Qc/supply 0.00 | 1 channel H 0.474 b 111.98 h 0.495 phi 0.07 Qc/supply 1.43 | 2 channel H 0.739 b 94.61 h 0.618 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 5.000e-01 yr: FAILED, 18 iterations, residual 2.6e-03 m
+   solve of 2.500e-01 yr: FAILED, 24 iterations, residual 2.6e-04 m
+   solve of 1.250e-01 yr: converged, 3 iterations, residual 1.2e-08 m
+accepted t 8.6250 yr | 0 channel H 0.061 b 11.05 h 0.253 phi 0.97 Qc/supply 0.00 | 1 channel H 0.470 b 111.30 h 0.494 phi 0.08 Qc/supply 1.43 | 2 channel H 0.734 b 94.67 h 0.618 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 2.500e-01 yr: FAILED, 10 iterations, residual 9.0e-04 m
+   solve of 1.250e-01 yr: FAILED, 17 iterations, residual 6.2e-04 m
+   solve of 6.250e-02 yr: converged, 3 iterations, residual 1.2e-08 m
+accepted t 8.6875 yr | 0 channel H 0.067 b 8.93 h 0.259 phi 0.97 Qc/supply 0.00 | 1 channel H 0.466 b 110.81 h 0.494 phi 0.08 Qc/supply 1.42 | 2 channel H 0.732 b 94.69 h 0.618 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 1.250e-01 yr: FAILED, 30 iterations, residual 2.1e-03 m
+   solve of 6.250e-02 yr: FAILED, 14 iterations, residual 7.8e-04 m
+   solve of 3.125e-02 yr: converged, 3 iterations, residual 1.2e-09 m
+accepted t 8.7188 yr | 0 channel H 0.072 b 7.69 h 0.264 phi 0.98 Qc/supply 0.00 | 1 channel H 0.463 b 110.51 h 0.493 phi 0.09 Qc/supply 1.41 | 2 channel H 0.730 b 94.71 h 0.618 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 9 iterations, residual 6.3e-03 m
+   solve of 3.125e-02 yr: converged, 4 iterations, residual 5.3e-10 m
+accepted t 8.7500 yr | 0 channel H 0.085 b 6.16 h 0.277 phi 0.98 Qc/supply 0.00 | 1 channel H 0.457 b 109.93 h 0.492 phi 0.09 Qc/supply 1.39 | 2 channel H 0.729 b 94.73 h 0.617 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 12 iterations, residual 1.5e-02 m
+   solve of 3.125e-02 yr: FAILED, 7 iterations, residual 1.4e-02 m
+   solve of 1.562e-02 yr: FAILED, 17 iterations, residual 3.8e-04 m
+   solve of 7.812e-03 yr: converged, 2 iterations, residual 3.4e-07 m
+accepted t 8.7578 yr | 0 channel H 0.091 b 5.69 h 0.283 phi 0.98 Qc/supply 0.00 | 1 channel H 0.455 b 109.79 h 0.491 phi 0.10 Qc/supply 1.37 | 2 channel H 0.729 b 94.73 h 0.617 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 1.562e-02 yr: FAILED, 15 iterations, residual 4.4e-03 m
+   solve of 7.812e-03 yr: converged, 3 iterations, residual 2.7e-09 m
+accepted t 8.7656 yr | 0 channel H 0.100 b 5.11 h 0.292 phi 0.98 Qc/supply 0.00 | 1 channel H 0.452 b 109.62 h 0.490 phi 0.10 Qc/supply 1.36 | 2 channel H 0.729 b 94.74 h 0.617 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 1.562e-02 yr: FAILED, 28 iterations, residual 1.3e-02 m
+   solve of 7.812e-03 yr: FAILED, 12 iterations, residual 2.2e-03 m
+   solve of 3.906e-03 yr: converged, 2 iterations, residual 5.9e-07 m
+accepted t 8.7695 yr | 0 channel H 0.108 b 4.77 h 0.300 phi 0.98 Qc/supply 0.00 | 1 channel H 0.449 b 109.52 h 0.489 phi 0.10 Qc/supply 1.34 | 2 channel H 0.728 b 94.74 h 0.617 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 7.812e-03 yr: FAILED, 15 iterations, residual 6.2e-03 m
+   solve of 3.906e-03 yr: converged, 3 iterations, residual 7.1e-07 m
+accepted t 8.7734 yr | 0 channel H 0.126 b 4.29 h 0.318 phi 0.98 Qc/supply 0.01 | 1 channel H 0.446 b 109.40 h 0.488 phi 0.11 Qc/supply 1.32 | 2 channel H 0.728 b 94.74 h 0.617 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 7.812e-03 yr: FAILED, 9 iterations, residual 1.4e-02 m
+   solve of 3.906e-03 yr: FAILED, 8 iterations, residual 6.9e-03 m
+   solve of 1.953e-03 yr: converged, 4 iterations, residual 7.7e-10 m
+accepted t 8.7754 yr | 0 channel H 0.147 b 3.93 h 0.338 phi 0.98 Qc/supply 0.01 | 1 channel H 0.443 b 109.34 h 0.487 phi 0.11 Qc/supply 1.30 | 2 channel H 0.728 b 94.75 h 0.617 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 3.906e-03 yr: FAILED, 6 iterations, residual 1.1e-02 m
+   solve of 1.953e-03 yr: FAILED, 44 iterations, residual 2.8e-04 m
+   solve of 9.766e-04 yr: converged, 4 iterations, residual 4.4e-09 m
+accepted t 8.7764 yr | 0 channel H 0.174 b 3.62 h 0.365 phi 0.98 Qc/supply 0.02 | 1 channel H 0.441 b 109.30 h 0.486 phi 0.12 Qc/supply 1.29 | 2 channel H 0.728 b 94.75 h 0.617 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 1.953e-03 yr: FAILED, 48 iterations, residual 3.4e-03 m
+   solve of 9.766e-04 yr: converged, 7 iterations, residual 6.7e-11 m
+accepted t 8.7773 yr | 0 channel H 0.281 b 3.54 h 0.472 phi 0.97 Qc/supply 0.09 | 1 channel H 0.436 b 109.26 h 0.484 phi 0.12 Qc/supply 1.26 | 2 channel H 0.728 b 94.75 h 0.617 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.953e-03 yr: FAILED, 50 iterations, residual 2.1e-03 m
+   solve of 9.766e-04 yr: converged, 16 iterations, residual 1.3e-10 m
+accepted t 8.7783 yr | 0 channel H 0.477 b 4.54 h 0.663 phi 0.93 Qc/supply 0.37 | 1 channel H 0.424 b 109.19 h 0.479 phi 0.14 Qc/supply 1.18 | 2 channel H 0.729 b 94.75 h 0.617 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.953e-03 yr: converged, 5 iterations, residual 5.6e-11 m
+accepted t 8.7803 yr | 0 channel H 0.640 b 9.06 h 0.810 phi 0.81 Qc/supply 1.25 | 1 channel H 0.391 b 108.96 h 0.464 phi 0.18 Qc/supply 0.95 | 2 channel H 0.729 b 94.75 h 0.617 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 3.906e-03 yr: converged, 4 iterations, residual 1.3e-12 m
+accepted t 8.7842 yr | 0 channel H 0.623 b 19.45 h 0.770 phi 0.63 Qc/supply 2.38 | 1 channel H 0.332 b 108.38 h 0.433 phi 0.28 Qc/supply 0.54 | 2 channel H 0.733 b 94.76 h 0.617 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 7.812e-03 yr: converged, 4 iterations, residual 4.2e-08 m
+accepted t 8.7920 yr | 0 channel H 0.547 b 36.28 h 0.668 phi 0.45 Qc/supply 3.03 | 1 channel H 0.248 b 107.85 h 0.382 phi 0.41 Qc/supply 0.18 | 2 channel H 0.745 b 94.80 h 0.616 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.562e-02 yr: converged, 4 iterations, residual 1.1e-08 m
+accepted t 8.8076 yr | 0 channel H 0.460 b 53.96 h 0.569 phi 0.38 Qc/supply 2.75 | 1 channel H 0.169 b 107.42 h 0.330 phi 0.54 Qc/supply 0.05 | 2 channel H 0.774 b 94.88 h 0.616 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 5 iterations, residual 1.2e-11 m
+accepted t 8.8389 yr | 0 channel H 0.343 b 57.08 h 0.478 phi 0.51 Qc/supply 1.51 | 1 channel H 0.151 b 106.74 h 0.318 phi 0.57 Qc/supply 0.03 | 2 channel H 0.810 b 95.06 h 0.615 phi 0.00 Qc/supply 0.97 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 11 iterations, residual 2.5e-01 m
+   solve of 3.125e-02 yr: FAILED, 16 iterations, residual 1.3e-01 m
+   solve of 1.562e-02 yr: converged, 5 iterations, residual 4.4e-09 m
+accepted t 8.8545 yr | 0 channel H 0.265 b 53.81 h 0.419 phi 0.63 Qc/supply 0.75 | 1 channel H 0.171 b 106.29 h 0.332 phi 0.54 Qc/supply 0.05 | 2 channel H 0.819 b 95.12 h 0.614 phi 0.00 Qc/supply 0.97 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 10 iterations, residual 2.1e-10 m
+accepted t 8.8857 yr | 0 channel H 0.121 b 51.57 h 0.300 phi 0.80 Qc/supply 0.05 | 1 channel H 0.279 b 103.69 h 0.405 phi 0.38 Qc/supply 0.29 | 2 channel H 0.803 b 95.22 h 0.614 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 6.250e-02 yr: converged, 7 iterations, residual 3.1e-07 m
+accepted t 8.9482 yr | 0 channel H 0.077 b 49.32 h 0.263 phi 0.84 Qc/supply 0.01 | 1 channel H 0.411 b 98.65 h 0.487 phi 0.20 Qc/supply 1.21 | 2 channel H 0.743 b 95.30 h 0.614 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 5.176e-02 yr: converged, 3 iterations, residual 1.6e-07 m
+accepted t 9.0000 yr | 0 channel H 0.066 b 47.69 h 0.253 phi 0.86 Qc/supply 0.01 | 1 channel H 0.446 b 99.99 h 0.502 phi 0.14 Qc/supply 1.46 | 2 channel H 0.715 b 95.27 h 0.614 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.250e-01 yr: converged, 3 iterations, residual 9.5e-10 m
+accepted t 9.1250 yr | 0 channel H 0.056 b 44.31 h 0.244 phi 0.88 Qc/supply 0.01 | 1 channel H 0.453 b 105.38 h 0.497 phi 0.11 Qc/supply 1.46 | 2 channel H 0.706 b 95.08 h 0.615 phi 0.00 Qc/supply 0.94 | erased 0 formed 0
+   solve of 2.500e-01 yr: converged, 3 iterations, residual 2.6e-11 m
+accepted t 9.3750 yr | 0 channel H 0.052 b 38.01 h 0.240 phi 0.90 Qc/supply 0.01 | 1 channel H 0.453 b 107.91 h 0.492 phi 0.10 Qc/supply 1.46 | 2 channel H 0.707 b 95.06 h 0.616 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 5.000e-01 yr: converged, 3 iterations, residual 9.4e-11 m
+accepted t 9.8750 yr | 0 channel H 0.053 b 26.01 h 0.242 phi 0.93 Qc/supply 0.00 | 1 channel H 0.447 b 107.48 h 0.490 phi 0.11 Qc/supply 1.48 | 2 channel H 0.700 b 95.23 h 0.614 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.250e-01 yr: converged, 3 iterations, residual 1.0e-11 m
+accepted t 10.0000 yr | 0 channel H 0.055 b 22.00 h 0.244 phi 0.94 Qc/supply 0.00 | 1 channel H 0.445 b 107.19 h 0.489 phi 0.11 Qc/supply 1.49 | 2 channel H 0.698 b 95.27 h 0.614 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.000e+00 yr: FAILED, 50 iterations, residual 2.8e-03 m
+   solve of 5.000e-01 yr: FAILED, 50 iterations, residual 1.8e-03 m
+   solve of 2.500e-01 yr: converged, 4 iterations, residual 1.3e-07 m
+accepted t 10.2500 yr | 0 channel H 0.064 b 13.99 h 0.253 phi 0.96 Qc/supply 0.00 | 1 channel H 0.439 b 105.35 h 0.489 phi 0.13 Qc/supply 1.49 | 2 channel H 0.690 b 95.36 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 5.000e-01 yr: FAILED, 50 iterations, residual 1.2e-03 m
+   solve of 2.500e-01 yr: FAILED, 20 iterations, residual 1.3e-03 m
+   solve of 1.250e-01 yr: FAILED, 28 iterations, residual 2.0e-03 m
+   solve of 6.250e-02 yr: converged, 3 iterations, residual 9.0e-08 m
+accepted t 10.3125 yr | 0 channel H 0.072 b 11.10 h 0.261 phi 0.96 Qc/supply 0.00 | 1 channel H 0.434 b 104.73 h 0.488 phi 0.14 Qc/supply 1.47 | 2 channel H 0.689 b 95.38 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.250e-01 yr: FAILED, 39 iterations, residual 5.8e-03 m
+   solve of 6.250e-02 yr: FAILED, 7 iterations, residual 7.6e-03 m
+   solve of 3.125e-02 yr: converged, 3 iterations, residual 5.0e-08 m
+accepted t 10.3438 yr | 0 channel H 0.080 b 9.30 h 0.269 phi 0.97 Qc/supply 0.00 | 1 channel H 0.430 b 104.26 h 0.487 phi 0.14 Qc/supply 1.45 | 2 channel H 0.689 b 95.39 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 5 iterations, residual 2.2e-02 m
+   solve of 3.125e-02 yr: FAILED, 24 iterations, residual 9.5e-03 m
+   solve of 1.562e-02 yr: converged, 3 iterations, residual 4.7e-09 m
+accepted t 10.3594 yr | 0 channel H 0.088 b 8.18 h 0.278 phi 0.97 Qc/supply 0.01 | 1 channel H 0.426 b 103.95 h 0.485 phi 0.15 Qc/supply 1.42 | 2 channel H 0.689 b 95.40 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 3.125e-02 yr: FAILED, 7 iterations, residual 1.9e-02 m
+   solve of 1.562e-02 yr: FAILED, 11 iterations, residual 2.6e-03 m
+   solve of 7.812e-03 yr: converged, 3 iterations, residual 2.5e-10 m
+accepted t 10.3672 yr | 0 channel H 0.095 b 7.51 h 0.285 phi 0.97 Qc/supply 0.01 | 1 channel H 0.424 b 103.77 h 0.484 phi 0.15 Qc/supply 1.41 | 2 channel H 0.689 b 95.40 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.562e-02 yr: FAILED, 3 iterations, residual 8.6e-03 m
+   solve of 7.812e-03 yr: converged, 3 iterations, residual 9.5e-07 m
+accepted t 10.3750 yr | 0 channel H 0.111 b 6.62 h 0.300 phi 0.97 Qc/supply 0.01 | 1 channel H 0.419 b 103.53 h 0.482 phi 0.16 Qc/supply 1.37 | 2 channel H 0.689 b 95.40 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.562e-02 yr: FAILED, 15 iterations, residual 2.1e-02 m
+   solve of 7.812e-03 yr: FAILED, 13 iterations, residual 9.1e-03 m
+   solve of 3.906e-03 yr: converged, 4 iterations, residual 9.9e-09 m
+accepted t 10.3789 yr | 0 channel H 0.131 b 5.94 h 0.320 phi 0.97 Qc/supply 0.01 | 1 channel H 0.415 b 103.38 h 0.481 phi 0.17 Qc/supply 1.34 | 2 channel H 0.689 b 95.41 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 7.812e-03 yr: FAILED, 6 iterations, residual 2.1e-02 m
+   solve of 3.906e-03 yr: FAILED, 50 iterations, residual 4.2e-04 m
+   solve of 1.953e-03 yr: FAILED, 50 iterations, residual 2.3e-04 m
+   solve of 9.766e-04 yr: converged, 2 iterations, residual 2.6e-08 m
+accepted t 10.3799 yr | 0 channel H 0.138 b 5.73 h 0.327 phi 0.97 Qc/supply 0.02 | 1 channel H 0.414 b 103.34 h 0.480 phi 0.17 Qc/supply 1.33 | 2 channel H 0.689 b 95.41 h 0.613 phi 0.00 Qc/supply 0.95 | erased 0 formed 0
+   solve of 1.953e-03 yr: FAILED, 17 iterations, residual 1.9e-03 m
+   solve of 9.766e-04 yr: converged, 3 iterations, residual 6.4e-10 m
+accepted t 10.3809 yr | 0 channel H 0.150 b 5.47 h 0.339 phi 0.97 Qc/supply 0.02 | 1 channel H 0.412 b 103.30 h 0.479 phi 0.17 Qc/supply 1.32 | 2 channel H 0.689 b 95.41 h 0.613 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.953e-03 yr: FAILED, 14 iterations, residual 1.6e-02 m
+   solve of 9.766e-04 yr: converged, 3 iterations, residual 1.3e-08 m
+accepted t 10.3818 yr | 0 channel H 0.175 b 5.11 h 0.364 phi 0.97 Qc/supply 0.04 | 1 channel H 0.410 b 103.25 h 0.478 phi 0.18 Qc/supply 1.30 | 2 channel H 0.689 b 95.41 h 0.613 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.953e-03 yr: FAILED, 20 iterations, residual 1.2e-02 m
+   solve of 9.766e-04 yr: converged, 3 iterations, residual 3.9e-08 m
+accepted t 10.3828 yr | 0 channel H 0.232 b 4.84 h 0.420 phi 0.97 Qc/supply 0.09 | 1 channel H 0.406 b 103.20 h 0.476 phi 0.18 Qc/supply 1.27 | 2 channel H 0.690 b 95.41 h 0.613 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.953e-03 yr: FAILED, 19 iterations, residual 3.8e-03 m
+   solve of 9.766e-04 yr: converged, 4 iterations, residual 1.2e-09 m
+accepted t 10.3838 yr | 0 channel H 0.347 b 5.14 h 0.533 phi 0.95 Qc/supply 0.24 | 1 channel H 0.398 b 103.13 h 0.473 phi 0.19 Qc/supply 1.21 | 2 channel H 0.690 b 95.41 h 0.613 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.953e-03 yr: converged, 14 iterations, residual 7.1e-11 m
+accepted t 10.3857 yr | 0 channel H 0.569 b 8.72 h 0.741 phi 0.84 Qc/supply 1.06 | 1 channel H 0.367 b 102.89 h 0.456 phi 0.24 Qc/supply 0.97 | 2 channel H 0.691 b 95.41 h 0.613 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.906e-03 yr: converged, 4 iterations, residual 2.3e-10 m
+accepted t 10.3896 yr | 0 channel H 0.600 b 18.67 h 0.748 phi 0.65 Qc/supply 2.34 | 1 channel H 0.304 b 102.27 h 0.420 phi 0.34 Qc/supply 0.49 | 2 channel H 0.696 b 95.43 h 0.613 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 7.812e-03 yr: converged, 4 iterations, residual 2.3e-08 m
+accepted t 10.3975 yr | 0 channel H 0.532 b 35.30 h 0.655 phi 0.48 Qc/supply 3.11 | 1 channel H 0.215 b 101.78 h 0.362 phi 0.49 Qc/supply 0.13 | 2 channel H 0.712 b 95.46 h 0.613 phi 0.00 Qc/supply 0.97 | erased 0 formed 0
+   solve of 1.562e-02 yr: converged, 4 iterations, residual 3.0e-09 m
+accepted t 10.4131 yr | 0 channel H 0.446 b 52.71 h 0.558 phi 0.40 Qc/supply 2.85 | 1 channel H 0.138 b 101.41 h 0.309 phi 0.61 Qc/supply 0.03 | 2 channel H 0.746 b 95.54 h 0.612 phi 0.00 Qc/supply 0.98 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 4 iterations, residual 7.0e-07 m
+accepted t 10.4443 yr | 0 channel H 0.320 b 53.71 h 0.461 phi 0.56 Qc/supply 1.43 | 1 channel H 0.127 b 100.77 h 0.301 phi 0.63 Qc/supply 0.02 | 2 channel H 0.787 b 95.72 h 0.611 phi 0.00 Qc/supply 0.98 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 35 iterations, residual 8.9e-02 m
+   solve of 3.125e-02 yr: FAILED, 41 iterations, residual 5.2e-02 m
+   solve of 1.562e-02 yr: converged, 16 iterations, residual 9.9e-11 m
+accepted t 10.4600 yr | 0 channel H 0.225 b 49.35 h 0.387 phi 0.70 Qc/supply 0.53 | 1 channel H 0.155 b 100.30 h 0.321 phi 0.59 Qc/supply 0.04 | 2 channel H 0.797 b 95.79 h 0.611 phi 0.00 Qc/supply 0.98 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 4 iterations, residual 2.2e-09 m
+accepted t 10.4912 yr | 0 channel H 0.109 b 46.87 h 0.289 phi 0.82 Qc/supply 0.04 | 1 channel H 0.269 b 97.24 h 0.401 phi 0.42 Qc/supply 0.32 | 2 channel H 0.776 b 95.90 h 0.610 phi 0.00 Qc/supply 0.97 | erased 0 formed 0
+   solve of 6.250e-02 yr: converged, 10 iterations, residual 4.5e-10 m
+accepted t 10.5537 yr | 0 channel H 0.077 b 43.95 h 0.260 phi 0.86 Qc/supply 0.02 | 1 channel H 0.392 b 92.74 h 0.482 phi 0.25 Qc/supply 1.26 | 2 channel H 0.713 b 96.02 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.250e-01 yr: converged, 4 iterations, residual 8.1e-11 m
+accepted t 10.6787 yr | 0 channel H 0.064 b 39.28 h 0.249 phi 0.88 Qc/supply 0.01 | 1 channel H 0.423 b 97.52 h 0.492 phi 0.18 Qc/supply 1.49 | 2 channel H 0.679 b 95.77 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 2.500e-01 yr: converged, 3 iterations, residual 1.4e-08 m
+accepted t 10.9287 yr | 0 channel H 0.058 b 31.10 h 0.244 phi 0.91 Qc/supply 0.01 | 1 channel H 0.426 b 101.48 h 0.488 phi 0.16 Qc/supply 1.50 | 2 channel H 0.672 b 95.59 h 0.611 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 7.129e-02 yr: converged, 2 iterations, residual 2.6e-07 m
+accepted t 11.0000 yr | 0 channel H 0.057 b 28.31 h 0.244 phi 0.92 Qc/supply 0.01 | 1 channel H 0.427 b 101.79 h 0.488 phi 0.16 Qc/supply 1.52 | 2 channel H 0.671 b 95.58 h 0.611 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 5.000e-01 yr: FAILED, 21 iterations, residual 1.1e-03 m
+   solve of 2.500e-01 yr: converged, 3 iterations, residual 1.5e-09 m
+accepted t 11.2500 yr | 0 channel H 0.062 b 19.50 h 0.249 phi 0.94 Qc/supply 0.01 | 1 channel H 0.424 b 101.66 h 0.486 phi 0.16 Qc/supply 1.52 | 2 channel H 0.667 b 95.60 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 5.000e-01 yr: FAILED, 31 iterations, residual 2.6e-03 m
+   solve of 2.500e-01 yr: FAILED, 50 iterations, residual 1.3e-03 m
+   solve of 1.250e-01 yr: converged, 4 iterations, residual 4.2e-07 m
+accepted t 11.3750 yr | 0 channel H 0.072 b 13.68 h 0.259 phi 0.96 Qc/supply 0.01 | 1 channel H 0.419 b 100.28 h 0.486 phi 0.17 Qc/supply 1.50 | 2 channel H 0.664 b 95.61 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 2.500e-01 yr: FAILED, 50 iterations, residual 2.0e-03 m
+   solve of 1.250e-01 yr: FAILED, 41 iterations, residual 6.9e-03 m
+   solve of 6.250e-02 yr: FAILED, 6 iterations, residual 6.8e-03 m
+   solve of 3.125e-02 yr: converged, 3 iterations, residual 6.8e-09 m
+accepted t 11.4062 yr | 0 channel H 0.079 b 11.66 h 0.267 phi 0.96 Qc/supply 0.01 | 1 channel H 0.416 b 99.91 h 0.484 phi 0.18 Qc/supply 1.48 | 2 channel H 0.664 b 95.62 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 6 iterations, residual 2.6e-02 m
+   solve of 3.125e-02 yr: FAILED, 12 iterations, residual 3.7e-03 m
+   solve of 1.562e-02 yr: converged, 3 iterations, residual 2.6e-10 m
+accepted t 11.4219 yr | 0 channel H 0.085 b 10.45 h 0.273 phi 0.96 Qc/supply 0.01 | 1 channel H 0.413 b 99.66 h 0.483 phi 0.18 Qc/supply 1.46 | 2 channel H 0.664 b 95.63 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.125e-02 yr: FAILED, 10 iterations, residual 1.9e-02 m
+   solve of 1.562e-02 yr: converged, 4 iterations, residual 1.0e-09 m
+accepted t 11.4375 yr | 0 channel H 0.100 b 8.87 h 0.288 phi 0.97 Qc/supply 0.01 | 1 channel H 0.407 b 99.21 h 0.481 phi 0.20 Qc/supply 1.41 | 2 channel H 0.665 b 95.64 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.125e-02 yr: FAILED, 16 iterations, residual 4.1e-02 m
+   solve of 1.562e-02 yr: FAILED, 9 iterations, residual 1.3e-02 m
+   solve of 7.812e-03 yr: FAILED, 4 iterations, residual 9.9e-04 m
+   solve of 3.906e-03 yr: converged, 2 iterations, residual 1.5e-07 m
+accepted t 11.4414 yr | 0 channel H 0.106 b 8.39 h 0.294 phi 0.97 Qc/supply 0.01 | 1 channel H 0.405 b 99.09 h 0.480 phi 0.20 Qc/supply 1.40 | 2 channel H 0.665 b 95.64 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 7.812e-03 yr: FAILED, 17 iterations, residual 6.1e-03 m
+   solve of 3.906e-03 yr: converged, 3 iterations, residual 5.5e-10 m
+accepted t 11.4453 yr | 0 channel H 0.116 b 7.79 h 0.304 phi 0.97 Qc/supply 0.01 | 1 channel H 0.402 b 98.96 h 0.478 phi 0.20 Qc/supply 1.37 | 2 channel H 0.665 b 95.64 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 7.812e-03 yr: FAILED, 8 iterations, residual 3.2e-03 m
+   solve of 3.906e-03 yr: FAILED, 4 iterations, residual 2.2e-03 m
+   solve of 1.953e-03 yr: converged, 2 iterations, residual 1.9e-07 m
+accepted t 11.4473 yr | 0 channel H 0.124 b 7.43 h 0.312 phi 0.97 Qc/supply 0.02 | 1 channel H 0.400 b 98.88 h 0.478 phi 0.21 Qc/supply 1.36 | 2 channel H 0.665 b 95.64 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.906e-03 yr: FAILED, 36 iterations, residual 1.7e-03 m
+   solve of 1.953e-03 yr: converged, 3 iterations, residual 4.5e-10 m
+accepted t 11.4492 yr | 0 channel H 0.137 b 6.97 h 0.325 phi 0.97 Qc/supply 0.02 | 1 channel H 0.398 b 98.80 h 0.476 phi 0.21 Qc/supply 1.34 | 2 channel H 0.666 b 95.65 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.906e-03 yr: FAILED, 50 iterations, residual 1.1e-03 m
+   solve of 1.953e-03 yr: converged, 7 iterations, residual 1.9e-10 m
+accepted t 11.4512 yr | 0 channel H 0.199 b 6.27 h 0.386 phi 0.96 Qc/supply 0.08 | 1 channel H 0.392 b 98.69 h 0.473 phi 0.22 Qc/supply 1.29 | 2 channel H 0.666 b 95.65 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.906e-03 yr: FAILED, 50 iterations, residual 1.5e-03 m
+   solve of 1.953e-03 yr: converged, 13 iterations, residual 1.9e-10 m
+accepted t 11.4531 yr | 0 channel H 0.408 b 7.68 h 0.588 phi 0.90 Qc/supply 0.53 | 1 channel H 0.371 b 98.50 h 0.462 phi 0.25 Qc/supply 1.11 | 2 channel H 0.667 b 95.65 h 0.610 phi 0.00 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.906e-03 yr: converged, 6 iterations, residual 8.6e-10 m
+accepted t 11.4570 yr | 0 channel H 0.562 b 16.09 h 0.719 phi 0.72 Qc/supply 1.92 | 1 channel H 0.310 b 97.72 h 0.426 phi 0.35 Qc/supply 0.61 | 2 channel H 0.671 b 95.66 h 0.610 phi 0.00 Qc/supply 0.97 | erased 0 formed 0
+   solve of 7.812e-03 yr: converged, 4 iterations, residual 5.6e-10 m
+accepted t 11.4648 yr | 0 channel H 0.519 b 32.39 h 0.648 phi 0.52 Qc/supply 2.95 | 1 channel H 0.214 b 97.15 h 0.363 phi 0.50 Qc/supply 0.15 | 2 channel H 0.688 b 95.71 h 0.610 phi 0.00 Qc/supply 0.98 | erased 0 formed 0
+   solve of 1.562e-02 yr: converged, 4 iterations, residual 1.1e-08 m
+accepted t 11.4805 yr | 0 channel H 0.438 b 50.24 h 0.554 phi 0.43 Qc/supply 2.86 | 1 channel H 0.133 b 96.74 h 0.306 phi 0.63 Qc/supply 0.03 | 2 channel H 0.725 b 95.84 h 0.610 phi 0.00 Qc/supply 0.99 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 4 iterations, residual 3.1e-07 m
+accepted t 11.5117 yr | 0 channel H 0.315 b 51.51 h 0.457 phi 0.58 Qc/supply 1.45 | 1 channel H 0.118 b 96.08 h 0.295 phi 0.65 Qc/supply 0.02 | 2 channel H 0.769 b 96.10 h 0.608 phi 0.00 Qc/supply 0.99 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 32 iterations, residual 1.1e-01 m
+   solve of 3.125e-02 yr: FAILED, 35 iterations, residual 6.6e-02 m
+   solve of 1.562e-02 yr: converged, 12 iterations, residual 4.9e-10 m
+accepted t 11.5273 yr | 0 channel H 0.218 b 46.96 h 0.381 phi 0.71 Qc/supply 0.53 | 1 channel H 0.145 b 95.59 h 0.315 phi 0.62 Qc/supply 0.04 | 2 channel H 0.779 b 96.19 h 0.608 phi 0.00 Qc/supply 0.99 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 4 iterations, residual 2.9e-10 m
+accepted t 11.5586 yr | 0 channel H 0.109 b 44.09 h 0.288 phi 0.83 Qc/supply 0.05 | 1 channel H 0.261 b 92.23 h 0.398 phi 0.45 Qc/supply 0.33 | 2 channel H 0.757 b 96.34 h 0.607 phi 0.00 Qc/supply 0.98 | erased 0 formed 0
+   solve of 6.250e-02 yr: converged, 6 iterations, residual 7.5e-10 m
+accepted t 11.6211 yr | 0 channel H 0.080 b 40.58 h 0.262 phi 0.87 Qc/supply 0.02 | 1 channel H 0.381 b 88.04 h 0.480 phi 0.29 Qc/supply 1.28 | 2 channel H 0.693 b 96.54 h 0.607 phi 0.00 Qc/supply 0.98 | erased 0 formed 0
+   solve of 1.250e-01 yr: converged, 4 iterations, residual 1.8e-10 m
+accepted t 11.7461 yr | 0 channel H 0.068 b 34.97 h 0.252 phi 0.89 Qc/supply 0.01 | 1 channel H 0.408 b 93.04 h 0.489 phi 0.22 Qc/supply 1.50 | 2 channel H 0.658 b 96.02 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 2.500e-01 yr: converged, 4 iterations, residual 6.9e-11 m
+accepted t 11.9961 yr | 0 channel H 0.064 b 25.27 h 0.249 phi 0.92 Qc/supply 0.01 | 1 channel H 0.411 b 97.03 h 0.485 phi 0.20 Qc/supply 1.52 | 2 channel H 0.650 b 95.66 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.906e-03 yr: converged, 2 iterations, residual 8.9e-13 m
+accepted t 12.0000 yr | 0 channel H 0.064 b 25.06 h 0.249 phi 0.92 Qc/supply 0.01 | 1 channel H 0.411 b 97.03 h 0.485 phi 0.20 Qc/supply 1.52 | 2 channel H 0.649 b 95.66 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 5.000e-01 yr: FAILED, 50 iterations, residual 2.9e-03 m
+   solve of 2.500e-01 yr: FAILED, 16 iterations, residual 8.0e-04 m
+   solve of 1.250e-01 yr: converged, 3 iterations, residual 4.7e-10 m
+accepted t 12.1250 yr | 0 channel H 0.068 b 19.10 h 0.254 phi 0.94 Qc/supply 0.01 | 1 channel H 0.410 b 97.14 h 0.484 phi 0.20 Qc/supply 1.53 | 2 channel H 0.647 b 95.61 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 2.500e-01 yr: FAILED, 50 iterations, residual 2.4e-03 m
+   solve of 1.250e-01 yr: FAILED, 50 iterations, residual 1.6e-03 m
+   solve of 6.250e-02 yr: converged, 3 iterations, residual 2.5e-08 m
+accepted t 12.1875 yr | 0 channel H 0.074 b 15.40 h 0.261 phi 0.95 Qc/supply 0.01 | 1 channel H 0.408 b 96.72 h 0.484 phi 0.20 Qc/supply 1.51 | 2 channel H 0.646 b 95.61 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.250e-01 yr: FAILED, 43 iterations, residual 8.6e-03 m
+   solve of 6.250e-02 yr: FAILED, 7 iterations, residual 8.8e-03 m
+   solve of 3.125e-02 yr: converged, 3 iterations, residual 1.0e-08 m
+accepted t 12.2188 yr | 0 channel H 0.082 b 13.11 h 0.268 phi 0.96 Qc/supply 0.01 | 1 channel H 0.404 b 96.32 h 0.482 phi 0.21 Qc/supply 1.49 | 2 channel H 0.646 b 95.62 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 9 iterations, residual 3.7e-02 m
+   solve of 3.125e-02 yr: FAILED, 14 iterations, residual 6.4e-03 m
+   solve of 1.562e-02 yr: converged, 3 iterations, residual 5.1e-10 m
+accepted t 12.2344 yr | 0 channel H 0.089 b 11.71 h 0.275 phi 0.96 Qc/supply 0.01 | 1 channel H 0.401 b 96.04 h 0.481 phi 0.22 Qc/supply 1.46 | 2 channel H 0.646 b 95.62 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 3.125e-02 yr: FAILED, 9 iterations, residual 2.0e-02 m
+   solve of 1.562e-02 yr: FAILED, 11 iterations, residual 7.8e-05 m
+   solve of 7.812e-03 yr: converged, 2 iterations, residual 2.6e-07 m
+accepted t 12.2422 yr | 0 channel H 0.094 b 10.90 h 0.280 phi 0.96 Qc/supply 0.01 | 1 channel H 0.399 b 95.88 h 0.480 phi 0.22 Qc/supply 1.44 | 2 channel H 0.647 b 95.63 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.562e-02 yr: FAILED, 8 iterations, residual 6.7e-03 m
+   solve of 7.812e-03 yr: converged, 3 iterations, residual 8.9e-10 m
+accepted t 12.2500 yr | 0 channel H 0.103 b 9.94 h 0.290 phi 0.96 Qc/supply 0.01 | 1 channel H 0.396 b 95.66 h 0.479 phi 0.23 Qc/supply 1.42 | 2 channel H 0.647 b 95.63 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 1.562e-02 yr: FAILED, 27 iterations, residual 2.0e-02 m
+   solve of 7.812e-03 yr: FAILED, 14 iterations, residual 2.7e-03 m
+   solve of 3.906e-03 yr: converged, 2 iterations, residual 4.1e-07 m
+accepted t 12.2539 yr | 0 channel H 0.110 b 9.36 h 0.297 phi 0.96 Qc/supply 0.01 | 1 channel H 0.394 b 95.53 h 0.477 phi 0.23 Qc/supply 1.40 | 2 channel H 0.647 b 95.64 h 0.607 phi 0.01 Qc/supply 0.96 | erased 0 formed 0
+   solve of 7.812e-03 yr: FAILED, 7 iterations, residual 1.0e-02 m
+   solve of 3.906e-03 yr: converged, 3 iterations, residual 2.1e-08 m
+accepted t 12.2578 yr | 0 channel H 0.123 b 8.62 h 0.310 phi 0.96 Qc/supply 0.02 | 1 channel H 0.390 b 95.38 h 0.476 phi 0.23 Qc/supply 1.37 | 2 channel H 0.648 b 95.64 h 0.607 phi 0.01 Qc/supply 0.97 | erased 0 formed 0
+   solve of 7.812e-03 yr: FAILED, 13 iterations, residual 2.1e-02 m
+   solve of 3.906e-03 yr: FAILED, 24 iterations, residual 2.0e-03 m
+   solve of 1.953e-03 yr: converged, 3 iterations, residual 7.7e-10 m
+accepted t 12.2598 yr | 0 channel H 0.135 b 8.14 h 0.321 phi 0.96 Qc/supply 0.03 | 1 channel H 0.388 b 95.29 h 0.475 phi 0.24 Qc/supply 1.35 | 2 channel H 0.648 b 95.64 h 0.607 phi 0.01 Qc/supply 0.97 | erased 0 formed 0
+   solve of 3.906e-03 yr: FAILED, 27 iterations, residual 1.0e-03 m
+   solve of 1.953e-03 yr: converged, 4 iterations, residual 8.9e-07 m
+accepted t 12.2617 yr | 0 channel H 0.167 b 7.39 h 0.352 phi 0.96 Qc/supply 0.05 | 1 channel H 0.384 b 95.19 h 0.472 phi 0.24 Qc/supply 1.31 | 2 channel H 0.648 b 95.65 h 0.607 phi 0.01 Qc/supply 0.97 | erased 0 formed 0
+   solve of 3.906e-03 yr: FAILED, 12 iterations, residual 3.4e-03 m
+   solve of 1.953e-03 yr: converged, 9 iterations, residual 4.7e-11 m
+accepted t 12.2637 yr | 0 channel H 0.293 b 7.47 h 0.475 phi 0.93 Qc/supply 0.27 | 1 channel H 0.372 b 95.04 h 0.466 phi 0.26 Qc/supply 1.20 | 2 channel H 0.649 b 95.65 h 0.607 phi 0.01 Qc/supply 0.97 | erased 0 formed 0
+   solve of 3.906e-03 yr: FAILED, 50 iterations, residual 1.2e-02 m
+   solve of 1.953e-03 yr: converged, 13 iterations, residual 1.5e-10 m
+accepted t 12.2656 yr | 0 channel H 0.469 b 9.74 h 0.643 phi 0.86 Qc/supply 0.90 | 1 channel H 0.346 b 94.78 h 0.450 phi 0.31 Qc/supply 0.98 | 2 channel H 0.650 b 95.65 h 0.607 phi 0.01 Qc/supply 0.97 | erased 0 formed 0
+   solve of 3.906e-03 yr: converged, 4 iterations, residual 6.1e-09 m
+accepted t 12.2695 yr | 0 channel H 0.564 b 18.34 h 0.714 phi 0.68 Qc/supply 2.23 | 1 channel H 0.282 b 94.09 h 0.410 phi 0.41 Qc/supply 0.47 | 2 channel H 0.656 b 95.67 h 0.608 phi 0.01 Qc/supply 0.98 | erased 0 formed 0
+   solve of 7.812e-03 yr: converged, 4 iterations, residual 1.5e-09 m
+accepted t 12.2773 yr | 0 channel H 0.514 b 34.13 h 0.640 phi 0.50 Qc/supply 3.11 | 1 channel H 0.189 b 93.61 h 0.346 phi 0.56 Qc/supply 0.10 | 2 channel H 0.676 b 95.75 h 0.609 phi 0.00 Qc/supply 1.00 | erased 0 formed 0
+   solve of 1.562e-02 yr: converged, 4 iterations, residual 3.0e-08 m
+accepted t 12.2930 yr | 0 channel H 0.433 b 51.40 h 0.548 phi 0.42 Qc/supply 2.94 | 1 channel H 0.118 b 93.25 h 0.294 phi 0.66 Qc/supply 0.02 | 2 channel H 0.714 b 95.95 h 0.608 phi 0.00 Qc/supply 1.01 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 5 iterations, residual 2.0e-08 m
+accepted t 12.3242 yr | 0 channel H 0.306 b 51.56 h 0.449 phi 0.59 Qc/supply 1.43 | 1 channel H 0.109 b 92.61 h 0.287 phi 0.68 Qc/supply 0.02 | 2 channel H 0.758 b 96.33 h 0.607 phi 0.00 Qc/supply 1.01 | erased 0 formed 0
+   solve of 6.250e-02 yr: FAILED, 41 iterations, residual 4.8e-02 m
+   solve of 3.125e-02 yr: FAILED, 50 iterations, residual 2.7e-02 m
+   solve of 1.562e-02 yr: converged, 27 iterations, residual 8.3e-11 m
+accepted t 12.3398 yr | 0 channel H 0.205 b 46.75 h 0.370 phi 0.73 Qc/supply 0.47 | 1 channel H 0.139 b 92.11 h 0.310 phi 0.64 Qc/supply 0.04 | 2 channel H 0.768 b 96.45 h 0.606 phi 0.00 Qc/supply 1.01 | erased 0 formed 0
+   solve of 3.125e-02 yr: converged, 4 iterations, residual 6.2e-09 m
+accepted t 12.3711 yr | 0 channel H 0.106 b 43.74 h 0.285 phi 0.84 Qc/supply 0.05 | 1 channel H 0.259 b 88.44 h 0.399 phi 0.47 Qc/supply 0.36 | 2 channel H 0.743 b 96.68 h 0.605 phi 0.00 Qc/supply 1.00 | erased 0 formed 0
+   solve of 6.250e-02 yr: converged, 5 iterations, residual 1.2e-07 m
+accepted t 12.4336 yr | 0 channel H 0.081 b 39.84 h 0.263 phi 0.87 Qc/supply 0.02 | 1 channel H 0.375 b 84.72 h 0.479 phi 0.31 Qc/supply 1.30 | 2 channel H 0.677 b 96.92 h 0.604 phi 0.00 Qc/supply 0.98 | erased 0 formed 0
+   solve of 1.250e-01 yr: converged, 4 iterations, residual 3.8e-10 m
+accepted t 12.5586 yr | 0 channel H 0.071 b 33.51 h 0.255 phi 0.90 Qc/supply 0.01 | 1 channel H 0.399 b 89.89 h 0.487 phi 0.25 Qc/supply 1.51 | 2 channel H 0.642 b 96.10 h 0.604 phi 0.01 Qc/supply 0.97 | erased 0 formed 0
+   solve of 2.500e-01 yr: converged, 4 iterations, residual 1.6e-10 m
+accepted t 12.8086 yr | 0 channel H 0.069 b 22.55 h 0.254 phi 0.93 Qc/supply 0.01 | 1 channel H 0.401 b 93.45 h 0.483 phi 0.23 Qc/supply 1.52 | 2 channel H 0.633 b 95.52 h 0.604 phi 0.02 Qc/supply 0.96 | erased 0 formed 0
