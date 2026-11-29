@@ -163,6 +163,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         inside a cell sediment moves sideways with the water (the load above the
         banks by the Rouse profile); a supply at a head is divided as the head
         section divides its own transport.
+    channel_blend : bool, optional
+        Default ``False``. ``True`` (AW, 2026-11-29; a trial he set aside the same
+        day and kept as an option): a channel blends into its floodplain. The bank
+        that the bank laws see is the mean height of the floodplain above the
+        channel's bed; widening and narrowing act in the measure ``chi`` in which
+        the channel carries more bed material per unit width than its floodplain
+        does in the mean; and a channel is removed where ``chi`` has come to zero
+        (below 0.01).
     k_n : float, optional
         Narrowing coefficient: the fraction of the sideways bed-load flux reaching
         a bank that stays there (OTTAR). Default: ``8 Xi``, so that one coefficient
@@ -193,7 +201,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
-                 sediment_partition="capacity", g=9.805):
+                 sediment_partition="capacity", channel_blend=False, g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -212,6 +220,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if sediment_partition not in ("rouse", "capacity"):
             raise ValueError('sediment_partition must be "rouse" or "capacity"')
         self.sediment_partition = sediment_partition
+        self.channel_blend = bool(channel_blend)
         self.water_level = water_level
         self.g = float(g)
         n = self._n
@@ -461,8 +470,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 np.where(dk > 0, dk, 1.0), np.broadcast_to(S_p, dk.shape)), 0.0)
             Qf = self.intermittency * W * (0.5 * wg[:, None] * qk).sum(axis=0)
         # width: widening by the bank stress in excess of its threshold, narrowing
-        # by the bed load that the bank zone does not carry. A channel blends into
-        # its floodplain (AW, 2026-11-29), in two ways. The bank that these laws
+        # by the bed load that the bank zone does not carry. With ``channel_blend``
+        # a channel blends into its floodplain (AW, 2026-11-29), in two ways. The bank that these laws
         # see is the mean height of the floodplain above the channel's bed, over
         # the ground that is higher than the bed: the bank height itself where the
         # channel is deeper than the relief (1e-9 m: a guard for the division
@@ -470,7 +479,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # channel carries more bed material per unit width than its floodplain
         # does in the mean: 1 where the floodplain carries none, 0 where the two
         # carry alike, which is where the channel has vanished into it.
-        if rel > 0:
+        if rel > 0 and self.channel_blend:
             Hb = (np.maximum(H + rel, 0.0) ** 2 - np.maximum(H - rel, 0.0) ** 2) / (4.0 * rel)
         else:
             Hb = Hp
@@ -487,7 +496,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if self._narrowing_fade_power:     # nothing is left to narrow at the least width
             narrowing = narrowing * np.maximum(
                 1.0 - (self._least_width(Hp) / b) ** self._narrowing_fade_power, 0.0)
-        dbdt = chi * self.intermittency * (self.k_w * widening - self.k_n * narrowing)
+        dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
+        if self.channel_blend:
+            dbdt = chi * dbdt
         if only_width:
             return dict(dbdt=dbdt, widening=widening, narrowing=narrowing, chi=chi,
                         bank_seen=Hb)
@@ -534,7 +545,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             h = self._face_depth(H * o, bs, B * o, Q * o, S * o, (y0 + H) * o)
             sec = self._section(h, H * o, bs, Q=Q * o, B=B * o, only_width=True)
             pos = np.flatnonzero((sec["dbdt"] >= 0) & (sec["widening"] > 0)
-                                 & (sec["chi"] >= 2.0 * self._chi_gone))
+                                 & ((sec["chi"] >= 2.0 * self._chi_gone)
+                                    | (not self.channel_blend)))
             if pos.size:
                 k = pos[-1]
                 return None if k == bs.size - 1 else (H, bs[k], h[k])
@@ -1036,7 +1048,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 chi = self._section(h, H1, b, only_width=True)["chi"]
                 erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
                                          | (b <= 2.0 * H1 * (1.0 + 1e-3))
-                                         | (chi < self._chi_gone))
+                                         | (self.channel_blend & (chi < self._chi_gone)))
                 if erase.any():
                     mean = (b * zt + (B - b) * zf) / B
                     surface = zt + h

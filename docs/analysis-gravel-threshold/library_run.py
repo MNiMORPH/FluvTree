@@ -14,7 +14,9 @@ from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 relief, mode, T_w, budget = float(sys.argv[1]), sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
 r = RIVERS["gravel"]; c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
 s = EvolvingChannelSolver(net(r, 2.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, T_w),
-                          sediment_partition=os.environ.get("PARTITION", "capacity"))
+                          sediment_partition=os.environ.get("PARTITION", "capacity"),
+                          channel_blend=os.environ.get("BLEND", "0") == "1")
+print("channel blends into its floodplain: %s" % s.channel_blend)
 print("bed material divided within a cell by: %s" % s.sediment_partition)
 s._floodplain_relief = relief; s._switch_between_steps = mode == "switch"
 import os
@@ -31,7 +33,7 @@ with warnings.catch_warnings(record=True) as w:
     while yr < 2000 and time.time() - t0 < budget:
         s.evolve(nt=1, dt=YR); yr += 1
         parts += s.last_substeps; events += s.last_events; births += s.last_births; erased += s.last_erased
-    warned = len(w)
+    warned = sum("did not converge" in str(x.message) for x in w)     # the solver's own warning only
 H = s.z_f - s.z_t
 print("%s: %d yr in %.0f s; %d parts of steps in all (%d beyond one per year); channels erased %d, formed %d; steps accepted unconverged %d; head: width %.1f m, bank height %.3f m; narrowest channel of the cells that have one %.2f m; cells closed %d" % (
     "reached the end" if yr == 2000 else "wall-time budget spent", yr, time.time() - t0, parts, parts - yr, erased, births, warned, s.b[0], H[0], s.b[~s._closed].min() if s._closed is not None and (~s._closed).any() else float("nan"),
