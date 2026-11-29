@@ -242,4 +242,12 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   AW, same turn: "In both of these cases, each cell may simply receive a total load from above, and then may use
   its internal rule to partition it." The Rouse option is not yet of that form: it still keeps the two loads
   apart across a face. What its rule inside a cell would be needs his word.
+- 2026-11-29, AW: "Let's hold, but deprecate the [Rouse] approach for the moment." Done: `sediment_partition`
+  now defaults to `"capacity"`; `"rouse"` stays in the code, marked held and deprecated in the docstring;
+  `tests/test_arrival_rule.py` names the Rouse rule so that it stays tested. 282 pass. The filling runs of the
+  new default are those of the entry above.
+  AW: "How does the floodplain relief affect the floodplain sediment transport capacity?" One section (Q 100
+  m3/s, valley 500 m, slope 0.005, channel 93 m, depth solved; computed in the session, not saved as a file):
+  floodplain's share of the section's load at a bank of 0.10 m: 0.1134 with no relief, 0.1384 at 0.03 m, 0.3994
+  at 0.1 m, 0.8599 at 0.2 m; at a bank of 0.30 m: 0.0003, 0.0004, 0.0027, 0.0325; at 0.63 m: 0 in all.
 
