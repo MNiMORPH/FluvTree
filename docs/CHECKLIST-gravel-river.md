@@ -176,4 +176,11 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   erased channel was formed again. Not diagnosed.
   The older scripts of `analysis-gravel-threshold` that set `seed_height` or `_seed_height` no longer run as
   written (their outputs stand as records of the model with a seed). `NOTE-filling-channel.md` describes the seed.
+- 2026-11-29, flow or morphodynamics? (AW). `flow_or_morpho_probe.py`, `flow_or_morpho_s0.1.txt`, `_s0.txt` (no
+  seed, width relaxed, two runs together, 240 s). Relief 0.1 m: 245 solves converged (median 5 iterations), 115
+  failed, 87 with the largest residual in the energy row and 28 in the whole-cell row. No relief: 217 and 124 (93
+  energy, 31 whole cell). For the first 30 failures of each run the flow was solved alone, bed and widths held:
+  it converged in 30 of 30 on the bed at the start of the part and in 30 of 30 on the bed of the failed iterate,
+  in 0 to 5 iterations. No failed part was shorter than 1e-3 yr (smallest 9.4e-2 yr and 3.3e-3 yr). Both runs
+  fail first in the first year (parts of 1 yr down to 0.03 yr), at cells 0 and 1.
 
