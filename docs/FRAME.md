@@ -123,6 +123,9 @@ in the solver (`_floodplain_relief`, off): at a widening time of 0.07 yr, relief
 gravel run to 2,000 yr (0 failed solves at 0.08 and 0.12 m; 78 yr without). Open: the final channel depends on
 the relief (114 to 65 m wide); 0.2 m fails; instant banks do worse with relief; sand not run; not yet a public
 option, its size and shape are AW's to choose.
+**THE HELD LIST: `CHECKLIST-gravel-river.md` (13 items; AW walks through them one at a time, in his order;
+update its boxes and its log as each is taken).**
+
 **2026-11-29, evening: the exchange as a relaxation, and the switch as the default (both AW's ideas; adb8b3a,
 b2858b0; 276 tests).** The exchange between channel and floodplain is taken over the step as a relaxation of the
 bank top to the water surface, `E = exp(-rho dt)`: bounded, and the GRLP state at fast migration or long steps.
