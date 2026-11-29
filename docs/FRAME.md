@@ -123,6 +123,8 @@ in the solver (`_floodplain_relief`, off): at a widening time of 0.07 yr, relief
 gravel run to 2,000 yr (0 failed solves at 0.08 and 0.12 m; 78 yr without). Open: the final channel depends on
 the relief (114 to 65 m wide); 0.2 m fails; instant banks do worse with relief; sand not run; not yet a public
 option, its size and shape are AW's to choose.
+**FOR THE PAPER: `NOTES-for-publication.md` (results AW has asked to keep; add, do not prune).**
+
 **THE HELD LIST: `CHECKLIST-gravel-river.md` (13 items; AW walks through them one at a time, in his order;
 update its boxes and its log as each is taken).**
 
