@@ -291,6 +291,43 @@ narrowing rule here if that helps the numerics." Held: the slow-bank runs say it
 him on physical grounds, later: the law divides by the bank height (1,500 m/yr on a 4-m channel with 0.2-m banks)
 and has no limit from the load the channel carries.
 
+## 2026-11-29, later: the flat floodplain, and how the switch breaks very long steps
+
+AW: "Let's finish the gravel river first. Flat floodplain: tell me about this boundary resolution. Channel or no
+channel? How does the switch break very long time steps? And why? Let's think of how to fix it."
+
+**Flat floodplain.** The script `active_set.py` reopened a closed cell on the sign of the floodplain's balance as a
+rate at the end of the step; the solver (`_advance`, `_march`) and `chatter_probe.py` use that balance summed over
+the step, which is the quantity the either-or is written in. With it (`chatter_probe_output.txt`, alone on the
+machine): 2,000 yr in 95 s, 2,281 steps, 160 failed solves, at most 8 switches in one cell (against 75 yr and
+1,116 switches). Each cell in turn: closes with its channel already 4 to 26 m wide and 0.82 to 0.97 of the water
+over the floodplain; stays closed one to a few years at the seed's depth and the least width, the notch carrying
+about 0.002 m3/s and the floodplain a third as much; reopens when the balance over a step says the notch would
+deepen. At the end every cell is open, about 121 m wide, banks 0.43 m, 0.045 of the water over the floodplain.
+Through the solver's own stepping (`evolve`, 1-yr steps, `_march`; alone on the machine): 1,915 yr in 240 s, of
+which 205 s and 226 of the 229 closings fall between 70 and 130 yr. Six such runs together reached 120 yr in
+306 s (`library_run3_*`): this stretch is sensitive to the path taken.
+
+Others through `evolve` with `_march`, six together, 300 s: relief 0.1 m, 2,000 yr in 156 s; 0.2 m, 1,137 yr
+(302 closings); 0.03 m, 92 yr; 0.3 m, 17 yr (376 closings, banks 4.9 m); instant banks, flat, 1,075 yr.
+
+**Very long steps** (`long_step_probe.py`; the first 250-yr step of the halved-supply comparison with the
+self-formed solver, in which no channel closes). With every cell held open the largest residual met among the
+trial states is that of the floodplain's row at the head cell: 61,103 m (step of 250 yr), 20,838 m (125 yr),
+7,096 m (62.5 yr), 2,379 m (31.25 yr), and none of these steps converges. With the state decided at every trial
+state the largest residual met is 1,835, 107, 54 and 27 m, and the steps of 125 yr and less converge; up to 16
+cells at once are on the row "bank height = the seed's" at trial states, none at the solution. The term: at the
+trial state of the 2,379 m, the head channel has banks 5.094 m high and a flow 0.591 m deep, and the exchange
+`Xi Q_c (h - H) / (b h)` over the cell's 1 km is -0.623 m3/s, where the channel's load is 0.00843 m3/s (Xi = 1 in
+that test). The either-or had been replacing that residual by the bank's height above the seed (0.4 m).
+
+For AW: (A) a limit on the exchange from the load the channel carries, or (B) another safeguard in Newton's
+iteration. Not built.
+
+AW, same day: "Can the trial be run with a time integral to better forecast channel states and load?" Answered:
+yes; the closing by the fill rates at both ends of the tried step, the reopening by stepping to the zero of the
+balance summed over steps. Not built.
+
 ## The switches in the solver (inventory)
 
 1. Transport: zero below the threshold of motion (sharp law). Optional since 147460a.
