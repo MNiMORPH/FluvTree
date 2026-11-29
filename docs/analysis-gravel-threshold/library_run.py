@@ -18,6 +18,8 @@ s._floodplain_relief = relief; s._switch_between_steps = mode == "switch"
 import os
 s._closed_width_threshold = os.environ.get("CLOSED_WIDTH", "") == "threshold"       # trial, 2026-11-29
 s._width_relaxed = os.environ.get("WIDTH_RELAXED", "0") == "1"                        # trial, 2026-11-29
+s._reform = os.environ.get("REFORM", "0") == "1"                                      # trial, 2026-11-29
+print("channels that fill: %s" % ("erased, and reformed at the width of balance where a channel can exist" if s._reform else "kept as the seed"))
 print("width over a step: %s" % ("relaxation towards the balance of widening and narrowing" if s._width_relaxed else "backward Euler root"))
 print("closed cells carry %s" % ("the width of the channel with banks at threshold on the floor's slope; no bank laws" if s._closed_width_threshold else "the seed's width; bank laws act"))
 sec0 = s._section(s.h, s.z_f - s.z_t, s.b)

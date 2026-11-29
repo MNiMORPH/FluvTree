@@ -266,6 +266,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # that width, and only where that channel fits the valley.
         self._closed_width_threshold = False
         self._b_closed = None
+        # A trial (AW, 2026-11-29): no seed. A cell whose channel has filled is one
+        # surface (bank height zero; no bank laws; it carries the width that a
+        # channel would have there). A channel forms again where the cell is
+        # cutting down and a channel can exist: the closure's threshold channel
+        # fits the valley, and the width at which widening equals narrowing is no
+        # narrower than twice its depth. It is born at that width.
+        self._reform = False
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
         # the balance of widening and narrowing (``_width_relaxation``).
         self._width_relaxed = False
@@ -488,9 +495,49 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _least_width(self, H):
         """The least width of a channel with bank height ``H``: the seed's width,
-        and never less than twice the bank height."""
+        and never less than twice the bank height. With ``_reform`` there is no
+        seed: twice the bank height, or twice the floodplain's roughness height
+        where the bank is lower than that."""
+        if self._reform:
+            return 2.0 * np.maximum(H, self._seed_height)
         return np.maximum(2.0 * np.maximum(H, 0.0),
                           self._seed_aspect * self._seed_height)
+
+    @property
+    def _closed_height(self):
+        """The bank height at which a cell is closed: the seed's, or none at all
+        (``_reform``: a closed cell is one surface)."""
+        return 0.0 if self._reform else self._seed_height
+
+    def _balance_width(self, S):
+        """The width at which widening equals narrowing for bankfull normal flow on
+        the slopes ``S`` (the search of :meth:`_read_initial_channel`), and whether
+        there is one no narrower than twice its depth."""
+        c = self.closure
+        b_hi = np.minimum(c.channel_width(self._Qn, S), 0.999 * self._Bn)
+
+        def rate(b):
+            h = c.flow_depth_fixed_width(self._Qn, S, b)
+            return self._section(h, h, b, only_width=True)["dbdt"], h
+
+        lo, hi = b_hi.copy(), b_hi.copy()
+        found = rate(b_hi)[0] > 0
+        if self.bank_taper_exponent is not None:
+            hi = np.where(found, 0.999 * self._Bn, hi)
+        for f in 10.0 ** (-4.0 * np.arange(1, 101) / 100.0):
+            if found.all():
+                break
+            trial = f * b_hi
+            g, h = rate(trial)
+            new = ~found & (trial >= 2.0 * h) & (g > 0)
+            lo = np.where(new, trial, lo)
+            hi = np.where(found | new, hi, trial)
+            found |= new
+        for _ in range(50):
+            mid = np.sqrt(lo * hi)
+            up = rate(mid)[0] > 0
+            lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+        return hi, found
 
     def _bank_excess(self, tau_beta):
         """The bank stress in excess of its threshold, to which widening is
@@ -738,7 +785,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # channel cannot hold is then spread over the valley by the whole-cell
             # balance.
             F = (zf - zf_old) + c_f * own
-        a = H - self._seed_height
+        a = H - self._closed_height
+        self._last_net = sf["Qc"] + sf["Qf"] - Q_in        # leaving less arriving
         mu = self._bound_smoothing
         if mu > 0:       # the lesser of the two, rounded over the height mu
             root = np.sqrt((a - F) ** 2 + 4.0 * mu * mu)
@@ -902,14 +950,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         managed here: halved after a failed solve, ended at the time forecast for a
         channel's closing, doubled after a part that went through; the length in
         use is kept for the next step."""
-        Hs = self._seed_height
+        Hs = self._closed_height
         if self._closed is None:
             self._closed = (self.z_f - self.z_t) <= Hs * (1.0 + 1e-9)
         left = float(dt)
         part = min(self._part or dt, dt)
         while left > 1e-12 * dt:
             part = min(part, left)
-            if self._closed_width_threshold:
+            if self._closed_width_threshold or self._reform:
                 # the channel that a closed cell would cut: the closure's, with its
                 # banks at their threshold on the valley floor's slope at the start
                 # of the part; none where that channel would not fit the valley
@@ -917,8 +965,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                self.z_f[np.maximum(self._down, 0)])
                 S_fl = np.maximum((self.z_f - z_d) / self._Ldown, 1e-9)
                 b_thr = self.closure.channel_width(self._Qn, S_fl)
-                self._fits = b_thr < 0.9 * self._Bn
-                self._b_closed = np.minimum(b_thr, 0.9 * self._Bn)
+                self._fits = np.isfinite(b_thr) & (b_thr < 0.9 * self._Bn)
+                self._b_closed = np.minimum(np.where(np.isfinite(b_thr), b_thr,
+                                                     0.9 * self._Bn), 0.9 * self._Bn)
+                if self._reform:
+                    # its width is the one at which widening equals narrowing
+                    # there; no channel where there is none twice as wide as deep
+                    b_bal, exists = self._balance_width(S_fl)
+                    self._fits = self._fits & exists
+                    self._b_closed = np.where(self._fits, b_bal, self._b_closed)
             self._closed_fixed = self._closed.copy()
             H0 = self.z_f - self.z_t
             zt, zf, h, b, ok, norm = self._newton(part, tol, max_iter)
@@ -950,8 +1005,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 H1 = zf - zt
                 newly = ~self._closed & (H1 - Hs < 1e-4) & (H1 < H0)
                 reopen = self._closed & (self._F_accepted < 0)
-                if self._closed_width_threshold:           # no channel that does not fit
-                    reopen = reopen & self._fits
+                if self._closed_width_threshold or self._reform:
+                    reopen = reopen & self._fits           # no channel that does not fit
+                if self._reform:                           # and only a cell cutting down
+                    reopen = reopen & (self._net_accepted > 0)
                 self._closed = (self._closed | newly) & ~reopen
             self._finish_step()
             left -= part
@@ -1027,8 +1084,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 out = self._width_root(h, H, out, out, dt / m)
                 if not np.all(np.isfinite(out)):
                     break
-        if self._closed_width_threshold and self._closed_fixed is not None \
-                and self._b_closed is not None:
+        if (self._closed_width_threshold or self._reform) \
+                and self._closed_fixed is not None and self._b_closed is not None:
             # a closed cell has no banks to retreat or to build: its width is the
             # one given for it (the closure's channel with its banks at their
             # threshold on the floor's slope), and the bank laws are not asked
@@ -1171,6 +1228,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return zt, zf, h, self.b.copy(), False, np.inf
         norm = np.max(np.abs(res))
         self._F_accepted = self._last_F.copy()
+        self._net_accepted = self._last_net.copy()
         for k in range(int(max_iter)):
             if norm < tol:
                 break
@@ -1197,6 +1255,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 return zt, zf, h, b2, False, np.inf
             norm = np.max(np.abs(res))
             self._F_accepted = self._last_F.copy()
+            self._net_accepted = self._last_net.copy()
             self.last_iterations = k + 1
         return zt, zf, h, b, norm < tol, norm
 
