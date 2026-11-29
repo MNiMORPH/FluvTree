@@ -295,4 +295,15 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   differs in this run is that channels form again (9), which the earlier run never did.
   AW, same turn: set the corrugated floodplain aside for now, "have only a flat floodplain ... for our early
   tests. The corrugated floodplain can return later." `_floodplain_relief` stays in the code, off, as it was.
+- 2026-11-29, AW: "Please reverse my decision to blend the channel into the floodplain. Keep the blend versus not
+  blend question available as an option." Done: `channel_blend` on the solver, default `False`; with `True` the
+  blend of the two entries above (bank seen, chi on the bank laws, removal at chi < 0.01). 286 pass. **Flat
+  floodplain, capacity rule, banks 0.07 yr, five runs together, 270 s (`flat_blend*_relaxed*_*.txt`):**
+  blend off, width relaxed: 2,000 yr in 239 s and, repeated, in 232 s; 2,012 parts (12 beyond one a year); 2
+  channels erased, none formed; the two head cells without a channel at the end.
+  blend off, width by its root: 2,000 yr in 184 s; 2,013 parts; 2 erased, none formed.
+  blend on, width relaxed: 68 yr in 293 s; 153 parts beyond one a year; 11 erased, 10 formed.
+  blend on, width by its root: 75 yr in 275 s; 397 beyond; 56 erased, 55 formed.
+  (The "steps accepted unconverged 31750" of the root run's file counted NumPy's divide warnings in cells
+  without a channel, 1,957 in 60 yr and all of that kind; the script now counts the solver's own warning only.)
 

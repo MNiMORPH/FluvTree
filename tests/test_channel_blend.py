@@ -3,6 +3,7 @@ A channel blends into its floodplain (AW, 2026-11-29): the bank that the bank la
 see is the mean height of the floodplain above the channel's bed, and the laws act
 in the measure in which the channel carries more bed material per unit width than
 its floodplain does in the mean.
+The blend is an option, ``channel_blend=True``, off by default.
 """
 import os
 import sys
@@ -17,10 +18,11 @@ from fluvtree.closures.gravel import GravelClosure           # noqa: E402
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver  # noqa: E402
 
 
-def _solver(relief):
+def _solver(relief, blend=True):
     r = RIVERS["gravel"]
     c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
-    s = EvolvingChannelSolver(net(r, 1.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 0.07))
+    s = EvolvingChannelSolver(net(r, 1.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 0.07),
+                              channel_blend=blend)
     s._floodplain_relief = relief
     return s
 
@@ -96,3 +98,17 @@ def test_a_channel_that_carries_no_more_than_its_floodplain_is_removed():
     supplied, leaving = s.boundary_fluxes()
     assert abs(s.stored_volume() - before - dt * (supplied - leaving)) \
         <= 1e-6 * (1 - s.lambda_p) * np.sum(s._Bn * s._Lcell)
+
+
+def test_without_the_blend_the_bank_laws_are_as_they_were():
+    """``channel_blend=False`` (the default): the bank seen is the bank height, and
+    the rate of change of the width is the widening less the narrowing, whatever
+    the floodplain carries."""
+    for relief in (0.0, 0.1):
+        s = _solver(relief, blend=False)
+        H = np.array([0.6, 0.3, 0.1, 0.045])
+        sec = _sections(s, H)
+        np.testing.assert_allclose(sec["bank_seen"], H, rtol=1e-12)
+        assert np.any(sec["chi"] < 1)
+        np.testing.assert_allclose(sec["dbdt"], s.k_w * sec["widening"] - s.k_n * sec["narrowing"],
+                                   rtol=1e-12, atol=1e-30)
