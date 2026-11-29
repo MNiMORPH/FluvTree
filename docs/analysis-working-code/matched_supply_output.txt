@@ -1,0 +1,17 @@
+The dynamic model against the base model with the SAME supply, case B of
+check_run.py (Xi = 0.01, banks of widening time 0.07 yr, tapered law, steps of
+1 yr; no seed, capacity rule, no blend, flat floodplain).
+
+Both networks are built with the same Q_s_0: twice the load of the dynamic
+model's own initial channel (found from a first solver on a network with any
+supply). Base model: FiniteVolumeSolver, same closure, backward Euler, same steps.
+At the years given: the head's rise in each [m]; valley-mean elevation of the
+dynamic model less the base bed, at the head and the largest over the nodes [m];
+outflow over supply of the dynamic model; cells without a channel; channels
+erased and formed so far (with the year of each erasure); parts of steps so far.
+Run: PYTHONPATH=../../src python matched_supply.py 25 50 100 200 400
+supply of both: 0.025277 m3/s (dynamic model holds 0.025277); closure's load at the initial slope 0.008475; width relaxed True; partition capacity; blend False
+t   25 yr | head rise: dynamic 18.937, base 16.515 m | dynamic less base: head +2.305, largest 3.853 m (node 2) | outflow/supply 0.5000 | no channel: [0] | erased 1 (yr [1]), formed 0 | parts 38 | wall 59 s
+t   50 yr | head rise: dynamic 25.261, base 24.863 m | dynamic less base: head +0.281, largest 5.012 m (node 4) | outflow/supply 0.5000 | no channel: [0] | erased 1 (yr [1]), formed 0 | parts 67 | wall 66 s
+t  100 yr | head rise: dynamic 31.516, base 36.700 m | dynamic less base: head -5.301, largest 5.339 m (node 7) | outflow/supply 0.5000 | no channel: [0] | erased 1 (yr [1]), formed 0 | parts 117 | wall 76 s
+t  200 yr | head rise: dynamic 37.850, base 53.461 m | dynamic less base: head -15.728, largest 15.728 m (node 0) | outflow/supply 0.5000 | no channel: [0] | erased 1 (yr [1]), formed 0 | parts 223 | wall 123 s
