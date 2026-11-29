@@ -149,6 +149,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         taper, very fast banks no longer hold the channel at its bank threshold
         (the near-threshold channel of GRLP): the width is where widening and
         narrowing balance.
+    sediment_partition : "rouse" or "capacity", optional
+        How bed material is divided between the channel and the floodplain of a
+        cell. ``"rouse"`` (default): across a face the channel's load stays in the
+        channel and the floodplain's on the floodplain, and inside a cell sediment
+        moves sideways with the water (the load above the banks by the Rouse
+        profile); a supply at a head is divided as the head section divides its
+        own transport. ``"capacity"`` (AW, 2026-11-29): the faces pass the sum of
+        the two loads, and the cell divides its own gain or loss of bed material,
+        what leaves less what arrives, between its floodplain and its channel as
+        its own section divides its transport capacity.
     k_n : float, optional
         Narrowing coefficient: the fraction of the sideways bed-load flux reaching
         a bank that stays there (OTTAR). Default: ``8 Xi``, so that one coefficient
@@ -179,7 +189,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
-                 g=9.805):
+                 sediment_partition="rouse", g=9.805):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -195,6 +205,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if bank_taper_exponent is not None and not bank_taper_exponent > 1:
             raise ValueError("bank_taper_exponent must exceed 1")
         self.bank_taper_exponent = bank_taper_exponent
+        if sediment_partition not in ("rouse", "capacity"):
+            raise ValueError('sediment_partition must be "rouse" or "capacity"')
+        self.sediment_partition = sediment_partition
         self.water_level = water_level
         self.g = float(g)
         n = self._n
@@ -714,6 +727,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
             + c_B * (sf["Qc"] + sf["Qf"] - Q_in)
         relaxed = self._exchange_relaxed
+        capacity = self.sediment_partition == "capacity"
+        net = sf["Qc"] + sf["Qf"] - Q_in                  # leaving less arriving
         if relaxed:
             # The exchange closes the gap between the bank top and the water surface
             # at the rate rho per time (migration at Xi's rate over the two stores):
@@ -729,7 +744,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # for what the other fluxes do in a relaxation time: channel and
             # floodplain move as one (GRLP). The row never exceeds the sizes of F0
             # and u, whatever x.
-            own = sf["Qf"] - Qf_in
+            own = (s["share"] * (sf["Qc"] + sf["Qf"] - Q_in) if capacity
+                   else sf["Qf"] - Qf_in)
             x_r = dt * s["relax"] * B / ((1.0 - lam) * b * (B - b))
             E = np.exp(-x_r)
             small = x_r < 1e-5
@@ -742,7 +758,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             F0 = (zf - zf_old) + c_f * own
             F = F0 * phi + u * (1.0 - phi) - u_old * (E - phi)
         else:
-            own = sf["Qf"] - Qf_in - Lc * s["X"]
+            own = (s["share"] * (sf["Qc"] + sf["Qf"] - Q_in) if capacity
+                   else sf["Qf"] - Qf_in) - Lc * s["X"]
             # Either the floodplain's balance holds, or the cell has no channel and
             # is one surface (bank height zero): what arrives is then spread over
             # the valley by the whole-cell balance.
@@ -812,25 +829,36 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         add_face(fd, fu, {"Qc": -c_B[fd], "Qf": -c_B[fd]})
         # floodplain balance (and in the floodplain's own width, B - b)
         add(n + nodes, n + nodes, 1.0)
-        add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
-                    - c_f * ((0.0 if relaxed else Lc * d[k]["X"])
-                             + self._supply * d[k]["share"]))
-        add_face(n + nodes, nodes, {"Qf": c_f})
-        # the floodplain's inflow depends on the face above (its two loads, its
-        # phi, and the load above its banks) and on the phi of the face below
-        with np.errstate(divide="ignore", invalid="ignore"):
-            free = ~back & ~capped & (1.0 - pu >= 1e-12)   # out = lift * leaves
-            f_pd = np.where(back, Qfu / np.where(back, pu, 1.0),
-                            np.where(free, lift * Qcu
-                                     / np.where(pu < 1.0, 1.0 - pu, 1.0), 0.0))
-            f_pu = np.where(back, -pd * Qfu / np.where(back, pu, 1.0) ** 2,
-                            np.where(free, -(1.0 - pd) * lift * Qcu
-                                     / np.where(pu < 1.0, 1.0 - pu, 1.0) ** 2, 0.0))
-        add_face(n + fd, fu, {
-            "Qf": -c_f[fd] * keep, "Qc": -c_f[fd] * out, "phi": -c_f[fd] * f_pu,
-            "lift": -c_f[fd] * Qcu * np.where(free, leaves, 0.0),
-            "top": -c_f[fd] * Qcu * np.where(capped & ~back, 1.0, 0.0)})
-        add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
+        if capacity:
+            # the floodplain's part of the cell's gain or loss: its share, by the
+            # cell's own section, of what leaves by the face below less what
+            # arrives by the faces above
+            add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
+                        - c_f * (0.0 if relaxed else Lc * d[k]["X"])
+                        + c_f * net * d[k]["share"])
+            add_face(n + nodes, nodes, {"Qc": c_f * s["share"], "Qf": c_f * s["share"]})
+            add_face(n + fd, fu, {"Qc": -(c_f * s["share"])[fd],
+                                  "Qf": -(c_f * s["share"])[fd]})
+        else:
+            add_section(n + nodes, nodes, lambda k: own * c_f / (B - b) * d[k]["b"]
+                        - c_f * ((0.0 if relaxed else Lc * d[k]["X"])
+                                 + self._supply * d[k]["share"]))
+            add_face(n + nodes, nodes, {"Qf": c_f})
+            # the floodplain's inflow depends on the face above (its two loads, its
+            # phi, and the load above its banks) and on the phi of the face below
+            with np.errstate(divide="ignore", invalid="ignore"):
+                free = ~back & ~capped & (1.0 - pu >= 1e-12)   # out = lift * leaves
+                f_pd = np.where(back, Qfu / np.where(back, pu, 1.0),
+                                np.where(free, lift * Qcu
+                                         / np.where(pu < 1.0, 1.0 - pu, 1.0), 0.0))
+                f_pu = np.where(back, -pd * Qfu / np.where(back, pu, 1.0) ** 2,
+                                np.where(free, -(1.0 - pd) * lift * Qcu
+                                         / np.where(pu < 1.0, 1.0 - pu, 1.0) ** 2, 0.0))
+            add_face(n + fd, fu, {
+                "Qf": -c_f[fd] * keep, "Qc": -c_f[fd] * out, "phi": -c_f[fd] * f_pu,
+                "lift": -c_f[fd] * Qcu * np.where(free, leaves, 0.0),
+                "top": -c_f[fd] * Qcu * np.where(capped & ~back, 1.0, 0.0)})
+            add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
         # energy
         add(2 * n + i, i, 1.0)
         add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[i])
