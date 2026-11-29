@@ -194,4 +194,16 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   (`noseed_stepfix_s*.txt`): 0.1 m 129 yr (102 before), none 75 yr (58 before). The filling test's budget
   tolerance for a one-part step is now the solver's tolerance over the valley's area (it was a relative 1e-7,
   tighter than the solve).
+- 2026-11-29, one step through the collapse of a channel (AW: "Is there a way to smoothly numerically integrate
+  through filling the channel and moving on to the floodplain?"). First step after the supply doubles, no relief.
+  (1) `fill_through_probe_output.txt`: the cell forecast to fill solved as one surface for the whole step:
+  converged for 5 yr (7 iterations), failed for 1 yr and 25 yr; and in each the floodplain balance of that cell
+  is negative (it would cut a channel). In the reference the head does not fill: its bank falls to 0.04 m in
+  0.1 yr and stays (0.041 m at 1 yr, 0.249 m at 5 yr, 0.241 m at 25 yr).
+  (2) `step_continuation_probe_output.txt`: every channel kept, and the step of length T solved from the
+  starting state by continuation in its length (a shorter length's solution is the first guess of the next
+  longer, all from the same starting state): T = 1, 5 and 25 yr all reached, in 11, 9 and 22 solves against 8,
+  13 and 34 parts of the solver's stepping; lengths past about 0.3 yr take 3 to 8 iterations each; four or five
+  of the solves of each are the failed tries on the way down to a length that converges (0.004 to 0.02 yr).
+  Not in the solver yet.
 
