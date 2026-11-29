@@ -97,3 +97,21 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   hydraulic radius is largest at twice as wide as deep, so a threshold channel needs Q >= 8 K S**0.5 R***(8/3),
   R* = (1 + epsilon) tau*_c R D / S; this least discharge goes as S**(-13/6). At S = 0.005: 4.54 m3/s. For
   Q = 100 m3/s: none below S = 0.00120 (too narrow), none above S = 0.01927 (as wide as the 500 m valley).
+- 2026-11-29, item 1 and item 10, the width as a relaxation (AW: "it turns two competing values, which could
+  become arbitrarily large, into a single bounded exponentially decaying approach to a stable equilibrium").
+  Note: `note-width-relaxation/width-relaxation.pdf`. In the solver as a trial, off (`_width_relaxed`,
+  `_width_relaxation`); the width routines now ask the section for the width's rate alone (`only_width`), which
+  also speeds the default (suite 65 s). Runs through `evolve`, banks 0.07 yr, six together, 280 s
+  (`width_relaxed*_s*.txt`): relief 0.3 m, 2,000 yr in 179 s (8 retaken steps; it failed within 18 yr before);
+  0.2 m, 2,000 yr in 218 s (22; before 1,137 to 1,277 yr with 244 to 302); 0.03 m, 100 yr; no relief, 105 yr with
+  630 parts against 116 yr with 1,124 parts by the root. Two together, no relief, 320 s
+  (`width_relaxed*_pair_*`): relaxation 114 yr, root 173 yr.
+  Where the two unfinished runs spend their time (`stuck_probe_s0.txt`, `stuck_probe_s0.03.txt`; relaxation; two
+  together): no relief: 149 of the first 270 s in 65 to 95 yr (31 switches of state, 137 failed solves) and 16 s
+  in 160 to 165 yr; otherwise one part a year at about 0.05 s; 240 yr reached in 270 s. In the slow stretch
+  cells 0 to 5 are open with banks 0.04 to 0.2 m above the seed's, 0.6 to 0.97 of their water over the
+  floodplain, and widths that alternate from cell to cell between the least (4.09 m) and 35 to 55 m; the failed
+  solves have their largest residual in the energy row and many end at the limit of 50 iterations with
+  residuals of 1e-4 to 1e-3 m. Relief 0.03 m: the same, in 65 to 70, 75 to 80 and 85 to 90 yr.
+  AW, of the pulses of closing and reopening that travel down the reach: "These are the exact pulses and styles
+  of propagating instabilities or just irregularities that we would like to remove."

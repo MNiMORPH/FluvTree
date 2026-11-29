@@ -266,6 +266,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # that width, and only where that channel fits the valley.
         self._closed_width_threshold = False
         self._b_closed = None
+        # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
+        # the balance of widening and narrowing (``_width_relaxation``).
+        self._width_relaxed = False
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -408,13 +411,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                           self._K, self._Kfp)
         return W, y, A_c, R_c, K_c, A_f, R_f, K_f
 
-    def _section(self, h, H, b, Q=None, B=None, rouse=True):
+    def _section(self, h, H, b, Q=None, B=None, rouse=True, only_width=False):
         """The section at channel depths ``h``, bank heights ``H`` (negative bank
         heights are taken as zero) and channel widths ``b``: the friction slope,
         specific energy, sediment discharge of the channel and of the floodplain,
         the exchange per unit length, and the rate of change of the width.
         ``rouse=False`` leaves out the load above the banks (``top``, ``lift``),
-        which the width law does not use."""
+        which the width law does not use; ``only_width=True`` returns the rate of
+        change of the width and its two parts alone."""
         c = self.closure
         Q = self._Qn if Q is None else Q
         B = self._Bn if B is None else B
@@ -434,6 +438,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 S_p = np.where(wet, (Q * K_f / (Kt * np.where(wet, A_f, 1.0) * self._Kfp
                                                 * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
                                S_f)
+        q_bed = c._unit_sediment_discharge(R_c, S_c)
+        # width: widening by the bank stress in excess of its threshold, narrowing
+        # by the bed load that the bank zone does not carry. The bank the deposit
+        # is built over is never lower than the seed's.
+        Hb = np.maximum(Hp, self._seed_height)
+        tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
+        widening = 2.0 * np.minimum(h, Hb) / Hb \
+            * self._bank_excess(tau_beta)                   # per unit k_w
+        narrowing = (q_bed - c._unit_sediment_discharge(
+            R_c / (1.0 + c.epsilon), S_c)) / (4.0 * (1.0 - self.lambda_p) * Hb)
+        if self._narrowing_fade_power:     # nothing is left to narrow at the least width
+            narrowing = narrowing * np.maximum(
+                1.0 - (self._least_width(Hp) / b) ** self._narrowing_fade_power, 0.0)
+        dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
+        if only_width:
+            return dict(dbdt=dbdt, widening=widening, narrowing=narrowing)
         with np.errstate(divide="ignore", invalid="ignore"):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
@@ -449,23 +469,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     dk > 0, c._unit_sediment_discharge(np.where(dk > 0, dk, 1.0), S_p), 0.0)
             Qf = self.intermittency * W * Qf
         E = h + alpha * u * u / (2.0 * self.g)
-        q_bed = c._unit_sediment_discharge(R_c, S_c)
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
         relax = self.Xi * Qc / (b * h)                     # X per unit of h - H
-        # width: widening by the bank stress in excess of its threshold, narrowing
-        # by the bed load that the bank zone does not carry. The bank the deposit
-        # is built over is never lower than the seed's.
-        Hb = np.maximum(Hp, self._seed_height)
-        tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
-        widening = 2.0 * np.minimum(h, Hb) / Hb \
-            * self._bank_excess(tau_beta)                   # per unit k_w
-        narrowing = (q_bed - c._unit_sediment_discharge(
-            R_c / (1.0 + c.epsilon), S_c)) / (4.0 * (1.0 - self.lambda_p) * Hb)
-        if self._narrowing_fade_power:     # nothing is left to narrow at the least width
-            narrowing = narrowing * np.maximum(
-                1.0 - (self._least_width(Hp) / b) ** self._narrowing_fade_power, 0.0)
-        dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         # the part of the channel's load that stands above its banks, and the
         # concentration of that layer as a multiple of the channel's mean
         top, lift = c.load_above(Hp / h, R_c, S_c) if rouse else (None, None)
@@ -1008,7 +1014,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         width then follows its path in time at this trial state's depth and bank
         height, and does not depend on the guess ``b``."""
         m = int(self._width_substeps)
-        if m <= 1:
+        if self._width_relaxed:
+            out = self._width_relaxation(h, H, b_old, dt)
+        elif m <= 1:
             out = self._width_root(h, H, b, b_old, dt)
         else:
             out = b_old
@@ -1023,6 +1031,56 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # threshold on the floor's slope), and the bank laws are not asked
             out = np.where(self._closed_fixed, self._b_closed, out)
         return out
+
+    def _width_relaxation(self, h, H, b_old, dt):
+        """The width after ``dt`` as a relaxation towards the balance of widening
+        and narrowing (AW, 2026-11-29; docs/note-width-relaxation):
+
+            b = b_eq + (b_old - b_eq) exp(-dt / tau),   tau = (b_eq - b_old) / G(b_old),
+
+        ``G`` the rate of change of the width (widening less narrowing) at this
+        trial state's depths and bank heights, and ``b_eq`` the nearest width at
+        which it vanishes in the direction in which the channel is moving; where
+        there is none, the least width or the valley's. One value for any step:
+        the law's own rate at the start, its own balance at the end."""
+        B = self._Bn
+        floor = self._least_width(H)
+        cap = (1.0 - 1e-9) * B
+        x0 = np.clip(b_old, floor, cap)
+
+        def G(x):
+            return self._section(h, H, x, only_width=True)["dbdt"]
+
+        g0 = G(x0)
+        up = g0 > 0
+        moving = g0 != 0
+        # march from x0 in the direction of motion until the rate changes sign
+        lo, hi = x0.copy(), x0.copy()                      # lo: rate as g0; hi: beyond
+        found = np.zeros(x0.shape, bool)
+        at_bound = ~moving
+        x = x0.copy()
+        for _ in range(80):
+            todo = moving & ~found & ~at_bound
+            if not todo.any():
+                break
+            x = np.where(up, np.minimum(x * 1.25, cap), np.maximum(x / 1.25, floor))
+            gx = G(x)
+            crossed = todo & (np.sign(gx) != np.sign(g0))
+            hi = np.where(crossed, x, hi)
+            found |= crossed
+            still = todo & ~crossed
+            lo = np.where(still, x, lo)
+            at_bound |= still & ((x >= cap) | (x <= floor))
+        for _ in range(40):                                # bisect the bracket
+            mid = 0.5 * (lo + hi)
+            same = np.sign(G(mid)) == np.sign(g0)
+            lo = np.where(found & same, mid, lo)
+            hi = np.where(found & ~same, mid, hi)
+        b_eq = np.where(found, 0.5 * (lo + hi), lo)         # lo is the bound where none
+        gap = b_eq - x0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            arg = np.where(gap != 0, dt * g0 / np.where(gap != 0, gap, 1.0), 0.0)
+        return np.where(moving & (gap != 0), b_eq - gap * np.exp(-arg), x0)
 
     def _width_root(self, h, H, b, b_old, dt):
         """The width that satisfies the width equation of every cell at depths ``h``
@@ -1055,7 +1113,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         else:
             def g(x):
                 return w * ((x - b_old)
-                            - dt * self._section(h, H, x, rouse=False)["dbdt"])
+                            - dt * self._section(h, H, x, only_width=True)["dbdt"])
 
         b = np.clip(b, floor, (1.0 - 1e-12) * B)
         gb = g(b)
