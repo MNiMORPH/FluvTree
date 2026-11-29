@@ -281,4 +281,18 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   parts beyond one a year); with relief all slow: 0.03 m 34 yr; 0.05 m 17 yr; 0.1 m 28 yr; 0.2 m 24 yr; 0.3 m
   53 yr; 64 to 91 parts beyond one a year in each.** With the switch: 0.03 m 1,348 yr, 0.1 m 1,959 yr. Head bank
   heights at the end of the blended runs: 1.717 m (0.03), 2.892 m (0.05), 0.439 m (0.1). Not diagnosed.
+- 2026-11-29, the channel removed at the point of equal load (AW: "we chose the equal load point specifically
+  because this is the smooth point at which to remove the channel ... Leaving it in place means that we have a
+  fundamentally unstable channel in the landscape. The way to return it would be to recreate the channel as this
+  near threshold feature"). My build of the entry above had only frozen the banks there and left the channel;
+  my wording to AW had hidden that. Built now, default: a channel is erased where `chi < _chi_gone` (0.01: mine;
+  chi reaches zero only in the limit), and the forming channel must have `chi >= 2 _chi_gone`. Test added and
+  shown to fail without the removal (285 pass). Filling runs, capacity rule, six together, 270 s
+  (`gone_capacity_s*.txt`): relief 0.1 m: 2,000 yr in 240 s (1 erased, none formed). **No relief: 64 yr in 284 s,
+  10 erased, 9 formed, head bank 3.072 m** (before this change: 2,000 yr in 192 s, 1 erased, none formed).
+  0.03 m 36 yr; 0.05 m 46 yr; 0.2 m 27 yr; 0.3 m 54 yr. Not diagnosed. With no relief, chi below 0.01 means a
+  bank below about a thousandth of the depth, so the removal comes at nearly the same bank as before; what
+  differs in this run is that channels form again (9), which the earlier run never did.
+  AW, same turn: set the corrugated floodplain aside for now, "have only a flat floodplain ... for our early
+  tests. The corrugated floodplain can return later." `_floodplain_relief` stays in the code, off, as it was.
 

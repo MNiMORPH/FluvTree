@@ -65,3 +65,34 @@ def test_the_bank_laws_act_as_the_channel_out_carries_its_floodplain():
             rtol=1e-12, atol=1e-30)
     # with a flat floodplain the two carry alike where there is no bank
     assert _sections(_solver(0.0), np.array([0.0]))["chi"][0] < 1e-3
+
+
+def test_a_channel_that_carries_no_more_than_its_floodplain_is_removed():
+    """A cell is given a channel so shallow, under water over its floodplain, that
+    the two carry alike per unit width (chi below the solver's ``_chi_gone``);
+    its neighbors keep theirs. Expected after one short step: that cell has no
+    channel (thalweg and floodplain at one level), the others have theirs, and
+    the stored bed material has changed by the step's budget."""
+    import warnings
+    YR = 3.15576e7
+    s = _solver(0.0)
+    s.evolve(nt=1, dt=1e-4 * YR)
+    j = 4
+    s.z_t, s.z_f, s.h = s.z_t.copy(), s.z_f.copy(), s.h.copy()
+    surface = s.z_t[j] + s.h[j]
+    s.z_t[j] = s.z_f[j] - 2e-4                       # a bank of 0.2 mm
+    s.z_f[j] = s.z_f[j] - 0.3                        # and 0.3 m lower, so water stands over it
+    s.z_t[j] = s.z_f[j] - 2e-4
+    s.h[j] = surface - s.z_t[j]
+    sec = s._section(s.h, s.z_f - s.z_t, s.b, only_width=True)
+    assert sec["chi"][j] < s._chi_gone and np.all(np.delete(sec["chi"], j) > 0.5)
+    before = s.stored_volume()
+    dt = 1e-4 * YR
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s.evolve(nt=1, dt=dt)
+    assert s._closed[j] and s.z_t[j] == s.z_f[j]
+    assert s.last_erased == 1 and not np.delete(s._closed, j).any()
+    supplied, leaving = s.boundary_fluxes()
+    assert abs(s.stored_volume() - before - dt * (supplied - leaving)) \
+        <= 1e-6 * (1 - s.lambda_p) * np.sum(s._Bn * s._Lcell)
