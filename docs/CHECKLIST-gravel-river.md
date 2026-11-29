@@ -306,4 +306,20 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   blend on, width by its root: 75 yr in 275 s; 397 beyond; 56 erased, 55 formed.
   (The "steps accepted unconverged 31750" of the root run's file counted NumPy's divide warnings in cells
   without a channel, 1,957 in 60 yr and all of that kind; the script now counts the solver's own warning only.)
+- 2026-11-29, AW: the blend and the floodplain's relief go "in this pile of things to manage later. Right now,
+  let's see how the code runs just by itself with the blend off ... I'm ready for a working code." And, to keep:
+  "This edge and this discrete definition of channel versus floodplain is something that we need to find a way
+  to actually truly blend, rather than simply finding better and better patches for. But that can come later."
+  **Checks of the default code** (no seed, capacity rule, no blend, flat floodplain;
+  `analysis-working-code/check_run.py`, `check_run_A.txt`, `check_run_B.txt`; gravel river, supply doubled,
+  2,000 yr):
+  Case A (Xi = 1, banks 1e-6 yr, Wong and Parker's sharp law, 80 steps of 25 yr): 80 parts, none unconverged,
+  no channel erased; budget over the run closes to 2.38e-12 of the change in storage; against
+  FiniteVolumeSolver (same network and steps): head rises 90.408 m (valley mean) against 90.569 m; largest
+  difference of valley-mean elevation 0.283 m, at the head.
+  Case B (Xi = 0.01, banks 0.07 yr, tapered law, width relaxed, 2,000 steps of 1 yr): 2,012 parts, none
+  unconverged, 2 channels erased, none formed, cells 0 and 1 without a channel at the end, 178 s; budget closes
+  to 2.34e-08 of the change in storage (5.65e-07 m over the valley floor). **No valid comparison with the base
+  model for case B yet:** the script ran the base model on the network's own supply, not on the dynamic
+  model's 0.025277 m3/s, so the 11 to 17 m it prints is a difference of supplies, not of models.
 
