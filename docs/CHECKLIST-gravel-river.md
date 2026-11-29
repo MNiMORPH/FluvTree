@@ -217,4 +217,11 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   built): mean elevation and slopes from the one-surface model's implicit step; on those, each cell's bank
   height and width relaxed exponentially from their present values to their balance (bank: thalweg and
   floodplain rising alike; width: widening = narrowing); that state as Newton's first guess.
+- 2026-11-29, AW: "I suggest that the faces hold the mean of the sediment transport capacity in both the channel
+  and overbank regions of those above and below", in place of the capacity of the mean geometry. Measured before
+  building (`face_mean_capacity_probe_output.txt`; both at the face's energy slope): head face at 1 yr, channel
+  load 0.01073 by the mean geometry, 0.01355 by the mean of the capacities, 0.00003 by the cell above alone; at
+  30 yr, cells 0 to 3 with widths 32.8, 9.4, 22.7, 27.9 m, the two differ by 0.3 to 3 % at faces 0 to 3
+  (0.02091 against 0.02034; 0.01661 against 0.01666; 0.01373 against 0.01408; 0.01242 against 0.01222), while
+  the cell above alone gives 0.03090, 0.00961, 0.00984, 0.00307. Not built; reported to AW.
 
