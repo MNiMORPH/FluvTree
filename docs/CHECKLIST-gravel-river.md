@@ -403,4 +403,22 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   still without at 300 yr; gravel, 3 cells: 3 formed; gravel, doubled: 30 formed, 1 erased.
   Tests: `test_a_tributary_with_no_channel_at_the_junction_cuts_one_again` (3 cells; all 31, shown to fail
   with the water surface not kept).
+- 2026-11-30, **the flow solved alone after an edit** (AW: "If the flow-only solve is cheap, then I agree that it
+  does seem worth to add"; and keep the simple first guess available too). Built: `_energy_rows` (the energy
+  block at fixed bed and widths, defined whatever the sign of the energy slope), `_flow_only` (Newton on the
+  depths), called from `_march` after channels are cut and after they are erased (`_flow_after_edit`, default
+  True; False keeps only the water surface, which is also the fallback where the flow-only solve does not
+  converge). Its residual is the full system's energy block exactly (difference 0.00e+00); its Jacobian agrees
+  with central differences to 3.8e-04. Sand, whole tributary channel-less, 200 yr: 43 parts with it (6 flow
+  solves) against 46 without; the two end within 5.65e-03 m in the floodplain and 0.885 m in width (of about
+  1,200 m). Gravel filling river, 12 yr: the same to 1e-11. Tests: `tests/test_flow_after_edit.py`, shown to
+  fail when the solved depths are thrown away. 308 pass.
+  **A first look at backwaters** (AW: "making sure that we're not at the edge of a cliff"),
+  `analysis-working-code/backwater_look.py`, `backwater_*.txt`: the water level at base level held above the
+  valley floor there, supply steady. Gravel, 1 m and 3 m above (bankfull depth 0.628 m): 155 and 149 yr in 150 s,
+  248 and 224 parts, none unconverged. **Sand, 3 m and 8 m above (bankfull 4.912 m): the first two steps of 5 yr
+  converge in 10 and 11 iterations, then the run stalls: every solve fails down to parts of 1e-5 yr, with the
+  largest residual in the energy row of node 86 (of 101), in the backwater.** Failures that persist as the part
+  goes to zero are failures of the flow (or of a width that answers at once), by the test of 2026-11-29. Not
+  diagnosed. An older note of the same kind: `ENHANCEMENT-channel-floodplain-interaction.md`, "Not done".
 

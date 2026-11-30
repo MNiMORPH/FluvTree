@@ -306,6 +306,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the last call of ``evolve``'s step.
         self.last_births = 0
         self.last_erased = 0
+        # After a channel is cut or erased between two parts of a step, the flow
+        # is solved alone on the new bed (``_flow_only``), so that the next solve
+        # starts from depths that carry the discharge (AW, 2026-11-30). False:
+        # the water surface is only kept where it was, which is a first guess
+        # that the next solve corrects; it is also what is kept where the
+        # flow-only solve does not converge.
+        self._flow_after_edit = True
+        self.last_flow_solves = 0
         # a channel is gone where chi, the measure in which it out-carries its
         # floodplain per unit width (``_section``), is below this (chi comes to
         # zero only in the limit)
@@ -1007,12 +1015,98 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_events = 0
             self.last_births = 0
             self.last_erased = 0
+            self.last_flow_solves = 0
             if self._switch_between_steps:
                 self._march(dt, tol, max_iter)
             else:
                 self._advance(dt, tol, max_iter, 0)
         self._write_fields()
         self._advance_clock(int(nt) * dt)
+
+    def _energy_rows(self, zt, zf, h, b, partials=False):
+        """The energy equation of every node (the third block of :meth:`_system`)
+        at fixed bed and widths, and with ``partials`` its Jacobian with respect to
+        the depths. Unlike ``_system`` it is defined whatever the sign of the
+        energy slope between two nodes: no face section is asked for."""
+        n = self._n
+        H = zf - zt
+        s = self._section(h, H, b)
+        inner = self._inner
+        fu, fd = self._fu[inner], self._fd[inner]
+        i, dn, L = self._inn, self._down[self._inn], self._Ldown
+        level = zt + s["E"]
+        kind, bc_a, bc_b = self._boundary(zt, H, b)
+        o = self._out
+        Lc2, w = L + self._L_up, self._w_up
+        G = np.zeros(n)
+        np.add.at(G, fd, w * (level[fu] - level[fd]))
+        G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
+        if kind == "level":
+            G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
+        else:
+            G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
+        if not partials:
+            return G, None
+        dh = 1e-7 * h
+        s1 = self._section(h + dh, H, b)
+        dE, dS = (s1["E"] - s["E"]) / dh, (s1["S"] - s["S"]) / dh
+        rows, cols, vals = [], [], []
+
+        def add(r, c, v):
+            rows.append(r); cols.append(c); vals.append(np.broadcast_to(v, np.shape(r)).astype(float))
+        add(i, i, (dE - dS * Lc2)[i])
+        add(i, dn, -dE[dn])
+        m = np.ones(fd.size, bool) if kind == "level" else fd != o
+        add(fd[m], fu[m], (w * dE[fu])[m])
+        add(fd[m], fd[m], (-w * dE[fd])[m])
+        oa = np.array([o])
+        if kind == "level":
+            add(oa, oa, (dE - dS * Lc2)[oa])
+        else:
+            add(oa, oa, (dS * L)[oa])
+        J = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                              shape=(n, n))
+        return G, J
+
+    def _flow_only(self, tol=1e-9, max_iter=40):
+        """Solve the flow alone on the present bed and widths: Newton's iteration
+        on the depths, damped, until every node's energy equation holds to ``tol``
+        [m]. Returns the depths and whether it converged; the solver's state is
+        not changed."""
+        zt, zf, b = self.z_t, self.z_f, self.b
+        h = self.h.copy()
+        G, J = self._energy_rows(zt, zf, h, b, True)
+        norm = np.max(np.abs(G))
+        for _ in range(int(max_iter)):
+            if norm < tol:
+                return h, True
+            step = spsolve(J.tocsc(), -G)
+            if not np.all(np.isfinite(step)):
+                break
+            damp, better = 1.0, False
+            for _ in range(30):
+                h2 = h + damp * step
+                if np.all(h2 > 0):
+                    G2 = self._energy_rows(zt, zf, h2, b)[0]
+                    if np.all(np.isfinite(G2)) and np.max(np.abs(G2)) < norm:
+                        better = True
+                        break
+                damp *= 0.5
+            if not better:
+                break
+            h = h2
+            G, J = self._energy_rows(zt, zf, h, b, True)
+            norm = np.max(np.abs(G))
+        return h, norm < tol
+
+    def _settle_flow(self):
+        """After an edit of the bed between two parts (``_flow_after_edit``)."""
+        if not self._flow_after_edit:
+            return
+        h, ok = self._flow_only()
+        if ok:
+            self.h = h
+            self.last_flow_solves += 1
 
     def _march(self, dt, tol, max_iter):
         """One step of length ``dt`` with each cell's state (a channel, or none)
@@ -1066,6 +1160,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         self.last_events += 1
                     self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
                     self._fill_rate = None
+                    if self.last_births:
+                        self._settle_flow()
             H0 = self.z_f - self.z_t
             self._closed_fixed = self._closed.copy()
             zt, zf, h, b, ok, norm = self._newton(step, tol, max_iter)
@@ -1114,6 +1210,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     self._closed = self._closed | erase
                     self.last_erased += int(erase.sum())
                     self.last_events += int(erase.sum())
+                    self._settle_flow()
             self._finish_step()
             left -= step
             if step == part:               # a part cut by the end of the step does not
