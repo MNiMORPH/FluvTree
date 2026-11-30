@@ -345,6 +345,7 @@ def test_forming_and_erasing_a_channel_conserve_bed_material():
     solver._closed[3] = True
     solver._F_ok = np.where(np.arange(n) == 3, -1.0, 1.0)
     solver._net_accepted = np.where(np.arange(n) == 3, 1.0, -1.0)
+    solver._cut = np.where(np.arange(n) == 3, 1e9, 0.0)    # and that it has cut far enough
     b = solver.b.copy()
     zt6 = solver.z_f[6] - (solver.z_f[6] - solver.z_t[6]) * b[6] / (0.995 * solver._Bn[6])
     solver.z_t[6], b[6] = zt6, 0.995 * solver._Bn[6]       # same volume, valley-wide

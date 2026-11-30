@@ -43,9 +43,10 @@ def test_the_flow_alone_is_the_energy_block_of_the_system_and_is_solved_to_toler
 
 
 def _run(flow_after_edit, steps=40):
-    """The whole tributary without a channel, steps of 5 yr; the largest energy
-    residual at the start of each solve that follows the cutting of a channel."""
-    s = _twin_tributaries_one_without_a_channel(NT)
+    """The last three cells of a tributary without a channel, steps of 5 yr; the
+    largest energy residual at the start of each solve that follows the cutting
+    of a channel."""
+    s = _twin_tributaries_one_without_a_channel(3)
     s._flow_after_edit = flow_after_edit
     seen, newton = [], s._newton
     state = dict(births=0)
@@ -70,13 +71,13 @@ def _run(flow_after_edit, steps=40):
 def test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds():
     """Expected with the flow solved after edits: at the start of every solve
     that follows a cutting, the energy equation holds to 1e-8 m. With only the
-    water surface kept: it does not (more than 1 mm somewhere). Either way all 31
-    channels form, and after 200 yr the two runs agree to 2 cm in the floodplain
-    and 0.2 % in width (6 mm and 0.07 % when written): the first guess is
-    corrected by the solve that follows it."""
+    water surface kept: it does not (more than 1 mm somewhere). Either way the
+    three channels form, and after 200 yr the two runs agree to 2 cm in the
+    floodplain and 0.2 % in width: the first guess is corrected by the solve that
+    follows it."""
     solved, formed_a, start_a = _run(True)
     kept, formed_b, start_b = _run(False)
-    assert formed_a == NT and formed_b == NT
+    assert formed_a == 3 and formed_b == 3
     assert start_a.size > 0 and start_a.max() < 1e-8
     assert start_b.max() > 1e-3
     assert np.max(np.abs(solved.z_f - kept.z_f)) < 0.02

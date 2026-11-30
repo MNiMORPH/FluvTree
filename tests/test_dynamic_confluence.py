@@ -253,14 +253,15 @@ def _twin_tributaries_one_without_a_channel(ncells):
 @pytest.mark.parametrize("ncells, steps", [(3, 200), (NT, 40)])
 def test_a_tributary_with_no_channel_at_the_junction_cuts_one_again(ncells, steps):
     """Steps of 5 yr at a steady supply. A valley floor with no channel carries
-    less than the supply, so it steepens and then cuts. Expected: a channel forms
-    in every cell that had lost one (in many cells at once where the whole
-    tributary had none: the water surface is kept when a channel is cut, or the
-    energy line would rise downstream and the solver could not go on); no solve
-    is left unconverged; the budget of bed material closes; the loads of the two
-    tributaries sum into the trunk; and after 1,000 yr (the three-cell case) the
-    tributary is its twin again at the junction: floodplain within 1 mm, width
-    and bank height within 0.1 %."""
+    less than the supply, so it steepens and then cuts; a channel forms in a cell
+    once it has cut down by as much as the channel holds. Expected, with three
+    cells stripped: a channel forms in each, none is erased, and after 1,000 yr
+    the tributary is its twin again at the junction (floodplain within 1 mm,
+    width and bank height within 0.1 %). With the whole tributary stripped
+    (200 yr): channels form in most of its cells, some of them more than once (a
+    new channel can fill again); at least 25 of the 31 have one at the end. In
+    both: no solve is left unconverged, the budget of bed material closes, and
+    the loads of the two tributaries sum into the trunk."""
     s = _twin_tributaries_one_without_a_channel(ncells)
     budget, finish = [0.0], s._finish_step
 
@@ -279,7 +280,11 @@ def test_a_tributary_with_no_channel_at_the_junction_cuts_one_again(ncells, step
             formed += s.last_births
             erased += s.last_erased
             time += 5 * YR
-    assert formed == ncells and erased == 0 and not s._closed.any()
+    if ncells == 3:
+        assert formed == 3 and erased == 0 and not s._closed.any()
+    else:
+        assert formed >= 25 and int(s._closed[NT:2 * NT].sum()) <= 6
+        assert not s._closed[:NT].any() and not s._closed[2 * NT:].any()
     assert abs(s.stored_volume() - v0 - budget[0]) < 1e-6 * s._supply.sum() * time
     load = _face_loads(s)
     assert load[NT - 1] + load[2 * NT - 1] == pytest.approx(load[2 * NT], rel=2e-3)
