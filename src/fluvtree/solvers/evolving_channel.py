@@ -1052,9 +1052,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         nucleus = self._nucleus(j, S[j])
                         if nucleus is None:
                             continue
-                        H, b[j], h[j] = nucleus
+                        H, b[j], _ = nucleus
+                        surface = zt[j] + h[j]
                         zf[j] += H * b[j] / B[j]
                         zt[j] = zf[j] - H
+                        # the water surface stays where it was: the solve that
+                        # follows starts from an energy line that still falls
+                        # downstream (the depth of the scan, normal flow at the
+                        # cell's friction slope, can stand below its neighbors')
+                        h[j] = surface - zt[j]
                         self._closed[j] = False
                         self.last_births += 1
                         self.last_events += 1
@@ -1075,6 +1081,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                 H0[fills] / self._fill_rate[fills])))
                     part = max(short, dt * 2.0 ** -25)
                     continue
+                if not np.isfinite(norm):
+                    # no shorter part can help: the state at the start is refused
+                    raise RuntimeError(
+                        "the evolving-channel solver cannot leave its present state: "
+                        "at every length of step down to %.3g s the first trial state "
+                        "is refused (flow up the energy line between two nodes, or a "
+                        "width with no value)." % step)
                 warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
                               "result may be under-converged." % (tol, norm),
                               RuntimeWarning)

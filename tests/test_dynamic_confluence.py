@@ -215,3 +215,77 @@ def test_two_segments_in_series_are_the_river_they_make(river, Xi, factor, dt_yr
     if river == "sand" and cut == 30:
         s3 = run(_one_and_two_segments(r, Qs, cut, gap=1.5)[1])[0]
         assert np.max(np.abs(s3.z_f - s1.z_f)) > 1e-4
+
+
+# ---------------------------------------------------------------------- #
+# A tributary with no channel where it meets the trunk (AW, 2026-11-30)
+# ---------------------------------------------------------------------- #
+
+def _twin_tributaries_one_without_a_channel(ncells):
+    """Two equal sand tributaries and their trunk at Xi = 0.1 and banks of
+    widening time 0.07 yr, each head at the load of the solver's own initial
+    tributary channel (a steady state); then the channel of tributary 1 is taken
+    away over its last ``ncells`` cells: thalweg and floodplain at their mean over
+    the valley, the water surface kept, the cells marked as having none."""
+    k_w = _k_w(0.07)
+
+    def network(Qs):
+        zm = S * (XM_BL - XM)
+        zt = zm[0] + S * (XM[0] - XT)
+        Q = [np.full(NT, 6000.0)] * 2 + [np.full(XM.size, 12000.0)]
+        return build_network(
+            [[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
+            z=[zt.copy(), zt.copy(), zm.copy()], Q=Q, B=[q * 5.0 / 3.0 for q in Q],
+            S0=S, x_bl=XM_BL, z_bl=0.0, Q_s_0=Qs)
+    first = EvolvingChannelSolver(network(1e-6), SAND, Xi=0.1, k_w=k_w)
+    sec = first._section(first.h, first.z_f - first.z_t, first.b)
+    s = EvolvingChannelSolver(network(float((sec["Qc"] + sec["Qf"])[0])), SAND, Xi=0.1, k_w=k_w)
+    gone = np.zeros(s._n, bool)
+    gone[2 * NT - ncells:2 * NT] = True
+    mean = (s.b * s.z_t + (s._Bn - s.b) * s.z_f) / s._Bn
+    surface = s.z_t + s.h
+    s.z_t, s.z_f = np.where(gone, mean, s.z_t), np.where(gone, mean, s.z_f)
+    s.h = np.where(gone, surface - mean, s.h)
+    s._closed = gone.copy()
+    return s
+
+
+@pytest.mark.parametrize("ncells, steps", [(3, 200), (NT, 40)])
+def test_a_tributary_with_no_channel_at_the_junction_cuts_one_again(ncells, steps):
+    """Steps of 5 yr at a steady supply. A valley floor with no channel carries
+    less than the supply, so it steepens and then cuts. Expected: a channel forms
+    in every cell that had lost one (in many cells at once where the whole
+    tributary had none: the water surface is kept when a channel is cut, or the
+    energy line would rise downstream and the solver could not go on); no solve
+    is left unconverged; the budget of bed material closes; the loads of the two
+    tributaries sum into the trunk; and after 1,000 yr (the three-cell case) the
+    tributary is its twin again at the junction: floodplain within 1 mm, width
+    and bank height within 0.1 %."""
+    s = _twin_tributaries_one_without_a_channel(ncells)
+    budget, finish = [0.0], s._finish_step
+
+    def finished():
+        finish()
+        sec = s._section(s.h, s.z_f - s.z_t, s.b)
+        budget[0] += s.last_substep_lengths[-1] * (
+            s._supply.sum() - float(sec["Qc"][s._out] + sec["Qf"][s._out]))
+    s._finish_step = finished
+    v0, formed, erased, time = s.stored_volume(), 0, 0, 0.0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)           # NumPy's, in cells with no bank
+        warnings.filterwarnings("error", message=".*did not converge.*")
+        for _ in range(steps):
+            s.evolve(1, 5 * YR)
+            formed += s.last_births
+            erased += s.last_erased
+            time += 5 * YR
+    assert formed == ncells and erased == 0 and not s._closed.any()
+    assert abs(s.stored_volume() - v0 - budget[0]) < 1e-6 * s._supply.sum() * time
+    load = _face_loads(s)
+    assert load[NT - 1] + load[2 * NT - 1] == pytest.approx(load[2 * NT], rel=2e-3)
+    if ncells == 3:
+        j0, j1 = NT - 1, 2 * NT - 1
+        H = s.z_f - s.z_t
+        assert abs(s.z_f[j1] - s.z_f[j0]) < 1e-3
+        assert s.b[j1] == pytest.approx(s.b[j0], rel=1e-3)
+        assert H[j1] == pytest.approx(H[j0], rel=1e-3)
