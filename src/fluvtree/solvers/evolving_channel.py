@@ -306,6 +306,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the last call of ``evolve``'s step.
         self.last_births = 0
         self.last_erased = 0
+        self._cut = None                   # lowering of each channel-less cell so far
         # After a channel is cut or erased between two parts of a step, the flow
         # is solved alone on the new bed (``_flow_only``), so that the next solve
         # starts from depths that carry the discharge (AW, 2026-11-30). False:
@@ -712,7 +713,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # that cell's channel and valley widths by its share of the discharge
         # arriving there (1 where one node stands above)
         wq = self._q_share[i]
-        Hf, bf = 0.5 * (H[i] + H[dn]), 0.5 * (b[i] + wq * b[dn])
+        # A cell with no channel is one layer, whether its channel filled or grew
+        # to the width of its valley (AW, 2026-11-30): the width it carries is a
+        # label and must not be seen. At a face between such a cell and a cell
+        # with a channel, the channel keeps its own width and loses its banks
+        # over the half cell (the mean bank height, one of them zero).
+        closed = self._closed_fixed if self._closed_fixed is not None else np.zeros(self._n, bool)
+        w_own = np.where(closed[i] & ~closed[dn], 0.0, np.where(closed[dn] & ~closed[i], 1.0, 0.5))
+        w_dn = np.where(closed[i] & ~closed[dn], wq, np.where(closed[dn] & ~closed[i], 0.0, 0.5 * wq))
+        Hf, bf = 0.5 * (H[i] + H[dn]), w_own * b[i] + w_dn * b[dn]
         Bf, Q = 0.5 * (self._Bn[i] + wq * self._Bn[dn]), self._Qn[i]
         hf = self._face_depth(Hf, bf, Bf, Q, Sf, 0.5 * (h[i] + h[dn]))
         f0 = self._section(hf, Hf, bf, Q, Bf)
@@ -730,7 +739,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             P[name] = {k: (f1[k] - f0[k]) / e for k in self._face_keys}
         L = self._Ldown[i]
         dF = {"own": {}, "dn": {}}
-        for side, j, sign, wb in (("own", i, 1.0, 1.0), ("dn", dn, -1.0, wq)):
+        for side, j, sign, wb in (("own", i, 1.0, w_own), ("dn", dn, -1.0, w_dn)):
             dF[side]["z"] = {}                             # through the energy level
             for k in self._face_keys:
                 arr = np.zeros(self._n)
@@ -740,8 +749,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 dF[side][name] = {}
                 for k in self._face_keys:
                     arr = d[name][k].copy() if side == "own" else np.zeros(self._n)
-                    arr[i] = 0.5 * (wb * P["b"][k] * d[name]["b"][j]
-                                    + (P["H"][k] if name == "H" else 0.0)) \
+                    arr[i] = wb * P["b"][k] * d[name]["b"][j] \
+                        + 0.5 * (P["H"][k] if name == "H" else 0.0) \
                         + sign * P["S"][k] * d[name]["E"][j] / L
                     dF[side][name][k] = arr
         return sf, dF
@@ -1125,12 +1134,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
           floodplain are put at their mean over the valley, which conserves the
           bed material, and the water surface stays;
         - formed, where a cell with none had more bed material leaving than
-          arriving over the last part and its floodplain balance would deepen a
-          channel: the smallest channel that does not heal (:meth:`_nucleus`), cut
-          out of the floor with the floor raised by what is cut."""
+          arriving over the last part, its floodplain balance would deepen a
+          channel, and it has cut down without a break by as much as the channel
+          holds (its area over the valley's width): the smallest channel that
+          does not heal (:meth:`_nucleus`), cut out of the floor with the floor
+          raised by what is cut, which puts the floor back where the cutting
+          began."""
         B = self._Bn
         if self._closed is None:
             self._closed = (self.z_f - self.z_t) <= 0.0
+        if self._cut is None:
+            self._cut = np.zeros(self._n)
         left = float(dt)
         part = min(self._part or dt, dt)
         while left > 1e-12 * dt:
@@ -1146,6 +1160,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         nucleus = self._nucleus(j, S[j])
                         if nucleus is None:
                             continue
+                        # it forms when the cell has cut down by as much as the
+                        # channel holds (AW, 2026-11-29: "the area associated with
+                        # the amount of material that's eroded"): a floor that
+                        # only wavers between cutting and filling forms none
+                        if self._cut[j] < nucleus[0] * nucleus[1] / B[j]:
+                            continue
+                        self._cut[j] = 0.0
                         H, b[j], _ = nucleus
                         surface = zt[j] + h[j]
                         zf[j] += H * b[j] / B[j]
@@ -1163,6 +1184,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     if self.last_births:
                         self._settle_flow()
             H0 = self.z_f - self.z_t
+            zf_before = self.z_f
             self._closed_fixed = self._closed.copy()
             zt, zf, h, b, ok, norm = self._newton(step, tol, max_iter)
             if not ok:
@@ -1192,6 +1214,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_substep_lengths.append(step)
             if ok:
                 H1 = zf - zt
+                # how far each cell with no channel has cut down without a break
+                lowered = zf_before - zf
+                self._cut = np.where(self._closed & (lowered > 0), self._cut + lowered, 0.0)
                 self._fill_rate = np.where(self._closed, 0.0, (H0 - H1) / step)
                 self._F_ok = self._F_accepted.copy()
                 self._net_accepted = self._last_net_ok.copy()

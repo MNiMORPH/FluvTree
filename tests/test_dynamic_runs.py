@@ -103,11 +103,12 @@ def _filling_river():
 
 def test_a_filling_river_runs_on_through_the_loss_of_its_head_channel():
     """Twelve steps of a year. The doubled supply fills the head channel within
-    weeks. Expected: that channel is erased in the first year, and the head cell
-    then has none (thalweg and floodplain at one level) to the end; no channel
+    weeks, and the filling moves down the reach. Expected: the head channel is
+    erased in the first year and the next cell's in a later one, and those cells
+    then have none (thalweg and floodplain at one level) to the end; no channel
     forms again; no bank is ever below zero; no solve is left unconverged; from
     the second year every step is taken in one part; and the budget of bed
-    material closes over the run, the erasure included."""
+    material closes over the run, the erasures included."""
     s, Qs = _filling_river()
     assert s._supply.sum() == pytest.approx(Qs, rel=1e-12)
     budget = _count_budget(s)
@@ -123,14 +124,16 @@ def test_a_filling_river_runs_on_through_the_loss_of_its_head_channel():
             formed.append(s.last_births)
             parts.append(s.last_substeps)
             assert np.all(s.z_f - s.z_t >= 0)
-    assert erased[0] == 1 and sum(erased) == 1 and sum(formed) == 0
-    assert s._closed[0] and s.z_t[0] == s.z_f[0] and not s._closed[1:].any()
+    assert erased[0] == 1 and sum(erased) == 2 and sum(formed) == 0
+    assert s._closed[:2].all() and np.all(s.z_t[:2] == s.z_f[:2]) and not s._closed[2:].any()
     assert parts[0] > 1 and parts[1:] == [1] * 11
     change = s.stored_volume() - v0
     assert change == pytest.approx(budget[0], rel=1e-7)
-    # a record of what the code gave on 2026-11-29, to notice a change by: the
-    # head's valley-mean elevation had risen 12.0242 m
-    assert _valley_mean(s)[0] - m0[0] == pytest.approx(12.0242, rel=0.01)
+    # a record of what the code gave on 2026-11-30, to notice a change by: the
+    # head's valley-mean elevation had risen 13.9720 m (12.0242 m on 11-29, with
+    # the width relaxation's bug of that day, which held the second cell's
+    # channel open)
+    assert _valley_mean(s)[0] - m0[0] == pytest.approx(13.9720, rel=0.01)
 
 
 # ---------------------------------------------------------------------- #
@@ -224,3 +227,29 @@ def test_a_sand_channel_that_widens_to_its_valley_becomes_the_valley_floor():
             assert np.all(s.z_f - s.z_t >= 0)
     assert erased >= 1 and s._closed[0] and s.z_t[0] == s.z_f[0]
     assert s.stored_volume() - v0 == pytest.approx(budget[0], rel=1e-6)
+
+
+def test_a_cell_with_no_channel_is_one_layer_whatever_width_it_carries():
+    """AW, 2026-11-30: a channel that has filled and a channel that has grown to
+    the width of its valley both leave one layer, "and either way, it should
+    behave the same". The width that such a cell still carries is a label. Read:
+    the residual of the whole system for a step of half a year from the filling
+    river's state after two years (its head cell has no channel), with that
+    cell's label set to 5 m, left as it is, and set to 0.98 of the valley's
+    width. Expected: the same residual, to rounding, in every row."""
+    s, _ = _filling_river()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        s.evolve(2, YR)
+    assert s._closed[0] and not s._closed[1]
+    s._closed_fixed = s._closed.copy()
+    kept = s.b.copy()
+    out = []
+    for label in (5.0, kept[0], 0.98 * s._Bn[0]):
+        b = kept.copy()
+        b[0] = label
+        s.b = b
+        out.append(s._reduced(s.z_t, s.z_f, s.h, b.copy(), (s.z_t, s.z_f, b), 0.5 * YR, False)[0])
+    assert np.max(np.abs(out[1])) > 1e-6                          # a residual worth comparing
+    np.testing.assert_allclose(out[0], out[1], rtol=0, atol=1e-13)
+    np.testing.assert_allclose(out[2], out[1], rtol=0, atol=1e-13)
