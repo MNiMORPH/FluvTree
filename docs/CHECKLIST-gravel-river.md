@@ -386,4 +386,21 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   identical (difference 0.00e+00), same parts, same erasures; the base model likewise. Test:
   `test_two_segments_in_series_are_the_river_they_make` (three cases; it also shows that a junction stretched by
   half a cell does change the answer, so the comparison is not blind to the junction). 304 tests.
+- 2026-11-30, **a tributary with no channel where it meets the trunk** (AW: "Now try the channel[-less]
+  tributary"). `analysis-confluence/channelless_tributary.py`, `channelless_*.txt`: the channels of tributary 1
+  taken away by hand over its last 3 cells or all 31, the twin and the trunk keeping theirs.
+  Found: with all 31 gone the sand run hung in its second step. Nineteen channels formed at once, each given the
+  depth of the scan (normal flow at the cell's friction slope), which put their water surface 0.4 m below the
+  uncut cells downstream; the energy line then rose downstream, the first trial state was refused, and the
+  step control halved without end. Fixed: the water surface is kept when a channel is cut; and a state that is
+  refused at every length of step now raises an error where it looped.
+  After the fix, none with an unconverged solve, budget error over throughput 4e-8 at most:
+  sand, steady supply, 3 cells: 3 channels formed; at 1,000 yr the tributary is its twin at the junction (bank
+  4.927 against 4.928 m, width 1,201.7 against 1,201.5 m). Sand, steady, 31 cells: 31 formed by 200 yr; 4.925
+  against 4.928 m and 1,202.3 against 1,201.5 m at 1,000 yr. Sand, supply halved: 31 formed. **Sand, supply
+  doubled: 26 formed, and 5 cells stay without a channel to 1,000 yr, while the twin, which began with channels,
+  keeps all of its own**: two states under one forcing. Gravel, steady, 31 cells: 30 formed by 60 yr, one cell
+  still without at 300 yr; gravel, 3 cells: 3 formed; gravel, doubled: 30 formed, 1 erased.
+  Tests: `test_a_tributary_with_no_channel_at_the_junction_cuts_one_again` (3 cells; all 31, shown to fail
+  with the water surface not kept).
 
