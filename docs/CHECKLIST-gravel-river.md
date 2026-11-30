@@ -435,4 +435,13 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   tapered below their threshold (`bank_taper_exponent` 12, 20, 50; `backwater_sand_rise*_taper*.txt`): still
   no report by 100 yr within 150 s; so the sharp bank threshold alone is not the cause, or the taper as built
   does not remove it. Not diagnosed further.
+- 2026-11-30, AW's three candidates for the slow sand backwater (a channel narrowing fast; instabilities; a
+  channel closing), against section 5 of `backwater_stall_probe_output.txt` (sticking state, 11.25 yr):
+  no channel is near closing (widths 1,259 to 2,338 m against least widths of 4 to 11 m; none erased, no cell
+  without a channel); the narrowing is not fast (present width to target at the present rate: 0.017 yr at nodes
+  78 to 85, which sit 0.3 m from their targets, then 0.025 yr at node 86 rising to 26 yr at node 94); the
+  targets vary smoothly along nodes 78 to 94 (1,796 m down to 144 m) and with depth (0.1 % of depth moves them
+  about 0.5 %). What remains is that solves fail: ten halvings in a row down to 2.4e-4 yr. Unexplained: nodes 95
+  and 96, next to the outlet, have targets of 2,214 and 2,302 m that do not move with depth, beside 144 m at
+  node 94.
 
