@@ -1340,6 +1340,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # through this root for the Jacobian, and a root known to one part in 1e7
         # (or in 1e13, with banks that respond at once) gave derivatives too
         # noisy for Newton's iteration
+        bound = lo.copy()                  # where there is no balance: the bound reached
         g_lo, g_hi = G(lo), G(hi)
         for _ in range(6):                                 # the Illinois form
             with np.errstate(divide="ignore", invalid="ignore"):
@@ -1364,7 +1365,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             hi = np.where(found & ~same, mid, hi)
         root = 0.5 * (lo + hi)
         self._last_bracket = np.where(found, np.abs(hi - lo) / np.maximum(root, 1e-300), 0.0)
-        b_eq = np.where(found, root, lo)                    # lo is the bound where none
+        # (the refinement above moves lo and hi of every cell, so the bound of a
+        # cell with no balance is the one kept before it: taking lo here gave such
+        # cells a target next to their present width, 2026-11-29 to 11-30)
+        b_eq = np.where(found, root, bound)
         # The approach to the balance, in parts of the step: over each, the
         # exponential with the law's own rate at the width that part begins with.
         # One part is the single exponential of the note; more follow a rate that
