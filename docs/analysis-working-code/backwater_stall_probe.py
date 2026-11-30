@@ -96,3 +96,12 @@ keep = s._width
 s._width = lambda h, H, b, b_old, dt: b_old.copy(); one_solve("(a) widths frozen", dt=1e-4 * YR); s._width = keep
 s._width_relaxed = False; one_solve("(c) width by its root", dt=1e-4 * YR); s._width_relaxed = True
 s.bank_taper_exponent = 12.0; one_solve("(d) banks tapered below their threshold (exponent 12)", dt=1e-4 * YR); s.bank_taper_exponent = None
+print("\n5. the width that each cell is heading for (the relaxation's target: the width after 1e6 yr at this depth and bank height), at the sticking state")
+print("   also with the depth 0.1 % shallower and 0.1 % deeper; the least width (twice the bank height); and the time to narrow from the present width to the target at the present rate [yr]")
+H = s.z_f - s.z_t; q = s._section(s.h, H, s.b, only_width=True)
+T = [s._width_relaxation(s.h * f, H, s.b, 1e6 * YR) for f in (1.0, 0.999, 1.001)]
+print("node    b now   target   target(h-0.1%)  target(h+0.1%)  least   rate[m/yr]  time to target [yr]")
+for j in range(78, 97):
+    rate = q["dbdt"][j] * YR
+    print("%3d  %8.1f %8.1f   %8.1f        %8.1f      %6.1f  %+8.2f   %s" % (j, s.b[j], T[0][j], T[1][j], T[2][j], 2 * H[j], rate, "%.3g" % ((T[0][j] - s.b[j]) / rate) if rate != 0 else "-"))
+print("cells without a channel: %s; channels erased so far in the run: none reported by the solver's counters in the last step (%d)" % (np.flatnonzero(s._closed).tolist(), s.last_erased))
