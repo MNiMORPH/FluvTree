@@ -1,0 +1,16 @@
+bank taper exponent: None
+A first look at a backwater in the dynamic solver as it stands (defaults; flow
+solved after edits). Test river with the water level at base level held `rise` m
+above the valley floor there (normal flow has it at the floor: bankfull); supply
+at the initial channel's own load (steady but for the backwater).
+Arguments: river (sand: Xi 0.1; gravel: tapered law, Xi 0.01; banks 0.07 yr);
+rise [m]; step [yr]; years; wall budget [s].
+Printed at five times and the end: years; wall s; parts; solves not converged;
+erased, formed, flow-only solves; cells without a channel; budget error over
+throughput; at the outlet node and 10 nodes above it: bank height, depth, width,
+share of the water over the floodplain, friction slope over the bed slope at the
+start; the smallest energy slope between two nodes over that bed slope.
+Environment BANK_TAPER: exponent of the taper of bank retreat below the banks'
+threshold (bank_taper_exponent); unset: none, the banks do not retreat below it.
+Run: PYTHONPATH=../../src python backwater_look.py sand 3 5 500 120
+river sand; water level at base level 3.00 m above the valley floor there; bankfull depth 4.912 m; supply 0.579472 m3/s; step 5 yr

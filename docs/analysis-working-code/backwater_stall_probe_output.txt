@@ -98,3 +98,106 @@ node    b now   target   target(h-0.1%)  target(h+0.1%)  least   rate[m/yr]  tim
  95    2249.4   2214.3     2214.3          2214.3         4.0    -41.82   0.839
  96    2338.2   2301.8     2301.8          2301.8         4.8    -15.93   2.29
 cells without a channel: []; channels erased so far in the run: none reported by the solver's counters in the last step (0)
+
+6. the width law across widths, at the depth and bank height of the sticking state, for nodes 93 to 96
+   for each node, at widths from twice the bank height to the valley's: rate of change of width G [m/yr], bank stress over its threshold, widening and narrowing [m/yr], share of water over the floodplain
+node 93: depth 3.805 m, bank 2.641 m, width now 1704.6 m, depth over the floodplain 1.164 m
+   b      5.3   G  +20904.90  stress/threshold 1.3737  widening  21620.22  narrowing    715.32  phi 0.998
+   b      7.8   G  +20782.99  stress/threshold 1.3716  widening  21495.50  narrowing    712.51  phi 0.997
+   b     11.6   G  +20603.02  stress/threshold 1.3684  widening  21311.41  narrowing    708.39  phi 0.996
+   b     17.1   G  +20337.73  stress/threshold 1.3637  widening  21040.06  narrowing    702.33  phi 0.994
+   b     25.4   G  +19947.44  stress/threshold 1.3568  widening  20640.92  narrowing    693.48  phi 0.991
+   b     37.6   G  +19374.96  stress/threshold 1.3467  widening  20055.59  narrowing    680.62  phi 0.987
+   b     55.6   G  +18538.91  stress/threshold 1.3319  widening  19201.02  narrowing    662.11  phi 0.980
+   b     82.3   G  +17325.73  stress/threshold 1.3105  widening  17961.53  narrowing    635.81  phi 0.971
+   b    121.8   G  +15581.71  stress/threshold 1.2797  widening  16180.83  narrowing    599.12  phi 0.958
+   b    180.4   G  +13108.37  stress/threshold 1.2361  widening  13657.74  narrowing    549.37  phi 0.938
+   b    267.0   G   +9668.48  stress/threshold 1.1755  widening  10153.00  narrowing    484.51  phi 0.911
+   b    395.3   G   +5014.84  stress/threshold 1.0937  widening   5419.38  narrowing    404.55  phi 0.873
+   b    585.2   G    -313.30  stress/threshold 0.9874  widening      0.00  narrowing    313.30  phi 0.822
+   b    866.2   G    -219.47  stress/threshold 0.8564  widening      0.00  narrowing    219.47  phi 0.754
+   b   1282.4   G    -135.22  stress/threshold 0.7055  widening      0.00  narrowing    135.22  phi 0.670
+   b   1704.6 < G     -86.41  stress/threshold 0.5898  widening      0.00  narrowing     86.41  phi 0.598
+   b   1898.4   G     -71.26  stress/threshold 0.5461  widening      0.00  narrowing     71.26  phi 0.570
+   b   2810.3   G     -31.41  stress/threshold 0.3935  widening      0.00  narrowing     31.41  phi 0.459
+   b   4160.2   G     -11.45  stress/threshold 0.2628  widening      0.00  narrowing     11.45  phi 0.346
+   b   6158.7   G      -3.46  stress/threshold 0.1628  widening      0.00  narrowing      3.46  phi 0.238
+   b   9117.1   G      -0.88  stress/threshold 0.0941  widening      0.00  narrowing      0.88  phi 0.142
+   b  13496.6   G      -0.19  stress/threshold 0.0513  widening      0.00  narrowing      0.19  phi 0.063
+   b  19980.0   G      -0.04  stress/threshold 0.0266  widening      0.00  narrowing      0.04  phi 0.000
+   sign of G changes between widths: ['395.3 and 585.2']
+node 94: depth 3.532 m, bank 2.307 m, width now 1889.6 m, depth over the floodplain 1.225 m
+   b      4.6   G   +3917.27  stress/threshold 1.0752  widening   4350.31  narrowing    433.04  phi 0.999
+   b      6.9   G   +3850.57  stress/threshold 1.0740  widening   4282.42  narrowing    431.86  phi 0.998
+   b     10.2   G   +3751.38  stress/threshold 1.0723  widening   4181.48  narrowing    430.10  phi 0.997
+   b     15.3   G   +3604.04  stress/threshold 1.0697  widening   4031.55  narrowing    427.51  phi 0.996
+   b     22.7   G   +3385.48  stress/threshold 1.0658  widening   3809.15  narrowing    423.68  phi 0.993
+   b     33.9   G   +3061.97  stress/threshold 1.0602  widening   3480.02  narrowing    418.05  phi 0.990
+   b     50.5   G   +2584.67  stress/threshold 1.0518  widening   2994.49  narrowing    409.82  phi 0.985
+   b     75.2   G   +1883.78  stress/threshold 1.0394  widening   2281.70  narrowing    397.92  phi 0.978
+   b    112.0   G    +861.73  stress/threshold 1.0215  widening   1242.69  narrowing    380.96  phi 0.968
+   b    166.9   G    -357.26  stress/threshold 0.9956  widening      0.00  narrowing    357.26  phi 0.953
+   b    248.7   G    -325.14  stress/threshold 0.9588  widening      0.00  narrowing    325.14  phi 0.932
+   b    370.6   G    -283.48  stress/threshold 0.9076  widening      0.00  narrowing    283.48  phi 0.901
+   b    552.1   G    -232.65  stress/threshold 0.8386  widening      0.00  narrowing    232.65  phi 0.858
+   b    822.7   G    -175.73  stress/threshold 0.7496  widening      0.00  narrowing    175.73  phi 0.800
+   b   1225.7   G    -118.87  stress/threshold 0.6411  widening      0.00  narrowing    118.87  phi 0.724
+   b   1826.3   G     -69.89  stress/threshold 0.5184  widening      0.00  narrowing     69.89  phi 0.630
+   b   1889.6 < G     -66.30  stress/threshold 0.5075  widening      0.00  narrowing     66.30  phi 0.621
+   b   2721.0   G     -34.73  stress/threshold 0.3919  widening      0.00  narrowing     34.73  phi 0.521
+   b   4054.2   G     -14.28  stress/threshold 0.2747  widening      0.00  narrowing     14.28  phi 0.403
+   b   6040.6   G      -4.82  stress/threshold 0.1779  widening      0.00  narrowing      4.82  phi 0.284
+   b   9000.2   G      -1.34  stress/threshold 0.1067  widening      0.00  narrowing      1.34  phi 0.173
+   b  13409.8   G      -0.32  stress/threshold 0.0598  widening      0.00  narrowing      0.32  phi 0.078
+   b  19980.0   G      -0.06  stress/threshold 0.0317  widening      0.00  narrowing      0.06  phi 0.000
+   sign of G changes between widths: ['112.0 and 166.9']
+node 95: depth 3.315 m, bank 2.004 m, width now 2249.4 m, depth over the floodplain 1.312 m
+   b      4.0   G    -236.29  stress/threshold 0.8044  widening      0.00  narrowing    236.29  phi 0.999
+   b      6.0   G    -235.85  stress/threshold 0.8038  widening      0.00  narrowing    235.85  phi 0.999
+   b      9.0   G    -235.20  stress/threshold 0.8029  widening      0.00  narrowing    235.20  phi 0.998
+   b     13.5   G    -234.23  stress/threshold 0.8016  widening      0.00  narrowing    234.23  phi 0.997
+   b     20.3   G    -232.77  stress/threshold 0.7996  widening      0.00  narrowing    232.77  phi 0.995
+   b     30.4   G    -230.62  stress/threshold 0.7966  widening      0.00  narrowing    230.62  phi 0.993
+   b     45.6   G    -227.43  stress/threshold 0.7922  widening      0.00  narrowing    227.43  phi 0.989
+   b     68.5   G    -222.74  stress/threshold 0.7856  widening      0.00  narrowing    222.74  phi 0.984
+   b    102.7   G    -215.92  stress/threshold 0.7759  widening      0.00  narrowing    215.92  phi 0.976
+   b    154.0   G    -206.16  stress/threshold 0.7617  widening      0.00  narrowing    206.16  phi 0.965
+   b    231.0   G    -192.50  stress/threshold 0.7411  widening      0.00  narrowing    192.50  phi 0.948
+   b    346.5   G    -173.98  stress/threshold 0.7117  widening      0.00  narrowing    173.98  phi 0.924
+   b    519.8   G    -150.05  stress/threshold 0.6708  widening      0.00  narrowing    150.05  phi 0.889
+   b    779.7   G    -121.13  stress/threshold 0.6157  widening      0.00  narrowing    121.13  phi 0.840
+   b   1169.5   G     -89.31  stress/threshold 0.5450  widening      0.00  narrowing     89.31  phi 0.774
+   b   1754.3   G     -58.39  stress/threshold 0.4598  widening      0.00  narrowing     58.39  phi 0.689
+   b   2249.4 < G     -41.82  stress/threshold 0.4024  widening      0.00  narrowing     41.82  phi 0.627
+   b   2631.3   G     -32.80  stress/threshold 0.3651  widening      0.00  narrowing     32.80  phi 0.585
+   b   3946.9   G     -15.39  stress/threshold 0.2698  widening      0.00  narrowing     15.39  phi 0.464
+   b   5920.3   G      -5.92  stress/threshold 0.1841  widening      0.00  narrowing      5.92  phi 0.337
+   b   8880.3   G      -1.86  stress/threshold 0.1158  widening      0.00  narrowing      1.86  phi 0.211
+   b  13320.2   G      -0.48  stress/threshold 0.0674  widening      0.00  narrowing      0.48  phi 0.097
+   b  19980.0   G      -0.11  stress/threshold 0.0367  widening      0.00  narrowing      0.11  phi 0.000
+   sign of G changes between widths: []
+node 96: depth 3.906 m, bank 2.414 m, width now 2338.2 m, depth over the floodplain 1.492 m
+   b      4.8   G    -106.88  stress/threshold 0.6173  widening      0.00  narrowing    106.88  phi 0.999
+   b      7.2   G    -106.63  stress/threshold 0.6168  widening      0.00  narrowing    106.63  phi 0.998
+   b     10.7   G    -106.26  stress/threshold 0.6159  widening      0.00  narrowing    106.26  phi 0.997
+   b     15.9   G    -105.71  stress/threshold 0.6146  widening      0.00  narrowing    105.71  phi 0.996
+   b     23.6   G    -104.91  stress/threshold 0.6128  widening      0.00  narrowing    104.91  phi 0.994
+   b     35.1   G    -103.72  stress/threshold 0.6100  widening      0.00  narrowing    103.72  phi 0.991
+   b     52.1   G    -101.99  stress/threshold 0.6059  widening      0.00  narrowing    101.99  phi 0.987
+   b     77.5   G     -99.49  stress/threshold 0.5999  widening      0.00  narrowing     99.49  phi 0.981
+   b    115.2   G     -95.89  stress/threshold 0.5911  widening      0.00  narrowing     95.89  phi 0.972
+   b    171.3   G     -90.84  stress/threshold 0.5785  widening      0.00  narrowing     90.84  phi 0.959
+   b    254.7   G     -83.89  stress/threshold 0.5604  widening      0.00  narrowing     83.89  phi 0.940
+   b    378.7   G     -74.71  stress/threshold 0.5350  widening      0.00  narrowing     74.71  phi 0.912
+   b    563.0   G     -63.19  stress/threshold 0.5003  widening      0.00  narrowing     63.19  phi 0.874
+   b    837.1   G     -49.75  stress/threshold 0.4547  widening      0.00  narrowing     49.75  phi 0.821
+   b   1244.5   G     -35.57  stress/threshold 0.3976  widening      0.00  narrowing     35.57  phi 0.752
+   b   1850.2   G     -22.44  stress/threshold 0.3307  widening      0.00  narrowing     22.44  phi 0.664
+   b   2338.2 < G     -15.93  stress/threshold 0.2883  widening      0.00  narrowing     15.93  phi 0.603
+   b   2750.8   G     -12.13  stress/threshold 0.2586  widening      0.00  narrowing     12.13  phi 0.558
+   b   4089.6   G      -5.49  stress/threshold 0.1882  widening      0.00  narrowing      5.49  phi 0.439
+   b   6080.1   G      -2.05  stress/threshold 0.1268  widening      0.00  narrowing      2.05  phi 0.315
+   b   9039.4   G      -0.63  stress/threshold 0.0791  widening      0.00  narrowing      0.63  phi 0.196
+   b  13439.0   G      -0.16  stress/threshold 0.0459  widening      0.00  narrowing      0.16  phi 0.089
+   b  19980.0   G      -0.04  stress/threshold 0.0250  widening      0.00  narrowing      0.04  phi 0.000
+   sign of G changes between widths: []

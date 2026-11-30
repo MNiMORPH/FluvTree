@@ -96,6 +96,7 @@ keep = s._width
 s._width = lambda h, H, b, b_old, dt: b_old.copy(); one_solve("(a) widths frozen", dt=1e-4 * YR); s._width = keep
 s._width_relaxed = False; one_solve("(c) width by its root", dt=1e-4 * YR); s._width_relaxed = True
 s.bank_taper_exponent = 12.0; one_solve("(d) banks tapered below their threshold (exponent 12)", dt=1e-4 * YR); s.bank_taper_exponent = None
+np.savez("backwater_stall_state.npz", z_t=s.z_t, z_f=s.z_f, h=s.h, b=s.b, Qs=Qs)      # the sticking state, for other probes
 print("\n5. the width that each cell is heading for (the relaxation's target: the width after 1e6 yr at this depth and bank height), at the sticking state")
 print("   also with the depth 0.1 % shallower and 0.1 % deeper; the least width (twice the bank height); and the time to narrow from the present width to the target at the present rate [yr]")
 H = s.z_f - s.z_t; q = s._section(s.h, H, s.b, only_width=True)
@@ -105,3 +106,16 @@ for j in range(78, 97):
     rate = q["dbdt"][j] * YR
     print("%3d  %8.1f %8.1f   %8.1f        %8.1f      %6.1f  %+8.2f   %s" % (j, s.b[j], T[0][j], T[1][j], T[2][j], 2 * H[j], rate, "%.3g" % ((T[0][j] - s.b[j]) / rate) if rate != 0 else "-"))
 print("cells without a channel: %s; channels erased so far in the run: none reported by the solver's counters in the last step (%d)" % (np.flatnonzero(s._closed).tolist(), s.last_erased))
+print("\n6. the width law across widths, at the depth and bank height of the sticking state, for nodes 93 to 96")
+print("   for each node, at widths from twice the bank height to the valley's: rate of change of width G [m/yr], bank stress over its threshold, widening and narrowing [m/yr], share of water over the floodplain")
+H = s.z_f - s.z_t
+for j in (93, 94, 95, 96):
+    bs = np.concatenate([np.exp(np.linspace(np.log(2 * H[j]), np.log(0.999 * s._Bn[j]), 22)), [s.b[j]]]); bs.sort(); o = np.ones_like(bs)
+    q = s._section(s.h[j] * o, H[j] * o, bs, Q=s._Qn[j] * o, B=s._Bn[j] * o)
+    ratio = c.rho * c.g * s.h[j] * q["S"] / (1 + c.epsilon) / c.critical_bank_stress()
+    print("node %d: depth %.3f m, bank %.3f m, width now %.1f m, depth over the floodplain %.3f m" % (j, s.h[j], H[j], s.b[j], s.h[j] - H[j]))
+    for k in range(bs.size):
+        print("   b %8.1f%s G %+10.2f  stress/threshold %.4f  widening %9.2f  narrowing %9.2f  phi %.3f" % (
+            bs[k], " <" if bs[k] == s.b[j] else "  ", q["dbdt"][k] * YR, ratio[k], s.k_w * q["widening"][k] * YR, s.k_n * q["narrowing"][k] * YR, q["phi"][k]))
+    g = q["dbdt"]; sign = np.flatnonzero(np.sign(g[1:]) != np.sign(g[:-1]))
+    print("   sign of G changes between widths: %s" % ["%.1f and %.1f" % (bs[i], bs[i + 1]) for i in sign])

@@ -444,4 +444,21 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   about 0.5 %). What remains is that solves fail: ten halvings in a row down to 2.4e-4 yr. Unexplained: nodes 95
   and 96, next to the outlet, have targets of 2,214 and 2,302 m that do not move with depth, beside 144 m at
   node 94.
+- 2026-11-30, **a bug in the width relaxation, found at the discontinuity AW asked to be studied** ("Study this
+  [dis]continuity"). Section 6 of `backwater_stall_probe_output.txt`: at nodes 95 and 96 the width law has no
+  balance at any width (at the least width, 4 m, the bank stress is still 0.80 of its threshold, because a
+  narrower channel sends its water over the floodplain: 0.999 of it), so those channels should narrow to their
+  least width; the routine gave them targets of 2,214 and 2,302 m. Cause: the refinement of the root added on
+  2026-11-29 (ee479ed) moved the bracket of every cell, also of cells with no root, whose "bound reached" was
+  then read from the moved bracket. **Every run since ee479ed had this**: a cell with no balance was held near
+  its present width in place of heading for its bound. Fixed (the bound is kept before the refinement); on the
+  saved state (`backwater_stall_state.npz`) nodes 95 and 96 now go to 4.01 and 4.83 m.
+  **Consequences, not yet worked through:** (1) four tests fail with the fix: the filling river takes one of
+  its later years in 2 parts; the tributary without a channel now has channels erased and formed again (3-cell
+  case: 1 erased; 31-cell case: 40 formed where 31 were expected), and the flow-after-edit test with it. (2) The
+  runs reported on 2026-11-29 and 11-30 after ee479ed (the sand river, the confluences, the tributary without a
+  channel, the gravel run's timing) were made with the bug and are to be run again. (3) The sand backwater
+  still stalls after the fix (`backwater_fixed_sand_rise*.txt`): accepted parts shorten towards a time near
+  11.45 yr (1.25, 0.156, 0.039, 0.0098 yr), each followed by a failed solve with its largest residual in the
+  energy row of node 86, the node whose bank stress is crossing its threshold.
 
