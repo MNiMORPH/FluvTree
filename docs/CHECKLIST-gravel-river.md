@@ -461,4 +461,31 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   still stalls after the fix (`backwater_fixed_sand_rise*.txt`): accepted parts shorten towards a time near
   11.45 yr (1.25, 0.156, 0.039, 0.0098 yr), each followed by a failed solve with its largest residual in the
   energy row of node 86, the node whose bank stress is crossing its threshold.
+- 2026-11-30, after the relaxation's fix (AW: "Do rerun those tests. Consider that both erasing a channel and
+  widening a channel to the full width of the valley simplifies the channel and floodplain system into a single
+  layer system ... either way, it should behave the same").
+  **One layer either way** (bb44a93): the width that a channel-less cell carries is a label and is no longer
+  seen at faces: at a face between such a cell and a cell with a channel, the channel keeps its own width and
+  the bank height is the mean (one of them zero). Measured: with the head cell's label at 5 m, as left, and at
+  490 m, the residual is the same to 0.00e+00 and the runs after 5 yr to 4e-12 m. Test added, shown to fail
+  with the label seen again.
+  **Forming needs the cutting to have been done** (same commit; AW, 2026-11-29: "the area associated with the
+  amount of material that's eroded"): a channel forms only once its cell has cut down without a break by the
+  channel's area over the valley's width (`_cut`). Before it, with the fixed relaxation, a cell formed a channel
+  that filled within the same 5-yr step and formed it again the next (whole tributary without channels: 71
+  formed in 200 yr); with it 42 formed and 15 erased, no cell doing so step after step.
+  Tests brought in line (309 pass): the filling river now loses its second cell's channel in year 10 (as the
+  runs before ee479ed did) and its record is 13.9720 m; the 31-cell case expects channels in at least 25 cells.
+  **Runs again, `analysis-rerun-1130/`** (six together, 240 s or 200 s budgets), none with an unconverged solve:
+  gravel filling river: 2,000 yr in 168 s (11.90 yr/s), 2,016 parts, 2 erased, none formed, head +101.634 m.
+  sand, supply x2: Xi 0.1: 2,000 parts, head +27.393 m (as before); Xi 0.01: 2,001 parts, +42.135 m (as before);
+  Xi 1 instant banks: +25.492 m (as before). Sand x0.5: -11.701 m (as before). Sand x5: 2,000 parts, 13 erased
+  (11 before), +110.438 m.
+  confluences: gravel x2: 513 parts, the two heads erased; sand x2: 2,000 parts; sand x5: 405 parts, 20 erased
+  (18 before); tributaries alike to 1e-11 m.
+  gravel backwater, 1 m: 200 yr in 102 s, 247 parts, the outlet cell erased.
+  **Worse than reported before:** the whole tributary without channels. Sand: 15 erased and 42 formed in
+  1,000 yr, 4 cells without a channel at the end, the junction cell among them, and the tributary's floodplain
+  1.04 m below its twin's at the junction (before the fix it matched its twin). Gravel: 4 yr in 258 s, 84
+  parts, 8 erased and 38 formed. The three-cell cases are as before. And the sand backwater still stalls.
 
