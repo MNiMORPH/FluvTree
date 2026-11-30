@@ -9,6 +9,8 @@ erased, formed, flow-only solves; cells without a channel; budget error over
 throughput; at the outlet node and 10 nodes above it: bank height, depth, width,
 share of the water over the floodplain, friction slope over the bed slope at the
 start; the smallest energy slope between two nodes over that bed slope.
+Environment BANK_TAPER: exponent of the taper of bank retreat below the banks'
+threshold (bank_taper_exponent); unset: none, the banks do not retreat below it.
 Run: PYTHONPATH=../../src python backwater_look.py sand 3 5 500 120"""
 import sys, time, warnings
 import numpy as np
@@ -26,7 +28,10 @@ def network(Qs):
 k_w = k_w_for_widening_time(r, 0.07)
 first = EvolvingChannelSolver(network(1e-6), c, Xi=Xi, k_w=k_w)
 sec = first._section(first.h, first.z_f - first.z_t, first.b); Qs = float((sec["Qc"] + sec["Qf"])[0])
-s = EvolvingChannelSolver(network(Qs), c, Xi=Xi, k_w=k_w, water_level=rise)
+import os
+taper = float(os.environ.get("BANK_TAPER", 0)) or None
+s = EvolvingChannelSolver(network(Qs), c, Xi=Xi, k_w=k_w, water_level=rise, bank_taper_exponent=taper)
+print("bank taper exponent: %s" % taper)
 print(__doc__); print("river %s; water level at base level %.2f m above the valley floor there; bankfull depth %.3f m; supply %.6g m3/s; step %g yr" % (name, rise, s.h[0], Qs, dt_yr))
 def outflow():
     q = s._section(s.h, s.z_f - s.z_t, s.b); return float(q["Qc"][s._out] + q["Qf"][s._out])
