@@ -1,0 +1,76 @@
+Where and why the sand backwater stalls. Sand river, Xi 0.1, banks 0.07 yr,
+steady supply, water level at base level 3 m above the valley floor there; two
+steps of 5 yr (they converge), then the third is looked at.
+1. The state after 10 yr at nodes 80 to 96: bank height H, depth h, depth over the
+   floodplain h - H, width b, share of water over the floodplain, friction slope
+   over the starting bed slope, Froude number of the mean flow, dE/dh (change of
+   specific energy per depth; negative means the section is past critical in the
+   compound sense), and the rate of change of the width [m/yr].
+2. One solve of the third step at a part of 0.01 yr: iterations, residual, the
+   node and row of the largest residual; the solver's Jacobian against central
+   differences at the state it ended in (largest mismatch over largest entry, by
+   block of rows, with the node and column of the worst); and the residual along
+   Newton's step from that state (fractions 1e-6 to 1).
+   (The state at 10 yr turned out not to be the stalled one: parts of 0.01 and
+   1 yr converge there. So the run is taken on in steps of 0.25 yr until a step
+   meets ten failed solves, and that state is the one examined, with the bank
+   stress over its threshold and the widening and narrowing rates [m/yr].)
+4. The same solve with (a) the widths frozen; (c) the width by its root; (d) the
+   banks tapered below their threshold (bank_taper_exponent = 12): converged or
+   not.
+Run: PYTHONPATH=../../src python backwater_stall_probe.py
+
+1. state at 10 yr
+node   H      h     h-H      b      phi   S_f/S0   Fr    dE/dh   db/dt[m/yr]
+ 80  5.300  5.764  +0.464   1731.3  0.137  0.8521  0.216  +0.920  +0.00
+ 81  5.332  5.838  +0.506   1663.5  0.158  0.8412  0.207  +0.919  -0.00
+ 82  5.367  5.919  +0.552   1590.2  0.182  0.8297  0.198  +0.918  -0.00
+ 83  5.379  5.980  +0.602   1518.4  0.209  0.8212  0.189  +0.918  -0.30
+ 84  5.229  5.884  +0.655   1499.4  0.241  0.8195  0.179  +0.920  -181.84
+ 85  5.018  5.726  +0.707   1497.0  0.275  0.8221  0.170  +0.923  -176.83
+ 86  4.790  5.549  +0.759   1499.0  0.309  0.8249  0.162  +0.927  -170.97
+ 87  4.548  5.358  +0.810   1506.4  0.345  0.8262  0.155  +0.932  -163.69
+ 88  4.292  5.152  +0.860   1520.4  0.381  0.8254  0.148  +0.938  -154.84
+ 89  4.019  4.929  +0.911   1543.3  0.418  0.8217  0.142  +0.944  -144.30
+ 90  3.728  4.690  +0.962   1578.6  0.454  0.8141  0.136  +0.950  -131.94
+ 91  3.419  4.434  +1.014   1631.5  0.491  0.8004  0.130  +0.957  -117.61
+ 92  3.097  4.167  +1.069   1710.2  0.526  0.7773  0.124  +0.964  -101.18
+ 93  2.776  3.905  +1.129   1824.5  0.557  0.7379  0.118  +0.970  -82.50
+ 94  2.493  3.694  +1.201   1981.1  0.583  0.6691  0.110  +0.977  -61.44
+ 95  2.262  3.567  +1.306   2304.9  0.590  0.5372  0.098  +0.984  -35.43
+ 96  2.829  4.338  +1.509   2358.3  0.563  0.3036  0.077  +0.989  -11.84
+
+2. on from 10 yr in steps of 0.25 yr until a step meets ten failed solves
+   stuck in the step after 11.25 yr (state: the last accepted part within it)
+node   H      h     h-H      b      phi   bank stress / threshold   widening   narrowing   db/dt[m/yr]
+ 74  5.174  5.468  +0.294   1994.6  0.065  1.00299  1.729e+02  1.877e+02  -14.81
+ 75  5.194  5.518  +0.323   1950.2  0.076  1.00297  1.721e+02  1.875e+02  -15.44
+ 76  5.215  5.570  +0.355   1902.4  0.088  1.00296  1.714e+02  1.874e+02  -15.98
+ 77  5.235  5.625  +0.390   1851.0  0.103  1.00295  1.708e+02  1.872e+02  -16.39
+ 78  5.255  5.682  +0.426   1796.1  0.119  1.00295  1.704e+02  1.872e+02  -16.71
+ 79  5.274  5.739  +0.466   1737.7  0.138  1.00294  1.702e+02  1.871e+02  -16.94
+ 80  5.291  5.798  +0.507   1676.0  0.158  1.00294  1.700e+02  1.871e+02  -17.11
+ 81  5.306  5.856  +0.550   1611.0  0.182  1.00294  1.700e+02  1.872e+02  -17.21
+ 82  5.318  5.914  +0.596   1542.9  0.207  1.00294  1.703e+02  1.874e+02  -17.10
+ 83  5.324  5.968  +0.644   1472.3  0.235  1.00296  1.713e+02  1.878e+02  -16.44
+ 84  5.320  6.014  +0.695   1398.7  0.267  1.00300  1.734e+02  1.884e+02  -15.03
+ 85  5.296  6.043  +0.747   1324.7  0.302  1.00300  1.734e+02  1.896e+02  -16.18
+ 86  5.231  6.031  +0.800   1259.2  0.339  0.99846  0.000e+00  1.897e+02  -189.66
+ 87  4.902  5.759  +0.856   1273.7  0.380  0.95674  0.000e+00  1.791e+02  -179.10
+ 88  4.540  5.449  +0.909   1298.7  0.421  0.91229  0.000e+00  1.686e+02  -168.59
+ 89  4.168  5.128  +0.960   1336.0  0.461  0.86111  0.000e+00  1.558e+02  -155.78
+ 90  3.788  4.798  +1.010   1388.8  0.500  0.80305  0.000e+00  1.408e+02  -140.79
+ 91  3.402  4.462  +1.060   1462.3  0.536  0.73826  0.000e+00  1.240e+02  -123.98
+ 92  3.016  4.126  +1.110   1564.2  0.569  0.66702  0.000e+00  1.057e+02  -105.74
+ 93  2.641  3.805  +1.164   1704.6  0.598  0.58984  0.000e+00  8.641e+01  -86.41
+ 94  2.307  3.532  +1.225   1889.6  0.621  0.50754  0.000e+00  6.630e+01  -66.30
+ 95  2.004  3.315  +1.312   2249.4  0.627  0.40239  0.000e+00  4.182e+01  -41.82
+ 96  2.414  3.906  +1.492   2338.2  0.603  0.28833  0.000e+00  1.593e+01  -15.93
+
+3. one solve from that state, a part of 1e-4 yr
+as the solver stands: converged, 1 iterations, residual 1.05e-10 m, largest in energy of node 86
+
+4. variants of that solve
+(a) widths frozen: converged, 1 iterations, residual 2.44e-11 m, largest in energy of node 96
+(c) width by its root: converged, 1 iterations, residual 1.05e-10 m, largest in energy of node 86
+(d) banks tapered below their threshold (exponent 12): converged, 1 iterations, residual 1.36e-07 m, largest in energy of node 1

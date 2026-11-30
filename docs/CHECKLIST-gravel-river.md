@@ -421,4 +421,18 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   largest residual in the energy row of node 86 (of 101), in the backwater.** Failures that persist as the part
   goes to zero are failures of the flow (or of a width that answers at once), by the test of 2026-11-29. Not
   diagnosed. An older note of the same kind: `ENHANCEMENT-channel-floodplain-interaction.md`, "Not done".
+- 2026-11-30, the sand backwater's stall, looked into (AW: "I can't intuit, though, why they're running slowly
+  here"). `analysis-working-code/backwater_stall_probe.py`, `_output.txt` (water level 3 m above the valley
+  floor at base level, Xi 0.1, banks 0.07 yr). At 10 yr parts of 0.01 and 1 yr converge (2 and 5 iterations)
+  and 5 yr fails. Taken on in steps of 0.25 yr, the run sticks in the step after 11.25 yr: ten halvings fail
+  (down to 2.4e-4 yr), a part of 1e-4 yr converges in 1 iteration. **So my line of the entry before, that
+  failures persisting to tiny parts are the flow's, was wrong here: the flow is benign (Froude 0.08 to 0.22,
+  dE/dh +0.92 to +0.99 at 10 yr) and parts of 1e-4 yr go through.** State at the sticking point: nodes 74 to 85
+  have bank stress 1.00294 to 1.00300 of its threshold, with widening 170 to 173 m/yr against narrowing 187 to
+  190 m/yr (net -15 to -17 m/yr); node 86 is at 0.99846 of the threshold and nodes 87 to 96 at 0.957 down to
+  0.288, where widening is exactly zero and the channels narrow at 190 down to 16 m/yr; widths have gone from
+  about 2,400 m to 1,259 m at node 86 in 11 yr; 0.07 to 0.63 of the water is over the floodplain. Tested: banks
+  tapered below their threshold (`bank_taper_exponent` 12, 20, 50; `backwater_sand_rise*_taper*.txt`): still
+  no report by 100 yr within 150 s; so the sharp bank threshold alone is not the cause, or the taper as built
+  does not remove it. Not diagnosed further.
 
