@@ -1,0 +1,39 @@
+Why trial states are refused in the stuck step of the sand backwater (the step
+from 3.25 yr; state from backwater_return_states.npz). Newton's iteration as the
+solver does it; per iteration: the residual; the damping taken; the smallest
+energy slope between two nodes over the starting bed slope and the node above
+that face; and, for the full Newton step and for a hundredth of it, why the
+trial state is refused if it is: a depth not positive, a bank below zero, a
+width with no value, or flow up the energy line (with the face and its slope).
+At the end: the energy line (thalweg + specific energy) [m], the water surface
+[m], the velocity head [m], the width [m] and the share of water over the
+floodplain at nodes 90 to 100 for the last iterate.
+Run: PYTHONPATH=../../src python backwater_refusal_probe.py
+
+it  residual    damping   least energy slope/S0 (below node) | the full step | a hundredth of it
+ 0  2.053e-02  5.0e-01   0.00453 (99) | flow up the energy line below node 99 (slope -4.244e-07, -0.0028 of the bed's) | allowed, residual 2.032e-02
+ 1  1.025e-02  1.2e-01   0.00085 (99) | flow up the energy line below node 99 (slope -4.521e-07, -0.0030 of the bed's) | allowed, residual 1.015e-02
+ 2  8.968e-03  6.2e-02   0.00037 (99) | flow up the energy line below node 99 (slope -4.539e-07, -0.0030 of the bed's) | allowed, residual 8.878e-03
+ 3  8.407e-03  3.1e-02   0.00016 (99) | flow up the energy line below node 99 (slope -4.547e-07, -0.0030 of the bed's) | allowed, residual 8.323e-03
+ 4  8.144e-03  1.6e-02   0.00006 (99) | flow up the energy line below node 99 (slope -4.550e-07, -0.0030 of the bed's) | allowed, residual 8.063e-03
+ 5  8.017e-03  2.0e-03   0.00001 (99) | flow up the energy line below node 99 (slope -4.552e-07, -0.0030 of the bed's) | flow up the energy line below node 99 (slope -3.175e-09, -0.0000 of the bed's)
+ 6  8.001e-03  9.8e-04   0.00000 (99) | flow up the energy line below node 99 (slope -4.552e-07, -0.0030 of the bed's) | flow up the energy line below node 99 (slope -4.058e-09, -0.0000 of the bed's)
+ 7  7.994e-03  6.1e-05   0.00000 (99) | flow up the energy line below node 99 (slope -4.552e-07, -0.0030 of the bed's) | flow up the energy line below node 99 (slope -4.498e-09, -0.0000 of the bed's)
+ 8  7.993e-03  3.1e-05   0.00000 (99) | flow up the energy line below node 99 (slope -4.552e-07, -0.0030 of the bed's) | flow up the energy line below node 99 (slope -4.526e-09, -0.0000 of the bed's)
+ 9  7.993e-03  1.5e-05   0.00000 (99) | flow up the energy line below node 99 (slope -4.552e-07, -0.0030 of the bed's) | flow up the energy line below node 99 (slope -4.540e-09, -0.0000 of the bed's)
+10  7.993e-03  7.6e-06   0.00000 (99) | flow up the energy line below node 99 (slope -4.552e-07, -0.0030 of the bed's) | flow up the energy line below node 99 (slope -4.546e-09, -0.0000 of the bed's)
+11  7.993e-03  3.8e-06   0.00000 (99) | flow up the energy line below node 99 (slope -4.552e-07, -0.0030 of the bed's) | flow up the energy line below node 99 (slope -4.550e-09, -0.0000 of the bed's)
+
+last iterate, nodes 90 to 100
+node  energy line  water surface  velocity head   width   phi    depth   bank
+ 90   4.07300     4.04354       0.02946       2066.5  0.269  4.842  4.114
+ 91   3.84766     3.82192       0.02575       2122.0  0.312  4.639  3.835
+ 92   3.63011     3.60814       0.02198       2190.4  0.357  4.436  3.549
+ 93   3.42607     3.40794       0.01813       2272.6  0.399  4.310  3.327
+ 94   3.25277     3.23881       0.01396       2353.4  0.415  4.585  3.470
+ 95   3.15447     3.14504       0.00942       2395.1  0.385  5.860  4.523
+ 96   3.12464     3.11804       0.00660       2405.9  0.422  6.430  4.815
+ 97   3.07218     3.06715       0.00503       2411.0  0.466  6.654  4.791
+ 98   3.06229     3.05853       0.00376       2413.5  0.502  7.063  4.906
+ 99   3.02782     3.02485       0.00298       2414.8  0.537  7.294  4.871
+100   3.02782     3.02549       0.00234       2415.4  0.567  7.637  4.912

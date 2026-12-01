@@ -498,4 +498,21 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   84 to 96 at 0.964 down to 0.180. Widths at 3.25 yr: 1,886 m at node 83 against about 2,400 m at the start. What
   sets the seventh return apart from the six before it is not known. (With steps of 5 yr it stuck at 11.25 yr
   with node 86 at 0.998.)
+- 2026-12-01, **why the sand backwater sticks** (AW: "Study both what makes the others stable and what makes the
+  7th not work"). `analysis-working-code/backwater_return_probe.py`, `backwater_refusal_probe.py` and their
+  outputs (steps of 0.25 yr; the step from 2.75 yr, in which node 82 returns to its bank threshold, against the
+  step from 3.25 yr, which sticks). **The returns to the threshold are not the cause.** The step that works:
+  5 iterations, full Newton steps from the second on. The step that sticks: the largest residual is in the
+  whole-cell row of node 94, the solver's Jacobian is right there (mismatch 2e-06 against entries of order 1),
+  and every trial state along Newton's step is refused, down to 1e-8 of it, for one reason: flow up the energy
+  line below node 99, the face next to the outlet (slope -0.003 of the bed's for the full step). The damping
+  falls to 1e-9 and the iteration ends with a residual of 8e-03 m.
+  The energy line near the outlet falls in steps that alternate, and the last of them shrinks to nothing: drops
+  between successive nodes 94 to 100 [m] at the end of the step that works: 0.0841, 0.0375, 0.0463, 0.0151,
+  0.0297, 0.0046 (least energy slope 0.015 of the bed's, at the last face); where the stuck step ends: 0.0983,
+  0.0298, 0.0525, 0.0099, 0.0345, 0.0000. Depths there 5.9 to 7.6 m, velocity heads 2 to 9 mm.
+  Reading, for AW (not tested): a center's energy equation spans the node above and the node below (the
+  centered rule of 2026-11-28), which lets the energy line carry a pattern that alternates from node to node;
+  in a backwater the drop per cell is small enough for that pattern to bring one face to zero, and the solver
+  refuses any state with a face that does not fall.
 
