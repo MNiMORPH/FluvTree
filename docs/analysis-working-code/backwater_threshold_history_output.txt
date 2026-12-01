@@ -1,0 +1,30 @@
+Does the sand backwater stall when a bank's stress goes below its threshold?
+Sand river, Xi 0.1, banks 0.07 yr, steady supply, water level at base level 3 m
+above the valley floor there; steps of 0.25 yr from the start until a step meets
+ten failed solves. For every step: whether any node's bank stress crossed its
+threshold during it, which way (down: from above to below; up: from below to
+above), and the parts the step took. Then a table each year of the bank stress
+over its threshold at nodes 80 to 96.
+Run: PYTHONPATH=../../src python backwater_threshold_history.py
+initial bank stress over threshold: 1.00330 at every node
+STUCK in the step after 3.25 yr; at the last accepted state, nodes below threshold: [83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]
+
+steps in which a node crossed its bank threshold, or that took more than one part:
+  to  0.25 yr: parts  1 (failed solves 0) | went below: [77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100] | came back above: []
+  to  0.50 yr: parts  1 (failed solves 0) | went below: [] | came back above: [77, 78]
+  to  0.75 yr: parts  1 (failed solves 0) | went below: [] | came back above: [79]
+  to  1.50 yr: parts  1 (failed solves 0) | went below: [] | came back above: [80]
+  to  2.00 yr: parts  1 (failed solves 0) | went below: [] | came back above: [81]
+  to  3.00 yr: parts  1 (failed solves 0) | went below: [] | came back above: [82]
+
+bank stress over threshold, nodes 80 to 96, by year (last row: the state where it stuck)
+  1.00 | 0.994 0.982 0.969 0.955 0.938 0.919 0.896 0.869 0.836 0.795 0.743 0.672 0.573 0.442 0.319 0.239 0.181
+  2.00 | 1.003 1.000 0.983 0.964 0.944 0.921 0.895 0.866 0.833 0.795 0.750 0.695 0.621 0.510 0.355 0.240 0.184
+  3.00 | 1.003 1.003 1.002 0.981 0.958 0.932 0.903 0.871 0.836 0.796 0.751 0.699 0.634 0.546 0.406 0.248 0.182
+  3.25 | 1.003 1.003 1.003 0.990 0.964 0.937 0.908 0.875 0.838 0.797 0.752 0.699 0.636 0.553 0.422 0.254 0.180
+
+channel width [m], nodes 80 to 96
+  1.00 |  2251  2252  2255  2258  2263  2268  2275  2284  2295  2309  2326  2347  2371  2393  2405  2411  2413
+  2.00 |  2137  2091  2094  2102  2111  2122  2136  2152  2172  2196  2225  2262  2307  2355  2391  2405  2410
+  3.00 |  2064  2001  1937  1944  1958  1975  1995  2019  2047  2080  2121  2170  2231  2303  2368  2399  2407
+  3.25 |  2039  1974  1910  1886  1902  1921  1943  1970  2001  2038  2082  2136  2202  2281  2358  2396  2406

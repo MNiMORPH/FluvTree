@@ -488,4 +488,14 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   1,000 yr, 4 cells without a channel at the end, the junction cell among them, and the tributary's floodplain
   1.04 m below its twin's at the junction (before the fix it matched its twin). Gravel: 4 yr in 258 s, 84
   parts, 8 erased and 38 formed. The three-cell cases are as before. And the sand backwater still stalls.
+- 2026-12-01, the sand backwater (AW: "Does it stall once the stress goes below the threshold for bank
+  erosion?"). `analysis-working-code/backwater_threshold_history.py`, `_output.txt` (steps of 0.25 yr; corrected
+  relaxation; water level 3 m above the floor at base level). No: nodes 77 to 100 all go below their bank
+  threshold in the first step (to 0.25 yr), which is taken in one part with no failed solve. They then come
+  back above it one at a time from upstream as their channels narrow: 77 and 78 by 0.5 yr, 79 by 0.75, 80 by
+  1.5, 81 by 2.0, 82 by 3.0 yr, each in a step of one part with no failed solve. The run sticks (ten failed
+  solves) in the step after 3.25 yr, with node 83 at 0.990 of its threshold and rising (0.981 at 3.0 yr); nodes
+  84 to 96 at 0.964 down to 0.180. Widths at 3.25 yr: 1,886 m at node 83 against about 2,400 m at the start. What
+  sets the seventh return apart from the six before it is not known. (With steps of 5 yr it stuck at 11.25 yr
+  with node 86 at 0.998.)
 
