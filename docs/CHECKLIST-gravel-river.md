@@ -543,3 +543,37 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   centers; one energy equation per face between adjacent nodes; no even two-point mean at a face without an
   upstream bias. Nothing built from them yet. AW, the same day: "Parker's e-book is a good source and we should
   take it seriously."
+- 2026-12-02, **the solver's energy forms and face rules as trial options, and their table** (AW: "Follow all
+  of your advice here"). Solver (defaults unchanged): `_energy_form` "centered" | "step" | "blend"
+  (`_energy_atoms`; `_energy_blend`, `_friction_weight`, `_friction_weight_head`), `_face_rule` "section" |
+  "centers" with `_face_upwind` (the weight of the cell above; "centers" at a weight a_u is Parker's
+  upwinding coefficient on the cells' own capacities). Jacobians against central differences:
+  `analysis-working-code/solver_forms_jacobian.py` (every variant as close as the default, 1e-4 or better).
+  Table: `analysis-energy-forms/forms_matrix.py`, `matrix_output.txt` (11 variants, 6 cases; a run with no line
+  did not return from a step in 400 s), `weights_output.txt`, `profile_*.txt`, `breaker_probe.py`.
+  Floodplain against the base model's bed, gravel, supply doubled, 20 steps of 100 yr on 1-km cells [m]:
+  centered + face section (the default) 0.1494; step + face section 0.0849; step + centers at a_u 0.5 / 0.55
+  / 0.6 / 0.65 / 0.75 / 1: 0.0863 / 0.1833 / 0.2799 / 0.3762 / 0.5677 / 1.0403; step with the friction
+  weight 0.75: 2.1518; blend + face section 0.1919. Sand, the same measure over the variants that returned: supply x 2, 0.0147 to 0.1239 m (default 0.0747); x 0.5, 0.0102 to 0.0288 m (default 0.0118).
+  The sand backwater (5-yr steps to 500 yr; 0.25-yr steps to 20 yr): the default returns from neither; step +
+  centers reaches 500 yr at every a_u tried (13 to 40 s, 101 to 103 parts) and 20 yr at 0.5, 0.6, 0.65, 0.75
+  and 1 (99, 130, 115, 31, 19 s; at 0.55, 10.5 yr in 151 s); step + face section 35 yr of 500 and 14.25 of
+  20; blend reaches 20 yr (17 to 29 s) and does not return from the 5-yr run. At 500 yr the delta has reached
+  the outlet (outlet floodplain 3.17 m, water level 3 m); one to three single cells without a channel stand
+  among cells with 6-m channels (97 at a_u 0.5; 95 and 98 at 0.75), and at a_u 0.5 the widths fall in pairs
+  (1,969.1, 1,967.2, 1,959.3, 1,957.4 m), at 0.75 evenly.
+  The run of 2026-11-28 (sand, x 2, Xi 1, banks 1e-6 yr, steps of 0.1 yr) still breaks the standard step:
+  it returns only with centers at a_u 1, with the friction weight 0.75, and with the centered and blend forms
+  on face sections. `breaker_probe.py`, step + centers 0.5: the first solve fails; condition number of the
+  Jacobian 1.4e17 (the default form's at the same state 6.0e2); the weakest direction is not an alternation:
+  thalweg up and depth down by the same amount, floodplain still, largest at the head and falling
+  downstream (0.67, 0.16, 0.21, 0.12, 0.10 ...). The head's own friction slope in the head's reach
+  (`_friction_weight_head = 1`) does not cure it. Not diagnosed further. step + face section at a_u 0.75
+  returns from no case, the base-model comparisons included: not diagnosed (a fault of mine is not excluded).
+  The alternation columns of the table are not to be read where a cell has no channel.
+  Delft3D and HEC-RAS in a backwater: `analysis-solver-literature/backwater-sediment-delft-hecras.md` (agent;
+  not checked by me).
+  The default path keeps its arithmetic as it was written: a first version that summed the centered rows in
+  another order differed at round-off and changed one test (`test_flow_after_edit`, the run with only the
+  water surface kept: 5 channels formed, not 3), which shows how finely the count of formed channels hangs
+  on the state.

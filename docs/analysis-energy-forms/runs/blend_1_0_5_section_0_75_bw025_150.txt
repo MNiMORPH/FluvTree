@@ -1,0 +1,1 @@
+blend    w 1.00 psi 0.50 | faces section a_u 0.75 | bw025        | reached 20.00 of 20 yr; parts 83; least energy slope / S0 0.0292; outlet bank 4.889 m; erased 0 | not converged 0; alternation: width 0.2339, bank 0.5482, energy drop 1.0769 | 29 s

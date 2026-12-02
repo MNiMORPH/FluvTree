@@ -1,0 +1,1 @@
+centered w 1.00 psi 0.50 | faces centers a_u 0.75 | match_sand05 | steps 20 of 20; floodplain - bed 0.0113 m; valley mean - bed 0.5673 m; head floodplain 18.382 m; parts 20 | not converged 0; alternation: width 0.0001, bank 0.0001, energy drop 0.0090 | 3 s
