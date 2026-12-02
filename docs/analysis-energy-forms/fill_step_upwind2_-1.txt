@@ -1,0 +1,11 @@
+  step upwind2 -1:    5 yr at   37 s: parts 20, closings 2, failed solves 14; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:   10 yr at   37 s: parts 25, closings 2, failed solves 14; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:   20 yr at   39 s: parts 35, closings 2, failed solves 14; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:   40 yr at   43 s: parts 55, closings 3, failed solves 14; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:   60 yr at   50 s: parts 77, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:   80 yr at   53 s: parts 97, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:  100 yr at   55 s: parts 117, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:  150 yr at   61 s: parts 167, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -7.930e-03
+  step upwind2 -1:  300 yr at   77 s: parts 317, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -7.930e-03
+  step upwind2 -1: 1000 yr at  129 s: parts 1017, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -7.930e-03
+step upwind2 -1, relief 0 m: 2000 yr in 169 s; parts 2017; closings 3; failed solves 16

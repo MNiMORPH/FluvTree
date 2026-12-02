@@ -1,0 +1,10 @@
+  centered section -1:    5 yr at   23 s: parts 11, closings 1, failed solves 6; head b 0.00 H 0.0000; cells closed 1
+  centered section -1:   10 yr at   28 s: parts 16, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2
+  centered section -1:   20 yr at   31 s: parts 26, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2
+  centered section -1:   40 yr at   36 s: parts 46, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2
+  centered section -1:   60 yr at   43 s: parts 66, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2
+  centered section -1:   80 yr at   53 s: parts 87, closings 2, failed solves 7; head b 0.00 H 0.0000; cells closed 2
+  centered section -1:  100 yr at   73 s: parts 111, closings 2, failed solves 11; head b 0.00 H 0.0000; cells closed 2
+  centered section -1:  150 yr at   88 s: parts 163, closings 2, failed solves 13; head b 0.00 H 0.0000; cells closed 2
+  centered section -1:  300 yr at  137 s: parts 316, closings 2, failed solves 16; head b 0.00 H 0.0000; cells closed 2
+centered section -1, relief 0 m: 865 yr in 240 s; parts 881; closings 2; failed solves 16

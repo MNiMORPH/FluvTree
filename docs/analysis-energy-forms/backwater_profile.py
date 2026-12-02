@@ -3,7 +3,8 @@ variant, with the profile printed at the given years: per node from 80 to 100,
 thalweg, floodplain, water surface, energy line [m], width [m], bank height [m],
 share of the water over the floodplain, and the drop of the energy line to the
 node below [m]; and the bed-material budget error over the throughput.
-Arguments: form, blend weight, friction weight, face rule, upstream weight, years.
+Arguments: form, blend weight, friction weight, face rule, upstream weight, years
+(environment KAPPA, LIMITER: of the three-cell face, upwind2).
 Run: PYTHONPATH=../../src python backwater_profile.py step 1 0.5 centers 0.5 500"""
 import sys, time, warnings
 import numpy as np
@@ -22,7 +23,9 @@ sec = first._section(first.h, first.z_f - first.z_t, first.b); Qs = float((sec["
 s = EvolvingChannelSolver(network(Qs), r["c"], Xi=0.1, k_w=k_w, water_level=3.0)
 s._energy_form, s._energy_blend, s._friction_weight, s._face_rule, s._face_upwind = form, wb, psi, rule, au
 import os; s._allow_rising_energy = bool(os.environ.get("ALLOW_RISING"))
-print(__doc__); print("variant: %s w %g psi %g faces %s a_u %g" % (form, wb, psi, rule, au))
+if os.environ.get("KAPPA"): s._face_kappa = float(os.environ["KAPPA"])
+if os.environ.get("LIMITER"): s._face_limiter = os.environ["LIMITER"]
+print(__doc__); print("variant: %s w %g psi %g faces %s a_u %g kappa %g limiter %s" % (form, wb, psi, rule, au, s._face_kappa, s._face_limiter))
 budget = [0.0]; fin = s._finish_step
 def finished():
     fin(); a, b_ = s.boundary_fluxes(); budget[0] += s.last_substep_lengths[-1] * (a - b_)

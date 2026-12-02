@@ -21,8 +21,13 @@ def make():
     s._closed = np.zeros(s._n, bool); s._closed_fixed = s._closed.copy(); return s
 print(__doc__)
 for form, wb, rule, au in (("centered", 1, "section", 0.5), ("step", 1, "section", 0.5), ("blend", 1.0, "section", 0.5),
-                           ("step", 1, "section", 0.75), ("step", 1, "centers", 0.75), ("blend", 0.5, "centers", 0.75)):
-    s = make(); n = s._n; s._energy_form, s._energy_blend, s._face_rule, s._face_upwind = form, wb, rule, au
+                           ("step", 1, "section", 0.75), ("step", 1, "centers", 0.75), ("blend", 0.5, "centers", 0.75),
+                           ("step", 1, "upwind2", -1.0), ("step", 1, "upwind2", 0.0), ("step", 1, "upwind2", "van_albada")):
+    s = make(); n = s._n; s._energy_form, s._energy_blend, s._face_rule = form, wb, rule
+    if rule == "upwind2":       # the last entry is kappa, or the limiter
+        if isinstance(au, str): s._face_limiter = au; au = float("nan")
+        else: s._face_kappa = au
+    else: s._face_upwind = au
     dt = 0.25 * YR; old = (s.z_t.copy(), s.z_f.copy(), s.b.copy())
     h, ok = s._flow_only(); s.h = h if ok else s.h
     q = s._section(s.h, s.z_f - s.z_t, s.b); lev = s.z_t + q["E"]; dr = lev[:-1] - lev[1:]

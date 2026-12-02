@@ -607,3 +607,40 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   channel. The blend at w = 1 is one face equation (one root) and breaks the small-step run with the cells'
   own capacities, as does w = 0.5. Under the blend with face sections the long-step backwater stops after
   30 yr with the least energy slope at 0.007 to 0.010 of the bed's near the outlet.
+- 2026-12-02, **a three-cell face under the standard step** (AW: "do it", on my proposal of a second-order
+  upstream-weighted sediment face). Trial, off: `_face_rule = "upwind2"`, with `_face_kappa` (-1: the slope
+  from the two cells above; 0: Fromm; 1: the mean of the two cells) and `_face_limiter` ("none";
+  "van_albada"; "bounded", a once-differentiable mean that keeps the face between its two cells). Only Qc and
+  Qf are extrapolated; at a head and at a confluence (not exactly one cell above) the face is the mean of its
+  two cells; beside a cell without a channel the cell's own load crosses the face (all three are my choices,
+  for AW to confirm). Tests: `tests/test_three_cell_face.py` (6; the Jacobian test fails with the upstream
+  cell's derivative left out). Suite 314 passed before the sixth test was added. Records in
+  `analysis-energy-forms/`: `upwind2_condition.py`, `upwind2_jobs.sh` and `upwind2_output.txt`, `fill_gravel.py`
+  and `fill_*.txt`, `profile_step_upwind2_*.txt`, `upwind2_breaker_probe.py`, `upwind2_negative_load.py`.
+  Condition number of the Jacobian at the sand river's starting state (banks 0.07 yr, Xi 0.1; steps 0.01,
+  0.1, 0.25, 1, 5, 100 yr): standard step with the mean of two cells 1.14e2, 2.30e17, 6.17e14, 1.90e9, 4.20e3,
+  4.44e2; with kappa -1: 1.09e2, 8.48e2, 3.03e2, 1.36e2, 1.71e2, 1.43e3; kappa 0: 1.11e2, 1.45e3, 3.40e2,
+  1.35e2, 1.48e2, 7.17e2; kappa 1/3: 1.12e2, 1.37e7, 4.06e2, 1.36e2, 1.45e2, 5.40e2; fully upstream (first
+  order): 1.10e2, 8.54e2, 2.57e2, 1.42e2, 1.53e2, 7.20e2. Six cases, kappa -1 and 0 (no limiter): all return.
+  Small-step run of 11-28: 14 steps, each in one part, 1 s. Against the base model, largest |floodplain - bed|:
+  gravel 0.0576 m (kappa -1), 0.0719 m (kappa 0) (default 0.1494; fully upstream 1.0403); sand x 2 0.0764,
+  0.0757; sand x 0.5 0.0120, 0.0118. Backwater: 0.25-yr steps to 20 yr in 7 s (80 parts); 5-yr steps to 500 yr
+  in 13 to 14 s (102 to 103 parts). At 500 yr the widths above the delta fall evenly from node to node
+  (1850.6, 1843.7, 1836.8, 1830.0 m at kappa -1; under the mean of two cells they stood in pairs: 1969.1,
+  1967.2, 1959.3, 1957.4), and the drops of the energy line likewise (0.2421, 0.2413, 0.2404, 0.2396 m).
+  Cells without a channel among cells with 6-m banks remain near the outlet (96 to 98 at kappa -1; 97 and
+  100 at kappa 0): the erase-and-form machinery, open as before, and which cells they are changes with the
+  variant. Gravel fill case (tapered Wong and Parker, Xi 0.01, banks 0.07 yr, 1-yr steps, budget 240 s, run
+  beside other jobs): default 865 yr (881 parts, 16 failed solves); standard step with the mean of two cells
+  1,409 yr (9 failed); fully upstream 2,000 yr in 178 s (8 failed); kappa -1 2,000 yr in 169 s (16 failed);
+  kappa 0 2,000 yr in 170 s (17 failed). Before the rule beside channel-less cells, kappa -1 broke down near
+  100 yr (109 yr in 127 s, 85 closings). **Not positive:** with no limiter the face load is negative in some
+  trial states of the fill case (least seen -7.9e-3 m3/s at kappa -1, -3.5e-2 at kappa 0), where a trial
+  state takes a gravel cell below its threshold of motion (own loads 1.2e-2, 2.1e-4, 1.3e-2 m3/s in cells 0
+  to 2: 3/2 of the middle one less 1/2 of the one above is below zero). Whether an accepted state ever holds
+  a negative face load is not checked. **The two limiters fail:** van Albada and the bounded mean both stall
+  the small-step run in its first step (172 solves, 94 failed, in 40 s; larger smoothing scales do not cure
+  it), and the fill case near 90 yr (92 and 85 yr in the budget; both before the rule beside channel-less
+  cells); van Albada is also not positive (-1.1e-3). Their rows of the six cases other than the small-step run
+  return (gravel 0.0729 and 0.0739 m). The rows of kappa 1/3, van Albada and the bounded mean in
+  `upwind2_output.txt` predate the rule beside channel-less cells; those of kappa -1 and 0 follow it.
