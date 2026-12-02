@@ -1,0 +1,1 @@
+blend    w 1.00 psi 0.50 | faces section a_u 0.75 | breaker      | parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | not converged 0; alternation: width 0.1244, bank 0.0244, energy drop 0.0707 | 3 s

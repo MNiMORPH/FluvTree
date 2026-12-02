@@ -1,0 +1,1 @@
+step     w 1.00 psi 0.50 | faces centers a_u 1.00 | bw5          | reached 500.00 of 500 yr; parts 101; least energy slope / S0 0.8019; outlet bank 0.000 m; erased 1 | not converged 0; alternation: width 0.7485, bank 0.7529, energy drop 0.3357 | 33 s
