@@ -535,3 +535,11 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   0.0136; `w = 1` 0.1003, 0.0409, 0.0341, 0.0260, 0.0191, 0.0148; standard step 0.0953, 0.0519, 0.0364, 0.0267,
   0.0198, 0.0151. The form and `w` are mine, for AW. Not done: in the coupled solve; on the run of 2026-11-28
   that broke the standard step; at a confluence and on uneven cells.
+- 2026-12-02, **literature on the solver** (AW: "Send Opus agents into the literature to try to find out what
+  the best solver should be"). Three reports with source logs in `analysis-solver-literature/`:
+  `gvf-numerics.md`, `morphodynamic-codes.md`, `grid-arrangement.md` (each marks what was read, what is
+  secondary and what is unverified). Parker's quotations on the upwinding coefficient (Ch. 14 against Ch. 20)
+  checked by me against the chapter text. The three agree, as recommendations of the agents: state at cell
+  centers; one energy equation per face between adjacent nodes; no even two-point mean at a face without an
+  upstream bias. Nothing built from them yet. AW, the same day: "Parker's e-book is a good source and we should
+  take it seriously."
