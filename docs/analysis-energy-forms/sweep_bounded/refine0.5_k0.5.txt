@@ -1,0 +1,1 @@
+step law kappa 0.5, supply x 0.5: gap 1 km 0.0168 m, half cells 0.0141 m, ratio 0.84; parts 19, 22

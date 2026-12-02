@@ -1,0 +1,11 @@
+  step law 0:    5 yr at   12 s: parts 8, closings 1, failed solves 4; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 5.821e-12
+  step law 0:   10 yr at   12 s: parts 13, closings 1, failed solves 4; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 5.821e-12
+  step law 0:   20 yr at   37 s: parts 31, closings 1, failed solves 12; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.141e-14
+  step law 0:   40 yr at   40 s: parts 52, closings 2, failed solves 12; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 1.141e-14
+  step law 0:   60 yr at   42 s: parts 72, closings 2, failed solves 12; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 1.141e-14
+  step law 0:   80 yr at   46 s: parts 92, closings 3, failed solves 12; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.141e-14
+  step law 0:  100 yr at   48 s: parts 112, closings 3, failed solves 12; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.141e-14
+  step law 0:  150 yr at   53 s: parts 162, closings 3, failed solves 12; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.141e-14
+  step law 0:  300 yr at   70 s: parts 312, closings 4, failed solves 12; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state 1.141e-14
+  step law 0: 1000 yr at  142 s: parts 1012, closings 4, failed solves 12; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state 1.141e-14
+step law 0, law wilcock_crowe: 1707 yr in 200 s; parts 1719; closings 4; failed solves 12; least load at a face [m3/s]: in any trial state 1.141e-14, at the end of any step 2.504e-11; head floodplain 588.039 m

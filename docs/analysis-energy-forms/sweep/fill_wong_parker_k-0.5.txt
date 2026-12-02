@@ -1,0 +1,4 @@
+  step law -0.5:    5 yr at   72 s: parts 51, closings 2, failed solves 24; head b 89.61 H 0.0000; cells closed 2; least load at a face in any trial state 0.000e+00
+  step law -0.5:   10 yr at   73 s: parts 57, closings 2, failed solves 24; head b 89.61 H 0.0000; cells closed 2; least load at a face in any trial state 0.000e+00
+  step law -0.5:   20 yr at  356 s: parts 154, closings 7, failed solves 95; head b 205.76 H 1.7052; cells closed 3; least load at a face in any trial state 0.000e+00
+step law -0.5, law wong_parker: 20 yr in 356 s; parts 154; closings 7; failed solves 95; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 527.639 m

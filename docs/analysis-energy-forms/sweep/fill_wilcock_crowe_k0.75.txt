@@ -1,0 +1,4 @@
+  step law 0.75:    5 yr at   78 s: parts 30, closings 1, failed solves 21; head b 0.22 H 0.0000; cells closed 1; least load at a face in any trial state 8.464e-19
+  step law 0.75:   10 yr at   79 s: parts 35, closings 1, failed solves 21; head b 0.22 H 0.0000; cells closed 1; least load at a face in any trial state 8.464e-19
+  step law 0.75:   20 yr at  105 s: parts 53, closings 1, failed solves 28; head b 0.22 H 0.0000; cells closed 1; least load at a face in any trial state 8.464e-19
+step law 0.75, law wilcock_crowe: 27 yr in 223 s; parts 93; closings 1; failed solves 62; least load at a face [m3/s]: in any trial state 9.613e-24, at the end of any step 1.100e-04; head floodplain 512.276 m
