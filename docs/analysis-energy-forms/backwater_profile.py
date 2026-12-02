@@ -21,6 +21,7 @@ k_w = k_w_for_widening_time(r, 0.07); first = EvolvingChannelSolver(network(1e-6
 sec = first._section(first.h, first.z_f - first.z_t, first.b); Qs = float((sec["Qc"] + sec["Qf"])[0])
 s = EvolvingChannelSolver(network(Qs), r["c"], Xi=0.1, k_w=k_w, water_level=3.0)
 s._energy_form, s._energy_blend, s._friction_weight, s._face_rule, s._face_upwind = form, wb, psi, rule, au
+import os; s._allow_rising_energy = bool(os.environ.get("ALLOW_RISING"))
 print(__doc__); print("variant: %s w %g psi %g faces %s a_u %g" % (form, wb, psi, rule, au))
 budget = [0.0]; fin = s._finish_step
 def finished():

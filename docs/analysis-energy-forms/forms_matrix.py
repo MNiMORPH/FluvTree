@@ -1,7 +1,8 @@
 """One variant of the solver's trial options (2026-12-02) on one case.
 Arguments: energy form (centered | step | blend); blend weight; friction weight
 (on the upper node, standard step; environment HEAD_WEIGHT: the same in the
-reach below a head); face rule (section | centers); upstream
+reach below a head; ALLOW_RISING: with the cells' own capacities, states with
+the energy line rising between two nodes are not refused); face rule (section | centers); upstream
 weight at the face; case; wall budget [s].
 Cases:
   match_gravel, match_sand2, match_sand05   Xi = 1, banks of widening time 1e-6 yr,
@@ -32,6 +33,7 @@ def make(*a, **k):
     s = EvolvingChannelSolver(*a, **k)
     s._energy_form, s._energy_blend, s._friction_weight, s._face_rule, s._face_upwind = form, wb, psi, rule, au
     if os.environ.get("HEAD_WEIGHT"): s._friction_weight_head = float(os.environ["HEAD_WEIGHT"])
+    s._allow_rising_energy = bool(os.environ.get("ALLOW_RISING"))
     return s
 def alt(x):
     x = np.asarray(x, float); m = (x[:-2] + x[1:-1] + x[2:]) / 3
