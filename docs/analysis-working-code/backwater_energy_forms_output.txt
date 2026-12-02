@@ -1,0 +1,40 @@
+The flow alone, on the bed and widths at the start of the stuck step of the
+sand backwater (3.25 yr; backwater_return_states.npz, state 13; and state 11, the
+start of the step that works), solved with two forms of the energy equation:
+  centered  the solver's: (E[above] - E[below]) = S[i] * (L_above + L_below)
+            (EvolvingChannelSolver._energy_rows)
+  step      the standard step: E[i] - E[below] = L * (S[i] + S[below]) / 2;
+            at the outlet E[o] - (level at base level) = S[o] * L[o]
+E: thalweg + specific energy [m]; S: friction slope of the node's own section.
+Printed: the drops of the energy line from node to node [m] over nodes 90 to
+100, the depths [m], and over the whole reach the largest alternation, defined
+as |drop[k] - (drop[k-1] + drop[k+1]) / 2| over the mean of the three.
+Run: PYTHONPATH=../../src python backwater_energy_forms.py
+
+=== state 11: start of the step that works ===
+centered converged True in 1 iterations; largest change of depth from the saved state 1.18e-07 m; least drop 0.00836 m (below node 99); largest alternation 0.676 (drop below node 98); median alternation 0.0000
+step     converged True in 3 iterations; largest change of depth from the saved state 1.64e-02 m; least drop 0.01509 m (below node 99); largest alternation 0.184 (drop below node 95); median alternation 0.0000
+drop below node        90       91       92       93       94       95       96       97       98       99
+centered [m]       0.2227   0.2131   0.1960   0.1569   0.0761   0.0427   0.0418   0.0192   0.0258   0.0084
+step     [m]       0.2231   0.2122   0.1903   0.1444   0.0863   0.0507   0.0364   0.0265   0.0198   0.0151
+depth at node          90       91       92       93       94       95       96       97       98       99      100
+centered [m]        4.878    4.706    4.543    4.496    4.958    6.053    6.369    6.726    7.026    7.324    7.624
+step     [m]        4.875    4.702    4.541    4.499    4.975    6.059    6.367    6.729    7.022    7.326    7.619
+largest difference of depth between the two forms: 0.0164 m at node 94
+bed drop below node 0.0465   0.0463   0.1449   0.6146   1.1664   0.3564   0.3966   0.3182   0.3226   0.3077
+width at node        2147     2193     2250     2317     2375     2400     2408     2412     2414     2415     2416
+bank at node        4.198    3.946    3.695    3.542    3.854    4.709    4.765    4.860    4.878    4.899    4.907
+
+=== state 13: start of the stuck step ===
+centered converged True in 1 iterations; largest change of depth from the saved state 8.72e-09 m; least drop 0.00136 m (below node 99); largest alternation 1.740 (drop below node 98); median alternation 0.0000
+step     converged True in 3 iterations; largest change of depth from the saved state 1.24e-02 m; least drop 0.01513 m (below node 99); largest alternation 0.228 (drop below node 95); median alternation 0.0000
+drop below node        90       91       92       93       94       95       96       97       98       99
+centered [m]       0.2247   0.2165   0.2023   0.1699   0.0929   0.0324   0.0505   0.0115   0.0330   0.0014
+step     [m]       0.2255   0.2166   0.1986   0.1575   0.0953   0.0519   0.0364   0.0267   0.0198   0.0151
+depth at node          90       91       92       93       94       95       96       97       98       99      100
+centered [m]        4.850    4.653    4.459    4.348    4.665    5.918    6.410    6.675    7.053    7.302    7.634
+step     [m]        4.847    4.649    4.455    4.348    4.678    5.928    6.400    6.679    7.042    7.304    7.623
+largest difference of depth between the two forms: 0.0124 m at node 94
+bed drop below node 0.0245   0.0182   0.0880   0.4826   1.3410   0.5221   0.3132   0.3888   0.2810   0.3331
+width at node        2094     2146     2211     2288     2361     2397     2407     2411     2414     2415     2416
+bank at node        4.133    3.859    3.580    3.371    3.553    4.579    4.798    4.811    4.897    4.879    4.911

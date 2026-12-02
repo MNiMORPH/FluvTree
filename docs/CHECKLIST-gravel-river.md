@@ -516,3 +516,13 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   in a backwater the drop per cell is small enough for that pattern to bring one face to zero, and the solver
   refuses any state with a face that does not fall.
 
+- 2026-12-02, **the reading tested: the alternation is the centered form's, in the flow alone** (AW: "how the
+  step backwater approach would alter the centered slope decision"). `analysis-working-code/backwater_energy_forms.py`,
+  `_output.txt`: the flow alone on the bed and widths at the start of the stuck step (3.25 yr), with the
+  solver's centered form (`E[above] - E[below] = S[i] (L_above + L_below)`, in which a node's own energy
+  cancels out of its own row) and with the standard step (`E[i] - E[below] = L (S[i] + S[below]) / 2`). Drops of
+  the energy line below nodes 94 to 99 [m]: centered 0.0929, 0.0324, 0.0505, 0.0115, 0.0330, 0.0014; standard
+  step 0.0953, 0.0519, 0.0364, 0.0267, 0.0198, 0.0151. Depths differ by at most 0.0124 m (node 94) in 4.3 to
+  7.6 m. Not done: the standard step in the coupled solve. It was the solver's form until 5045a44 and was taken
+  out there because the coupled Jacobian was close to singular with it (`analysis-face-sections/README.md`,
+  item 2); the centered form has the opposite blind pattern.
