@@ -44,7 +44,7 @@ def make(*a, **k):
 def alt(x):
     x = np.asarray(x, float); m = (x[:-2] + x[1:-1] + x[2:]) / 3
     return float(np.max(np.abs(x[1:-1] - 0.5 * (x[:-2] + x[2:])) / np.abs(m)))
-tag = "head %s | " % os.environ.get("HEAD_WEIGHT", "-") + ("kappa %s limiter %s | " % (os.environ.get("KAPPA", "-1"), os.environ.get("LIMITER", "none")) if rule == "upwind2" else "") + "%-8s w %.2f psi %.2f | faces %-7s a_u %.2f | %-12s" % (form, wb, psi, rule, au, case)
+tag = "head %s | " % os.environ.get("HEAD_WEIGHT", "-") + ("kappa %s limiter %s | " % (os.environ.get("KAPPA", "-1"), os.environ.get("LIMITER", "none")) if rule in ("upwind2", "law") else "") + "%-8s w %.2f psi %.2f | faces %-7s a_u %.2f | %-12s" % (form, wb, psi, rule, au, case)
 t0 = time.time(); out = ""; s = None
 try:
     with warnings.catch_warnings(record=True) as wlist:
