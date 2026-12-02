@@ -358,6 +358,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # coefficient a_u; 1: all from the cell above).
         self._face_rule = "section"
         self._face_upwind = 0.5
+        self._allow_rising_energy = False
         self.last_events = 0
         self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
@@ -859,7 +860,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         i, dn, L = self._inn, self._down[self._inn], self._Ldown
         level = zt + s["E"]                                # energy line at the centers
         S_face = self._face_slope(zt, s)
-        if not np.all(S_face > 0):                         # no flow up the energy line
+        # no flow up the energy line (a face section could not carry the discharge;
+        # ``_allow_rising_energy``, a trial for the cells' own capacities, which
+        # ask nothing of that slope: it let the centered form run on to an
+        # energy line that rises at the outlet, 2026-12-02)
+        if not np.all(S_face > 0) and not (self._allow_rising_energy
+                                           and self._face_rule == "centers"):
             return None, s, None
         sf, dF = self._faces(h, H, b, s, S_face, d if jacobian else None)
         a = self._arriving(sf, s["share"])

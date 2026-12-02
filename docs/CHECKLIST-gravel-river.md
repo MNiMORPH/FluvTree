@@ -577,3 +577,33 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   another order differed at round-off and changed one test (`test_flow_after_edit`, the run with only the
   water surface kept: 5 channels formed, not 3), which shows how finely the count of formed channels hangs
   on the state.
+- 2026-12-02, **why the standard step breaks the small-step run of 11-28** (AW: "Continue and diagnose item
+  1"). `analysis-energy-forms/shape_mode.py`, `shape_mode_forms.py` and outputs. Each cell has three unknowns
+  and two storage rows, so one direction per cell is left to the energy equation. Where the banks do not move
+  within a step it is the depth (energy level changes with it, e = 1.0; friction slope s = -3e-5 per m;
+  stiffness L s / e = -0.06). Where the banks respond within the step it is thalweg up and depth down by
+  nearly the same amount at a still floodplain (the width following, the stored sediment unchanged), along
+  which the energy level hardly changes and the friction slope does: L s / e = +3.0, +6.4, +25, +130, +2,866 at
+  steps of 0.1, 0.25, 1, 5, 100 yr (banks 0.07 yr, Xi 1; the same within 10 % at Xi 0.1 and at banks 1e-6 yr),
+  and -0.45 at 0.01 yr with banks 0.07 yr. With L s / e > 0 a disturbance of that direction dies out
+  downstream, so it needs its condition at the head; the standard step has one root per reach and its one
+  condition at the outlet, and multiplies the disturbance on the way up by (1 + z/2) / (z/2 - 1), z = L s / e:
+  predicted -1.177 and -1.001 per cell at 1 and 100 yr, measured in the Jacobian's weakest direction -1.169
+  and -1.020 (at 0.1 yr the local estimate does not hold: -6.2 against +1.39). Condition number of the
+  Jacobian at the starting state (banks 0.07 yr, Xi 0.1; steps 0.01, 0.1, 0.25, 1, 5, 100 yr): centered
+  1.1e2, 5.6e2, 5.8e2, 1.1e3, 5.7e3, 7.7e4; standard step 1.2e2, 2.7e17, 2.3e15, 8.4e10, 4.2e6, 1.4e7; blend
+  (w = 1) 2.2e2, 1.1e3, 8.5e2, 1.3e3, 5.7e3, 8.7e4. So the standard step is worst at steps of 0.1 to 1 yr and
+  a failed step that is halved moves towards them. The centered row has two roots (r^2 + 2 z r - 1 = 0), one
+  for each end, and is well conditioned at every step length; its second root is the alternation of the
+  backwater. The failure of 11-28 and the pairs of widths at long steps (root -1) are this one thing.
+  Further (`norefusal_output.txt`, `blend_weights_output.txt`, `profile_*.txt`; `_allow_rising_energy`,
+  trial, off): with the cells' own capacities no face section needs a falling energy line; with the refusal
+  of rising energy lines taken away, the centered form and the blend at w = 0.1 to 0.35 return from all six
+  cases (backwater to 500 yr in 10 to 19 s; gravel against the base model 0.1108 to 0.1205 m), but the
+  centered form's result is not to be used: at 500 yr the drops of the energy line alternate 0.21 and 0.30 m
+  along the whole reach, the bed with them, and the outlet node's water surface stands at 2.31 m under a
+  water level of 3 m (its own energy is not in its own row). The blend at w = 0.35 holds the alternation to
+  pairs (0.2537, 0.2537, 0.2525, 0.2525 m) but has the energy line rising by 0.095 m beside a cell without a
+  channel. The blend at w = 1 is one face equation (one root) and breaks the small-step run with the cells'
+  own capacities, as does w = 0.5. Under the blend with face sections the long-step backwater stops after
+  30 yr with the least energy slope at 0.007 to 0.010 of the bed's near the outlet.
