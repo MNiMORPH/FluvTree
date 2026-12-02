@@ -83,9 +83,14 @@ def test_the_face_takes_its_slope_from_the_two_cells_above_at_kappa_minus_one():
 def test_the_jacobian_of_the_three_cell_face_matches_differences():
     """kappa = -1 and kappa = 0, on an uneven state, step 0.25 yr: every block of
     the Jacobian against central differences, as closely as the default's does
-    (2e-3 of the block's largest entry)."""
-    for kappa in (-1.0, 0.0):
-        s = _sand(_energy_form="step", _face_rule="upwind2", _face_kappa=kappa)
+    (2e-3 of the block's largest entry). The same for the slope taken on the
+    logarithms of the loads (``_face_log``) and for the transport law applied
+    at the face (``_face_rule = "law"``)."""
+    for rule, kappa, log in (("upwind2", -1.0, False), ("upwind2", 0.0, False),
+                             ("upwind2", -1.0, True), ("upwind2", 0.0, True),
+                             ("law", -1.0, False), ("law", 0.0, False)):
+        s = _sand(_energy_form="step", _face_rule=rule, _face_kappa=kappa,
+                  _face_log=log)
         _uneven(s)
         n, dt = s._n, 0.25 * YR
         _, J = _system(s, dt)
@@ -107,7 +112,7 @@ def test_the_jacobian_of_the_three_cell_face_matches_differences():
                 blk = (slice(row * n, (row + 1) * n), slice(col * n, (col + 1) * n))
                 scale = np.max(np.abs(J[blk]))
                 if scale > 0:
-                    assert np.max(np.abs(J[blk] - D[blk])) < 2e-3 * scale, (kappa, row, col)
+                    assert np.max(np.abs(J[blk] - D[blk])) < 2e-3 * scale, (rule, kappa, log, row, col)
 
 
 def test_the_standard_step_is_well_conditioned_with_the_three_cell_face():
