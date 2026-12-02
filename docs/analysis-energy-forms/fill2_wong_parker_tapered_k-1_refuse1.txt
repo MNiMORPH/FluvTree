@@ -1,0 +1,10 @@
+  step upwind2 -1 refusing:    5 yr at   69 s: parts 20, closings 2, failed solves 14; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:   10 yr at   71 s: parts 25, closings 2, failed solves 14; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:   20 yr at   76 s: parts 35, closings 2, failed solves 14; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:   40 yr at   85 s: parts 55, closings 3, failed solves 14; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:   60 yr at  104 s: parts 77, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:   80 yr at  110 s: parts 97, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:  100 yr at  116 s: parts 117, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:  150 yr at  130 s: parts 167, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 2.458e-12
+  step upwind2 -1 refusing:  300 yr at  167 s: parts 317, closings 3, failed solves 16; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 2.458e-12
+step upwind2 -1 refusing, law wong_parker_tapered: 831 yr in 240 s; parts 848; closings 3; failed solves 16; least load at a face [m3/s]: in any trial state 2.458e-12, at the end of any step 9.167e-04; head floodplain 587.720 m
