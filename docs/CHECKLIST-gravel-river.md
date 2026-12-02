@@ -695,3 +695,21 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   the backwater's outlet at 500 yr are the same thing. Not diagnosed: the three forms that leave cells
   without a channel all hold the standard step's rows, and both that heal are the centered form; why is not
   known. Defaults left as they were (centered, face sections); 315 tests pass.
+- 2026-12-02, later. AW: refusing a trial state with a negative load is itself a binary switch; could the
+  face be chosen "logarithmically, or in any other way that keeps them greater than or equal to 0"? Built
+  as a trial, `_face_log` (off): the three-cell slope taken on the logarithms of the loads, so the face is
+  the cell's load times ratios of loads (kappa -1: own^1.5 / above^0.5), with a floor of 1e-12 m^3/s inside
+  the ratios (my choice, a proposal). No refusal of negative loads in these runs. Jacobian against
+  differences 5.1e-6 (kappa -1), 8.0e-6 (kappa 0); condition numbers at the uniform starting state the same
+  as the linear face's (`logface_check_output.txt`). Under the standard step (`logface_output.txt`,
+  `fill_log_*.txt`; linear face in parentheses): small-step run 14 steps each in one part, 1 s (same);
+  gravel against the base model 0.0694 m at kappa -1, 0.0758 m at 0 (0.0576, 0.0719); sand x 2 0.0761,
+  0.0756 m (0.0764, 0.0757); sand x 0.5 0.0120, 0.0118 m (same); backwater in 0.25-yr steps to 20 yr, 80
+  parts (same); backwater in 5-yr steps to 500 yr: erased 0 and 0, width alternation 0.0001 (erased 3 and
+  2, alternation 1.5), 109 and 103 parts (103, 102). Tributary, three cells stripped, 1,000 yr: kappa 0
+  formed 3, erased 0, none without a channel (linear: cells 55, 60 without), the same at 5,000 yr; kappa -1
+  formed 2, erased 2, cells 59, 60, 61 without (linear: 59, 60). Gravel fill case, 240 s, 18 runs on 16
+  cores: Wilcock and Crowe 372 yr, 96 failed solves at kappa -1 and 431 yr, 114 failed at kappa 0 (linear
+  with refusal: 957 yr, 15 failed; 952 yr, 13 failed); tapered Wong and Parker 640 yr, 63 failed at kappa
+  -1 and 7 yr, 129 failed at kappa 0 (831 yr, 16; 1,795 yr, 17). Least load in any trial state 1.3e-45 to
+  2.0e-18 m^3/s. Not diagnosed: why the gravel fill case fails more solves with the logarithmic face.

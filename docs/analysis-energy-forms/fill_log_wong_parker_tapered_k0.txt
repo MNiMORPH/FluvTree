@@ -1,0 +1,2 @@
+  step upwind2 0:    5 yr at   94 s: parts 46, closings 1, failed solves 38; head b 0.34 H 0.0000; cells closed 1; least load at a face in any trial state 1.986e-14
+step upwind2 0, law wong_parker_tapered: 7 yr in 276 s; parts 146; closings 2; failed solves 129; least load at a face [m3/s]: in any trial state 2.865e-26, at the end of any step 2.098e-04; head floodplain 514.695 m

@@ -1,0 +1,5 @@
+step kappa -1 upwind2 plain, 3 cells stripped, 1000 yr: formed 2, erased 2; without a channel at the end: [59, 60, 61]
+    10 yr: +2 -2 (parts 1) 
+    cell 60 erased: filled; bank 0.000 m (was 1.421), width 0.0 m (was 44.1) of valley 10000, depth 1.110 m; neighbors' banks 0.000, 0.000 m
+    cell 61 erased: filled; bank 0.000 m (was 1.380), width 0.0 m (was 891.6) of valley 10000, depth 1.107 m; neighbors' banks 0.000, 5.576 m
+    junction cells of the twins: floodplain 20.9694 20.0612 m, width 1195.55 0.00 m
