@@ -335,6 +335,29 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # times the step, the older way, which at a large Xi or a long step makes
         # the floodplain's residual enormous at trial states.
         self._exchange_relaxed = True
+        # Trials (2026-12-02; docs/analysis-solver-literature/). The energy
+        # equation of a node (``_energy_atoms``): "centered", the drop of the
+        # energy line from the node above to the node below is the node's
+        # friction slope times that distance; "step", the standard step, the
+        # drop from a node to the node below is the reach's length times the
+        # mean of their two friction slopes (``_friction_weight`` on the upper
+        # one); "blend", the centered row plus ``_energy_blend`` times the
+        # difference of the standard-step rows of the reach below and the
+        # reaches above.
+        self._energy_form = "centered"
+        self._energy_blend = 1.0
+        self._friction_weight = 0.5
+        # the same weight in the reach below a head (None: as elsewhere; 1: the
+        # head's own friction slope, as in the centered form)
+        self._friction_weight_head = None
+        # The sediment that crosses a face (``_faces``): "section", the capacity
+        # of a section at the face with the geometry of its two cells weighted
+        # ``_face_upwind`` on the upper one (0.5: their mean) at the energy
+        # slope between the two centers; "centers", the capacities of the two
+        # cells' own sections weighted the same way (Parker's upwinding
+        # coefficient a_u; 1: all from the cell above).
+        self._face_rule = "section"
+        self._face_upwind = 0.5
         self.last_events = 0
         self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
@@ -719,10 +742,36 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # with a channel, the channel keeps its own width and loses its banks
         # over the half cell (the mean bank height, one of them zero).
         closed = self._closed_fixed if self._closed_fixed is not None else np.zeros(self._n, bool)
-        w_own = np.where(closed[i] & ~closed[dn], 0.0, np.where(closed[dn] & ~closed[i], 1.0, 0.5))
-        w_dn = np.where(closed[i] & ~closed[dn], wq, np.where(closed[dn] & ~closed[i], 0.0, 0.5 * wq))
-        Hf, bf = 0.5 * (H[i] + H[dn]), w_own * b[i] + w_dn * b[dn]
-        Bf, Q = 0.5 * (self._Bn[i] + wq * self._Bn[dn]), self._Qn[i]
+        au = self._face_upwind                             # weight of the cell above
+        if self._face_rule == "centers":
+            # the capacities of the two cells' own sections, weighted; of the
+            # cell below, the share that this face's discharge is of its own
+            sf = {k: s[k].copy() for k in self._face_keys}
+            for k in self._face_keys:
+                sf[k][i] = au * s[k][i] + (1.0 - au) * wq * s[k][dn]
+            if d is None:
+                return sf, None
+            zero = {k: np.zeros(self._n) for k in self._face_keys}
+            dF = {"own": {"z": zero}, "dn": {"z": zero}}
+            for name in ("h", "H"):
+                dF["own"][name], dF["dn"][name] = {}, {}
+                for k in self._face_keys:
+                    own = d[name][k].copy()
+                    own[i] = au * d[name][k][i]
+                    below = np.zeros(self._n)
+                    below[i] = (1.0 - au) * wq * d[name][k][dn]
+                    dF["own"][name][k], dF["dn"][name][k] = own, below
+            return sf, dF
+        elif self._face_rule != "section":
+            raise ValueError("_face_rule must be 'section' or 'centers'")
+        w_own = np.where(closed[i] & ~closed[dn], 0.0, np.where(closed[dn] & ~closed[i], 1.0, au))
+        w_dn = np.where(closed[i] & ~closed[dn], wq, np.where(closed[dn] & ~closed[i], 0.0, (1.0 - au) * wq))
+        bf, Q = w_own * b[i] + w_dn * b[dn], self._Qn[i]
+        if au == 0.5:                                      # the mean, as it was written
+            Hf, Bf = 0.5 * (H[i] + H[dn]), 0.5 * (self._Bn[i] + wq * self._Bn[dn])
+        else:
+            Hf = au * H[i] + (1.0 - au) * H[dn]
+            Bf = au * self._Bn[i] + (1.0 - au) * wq * self._Bn[dn]
         hf = self._face_depth(Hf, bf, Bf, Q, Sf, 0.5 * (h[i] + h[dn]))
         f0 = self._section(hf, Hf, bf, Q, Bf)
         sf = {k: s[k].copy() for k in self._face_keys}
@@ -739,7 +788,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             P[name] = {k: (f1[k] - f0[k]) / e for k in self._face_keys}
         L = self._Ldown[i]
         dF = {"own": {}, "dn": {}}
-        for side, j, sign, wb in (("own", i, 1.0, w_own), ("dn", dn, -1.0, w_dn)):
+        for side, j, sign, wb, wH in (("own", i, 1.0, w_own, au), ("dn", dn, -1.0, w_dn, 1.0 - au)):
             dF[side]["z"] = {}                             # through the energy level
             for k in self._face_keys:
                 arr = np.zeros(self._n)
@@ -750,7 +799,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 for k in self._face_keys:
                     arr = d[name][k].copy() if side == "own" else np.zeros(self._n)
                     arr[i] = wb * P["b"][k] * d[name]["b"][j] \
-                        + 0.5 * (P["H"][k] if name == "H" else 0.0) \
+                        + wH * (P["H"][k] if name == "H" else 0.0) \
                         + sign * P["S"][k] * d[name]["E"][j] / L
                     dF[side][name][k] = arr
         return sf, dF
@@ -879,13 +928,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # every center carries the discharge at its energy slope: the drop of the
         # energy line from the node above to the node below (at a head, from the
         # head itself), less its friction slope times that distance
+        # (``_energy_form``: or the standard step, or the two together)
         Lc2, w = L + self._L_up, self._w_up
+        centered = self._energy_form == "centered"
         G = np.zeros(n)
-        np.add.at(G, fd, w * (level[fu] - level[fd]))
-        G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
-        if kind == "level":
-            G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
+        if centered:
+            np.add.at(G, fd, w * (level[fu] - level[fd]))
+            G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
+            if kind == "level":
+                G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
         else:
+            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind)
+            np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
+            if kind == "level":
+                G[o] -= e_bc * bc_a
+        if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
         res = np.concatenate([R_t, R_f, G])
         if not jacobian:
@@ -955,20 +1012,25 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 "top": -c_f[fd] * Qcu * np.where(capped & ~back, 1.0, 0.0)})
             add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
         # energy
-        add(2 * n + i, i, 1.0)
-        add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[i])
-        add(2 * n + i, dn, -1.0)
-        add_section(2 * n + i, dn, lambda k: -d[k]["E"][dn])
-        m = np.ones(fd.size, bool) if kind == "level" else fd != o
-        add(2 * n + fd[m], fu[m], w[m])
-        add_section(2 * n + fd[m], fu[m], lambda k: w[m] * d[k]["E"][fu[m]])
-        add(2 * n + fd[m], fd[m], -w[m])
-        add_section(2 * n + fd[m], fd[m], lambda k: -w[m] * d[k]["E"][fd[m]])
         oa = np.array([o])
-        if kind == "level":
-            add(2 * n + oa, oa, 1.0)
-            add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[oa])
-        else:      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
+        if centered:
+            add(2 * n + i, i, 1.0)
+            add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[i])
+            add(2 * n + i, dn, -1.0)
+            add_section(2 * n + i, dn, lambda k: -d[k]["E"][dn])
+            m = np.ones(fd.size, bool) if kind == "level" else fd != o
+            add(2 * n + fd[m], fu[m], w[m])
+            add_section(2 * n + fd[m], fu[m], lambda k: w[m] * d[k]["E"][fu[m]])
+            add(2 * n + fd[m], fd[m], -w[m])
+            add_section(2 * n + fd[m], fd[m], lambda k: -w[m] * d[k]["E"][fd[m]])
+            if kind == "level":
+                add(2 * n + oa, oa, 1.0)
+                add_section(2 * n + oa, oa, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[oa])
+        else:
+            add(2 * n + e_r, e_c, e_E)                     # through the thalweg
+            add_section(2 * n + e_r, e_c,
+                        lambda k: e_E * d[k]["E"][e_c] + e_S * d[k]["S"][e_c])
+        if kind != "level":      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
         J = sparse.csr_matrix(
@@ -1032,6 +1094,78 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._write_fields()
         self._advance_clock(int(nt) * dt)
 
+    def _energy_atoms(self, kind):
+        """The energy equation of every node as a sum of terms: row ``r`` holds
+        ``E * level[c] + S * friction_slope[c]`` summed over the returned arrays
+        ``(r, c, E, S)``, less the last value returned times the energy level at
+        base level (in the outlet's row, where a water level is given there;
+        with ``kind`` "normal" the outlet's row is not among them). Three forms
+        (``_energy_form``), with ``C`` the centered row of a node (the drop of
+        the energy line from the nodes above, by their shares of discharge, to
+        the node below, less its own friction slope times that distance; at a
+        head, from the head itself) and ``T`` the standard-step row of the reach
+        below a node (the drop from the node to the node below, less the reach's
+        length times the mean of their two friction slopes, ``_friction_weight``
+        on the upper; below the outlet node, its own friction slope):
+        "centered" ``C``; "step" ``T``; "blend" ``C + w (T - T of the reaches
+        above, by their shares)``, ``w = _energy_blend``, a head keeping ``C``."""
+        n, o = self._n, self._out
+        inner = self._inner
+        fu, fd = self._fu[inner], self._fd[inner]
+        i, dn, L = self._inn, self._down[self._inn], self._Ldown
+        Lc2, w, psi = L + self._L_up, self._w_up, self._friction_weight
+        level = kind == "level"
+        R, C, E, S = [], [], [], []
+
+        def atom(r, c, e, s):
+            r = np.atleast_1d(r)
+            R.append(r)
+            C.append(np.broadcast_to(np.asarray(c, int), r.shape))
+            E.append(np.broadcast_to(np.asarray(e, float), r.shape))
+            S.append(np.broadcast_to(np.asarray(s, float), r.shape))
+
+        def centered():
+            atom(fd, fu, w, 0.0)
+            atom(fd, fd, -w, 0.0)
+            atom(i, i, 1.0, -Lc2[i])
+            atom(i, dn, -1.0, 0.0)
+            if level:
+                atom(o, o, 1.0, -Lc2[o])
+
+        psi_n = np.full(n, float(psi))
+        if self._friction_weight_head is not None:
+            psi_n[self._L_up == 0] = self._friction_weight_head
+
+        def step(rows, j, coef):               # T of the reaches below nodes j
+            atom(rows, j, coef, -coef * psi_n[j] * L[j])
+            atom(rows, self._down[j], -coef, -coef * (1.0 - psi_n[j]) * L[j])
+
+        form = self._energy_form
+        if form == "centered":
+            centered()
+            bc = 1.0
+        elif form == "step":
+            step(i, i, 1.0)
+            if level:
+                atom(o, o, 1.0, -L[o])
+            bc = 1.0
+        elif form == "blend":
+            wb = self._energy_blend
+            centered()
+            hu = self._L_up[i] > 0
+            step(i[hu], i[hu], wb)
+            step(fd, fu, -wb * w)
+            if level:
+                atom(o, o, wb, -wb * L[o])
+            bc = 1.0 + wb
+        else:
+            raise ValueError("_energy_form must be 'centered', 'step' or 'blend'")
+        R, C, E, S = (np.concatenate(v) for v in (R, C, E, S))
+        if not level:
+            keep = R != o
+            R, C, E, S = R[keep], C[keep], E[keep], S[keep]
+        return R, C, E, S, bc
+
     def _energy_rows(self, zt, zf, h, b, partials=False):
         """The energy equation of every node (the third block of :meth:`_system`)
         at fixed bed and widths, and with ``partials`` its Jacobian with respect to
@@ -1047,12 +1181,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         o = self._out
         Lc2, w = L + self._L_up, self._w_up
+        centered = self._energy_form == "centered"
         G = np.zeros(n)
-        np.add.at(G, fd, w * (level[fu] - level[fd]))
-        G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
-        if kind == "level":
-            G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
+        if centered:
+            np.add.at(G, fd, w * (level[fu] - level[fd]))
+            G[i] += level[i] - level[dn] - s["S"][i] * Lc2[i]
+            if kind == "level":
+                G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
         else:
+            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind)
+            np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
+            if kind == "level":
+                G[o] -= e_bc * bc_a
+        if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
         if not partials:
             return G, None
@@ -1063,15 +1204,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         def add(r, c, v):
             rows.append(r); cols.append(c); vals.append(np.broadcast_to(v, np.shape(r)).astype(float))
-        add(i, i, (dE - dS * Lc2)[i])
-        add(i, dn, -dE[dn])
-        m = np.ones(fd.size, bool) if kind == "level" else fd != o
-        add(fd[m], fu[m], (w * dE[fu])[m])
-        add(fd[m], fd[m], (-w * dE[fd])[m])
         oa = np.array([o])
-        if kind == "level":
-            add(oa, oa, (dE - dS * Lc2)[oa])
+        if centered:
+            add(i, i, (dE - dS * Lc2)[i])
+            add(i, dn, -dE[dn])
+            m = np.ones(fd.size, bool) if kind == "level" else fd != o
+            add(fd[m], fu[m], (w * dE[fu])[m])
+            add(fd[m], fd[m], (-w * dE[fd])[m])
+            if kind == "level":
+                add(oa, oa, (dE - dS * Lc2)[oa])
         else:
+            add(e_r, e_c, e_E * dE[e_c] + e_S * dS[e_c])
+        if kind != "level":
             add(oa, oa, (dS * L)[oa])
         J = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
                               shape=(n, n))
