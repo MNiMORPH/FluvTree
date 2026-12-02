@@ -713,3 +713,30 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   with refusal: 957 yr, 15 failed; 952 yr, 13 failed); tapered Wong and Parker 640 yr, 63 failed at kappa
   -1 and 7 yr, 129 failed at kappa 0 (831 yr, 16; 1,795 yr, 17). Least load in any trial state 1.3e-45 to
   2.0e-18 m^3/s. Not diagnosed: why the gravel fill case fails more solves with the logarithmic face.
+- 2026-12-02, later still. AW: "Instead of creating a linear extrapolated face, create a face that has the
+  shape of the equation that you're solving", run with Meyer-Peter and Mueller and with Wilcock and Crowe.
+  Built as a trial, `_face_rule = "law"`: what the transport law is a function of is carried to the face
+  from three cells (by `_face_kappa`) and the law is applied there. Channel: width, hydraulic radius and
+  slope, each as its own value times ratios (so none is negative). Floodplain: its width and slope the same
+  way, and the depth of water over it linearly, negative where dry. (First version carried the floodplain's
+  hydraulic radius as a ratio too; across the water's edge, dry above and wet below, that ratio is
+  unbounded and the fill case did not finish its first years. The logarithmic face on loads,
+  `_face_log`, has the same ratio in the floodplain's load.) Jacobian against differences 7.6e-6, 8.0e-6
+  (`lawface_check_output.txt`). Under the standard step (`lawface_output.txt`), kappa -1 and 0: small-step
+  run 14 steps each in one part; gravel against the base model (Wong and Parker) 0.0694, 0.0758 m; sand
+  x 2 0.0761, 0.0756 m; sand x 0.5 0.0120, 0.0118 m; backwater 0.25-yr steps 80 parts each; backwater
+  5-yr steps to 500 yr: kappa 0 erased 0, width alternation 0.0001, 103 parts; kappa -1 erased 1,
+  alternation 1.5, 108 parts. Tributary, three cells stripped, 1,000 yr: kappa 0 formed 3, erased 0, none
+  without a channel; kappa -1 formed 2, erased 2, cells 59, 60, 61 without. Gravel fill case, 240 s, 14
+  runs side by side (`fill3_*.txt`; years reached | parts | failed solves):
+  Wong and Parker (sharp threshold): law face kappa 0 752 | 778 | 16; kappa -1 33 | 156 | 100; linear
+  three-cell face with refusal kappa 0 919 | 955 | 28, kappa -1 556 | 592 | 28 (least trial load -5.5e-2,
+  -2.7e-2 m^3/s, refused); default (centered, face sections) 49 | 178 | 108.
+  Wilcock and Crowe: law face kappa 0 244 | 281 | 33; kappa -1 26 | 95 | 68; linear kappa 0 612 | 625 |
+  13, kappa -1 597 | 612 | 15; logarithmic face kappa 0 28 | 89 | 56, kappa -1 26 | 72 | 44; default 594 |
+  605 | 10. Tapered Wong and Parker: law face kappa 0 644 | 671 | 23; kappa -1 449 | 477 | 25.
+  No law-face trial state held a negative load (least 0 to 1.1e-14 m^3/s). Years reached in a wall budget
+  is a noisy measure where a run stalls in bursts: the logarithmic face under Wilcock and Crowe at kappa 0
+  follows one trajectory (5 yr at 35 parts, 28 failed solves in every run) and reached 431 yr in the
+  earlier batch and 28 yr in this one. Not diagnosed: the failed solves of the law face under Wilcock and
+  Crowe (year 2 of the fill case takes 12 parts at kappa 0).
