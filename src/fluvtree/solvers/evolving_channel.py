@@ -381,6 +381,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # (load)^2 [m^6 s^-2] below which the van Albada mean of a and b goes
         # over to their plain mean, and the bounded one to nothing
         self._face_limiter_eps = 1e-24
+        self._face_log = False
+        self._face_log_floor = 1e-12
         self.last_events = 0
         self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
@@ -828,8 +830,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 # through it means nothing (it can make the load negative):
                 # the cell's own load crosses the face
                 dl, dl_a, dl_b = (np.where(plain, 0.0, v) for v in (dl, dl_a, dl_b))
-                sf[k][i] = s[k][i] + 0.5 * dl
-                slope[k] = (dl_a, dl_b)
+                if self._face_log:
+                    # trial: the same slope taken on the logarithms of the
+                    # loads, so the face is the cell's load times ratios of
+                    # loads and cannot be negative; ``_face_log_floor``
+                    # [m^3 s^-1] keeps the ratios finite at no load
+                    e = self._face_log_floor
+                    ka = self._face_kappa
+                    wa = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 - ka), 0.0))
+                    wb = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 + ka), 1.0))
+                    ci, cu, cd = s[k][i], s[k][upc], wq * s[k][dn]
+                    E = ((ci + e) / (cu + e)) ** (0.5 * wa) * ((cd + e) / (ci + e)) ** (0.5 * wb)
+                    sf[k][i] = ci * E
+                    slope[k] = (E * (1.0 + 0.5 * (wa - wb) * ci / (ci + e)),
+                                0.5 * wb * ci * E / (cd + e),
+                                -0.5 * wa * ci * E / (cu + e))
+                else:
+                    sf[k][i] = s[k][i] + 0.5 * dl
+                    slope[k] = (1.0 + 0.5 * (dl_a - dl_b), 0.5 * dl_b, -0.5 * dl_a)
             if d is None:
                 return sf, None
             zero = {k: np.zeros(self._n) for k in self._face_keys}
@@ -841,10 +859,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     own = d[name][k].copy()
                     below, above = np.zeros(self._n), np.zeros(self._n)
                     if k in slope:
-                        dl_a, dl_b = slope[k]
-                        own[i] = (1.0 + 0.5 * (dl_a - dl_b)) * d[name][k][i]
-                        below[i] = 0.5 * dl_b * wq * d[name][k][dn]
-                        above[i] = -0.5 * dl_a * d[name][k][upc]
+                        g_own, g_dn, g_up = slope[k]
+                        own[i] = g_own * d[name][k][i]
+                        below[i] = g_dn * wq * d[name][k][dn]
+                        above[i] = g_up * d[name][k][upc]
                     dF["own"][name][k], dF["dn"][name][k] = own, below
                     dF["up"][name][k] = above
             return sf, dF

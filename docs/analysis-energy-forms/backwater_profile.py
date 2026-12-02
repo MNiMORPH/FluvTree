@@ -25,6 +25,9 @@ s._energy_form, s._energy_blend, s._friction_weight, s._face_rule, s._face_upwin
 import os; s._allow_rising_energy = bool(os.environ.get("ALLOW_RISING"))
 if os.environ.get("KAPPA"): s._face_kappa = float(os.environ["KAPPA"])
 if os.environ.get("LIMITER"): s._face_limiter = os.environ["LIMITER"]
+if os.environ.get("LOGFACE"):   # the three-cell slope on logarithms of the loads; negative trial loads not refused
+    s._face_log, s._refuse_negative_loads = True, False
+if os.environ.get("LOGFLOOR"): s._face_log_floor = float(os.environ["LOGFLOOR"])
 print(__doc__); print("variant: %s w %g psi %g faces %s a_u %g kappa %g limiter %s" % (form, wb, psi, rule, au, s._face_kappa, s._face_limiter))
 budget = [0.0]; fin = s._finish_step
 def finished():

@@ -24,6 +24,9 @@ s._energy_form, s._face_rule, s._face_kappa = form, rule, kappa
 import os
 if os.environ.get("LIMITER"): s._face_limiter = os.environ["LIMITER"]; mode += " " + s._face_limiter
 if os.environ.get("AU"): s._face_upwind = float(os.environ["AU"]); mode += " a_u %g" % s._face_upwind
+if os.environ.get("LOGFACE"):   # the three-cell slope on logarithms of the loads; negative trial loads not refused
+    s._face_log, s._refuse_negative_loads = True, False
+if os.environ.get("LOGFLOOR"): s._face_log_floor = float(os.environ["LOGFLOOR"])
 low = [np.inf]; faces = s._faces
 def watched(*a, **k):
     out = faces(*a, **k); low[0] = min(low[0], float(np.min(out[0]["Qc"] + out[0]["Qf"]))); return out

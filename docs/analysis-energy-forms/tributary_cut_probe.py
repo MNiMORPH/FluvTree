@@ -15,6 +15,9 @@ s = T._twin_tributaries_one_without_a_channel(ncells)
 s._energy_form, s._face_rule, s._face_plain_beside_closed = form, rule, beside == "plain"
 import os
 if os.environ.get("KAPPA"): s._face_kappa = float(os.environ["KAPPA"]); form += " kappa %g" % s._face_kappa
+if os.environ.get("LOGFACE"):   # the three-cell slope on logarithms of the loads; negative trial loads not refused
+    s._face_log, s._refuse_negative_loads = True, False
+if os.environ.get("LOGFLOOR"): s._face_log_floor = float(os.environ["LOGFLOOR"])
 events = []; formed = erased = 0
 newton = s._newton; trace = []
 def watched(step, *a, **k):          # the erasures that _march will make, with their reasons
