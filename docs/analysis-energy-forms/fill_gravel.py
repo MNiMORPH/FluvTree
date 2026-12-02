@@ -5,7 +5,9 @@ energy form and face rule: years reached in the budget, parts of steps,
 closings, failed solves.
 Arguments: energy form; face rule; kappa (of upwind2); budget [s]
 (environment LIMITER of upwind2, AU the upstream weight of "centers", LAW the
-gravel transport law, default wong_parker_tapered).
+gravel transport law, default wong_parker_tapered; REFUSE: trial states with a
+negative face load are refused, and the least load printed is then that of the
+states not refused).
 Run: PYTHONPATH=../../src python fill_gravel.py step upwind2 -1 240"""
 import sys, time, warnings
 import numpy as np
@@ -26,6 +28,14 @@ low = [np.inf]; faces = s._faces
 def watched(*a, **k):
     out = faces(*a, **k); low[0] = min(low[0], float(np.min(out[0]["Qc"] + out[0]["Qf"]))); return out
 s._faces = watched
+if os.environ.get("REFUSE"):   # trial: a trial state with a negative face load is refused, as one with a rising energy line is
+    mode += " refusing"; system = s._system; refused = [0]
+    def guarded(*a, **k):
+        low_before = low[0]; low[0] = np.inf; out = system(*a, **k); bad = low[0] < 0
+        if bad: refused[0] += 1
+        low[0] = low_before if bad else min(low_before, low[0])
+        return (None, out[1], None) if bad and out[0] is not None else out
+    s._system = guarded
 kept = [np.inf]                # the same at the states that were accepted
 def at_state():
     H = s.z_f - s.z_t; q = s._section(s.h, H, s.b); f = faces(s.h, H, s.b, q, s._face_slope(s.z_t, q))[0]

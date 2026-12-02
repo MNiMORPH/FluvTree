@@ -663,3 +663,35 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   **Held for later (AW):** Meyer-Peter and Mueller (Wong and Parker) running in the dynamic model, which may
   need changes. My untested proposal for it: take the stress, not the load, to the face and apply the law
   there, so that a face load cannot be negative.
+- 2026-12-02, **AW's three decisions, and what stands in the way of the third.** (1) "Wilcock & Crowe for the
+  dynamic model: sure." Not yet carried into the tests of the dynamic gravel river (they use the tapered
+  law; their recorded numbers will move): next. (2) "Trial loads: could we adjust how we pick these to keep
+  them >= 0?" Built: `_refuse_negative_loads` (on): a trial state at which the load at some face is negative
+  (Qc + Qf; each apart under the Rouse partition) returns no residual, as one with a rising energy line does,
+  and the solve shortens its step towards it. Gravel fill case with and without (`fill2_*.txt`, eight runs
+  side by side): parts per year and failed solves the same in each pair (Wilcock and Crowe kappa -1: 15 and
+  15 failed; kappa 0: 13 and 13; tapered: 16 and 16, 17 and 17), least load in a state the solver used
+  9.5e-46 to 6.2e-12 m3/s against -3.5e-2 to -2.7e-5 without. Years reached in the shared budget differ
+  both ways (957 against 781; 831 against 1,759) and are not a measure of its cost. Test:
+  `test_a_trial_state_with_a_negative_face_load_is_refused`. (3) "Standard step with 3-cell face: default.
+  Use your choices inside it because they work." **Not switched: under the standard step, channels that
+  form in cells without one fill again, and cells stay without a channel.** With the two defaults switched,
+  8 tests of 314 failed: two that test the face-section rule itself and one Jacobian test at a hand-set state
+  (now pinned to those options; a fourth test at that state reads its identity with the refusal off); a
+  recorded pattern of parts (`test_dynamic_runs`, filling river: [1, 1, 9, 3, 1, ...] against the first step
+  alone in parts); the refinement ratio against the self-formed solver (gap 0.0416 m on 1-km cells, 0.0290 m
+  on half cells: 0.70, test asks 0.6; the gaps were below 0.15 m before); and three on channel formation
+  (`test_dynamic_confluence` channel-less tributary, both cases; `test_flow_after_edit`).
+  `analysis-energy-forms/tributary_cut_probe.py`, `tributary_cut_output.txt`, `tributary_first_step.py`: twin
+  tributaries, three cells stripped at the junction, 1,000 yr. Centered + face sections (default): formed 3,
+  erased 0, none without a channel at the end. Centered + cells' capacities: formed 4, erased 1, none.
+  Standard step + cells' capacities: formed 4, erased 2, cell 59 without. Standard step + three-cell face,
+  kappa -1: formed 3, erased 2, cells 59 and 60 without; kappa 0: formed 4, erased 3, cells 55 and 60
+  without. Blend (w = 1) + cells' capacities: formed 4, erased 3, cells 58 and 59 without. Centered +
+  three-cell face and standard step + face sections did not return in 250 s. Whole tributary stripped
+  (31 cells), 200 yr: default as in the test (at most 6 without); kappa -1 formed 39, erased 26, 18 without;
+  kappa 0 formed 27, erased 13, 17 without. The channels are erased as filled or as too narrow within one or
+  two parts of forming (bank 1.4 to 3.4 m, width 10 to 1,120 m at forming). The lone channel-less cells near
+  the backwater's outlet at 500 yr are the same thing. Not diagnosed: the three forms that leave cells
+  without a channel all hold the standard step's rows, and both that heal are the centered form; why is not
+  known. Defaults left as they were (centered, face sections); 315 tests pass.
