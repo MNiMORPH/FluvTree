@@ -268,6 +268,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # a node's share of the discharge that arrives in the node below it
         self._q_share = np.ones(n)
         self._q_share[fu] = self._w_up
+        # the node above, where exactly one stands above (-1 elsewhere)
+        self._up_one = np.full(n, -1)
+        self._up_one[fd] = fu
+        self._up_one[np.bincount(fd, minlength=n) != 1] = -1
         self._L_up = np.zeros(n)
         np.add.at(self._L_up, fd, self._w_up * self._Ldown[fu])
         self._K = closure._resistance_coefficient()
@@ -359,6 +363,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._face_rule = "section"
         self._face_upwind = 0.5
         self._allow_rising_energy = False
+        # trial: a second-order face from three cells, ``_face_rule = "upwind2"``.
+        # The load at the face below a cell is the cell's own plus half a
+        # slope: of the differences a (cell above to this cell) and b (this
+        # cell to the cell below), (1 - kappa) / 2 of a and (1 + kappa) / 2 of
+        # b (``_face_kappa``: -1 from the two cells above alone, 0 Fromm, 1
+        # the mean of the two cells), or their van Albada mean
+        # (``_face_limiter = "van_albada"``), which is smooth and takes the
+        # smaller where they differ, or a mean that keeps the face between its
+        # two cells (``"bounded"``; the others can give a negative load where
+        # the capacity jumps from cell to cell). Where a cell has not exactly one cell
+        # above it (a head, a confluence), a is taken as b.
+        self._face_kappa = -1.0
+        self._face_limiter = "none"         # "none" | "van_albada" | "bounded"
+        # (load)^2 [m^6 s^-2] below which the van Albada mean of a and b goes
+        # over to their plain mean, and the bounded one to nothing
+        self._face_limiter_eps = 1e-24
         self.last_events = 0
         self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
@@ -763,8 +783,71 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     below[i] = (1.0 - au) * wq * d[name][k][dn]
                     dF["own"][name][k], dF["dn"][name][k] = own, below
             return sf, dF
+        elif self._face_rule == "upwind2":
+            up = self._up_one[i]
+            one = up >= 0
+            upc = np.where(one, up, i)
+            plain = closed[i] | closed[dn] | closed[upc]
+            sf = {k: s[k].copy() for k in self._face_keys}
+            slope = {}
+            for k in ("Qc", "Qf"):
+                db = wq * s[k][dn] - s[k][i]
+                da = np.where(one, s[k][i] - s[k][upc], db)
+                if self._face_limiter == "van_albada":
+                    eps = self._face_limiter_eps
+                    N = da * (db * db + eps) + db * (da * da + eps)
+                    D = da * da + db * db + 2.0 * eps
+                    dl = N / D
+                    dl_a = (db * db + eps + 2.0 * da * db - 2.0 * da * dl) / D
+                    dl_b = (da * da + eps + 2.0 * da * db - 2.0 * db * dl) / D
+                elif self._face_limiter == "bounded":
+                    # 2 (a + b) (a b)^2 / (a^2 + b^2)^2 where a and b have one
+                    # sign, and nothing where they do not: never more than
+                    # twice either, so the face lies between its two cells
+                    # and no load is negative; once differentiable
+                    eps = self._face_limiter_eps ** 2
+                    p = np.maximum(da * db, 0.0)
+                    q2 = da * da + db * db
+                    D = q2 * q2 + eps
+                    dl = 2.0 * (da + db) * p * p / D
+                    dl_a = (2.0 * p * p + 4.0 * (da + db) * p * db) / D - dl * 4.0 * da * q2 / D
+                    dl_b = (2.0 * p * p + 4.0 * (da + db) * p * da) / D - dl * 4.0 * db * q2 / D
+                elif self._face_limiter == "none":
+                    ka = self._face_kappa
+                    dl = 0.5 * (1.0 - ka) * da + 0.5 * (1.0 + ka) * db
+                    dl_a = np.full(i.size, 0.5 * (1.0 - ka))
+                    dl_b = np.full(i.size, 0.5 * (1.0 + ka))
+                else:
+                    raise ValueError("_face_limiter must be 'none', 'van_albada' or 'bounded'")
+                # where a is b, all of the slope's derivative is b's
+                dl_b = np.where(one, dl_b, dl_a + dl_b)
+                dl_a = np.where(one, dl_a, 0.0)
+                # beside a cell without a channel the capacity jumps and a slope
+                # through it means nothing (it can make the load negative):
+                # the cell's own load crosses the face
+                dl, dl_a, dl_b = (np.where(plain, 0.0, v) for v in (dl, dl_a, dl_b))
+                sf[k][i] = s[k][i] + 0.5 * dl
+                slope[k] = (dl_a, dl_b)
+            if d is None:
+                return sf, None
+            zero = {k: np.zeros(self._n) for k in self._face_keys}
+            dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
+            for name in ("h", "H"):
+                for side in dF:
+                    dF[side][name] = {}
+                for k in self._face_keys:
+                    own = d[name][k].copy()
+                    below, above = np.zeros(self._n), np.zeros(self._n)
+                    if k in slope:
+                        dl_a, dl_b = slope[k]
+                        own[i] = (1.0 + 0.5 * (dl_a - dl_b)) * d[name][k][i]
+                        below[i] = 0.5 * dl_b * wq * d[name][k][dn]
+                        above[i] = -0.5 * dl_a * d[name][k][upc]
+                    dF["own"][name][k], dF["dn"][name][k] = own, below
+                    dF["up"][name][k] = above
+            return sf, dF
         elif self._face_rule != "section":
-            raise ValueError("_face_rule must be 'section' or 'centers'")
+            raise ValueError("_face_rule must be 'section', 'centers' or 'upwind2'")
         w_own = np.where(closed[i] & ~closed[dn], 0.0, np.where(closed[dn] & ~closed[i], 1.0, au))
         w_dn = np.where(closed[i] & ~closed[dn], wq, np.where(closed[dn] & ~closed[i], 0.0, (1.0 - au) * wq))
         bf, Q = w_own * b[i] + w_dn * b[dn], self._Qn[i]
@@ -865,7 +948,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # ask nothing of that slope: it let the centered form run on to an
         # energy line that rises at the outlet, 2026-12-02)
         if not np.all(S_face > 0) and not (self._allow_rising_energy
-                                           and self._face_rule == "centers"):
+                                           and self._face_rule != "section"):
             return None, s, None
         sf, dF = self._faces(h, H, b, s, S_face, d if jacobian else None)
         a = self._arriving(sf, s["share"])
@@ -970,7 +1053,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             """Rows ``r`` hold a function of the sections at the faces below nodes
             ``j``, with derivative ``coef[key]`` with respect to that section's
             ``key``: each face depends on its node and on the node below."""
-            for side, cell in (("own", j), ("dn", self._down[j])):
+            sides = [("own", j), ("dn", self._down[j])]
+            if "up" in dF:
+                sides.append(("up", self._up_one[j]))
+            for side, cell in sides:
                 ok = cell >= 0
                 if not ok.any():
                     continue
