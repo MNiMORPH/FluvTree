@@ -45,8 +45,11 @@ def test_the_floodplain_takes_its_share_of_the_gain_of_the_cell():
     exchange (Xi = 0). Expected: the rise of the floodplain, plus the cell's net
     export (the two loads at the face below less the two at the faces above and
     the supply) times the floodplain's share of the cell's own transport, over the
-    floodplain's area; each piece computed here from the sections."""
+    floodplain's area; each piece computed here from the sections. (Under the
+    three-cell face some face of this state has a negative load, and the solver
+    would refuse it; the identity is read with that refusal off.)"""
     s = _solver(Xi=0.0)
+    s._refuse_negative_loads = False
     n, dt = s._n, 0.01 * YR
     x = _overbank(s)
     zt, zf, h = x[:n], x[n:2 * n], x[2 * n:]
@@ -68,9 +71,14 @@ def test_the_floodplain_takes_its_share_of_the_gain_of_the_cell():
 
 def test_jacobian_matches_differences_of_the_residual():
     """All three blocks of rows, each compared at its own size, in the columns of
-    the first six cells, at the overbank state, with and without exchange."""
+    the first six cells, at the overbank state, with and without exchange. With
+    face sections and the centered energy slope, for which this state was set:
+    its loads change by orders of magnitude from cell to cell, the three-cell
+    face (the default) gives a negative load there, and the solver refuses the
+    state. The three-cell face's Jacobian is checked in test_three_cell_face.py."""
     for Xi in (0.0, 0.01):
         s = _solver(Xi=Xi)
+        s._energy_form, s._face_rule = "centered", "section"
         n, dt = s._n, 0.01 * YR
         x = _overbank(s)
         old = (s.z_t, s.z_f, s.b)
