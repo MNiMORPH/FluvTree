@@ -526,3 +526,12 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   7.6 m. Not done: the standard step in the coupled solve. It was the solver's form until 5045a44 and was taken
   out there because the coupled Jacobian was close to singular with it (`analysis-face-sections/README.md`,
   item 2); the centered form has the opposite blind pattern.
+- 2026-12-02, **one row that holds both rules** (AW: "Is there a way for the two to exist together?").
+  `analysis-working-code/backwater_energy_blend.py`, `_output.txt`, flow alone on the same bed: the centered row
+  (the sum of a cell's two face drops is set by its own friction slope) plus `w` times the difference of the
+  standard-step rows of the reach below and the reach above (the difference of its two face drops is the change
+  of friction slope across it). Drops below nodes 94 to 99 [m] at the start of the stuck step: `w = 0` (the
+  solver) 0.0929, 0.0324, 0.0505, 0.0115, 0.0330, 0.0014; `w = 0.25` 0.0969, 0.0340, 0.0434, 0.0217, 0.0216,
+  0.0136; `w = 1` 0.1003, 0.0409, 0.0341, 0.0260, 0.0191, 0.0148; standard step 0.0953, 0.0519, 0.0364, 0.0267,
+  0.0198, 0.0151. The form and `w` are mine, for AW. Not done: in the coupled solve; on the run of 2026-11-28
+  that broke the standard step; at a confluence and on uneven cells.
