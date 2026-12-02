@@ -2,7 +2,8 @@
 Arguments: energy form (centered | step | blend); blend weight; friction weight
 (on the upper node, standard step; environment HEAD_WEIGHT: the same in the
 reach below a head; ALLOW_RISING: with the cells' own capacities, states with
-the energy line rising between two nodes are not refused); face rule (section | centers); upstream
+the energy line rising between two nodes are not refused); face rule (section | centers |
+upwind2, the three-cell face, with environment KAPPA and LIMITER); upstream
 weight at the face; case; wall budget [s].
 Cases:
   match_gravel, match_sand2, match_sand05   Xi = 1, banks of widening time 1e-6 yr,
@@ -34,11 +35,13 @@ def make(*a, **k):
     s._energy_form, s._energy_blend, s._friction_weight, s._face_rule, s._face_upwind = form, wb, psi, rule, au
     if os.environ.get("HEAD_WEIGHT"): s._friction_weight_head = float(os.environ["HEAD_WEIGHT"])
     s._allow_rising_energy = bool(os.environ.get("ALLOW_RISING"))
+    if os.environ.get("KAPPA"): s._face_kappa = float(os.environ["KAPPA"])
+    if os.environ.get("LIMITER"): s._face_limiter = os.environ["LIMITER"]
     return s
 def alt(x):
     x = np.asarray(x, float); m = (x[:-2] + x[1:-1] + x[2:]) / 3
     return float(np.max(np.abs(x[1:-1] - 0.5 * (x[:-2] + x[2:])) / np.abs(m)))
-tag = "head %s | " % os.environ.get("HEAD_WEIGHT", "-") + "%-8s w %.2f psi %.2f | faces %-7s a_u %.2f | %-12s" % (form, wb, psi, rule, au, case)
+tag = "head %s | " % os.environ.get("HEAD_WEIGHT", "-") + ("kappa %s limiter %s | " % (os.environ.get("KAPPA", "-1"), os.environ.get("LIMITER", "none")) if rule == "upwind2" else "") + "%-8s w %.2f psi %.2f | faces %-7s a_u %.2f | %-12s" % (form, wb, psi, rule, au, case)
 t0 = time.time(); out = ""; s = None
 try:
     with warnings.catch_warnings(record=True) as wlist:

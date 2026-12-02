@@ -1,0 +1,7 @@
+  step upwind2 -1 van_albada:    5 yr at   17 s: parts 10, closings 2, failed solves 5; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -6.194e-04
+  step upwind2 -1 van_albada:   10 yr at   19 s: parts 15, closings 2, failed solves 5; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -6.194e-04
+  step upwind2 -1 van_albada:   20 yr at   24 s: parts 25, closings 3, failed solves 5; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -1.145e-03
+  step upwind2 -1 van_albada:   40 yr at   31 s: parts 45, closings 4, failed solves 5; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state -1.145e-03
+  step upwind2 -1 van_albada:   60 yr at   38 s: parts 65, closings 4, failed solves 5; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state -1.145e-03
+  step upwind2 -1 van_albada:   80 yr at   43 s: parts 85, closings 4, failed solves 5; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state -1.145e-03
+step upwind2 -1 van_albada, relief 0 m: 92 yr in 263 s; parts 145; closings 36; failed solves 55

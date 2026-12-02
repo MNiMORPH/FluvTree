@@ -1,0 +1,7 @@
+  step upwind2 -1 bounded:    5 yr at   65 s: parts 39, closings 2, failed solves 29; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 3.066e-14
+  step upwind2 -1 bounded:   10 yr at   74 s: parts 51, closings 2, failed solves 32; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 3.066e-14
+  step upwind2 -1 bounded:   20 yr at   97 s: parts 75, closings 3, failed solves 44; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 6.165e-16
+  step upwind2 -1 bounded:   40 yr at  185 s: parts 117, closings 4, failed solves 63; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state 6.165e-16
+  step upwind2 -1 bounded:   60 yr at  232 s: parts 147, closings 4, failed solves 71; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state 6.165e-16
+  step upwind2 -1 bounded:   80 yr at  237 s: parts 167, closings 4, failed solves 71; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state 6.165e-16
+step upwind2 -1 bounded, relief 0 m: 85 yr in 240 s; parts 172; closings 6; failed solves 71

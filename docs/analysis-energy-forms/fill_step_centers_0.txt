@@ -1,0 +1,11 @@
+  step centers 0:    5 yr at   12 s: parts 10, closings 1, failed solves 5; head b 0.00 H 0.0000; cells closed 1
+  step centers 0:   10 yr at   14 s: parts 15, closings 1, failed solves 5; head b 0.00 H 0.0000; cells closed 1
+  step centers 0:   20 yr at   20 s: parts 25, closings 3, failed solves 5; head b 0.00 H 0.0000; cells closed 3
+  step centers 0:   40 yr at   31 s: parts 46, closings 3, failed solves 6; head b 0.00 H 0.0000; cells closed 3
+  step centers 0:   60 yr at   38 s: parts 66, closings 4, failed solves 6; head b 0.00 H 0.0000; cells closed 4
+  step centers 0:   80 yr at   57 s: parts 89, closings 4, failed solves 9; head b 0.00 H 0.0000; cells closed 4
+  step centers 0:  100 yr at   61 s: parts 109, closings 4, failed solves 9; head b 0.00 H 0.0000; cells closed 4
+  step centers 0:  150 yr at   68 s: parts 159, closings 4, failed solves 9; head b 0.00 H 0.0000; cells closed 4
+  step centers 0:  300 yr at   91 s: parts 309, closings 4, failed solves 9; head b 0.00 H 0.0000; cells closed 4
+  step centers 0: 1000 yr at  202 s: parts 1009, closings 4, failed solves 9; head b 0.00 H 0.0000; cells closed 4
+step centers 0, relief 0 m: 1409 yr in 240 s; parts 1418; closings 4; failed solves 9
