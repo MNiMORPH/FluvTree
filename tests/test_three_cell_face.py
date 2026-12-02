@@ -184,3 +184,30 @@ def test_a_trial_state_with_a_negative_face_load_is_refused():
     assert s._system(zt, zf, h, s.b, *old, 0.01 * YR, False)[0] is None
     s._refuse_negative_loads = False
     assert s._system(zt, zf, h, s.b, *old, 0.01 * YR, False)[0] is not None
+
+
+def test_the_law_face_carries_a_width_no_more_than_twice_the_cells_own():
+    """The face with the shape of the transport law (``_face_rule = "law"``)
+    carries the channel's width from three cells. As a plain ratio of widths
+    (``_face_ratio = "power"``) that is without bound where the channel above
+    has filled to a width of millimeters, which stalled the gravel fill case
+    under Wilcock and Crowe (docs/analysis-energy-forms/wc_diagnosis/REPORT.md);
+    with each ratio as twice the one over the sum (``"bounded_width"``, the
+    setting) it is at most twice the cell's own. Read on the width itself: the
+    law is replaced by a unit load of 1, so that the channel's load at a face
+    is the intermittency times the width carried there."""
+    carried = {}
+    for ratio in ("power", "bounded_width"):
+        s = _sand(_energy_form="step", _face_rule="law", _face_kappa=0.0,
+                  _face_ratio=ratio)
+        s.closure._unit_sediment_discharge = lambda R, S: np.ones_like(R * S)
+        s._closed = np.zeros(s._n, bool)
+        s._closed_fixed = s._closed.copy()
+        b = s.b.copy()
+        b[5] = 1e-3
+        H = s.z_f - s.z_t
+        sec = s._section(s.h, H, b)
+        faces = s._faces(s.h, H, b, sec, s._face_slope(s.z_t, sec))[0]
+        carried[ratio] = faces["Qc"][6] / s.intermittency / b[6]
+    assert carried["power"] > 10.0
+    assert 1.0 < carried["bounded_width"] <= 2.0
