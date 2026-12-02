@@ -612,7 +612,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     relax=relax,
                     y=y, dbdt=dbdt, chi=chi, bank_seen=Hb,
                     widening=widening, narrowing=narrowing, phi=K_f / Kt,
-                    top=top, lift=lift, share=share)
+                    top=top, lift=lift, share=share, Rc=R_c, Rf=R_f, W=W)
 
     def _least_width(self, H):
         """The least width of a channel with bank height ``H``: twice that height."""
@@ -671,6 +671,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         s0 = self._section(h, H, b)
         dh = 1e-7 * h
         keys = ("S", "E", "Qc", "Qf", "X", "relax", "phi", "top", "lift", "share")
+        if self._face_rule == "law":
+            keys = keys + ("S_channel", "S_floodplain", "Rc", "W")
         d = {}
         for name, h1, H1 in (("h", h + dh, H), ("H", h, H + dh)):
             b1 = self._width(h1, H1, b, b_old, dt)
@@ -866,8 +868,90 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     dF["own"][name][k], dF["dn"][name][k] = own, below
                     dF["up"][name][k] = above
             return sf, dF
+        elif self._face_rule == "law":
+            # trial (AW, 2026-12-02): the face has the shape of the transport
+            # law. What the law is a function of (the channel's width, hydraulic
+            # radius and slope; the floodplain's) is carried to the face from
+            # three cells, and the law is applied there. Widths, the channel's
+            # hydraulic radius and slopes are carried as the load is with
+            # ``_face_log``: the cell's own times ratios, by ``_face_kappa``,
+            # so that none can be negative; the floor ``_face_log_floor``
+            # keeps the ratios finite where one is zero.
+            if self._floodplain_relief > 0:
+                raise NotImplementedError("_face_rule 'law' with floodplain relief")
+            c, e, ka = self.closure, self._face_log_floor, self._face_kappa
+            up = self._up_one[i]
+            one = up >= 0
+            upc = np.where(one, up, i)
+            plain = (closed[i] | closed[dn] | closed[upc]) & self._face_plain_beside_closed
+            wa = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 - ka), 0.0))
+            wb = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 + ka), 1.0))
+
+            def carried(x, share):
+                xi, xu, xd = x[i], x[upc], share * x[dn]
+                E = ((xi + e) / (xu + e)) ** (0.5 * wa) * ((xd + e) / (xi + e)) ** (0.5 * wb)
+                return xi * E, (E * (1.0 + 0.5 * (wa - wb) * xi / (xi + e)),
+                                0.5 * wb * xi * E / (xd + e) * share,
+                                -0.5 * wa * xi * E / (xu + e))
+
+            # the floodplain's law is a function of the depth of the water
+            # over it, which is carried as it stands, the water surface minus
+            # the bank top: linearly, and negative where the floodplain is dry
+            # (a ratio of depths has no meaning across the water's edge)
+            over = h - np.maximum(H, 0.0)
+            yF = over[i] + 0.5 * (wa * (over[i] - over[upc]) + wb * (over[dn] - over[i]))
+            gy = (1.0 + 0.5 * (wa - wb), 0.5 * wb, -0.5 * wa)
+            sf = {k: s[k].copy() for k in self._face_keys}
+            parts = {}
+            for k, (kw, kR, kS) in (("Qc", ("b", "Rc", "S_channel")),
+                                    ("Qf", ("W", "over", "S_floodplain"))):
+                wid = b if kw == "b" else s["W"]
+                wF, gw = carried(wid, wq)
+                SF, gS = carried(s[kS], 1.0)
+                if k == "Qc":
+                    RF, gR = carried(s[kR], 1.0)
+                    R_w = 0.0
+                else:
+                    yp = np.maximum(yF, 0.0)
+                    if c.hydraulic_radius:
+                        RF = wF * yp / (wF + 2.0 * yp)
+                        R_y, R_w = (wF / (wF + 2.0 * yp)) ** 2, 2.0 * (yp / (wF + 2.0 * yp)) ** 2
+                    else:
+                        RF, R_y, R_w = yp, 1.0, 0.0
+                    gR = tuple(R_y * g for g in gy)
+                wet = RF > 0
+                Rs = np.where(wet, RF, 1.0)
+                q = np.where(wet, c._unit_sediment_discharge(Rs, SF), 0.0)
+                sf[k][i] = self.intermittency * wF * q
+                if d is not None:
+                    qR = np.where(wet, (c._unit_sediment_discharge(Rs * (1 + 1e-7), SF) - q) / (1e-7 * Rs), 0.0)
+                    qS = np.where(wet, (c._unit_sediment_discharge(Rs, SF * (1 + 1e-7)) - q) / (1e-7 * SF), 0.0)
+                    parts[k] = ((kw, self.intermittency * (q + wF * qR * R_w), gw),
+                                (kR, self.intermittency * wF * qR, gR),
+                                (kS, self.intermittency * wF * qS, gS))
+            if d is None:
+                return sf, None
+            d = {name: dict(d[name]) for name in ("h", "H")}
+            d["h"]["over"], d["H"]["over"] = np.ones(self._n), -(H > 0).astype(float)
+            zero = {k: np.zeros(self._n) for k in self._face_keys}
+            dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
+            for name in ("h", "H"):
+                for side in dF:
+                    dF[side][name] = {}
+                for k in self._face_keys:
+                    own = d[name][k].copy()
+                    below, above = np.zeros(self._n), np.zeros(self._n)
+                    if k in parts:
+                        own[i] = 0.0
+                        for key, dQ, g in parts[k]:
+                            own[i] += dQ * g[0] * d[name][key][i]
+                            below[i] += dQ * g[1] * d[name][key][dn]
+                            above[i] += dQ * g[2] * d[name][key][upc]
+                    dF["own"][name][k], dF["dn"][name][k] = own, below
+                    dF["up"][name][k] = above
+            return sf, dF
         elif self._face_rule != "section":
-            raise ValueError("_face_rule must be 'section', 'centers' or 'upwind2'")
+            raise ValueError("_face_rule must be 'section', 'centers', 'upwind2' or 'law'")
         w_own = np.where(closed[i] & ~closed[dn], 0.0, np.where(closed[dn] & ~closed[i], 1.0, au))
         w_dn = np.where(closed[i] & ~closed[dn], wq, np.where(closed[dn] & ~closed[i], 0.0, (1.0 - au) * wq))
         bf, Q = w_own * b[i] + w_dn * b[dn], self._Qn[i]
