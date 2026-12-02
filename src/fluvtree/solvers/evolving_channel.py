@@ -382,6 +382,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # over to their plain mean, and the bounded one to nothing
         self._face_limiter_eps = 1e-24
         self._face_log = False
+        self._face_ratio = "bounded_width"          # of the rule "law": "power" | "bounded" | "bounded_width" (the widths alone)
         self._face_log_floor = 1e-12
         self.last_events = 0
         self.last_substep_lengths = []
@@ -887,8 +888,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             wa = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 - ka), 0.0))
             wb = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 + ka), 1.0))
 
-            def carried(x, share):
+            def carried(x, share, width=False):
                 xi, xu, xd = x[i], x[upc], share * x[dn]
+                if self._face_ratio == "bounded" or (width and self._face_ratio == "bounded_width"):
+                    # each ratio of two cells as twice the one over their
+                    # sum: the same to first order in their difference, and
+                    # never more than 2, whatever a neighbor falls to (a
+                    # channel that fills falls to a width of millimeters, and
+                    # the plain ratio to it is without bound)
+                    sa, sb = xi + xu + 2.0 * e, xd + xi + 2.0 * e
+                    E = (2.0 * (xi + e) / sa) ** wa * (2.0 * (xd + e) / sb) ** wb
+                    return xi * E, (E * (1.0 + xi * (wa * (1.0 / (xi + e) - 1.0 / sa) - wb / sb)),
+                                    xi * E * wb * (1.0 / (xd + e) - 1.0 / sb) * share,
+                                    -xi * E * wa / sa)
                 E = ((xi + e) / (xu + e)) ** (0.5 * wa) * ((xd + e) / (xi + e)) ** (0.5 * wb)
                 return xi * E, (E * (1.0 + 0.5 * (wa - wb) * xi / (xi + e)),
                                 0.5 * wb * xi * E / (xd + e) * share,
@@ -906,7 +918,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             for k, (kw, kR, kS) in (("Qc", ("b", "Rc", "S_channel")),
                                     ("Qf", ("W", "over", "S_floodplain"))):
                 wid = b if kw == "b" else s["W"]
-                wF, gw = carried(wid, wq)
+                wF, gw = carried(wid, wq, width=True)
                 SF, gS = carried(s[kS], 1.0)
                 if k == "Qc":
                     RF, gR = carried(s[kR], 1.0)
