@@ -1,0 +1,1 @@
+head - | kappa 1 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 184; least energy slope / S0 0.0513; outlet bank 4.888 m; erased 1 | not converged 0; alternation: width 2.4513, bank 2.6487, energy drop 1.3191 | 133 s

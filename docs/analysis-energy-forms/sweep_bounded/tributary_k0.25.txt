@@ -1,0 +1,7 @@
+step kappa 0.25 law plain, 3 cells stripped, 1000 yr: formed 5, erased 4; without a channel at the end: [30, 61]
+    5 yr: +4 -2 (parts 16); 10 yr: +1 -2 (parts 4) 
+    cell 30 erased: valley-wide; bank 0.745 m (was 1.281), width 10000.0 m (was 5687.0) of valley 10000, depth 0.745 m; neighbors' banks 4.723, 4.886 m
+    cell 61 erased: valley-wide; bank 0.762 m (was 0.478), width 9986.5 m (was 6152.3) of valley 10000, depth 0.766 m; neighbors' banks 2.441, 6.277 m
+    cell 30 erased: valley-wide; bank 0.643 m (was 0.272), width 10000.0 m (was 5427.8) of valley 10000, depth 0.643 m; neighbors' banks 3.294, 4.899 m
+    cell 61 erased: filled; bank 0.000 m (was 0.596), width 0.0 m (was 1486.8) of valley 10000, depth 0.665 m; neighbors' banks 1.444, 7.238 m
+    junction cells of the twins: floodplain 20.1411 20.1411 m, width 9900.00 0.00 m

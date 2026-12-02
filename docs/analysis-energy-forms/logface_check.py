@@ -13,7 +13,7 @@ from test_three_cell_face import _sand, _uneven, _system, YR
 import os; RULE = os.environ.get("RULE", "upwind2")   # "law": the transport law applied at the face
 warnings.simplefilter("ignore"); print(__doc__); print("face rule of the first columns:", RULE)
 for kappa in (-1.0, 0.0):
-    s = _sand(_energy_form="step", _face_rule=RULE, _face_kappa=kappa, _face_log=True)
+    s = _sand(_energy_form="step", _face_rule=RULE, _face_kappa=kappa, _face_log=True, _face_ratio=os.environ.get("RATIO", "power"))
     _uneven(s); n, dt = s._n, 0.25 * YR
     _, J = _system(s, dt); old = (s.z_t.copy(), s.z_f.copy(), s.b.copy())
     u0 = np.concatenate([s.z_t, s.z_f, s.h])
@@ -28,6 +28,6 @@ for kappa in (-1.0, 0.0):
     print("(1) kappa %g: Jacobian against differences, worst block %.1e" % (kappa, worst))
 print("\n(2) step [yr] | log k -1   log k 0    linear k -1  linear k 0")
 for dt in (0.01, 0.1, 0.25, 1.0, 5.0, 100.0):
-    c = [np.linalg.cond(_system(_sand(_energy_form="step", _face_rule=RULE if lg else "upwind2", _face_kappa=k, _face_log=lg), dt * YR)[1])
+    c = [np.linalg.cond(_system(_sand(_energy_form="step", _face_rule=RULE if lg else "upwind2", _face_kappa=k, _face_log=lg, _face_ratio=os.environ.get("RATIO", "power")), dt * YR)[1])
          for lg in (True, False) for k in (-1.0, 0.0)]
     print("    %-9g | " % dt + "   ".join("%.2e" % v for v in c), flush=True)

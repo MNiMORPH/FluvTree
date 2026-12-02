@@ -1,0 +1,71 @@
+=== kappa -1
+fill wong_parker: 33 yr in 309 s; parts 156; closings 12; failed solves 100; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 535.052 m
+fill wilcock_crowe: 27 yr in 257 s; parts 110; closings 0; failed solves 80; least load at a face [m3/s]: in any trial state 1.729e-26, at the end of any step 1.069e-04; head floodplain 512.521 m
+step kappa -1 law plain, 3 cells stripped, 1000 yr: formed 2, erased 2; without a channel at the end: [59, 60, 61]
+head - | kappa -1 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | breaker      | parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | not converged 0; alternation: width 0.0653, bank 0.0921, energy drop 0.1197 | 1 s
+head - | kappa -1 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 80; least energy slope / S0 0.0511; outlet bank 4.888 m; erased 0 | not converged 0; alternation: width 0.3145, bank 0.4656, energy drop 0.4882 | 7 s
+head - | kappa -1 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw5          | reached 500.00 of 500 yr; parts 108; least energy slope / S0 0.8166; outlet bank 6.013 m; erased 1 | not converged 0; alternation: width 1.5000, bank 1.5000, energy drop 0.3320 | 24 s
+step law kappa -1, supply x 0.5: gap 1 km 0.0501 m, half cells 0.0313 m, ratio 0.62; parts 19, 22
+step law kappa -1, supply x 2: gap 1 km 0.0291 m, half cells 0.0158 m, ratio 0.54; parts 8, 8
+=== kappa -0.5
+fill wong_parker: 20 yr in 356 s; parts 154; closings 7; failed solves 95; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 527.639 m
+fill wilcock_crowe: 27 yr in 223 s; parts 102; closings 0; failed solves 74; least load at a face [m3/s]: in any trial state 2.084e-24, at the end of any step 1.876e-05; head floodplain 512.498 m
+step kappa -0.5 law plain, 3 cells stripped, 1000 yr: formed 5, erased 2; without a channel at the end: []
+head - | kappa -0.5 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | breaker      | parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | not converged 0; alternation: width 0.0663, bank 0.0917, energy drop 0.1204 | 1 s
+head - | kappa -0.5 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 80; least energy slope / S0 0.0512; outlet bank 4.887 m; erased 0 | not converged 0; alternation: width 0.3185, bank 0.5856, energy drop 0.5766 | 11 s
+head - | kappa -0.5 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw5          | reached 500.00 of 500 yr; parts 109; least energy slope / S0 0.8420; outlet bank 5.817 m; erased 0 | not converged 0; alternation: width 0.0001, bank 0.0000, energy drop 0.0001 | 27 s
+step law kappa -0.5, supply x 0.5: gap 1 km 0.0431 m, half cells 0.0294 m, ratio 0.68; parts 20, 22
+step law kappa -0.5, supply x 2: gap 1 km 0.0253 m, half cells 0.0149 m, ratio 0.59; parts 8, 8
+=== kappa 0
+fill wong_parker: 642 yr in 200 s; parts 668; closings 2; failed solves 16; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 575.666 m
+  step law 0:  100 yr at   93 s: parts 125, closings 2, failed solves 15; head b 89.58 H 0.0000; cells closed 2; least l
+fill wilcock_crowe: 319 yr in 200 s; parts 357; closings 0; failed solves 34; least load at a face [m3/s]: in any trial state 6.547e-21, at the end of any step 1.067e-04; head floodplain 540.069 m
+  step law 0:  100 yr at  125 s: parts 132, closings 0, failed solves 27; head b 27.34 H 0.0757; cells closed 0; least l
+step kappa 0 law plain, 3 cells stripped, 1000 yr: formed 3, erased 0; without a channel at the end: []
+head - | kappa 0 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | breaker      | parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | not converged 0; alternation: width 0.0677, bank 0.0914, energy drop 0.1212 | 1 s
+head - | kappa 0 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 80; least energy slope / S0 0.0513; outlet bank 4.886 m; erased 0 | not converged 0; alternation: width 0.3273, bank 0.7311, energy drop 0.6782 | 12 s
+head - | kappa 0 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw5          | reached 500.00 of 500 yr; parts 103; least energy slope / S0 0.8418; outlet bank 5.819 m; erased 0 | not converged 0; alternation: width 0.0001, bank 0.0000, energy drop 0.0001 | 11 s
+step law kappa 0, supply x 0.5: gap 1 km 0.0359 m, half cells 0.0276 m, ratio 0.77; parts 20, 23
+step law kappa 0, supply x 2: gap 1 km 0.0217 m, half cells 0.0140 m, ratio 0.64; parts 8, 8
+=== kappa 0.25
+fill wong_parker: 59 yr in 200 s; parts 128; closings 2; failed solves 44; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 543.700 m
+fill wilcock_crowe: 148 yr in 205 s; parts 194; closings 0; failed solves 42; least load at a face [m3/s]: in any trial state 2.065e-14, at the end of any step 1.071e-04; head floodplain 528.075 m
+  step law 0.25:  100 yr at  169 s: parts 141, closings 0, failed solves 37; head b 28.33 H 0.0756; cells closed 0; leas
+step kappa 0.25 law plain, 3 cells stripped, 1000 yr: formed 3, erased 0; without a channel at the end: []
+head - | kappa 0.25 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | breaker      | parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | not converged 0; alternation: width 0.1928, bank 0.1662, energy drop 0.1208 | 2 s
+head - | kappa 0.25 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 80; least energy slope / S0 0.0513; outlet bank 4.885 m; erased 0 | not converged 0; alternation: width 0.3478, bank 0.8066, energy drop 0.7276 | 7 s
+head - | kappa 0.25 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw5          | reached 500.00 of 500 yr; parts 105; least energy slope / S0 0.8416; outlet bank 5.820 m; erased 0 | not converged 0; alternation: width 0.0001, bank 0.0001, energy drop 0.0001 | 20 s
+step law kappa 0.25, supply x 0.5: gap 1 km 0.0324 m, half cells 0.0267 m, ratio 0.82; parts 20, 22
+step law kappa 0.25, supply x 2: gap 1 km 0.0199 m, half cells 0.0135 m, ratio 0.68; parts 8, 8
+=== kappa 0.5
+fill wong_parker: 505 yr in 200 s; parts 542; closings 1; failed solves 28; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 2.946e-03; head floodplain 560.494 m
+  step law 0.5:  100 yr at  138 s: parts 136, closings 1, failed solves 27; head b 89.54 H 0.0000; cells closed 1; least
+fill wilcock_crowe: 146 yr in 212 s; parts 186; closings 0; failed solves 41; least load at a face [m3/s]: in any trial state 1.459e-15, at the end of any step 8.230e-05; head floodplain 527.890 m
+  step law 0.5:  100 yr at  160 s: parts 129, closings 0, failed solves 29; head b 29.83 H 0.0755; cells closed 0; least
+step kappa 0.5 law plain, 3 cells stripped, 1000 yr: formed 3, erased 0; without a channel at the end: []
+did not return in 420 s
+head - | kappa 0.5 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 87; least energy slope / S0 0.0513; outlet bank 4.885 m; erased 0 | not converged 0; alternation: width 0.4109, bank 0.8770, energy drop 0.7693 | 25 s
+head - | kappa 0.5 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw5          | reached 500.00 of 500 yr; parts 105; least energy slope / S0 0.8414; outlet bank 5.821 m; erased 0 | not converged 0; alternation: width 0.0002, bank 0.0002, energy drop 0.0001 | 21 s
+step law kappa 0.5, supply x 0.5: gap 1 km 0.0288 m, half cells 0.0257 m, ratio 0.89; parts 20, 22
+step law kappa 0.5, supply x 2: gap 1 km 0.0183 m, half cells 0.0131 m, ratio 0.72; parts 8, 8
+=== kappa 0.75
+fill wong_parker: 922 yr in 200 s; parts 945; closings 2; failed solves 14; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 584.488 m
+  step law 0.75:  100 yr at   83 s: parts 123, closings 2, failed solves 14; head b 89.52 H 0.0000; cells closed 2; leas
+fill wilcock_crowe: 27 yr in 223 s; parts 93; closings 1; failed solves 62; least load at a face [m3/s]: in any trial state 9.613e-24, at the end of any step 1.100e-04; head floodplain 512.276 m
+step kappa 0.75 law plain, 3 cells stripped, 1000 yr: formed 3, erased 0; without a channel at the end: []
+did not return in 420 s
+head - | kappa 0.75 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 131; least energy slope / S0 0.0514; outlet bank 4.884 m; erased 0 | not converged 0; alternation: width 0.4670, bank 0.9343, energy drop 0.7919 | 86 s
+head - | kappa 0.75 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw5          | reached 500.00 of 500 yr; parts 111; least energy slope / S0 0.7765; outlet bank 0.000 m; erased 2 | not converged 0; alternation: width 1.5000, bank 1.5000, energy drop 0.3410 | 34 s
+step law kappa 0.75, supply x 0.5: gap 1 km 0.0251 m, half cells 0.0248 m, ratio 0.99; parts 19, 22
+step law kappa 0.75, supply x 2: gap 1 km 0.0166 m, half cells 0.0126 m, ratio 0.76; parts 8, 8
+=== kappa 1
+fill wong_parker: 1126 yr in 200 s; parts 1162; closings 3; failed solves 27; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 600.504 m
+  step law 1:  100 yr at  115 s: parts 136, closings 3, failed solves 27; head b 89.49 H 0.0000; cells closed 3; least l
+fill wilcock_crowe: 942 yr in 200 s; parts 958; closings 4; failed solves 13; least load at a face [m3/s]: in any trial state 3.168e-29, at the end of any step 5.418e-08; head floodplain 569.560 m
+  step law 1:  100 yr at   92 s: parts 116, closings 3, failed solves 13; head b 0.00 H 0.0000; cells closed 3; least lo
+step kappa 1 law plain, 3 cells stripped, 1000 yr: formed 3, erased 0; without a channel at the end: []
+did not return in 420 s
+head - | kappa 1 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw025        | reached 20.00 of 20 yr; parts 122; least energy slope / S0 0.0514; outlet bank 4.884 m; erased 0 | not converged 0; alternation: width 0.5961, bank 1.6872, energy drop 0.7674 | 54 s
+head - | kappa 1 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | bw5          | reached 500.00 of 500 yr; parts 106; least energy slope / S0 0.8448; outlet bank 5.798 m; erased 0 | not converged 0; alternation: width 0.0011, bank 0.0008, energy drop 0.0002 | 23 s
+step law kappa 1, supply x 0.5: gap 1 km 0.0215 m, half cells 0.0239 m, ratio 1.11; parts 19, 22
+step law kappa 1, supply x 2: gap 1 km 0.0149 m, half cells 0.0122 m, ratio 0.82; parts 8, 8

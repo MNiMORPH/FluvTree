@@ -1,0 +1,11 @@
+  step law 1:    5 yr at   21 s: parts 24, closings 2, failed solves 10; head b 89.49 H 0.0000; cells closed 2; least load at a face in any trial state 0.000e+00
+  step law 1:   10 yr at   22 s: parts 29, closings 2, failed solves 10; head b 89.49 H 0.0000; cells closed 2; least load at a face in any trial state 0.000e+00
+  step law 1:   20 yr at   52 s: parts 47, closings 3, failed solves 18; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+  step law 1:   40 yr at   93 s: parts 74, closings 3, failed solves 25; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+  step law 1:   60 yr at  103 s: parts 95, closings 3, failed solves 26; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+  step law 1:   80 yr at  108 s: parts 115, closings 3, failed solves 26; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+  step law 1:  100 yr at  115 s: parts 136, closings 3, failed solves 27; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+  step law 1:  150 yr at  122 s: parts 186, closings 3, failed solves 27; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+  step law 1:  300 yr at  140 s: parts 336, closings 3, failed solves 27; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+  step law 1: 1000 yr at  195 s: parts 1036, closings 3, failed solves 27; head b 89.49 H 0.0000; cells closed 3; least load at a face in any trial state 0.000e+00
+step law 1, law wong_parker: 1126 yr in 200 s; parts 1162; closings 3; failed solves 27; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 0.000e+00; head floodplain 600.504 m

@@ -740,3 +740,37 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   follows one trajectory (5 yr at 35 parts, 28 failed solves in every run) and reached 431 yr in the
   earlier batch and 28 yr in this one. Not diagnosed: the failed solves of the law face under Wilcock and
   Crowe (year 2 of the fill case takes 12 parts at kappa 0).
+- 2026-12-02, night. AW: diagnose the weighting; diagnose the failed solves under Wilcock and Crowe; merge
+  into a way forward. Law face, standard step throughout.
+  (1) Weighting, plain ratios (`weighting_sweep_output.txt`; kappa -1, -0.5, 0, 0.25, 0.5, 0.75, 1). Gap to
+  the base model on 1-km cells, supply x 0.5: 0.0501, 0.0431, 0.0359, 0.0324, 0.0288, 0.0251, 0.0215 m;
+  supply x 2: 0.0291, 0.0253, 0.0217, 0.0199, 0.0183, 0.0166, 0.0149 m (the default, centered with face
+  sections: 0.0548 m at x 0.5). On half cells the gap falls less than in proportion (ratio 0.62 to 1.11 at
+  x 0.5). Small-step run: every step in one part at kappa <= 0.25 (width alternation 0.065 to 0.068 up to
+  kappa 0, 0.19 at 0.25); no return in 420 s at 0.5, 0.75, 1. Tributary (3 cells stripped, 1,000 yr): cells
+  59, 60, 61 without a channel at kappa -1; none at every other. Backwater, 5-yr steps to 500 yr: a channel
+  erased at kappa -1 (1) and 0.75 (2), none at the others. Gravel fill, 200 s, years reached | failed
+  solves: Wong and Parker 33 | 100, 20 | 95, 642 | 16, 59 | 44, 505 | 28, 922 | 14, 1,126 | 27; Wilcock and
+  Crowe 27 | 80, 27 | 74, 319 | 34, 148 | 42, 146 | 41, 27 | 62, 942 | 13: not monotone in kappa.
+  (2) Failed solves under Wilcock and Crowe (agent; `wc_diagnosis/REPORT.md`, numbers UNVERIFIED by me
+  beyond what (3) reruns): the head channel fills to a bank of 1 to 4 mm and its width falls to the least
+  width (45.69 m to 0.00967 m in one evaluation); the face width below the next cell, own times
+  (below / above)^(1/4) at kappa 0, grows by 9.8 to 102 times, the face carries 25 to 114 times the cell's
+  load, the Jacobian's condition number goes from 2.1e5 to 1.3e11 and the line search gives out. Of 15
+  failing solves restarted from their saved states, 0 converge as built and 15 with any change to the width
+  rule alone; 3 with hydraulic radius and slopes carried linearly; 0 with the floodplain depth changed.
+  Jacobian accurate (2.3e-4 against 1.05e2); no refused trial states. Only kappa 1 has no ratio to the cell
+  above, which is what (1) shows.
+  (3) Remedy, `_face_ratio`: each ratio of two cells written as twice the one over their sum (the same to
+  first order, never more than 2). On every carried quantity (`"bounded"`, `weighting_sweep_bounded_output.txt`):
+  worse; gap at supply x 2 0.077 to 0.090 m, Wong and Parker fill 27 to 69 yr at kappa <= 0.5. On the widths
+  alone (`"bounded_width"`, now the setting; `bounded_width_output.txt`), kappa 0: Wilcock and Crowe fill
+  1,707 yr in 200 s, 12 failed solves (plain ratios 319 yr, 34; linear three-cell face 612 yr, 13 and default
+  594 yr, 10 in the earlier batch of 14 runs); tributary formed 3, erased 0, none without a channel;
+  backwater 500 yr erased 0, alternation 0.0001; small-step run in whole steps; gap 0.0326 m (x 0.5),
+  0.0259 m (x 2). Kappa -0.5: Wilcock and Crowe 1,654 yr, 7 failed; tributary leaves cells 59, 61.
+  Wong and Parker (sharp threshold) with the bounded widths: 35 yr, 168 failed solves, 26 closings at
+  kappa 0 (plain ratios: 642 yr, 16, 2 closings); not diagnosed. Across all the fill runs the ones that
+  stall are the ones with many closings (7 to 29) or, under Wilcock and Crowe with plain ratios, none.
+  Not run: the tapered Wong and Parker law and Parker (1990) with the bounded widths; the full test of
+  the refinement ratio; the 31-cell tributary.
