@@ -1,0 +1,32 @@
+w_linear                   | state_wc_law_k0_y2_s12.npz       | dt 0.25429 yr | iterations 14 | converged True  | residual 6.36e-07 | 0.5 s
+w_linear                   | state_wc_law_k0_y2_s14.npz       | dt 0.25429 yr | iterations 14 | converged True  | residual 7.18e-07 | 0.4 s
+w_linear                   | state_wc_law_k0_y2_s15.npz       | dt 0.12715 yr | iterations 12 | converged True  | residual 8.09e-07 | 0.4 s
+w_linear                   | state_wc_law_k0_y2_s17.npz       | dt 0.12715 yr | iterations 12 | converged True  | residual 5.36e-07 | 0.4 s
+w_linear                   | state_wc_law_k0_y2_s18.npz       | dt 0.063574 yr | iterations 12 | converged True  | residual 6.49e-07 | 0.3 s
+w_linear                   | state_wc_law_k0_y2_s20.npz       | dt 0.063574 yr | iterations  9 | converged True  | residual 9.13e-07 | 0.3 s
+w_linear                   | state_wc_law_k0_y2_s22.npz       | dt 0.063574 yr | iterations  9 | converged True  | residual 6.64e-07 | 0.3 s
+w_linear                   | state_wc_law_k0_y2_s24.npz       | dt 0.063574 yr | iterations 11 | converged True  | residual 5.07e-07 | 0.3 s
+w_linear                   | state_wc_law_k0_y2_s9.npz        | dt 1 yr | iterations 20 | converged True  | residual 8.75e-07 | 0.7 s
+w_linear                   | state_wc_law_k0_y3_s30.npz       | dt 0.50859 yr | iterations  4 | converged True  | residual 4.36e-07 | 0.1 s
+w_linear                   | state_wc_law_k0_y3_s32.npz       | dt 0.50859 yr | iterations  5 | converged True  | residual 2.17e-10 | 0.1 s
+w_linear                   | state_wc_law_k0_y3_s34.npz       | dt 0.49141 yr | iterations  4 | converged True  | residual 6.28e-09 | 0.1 s
+w_linear                   | state_wc_law_k0_y4_s37.npz       | dt 0.49141 yr | iterations  3 | converged True  | residual 1.51e-07 | 0.1 s
+w_linear                   | state_wc_law_k0_y4_s39.npz       | dt 0.49141 yr | iterations  3 | converged True  | residual 2.24e-07 | 0.1 s
+w_linear                   | state_wc_law_k0_y5_s43.npz       | dt 0.98282 yr | iterations  4 | converged True  | residual 3.17e-07 | 0.1 s
+TOTAL w_linear                   | converged 15 of 15
+rs_linear                  | state_wc_law_k0_y2_s12.npz       | dt 0.25429 yr | iterations 50 | converged False | residual 2.60e-04 | 2.9 s
+rs_linear                  | state_wc_law_k0_y2_s14.npz       | dt 0.25429 yr | iterations 25 | converged False | residual 4.63e-04 | 2.9 s
+rs_linear                  | state_wc_law_k0_y2_s15.npz       | dt 0.12715 yr | iterations 50 | converged False | residual 2.06e-04 | 2.5 s
+rs_linear                  | state_wc_law_k0_y2_s17.npz       | dt 0.12715 yr | iterations 50 | converged False | residual 1.85e-04 | 2.4 s
+rs_linear                  | state_wc_law_k0_y2_s18.npz       | dt 0.063574 yr | iterations 50 | converged False | residual 6.25e-05 | 2.4 s
+rs_linear                  | state_wc_law_k0_y2_s20.npz       | dt 0.063574 yr | iterations 50 | converged False | residual 8.08e-05 | 2.4 s
+rs_linear                  | state_wc_law_k0_y2_s22.npz       | dt 0.063574 yr | iterations 50 | converged False | residual 7.23e-05 | 2.4 s
+rs_linear                  | state_wc_law_k0_y2_s24.npz       | dt 0.063574 yr | iterations 50 | converged False | residual 5.88e-05 | 2.3 s
+rs_linear                  | state_wc_law_k0_y2_s9.npz        | dt 1 yr | iterations 41 | converged False | residual 1.49e-03 | 2.7 s
+rs_linear                  | state_wc_law_k0_y3_s30.npz       | dt 0.50859 yr | iterations 10 | converged True  | residual 3.93e-08 | 0.3 s
+rs_linear                  | state_wc_law_k0_y3_s32.npz       | dt 0.50859 yr | iterations 50 | converged False | residual 6.11e-04 | 2.2 s
+rs_linear                  | state_wc_law_k0_y3_s34.npz       | dt 0.49141 yr | iterations 50 | converged False | residual 3.51e-04 | 1.9 s
+rs_linear                  | state_wc_law_k0_y4_s37.npz       | dt 0.49141 yr | iterations  3 | converged False | residual 9.63e-04 | 0.2 s
+rs_linear                  | state_wc_law_k0_y4_s39.npz       | dt 0.49141 yr | iterations  7 | converged True  | residual 5.33e-10 | 0.2 s
+rs_linear                  | state_wc_law_k0_y5_s43.npz       | dt 0.98282 yr | iterations 10 | converged True  | residual 1.41e-10 | 0.2 s
+TOTAL rs_linear                  | converged 3 of 15

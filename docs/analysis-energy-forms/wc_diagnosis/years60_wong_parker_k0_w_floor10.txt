@@ -1,0 +1,11 @@
+  w_floor10, law wong_parker, kappa 0: year 1: parts 17, solves 25, failed 8 (first state refused 0), Newton iterations 273, cells without a channel 1, head H 0.0000 b 89.574, 6 s
+  w_floor10, law wong_parker, kappa 0: year 2: parts 19, solves 27, failed 8 (first state refused 0), Newton iterations 279, cells without a channel 1, head H 0.0000 b 89.574, 6 s
+  w_floor10, law wong_parker, kappa 0: year 3: parts 20, solves 28, failed 8 (first state refused 0), Newton iterations 283, cells without a channel 1, head H 0.0000 b 89.574, 6 s
+  w_floor10, law wong_parker, kappa 0: year 6: parts 49, solves 72, failed 23 (first state refused 0), Newton iterations 782, cells without a channel 2, head H 0.0000 b 89.574, 30 s
+  w_floor10, law wong_parker, kappa 0: year 10: parts 53, solves 76, failed 23 (first state refused 0), Newton iterations 794, cells without a channel 2, head H 0.0000 b 89.574, 30 s
+  w_floor10, law wong_parker, kappa 0: year 20: parts 80, solves 121, failed 41 (first state refused 0), Newton iterations 1404, cells without a channel 3, head H 0.0000 b 89.574, 66 s
+  w_floor10, law wong_parker, kappa 0: year 30: parts 105, solves 159, failed 54 (first state refused 0), Newton iterations 1934, cells without a channel 3, head H 0.0000 b 89.574, 96 s
+  w_floor10, law wong_parker, kappa 0: year 40: parts 492, solves 856, failed 364 (first state refused 0), Newton iterations 11424, cells without a channel 3, head H 0.0000 b 0.000, 421 s
+  w_floor10, law wong_parker, kappa 0: year 50: parts 1207, solves 2146, failed 939 (first state refused 0), Newton iterations 27201, cells without a channel 4, head H 0.0000 b 0.000, 937 s
+  w_floor10, law wong_parker, kappa 0: year 60: parts 1920, solves 3411, failed 1491 (first state refused 0), Newton iterations 41027, cells without a channel 5, head H 2.0456 b 211.817, 1318 s
+FINAL w_floor10, law wong_parker, kappa 0: 60 yr: parts 1920, solves 3411, failed 1491 (first state refused 0), Newton iterations 41027, cells without a channel 5, max z_t 531.7655 m, least face load in any trial state 0.000e+00 m3/s, 1318 s

@@ -1,0 +1,8 @@
+  w_linear, law wilcock_crowe, kappa -1: year 1: parts 7, solves 12, failed 5 (first state refused 0), Newton iterations 267, cells without a channel 0, head H 0.0012 b 36.875, 13 s
+  w_linear, law wilcock_crowe, kappa -1: year 2: parts 10, solves 16, failed 6 (first state refused 0), Newton iterations 330, cells without a channel 1, head H 0.0000 b 0.000, 17 s
+  w_linear, law wilcock_crowe, kappa -1: year 3: parts 12, solves 18, failed 6 (first state refused 0), Newton iterations 342, cells without a channel 1, head H 0.0000 b 0.000, 17 s
+  w_linear, law wilcock_crowe, kappa -1: year 6: parts 15, solves 21, failed 6 (first state refused 0), Newton iterations 357, cells without a channel 1, head H 0.0000 b 0.000, 18 s
+  w_linear, law wilcock_crowe, kappa -1: year 10: parts 19, solves 25, failed 6 (first state refused 0), Newton iterations 369, cells without a channel 1, head H 0.0000 b 0.000, 18 s
+  w_linear, law wilcock_crowe, kappa -1: year 20: parts 37, solves 52, failed 15 (first state refused 0), Newton iterations 632, cells without a channel 1, head H 0.0000 b 0.000, 45 s
+  w_linear, law wilcock_crowe, kappa -1: year 30: parts 48, solves 63, failed 15 (first state refused 0), Newton iterations 680, cells without a channel 2, head H 0.0000 b 0.000, 47 s
+FINAL w_linear, law wilcock_crowe, kappa -1: 30 yr: parts 48, solves 63, failed 15 (first state refused 0), Newton iterations 680, cells without a channel 2, max z_t 513.4131 m, least face load in any trial state 4.701e-23 m3/s, 47 s

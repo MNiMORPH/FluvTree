@@ -1,0 +1,27 @@
+law wong_parker, energy step, face law, kappa 0
+year 1: parts 17 (cum 17), solves cum 25, failed cum 8, closed 1, 15 s
+phi = Shields stress / reference stress 0.036 (Wilcock and Crowe: branches meet at 1.35); over = h - H [m]; yF = floodplain depth carried to the face [m]; _F = at the face below the cell (my recomputation of the carried arguments; loads are the solver's own _faces)
+cell |    h       H        b     over  |  Rc     S_ch    phi  | phi_F   yF    | Qc cell   Qf cell  | Qc face   Qf face  | (face)/(own)
+  0  | 0.1614 0.0000   89.576 +0.1614 | 0.1614 0.01599 1.4485 | 1.5741 -1.0651 | 1.013e-03 4.640e-03 | 1.013e-03 4.640e-03 | 1.0000
+  1  | 0.8073 3.0989   70.370 -2.2916 | 0.8073 0.00378 1.7104 | 1.7926 -2.6459 | 7.748e-03 0.000e+00 | 7.748e-03 0.000e+00 | 1.0000
+  2  | 0.7809 2.0364   72.371 -1.2556 | 0.7809 0.00399 1.7477 | 1.7603 -0.8228 | 9.332e-03 0.000e+00 | 1.018e-02 0.000e+00 | 1.0906
+  3  | 0.7029 1.2635   81.522 -0.5606 | 0.7029 0.00446 1.7604 | 1.7660 -0.3007 | 1.105e-02 0.000e+00 | 1.183e-02 0.000e+00 | 1.0705
+  4  | 0.6621 0.8779   87.170 -0.2158 | 0.6621 0.00476 1.7700 | 1.7737 -0.0929 | 1.227e-02 0.000e+00 | 1.275e-02 0.000e+00 | 1.0393
+  5  | 0.6438 0.7130   89.947 -0.0692 | 0.6438 0.00491 1.7751 | 1.7769 -0.0195 | 1.290e-02 0.000e+00 | 1.313e-02 0.000e+00 | 1.0178
+  6  | 0.6366 0.6538   91.072 -0.0171 | 0.6366 0.00497 1.7772 | 1.7779 -0.0005 | 1.316e-02 0.000e+00 | 1.325e-02 0.000e+00 | 1.0067
+  7  | 0.6343 0.6368   91.446 -0.0025 | 0.6343 0.00499 1.7779 | 1.7781 +0.0019 | 1.325e-02 0.000e+00 | 1.328e-02 0.000e+00 | 1.0021
+year 2: parts 2 (cum 19), solves cum 27, failed cum 8, closed 1, 16 s
+year 3: parts 1 (cum 20), solves cum 28, failed cum 8, closed 1, 16 s
+year 4: parts 3 (cum 23), solves cum 33, failed cum 10, closed 1, 37 s
+year 5: parts 1 (cum 24), solves cum 34, failed cum 10, closed 1, 37 s
+year 6: parts 1 (cum 25), solves cum 35, failed cum 10, closed 2, 38 s
+phi = Shields stress / reference stress 0.036 (Wilcock and Crowe: branches meet at 1.35); over = h - H [m]; yF = floodplain depth carried to the face [m]; _F = at the face below the cell (my recomputation of the carried arguments; loads are the solver's own _faces)
+cell |    h       H        b     over  |  Rc     S_ch    phi  | phi_F   yF    | Qc cell   Qf cell  | Qc face   Qf face  | (face)/(own)
+  0  | 0.1610 0.0000   89.576 +0.1610 | 0.1610 0.01613 1.4578 | 1.4019 +0.1637 | 1.209e-03 5.537e-03 | 1.209e-03 5.537e-03 | 1.0000
+  1  | 0.1665 0.0000    0.470 +0.1665 | 0.1665 0.01443 1.3483 | 1.4098 -0.4776 | 0.000e+00 0.000e+00 | 0.000e+00 0.000e+00 | nan
+  2  | 0.7975 3.2129   70.714 -2.4154 | 0.7975 0.00389 1.7428 | 1.8569 -2.8818 | 8.939e-03 0.000e+00 | 4.639e-02 0.000e+00 | 5.1896
+  3  | 0.8320 2.5310   67.398 -1.6990 | 0.8320 0.00372 1.7377 | 1.7396 -1.3317 | 8.342e-03 0.000e+00 | 8.556e-03 0.000e+00 | 1.0256
+  4  | 0.7506 1.6967   75.714 -0.9461 | 0.7506 0.00416 1.7508 | 1.7570 -0.6430 | 9.884e-03 0.000e+00 | 1.066e-02 0.000e+00 | 1.0787
+  5  | 0.6938 1.1802   82.721 -0.4864 | 0.6938 0.00453 1.7624 | 1.7672 -0.3100 | 1.131e-02 0.000e+00 | 1.192e-02 0.000e+00 | 1.0546
+  6  | 0.6633 0.9038   86.995 -0.2405 | 0.6633 0.00475 1.7699 | 1.7728 -0.1480 | 1.223e-02 0.000e+00 | 1.261e-02 0.000e+00 | 1.0305
+  7  | 0.6480 0.7640   89.300 -0.1161 | 0.6480 0.00488 1.7740 | 1.7755 -0.0697 | 1.275e-02 0.000e+00 | 1.296e-02 0.000e+00 | 1.0158

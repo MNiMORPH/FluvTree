@@ -1,0 +1,11 @@
+  w_own, law wong_parker, kappa 0: year 1: parts 17, solves 25, failed 8 (first state refused 0), Newton iterations 279, cells without a channel 1, head H 0.0000 b 89.556, 6 s
+  w_own, law wong_parker, kappa 0: year 2: parts 19, solves 27, failed 8 (first state refused 0), Newton iterations 286, cells without a channel 1, head H 0.0000 b 89.556, 7 s
+  w_own, law wong_parker, kappa 0: year 3: parts 20, solves 28, failed 8 (first state refused 0), Newton iterations 290, cells without a channel 1, head H 0.0000 b 89.556, 7 s
+  w_own, law wong_parker, kappa 0: year 6: parts 28, solves 39, failed 11 (first state refused 0), Newton iterations 530, cells without a channel 2, head H 0.0000 b 89.556, 18 s
+  w_own, law wong_parker, kappa 0: year 10: parts 32, solves 43, failed 11 (first state refused 0), Newton iterations 542, cells without a channel 2, head H 0.0000 b 89.556, 18 s
+  w_own, law wong_parker, kappa 0: year 20: parts 44, solves 57, failed 13 (first state refused 0), Newton iterations 722, cells without a channel 3, head H 0.0000 b 89.556, 25 s
+  w_own, law wong_parker, kappa 0: year 30: parts 55, solves 69, failed 14 (first state refused 0), Newton iterations 842, cells without a channel 3, head H 0.0000 b 89.556, 31 s
+  w_own, law wong_parker, kappa 0: year 40: parts 653, solves 1134, failed 481 (first state refused 0), Newton iterations 14697, cells without a channel 6, head H 0.0000 b 156.501, 509 s
+  w_own, law wong_parker, kappa 0: year 50: parts 1280, solves 2229, failed 949 (first state refused 0), Newton iterations 27802, cells without a channel 4, head H 0.4636 b 205.974, 933 s
+  w_own, law wong_parker, kappa 0: year 60: parts 2034, solves 3588, failed 1554 (first state refused 0), Newton iterations 42935, cells without a channel 4, head H 0.0000 b 162.318, 1338 s
+FINAL w_own, law wong_parker, kappa 0: 60 yr: parts 2034, solves 3588, failed 1554 (first state refused 0), Newton iterations 42935, cells without a channel 4, max z_t 535.5675 m, least face load in any trial state 0.000e+00 m3/s, 1338 s
