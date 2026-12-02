@@ -27,6 +27,27 @@ What AW has asked for next, in his order: the sand-bed river with the same recip
 relaxation; the realistic case has no independent target but its own steady state; `AUDIT-decisions-vs-code.md`
 items 5 and 7.
 
+### Added 2026-11-30 to 2026-12-02 (the defaults above are unchanged)
+
+- **2026-11-30:** the sand river runs with the same recipe, and confluences work (`analysis-confluence/`,
+  `tests/test_dynamic_confluence.py`).
+- **The sand backwater (AW's first target) and the energy equation.** Under the default (energy slope at a
+  center from the node above to the node below; sediment through a face section) the sand backwater stalls on
+  an alternation of the energy line. Trial options in the solver, all off: `_energy_form` ("centered",
+  default; "step", the standard step; "blend"), `_face_rule` ("section", default; "centers", the cells' own
+  capacities weighted `_face_upwind`; "upwind2", a three-cell face with `_face_kappa`, `_face_limiter`),
+  `_friction_weight`, `_allow_rising_energy`. Literature (four agent reports): `analysis-solver-literature/`.
+  Runs and probes: `analysis-energy-forms/`. Tests of the three-cell face: `tests/test_three_cell_face.py`.
+- **What is known (Log of 2026-12-02 in the checklist has every number):** the standard step with the mean of
+  two cells at the face is close to singular where banks respond within a step (channel shape is then left to
+  the energy equation and needs its condition at the head). The standard step with the three-cell face
+  (kappa -1 or 0, no limiter) is well conditioned, returns from all six cases and from the gravel fill case
+  (2,000 yr), and is closer to the base model than the default (gravel 0.058 m against 0.149 m).
+- **Open there, for AW:** whether to make the standard step with the three-cell face the default; my three
+  choices in it (mean of two cells at heads and confluences, the cell's own load beside a channel-less cell,
+  only Qc and Qf extrapolated); negative face loads in trial states of gravel near its threshold of motion
+  (the two limiters tried both break the small-step run); lone channel-less cells near the backwater's outlet.
+
 ## Why this work exists
 
 AW wants FluvTree to (1) honor valley walls for any river type, (2) compute backwater, and (3) let the channel
