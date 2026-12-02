@@ -375,6 +375,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the capacity jumps from cell to cell). Where a cell has not exactly one cell
         # above it (a head, a confluence), a is taken as b.
         self._face_kappa = -1.0
+        self._face_plain_beside_closed = True
+        self._refuse_negative_loads = True
         self._face_limiter = "none"         # "none" | "van_albada" | "bounded"
         # (load)^2 [m^6 s^-2] below which the van Albada mean of a and b goes
         # over to their plain mean, and the bounded one to nothing
@@ -787,7 +789,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             up = self._up_one[i]
             one = up >= 0
             upc = np.where(one, up, i)
-            plain = closed[i] | closed[dn] | closed[upc]
+            plain = (closed[i] | closed[dn] | closed[upc]) & self._face_plain_beside_closed
             sf = {k: s[k].copy() for k in self._face_keys}
             slope = {}
             for k in ("Qc", "Qf"):
@@ -951,6 +953,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                            and self._face_rule != "section"):
             return None, s, None
         sf, dF = self._faces(h, H, b, s, S_face, d if jacobian else None)
+        # nor a negative load at a face: the three-cell face can give one at a
+        # trial state where the capacity falls by orders of magnitude from one
+        # cell to the next (gravel near its threshold of motion); the solve
+        # then takes a shorter step towards that state (AW, 2026-12-02)
+        # (the whole load; the channel's and the floodplain's apart only where
+        # they are used apart, under the Rouse partition)
+        if self._refuse_negative_loads and (
+                np.any(sf["Qc"] + sf["Qf"] < 0) or (
+                    self.sediment_partition != "capacity"
+                    and (np.any(sf["Qc"] < 0) or np.any(sf["Qf"] < 0)))):
+            return None, s, None
         a = self._arriving(sf, s["share"])
         Q_in, Qf_in = a["Q_in"], a["Qf_in"]
         back, keep, leaves, capped, out = (a[k] for k in (

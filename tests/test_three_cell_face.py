@@ -14,6 +14,7 @@ import warnings
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "docs",
                                 "analysis-stage2-benchmark"))
 from rivers import RIVERS, YR, net, k_w_for_widening_time    # noqa: E402
@@ -156,3 +157,25 @@ def test_beside_a_cell_without_a_channel_the_cells_own_load_crosses_the_face():
     np.testing.assert_allclose(sf["Qc"][4:7], c[4:7], rtol=0, atol=0)
     np.testing.assert_allclose(sf["Qc"][7], 1.5 * c[7] - 0.5 * c[6], rtol=1e-13)
     assert abs(sf["Qc"][7] - c[7]) > 1e-9 * c[7]
+
+
+def test_a_trial_state_with_a_negative_face_load_is_refused():
+    """The overbank gravel state of test_capacity_partition.py, whose loads change
+    by orders of magnitude from cell to cell: the three-cell face gives a
+    negative load somewhere. Expected: the system returns no residual there
+    (the solve then shortens its step towards such a state), and with
+    ``_refuse_negative_loads`` off it returns one."""
+    from test_capacity_partition import _solver, _overbank
+    s = _solver(Xi=0.01)
+    s._energy_form, s._face_rule = "step", "upwind2"
+    n = s._n
+    x = _overbank(s)
+    zt, zf, h = x[:n], x[n:2 * n], x[2 * n:]
+    s._closed_fixed = np.zeros(n, bool)
+    sec = s._section(h, zf - zt, s.b)
+    faces, _ = s._faces(h, zf - zt, s.b, sec, s._face_slope(zt, sec))
+    assert np.min(faces["Qc"] + faces["Qf"]) < 0
+    old = (s.z_t, s.z_f, s.b)
+    assert s._system(zt, zf, h, s.b, *old, 0.01 * YR, False)[0] is None
+    s._refuse_negative_loads = False
+    assert s._system(zt, zf, h, s.b, *old, 0.01 * YR, False)[0] is not None

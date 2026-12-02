@@ -1,5 +1,8 @@
 """
-Sediment crosses the face between two cells at the capacity of the section there
+The face-section rule with the centered energy slope, an option of the solver
+since 2026-12-02 (``_face_rule = "section"``, ``_energy_form = "centered"``; the
+default is the standard step with the three-cell face, tests/test_three_cell_face.py):
+sediment crosses the face between two cells at the capacity of the section there
 (``EvolvingChannelSolver._faces``; AW, 2026-11-28).
 
 The state of a cell is that of its center, and the channel changes continuously
@@ -19,8 +22,10 @@ from test_dynamic_against_base import RIVERS, YR, net, k_w_for_widening_time
 
 def _sand_solver(Xi=1.0):
     r = RIVERS["sand"]
-    return EvolvingChannelSolver(net(r, 2.0), r["c"], Xi=Xi,
-                                 k_w=k_w_for_widening_time(r, 1e-6))
+    s = EvolvingChannelSolver(net(r, 2.0), r["c"], Xi=Xi,
+                              k_w=k_w_for_widening_time(r, 1e-6))
+    s._energy_form, s._face_rule = "centered", "section"
+    return s
 
 
 def _uneven_state(s):
