@@ -1,0 +1,8 @@
+  w_mean2, law wilcock_crowe, kappa 0: year 1: parts 4, solves 8, failed 4 (first state refused 0), Newton iterations 171, cells without a channel 0, head H 0.0040 b 78.066, 8 s
+  w_mean2, law wilcock_crowe, kappa 0: year 2: parts 5, solves 9, failed 4 (first state refused 0), Newton iterations 190, cells without a channel 1, head H 0.0000 b 0.000, 9 s
+  w_mean2, law wilcock_crowe, kappa 0: year 3: parts 6, solves 10, failed 4 (first state refused 0), Newton iterations 194, cells without a channel 1, head H 0.0000 b 0.000, 9 s
+  w_mean2, law wilcock_crowe, kappa 0: year 6: parts 9, solves 13, failed 4 (first state refused 0), Newton iterations 210, cells without a channel 1, head H 0.0000 b 0.000, 10 s
+  w_mean2, law wilcock_crowe, kappa 0: year 10: parts 13, solves 17, failed 4 (first state refused 0), Newton iterations 222, cells without a channel 1, head H 0.0000 b 0.000, 10 s
+  w_mean2, law wilcock_crowe, kappa 0: year 20: parts 34, solves 48, failed 14 (first state refused 0), Newton iterations 541, cells without a channel 1, head H 0.0000 b 0.000, 40 s
+  w_mean2, law wilcock_crowe, kappa 0: year 30: parts 56, solves 78, failed 22 (first state refused 0), Newton iterations 852, cells without a channel 2, head H 0.0000 b 0.000, 69 s
+FINAL w_mean2, law wilcock_crowe, kappa 0: 30 yr: parts 56, solves 78, failed 22 (first state refused 0), Newton iterations 852, cells without a channel 2, max z_t rise 513.3911 m, 69 s

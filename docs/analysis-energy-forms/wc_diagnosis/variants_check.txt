@@ -1,0 +1,26 @@
+(1) identity with the solver at state_wc_law_k0_y2_s12.npz: max|res difference| 0.000e+00 (max|res| 4.345e-01); max|J difference| 0.000e+00 (max|J| 1.063e+04)
+(2) Jacobian against central differences (eps 1e-6 m) at the starting state moved by smooth waves (z_t 0.05 sin 0.7k, z_f 0.03 cos 0.4k, h x (1 + 0.02 sin(1.3k + 1))), dt 0.25 yr: variant | max|J - D| / max|J|
+  base                       | 4.16e-06
+  w_linear                   | 4.16e-06
+  w_own                      | 4.16e-06
+  w_mean2                    | 4.16e-06
+  rs_linear                  | 4.16e-06
+  fp_own                     | 4.16e-06
+  w_mean2+fp_own             | 4.16e-06
+  w_own+fp_own               | 4.16e-06
+  w_linear+fp_own            | 4.16e-06
+  w_mean2+rs_linear          | 4.16e-06
+  all_linear                 | 4.16e-06
+  w_mean2+rs_linear+fp_own   | 4.16e-06
+(3) the knob bites: at the same uneven state, variant | max|res - res(base)| [m] | max|J - J(base)| | max|J - D| over the entries where J differs from J(base) by more than 1e-9, relative to max|J| there
+  w_linear                   | 4.139e-05 | 4.555e-03 | 2.30e-06 (1082 entries)
+  w_own                      | 1.222e-03 | 7.257e-02 | 2.33e-06 (1203 entries)
+  w_mean2                    | 2.030e-03 | 1.757e-01 | 2.37e-06 (1212 entries)
+  rs_linear                  | 3.707e-03 | 6.732e-01 | 2.56e-06 (1223 entries)
+  fp_own                     | 6.106e-10 | 4.564e-08 | 1.86e-06 (257 entries)
+  w_mean2+fp_own             | 2.030e-03 | 1.757e-01 | 2.37e-06 (1212 entries)
+  w_own+fp_own               | 1.222e-03 | 7.257e-02 | 2.33e-06 (1203 entries)
+  w_linear+fp_own            | 4.139e-05 | 4.555e-03 | 2.30e-06 (1078 entries)
+  w_mean2+rs_linear          | 2.988e-03 | 5.114e-01 | 2.64e-06 (1234 entries)
+  all_linear                 | 3.695e-03 | 6.698e-01 | 2.57e-06 (1225 entries)
+  w_mean2+rs_linear+fp_own   | 2.988e-03 | 5.114e-01 | 2.64e-06 (1234 entries)
