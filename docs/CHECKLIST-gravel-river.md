@@ -644,3 +644,22 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   cells); van Albada is also not positive (-1.1e-3). Their rows of the six cases other than the small-step run
   return (gravel 0.0729 and 0.0739 m). The rows of kappa 1/3, van Albada and the bounded mean in
   `upwind2_output.txt` predate the rule beside channel-less cells; those of kappa -1 and 0 follow it.
+- 2026-12-02, **the gravel law at the threshold of motion** (AW: the negative face loads are "really a problem
+  with the equation and its binary switch at the initiation of motion"; "For now, I would switch to Wilcock
+  and Crowe. It could be good in the future to get the Meyer-Peter-Mueller equation running, and that might
+  take some modifications."). `analysis-energy-forms/fill_gravel.py` now takes the law (environment LAW) and
+  reports the least face load at the end of every step as well as in any trial state;
+  `fill_<law>_<form>_<rule>_<kappa>.txt`. Gravel fill case, nine runs side by side, budget 240 s each (years
+  reached; failed solves; least face load in a trial state; at the end of a step [m3/s]). Wilcock and Crowe:
+  default 1,017 yr; 14; 2.8e-10; 1.4e-3. Three-cell kappa -1: 1,056 yr; 15; -3.3e-4; 8.9e-5. Kappa 0: 965 yr;
+  13; -2.7e-5; 1.1e-4. Tapered Wong and Parker: default 2,000 yr; 16; 2.6e-4; 9.8e-3. Kappa -1: 1,231 yr; 16;
+  -7.9e-3; 9.2e-4. Kappa 0: 2,000 yr; 17; -3.5e-2; 8.5e-4. Parker (1990): default 99 yr; 34; 1.9e-10; 8.4e-4.
+  Kappa -1: 872 yr; 8; -3.3e-2; 4.8e-4. Kappa 0: did not pass 60 yr (24 failed solves, least trial load
+  -2.9e+1). No state at the end of a step held a negative face load in any run that returned. Wilcock and
+  Crowe makes the negative trial loads smaller and does not remove them. The supply is twice the initial
+  section's load under each law, so the three laws do not fill the same river. The closure's default law
+  (Wong and Parker, for the comparison with GRLP) is unchanged; the dynamic gravel runs are to use
+  `transport_law="wilcock_crowe"` for now.
+  **Held for later (AW):** Meyer-Peter and Mueller (Wong and Parker) running in the dynamic model, which may
+  need changes. My untested proposal for it: take the stress, not the load, to the face and apply the law
+  there, so that a face load cannot be negative.

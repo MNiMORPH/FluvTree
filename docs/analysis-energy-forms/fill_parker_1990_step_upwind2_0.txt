@@ -1,0 +1,5 @@
+  step upwind2 0:    5 yr at   11 s: parts 10, closings 2, failed solves 5; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -1.496e-03
+  step upwind2 0:   10 yr at   13 s: parts 15, closings 2, failed solves 5; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -1.496e-03
+  step upwind2 0:   20 yr at   16 s: parts 25, closings 3, failed solves 5; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -6.063e-03
+  step upwind2 0:   40 yr at   22 s: parts 45, closings 4, failed solves 5; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state -4.176e-02
+  step upwind2 0:   60 yr at  115 s: parts 83, closings 4, failed solves 24; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state -2.890e+01
