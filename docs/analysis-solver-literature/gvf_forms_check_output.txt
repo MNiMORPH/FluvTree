@@ -1,0 +1,25 @@
+normal depth 4.4960 m, outlet depth 7.6 m, S0 0.00015, q 5.0 m2/s, n 0.03
+
+L = 2000 m, N = 100 cells; L*kappa from 0.0230 to 0.2288; smallest drop of E per cell 0.0551 m
+  trapezoid  bed sawtooth 1 cm -> water-surface sawtooth 0.029 cm (converged=True)
+  trapezoid  converged=True  max|h - h_ref| = 5.000e-04 m  alternating part = 1.255e-05 m  |J alt|/|alt| = 1.943e+00  |J smooth|/|smooth| = 2.183e-01
+  upstream   bed sawtooth 1 cm -> water-surface sawtooth 0.077 cm (converged=True)
+  upstream   converged=True  max|h - h_ref| = 4.515e-02 m  alternating part = 4.298e-04 m  |J alt|/|alt| = 2.140e+00  |J smooth|/|smooth| = 2.188e-01
+  centered   bed sawtooth 1 cm -> water-surface sawtooth 1.000 cm (converged=True)
+  centered   converged=True  max|h - h_ref| = 1.005e-03 m  alternating part = 2.547e-05 m  |J alt|/|alt| = 4.697e-01  |J smooth|/|smooth| = 4.367e-01
+
+L = 1000 m, N = 200 cells; L*kappa from 0.0115 to 0.1144; smallest drop of E per cell 0.0268 m
+  trapezoid  bed sawtooth 1 cm -> water-surface sawtooth 0.029 cm (converged=True)
+  trapezoid  converged=True  max|h - h_ref| = 1.256e-04 m  alternating part = 7.974e-07 m  |J alt|/|alt| = 1.946e+00  |J smooth|/|smooth| = 1.092e-01
+  upstream   bed sawtooth 1 cm -> water-surface sawtooth 0.027 cm (converged=True)
+  upstream   converged=True  max|h - h_ref| = 2.291e-02 m  alternating part = 5.649e-05 m  |J alt|/|alt| = 2.044e+00  |J smooth|/|smooth| = 1.093e-01
+  centered   bed sawtooth 1 cm -> water-surface sawtooth 1.000 cm (converged=True)
+  centered   converged=True  max|h - h_ref| = 2.515e-04 m  alternating part = 1.600e-06 m  |J alt|/|alt| = 2.591e-01  |J smooth|/|smooth| = 2.183e-01
+
+L = 500 m, N = 400 cells; L*kappa from 0.0058 to 0.0572; smallest drop of E per cell 0.0132 m
+  trapezoid  bed sawtooth 1 cm -> water-surface sawtooth 0.029 cm (converged=True)
+  trapezoid  converged=True  max|h - h_ref| = 3.139e-05 m  alternating part = 4.998e-08 m  |J alt|/|alt| = 1.947e+00  |J smooth|/|smooth| = 5.459e-02
+  upstream   bed sawtooth 1 cm -> water-surface sawtooth 0.004 cm (converged=True)
+  upstream   converged=True  max|h - h_ref| = 1.155e-02 m  alternating part = 7.226e-06 m  |J alt|/|alt| = 1.996e+00  |J smooth|/|smooth| = 5.462e-02
+  centered   bed sawtooth 1 cm -> water-surface sawtooth 1.000 cm (converged=True)
+  centered   converged=True  max|h - h_ref| = 6.281e-05 m  alternating part = 9.987e-08 m  |J alt|/|alt| = 1.509e-01  |J smooth|/|smooth| = 1.092e-01
