@@ -178,3 +178,55 @@ gap halves with the cell). This is also why a weight of 0.55 cost accuracy on
 the face rule "law" is scaled by theta = 2 (1 - psi) of the reach, with its
 derivatives in the Jacobian (central differences: no larger miss than without
 it, 5e-7 to 4e-6 of a block's largest entry).
+
+## Mobile beds under the two options (plan T6)
+
+Options: `_friction_fit = 10/3` ("fit"), `_inertia_fade = (10, 1)` ("fade").
+m 10, F_T 1 and not the HEC-RAS pair because m 4, F_T 0.8 takes a third of
+the velocity head at Froude 0.6 and moves subcritical answers (gap table
+above: 0.0288 m against 0.0200 m).
+
+**Fixed width, gravel, 1,000-m cells** (`fixed_width_mobile.py`, output
+`fixed_width_mobile_output.txt`; 50 yr in 1-yr steps; change of the thalweg at
+the head, and the finite-volume solver with normal flow, FV):
+
+| Froude | Supply | neither | fit | both | FV |
+|---|---|---|---|---|---|
+| 0.68 | x 0.8 | -1.2052 | -1.2034 | -1.2037 | -1.1992 |
+| 0.68 | x 0.5 | -3.0709 | -3.0656 | -3.0661 | -3.0514 |
+| 1.08 | x 0.8 | -2.2595 | -2.2483 | -2.2489 | -2.2448 |
+| 1.08 | x 0.5 | -5.7457 | -5.7128 | -5.7145 | -5.6972 |
+| 1.37 | x 0.8 | stops at 3 yr | -3.0082 | -3.0086 | -3.0021 |
+| 1.37 | x 0.5 | stops at 0 yr | -7.6291 | -7.6303 | -7.6030 |
+
+With the fitted weight every run is 50 whole steps. The fading takes away the
+warning of supercritical flow (50 to 0) and moves the bed by 0.0003 to
+0.0017 m. Supply x 2 stops in year 0 under all four: at Xi 0.1 the head's bank
+height falls from 0.5881 m to zero in 0.09 yr and a held channel is not erased
+(at Xi 1 the run goes through). That is the question of what a held channel
+does when it fills, not one of the flow.
+
+**Sand backwater, 2,000-m cells** (`sand_backwater_options.py`, output
+`sand_backwater_options_output.txt`; 500 yr in 5-yr steps, width held and
+dynamic): the fitted weight is 0.512 to 0.517 and the mean bed differs from
+the defaults' by 0.0001 m; the fading changes nothing to 0.0001 m.
+
+**Gravel, dynamic width, against the self-formed solver:** the gap table of
+the section above (0.0200 / 0.0254 m with both options against 0.0259 /
+0.0326 m under the defaults).
+
+**Gravel fill case** (`fill_fitted_weight_output.txt`): failed solves by year
+20 (tapered Wong and Parker) 36 under the defaults, 24 with fit, 26 with both;
+by year 60 (Wilcock and Crowe) 12, 12, 13. NOT better, and the head differs:
+floodplain at the head 528.2791 m against 524.8639 m, and 519.5742 m against
+518.1548 m. Refinement (Wilcock and Crowe, 20 yr, cells 1,000 / 500 / 250 m):
+defaults 510.2996 / 509.8486 / 509.6076 m; fit 511.8109 / 510.6797 /
+510.0842 m. Both move towards about 509.4 m as the cells shrink, the fitted
+weight from about 2.5 times as far. Profiles of the mean bed at 20 yr (run by
+hand, not stored): the fill is a mound at the head narrower than a 1-km cell
+(rise at x = 0: 5.4 m on 1,000 m, 8.5 m on 250 m, 8.9 m on 125 m, defaults),
+with a scour below it that shrinks with the cell (at 1 km: -0.29, -0.25,
+-0.13 m) and is deeper under the fitted weight (-1.17 m on 1,000 m, -0.52 m on
+250 m). The same volume is stored in every run (4223.1 m2). Not understood:
+why the fitted weight deepens that scour, at a face between a cell without a
+channel and a cell with one.
