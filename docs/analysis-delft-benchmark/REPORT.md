@@ -390,3 +390,11 @@ of that same final source.
 Check of the installed final release binary on the same 1D test model (scratchpad copy, `run_dflowfm.sh
 --autostartstop dflow1d.mdu`): exit code 0; "simulation period (s) : 86400.0000000000", "total computation
 time (s) : 0.3225868081".
+
+### Correction (added 2026-12-03, from `../analysis-bedchange-benchmark/REPORT.md` section 3)
+
+The morphology smoke test of section 6 is invalid as a result. Its cross-sections carried the bed in each
+location's `shift`, and D-Flow FM's 1D bed update (`m_fm_update_crosssections.f90`) drops the shift (its own
+"TODO"), so the bed was reset toward 0 m from the first step: the reported bed changes (+0.3791 m at 2 km to
++7.92 m at 19.6 km) are that artifact. What section 6 still shows: the morphology input is read and the run
+completes. 1D morphology needs absolute section levels with shift 0.
