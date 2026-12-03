@@ -55,7 +55,7 @@ def score(name, dx, fade, fit):
     s._inertia_fade, s._friction_fit = fade, fit
     s._outlet_fit = True              # the reach to base level as the others
     if os.environ.get("FADEFIT"):     # trial: the fading by cell length over backwater length
-        s._fade_fit = float(os.environ["FADEFIT"])
+        s._fade_fit = "limit" if os.environ["FADEFIT"] == "limit" else float(os.environ["FADEFIT"])
     start, out = s.h.copy(), []
     for f in (1.0, 1.3):
         s.h = f * start
