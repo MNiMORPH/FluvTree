@@ -784,3 +784,14 @@ on a loaded machine, failed solves new against old defaults: tapered Wong and Pa
 1990 31 against 8; sharp Wong and Parker 32; Wilcock and Crowe 12 (258 yr). Not diagnosed. Found on the way:
 a fixed-width start with flow over low banks took the in-bank depth (fixed, 29b9542); the standard step has
 no answer where normal flow is supercritical, and nothing detects that.
+
+**2026-12-03, evening. Devices of the outside codes, tried.** Record with every number:
+`analysis-outside-lessons/README.md`. Gravel fill case, failed solves by year 20 (tapered Wong and Parker) and
+by year 60 (Wilcock and Crowe): defaults 36, 12; friction weight 0.55: 20, 10 (gap to the base model 0.1233 m
+against 0.0259 m); donor-cell face 6, 10 (gap 0.9440 m); kappa -1: 8, 19; no velocity head 7, 4; tapered bank
+threshold 28, 4; steps of 0.1 yr 11, 15; cells of 250 and 100 m (W-P) 30, 75; pseudo-time and damped steps 36,
+36; erasing a channel that Newton's step would close and solving again: stops in the supercritical error.
+Where the solves fail, the head has no channel and the flow over the floor is at critical flow (least dE/dh,
+median -0.028); 24 of the 36 are in year 19, around a channel 5 to 9 m wide in cell 2 and channels 186 m wide
+formed and erased within the year in cells 0 and 1. Supercritical flow is now told (5e980c9). 348 tests.
+
