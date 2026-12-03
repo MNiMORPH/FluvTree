@@ -393,6 +393,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # (1: all of it; 0: the water surface alone drives the flow).
         self._velocity_head_factor = 1.0
         self._inertia_fade = None          # trial: (m, F_T) of the fading; None: none
+        self._fade_fit = None              # trial: kappa; the fading by cell length over backwater length
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -736,7 +737,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # differs from it and what is derived: docs/NOTE-velocity-head-fade.md
             m, F_T = self._inertia_fade
             Fr = np.sqrt(2.0 * head / h)
-            head = head * np.maximum(1.0 - (Fr / F_T) ** m, 0.0)
+            sigma = np.maximum(1.0 - (Fr / F_T) ** m, 0.0)
+            if self._fade_fit is not None and np.size(h) == self._n and Q is self._Qn:
+                # trial (AW, 2026-12-03): the fading only as far as the cell
+                # resolves the backwater: all of it where the reach below the
+                # node is short against h / (kappa S) (w = 1), none where it
+                # is long (w = 0); w = 2 (1 - psi(r)), r = kappa L S / h
+                w = 2.0 * (1.0 - _fitted_psi(self._fade_fit * self._Ldown * S_f / h)[0])
+                sigma = 1.0 - w * (1.0 - sigma)
+            head = head * sigma
         E = h + self._velocity_head_factor * head
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
