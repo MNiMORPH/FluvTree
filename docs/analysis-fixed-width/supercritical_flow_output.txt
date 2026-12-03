@@ -1,0 +1,20 @@
+Run 2026-12-03 at 3fc927b + the starting-depth fix (before the supercritical warning), 30-s limit per run.
+Valley 5 channel widths wide; supply 0.8 and 0.5 of the load at the initial slope (no channel fills).
+With supply 1.0 (earlier run, valley 20 km): the bed held, 50 whole steps, at every slope and both forms.
+columns: S0 bed slope; Fr = V / sqrt(g h) of the starting flow; supply factor; form;
+  yr = model years reached of 50 (1-yr steps); parts = sum of parts; warn = solves accepted unconverged;
+  dz head, dz mid = change of thalweg at cell 0 and cell 50 [m]; FV = same from FiniteVolumeSolver (normal flow)
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.8 step     yr 50 parts     50 warn    0 | dz head  -1.2052 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.8 centered yr 50 parts     50 warn    0 | dz head  -1.2068 mid  -0.0051 | FV  -1.1992  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.5 step     yr 50 parts     50 warn    0 | dz head  -3.0709 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.5 centered yr 50 parts     50 warn    0 | dz head  -3.0754 mid  -0.0144 | FV  -3.0514  -0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.8 step     yr 50 parts     50 warn    0 | dz head  -2.2595 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 b  522.5 h 0.147 Fr 1.08 | x0.8 centered yr  0 parts      0 warn    0 | dz head  -0.0950 mid   0.0000 | FV  -2.2448   0.0000 TIME LIMIT
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.5 step     yr 50 parts     50 warn    0 | dz head  -5.7457 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 b  522.5 h 0.147 Fr 1.08 | x0.5 centered yr  0 parts      0 warn    0 | dz head  -0.2011 mid   0.0000 | FV  -5.6972   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h nan Fr 1.37 | x0.8 step     yr  3 parts      3 warn    0 | dz head  -0.5145 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h 0.074 Fr 1.37 | x0.8 centered yr  0 parts      0 warn    0 | dz head  -0.0736 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h 0.074 Fr 1.37 | x0.5 step     yr  0 parts      0 warn    0 | dz head  -0.1262 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h 0.074 Fr 1.37 | x0.5 centered yr  0 parts      0 warn    0 | dz head  -0.1442 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT
+Not shown, same script with supply 1.2 and 2.0: no run finished its first year at any slope, subcritical
+ones included, under either form: the head cell's channel fills within the year (a held channel cannot be erased).
