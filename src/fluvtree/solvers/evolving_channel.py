@@ -159,8 +159,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     k_w : float
         Widening coefficient [m/(Pa s)]: bank retreat per unit of bank stress in
         excess of the closure's critical bank stress (docs/NOTE-widening-coefficient.md).
-        Required; it has no default. Near its equilibrium the width relaxes with
-        the time ``b / (1.2 k_w tau_c)``.
+        Required with ``width="dynamic"``; it has no default. Near its equilibrium
+        the width relaxes with the time ``b / (1.2 k_w tau_c)``.
+    width : "dynamic" or "fixed", optional
+        ``"dynamic"`` (default): the channel width is a state, on the width law
+        below. ``"fixed"`` (AW, 2026-12-03): the channel width of every node is
+        declared in the segment field ``b_engineered`` (required on every
+        segment) and held for the whole run. The banks then neither retreat nor
+        build (``k_w``, ``k_n`` and ``bank_taper_exponent`` must not be given),
+        and no channel is erased or formed: every cell holds its channel. The
+        initial channel is in normal flow at that width on the initial bed,
+        bankfull, or with the bed of the segment field ``thalweg``. The
+        exchange with the floodplain (``Xi``) acts as in the dynamic model.
     bank_taper_exponent : float, optional
         Default (``None``): the banks do not retreat at or below their critical
         stress. With an exponent ``p > 1`` the excess bank stress, in place of
