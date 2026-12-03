@@ -78,7 +78,17 @@ the changes ("far"):
   depth on 1,000-m nodes and 0.023 on 100-m nodes in L_Fr0.5_high, under the
   defaults too). With the fitted weight that reach is now a reach like the
   others, with the friction slope of the section at base level (0.0048 and
-  0.0052). Under the defaults it is unchanged.
+  0.0052): `_outlet_fit = True`, which the suite sets. It is OFF unless set,
+  because on a mobile bed it is half of a pair
+  (`sand_outlet_refinement.py`, output beside it): the sand backwater's flow
+  depth near the outlet is then closer to its refined value (7.0562 m against
+  7.0576 m on 2-km cells; 7.0559 to 7.0560 m refined), but the rise of the bed
+  at the head after 500 yr becomes first order in the cell (1.4393, 1.6337,
+  1.6904, 1.7189 m on 4, 2, 1, 0.5 km against 1.7252, 1.7335, 1.7410,
+  1.7443 m). Reading (hypothesis, the same as for the faces inside the reach):
+  the sediment face below the outlet node still takes the node's own section,
+  which belongs with the node's own friction slope. To build before mobile
+  beds use it: that face from the node and the section at base level.
 - **The fading's two numbers** (`fade_choices_output.txt`), both options, 10-m
   nodes, one answer of 36 and the error of the Froude-0.95 backwater:
   m 4, F_T 0.8: 36 and 0.19; m 10, F_T 1: 36 and 0.083; m 32, F_T 1: 33 and
