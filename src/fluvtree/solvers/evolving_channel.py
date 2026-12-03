@@ -1471,7 +1471,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if level:
                 atom(o, o, 1.0, -Lc2[o])
 
-        psi_n = np.full(n, float(psi))
+        psi_n = np.broadcast_to(np.asarray(psi, float), (n,)).copy()   # one weight, or one per node
         if self._friction_weight_head is not None:
             psi_n[self._L_up == 0] = self._friction_weight_head
 
