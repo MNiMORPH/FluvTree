@@ -1,0 +1,185 @@
+MASCARET's transcritical kernel at steady state against the stored mixed-regime
+reference, for every mascaret_<bed>_<length>_dx<dx>*.json in this directory.
+
+Inputs and their roles:
+  mascaret_*.json (run_mascaret.py)    MASCARET: x, z_bed, depth at its sections, settings
+  ../analysis-partial-inertia/reference/ref_<bed>_<length>.npz
+                                       reference: xr [m], hr [m] on nodes 2 m apart, jumps [m]
+                                       (standard step, mixed regime; fixed_bed.reference)
+The reference is read at MASCARET's sections; every section must lie on a
+reference node (asserted, 1e-6 m), so nothing is interpolated.  No section is
+left out of "max"; "far500" and "far100" leave out the sections named below.
+
+Parameters: break at x_break = length / 2 (run settings); critical depth
+hc = (q**2 / g)**(1/3) with q = 1 m2/s and g = 9.805 (the reference's g; MASCARET's
+own g is 9.81), used only to locate jumps.
+
+Columns:
+  run       bed, length [m], spacing dx [m], and _s<f> (start at f times normal depth) or _c<n> (Courant number n)
+  n         number of MASCARET sections compared
+  steady    yes if the largest change of depth per chunk of model time stayed below 1e-7 m for 12 chunks in a row
+            (a chunk is a quarter of the length over the slower normal velocity); NO if 60 chunks passed without that.
+            The profile compared is that at the end of the run's QUIETEST chunk (see dh_min, dh_12, wobble below)
+  max       largest |h_MASCARET - h_ref| / h_ref over all sections [-]
+  x_max     x of that section [m]
+  far500    the same over sections more than 500 m from the break and (bed "jump") from the reference's jump
+  far100    the same with 100 m
+  n500,n100 number of sections kept in far500 and far100
+  jump_ref  x of the reference's jump [m] (first node at or above hc after a node below it), or none
+  jump_M    the same rule applied to MASCARET's depths at its sections
+  below     x of MASCARET's last section below hc before jump_M [m] (jump_M - dx)
+  Qdev      largest |Q - 100| / 100 at MASCARET's sections [-]
+Run: python3 compare.py > compare_output.txt
+hc = 0.467216 m
+run                            n steady       max    x_max    far500    far100  n500  n100  jump_ref    jump_M     below     Qdev
+uniform_2000_dx2            1001    yes  1.11e-05       76  1.11e-05  1.11e-05   500   900      none      none      none  3.0e-15
+uniform_2000_dx2_c0.4       1001    yes  1.11e-05      126  1.11e-05  1.11e-05   500   900      none      none      none  1.7e-13
+uniform_2000_dx2_s1.3       1001    yes  1.11e-05      126  1.11e-05  1.11e-05   500   900      none      none      none  1.1e-15
+uniform_2000_dx4             501    yes  1.11e-05       76  1.11e-05  1.11e-05   250   450      none      none      none  1.1e-15
+uniform_2000_dx10            201    yes  1.26e-05       10  1.26e-05  1.26e-05   100   180      none      none      none  1.1e-15
+uniform_2000_dx10_p1         201    yes  6.03e-07       10  6.03e-07  6.03e-07   100   180      none      none      none  8.5e-16
+uniform_20000_dx10          2001    yes  1.26e-05       10  1.26e-05  1.26e-05  1900  1980      none      none      none  2.6e-15
+uniform_20000_dx20          1001    yes  1.61e-05       20  1.61e-05  1.61e-05   950   990      none      none      none  7.5e-14
+uniform_20000_dx50           401    yes  1.93e-05       50  1.93e-05  1.93e-05   380   396      none      none      none  3.4e-15
+break_2000_dx2              1001     NO  4.64e-03      998  1.11e-05  1.66e-04   500   900      none      none      none  2.4e-13
+break_2000_dx2_c0.4         1001     NO  4.64e-03      998  1.11e-05  1.66e-04   500   900      none      none      none  2.5e-13
+break_2000_dx2_s1.3         1001     NO  4.64e-03      998  1.11e-05  1.66e-04   500   900      none      none      none  2.6e-13
+break_2000_dx4               501     NO  2.26e-02     1004  1.11e-05  9.98e-05   250   450      none      none      none  2.2e-13
+break_2000_dx10              201     NO  5.97e-02     1010  1.36e-05  1.24e-03   100   180      none      none      none  1.1e-13
+break_2000_dx10_p1           201     NO  5.97e-02     1010  1.48e-05  1.24e-03   100   180      none      none      none  1.2e-13
+break_20000_dx10            2001     NO  5.97e-02    10010  1.36e-05  1.24e-03  1900  1980      none      none      none  7.7e-07
+break_20000_dx20            1001     NO  9.49e-02    10020  4.74e-05  3.75e-03   950   990      none      none      none  2.3e-08
+break_20000_dx50             401     NO  1.34e-01    10050  6.10e-03  7.07e-02   380   396      none      none      none  2.5e-05
+jump_2000_dx2               1001    yes  5.09e-02      990  1.11e-05  1.11e-05   496   896       992       992       990  1.1e-02
+jump_2000_dx2_c0.4          1001    yes  5.09e-02      990  1.11e-05  1.11e-05   496   896       992       992       990  1.1e-02
+jump_2000_dx2_s1.3          1001    yes  5.09e-02      990  1.11e-05  1.11e-05   496   896       992       992       990  1.1e-02
+jump_2000_dx4                501    yes  8.32e-02      992  1.11e-05  1.11e-05   248   448       992       992       988  3.4e-02
+jump_2000_dx10               201    yes  1.17e-01      990  1.26e-05  1.26e-05   100   180       992      1000       990  3.6e-02
+jump_2000_dx10_p1            201    yes  1.17e-01      990  6.03e-07  6.03e-07   100   180       992      1000       990  3.6e-02
+jump_20000_dx10             2001    yes  1.17e-01     9990  1.26e-05  1.26e-05  1900  1980      9992     10000      9990  3.6e-02
+jump_20000_dx20             1001    yes  2.46e-01     9980  1.61e-05  1.61e-05   950   990      9992     10000      9980  1.4e-01
+jump_20000_dx50              401    yes  6.45e-01     9950  1.93e-05  1.93e-05   380   396      9992     10000      9950  5.9e-01
+
+Run settings and normal depths. Columns:
+  run       as above
+  bc_up, bc_down   MASCARET's boundary types (1 Q; 8 Q and level of normal depth; 6 free outflow; 2 level of normal depth)
+  Cou       Courant number asked for (variable time step); dt [s] the last time step
+  t_model   model time marched [s]; chunk [s]
+  dh_min    largest change of depth over the chunk that ends at the stored profile [m]
+  dh_12     largest change of depth per chunk over the last 12 chunks [m]
+  wobble    largest |depth at the end of the run - stored depth| [m]
+  wall      run time [s]
+  hn_up, hn_dn   depth in MASCARET at the head (x = 0) and at the outlet (x = length) [m]
+  ref_up, ref_dn the reference's depth at the same two nodes [m]
+  rel_up, rel_dn (MASCARET - reference) / reference there [-]
+run                        bc_up bc_down  Cou      dt  t_model   dh_min    dh_12   wobble   chunk   wall     hn_up    ref_up    rel_up     hn_dn    ref_dn    rel_dn
+uniform_2000_dx2               8       6  0.8   0.356     2974  8.9e-16  4.3e-10  1.8e-15     198    4.6  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+uniform_2000_dx2_c0.4          8       6  0.4   0.178     2974  0.0e+00  6.7e-10  5.6e-17     198   13.9  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+uniform_2000_dx2_s1.3          8       6  0.8   0.356     3172  1.8e-15  8.6e-15  3.6e-15     198    8.1  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+uniform_2000_dx4               8       6  0.8   0.712     2974  8.9e-16  6.5e-10  3.6e-15     198    2.4  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+uniform_2000_dx10              8       6  0.8   1.780     2974  4.4e-16  1.9e-09  8.9e-16     198    0.4  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+uniform_2000_dx10_p1           8       6  0.8   1.780     2974  4.4e-16  1.1e-10  1.8e-15     198    0.6  0.396495  0.396495  -7.4e-09  0.396495  0.396495  -5.3e-07
+uniform_20000_dx10             8       6  0.8   1.780    29737  8.9e-16  2.8e-14  3.6e-15    1982   17.9  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+uniform_20000_dx20             8       6  0.8   3.560    29737  5.7e-14  5.7e-14  5.7e-14    1982    4.7  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+uniform_20000_dx50             8       6  0.8   8.900    29737  4.4e-16  5.7e-14  5.7e-14    1982    0.8  0.396495  0.396495  -7.4e-09  0.396491  0.396495  -1.1e-05
+break_2000_dx2                 1       6  0.8   0.356    23733  4.5e-13  3.3e-06  1.5e-11     396   45.7  0.791108  0.791110  -2.3e-06  0.396491  0.396495  -1.1e-05
+break_2000_dx2_c0.4            1       6  0.4   0.178    23733  5.0e-13  7.7e-07  4.9e-12     396   72.4  0.791108  0.791110  -2.3e-06  0.396491  0.396495  -1.1e-05
+break_2000_dx2_s1.3            1       6  0.8   0.356    23733  5.0e-13  2.3e-05  1.6e-08     396   38.9  0.791108  0.791110  -2.3e-06  0.396491  0.396495  -1.1e-05
+break_2000_dx4                 1       6  0.8   0.712    23733  4.4e-13  4.3e-05  7.0e-14     396   10.8  0.791108  0.791110  -2.3e-06  0.396491  0.396495  -1.1e-05
+break_2000_dx10                1       6  0.8   1.744    23733  2.4e-13  1.5e-04  4.2e-10     396    2.0  0.791108  0.791110  -2.2e-06  0.396491  0.396495  -1.1e-05
+break_2000_dx10_p1             1       6  0.8   1.744    23733  9.6e-14  9.3e-04  8.1e-09     396    1.9  0.791110  0.791110  +4.6e-08  0.396495  0.396495  -5.3e-07
+break_20000_dx10               1       6  0.8   1.744   241289  2.2e-05  1.3e-04  2.7e-07    3956  149.0  0.791111  0.791112  -2.3e-06  0.396491  0.396495  -1.2e-05
+break_20000_dx20               1       6  0.8   3.432   241289  1.6e-08  2.0e-04  6.2e-05    3956   38.3  0.791111  0.791112  -2.3e-06  0.396491  0.396495  -1.1e-05
+break_20000_dx50               1       6  0.8   8.425   241289  3.7e-13  4.8e-03  1.8e-04    3956    6.7  0.791111  0.791112  -2.3e-06  0.396485  0.396495  -2.6e-05
+jump_2000_dx2                  8       2  0.8   0.356     7120  1.8e-15  2.6e-08  1.1e-15     396   10.7  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_2000_dx2_c0.4             8       2  0.4   0.178     7120  0.0e+00  2.6e-08  0.0e+00     396   21.0  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_2000_dx2_s1.3             8       2  0.8   0.356     7911  1.8e-15  4.1e-08  1.6e-15     396   12.0  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_2000_dx4                  8       2  0.8   0.712     7120  8.9e-16  2.1e-08  8.9e-16     396    2.8  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_2000_dx10                 8       2  0.8   1.780     6724  8.9e-16  4.9e-08  1.3e-15     396    0.5  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_2000_dx10_p1              8       2  0.8   1.780     6724  8.9e-16  5.1e-08  4.4e-16     396    0.5  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_20000_dx10                8       2  0.8   1.780    59333  3.6e-15  5.2e-12  3.6e-15    3956   35.5  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_20000_dx20                8       2  0.8   3.493    59333  1.4e-14  4.9e-12  1.4e-14    3956    9.1  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+jump_20000_dx50                8       2  0.8   8.900    59333  3.6e-15  3.9e-12  3.6e-15    3956    1.5  0.396495  0.396495  -7.4e-09  0.791112  0.791112  +5.8e-09
+
+Profiles near the break (finest run of each bed and length). Columns: x [m]; h_M MASCARET's depth [m];
+h_ref the reference's depth at the same node [m]; rel = (h_M - h_ref) / h_ref [-]; Q_M MASCARET's discharge [m3/s]
+-- break_2000_dx2
+     500  0.790582  0.790585 -3.35e-06  100.0000
+     800  0.777709  0.777747 -4.98e-05  100.0000
+     900  0.747893  0.748020 -1.71e-04  100.0000
+     950  0.705449  0.705739 -4.11e-04  100.0000
+     970  0.671716  0.672182 -6.93e-04  100.0000
+     980  0.645712  0.646359 -1.00e-03  100.0000
+     990  0.605492  0.606543 -1.73e-03  100.0000
+     992  0.593985  0.595195 -2.03e-03  100.0000
+     994  0.580267  0.581702 -2.47e-03  100.0000
+     996  0.563067  0.564860 -3.17e-03  100.0000
+     998  0.539141  0.541656 -4.64e-03  100.0000
+    1000  0.467136  0.467216 -1.70e-04  100.0000
+    1002  0.411390  0.413295 -4.61e-03  100.0000
+    1004  0.404258  0.405160 -2.22e-03  100.0000
+    1006  0.400775  0.401255 -1.20e-03  100.0000
+    1008  0.398915  0.399182 -6.71e-04  100.0000
+    1010  0.397878  0.398033 -3.88e-04  100.0000
+    1020  0.396581  0.396596 -3.71e-05  100.0000
+    1030  0.396497  0.396502 -1.29e-05  100.0000
+    1050  0.396491  0.396495 -1.11e-05  100.0000
+    1100  0.396491  0.396495 -1.11e-05  100.0000
+    1200  0.396491  0.396495 -1.11e-05  100.0000
+    1500  0.396491  0.396495 -1.11e-05  100.0000
+-- break_20000_dx10
+    9500  0.790597  0.790585 +1.52e-05  100.0000
+    9800  0.778057  0.777747 +3.98e-04  100.0000
+    9900  0.749093  0.748020 +1.43e-03  100.0000
+    9950  0.708198  0.705739 +3.48e-03  100.0000
+    9970  0.676117  0.672182 +5.85e-03  100.0000
+    9980  0.651762  0.646359 +8.36e-03  100.0000
+    9990  0.615070  0.606543 +1.41e-02  100.0000
+   10000  0.467136  0.467216 -1.70e-04  100.0000
+   10010  0.374258  0.398033 -5.97e-02  100.0000
+   10020  0.398078  0.396596 +3.74e-03  100.0000
+   10030  0.396262  0.396502 -6.05e-04  100.0000
+   10050  0.396487  0.396495 -2.24e-05  100.0000
+   10100  0.396491  0.396495 -1.11e-05  100.0000
+   10200  0.396491  0.396495 -1.11e-05  100.0000
+   10500  0.396491  0.396495 -1.11e-05  100.0000
+-- jump_2000_dx2
+     500  0.396491  0.396495 -1.11e-05  100.0000
+     800  0.396491  0.396495 -1.11e-05  100.0000
+     900  0.396491  0.396495 -1.11e-05  100.0000
+     950  0.396491  0.396495 -1.11e-05  100.0000
+     970  0.396491  0.396495 -1.11e-05  100.0000
+     980  0.396491  0.396495 -1.11e-05  100.0000
+     990  0.416690  0.396495 +5.09e-02  101.0533
+     992  0.593753  0.594005 -4.23e-04  100.0000
+     994  0.647885  0.647998 -1.74e-04  100.0000
+     996  0.697727  0.697779 -7.46e-05  100.0000
+     998  0.745185  0.745206 -2.72e-05  100.0000
+    1000  0.791111  0.791112 -2.30e-06  100.0000
+    1002  0.791111  0.791112 -2.30e-06  100.0000
+    1004  0.791111  0.791112 -2.30e-06  100.0000
+    1006  0.791111  0.791112 -2.30e-06  100.0000
+    1008  0.791111  0.791112 -2.30e-06  100.0000
+    1010  0.791111  0.791112 -2.30e-06  100.0000
+    1020  0.791111  0.791112 -2.30e-06  100.0000
+    1030  0.791111  0.791112 -2.30e-06  100.0000
+    1050  0.791111  0.791112 -2.30e-06  100.0000
+    1100  0.791111  0.791112 -2.30e-06  100.0000
+    1200  0.791111  0.791112 -2.30e-06  100.0000
+    1500  0.791111  0.791112 -2.29e-06  100.0000
+-- jump_20000_dx10
+    9500  0.396491  0.396495 -1.11e-05  100.0000
+    9800  0.396491  0.396495 -1.11e-05  100.0000
+    9900  0.396491  0.396495 -1.11e-05  100.0000
+    9950  0.396491  0.396495 -1.11e-05  100.0000
+    9970  0.396491  0.396495 -1.11e-05  100.0000
+    9980  0.396491  0.396495 -1.11e-05  100.0000
+    9990  0.442824  0.396495 +1.17e-01  103.5730
+   10000  0.791111  0.791112 -2.30e-06  100.0000
+   10010  0.791111  0.791112 -2.30e-06  100.0000
+   10020  0.791111  0.791112 -2.30e-06  100.0000
+   10030  0.791111  0.791112 -2.30e-06  100.0000
+   10050  0.791111  0.791112 -2.30e-06  100.0000
+   10100  0.791111  0.791112 -2.30e-06  100.0000
+   10200  0.791111  0.791112 -2.30e-06  100.0000
+   10500  0.791111  0.791112 -2.30e-06  100.0000
