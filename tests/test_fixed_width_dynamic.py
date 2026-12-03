@@ -132,3 +132,24 @@ def test_fixed_width_needs_its_width_and_takes_no_bank_coefficients():
         EvolvingChannelSolver(net(r), r["c"], Xi=0.1)
     with pytest.raises(ValueError, match='"dynamic" or "fixed"'):
         EvolvingChannelSolver(net(r), r["c"], Xi=0.1, width="held")
+
+
+@pytest.mark.parametrize("S0, fast", [(0.005, False), (0.02, True)])
+def test_supercritical_flow_is_told(S0, fast):
+    # the closure's own channel on the gravel river: Froude number 0.68 at a bed
+    # slope of 0.005 and 1.08 at 0.02. What is read is what the check computes:
+    # the sign of the change of specific energy with depth, against the Froude
+    # number of a rectangular channel in bank, and the warning that follows
+    r = dict(RIVERS["gravel"])
+    r["S0"] = S0
+    b = _width(r)
+    r["B"] = 5.0 * b
+    s = _fixed(r, 0.8, b)
+    froude = r["Q"] / (b * s.h) / np.sqrt(s.g * s.h)
+    assert np.array_equal(s._supercritical(), froude > 1.0)
+    assert bool(s._supercritical().all()) is fast
+    with warnings.catch_warnings(record=True) as told:
+        warnings.simplefilter("always")
+        s.evolve(2, 1.0 * YR)
+    said = [w for w in told if "supercritical" in str(w.message)]
+    assert len(said) == (1 if fast else 0)             # once for a call, not per step
