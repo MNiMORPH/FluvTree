@@ -20,11 +20,21 @@ gives the channel a bed of its own. Each cell has
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
   of flow. The state of a cell is that of its center, and the channel changes
-  continuously from one center to the next (AW, 2026-11-28): the sediment that
-  crosses the face between two cells is the capacity of the section there, which
-  has the mean bank height and channel width of the two (below a confluence, the
-  cell below counted by the tributary's share of the discharge arriving there, so
-  that two tributaries do not each see the whole trunk). The faces give the
+  continuously from one center to the next (AW, 2026-11-28). The sediment that
+  crosses the face below a cell is the transport law applied at the face (AW,
+  2026-12-02; ``_face_rule = "law"``, the default since 2026-12-03) to what the
+  law is a function of, carried there from three cells, the cell above, the
+  cell itself and the cell below: the cell's own value and a quarter of the
+  change from the cell above to the cell below (``_face_kappa = 0``), as ratios
+  for the hydraulic radius and the slope, as a ratio that cannot exceed 2 for
+  the widths, and as a difference for the depth of water over the floodplain
+  (below a confluence, the cell below counted by the tributary's share of the
+  discharge arriving there, so that two tributaries do not each see the whole
+  trunk; at a head or below a confluence, where no single cell stands above,
+  from the cell and the cell below alone). The rule before it, held as an
+  option (``"section"``): the capacity of a section at the face with the mean
+  bank height and channel width of the two cells, to which a width that
+  alternates from cell to cell is invisible. The faces give the
   fluxes; the cell divides its own gain or loss of bed material, what leaves by
   the face below less what arrives (the supply at a head included), between its
   floodplain and its channel as its own section divides its transport capacity
@@ -52,12 +62,22 @@ exchange falls with it whatever ``Xi`` is, and the deposit stays in the channel.
 
 The flow is a step backwater on the channel and its flat floodplain together (the
 divided-channel method of ``fluvtree.hydraulics.CompoundChannelFlow``), here with a
-channel that changes. Energy slopes are drops of the energy line (AW, 2026-11-28).
-That of the face between two centers is the drop from the one to the other over
-their distance; that of a center is the drop from the node above it to the node
-below, over that distance (at a head, which has no node above, the slope of the
-face below it); and every section, of a face or of a center, carries the discharge
-at its slope. (Two rules tried before this one: the slope of a reach as the mean of
+channel that changes. The energy equation is that of the standard step method
+(``_energy_form = "step"``, the default since 2026-12-03; AW's decision of
+2026-12-02): the drop of the energy line from a node to the node below is the
+length of the reach times the mean of the two nodes' friction slopes, each node's
+section carrying the discharge at its own friction slope. It is the equation of
+HEC-RAS, and it ties every node to its neighbor. The form before it, held as an
+option (``"centered"``; AW, 2026-11-28), takes energy slopes as drops of the
+energy line: that of the face between two centers is the drop from the one to
+the other over their distance; that of a center is the drop from the node above
+it to the node below, over that distance (at a head, which has no node above, the
+slope of the face below it); and every section, of a face or of a center, carries
+the discharge at its slope. A center's own energy level is then in no equation
+of its own, an energy line that alternates from node to node is held only
+weakly, and on the sand backwater and on a gravel river at a fixed width the
+solve stalled (docs/analysis-fixed-width/, docs/analysis-energy-forms/). (Two
+rules tried before the centered one: the slope of a reach as the mean of
 its two centers' friction slopes, with which a channel shape that alternates from
 cell to cell changes nothing at any face and the solve has nothing to hold it by;
 and as the friction slope of its upstream center alone, which is one-sided and
@@ -362,8 +382,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # times the step, the older way, which at a large Xi or a long step makes
         # the floodplain's residual enormous at trial states.
         self._exchange_relaxed = True
-        # Trials (2026-12-02; docs/analysis-solver-literature/). The energy
-        # equation of a node (``_energy_atoms``): "centered", the drop of the
+        # The energy equation of a node (``_energy_atoms``; trials of 2026-12-02,
+        # docs/analysis-solver-literature/; "step" the default since 2026-12-03,
+        # "centered" before it): "centered", the drop of the
         # energy line from the node above to the node below is the node's
         # friction slope times that distance; "step", the standard step, the
         # drop from a node to the node below is the reach's length times the
@@ -371,22 +392,27 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # one); "blend", the centered row plus ``_energy_blend`` times the
         # difference of the standard-step rows of the reach below and the
         # reaches above.
-        self._energy_form = "centered"
+        self._energy_form = "step"
         self._energy_blend = 1.0
         self._friction_weight = 0.5
         # the same weight in the reach below a head (None: as elsewhere; 1: the
         # head's own friction slope, as in the centered form)
         self._friction_weight_head = None
-        # The sediment that crosses a face (``_faces``): "section", the capacity
+        # The sediment that crosses a face (``_faces``; "law", described below
+        # with ``_face_ratio``, is the default since 2026-12-03): "section", the
+        # rule before it, the capacity
         # of a section at the face with the geometry of its two cells weighted
         # ``_face_upwind`` on the upper one (0.5: their mean) at the energy
         # slope between the two centers; "centers", the capacities of the two
         # cells' own sections weighted the same way (Parker's upwinding
         # coefficient a_u; 1: all from the cell above).
-        self._face_rule = "section"
+        self._face_rule = "law"
         self._face_upwind = 0.5
         self._allow_rising_energy = False
-        # trial: a second-order face from three cells, ``_face_rule = "upwind2"``.
+        # A second-order face from three cells: ``_face_rule = "law"`` (the
+        # transport law applied at the face to the width, hydraulic radius and
+        # slope carried there, the floodplain's depth carried as a difference),
+        # and the trial ``"upwind2"`` (the loads themselves carried).
         # The load at the face below a cell is the cell's own plus half a
         # slope: of the differences a (cell above to this cell) and b (this
         # cell to the cell below), (1 - kappa) / 2 of a and (1 + kappa) / 2 of
@@ -397,7 +423,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # two cells (``"bounded"``; the others can give a negative load where
         # the capacity jumps from cell to cell). Where a cell has not exactly one cell
         # above it (a head, a confluence), a is taken as b.
-        self._face_kappa = -1.0
+        self._face_kappa = 0.0
         self._face_plain_beside_closed = True
         self._refuse_negative_loads = True
         self._face_limiter = "none"         # "none" | "van_albada" | "bounded"
