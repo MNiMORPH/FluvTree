@@ -304,3 +304,7 @@ cd ~/models/FluvTree-backwater/docs/analysis-hecras-benchmark
 conda run -n mascaret python mascaret_profiles.py
 /home/awickert/anaconda3/bin/python compare_profiles.py
 ```
+
+## Confirmed by AW, 2026-12-03
+
+The rounding forced by the run file's 8-column fields (4 decimals of a foot in elevation, 0.01 ft in station) is accepted, and so is taking h5py from a conda environment (environments outside conda are fine too).
