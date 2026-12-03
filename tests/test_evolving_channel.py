@@ -91,6 +91,9 @@ def test_each_step_conserves_bed_material(factor, Xi, k_w):
     solver._finish_step = finished
     with warnings.catch_warnings():
         warnings.simplefilter("error")
+        # a filling channel passes through supercritical flow in a few cells,
+        # which the solver says; every solve must still converge
+        warnings.filterwarnings("ignore", message="the flow is supercritical")
         for k in range(4):
             before, budget[0] = solver.stored_volume(), 0.0
             solver.evolve(nt=1, dt=dt)
@@ -284,6 +287,9 @@ def test_a_filling_channel_is_erased_and_the_run_goes_on():
     head, erased = [], []
     with warnings.catch_warnings():
         warnings.simplefilter("error")
+        # a filling channel passes through supercritical flow in a few cells,
+        # which the solver says; every solve must still converge
+        warnings.filterwarnings("ignore", message="the flow is supercritical")
         for _ in range(30):
             before = solver.stored_volume()
             solver.evolve(nt=1, dt=dt)

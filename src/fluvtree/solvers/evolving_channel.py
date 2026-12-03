@@ -362,6 +362,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # flow-only solve does not converge.
         self._flow_after_edit = True
         self.last_flow_solves = 0
+        self.last_supercritical = 0
         # a channel is gone where chi, the measure in which it out-carries its
         # floodplain per unit width (``_section``), is below this (chi comes to
         # zero only in the limit)
@@ -1390,6 +1391,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         ``last_events`` the closings met in it."""
         # The two bounds of the channel are part of the solve: the width in
         # ``_width``, the bank height in the floodplain's row of ``_system``.
+        told = False
         for _ in range(int(nt)):
             self.last_substeps = 0
             self.last_substep_lengths = []
@@ -1397,6 +1399,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_births = 0
             self.last_erased = 0
             self.last_flow_solves = 0
+            # said before the step, which may be slow or fail for this reason
+            self.last_supercritical = int(self._supercritical().sum())
+            if self.last_supercritical and not told:
+                told = True
+                warnings.warn(
+                    "the flow is supercritical in %d cells. The energy equation is "
+                    "solved from downstream, for subcritical flow: it can hold "
+                    "normal flow there, but it may converge slowly or not at all, "
+                    "and it places no hydraulic jump." % self.last_supercritical,
+                    RuntimeWarning)
             if self._switch_between_steps:
                 self._march(dt, tol, max_iter)
             else:
@@ -1531,6 +1543,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                               shape=(n, n))
         return G, J
 
+    def _supercritical(self, h=None):
+        """Where the flow is supercritical: the cells whose specific energy (depth
+        plus velocity head, in channel and floodplain together) falls as the depth
+        rises, at the present bed and widths."""
+        h = self.h if h is None else h
+        H, dh = self.z_f - self.z_t, 1e-6 * h
+        E = [self._section(d, H, self.b)["E"] for d in (h - dh, h + dh)]
+        return E[1] < E[0]
+
     def _flow_only(self, tol=1e-9, max_iter=40):
         """Solve the flow alone on the present bed and widths: Newton's iteration
         on the depths, damped, until every node's energy equation holds to ``tol``
@@ -1653,6 +1674,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                 H0[fills] / self._fill_rate[fills])))
                     part = max(short, dt * 2.0 ** -25)
                     continue
+                fast = self._supercritical()
+                if fast.any():
+                    raise RuntimeError(
+                        "the evolving-channel solver does not converge at any length "
+                        "of step down to %.3g s, and the flow is supercritical in %d "
+                        "cells (first: %d). The energy equation is solved from "
+                        "downstream, for subcritical flow."
+                        % (step, int(fast.sum()), int(np.flatnonzero(fast)[0])))
                 if not np.isfinite(norm):
                     # no shorter part can help: the state at the start is refused
                     raise RuntimeError(
