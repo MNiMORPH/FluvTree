@@ -9,7 +9,9 @@ trial options are `trial_options.patch` here, not in the solver
 
 The idea tried first: fade the velocity head as the flow nears critical, by
 1 - Fr^m (the local partial inertia of Fread and others, which HEC-RAS uses for
-mixed flow; from memory, not checked against a source). Above critical flow the
+mixed flow; written from memory at the time and checked against the HEC-RAS
+manual since: `../NOTE-velocity-head-fade.md` holds the source, the function
+and what differs from the source). Above critical flow the
 energy equation is then the diffusive wave, which can be solved from
 downstream at any Froude number.
 
