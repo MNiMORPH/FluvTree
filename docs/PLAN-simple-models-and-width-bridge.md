@@ -1,0 +1,111 @@
+# Plan: simple fixed-width models with benchmarks, and a bridge for the width
+
+Written 2026-12-03 at AW's request. Status: PROPOSED, nothing below is started
+except where "exists" is written. Tip when written: 625fb75 on
+`feature/dynamic-width`.
+
+AW's two directions:
+
+1. Build simplified versions inside FluvTree (fixed channel width without a
+   floodplain; fixed width with a floodplain), produce simple results, and
+   benchmark them against existing one-dimensional models (HEC-RAS, Delft3D, or
+   others), with unit tests and golden tests. Then return to the
+   morphodynamics. The GRLP and SRLP comparisons should have unit or golden
+   tests too.
+2. Time steps longer than the response time of the width mean that the width
+   should have reached its equilibrium. Find an analytical or semi-analytical
+   solution for the width as it approaches equilibrium and use it to bridge
+   those steps. Open: how it couples upstream and downstream, and whether an
+   iteration with near neighbors could be fast and parallel.
+
+## What exists (checked 2026-12-03)
+
+| Tier | Model | State | Checked against |
+|---|---|---|---|
+| 0 | Normal flow, width from the closure (GRLP, SRLP) | exists | GRLP: golden file `tests/gravel_river/reference.npz` (3 tests) and a live run to machine precision (1 test). SRLP: a live run only (1 test, skipped where the SRLP checkout is absent); no golden file |
+| 1 | Fixed width, no floodplain, backwater (`FiniteVolumeSolver` with `GraduallyVariedFlow`) | exists | 17 tests: normal depth, an independent integration of gradually varied flow, conservation. No outside model |
+| 2 | Fixed width beside a flat floodplain, backwater (divided channel) | exists for the flow | 7 tests against a hand calculation; MASCARET cases in `docs/analysis-mascaret-check/` (in the tests only through `test_debord.py`) |
+| 3 | Fixed width with a floodplain that stores sediment (`EvolvingChannelSolver` with the width held) | NOT available: `k_w = 0` raises | nothing |
+| 4 | Dynamic width | exists, in trial | tiers 0 at steady state (4 tests) |
+
+On this machine: MASCARET (conda env `mascaret`), the Delft3D source tree
+(`~/models/Delft3D`, not known to be built), BASEMENT 4.2
+(`~/models/BASEMENT_v4.2.0_linux64_ubuntu24`, conda env `basement`), GRLP, SRLP.
+HEC-RAS is not installed.
+
+The probe of 2026-12-03 (`analysis-energy-forms/width_or_depth.py`) bears on
+both directions: with the width all but frozen, the dynamic solver's Jacobian
+is well conditioned under every face rule (53 to 2,560 for the two-cell mean);
+with banks that respond in 0.07 yr it is singular for steps of 0.1 to 1 yr and
+well conditioned again at 5 yr and 100 yr. The trouble is a band of step
+lengths near the response time, not every step longer than it.
+
+## Priorities
+
+**A. Simple models and their benchmarks (first, the larger part).**
+
+A1. Tier 3: let `EvolvingChannelSolver` hold its width (a named option, not
+    coefficients of zero). Small change; my work. It also gives the dynamic
+    solver its simplest configuration, the one the probe shows to be well
+    conditioned.
+
+A2. Golden tests for what exists, in the pattern of `tests/gravel_river`
+    (a generator script, a stored reference with its provenance, a test that
+    needs no outside model):
+    - SRLP steady and transient profiles (today a live comparison only);
+    - GRLP transient (today the golden file holds steady states);
+    - the MASCARET flow cases, moved from `docs/` into the tests;
+    - tiers 1 to 3 against each other where they must agree (tier 3 with no
+      overbank flow against tier 1; tier 2 flow against tier 3 flow).
+    Each test names the quantity the mechanism sets and reads that quantity.
+
+A3. Outside benchmarks, flow first, then bed change:
+    - flow: M1 and M2 profiles, a compound section, a confluence, in HEC-RAS
+      (steady) and one Deltares model, beside the MASCARET cases;
+    - bed change at fixed width under a backwater: aggradation behind a raised
+      base level and a step in supply, against a mobile-bed model. This is the
+      part with no outside check at all today.
+    Stored as golden files with the outside model's input files and version.
+
+A4. A short note of simple results (tiers 1 to 3 on the sand backwater), the
+    first target.
+
+**B. The bridge for the width (second, small and in parallel).**
+
+B1. A one-day experiment, my work: replace the backward-Euler root for the
+    width by the exact solution of a linear relaxation over the step,
+    `b = b_eq + (b_old - b_eq) exp(-dt / tau)`, with `b_eq` and `tau` from the
+    cell's state at the new time, and read the condition numbers of the same
+    probe. One function, no switch, both limits (short step: the rate law;
+    long step: the equilibrium width). It answers whether the band is a
+    property of backward Euler or of the coupling.
+
+B2. Coupling, to be decided after B1. The width law of a cell involves that
+    cell alone, so widths need no neighbors and can be solved in parallel; the
+    coupling runs through the water depth (from downstream, by the energy
+    equation) and the sediment (from upstream). An iteration of sweeps is
+    possible but is a Picard iteration, and the frozen branch's handoff
+    records Picard diverging at a tributary junction. I would keep the width
+    inside Newton unless B1 or the literature says otherwise.
+
+B3. Literature (agent): how others treat a fast bank or width variable.
+
+## Agents
+
+All Opus; none needs to be Fable. The solver changes (A1, B1) and the review
+of every test stay in the main session.
+
+| Agent | Task | Returns |
+|---|---|---|
+| 1 | HEC-RAS on Linux: is there a steady and a mobile-bed engine that runs here without Windows; install it; run the M1, M2 and compound cases | a feasibility report, input files, profiles |
+| 2 | Deltares: can the Delft3D tree here be built with one-dimensional flow and morphology (D-Flow FM 1D); if not, what is the least-cost alternative (SOBEK, BASEMENT 1D, MASCARET with COURLIS) | a feasibility report and a recommendation; no build beyond a trial |
+| 3 | Literature on fast width or bank variables in long-profile models: quasi-steady closures, exponential integrators, singular perturbation, multirate methods; AW's papers in `~/Dropbox/references` first | an annotated list with what each method would need here |
+| 4 | Golden-test builder for A2, in its own worktree, after A1 | generator scripts, reference files, tests; each test shown to fail when the mechanism is broken |
+
+Agents 1 to 3 can start at once and in parallel. Agent 4 starts after A1.
+
+## Held, not dropped
+
+The law face (weighting 0, bounded widths), the switch of defaults, Wilcock and
+Crowe in the dynamic gravel tests, and the Meyer-Peter and Müller closing
+front, all as recorded at the end of `CHECKLIST-gravel-river.md`.
