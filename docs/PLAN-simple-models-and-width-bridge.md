@@ -189,3 +189,27 @@ front, all as recorded at the end of `CHECKLIST-gravel-river.md`.
   friction slope and go with the upper node's slope alone.
 - Next: a friction weight set by cell length over backwater length (proposed); MASCARET's transcritical
   kernel on the same beds; then gravel and sand beds.
+
+## Plan T: flow on cells that do not resolve the backwater (proposed 2026-12-03, late night)
+
+AW: no remeshing if normal flow is a good approximation on unresolved cells and
+the transition can be parametrized well; a fixed uneven mesh is not a solution,
+because the morphology evolves. Measured basis:
+`analysis-partial-inertia/fitted_weight_output.txt`.
+
+- T1. The fitted friction weight inside Newton: psi(r) as a smooth function of
+  the state, with its derivatives in the Jacobian; no lag, no switch. Check: the
+  lagged trial's numbers on the three fixed beds, and iteration counts.
+- T2. The break from mild to steep: a critical control. The faded equation puts
+  the steep reach's normal depth at the break node where the depth is critical
+  (0.1514 off at every spacing). Proposed form: the energy that the reach above
+  sees at a node is not less than the least specific energy of that discharge,
+  by a smooth maximum. Check: the break node, and the drawdown above it.
+- T3. The jump: nothing more unless T4 says so (the ramp is 30 to 40 m long).
+- T4. MASCARET's transcritical kernel on the three beds, and FluvTree against it
+  at 10, 100 and 1,000 m.
+- T5. The step of dE/dh at Fr = F_T: examine; smooth it only if Newton notices.
+- T6. Mobile beds, gravel then sand: gap to the base model (a weight of 0.55
+  cost 0.12 m against 0.026 m, not understood), the SOBEK-RE golden tests, the
+  fill case.
+- T7. Defaults, with tests shown to fail without each piece.
