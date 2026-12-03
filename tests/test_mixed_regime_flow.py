@@ -31,36 +31,29 @@ import numpy as np
 import pytest
 
 import fluvtree.solvers.evolving_channel as ec
-from fluvtree.closures.gravel import GravelClosure
-from fluvtree.processes import build_network
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 from fluvtree.solvers.finite_volume import FiniteVolumeSolver
+import mixed_regime_cases as C
 from test_dynamic_against_base import RIVERS, YR, net, k_w_for_widening_time
 
-REF = np.load(os.path.join(os.path.dirname(__file__), "golden", "mixed_regime_reference.npz"))
+with np.load(os.path.join(os.path.dirname(__file__), "golden", "mixed_regime_reference.npz")) as _f:
+    REF = {k: _f[k] for k in _f.files}
 FADE, FIT = (10.0, 1.0), 10.0 / 3.0
+BEDS = {"uniform": "U_Fr1.3", "break": "S_Fr0.45_to_1.28", "jump": "S_Fr1.28_to_0.45",
+        "steepens": "S_Fr1.2_to_2"}
 
 
 def _fixed_bed(bed, dx):
-    """The solver on a fixed bed of the reference, nodes ``dx`` apart, at the
-    local normal depth; the reference depths at its nodes; and the nodes more
-    than 500 m from the break and from any jump."""
-    Q, b, bank, length = (float(REF[k]) for k in ("Q", "b", "bank", "length"))
-    Su, Sd = REF["slopes_" + bed]
-    xb = float(REF["x_break"])
-    x = np.arange(0.0, length - 0.5 * dx, dx)
-    zt = np.where(x < xb, Sd * (length - xb) + Su * (xb - x), Sd * (length - x))
-    nw = build_network([[]], [[]], x=[x], z=[zt + bank], Q=[np.full(x.size, Q)],
-                       B=[np.full(x.size, 3.0 * b)], S0=Sd, x_bl=length, z_bl=bank, Q_s_0=1.0)
-    nw.set_segment_field(0, "b_engineered", np.full(x.size, b))
-    nw.set_segment_field(0, "thalweg", zt)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(nw, GravelClosure(D=float(REF["D"])), Xi=0.1, width="fixed")
-    ref = REF["depth_" + bed][np.searchsorted(REF["x"], x)]
-    far = np.abs(x - xb) > 500.0
-    for xj in REF["jumps_" + bed]:
-        far &= np.abs(x - xj) > 500.0
+    """The solver on a fixed bed of the reference (a case of
+    ``mixed_regime_cases.py``), nodes ``dx`` apart, at the local normal depth;
+    the reference depths at its nodes; and the nodes more than 500 m from the
+    break and from any jump."""
+    name = BEDS[bed]
+    s, x = C.solver(C.CASES[name], dx)
+    ref = REF["depth_" + name][np.searchsorted(REF["x"], x)]
+    far = np.ones(x.size, bool)
+    for xm in list(C.CASES[name].marks) + list(REF["jumps_" + name]):
+        far &= np.abs(x - xm) > 500.0
     return s, ref, far
 
 
@@ -99,7 +92,7 @@ def test_normal_flow_at_a_froude_number_above_one_is_held():
         assert ok and err.max() < 1e-9
 
 
-@pytest.mark.parametrize("bed", ["uniform", "jump"])
+@pytest.mark.parametrize("bed", ["uniform", "steepens"])
 def test_the_fading_lets_the_flow_solve_pass_critical_flow(bed):
     # 100-m nodes, from the normal depths and from 1.3 times them
     s, ref, far = _fixed_bed(bed, 100.0)
