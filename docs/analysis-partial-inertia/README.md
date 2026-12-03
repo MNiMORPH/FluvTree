@@ -127,3 +127,24 @@ depth where the reference has critical depth (ratio of the two, Froude
 
 Not measured: the weight inside Newton; any mobile bed; the gap to the base
 model, where a weight of 0.55 cost 0.12 m against 0.026 m.
+
+## The weight inside Newton, and a critical control that did not work (plan T1, T2)
+
+- **T1, done.** `_friction_fit = kappa` in the solver (off by default; 7540b57):
+  psi(r) with r = kappa L mean(S / h) of the reach's two nodes, its derivatives
+  in both Jacobians (checked against central differences: worst column miss
+  2e-7 to 4e-6 of the column's largest entry). S / h in place of the section's
+  derivatives because those jump at bankfull, and the weight would jump with
+  them. `fitted_weight_depth_output.txt`: with kappa = 10/3 the depths are
+  those of the exact rule (`fitted_weight_output.txt`) to 0.0003 of the depth
+  or better, in 3 to 7 Newton iterations. Without the fading the fitted weight
+  converges at 1,000 m and 100 m (jump: 0.0008 and 0.0079) and not at 10 m.
+- **T2, tried and NOT adopted.** `critical_control.py`, output
+  `critical_control_output.txt`, patch `critical_control.patch` (not in the
+  solver). The reach above a node saw that node no shallower than its critical
+  depth. On 1,000-m nodes it changes the largest error upstream of the break
+  from 0.0340 to 0.0364 to 0.0368 (m 4, F_T 0.8); on 10-m nodes it destroys
+  normal flow in the steep reach (error above 5 % over 1,000 to 1,890 m against
+  30 to 150 m), because every node of a supercritical reach is shallower than
+  its critical depth. The 0.1514 at the break node stays: it is that node's
+  own depth, the normal depth of the steep cell it stands for.

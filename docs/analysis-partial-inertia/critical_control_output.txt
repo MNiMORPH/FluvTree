@@ -1,0 +1,47 @@
+
+Trial, 2026-12-03 (plan T2): a critical control. The reach above a node sees
+that node no shallower than its critical depth: the lower node's section in
+the standard step is taken at the rounded greater of its depth and h_c
+(rounding mu h_c). Solver patch: critical_control.patch (NOT in the solver;
+flow-only solve). Fixed beds and reference of fixed_bed.py; friction weight
+fitted (kappa 10/3). Columns: largest relative depth error and where; "far",
+more than 500 m from the break or jump; the largest upstream of the break;
+length with error above 5 %.
+Needs CACHE: the directory of reference files written by fitted_weight.py.
+
+break dx  1000 fade (4.0, 0.8) control None: ok True max 0.1514 at 10.000 km | far 0.0340 | upstream of break max 0.0340 | wrong 1000 m
+break dx  1000 fade (4.0, 0.8) control 0.02: ok True max 0.1511 at 10.000 km | far 0.0368 | upstream of break max 0.0368 | wrong 1000 m
+break dx  1000 fade (4.0, 0.8) control 0.1: ok True max 0.1509 at 10.000 km | far 0.0364 | upstream of break max 0.0364 | wrong 1000 m
+break dx  1000 fade (10.0, 1.0) control None: ok True max 0.1514 at 10.000 km | far 0.0353 | upstream of break max 0.0353 | wrong 1000 m
+break dx  1000 fade (10.0, 1.0) control 0.02: ok True max 0.1510 at 10.000 km | far 0.0371 | upstream of break max 0.0371 | wrong 1000 m
+break dx  1000 fade (10.0, 1.0) control 0.1: ok True max 0.1495 at 10.000 km | far 0.0241 | upstream of break max 0.0241 | wrong 1000 m
+break dx   100 fade (4.0, 0.8) control None: ok True max 0.1514 at 10.000 km | far 0.0007 | upstream of break max 0.1196 | wrong  200 m
+break dx   100 fade (4.0, 0.8) control 0.02: ok True max 0.1487 at 10.000 km | far 0.0032 | upstream of break max 0.1285 | wrong  200 m
+break dx   100 fade (4.0, 0.8) control 0.1: ok True max 0.1472 at 10.000 km | far 0.0052 | upstream of break max 0.1261 | wrong  200 m
+break dx   100 fade (10.0, 1.0) control None: ok True max 0.1514 at 10.000 km | far 0.0001 | upstream of break max 0.1405 | wrong  200 m
+break dx   100 fade (10.0, 1.0) control 0.02: ok True max 0.1476 at 10.000 km | far 0.0045 | upstream of break max 0.1448 | wrong  200 m
+break dx   100 fade (10.0, 1.0) control 0.1: ok True max 0.1322 at 10.000 km | far 0.0226 | upstream of break max 0.0752 | wrong  200 m
+break dx    10 fade (4.0, 0.8) control None: ok True max 0.1601 at 0.990 km | far 0.0015 | upstream of break max 0.1601 | wrong  150 m
+break dx    10 fade (4.0, 0.8) control 0.02: ok True max 0.1382 at 0.970 km | far 0.0516 | upstream of break max 0.1382 | wrong 1100 m
+break dx    10 fade (4.0, 0.8) control 0.1: ok True max 0.0972 at 0.990 km | far 0.0835 | upstream of break max 0.0972 | wrong 1850 m
+break dx    10 fade (10.0, 1.0) control None: ok True max 0.2390 at 0.980 km | far 0.0003 | upstream of break max 0.2390 | wrong   90 m
+break dx    10 fade (10.0, 1.0) control 0.02: ok True max 0.2047 at 0.980 km | far 0.0707 | upstream of break max 0.2047 | wrong 1050 m
+break dx    10 fade (10.0, 1.0) control 0.1: ok True max 0.2174 at 1.200 km | far 0.2174 | upstream of break max 0.0794 | wrong 1860 m
+jump dx  1000 fade (4.0, 0.8) control None: ok True max 0.0040 at 9.000 km | far 0.0040 | upstream of break max 0.0040 | wrong    0 m
+jump dx  1000 fade (4.0, 0.8) control 0.02: ok True max 0.0040 at 9.000 km | far 0.0040 | upstream of break max 0.0040 | wrong    0 m
+jump dx  1000 fade (4.0, 0.8) control 0.1: ok True max 0.0040 at 9.000 km | far 0.0040 | upstream of break max 0.0040 | wrong    0 m
+jump dx  1000 fade (10.0, 1.0) control None: ok True max 0.0041 at 9.000 km | far 0.0041 | upstream of break max 0.0041 | wrong    0 m
+jump dx  1000 fade (10.0, 1.0) control 0.02: ok True max 0.0041 at 9.000 km | far 0.0041 | upstream of break max 0.0041 | wrong    0 m
+jump dx  1000 fade (10.0, 1.0) control 0.1: ok True max 0.0042 at 9.000 km | far 0.0042 | upstream of break max 0.0042 | wrong    0 m
+jump dx   100 fade (4.0, 0.8) control None: ok True max 0.0401 at 9.900 km | far 0.0000 | upstream of break max 0.0401 | wrong    0 m
+jump dx   100 fade (4.0, 0.8) control 0.02: ok True max 0.0402 at 9.900 km | far 0.0031 | upstream of break max 0.0402 | wrong    0 m
+jump dx   100 fade (4.0, 0.8) control 0.1: ok True max 0.0414 at 9.900 km | far 0.0052 | upstream of break max 0.0414 | wrong    0 m
+jump dx   100 fade (10.0, 1.0) control None: ok True max 0.0415 at 9.900 km | far 0.0000 | upstream of break max 0.0415 | wrong    0 m
+jump dx   100 fade (10.0, 1.0) control 0.02: ok True max 0.0415 at 9.900 km | far 0.0044 | upstream of break max 0.0415 | wrong    0 m
+jump dx   100 fade (10.0, 1.0) control 0.1: ok True max 0.0426 at 9.900 km | far 0.0226 | upstream of break max 0.0426 | wrong    0 m
+jump dx    10 fade (4.0, 0.8) control None: ok True max 0.5701 at 0.990 km | far 0.0000 | upstream of break max 0.5701 | wrong   30 m
+jump dx    10 fade (4.0, 0.8) control 0.02: ok True max 0.5744 at 0.990 km | far 0.0511 | upstream of break max 0.5744 | wrong 1000 m
+jump dx    10 fade (4.0, 0.8) control 0.1: ok True max 0.6907 at 0.990 km | far 0.0821 | upstream of break max 0.6907 | wrong 1890 m
+jump dx    10 fade (10.0, 1.0) control None: ok True max 0.4209 at 0.990 km | far 0.0000 | upstream of break max 0.4209 | wrong   40 m
+jump dx    10 fade (10.0, 1.0) control 0.02: ok True max 0.4265 at 0.990 km | far 0.0707 | upstream of break max 0.4265 | wrong 1000 m
+jump dx    10 fade (10.0, 1.0) control 0.1: ok True max 0.5915 at 0.990 km | far 0.2174 | upstream of break max 0.5915 | wrong 1890 m
