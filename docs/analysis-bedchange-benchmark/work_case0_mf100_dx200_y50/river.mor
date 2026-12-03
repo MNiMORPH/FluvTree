@@ -1,0 +1,12 @@
+[MorphologyFileInformation]
+   FileVersion      = 02.00
+[Morphology]
+   MorFac           = 100.0000
+   MorStt           = 2590878.9600
+   BedUpd           = true
+   MorUpd           = true
+   ISlope           = 1
+   BcFil            = river.bcm
+[Boundary]
+   Name             = up
+   IBedCond         = 5
