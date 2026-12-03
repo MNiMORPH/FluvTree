@@ -400,6 +400,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the same weight in the reach below a head (None: as elsewhere; 1: the
         # head's own friction slope, as in the centered form)
         self._friction_weight_head = None
+        # A trial (2026-12-03, docs/analysis-partial-inertia/): the weight set
+        # reach by reach from the reach's length against the backwater length
+        # of its two nodes (``_fitted_weight``); the number is kappa there
+        # (10 / 3: Manning's friction in a wide channel). None: the weight above.
+        self._friction_fit = None
         # The sediment that crosses a face (``_faces``; "law", described below
         # with ``_face_ratio``, is the default since 2026-12-03): "section", the
         # rule before it, the capacity
@@ -1263,7 +1268,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if kind == "level":
                 G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
         else:
-            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind)
+            fit, steps = self._friction_fit is not None, []
+            if fit:
+                psi, dpsi, g = self._fitted_weight(s, h)
+            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind, psi if fit else None, steps)
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
             if kind == "level":
                 G[o] -= e_bc * bc_a
@@ -1358,6 +1366,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             add(2 * n + e_r, e_c, e_E)                     # through the thalweg
             add_section(2 * n + e_r, e_c,
                         lambda k: e_E * d[k]["E"][e_c] + e_S * d[k]["S"][e_c])
+            if fit:                            # through the weight
+                for rw, j, coef in steps:
+                    jd = self._down[j]
+                    q = -coef * L[j] * (s["S"][j] - s["S"][jd]) * dpsi[j] \
+                        * self._friction_fit * L[j] * 0.5
+                    for cell in (j, jd):
+                        add_section(2 * n + rw, cell, lambda k, cell=cell, q=q: q * (
+                            d[k]["S"][cell] - (g[cell] if k == "h" else 0.0)) / h[cell])
         if kind != "level":      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
@@ -1433,7 +1449,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._write_fields()
         self._advance_clock(int(nt) * dt)
 
-    def _energy_atoms(self, kind):
+    def _energy_atoms(self, kind, psi=None, steps=None):
         """The energy equation of every node as a sum of terms: row ``r`` holds
         ``E * level[c] + S * friction_slope[c]`` summed over the returned arrays
         ``(r, c, E, S)``, less the last value returned times the energy level at
@@ -1452,7 +1468,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]
         i, dn, L = self._inn, self._down[self._inn], self._Ldown
-        Lc2, w, psi = L + self._L_up, self._w_up, self._friction_weight
+        Lc2, w = L + self._L_up, self._w_up
+        if psi is None:                        # else: one weight per node, of the state
+            psi = self._friction_weight
         level = kind == "level"
         R, C, E, S = [], [], [], []
 
@@ -1476,6 +1494,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             psi_n[self._L_up == 0] = self._friction_weight_head
 
         def step(rows, j, coef):               # T of the reaches below nodes j
+            if steps is not None:              # for the derivatives of a fitted weight
+                steps.append((np.atleast_1d(rows), np.atleast_1d(j), coef))
             atom(rows, j, coef, -coef * psi_n[j] * L[j])
             atom(rows, self._down[j], -coef, -coef * (1.0 - psi_n[j]) * L[j])
 
@@ -1505,6 +1525,34 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             R, C, E, S = R[keep], C[keep], E[keep], S[keep]
         return R, C, E, S, bc
 
+    def _fitted_weight(self, s, h):
+        """The weight of the upper node's friction slope in the standard step
+        of the reach below each node, fitted to the reach (``_friction_fit``):
+
+            psi(r) = 1 / (1 - exp(-r)) - 1 / r ,
+            r = kappa L (S_u / h_u + S_d / h_d) / 2 ,
+
+        ``L`` the reach's length, ``S`` and ``h`` the friction slope and the
+        depth of its two nodes, ``kappa = _friction_fit``. ``h / (kappa S)``
+        stands for the length over which a departure from normal flow decays
+        upstream; with that length exact, this psi makes the decay over the
+        reach exact (linearized about normal flow). It is 1/2 for a reach much
+        shorter than that length (the trapezoid rule, second order) and 1 for
+        one much longer (the upper node's slope alone, which damps a departure
+        in one reach where the mean of the two returns it with its sign
+        changed). Returns psi, d psi / d r, and S / h, each by node."""
+        g = s["S"] / h
+        dn = self._down
+        gd = np.where(dn >= 0, g[np.where(dn >= 0, dn, 0)], g)
+        r = self._friction_fit * self._Ldown * 0.5 * (g + gd)
+        small = r < 1e-2
+        rs = np.where(small, 1.0, r)
+        e = np.exp(-rs)
+        psi = np.where(small, 0.5 + r / 12.0 - r ** 3 / 720.0, 1.0 / (1.0 - e) - 1.0 / rs)
+        dpsi = np.where(small, 1.0 / 12.0 - r ** 2 / 240.0,
+                        -e / (1.0 - e) ** 2 + 1.0 / rs ** 2)
+        return psi, dpsi, g
+
     def _energy_rows(self, zt, zf, h, b, partials=False):
         """The energy equation of every node (the third block of :meth:`_system`)
         at fixed bed and widths, and with ``partials`` its Jacobian with respect to
@@ -1528,7 +1576,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if kind == "level":
                 G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
         else:
-            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind)
+            fit, steps = self._friction_fit is not None, []
+            if fit:
+                psi, dpsi, g = self._fitted_weight(s, h)
+            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind, psi if fit else None, steps)
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
             if kind == "level":
                 G[o] -= e_bc * bc_a
@@ -1554,6 +1605,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 add(oa, oa, (dE - dS * Lc2)[oa])
         else:
             add(e_r, e_c, e_E * dE[e_c] + e_S * dS[e_c])
+            if fit:                            # through the weight
+                for rw, j, coef in steps:
+                    jd = self._down[j]
+                    q = -coef * L[j] * (s["S"][j] - s["S"][jd]) * dpsi[j] \
+                        * self._friction_fit * L[j] * 0.5
+                    for cell in (j, jd):
+                        add(rw, cell, q * (dS[cell] - g[cell]) / h[cell])
         if kind != "level":
             add(oa, oa, (dS * L)[oa])
         J = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
