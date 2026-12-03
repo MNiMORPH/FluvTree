@@ -110,9 +110,17 @@ def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
     which is then the closure's: it stays bankfull, its width is the self-formed
     solver's to within 2.5 %, and the valley floor follows that solver (both on
     backward Euler here, the self-formed solver taking each step in the parts
-    that this one did) to within 0.15 m on 1-km cells, while the bed changes by tens
-    of meters. That difference is one of the grid: on cells half as long it is
-    less than 0.6 of that. The closure's equilibrium width is never asked for
+    that this one did) to within 0.05 m on 1-km cells, while the bed changes by tens
+    of meters, and nearer on cells half as long.
+
+    As measured on 2026-12-03 (standard step, law face): 0.0326 m and 0.0259 m on
+    1-km cells (supply x 0.5 and x 2), 0.0268 m and 0.0149 m on 500-m cells; at
+    supply x 0.5, 0.0253 m on 250-m cells, the same with steps a quarter as
+    long. The part that the grid makes falls by four for cells half as long, and
+    about 0.025 m is left that neither the grid nor the step makes: a difference
+    between the two models. (Until that day, with the centered energy slope and
+    face sections: within 0.15 m on 1-km cells and less than 0.6 of that on
+    cells half as long.) The closure's equilibrium width is never asked for
     during the run (test_dynamic_guard.py)."""
     gap = {}
     for m in (1, 2):
@@ -132,12 +140,12 @@ def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
         gap[m] = np.max(np.abs(solver.z_f - z1))
         if m == 1:
             assert abs(z1[0] - S0 * X_BL) > 30.0                  # a large change
-            assert gap[1] < 0.15
+            assert gap[1] < 0.05
             assert np.allclose(solver.b, rn1.get_segment_field(0, "b"), rtol=0.025)
         H = solver.z_f - solver.z_t
         assert np.allclose(H, solver.h, rtol=5e-3)                # bankfull, unasked
         assert np.all(H > 0)
-    assert gap[2] < 0.6 * gap[1]
+    assert gap[2] < 0.85 * gap[1]
 
 
 def test_width_relaxes_at_the_widening_time():
