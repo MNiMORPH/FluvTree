@@ -1,0 +1,16 @@
+FluvTree (EvolvingChannelSolver energy rows, as ../analysis-mascaret-check/ours.py, 500-m cells,
+divided channel) for the overbank backwater case with the velocity-head coefficient replaced,
+by monkeypatching EvolvingChannelSolver._section in this process only (no source edited):
+  alpha : unchanged (Coriolis alpha from the conveyances; FluvTree as is)
+  one   : coefficient 1
+  beta  : the Boussinesq beta = (K_c^2/A_c + K_f^2/A_f) A / K^2 in place of alpha (still energy form)
+  zero  : no velocity head
+Writes fluvtree_coef.json: x (cell centers), water level for each.
+Columns printed: coef, level at x = 181.5 km [m], and the D-Flow FM baseline (100-m nodes,
+interpolated linearly to the cell centers) minus FluvTree: max |d| [m] over x <= 200 km, where [km],
+d at 181.5 km [m], median |d| [m].
+
+ alpha: residual 7.6e-14 m, level_bl 3.000000 m; level(181.5 km) 3.575625 m; D - FT: max|d| 0.0118 m at 181.0 km, d(181.5) 0.0118 m, median|d| 0.0000 m
+   one: residual 7.1e-15 m, level_bl 3.000000 m; level(181.5 km) 3.584685 m; D - FT: max|d| 0.0029 m at 178.5 km, d(181.5) 0.0027 m, median|d| 0.0000 m
+  beta: residual 1.1e-14 m, level_bl 3.000000 m; level(181.5 km) 3.581323 m; D - FT: max|d| 0.0063 m at 180.0 km, d(181.5) 0.0061 m, median|d| 0.0000 m
+  zero: residual 5.8e-14 m, level_bl 3.000000 m; level(181.5 km) 3.594103 m; D - FT: max|d| 0.0111 m at 171.5 km, d(181.5) -0.0067 m, median|d| 0.0000 m

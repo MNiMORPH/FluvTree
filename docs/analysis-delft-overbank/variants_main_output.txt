@@ -1,0 +1,28 @@
+TSTOP = 30 days; executable /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/bin/run_fm1dovb.sh
+base100: {'DX': 100.0, 'EPS': 0.001, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_base100
+noadv100: {'DX': 100.0, 'EPS': 0.001, 'numerics': 'AdvecType               = 0\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_noadv100
+central100: {'DX': 100.0, 'EPS': 0.001, 'numerics': 'Limtyphu                = 21\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_central100
+eps01_100: {'DX': 100.0, 'EPS': 0.01, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_eps01_100
+eps1_100: {'DX': 100.0, 'EPS': 0.1, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_eps1_100
+dx200: {'DX': 200.0, 'EPS': 0.001, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_dx200
+noadv200: {'DX': 200.0, 'EPS': 0.001, 'numerics': 'AdvecType               = 0\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_noadv200
+dx50: {'DX': 50.0, 'EPS': 0.001, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_dx50
+noadv50: {'DX': 50.0, 'EPS': 0.001, 'numerics': 'AdvecType               = 0\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_noadv50
+base100: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm at x = 0 m; daily largest change [mm]: 144.232 146.351 2.619 10.889 10.379 1.165 1.034 0.948 0.894 0.827 0.687 0.466 0.249 0.112 0.046 0.018 0.007 0.003 0.001 0.001 0.001 0.001 0.000 0.000 0.001 0.000 0.000 0.000 0.000 0.000
+noadv100: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm at x = 0 m; daily largest change [mm]: 10.751 4.133 2.092 1.404 1.080 0.902 0.807 0.761 0.710 0.613 0.481 0.319 0.176 0.086 0.040 0.018 0.008 0.003 0.002 0.001 0.001 0.001 0.001 0.001 0.001 0.001 0.000 0.000 0.000 0.000
+central100: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 124.8569 mm at x = 175000 m; daily largest change [mm]: 312.690 318.816 200.999 202.793 101.542 289.253 413.540 403.521 511.752 561.351 96.063 666.849 664.135 128.751 85.581 113.966 102.618 136.873 150.197 132.312 165.707 118.436 149.936 70.301 146.085 55.012 119.644 123.329 67.136 124.857
+eps01_100: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm at x = 0 m; daily largest change [mm]: 100.979 107.490 6.113 5.384 4.986 3.537 1.780 0.607 0.167 0.043 0.011 0.003 0.001 0.001 0.001 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+eps1_100: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm at x = 0 m; daily largest change [mm]: 238.250 250.361 17.509 5.027 0.736 0.082 0.009 0.001 0.001 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+dx200: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm at x = 0 m; daily largest change [mm]: 7.774 4.457 2.293 1.556 1.209 1.020 0.919 0.870 0.827 0.735 0.577 0.371 0.190 0.083 0.033 0.013 0.005 0.002 0.001 0.001 0.001 0.001 0.001 0.001 0.000 0.000 0.000 0.000 0.000 0.000
+noadv200: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm at x = 0 m; daily largest change [mm]: 12.750 4.118 2.085 1.400 1.076 0.900 0.805 0.757 0.706 0.609 0.477 0.316 0.176 0.086 0.040 0.018 0.008 0.003 0.001 0.001 0.001 0.001 0.001 0.001 0.000 0.000 0.000 0.000 0.000 0.000
+dx50: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 60.3023 mm at x = 167500 m; daily largest change [mm]: 160.068 162.749 232.651 233.995 178.095 175.079 235.659 235.325 252.856 256.723 143.209 63.829 68.449 79.074 72.155 54.368 87.189 87.387 61.596 88.839 47.262 54.760 53.814 83.050 63.870 52.946 84.485 96.517 73.455 60.302
+noadv50: dflowfm exit code 0
+  last map t = 2592000 s; largest |change| since t = 2505600 s: 0.0010 mm at x = 135700 m; daily largest change [mm]: 9.824 4.147 2.100 1.410 1.083 0.906 0.809 0.763 0.712 0.616 0.483 0.320 0.177 0.087 0.040 0.018 0.008 0.003 0.002 0.002 0.001 0.001 0.001 0.001 0.001 0.001 0.000 0.000 0.000 0.001

@@ -1,0 +1,51 @@
+D-Flow FM variants (delft_variants.py) against the independent references.
+
+References, all from independent_gvf.py (no FluvTree, no D-Flow FM code):
+  M1(eps)  continuous momentum equation, coefficient 1, D-Flow FM's own bank step eps
+           (= energy equation with coefficient 1): what D-Flow FM solves, in the limit dx -> 0
+  EA       continuous energy equation with the Coriolis alpha, sharp bank (= FluvTree converged:
+           FluvTree on 500-m cells matches it to 0.0002 m, compare_baseline_output.txt)
+  Z(eps)   continuous, no velocity head (for the AdvecType = 0 runs)
+  DZ(dx, eps) the discrete steady D-Flow FM equations without advection, upwind link depth
+           (independent_gvf.discrete_noadv), started at the variant's own last-node level
+Columns of the profile table:
+  variant   : delft_variants.py name (DX node spacing [m], EPS bank step [m], numerics)
+  steady    : largest |change| of water level between the last two daily maps [mm]
+  ref       : reference subtracted
+  max|d|    : largest |D-Flow FM - ref| over nodes with x <= 200 km [m]
+  at x      : where [km]
+  d(181.5)  : signed D-Flow FM - ref at x = 181.5 km (linear interpolation between nodes) [m]
+  med|d|    : median |D-Flow FM - ref| over x <= 200 km [m]
+Section read-back table (variant base100, last map time, every link with hu > bank):
+  quantity, the largest relative difference |D-Flow FM / this script - 1| over those links, and
+  over links with hu - bank < 0.05 m (where flow first goes overbank). Computed by this script at
+  D-Flow FM's own hu (output Wrimap_waterdepth_hu) with independent_gvf.section(hu, EPS):
+    au      : flow area A = A_c + A_f
+    q1_main : main-section share K_c / K, times q1
+    czu     : composite Chezy K / (A sqrt(A / P)), P = P_c + P_f
+  Note: map variables may be stored in single precision (relative 6e-8).
+
+    variant   steady          ref   max|d|    at x  d(181.5)   med|d|
+      dx200   0.0000    M1(0.001)   0.0056  179.20    0.0054   0.0000
+      dx200   0.0000           EA   0.0147  181.00    0.0146   0.0000
+    base100   0.0000    M1(0.001)   0.0028  179.30    0.0027   0.0000
+    base100   0.0000           EA   0.0119  181.20    0.0119   0.0000
+   noadv200   0.0000    M1(0.001)   0.0180  175.20    0.0148   0.0000
+   noadv200   0.0000           EA   0.0251  179.40    0.0240   0.0000
+   noadv200   0.0000     Z(0.001)   0.0055  179.60    0.0053   0.0000
+   noadv200   0.0000 DZ(200,0.001)   0.0000   25.60   -0.0000   0.0000
+   noadv100   0.0000    M1(0.001)   0.0157  174.20    0.0121   0.0000
+   noadv100   0.0000           EA   0.0224  179.30    0.0213   0.0000
+   noadv100   0.0000     Z(0.001)   0.0027  179.70    0.0027   0.0000
+   noadv100   0.0000 DZ(100,0.001)   0.0000   60.80    0.0000   0.0000
+  eps01_100   0.0000     M1(0.01)   0.0028  179.20    0.0027   0.0000
+  eps01_100   0.0000           EA   0.0135  180.90    0.0135   0.0000
+   eps1_100   0.0000      M1(0.1)   0.0028  179.30    0.0027   0.0000
+   eps1_100   0.0000           EA   0.0308  179.00    0.0291   0.0000
+ central100 124.8569    M1(0.001)   0.0813  175.70    0.0084   0.0075
+ central100 124.8569           EA   0.0860  175.70    0.0176   0.0075
+
+section read-back, base100: 2020 links overbank, 1650 within 0.05 m of the bank top
+        au: max rel. difference 4.32e-07 (all overbank links), 4.32e-07 (near the bank top)
+   q1_main: max rel. difference 1.32e-07 (all overbank links), 4.95e-08 (near the bank top)
+       czu: max rel. difference 8.56e-04 (all overbank links), 8.56e-04 (near the bank top)

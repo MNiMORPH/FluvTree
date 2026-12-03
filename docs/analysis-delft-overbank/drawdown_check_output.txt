@@ -1,0 +1,11 @@
+Drawdown case (base level 1.5 m below normal, in bank): D-Flow FM benchmark profile
+(../analysis-delft-benchmark/delft_drawdown.json, 100-m nodes) against the continuous momentum
+(= energy) equation with coefficient 1 from independent_gvf.py, started at the imposed level
+(-1.5 m at x_bl) and, second, at D-Flow FM's own last-node level (its boundary sits outside the
+last node, Izbndpos = 0). In bank alpha = beta = 1, so the formulation question does not arise.
+Printed: start level, max |D - continuous| over x <= 190 km and over x <= 200 km [m], where [km],
+median [m].
+start -1.5000 m, x <= 190 km: max|d| 0.0005 m at 180.9 km, median 0.0000 m
+start -1.5000 m, x <= 200 km: max|d| 0.0168 m at 200.0 km, median 0.0000 m
+start -1.4501 m, x <= 190 km: max|d| 0.0039 m at 190.0 km, median 0.0000 m
+start -1.4501 m, x <= 200 km: max|d| 0.0070 m at 199.0 km, median 0.0000 m
