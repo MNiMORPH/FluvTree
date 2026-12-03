@@ -1,0 +1,134 @@
+Bed-change cases: D-Flow FM morphology on FlowSolver = implicit1d (S) against FluvTree (FT)
+and against D-Flow FM morphology on the default solver (D), by the method of
+../analysis-bedchange-benchmark/compare_bedchange.py (its functions `at`, `front` and
+`delft_balance` are copied here verbatim, since importing that script would run it).
+
+Inputs:
+  bed_<case>_dx<DX>_spy<n>[_tag].json   this directory (sre_bedchange.py): implicit1d, nodes every
+                                        DX m, n bed steps per year (MorFac 1)
+  ../analysis-bedchange-benchmark/fluvtree_<case>_dx<500|2000>.json   FluvTree
+  ../analysis-bedchange-benchmark/delft_<case>_mf100_dx200_y50.json   the benchmark's D-Flow FM baseline
+                                        (default solver, MorFac 100, 200-m nodes, 50 yr)
+Run: python compare_sre_bedchange.py
+
+Columns, table 1 (bed elevation, model A against model B), as compare_bedchange.py:
+  A vs B      : S <run> = implicit1d (spy = bed steps per yr); D mf100_dx200_y50 = default-solver baseline;
+                FT dx<cell> = FluvTree
+  n           : comparison points: the nodes of B inside both domains (A interpolated linearly in x)
+  max|dz|, med|dz| [m]: largest and median absolute bed difference; at x [km]: where the largest is
+  max dz_A, dz_B [m]  : largest bed change since t = 0 in each model
+
+  case      t                                   A vs B     n   max|dz|   med|dz|    at x  max dz_A  max dz_B
+ case0      1               S dx200_spy400 vs FT dx500   404    0.0000    0.0000   201.5    0.0000    0.0000
+ case0      1              S dx200_spy400 vs FT dx2000   101    0.0000    0.0000   200.0    0.0000    0.0000
+ case0      1      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0159    0.0000   202.0    0.0000    0.0159
+ case0      1            D mf100_dx200_y50 vs FT dx500   404    0.0155    0.0000   201.5    0.0159    0.0000
+ case0      5               S dx200_spy400 vs FT dx500   404    0.0000    0.0000     0.0    0.0000    0.0000
+ case0      5              S dx200_spy400 vs FT dx2000   101    0.0000    0.0000     0.0    0.0000    0.0000
+ case0      5      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0234    0.0005   202.0    0.0000    0.0234
+ case0      5            D mf100_dx200_y50 vs FT dx500   404    0.0231    0.0005   201.5    0.0234    0.0000
+ case0     20               S dx200_spy400 vs FT dx500   404    0.0000    0.0000     0.0    0.0000    0.0000
+ case0     20              S dx200_spy400 vs FT dx2000   101    0.0000    0.0000     0.0    0.0000    0.0000
+ case0     20      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0266    0.0046   202.0    0.0000    0.0266
+ case0     20            D mf100_dx200_y50 vs FT dx500   404    0.0265    0.0046   201.5    0.0266    0.0000
+ case0     50               S dx200_spy400 vs FT dx500   404    0.0001    0.0000     0.0    0.0001    0.0000
+ case0     50              S dx200_spy400 vs FT dx2000   101    0.0001    0.0000     0.0    0.0001    0.0000
+ case0     50      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0278    0.0106   202.0    0.0001    0.0278
+ case0     50            D mf100_dx200_y50 vs FT dx500   404    0.0277    0.0106   201.5    0.0278    0.0000
+
+ caseA      1               S dx200_spy400 vs FT dx500   404    0.0023    0.0000   176.0    0.2955    0.2946
+ caseA      1              S dx200_spy400 vs FT dx2000   101    0.0128    0.0002   192.0    0.2955    0.2899
+ caseA      1      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0056    0.0000   187.8    0.2955    0.2946
+ caseA      1            D mf100_dx200_y50 vs FT dx500   404    0.0073    0.0000   189.0    0.2946    0.2946
+ caseA      1   S dx200_spy200_y5 vs S dx200_spy400_y5  1011    0.0008    0.0000   179.4    0.2957    0.2955
+ caseA      1 S dx200_spy400_y5it300 vs S dx200_spy400_y5  1011    0.0001    0.0000   173.0    0.2955    0.2955
+ caseA      1   S dx200_spy800_y5 vs S dx200_spy400_y5  1011    0.0004    0.0000   179.6    0.2955    0.2955
+ caseA      5               S dx200_spy400 vs FT dx500   404    0.0668    0.0005   199.0    1.4109    1.3864
+ caseA      5              S dx200_spy400 vs FT dx2000   101    0.2041    0.0029   200.0    1.4109    1.3190
+ caseA      5      S dx200_spy400 vs D mf100_dx200_y50  1011    0.1090    0.0009   198.0    1.4109    1.4063
+ caseA      5            D mf100_dx200_y50 vs FT dx500   404    0.1397    0.0013   198.5    1.4063    1.3864
+ caseA      5   S dx200_spy200_y5 vs S dx200_spy400_y5  1011    0.0026    0.0000   197.0    1.4122    1.4109
+ caseA      5 S dx200_spy400_y5it300 vs S dx200_spy400_y5  1011    0.0010    0.0000   198.4    1.4108    1.4109
+ caseA      5   S dx200_spy800_y5 vs S dx200_spy400_y5  1011    0.0013    0.0000   197.0    1.4102    1.4109
+ caseA     20               S dx200_spy400 vs FT dx500   404    0.0308    0.0039   201.5    2.5519    2.5108
+ caseA     20              S dx200_spy400 vs FT dx2000   101    0.0767    0.0148   200.0    2.5519    2.4126
+ caseA     20      S dx200_spy400 vs D mf100_dx200_y50  1011    0.1651    0.0072   202.0    2.5519    2.5871
+ caseA     20            D mf100_dx200_y50 vs FT dx500   404    0.0587    0.0111   201.5    2.5871    2.5108
+ caseA     50               S dx200_spy400 vs FT dx500   404    0.0422    0.0128   201.5    2.7471    2.6985
+ caseA     50              S dx200_spy400 vs FT dx2000   101    0.1059    0.0373   200.0    2.7471    2.6018
+ caseA     50      S dx200_spy400 vs D mf100_dx200_y50  1011    0.1763    0.0165   202.0    2.7471    2.7835
+ caseA     50            D mf100_dx200_y50 vs FT dx500   404    0.0738    0.0293   201.5    2.7835    2.6985
+
+ caseB      1               S dx200_spy400 vs FT dx500   404    0.0358    0.0000    15.0    1.3422    1.3368
+ caseB      1              S dx200_spy400 vs FT dx2000   101    0.1289    0.0000     0.0    1.3422    1.2323
+ caseB      1      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0195    0.0002   202.0    1.3422    1.3603
+ caseB      1            D mf100_dx200_y50 vs FT dx500   404    0.0354    0.0002    15.0    1.3603    1.3368
+ caseB      5               S dx200_spy400 vs FT dx500   404    0.0225    0.0002     0.0    2.6773    2.6719
+ caseB      5              S dx200_spy400 vs FT dx2000   101    0.1169    0.0002     0.0    2.6773    2.5775
+ caseB      5      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0364    0.0050   202.0    2.6773    2.7024
+ caseB      5            D mf100_dx200_y50 vs FT dx500   404    0.0362    0.0052   201.5    2.7024    2.6719
+ caseB     20               S dx200_spy400 vs FT dx500   404    0.0237    0.0010     0.0    5.1139    5.1066
+ caseB     20              S dx200_spy400 vs FT dx2000   101    0.1143    0.0056     0.0    5.1139    5.0160
+ caseB     20      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0439    0.0235   202.0    5.1139    5.1581
+ caseB     20            D mf100_dx200_y50 vs FT dx500   404    0.0515    0.0263     0.0    5.1581    5.1066
+ caseB     50               S dx200_spy400 vs FT dx500   404    0.0264    0.0055     0.0    7.9490    7.9387
+ caseB     50              S dx200_spy400 vs FT dx2000   101    0.1157    0.0309     0.0    7.9490    7.8494
+ caseB     50      S dx200_spy400 vs D mf100_dx200_y50  1011    0.0586    0.0486    19.0    7.9490    8.0225
+ caseB     50            D mf100_dx200_y50 vs FT dx500   404    0.0838    0.0541     0.0    8.0225    7.9387
+
+Columns, table 2 (mass balance of each model on its own, solid volumes [m3]), as compare_bedchange.py:
+  stored: FluvTree, the solver's stored_volume; D-Flow FM (S and D), (1 - lambda_p) b sum(dz x cell length)
+          to the last internal edge; supplied: FluvTree head flux integrated; D-Flow FM rate x time;
+  out: FluvTree outlet flux integrated; D-Flow FM b x mesh1d_sbn on the last internal edge, trapezoid over
+       the yearly maps; residual = stored - (supplied - out); rel. = residual / supplied;
+  front [km]: half-height crossing on the thinning side; centroid [km]: x of the deposit's center of mass
+
+  case      t                model         stored       supplied            out     residual      rel.    front  centroid
+ case0      1             FT dx500   0.000000e+00   1.814290e+07   1.814290e+07   1.1176e-08  6.16e-16      nan       nan
+ case0      1    D mf100_dx200_y50   3.930962e+05   1.814290e+07   1.771567e+07  -3.4134e+04 -1.88e-03   190.56    187.10
+ case0      1       S dx200_spy400  -1.989594e+03   1.814290e+07   1.815429e+07   9.3988e+03  5.18e-04     6.30    164.73
+ case0      5             FT dx500   0.000000e+00   9.071450e+07   9.071450e+07   2.8312e-07  3.12e-15      nan       nan
+ case0      5    D mf100_dx200_y50   1.117568e+06   9.071450e+07   8.955389e+07  -4.3046e+04 -4.75e-04   178.47    175.37
+ case0      5       S dx200_spy400  -8.356942e+02   9.071450e+07   9.072470e+07   9.3650e+03  1.03e-04    14.80    246.46
+ case0     20             FT dx500   0.000000e+00   3.628580e+08   3.628580e+08   2.9802e-07  8.21e-16      nan       nan
+ case0     20    D mf100_dx200_y50   2.455520e+06   3.628580e+08   3.603584e+08  -4.4130e+04 -1.22e-04   154.73    153.45
+ case0     20       S dx200_spy400   1.708277e+03   3.628580e+08   3.628656e+08   9.3305e+03  2.57e-05    35.60    -40.18
+ case0     50             FT dx500   0.000000e+00   9.071450e+08   9.071450e+08   3.5763e-07  3.94e-16      nan       nan
+ case0     50    D mf100_dx200_y50   4.016729e+06   9.071450e+08   9.030833e+08  -4.4950e+04 -4.96e-05   125.85    131.65
+ case0     50       S dx200_spy400   6.461424e+03   9.071450e+08   9.071479e+08   9.3094e+03  1.03e-05    63.70     41.01
+
+ caseA      1             FT dx500   1.672635e+07   1.814290e+07   1.416411e+06  -1.4226e+02 -7.84e-06   162.17    173.16
+ caseA      1    D mf100_dx200_y50   1.679874e+07   1.814290e+07   1.359685e+06   1.5527e+04  8.56e-04   161.64    172.88
+ caseA      1       S dx200_spy400   1.675970e+07   1.814290e+07   1.370831e+06  -1.2369e+04 -6.82e-04   162.14    173.12
+ caseA      5             FT dx500   8.246259e+07   9.071450e+07   8.251607e+06  -3.0372e+02 -3.35e-06   169.27    171.57
+ caseA      5    D mf100_dx200_y50   8.304005e+07   9.071450e+07   7.702761e+06   2.8306e+04  3.12e-04   169.27    171.33
+ caseA      5       S dx200_spy400   8.275179e+07   9.071450e+07   7.964925e+06   2.2119e+03  2.44e-05   169.75    171.59
+ caseA     20             FT dx500   2.227161e+08   3.628580e+08   1.401421e+08   1.4989e+02  4.13e-07   157.23    154.21
+ caseA     20    D mf100_dx200_y50   2.287614e+08   3.628580e+08   1.346269e+08   5.3027e+05  1.46e-03   157.63    154.40
+ caseA     20       S dx200_spy400   2.256477e+08   3.628580e+08   1.374736e+08   2.6323e+05  7.25e-04   157.59    154.51
+ caseA     50             FT dx500   3.765844e+08   9.071450e+08   5.305609e+08   2.6021e+02  2.87e-07   129.22    132.81
+ caseA     50    D mf100_dx200_y50   3.881661e+08   9.071450e+08   5.194316e+08   4.5263e+05  4.99e-04   129.50    132.96
+ caseA     50       S dx200_spy400   3.823737e+08   9.071450e+08   5.249560e+08   1.8465e+05  2.04e-04   129.62    133.12
+
+ caseB      1             FT dx500   1.814290e+07   3.628580e+07   1.814290e+07   3.0920e-07  8.52e-15     7.92      5.71
+ caseB      1    D mf100_dx200_y50   1.845345e+07   3.628580e+07   1.757386e+07  -2.5850e+05 -7.12e-03     8.06     10.15
+ caseB      1       S dx200_spy400   1.795644e+07   3.628580e+07   1.814983e+07  -1.7953e+05 -4.95e-03     8.12      5.82
+ caseB      5             FT dx500   9.071450e+07   1.814290e+08   9.071450e+07  -2.2352e-07 -1.23e-15    18.34     16.20
+ caseB      5    D mf100_dx200_y50   9.271981e+07   1.814290e+08   8.823712e+07  -4.7208e+05 -2.60e-03    18.48     19.17
+ caseB      5       S dx200_spy400   9.035477e+07   1.814290e+08   9.068499e+07  -3.8924e+05 -2.15e-03    18.50     16.30
+ caseB     20             FT dx500   3.628470e+08   7.257160e+08   3.628690e+08  -3.6743e+00 -5.06e-09    37.30     35.70
+ caseB     20    D mf100_dx200_y50   3.698314e+08   7.257160e+08   3.550255e+08  -8.5915e+05 -1.18e-03    37.55     37.16
+ caseB     20       S dx200_spy400   3.622303e+08   7.257160e+08   3.627137e+08  -7.7201e+05 -1.06e-03    37.45     35.78
+ caseB     50             FT dx500   8.842813e+08   1.814290e+09   9.300087e+08  -5.6030e+01 -3.09e-08    59.31     54.82
+ caseB     50    D mf100_dx200_y50   8.999875e+08   1.814290e+09   9.130012e+08  -1.3013e+06 -7.17e-04    59.79     55.67
+ caseB     50       S dx200_spy400   8.839341e+08   1.814290e+09   9.291442e+08  -1.2117e+06 -6.68e-04    59.45     54.95
+
+Table 3: stored solid volume relative to FluvTree 500 m, (V_model / V_FT - 1) [%], volumes as in table 2
+ caseA      1   D mf100_dx200_y50    0.43 %   S dx200_spy400    0.20 %
+ caseA      5   D mf100_dx200_y50    0.70 %   S dx200_spy400    0.35 %
+ caseA     20   D mf100_dx200_y50    2.71 %   S dx200_spy400    1.32 %
+ caseA     50   D mf100_dx200_y50    3.08 %   S dx200_spy400    1.54 %
+ caseB      1   D mf100_dx200_y50    1.71 %   S dx200_spy400   -1.03 %
+ caseB      5   D mf100_dx200_y50    2.21 %   S dx200_spy400   -0.40 %
+ caseB     20   D mf100_dx200_y50    1.92 %   S dx200_spy400   -0.17 %
+ caseB     50   D mf100_dx200_y50    1.78 %   S dx200_spy400   -0.04 %
