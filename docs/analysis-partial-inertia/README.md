@@ -99,3 +99,31 @@ does not let it decay; weighting the upper node damps it at once. Not yet
 built: a weight that goes from 0.5 on cells short against the backwater
 length to 1 on cells long against it.
 
+
+## A friction weight set by reach length over backwater length (trial, same night)
+
+`fitted_weight.py`, output `fitted_weight_output.txt`. The weight of the upper
+node's friction slope, per reach: psi(r) = 1 / (1 - exp(-r)) - 1 / r,
+r = L * lam, lam = -(dS/dh) / (dE/dh), the mean of the reach's two nodes; the
+derivation is in the script's header. In this trial the weight is LAGGED
+(outside Newton; 5 to 10 passes): it is not in the solver. The solver's only
+change is that `_friction_weight` may be one value per node.
+
+Measured (fading on; largest relative depth error, and "far" from the break or
+jump), weights 0.5 / 1 / fitted, at m 4, F_T 0.8:
+
+| Bed, nodes | max | far | wrong over |
+|---|---|---|---|
+| break, 1,000 m | 9.6131 / 0.1514 / 0.1514 | 9.6131 / 0.0565 / 0.0341 | 8,000 / 2,000 / 1,000 m |
+| break, 100 m | 0.5862 / 0.1869 / 0.1514 | 0.0130 / 0.0071 / 0.0008 | 500 / 400 / 200 m |
+| break, 10 m | 0.1514 / 0.2065 / 0.1601 | 0.0014 / 0.0023 / 0.0015 | 140 / 170 / 150 m |
+| jump, 1,000 m | 0.6372 / 0.0071 / 0.0040 | 0.6372 / 0.0071 / 0.0040 | 10,000 / 0 / 0 m |
+| jump, 100 m | 0.1179 / 0.0768 / 0.0404 | 0.0377 / 0.0000 / 0.0000 | 400 / 100 / 0 m |
+| jump, 10 m | 0.5695 / 0.5899 / 0.5700 | 0.0000 / 0.0000 / 0.0000 | 30 / 40 / 30 m |
+
+The 0.1514 at the break node, at every spacing, is the steep reach's normal
+depth where the reference has critical depth (ratio of the two, Froude
+1.28^(-2/3) = 0.848): the faded equation holds no critical control.
+
+Not measured: the weight inside Newton; any mobile bed; the gap to the base
+model, where a weight of 0.55 cost 0.12 m against 0.026 m.
