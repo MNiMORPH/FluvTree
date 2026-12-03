@@ -117,7 +117,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 from fluvtree.hydraulics import debord_conveyances, _check_floodplain_interaction
-from fluvtree.solvers.finite_volume import FiniteVolumeSolver
+from fluvtree.solvers.finite_volume import FiniteVolumeSolver, IMPOSED_WIDTH_FIELD
 
 
 _GAUSS_16 = np.polynomial.legendre.leggauss(16)    # for the floodplain's relief
@@ -224,14 +224,27 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     ``Q_s_channel`` are written to the network.
     """
 
-    def __init__(self, network, closure, Xi, k_w, k_n=None, water_level="normal",
+    def __init__(self, network, closure, Xi, k_w=None, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
-                 sediment_partition="capacity", channel_blend=False, g=9.805):
+                 sediment_partition="capacity", channel_blend=False, g=9.805,
+                 width="dynamic"):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
             raise ValueError("Xi must be zero or positive")
+        if width not in ("dynamic", "fixed"):
+            raise ValueError('width must be "dynamic" or "fixed"')
+        self.width = width
+        if width == "fixed":
+            if k_w is not None or k_n is not None or bank_taper_exponent is not None:
+                raise ValueError(
+                    'with width="fixed" the banks neither retreat nor build: k_w, '
+                    "k_n and bank_taper_exponent have no meaning and must not be "
+                    "given")
+            k_w = k_n = 0.0
+        elif k_w is None:
+            raise ValueError('k_w is required with width="dynamic"; it has no default')
         if not k_w >= 0:
             raise ValueError("k_w must be zero or positive")
         self.Xi = float(Xi)
@@ -411,6 +424,34 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 given[sl] = True
             except KeyError:
                 pass
+
+        if self.width == "fixed":
+            # the width of every node from the segment field, and normal flow in
+            # a channel of that width on the initial bed; bankfull, or with the
+            # bed of the segment field ``thalweg``
+            b = np.full(self._n, np.nan)
+            for si, seg in enumerate(self._segs):
+                sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
+                try:
+                    b[sl] = np.asarray(
+                        self.network.get_segment_field(seg, IMPOSED_WIDTH_FIELD), float)
+                except KeyError:
+                    pass
+            if not np.all(np.isfinite(b) & (b > 0)):
+                raise ValueError(
+                    'width="fixed" needs the channel width of every node: the '
+                    "segment field %r, positive, on every segment"
+                    % IMPOSED_WIDTH_FIELD)
+            h = c.flow_depth_fixed_width(self._Qn, S, b)
+            zt = np.where(given, zt, zf - h)
+            if np.any(zf - zt <= 0):
+                raise ValueError(
+                    'width="fixed" holds a channel in every cell: the thalweg '
+                    "must lie below the floodplain everywhere")
+            self.z_f, self.z_t, self.b = zf, zt, b
+            self.h = np.maximum(h, 1e-6)
+            self._check_width(self.b)
+            return
 
         # The one use of the closure's equilibrium width: the upper bracket of the
         # width law's own equilibrium, W = N, for normal flow on the initial bed.
@@ -1512,7 +1553,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         part = min(self._part or dt, dt)
         while left > 1e-12 * dt:
             step = min(part, left)         # the last part of a step may be shorter
-            if self._net_accepted is not None:
+            if self._net_accepted is not None and self.width != "fixed":
                 born = np.flatnonzero(self._closed & (self._F_ok < 0)
                                       & (self._net_accepted > 0))
                 self._net_accepted = None                  # asked once per part
@@ -1585,6 +1626,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 self._net_accepted = self._last_net_ok.copy()
                 erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
                                          | (b <= 2.0 * H1 * (1.0 + 1e-3)))
+                if self.width == "fixed":  # a held channel is neither erased nor formed
+                    erase[:] = False
                 if self.channel_blend:
                     erase = erase | (~self._closed & (self._section(
                         h, H1, b, only_width=True)["chi"] < self._chi_gone))
@@ -1664,6 +1707,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         width then follows its path in time at this trial state's depth and bank
         height, and does not depend on the guess ``b``."""
         m = int(self._width_substeps)
+        if self.width == "fixed":
+            return b_old
         if self._width_relaxed:
             out = self._width_relaxation(h, H, b_old, dt)
         elif m <= 1:
