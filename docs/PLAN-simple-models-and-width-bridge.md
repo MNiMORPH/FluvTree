@@ -223,3 +223,8 @@ because the morphology evolves. Measured basis:
 - T6 done for fixed-width gravel, the sand backwater and the gap to the base model; the gravel fill case is
   NOT better and its head is less accurate under the fitted weight. Open.
 - T7: tests exist (9, c0bfbf2); the defaults are NOT switched, for the fill case.
+
+**Fixed channel (2026-12-03, end of night).** AW: finish a fully working model for a stable bed and banks
+first; a comprehensive suite across Froude number and geometry. Built: `tests/mixed_regime_cases.py`,
+`tests/test_fixed_channel_flow.py` (111 tests), `analysis-fixed-channel/` (scorecard, README). Open for it: a
+public flow-only method, a confluence, differing roughness, the fading's two numbers, defaults.
