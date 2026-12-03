@@ -1,0 +1,17 @@
+TSTOP = 10 days; executable /home/awickert/models/Delft3D-install/bin/run_dflowfm.sh
+base100: {'DX': 100.0, 'EPS': 0.001, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_base100
+noadv100: {'DX': 100.0, 'EPS': 0.001, 'numerics': 'AdvecType               = 0\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_noadv100
+central100: {'DX': 100.0, 'EPS': 0.001, 'numerics': 'Limtyphu                = 21\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_central100
+eps01_100: {'DX': 100.0, 'EPS': 0.01, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_eps01_100
+eps1_100: {'DX': 100.0, 'EPS': 0.1, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_eps1_100
+dx200: {'DX': 200.0, 'EPS': 0.001, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_dx200
+noadv200: {'DX': 200.0, 'EPS': 0.001, 'numerics': 'AdvecType               = 0\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_noadv200
+base100: dflowfm exit code -15
+noadv100: dflowfm exit code -15
+central100: dflowfm exit code -15
+eps01_100: dflowfm exit code -15
+eps1_100: dflowfm exit code -15
+dx200: dflowfm exit code 0
+  last map t = 864000 s; largest |change| since t = 777600 s: 0.7353 mm at x = 128200 m; daily largest change [mm]: 7.774 4.457 2.293 1.556 1.209 1.020 0.919 0.870 0.827 0.735
+noadv200: dflowfm exit code 0
+  last map t = 864000 s; largest |change| since t = 777600 s: 0.6094 mm at x = 128400 m; daily largest change [mm]: 12.750 4.118 2.085 1.400 1.076 0.900 0.805 0.757 0.706 0.609

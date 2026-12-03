@@ -1,0 +1,172 @@
+STATUS: COMPLETE
+
+D-Flow FM / SOBEK 3 manual notes (Deltares published documentation)
+Started 2026-12-03. Findings and dead ends appended as found.
+
+URL PROBES (curl -I, 2026-12-03):
+  OK 200: https://content.oss.deltares.nl/delft3d/D-Flow_FM_Technical_Reference_Manual.pdf
+  OK 200: https://content.oss.deltares.nl/delft3d/D-Flow_FM_User_Manual_1D2D.pdf (also under /delft3dfm1d2d/)
+  OK 200: https://content.oss.deltares.nl/delft3d/D-Flow_FM_User_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3d/manuals/D-Flow_FM_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3dfm1d2d/D-Flow_FM_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3d/manuals/D-Flow_FM_User_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3dfm1d2d/D-Flow_FM_User_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3d/manuals/SOBEK_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/sobek3/SOBEK_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3dfm1d2d/D-Flow1D_Technical_Reference_Manual.pdf
+  Web searches for "D-Flow FM Technical Reference Manual pdf" and "SOBEK 3 D-Flow 1D Technical Reference Manual pdf" returned only third-party mirrors (usermanual.wiki), not used.
+
+DOCUMENT OPENED: D-Flow FM Technical Reference Manual, Version 2027.01, Revision 81397 (title page dated 3 December 2026, i.e. auto-built; marked DRAFT watermark).
+  URL: https://content.oss.deltares.nl/delft3d/D-Flow_FM_Technical_Reference_Manual.pdf
+  Local: manuals/D-Flow_FM_Technical_Reference_Manual.pdf (text: manuals/D-Flow_FM_Technical_Reference_Manual.txt via pdftotext -layout)
+
+TRM FINDING 1 (1D momentum equation), Sec. 6.9.2 "1D and 2D flow modeling", p. 114-115, Eq. (6.287a,b):
+  "The numerical implementation of the 1Dh depth- and width-averaged shallow-water equations in D-Flow FM is similar, hence we write these equations similarly:"
+  (6.287a) dA/dt + d(Au)/dx = q ; (6.287b) du/dt + g dzeta/dx + b u = e
+  "with A the wetted cross-sectional area, u the average flow velocity over the wetted cross-sectional area in the longitudinal direction x of the 1D channel"
+  e = "all terms in the momentum equation that are discretized explicitly (convection, viscosity, Coriolis, wind force)"; b "the linearization coefficient (e.g., g|u|/(C^2 h))".
+  Caveat in manual: "The contents in this paragraph is already described elsewhere in this document. However the formulation is different. In the future we must repair this discrepancy."
+  -> No Boussinesq / velocity-distribution coefficient appears in (6.287b). Momentum is in non-conservative u-form, not Q-form.
+  Footnote 5 (p.115): "We recall that often an upwind approximation is used for the wetted face surface Af in (6.289). Since Af is evaluated explicitly, the upwind direction is determined by uf^n ..."
+  "The Af in the 1D mass fluxes are the wetted vertical faces of the 1D mass control volumes that are normal to the channel axis, i.e., the wetted cross-sectional areas at the location of the u-points."
+
+TRM FINDING 2 (face water depth hu, upwind), Sec. 6.2.1 "Continuity equation", subsection "Face-based water depth hu_j", p. 44, Algorithm 4 (sethu), Eq. (6.14)-(6.15):
+  "The water level at the faces are reconstructed from the cell-centered water levels with an upwind approximation. The face-based water depth huj is then defined as the maximum water depth in face j"
+  Eq (6.14): hu_j = zeta_L(j) - min(bl1,bl2) if u_j>0 (or u_j=0 and zeta_L>zeta_R); zeta_R(j) - min(bl1,bl2) if u_j<0 (or u_j=0 and zeta_L<=zeta_R).
+  Remark 6.2.1: "the upwind direction of huj is based on the velocity at the beginning of the time-step only."
+  Remark 6.2.2: "The upwind reconstruction of huj from the cell-centered water levels is a first-order approximation ... Higher-order reconstruction is not available at this moment, regardless of the option limtyphu."
+  CAVEAT: this section is written for 2D faces; same section p. 43 says "Note: that for the sake of clarity we will not discuss one-dimensional modelling at this occasion."
+  Flow area Au_j: Algorithm 5 (setau), Eq. (6.16)-(6.17), 2D face (width wu times hu, with sloping-bed correction).
+
+TRM FINDING 3 (bed friction / conveyance types), Sec. 6.2.2 "Momentum equation", Eq. (6.22) and bed-friction subsection Eq. (6.90), Algorithms 14-15, Appendix A:
+  Eq (6.22): friction = -g|u_j| u_j / (C^2 hhat_j), "where hhat_j acts as a hydraulic radius for which the computation depends on the "conveyance type"."
+  "In D-Flow FM we have as a default setting of BedlevType=3 ... This is called the analytic 2D conveyance method (type 3). ... A more simple variant is 1D conveyance (type 2). Another method is only by taking the variation of the waterdepth into account across flow links, which leads to a hydraulic radius equal to the cross-sectional area divided by the wet perimeter (type 1)."
+  -> These "conveyance types" (MDU Conveyance2D) refer to 2D flow links with sloping beds, not to 1D tabulated cross-sections.
+  1D sections with main channel/floodplain subsections and per-subsection conveyance: NOT FOUND in TRM (searched: floodplain, flood plain, conveyance, summer dike, Boussinesq, velocity distribution).
+  1D advection discretization (Pure1D, 1D-specific AdvecType): NOT FOUND in TRM (Perot reconstruction described for 2D only, Sec. 6.2.2).
+  Boussinesq / momentum coefficient: NOT FOUND in TRM (only hit for "Boussinesq" is the Deltares street address "Boussinesqweg 1").
+
+DOCUMENT OPENED: D-Flow FM User Manual 1D2D (Delft3D FM Suite 1D2D 2027.01), Version 2027.01, Revision 81465.
+  URL: https://content.oss.deltares.nl/delft3d/D-Flow_FM_User_Manual_1D2D.pdf
+  Local: manuals/D-Flow_FM_User_Manual_1D2D.pdf (+ .txt)
+
+UM1D2D FINDING 1 (1D momentum equation), Sec. 3.3.1.1 "Momentum equation in 1D", p. 14, Eq. (3.1):
+  "dU/dt + U dU/dx + g dzeta/dx + g U|U|/(C^2 R) - tau_wind/(A_F rho_w) = 0"  (transcribed from PDF layout)
+  "The first term describes the inertia, the second term the convection, the third term the water level gradient, the fourth term the bed friction and the fifth term describes the influence of the wind force"
+  "This is the pure 1D momentum equation whereas D-Flow FM uses, by default, a quasi 2D approach on 1D networks."
+  -> No Boussinesq / velocity-distribution coefficient. Friction written with a single C and R (not per-subsection K) in this equation.
+  Sec. 3.3.1 p. 13: assumptions (Cunge et al., 1980) incl. "the velocity can be represented by a uniform flow over the cross-section and the water level can be assumed to be horizontal across the section."
+  Sec. 3.3.1 p. 13: "By default, D-Flow FM solves the 1D equations as if the domain had been schematized using a 2D model with a mesh of one grid cell wide. This is the quasi 2D approach."
+
+UM1D2D FINDING 2 (wetted perimeter with subsections), Sec. 3.3.1.6 "Wetted perimeter", p. 15:
+  "In the case of a main channel and one or two floodplains in the cross-section, a wetted perimeter is computed for each section. In that case the water interface between the sections is not included in the wetted perimeter."
+  Sec. 3.3.1.8 "Hydraulic radius", Eq. (3.4): "R = A_F / O".
+  Sec. 3.3.1.7 "Velocity", Eq. (3.3) u = Q/A_F: "For the computation of the velocities according to the above described formula the D-Flow 1D module uses the upstream cross section."
+
+UM1D2D FINDING 3 (Pure1D), Sec. 3.3.1.9 "Momentum equation for 1D networks", p. 17-18:
+  "By default, D-Flow FM always uses the two-dimensional momentum equation in the horizontal plane. This has the advantage that the 1D and 2D flow solutions are consistent and head losses at bends are included implicitly."
+  "With the default option (0) the quasi 2D approach is used. When the keyword is set to 1 or 2, the 1D momentum equation is solved using a discretization that is consistent with 2D D-Flow FM. When the value 1 is used, flow volume is used for weighting the momentum contribution of the two connected nodes, whereas the total volume is used when the value 2 is specified. For values in the range of 3 to 7, the discretization matches the various Iadvec1D options of SOBEK 2. The value 3 corresponds to the momentum conserving default setting of SOBEK 2. The value 7 corresponds to an energy conserving approach, while 4 used a weighted combination of the two approaches. In case of 5 the weighted combination is used in contractions, and momentum conservation in expansions. For option 6 this is the other way around."
+  "When aiming for a pure 1D model, Pure1D = 3 is recommended."
+  Junction1D: "This option is only applicable for Pure1D equal to 1 and 2 ... When Pure1D values in the range 3-7, the 1D momentum equation is always also applied at channel junctions and confluences."
+
+UM1D2D FINDING 4 (cross-section types and conveyance approach), Sec. 3.4.1 "Introduction" (Cross sections in 1D), p. 23-24:
+  "For YZ and XYZ type cross sections the user can choose for either the vertically segmented approach (default) or the lumped approach. For all other cross section types the lumped approach is used."
+  "The ZWriver cross section is a mix between the lumped and a vertically segmented approach. For this cross section type the user can define three different sections. (i.e. 'Main', 'Floodplain1' and 'Floodplain2'). For each separate section a lumped conveyance is calculated and summed up to construct a total conveyance."
+  Sec. 3.4.2.3 "ZWriver cross section", p. 26: "Not yet described" (verbatim; the section is empty).
+  Sec. 3.4.2.2 "ZW cross section", p. 25: "the user specifies the shape of the cross section by specifying the width at certain levels. For this cross section type it is possible to make a distinction between the flow area and the total area."
+
+UM1D2D FINDING 5 (friction via conveyance), Sec. 3.4.5 "Conveyance", p. 30, Eq. (3.22)-(3.24):
+  "K = C A_F sqrt(R)" (3.23); "tau_b = rho0 g A_F^2 U|U| / K^2" (3.24).
+  "In channels with flood plains, it is preferable to compute bed friction effects in vertical segments (more details follow), and for this purpose we rewrite the bed friction in terms of conveyance K."
+  Sec. 3.4.5.1 (vertically segmented, YZ only): "The total conveyance (Ktot) at a particular water level is the summation of the conveyance of all the vertical segments (Ktot = sum Ki)."
+  Sec. 3.4.5.2 "Conveyance according to the lumped approach", p. 36, Eq. (3.27): "K(h) = A(h)C(h) sqrt(R(h))", "R(h) = A(h)/P(h)", P(h) "Wetted Perimeter for water depth h".
+  Lumped approach is "better for including roughness of (nearly) vertical walls" (Sec. 3.4.5, p. 31).
+  Above the top of a tabulated section: "The wet perimeter is set to the wet perimeter at the highest point of the cross section plus 2 * the water height above the highest point in the cross section." (vertical walls counted above the table top).
+  How P(h) is built inside a tabulated ZW table (whether vertical steps between table rows count): NOT FOUND in User Manual text.
+
+UM1D2D FINDING 6 (summer dike / levee), Sec. 3.4.4 "Levees", p. 27-29, Eq. (3.20)-(3.21):
+  "The main dike and the small levee are, therefore, respectively referred to as the "winter dike" and the "summer dike"."
+  "The flow area of the cross-sectional profile can be divided in three separate flow sections, respectively called the (i) main section, (ii) floodplain 1 and (iii) floodplain 2. Each such flow section can have a different roughness value and a different roughness formulation."
+  Eq (3.20): "Ui = Ci sqrt(Ri S)", Ri = (Ai + Asd)/Pi; Eq (3.21): "Qi = Ui (Ai + Asd)". Only active if a levee is defined.
+
+UM1D2D FINDING 7 (friction sections), Sec. 3.4.6.1, p. 36-37:
+  "Friction sections allow for different friction values in subsegments of a single cross section definition. They are defined using multiple frictionIds (or frictionValues and frictionTypes) for a single cross section. This is only possible for the following cross section definition types: tabulated river, xyz and yz."
+
+UM1D2D FINDING 8 (zwRiver input), Appendix C.18.1.3 "Tabulated river cross section definition", p. 482-483, Table C.46:
+  "The tabulated river cross section is very similar to the ZW cross section ... Compared to the standard ZW cross section, the tabulated river profile will always be open and the width tables should be monotonically increasing. Furthermore, the roughness over the flow width may be defined separately for three sections: main, floodplain 1 and floodplain 2. This cross section type is always processed using the lumped conveyance type per section."
+  mainWidth: "Width of main section [m]. Default value: max(flowWidths)."
+  fp1Width: "Width of floodplain 1 section [m]. Default value: max(flowWidths)-mainWidth"
+  fp2Width: "Width of floodplain 2 section [m]. Default value: max(flowWidths)-mainWidth-fp1Width"
+  frictionIds: "Semicolon separated list of roughness variable names associated with the roughness sections. ... If neither parameter is specified, the frictionIds default to "Main", "FloodPlain1" and "FloodPlain2"."
+  Remark: "The optional levee feature was called "summer dike" in SOBEK." Keywords leveeCrestLevel, leveeBaseLevel, leveeFlowArea, leveeTotalArea; [Global] leveeTransitionHeight default 0.50 m (Table C.43).
+  How the table width is split between sections at each level (e.g. which part of the wetted perimeter goes to Main vs FloodPlain1 for a step-shaped table): NOT FOUND in the manual.
+
+UM1D2D FINDING 9 (area/perimeter/conveyance at velocity points), Sec. 3.4.7 "Interpolation of cross sections", p. 38-39:
+  "The flow area and wet perimeter is required at the flow velocity points. The computational core calculates a water depth for a velocity point. In the next step the flow area and the wet perimeter for the two adjacent cross sections are calculated, using the water depth from that velocity point. The two different values (both for flow area and wet perimeter) are then linearly interpolated back to the velocity point."
+  "Calculation of the conveyance for non-YZ-type cross sections: The conveyance at a velocity point for non-YZ-type cross sections is based on the interpolated flow area and wet perimeter, as described before. The Chezy value is directly interpolated from the roughness locations to the velocity point"
+  (The manual does not state in this section how the "water depth for a velocity point" is chosen; see TRM Finding 2 for the 2D upwind hu rule.)
+
+UM1D2D FINDING 10 (MDU defaults), Appendix A, Table A.1 "Standard MDU-file with default settings":
+  "Conveyance2D  -1  -1:R=HU, 0:R=H, 1:R=A/P, 2:K=analytic-1D conv, 3:K=analytic-2D conv."   [geometry]
+  "AdvecType  33  Adv type, 0=no, 33=Perot q(uio-u) fast, 3=Perot q(uio-u)."   [numerics]
+  "Limtyphu  0  Limiter type for waterdepth in continuity eq., 0=no, 1=minmod,2=vanLeer,3=Koren,4=Monotone Central."
+  "Pure1D  0  Purely 1D advection along branches (0: original quasi 2D advection using velocity vector, 1: pure 1D using flow volume vol1_f, 2: pure 1D using volume vol1, 3-7: pure 1D following SOBEK 2) (section 3.3.1.9)."
+  "Junction1D  0  Advection at 1D junctions (0: original quasi 2D advection using velocity vector, 1 = same as along 1D branches); keyword only used if Pure1D = 1 or 2"
+  NOTE: Table A.1 lists Conveyance2D default -1, while TRM Sec. 6.2.2 text speaks of "default setting of BedlevType=3 ... analytic 2D conveyance method (type 3)". Conveyance2D concerns 2D links; for 1D sections the cross-section conveyance (Sec. 3.4.5) applies.
+
+SOBEK URL PROBES:
+  OK 200: https://content.oss.deltares.nl/sobek3/D-Flow1D_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3d/SOBEK_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3d/D-Flow1D_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3d/D-Flow_1D_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3dfm1d2d/SOBEK_Technical_Reference_Manual.pdf
+  DEAD 404: https://content.oss.deltares.nl/delft3d/SOBEK_User_Manual.pdf, /sobek3/SOBEK_User_Manual.pdf, /delft3dfm1d2d/SOBEK_User_Manual.pdf, /delft3d/D-Flow1D_User_Manual.pdf
+UM1D2D note: Sec. on bed level treatment (near p. of line 18895 in txt): "Keyword Conveyance2D deals with the bed level at the velocity points (i.e., at flow links or cell edges) in the case of a net-node based bathymetry description (i.e. BedlevType = 3)." -> a 2D-mesh keyword.
+
+DOCUMENT OPENED: D-Flow 1D Technical Reference Manual (SOBEK 3), Version 3.8.0, Revision 80735 (title page dated 3 December 2026, auto-built).
+  URL: https://content.oss.deltares.nl/sobek3/D-Flow1D_Technical_Reference_Manual.pdf
+  Local: manuals/D-Flow1D_Technical_Reference_Manual.pdf (+ .txt)
+
+SOBEK FINDING 1 (Boussinesq coefficient), Sec. 1.1.14 "Boussinesq", p. 16-17, Eqs. (1.30)-(1.41):
+  "The Boussinesq coefficient is a parameter in the momentum equation for the water flow. It accounts for the non-uniform velocity distribution in a cross-section."
+  "The Boussinesq constant alpha_B is multiplier to the convective term:" (1.30) d/dx (alpha_B Q^2/A_F)
+  (1.31) alpha_B = (A_F/Q^2) int_0^Wf q(y)^2/h(y) dy
+  "The constant of Boussinesq is computed by D-Flow 1D. The computation is based upon the Engelund approach (Engelund and Hansen, 1967). In this approach the water level gradient and bed-friction term are assumed to be an order of magnitude larger than the other terms in the momentum equation."
+  "it is assumed that the water level and water level slope are the same for main and floodplains."
+  (1.35) alpha_B = 1/(A_F R C^2) int_0^Wf C^2(y) h(y) R(y) dy
+  Main channel only: "alpha_B = 1" (1.36), (1.37), (1.39).
+  Main + floodplain (1.38): "alpha_B = (C0^2 Af0 R0 + C1^2 Af1 R1) / (C^2 R A_F)"   "The indices 0 and 1 respectively indicate the main channel and floodplain."
+  Three sections (1.41): alpha_B = (C0^2 Af0 R0 + C1^2 Af1 R1 + C2^2 Af2 R2)/(C^2 R A_F).
+  My algebra (not in manual): since K_i = C_i A_i sqrt(R_i) and K = C A_F sqrt(R), alpha_B = (A_F/K^2) sum K_i^2/A_i, which matches the caller's recollection.
+
+SOBEK FINDING 2 (1D momentum equation as written), Sec. 1.1.1.2 "Momentum equation (1D)", p. 1, Eq. (1.2):
+  "dQ/dt + d/dx(Q^2/A_F) + g A_F dzeta/dx + g Q|Q|/(C^2 R A_F) - w_f tau_wind/rho_w + g A_F xi Q|Q|/L_x = 0" (transcribed from PDF layout)
+  -> Eq (1.2) itself carries NO alpha_B; alpha_B appears only in Sec. 1.1.14 (Eq. 1.30, "multiplier to the convective term").
+  Sec. 1.1.5 "Convection (1D)", Eq. (1.8): "convection = d/dx (Q^2/A_F)" (also no alpha_B).
+  Numerical momentum equations Sec. 2.4.2 Eq. (2.31)/(2.38)-(2.42) and Sec. 2.6.3 Eq. (2.113)-(2.116): no alpha_B in any of them (grep for "alphaB"/"alpha" over whole manual: only hits are Sec. 1.1.14).
+  So whether the SOBEK/D-Flow 1D kernel applies alpha_B in the discrete convective term is NOT stated in the numerical chapter.
+
+SOBEK FINDING 3 (conveyance for river profile with floodplains), Sec. 1.1.20 / 1.1.20.1 "Lumped conveyance approach", p. 65-66, Eq. (1.152):
+  "Conveyance is computed for each u-calculation point (or velocity calculation point)."
+  "In the lumped conveyance approach, it is assumed that there is an uniform flow velocity (U) in the cross-sectional profile for a given water level ... This assumption generally does not yield for rivers."
+  "First an asymmetrical cross-sectional profile as depicted in Figure 1.44 is transferred into a symmetrical cross-sectional profile. Thereafter the lumped conveyance is computed as: K(h) = A(h)C(h) sqrt(R(h))" (1.152), "R(h) = A(h)/P(h)".
+  "Note: Please note that in case of a River profile, the lumped conveyance of its main section, floodplain 1 and floodplain 2 are computed separately, and thereafter added to obtain the total lumped conveyance of a river profile at a particular water level."
+  "If the water level in an open tabulated rises above the highest level in a cross-sectional profile, the lumped conveyance is computed taking the flow width at this water level equal to the flow width, defined at the highest cross-sectional level."
+  Sec. 1.1.20.2 (YZ): "vertical walls in a Y-Z profile do not induce a vertical segment. Moreover, the length of vertical walls is not considered in computing the conveyance of a Y-Z profile." (contrast with lumped/tabulated).
+  Sec. 1.1.2 (wetted perimeter), p. 4-5: "In the case of a main channel and one or two floodplains in the cross-section, a wetted perimeter is computed for each section. In that case the water interface between the sections is not included in the wetted perimeter."  Fig. 1.9 caption: "(Subdivision in main channel and floodplains only in SOBEK-River)".
+
+SOBEK FINDING 4 (flow depth/area at velocity point: upwind), Sec. 2.3 "Approximations on u-calculation points, upwinding", p. 133, Eq. (2.12)-(2.13):
+  "In D-Flow 1D, the flow area and the wet perimeter are specified by the user at the water level points. To determine the flow area in a velocity point an upwind approach is used to determine the total waterdepth h at the velocity point."
+  (2.12): h_{m+1/2} = zeta_m - zb_m if u>0; zeta_{m+1} - zb_{m+1} if u<0; max(zeta_m, zeta_{m+1}) - max(zb_m, zb_{m+1}) if u=0.
+
+SOBEK FINDING 5 (1D advection discretization), Sec. 2.4.2 p. 135-136 and Sec. 2.6.3.1 "Branch discretization", p. 152-153, Eq. (2.115)-(2.116):
+  "The space discretization of the momentum equation in conservative form Equation (2.113) inside a branch k reads:" ... "V_F,m+1/2 = (V_F,m + V_F,m+1)/2, ... Q_m = (Q_m+1/2 + Q_m-1/2)/2, u_m determined by means of upwind"
+  "we get that special discretization of the momentum equation in non-conservative form Equation (2.116) that nevertheless ensures conservation of momentum in space because of the way it has been constructed"
+  Sec. 2.4.2: "The transport term due to convection is in most rivers and channels of minor importance. Only in river sections with a strongly varying conveyance area, this term generates an energy loss, which should be taken into account accurately."
+  Energy-conserving variant (Iadvec1D / Pure1D=7) is NOT described in this manual (only named in D-Flow FM UM Sec. 3.3.1.9).
+
+DEAD ENDS / NOT FOUND SUMMARY:
+  - TRM (D-Flow FM): no 1D cross-section/subsection conveyance, no Boussinesq coefficient, no 1D-specific advection or Pure1D description.
+  - UM 1D2D: Sec. 3.4.2.3 "ZWriver cross section" reads "Not yet described".
+  - No manual states how a zw/zwRiver table's wetted perimeter is assembled inside the table (whether width steps between rows count as vertical wall), nor how the perimeter is split between Main and FloodPlain1 at a width step.
+  - No D-Flow FM manual mentions a Boussinesq/velocity-distribution coefficient for 1D; only the SOBEK 3 / D-Flow 1D TRM does (Sec. 1.1.14).
