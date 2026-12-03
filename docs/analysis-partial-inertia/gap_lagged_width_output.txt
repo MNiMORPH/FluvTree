@@ -1,0 +1,2 @@
+_head_width_lagged=True, supply x 2: gap 1 km 0.0246 m, 500 m 0.0136 m, ratio 0.55; parts 8, 8
+_head_width_lagged=True, supply x 0.5: gap 1 km 0.0349 m, 500 m 0.0292 m, ratio 0.84; parts 19, 22

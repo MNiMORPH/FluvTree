@@ -80,11 +80,10 @@ Sizes computed and not built (`spacing_and_bedslope_output.txt`):
 ## Reading (interpretation, kept apart from the numbers above)
 
 None of the devices taken from the other codes lowers the failed solves under
-both laws without a cost in accuracy. What does lower them under both is
-taking the velocity head away, which is not a candidate; it says that the
-trouble is the kinetic-energy term where the flow is near critical: the valley
-floor of a steep gravel river once its channel is erased, and the small
-channels that form and are erased beside it. That is the regime in which
-HEC-RAS falls back to critical depth and SOBEK-RE's morphology stops. Open
-for AW: what the model should do with near-critical flow over a floor without
-a channel.
+both laws without a cost in accuracy. Taking the velocity head away does. My
+first reading of that, near-critical flow over a floor without a channel, did
+NOT survive the next experiments (`../analysis-partial-inertia/README.md`):
+fading the velocity head near and above critical flow does not lower the
+failed solves, and under tapered Wong and Parker a quarter of the velocity head
+fails as often as all of it. What a velocity head of exactly zero removes is
+not known.
