@@ -1,0 +1,24 @@
+FluvTree's side of the check against MASCARET: steady flow over a FIXED bed.
+
+Sand river of the tests (D 0.5 mm, n 0.035, Q 12,000 m3/s, valley 20 km, slope
+1.5e-4), closure with the hydraulic radius, channel and bed as the solver starts
+them (uniform, bankfull at normal flow).  The water level at base level is set
+`offset` above the normal water level there.  The bed, the floodplain and the
+channel width are held; the flow depths of all cells are solved from the solver's
+own flow equations (the energy rows of EvolvingChannelSolver._system; Newton with a
+Jacobian by differences).  Cells of 2 km / m.  Writes case_<name>_m<m>.json: the
+geometry for MASCARET and this solver's water levels.
+Run: PYTHONPATH=../../src python ours.py [debord]
+With `debord`, the sections carry the Debord formula (floodplain_interaction="debord")
+and the files are case_<name>_m<m>_debord.json.
+floodplain_interaction: debord
+solver: git d93f59f
+            drawdown cells   2000 m: 5 iterations, residual 5.9e-15 m; depth at head 4.9154 m, at outlet 3.8858 m; bank 4.9154 m; floodplain's share of the water at outlet 0.0000
+            drawdown cells   1000 m: 5 iterations, residual 4.7e-15 m; depth at head 4.9154 m, at outlet 3.7052 m; bank 4.9154 m; floodplain's share of the water at outlet 0.0000
+            drawdown cells    500 m: 5 iterations, residual 7.3e-15 m; depth at head 4.9154 m, at outlet 3.5799 m; bank 4.9154 m; floodplain's share of the water at outlet 0.0000
+         normal_flow cells   2000 m: 0 iterations, residual 4.0e-15 m; depth at head 4.9154 m, at outlet 4.9154 m; bank 4.9154 m; floodplain's share of the water at outlet 0.0000
+         normal_flow cells   1000 m: 0 iterations, residual 7.0e-15 m; depth at head 4.9154 m, at outlet 4.9154 m; bank 4.9154 m; floodplain's share of the water at outlet 0.0000
+         normal_flow cells    500 m: 0 iterations, residual 3.6e-15 m; depth at head 4.9154 m, at outlet 4.9154 m; bank 4.9154 m; floodplain's share of the water at outlet 0.0000
+  backwater_overbank cells   2000 m: 6 iterations, residual 2.2e-12 m; depth at head 4.9154 m, at outlet 7.6270 m; bank 4.9154 m; floodplain's share of the water at outlet 0.5994
+  backwater_overbank cells   1000 m: 7 iterations, residual 9.0e-15 m; depth at head 4.9154 m, at outlet 7.7708 m; bank 4.9154 m; floodplain's share of the water at outlet 0.6122
+  backwater_overbank cells    500 m: 9 iterations, residual 9.9e-13 m; depth at head 4.9154 m, at outlet 7.8430 m; bank 4.9154 m; floodplain's share of the water at outlet 0.6183

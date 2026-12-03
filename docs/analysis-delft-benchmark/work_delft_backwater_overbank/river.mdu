@@ -1,0 +1,41 @@
+[model]
+Program                 = D-Flow FM
+MDUFormatVersion        = 1.09
+AutoStart               = 0
+
+[geometry]
+NetFile                 = river_net.nc
+CrossDefFile            = crsdef.ini
+CrossLocFile            = crsloc.ini
+FrictFile               = roughness-Main.ini;roughness-FloodPlain1.ini
+IniFieldFile            = initialFields.ini
+BedlevType              = 1
+Conveyance2D            = -1
+
+[numerics]
+CFLMax                  = 0.7
+
+[physics]
+UnifFrictCoef           = 0.0350000000
+UnifFrictType           = 1
+UnifFrictCoef1D         = 0.0350000000
+Ag                      = 9.805
+
+[time]
+RefDate                 = 20000101
+Tunit                   = S
+DtUser                  = 3600.
+DtMax                   = 600.
+DtInit                  = 10.
+TStart                  = 0.
+TStop                   = 2592000.0
+
+[external forcing]
+ExtForceFileNew         = bnd.ext
+
+[output]
+OutputDir               = output
+HisInterval             = 0.
+MapInterval             = 86400.0
+RstInterval             = 0.
+MapFormat               = 4
