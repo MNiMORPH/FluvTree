@@ -95,3 +95,33 @@ the changes ("far"):
   0.029; m 10, F_T 1.2: 34 and 0.030; m 20, F_T 1.1: 32 and 0.017; m 32,
   F_T 1.2: 32 and 0.011. Sharper fading is more accurate below critical flow
   and loses solves, as the HEC-RAS manual says. (10, 1) is the proposal.
+
+## The fading by cell length over backwater length (trial, AW's idea, same night)
+
+AW: "Can we compute backwater length and use this preemptively to determine
+whether the fade is needed or not, as a function of ratio of DX/backwater
+length?" Built as a trial option, off by default: `_fade_fit = kappa_f`. The
+fading's factor becomes sigma_eff = 1 - w (1 - sigma), with
+w = 2 (1 - psi(r)), r = kappa_f L S / h of the node (L the reach below it):
+w = 1 where the cell is short against the backwater length (the fading as it
+is), w = 0 where it is long (all of the velocity head). The specific energy
+stays a function of the node's own state. Output:
+`fade_by_cell_length_output.txt` (scorecard, both options, FADE 10,1), and the
+gap to the base model on gravel, supply x 2
+(`../analysis-outside-lessons/gap_trial.py`).
+
+| kappa_f | One answer, of 36: 1,000 / 100 / 10 m | Far < 0.01: 1,000 / 100 / 10 m | Froude-0.95 backwater: 1,000 / 100 / 10 m | Gap, 1 km |
+|---|---|---|---|---|
+| none (the fading everywhere) | 36 / 36 / 36 | 27 / 34 / 35 | 0.0019 / 0.0158 / 0.0829 | 0.0200 m |
+| 10/3 (the weight's own) | 36 / 36 / 21 | 28 / 35 / 20 | 0.0017 / 0.0039 / 0.0797 | 0.0122 m |
+| 10/9 | 36 / 36 / 30 | 28 / 35 / 29 | 0.0015 / 0.0075 / 0.0819 | 0.0123 m |
+| 1/3 | 36 / 36 / 36 | 30 / 34 / 35 | 0.0008 / 0.0134 / 0.0826 | 0.0130 m |
+| 1/10 | 36 / 36 / 36 | 29 / 34 / 35 | 0.0007 / 0.0151 / 0.0828 | not run |
+
+(Gap without any fading: 0.0121 m.) With kappa_f = 10/3 the fifteen cases
+that fail on 10-m nodes are all those with supercritical flow: there
+r = 1.7 and w = 0.72, not enough of the fading. With kappa_f = 1/3 (the
+fading all on until the cell is about ten times longer than with the weight's
+own number) every solve converges, and on long cells the fading's cost is
+gone: the gap returns from 0.0200 m to 0.0130 m. It does not help the
+Froude-0.95 backwater on 10-m nodes, where the fading must stay on.
