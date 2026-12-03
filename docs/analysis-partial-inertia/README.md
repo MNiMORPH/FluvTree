@@ -53,3 +53,47 @@ What this rules out (interpretation):
 - Not known: what a velocity head of exactly zero removes; why the fixed-width
   run at Froude 1.37 stops (the fading does not help it; its cells are 1,000 m
   where the depth is 0.07 m).
+
+## Fixed bed, flow alone (added the same night, at AW's request)
+
+`fixed_bed.py`; tables `fixed_bed_table.txt` (friction slope: mean of the two
+nodes, the default), `fixed_bed_table_psi0.75.txt`, `fixed_bed_table_psi1.0.txt`
+(weighted 0.75 and 1 on the upper node). The fading is now a trial option in
+the solver, off by default: `_inertia_fade = (m, F_T)`,
+sigma = 1 - (Fr / F_T)^m for Fr <= F_T and 0 above, multiplying the velocity
+head (HEC-RAS 5.0 User's Manual, Eq. 16-1, after Fread, Jin and Lewis, 1996,
+multiplies the inertia terms of the momentum equation by this factor; its
+defaults F_T = 0.8, m = 4). The patch `trial_options.patch` holds the other
+trial options and an older form of this one.
+
+Three beds (uniform at Froude 1.28; a break from Froude 0.45 to 1.28; the
+reverse, with a hydraulic jump), three node spacings, two starts, against an
+independent mixed-regime reference on 2-m nodes.
+
+Measured, default friction weight:
+
+- Convergence: without fading 7 of 18 solves do not converge (all at 100 m and
+  10 m); with it all 54 do, in at most 21 iterations, and the two starts end
+  in the same depths to 4e-10 m. Least dE/dh in the faded solutions 0.63 to
+  1.00 (unfaded: -2.70 to -0.64).
+- Depth against the reference, faded, on 10-m nodes: more than 500 m from the
+  break or jump within 0.0014 of the depth; off by more than 5 % over 90 to
+  140 m at the break (largest 0.15 to 0.24 of the depth) and over 30 to 40 m
+  at the jump (0.42 to 0.57 at the node beside it: the jump is a ramp).
+- On 1,000-m nodes the depth is grossly wrong with or without fading (break:
+  9.6 to 10.0 times the reference depth at the node above the break, wrong
+  over 8 km; jump: 0.63 to 0.93, wrong over the whole steep reach).
+
+Measured, friction slope of the upper node alone (weight 1), 1,000-m and 100-m
+nodes: every solve converges with or without fading; break, largest 0.15 at
+the break node, elsewhere 0.002 to 0.058; jump, 0.002 to 0.078.
+
+Reading (interpretation): two things were mixed. The singularity at critical
+flow stops Newton's iteration, and the fading removes it. The gross errors on
+cells much longer than the backwater length (depth over slope: 20 m in the
+steep reach) come from the mean of two friction slopes, which answers a node
+that is off normal depth with an error of the other sign at the next node and
+does not let it decay; weighting the upper node damps it at once. Not yet
+built: a weight that goes from 0.5 on cells short against the backwater
+length to 1 on cells long against it.
+
