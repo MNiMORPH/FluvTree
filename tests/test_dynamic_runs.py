@@ -106,9 +106,10 @@ def test_a_filling_river_runs_on_through_the_loss_of_its_head_channel():
     weeks, and the filling moves down the reach. Expected: the head channel is
     erased in the first year and the next cell's in a later one, and those cells
     then have none (thalweg and floodplain at one level) to the end; no channel
-    forms again; no bank is ever below zero; no solve is left unconverged; from
-    the second year every step is taken in one part; and the budget of bed
-    material closes over the run, the erasures included."""
+    forms again; no bank is ever below zero; no solve is left unconverged; every
+    year is taken in one part but those in which a channel is erased and the
+    year after each; and the budget of bed material closes over the run, the
+    erasures included."""
     s, Qs = _filling_river()
     assert s._supply.sum() == pytest.approx(Qs, rel=1e-12)
     budget = _count_budget(s)
@@ -126,14 +127,17 @@ def test_a_filling_river_runs_on_through_the_loss_of_its_head_channel():
             assert np.all(s.z_f - s.z_t >= 0)
     assert erased[0] == 1 and sum(erased) == 2 and sum(formed) == 0
     assert s._closed[:2].all() and np.all(s.z_t[:2] == s.z_f[:2]) and not s._closed[2:].any()
-    assert parts[0] > 1 and parts[1:] == [1] * 11
+    quiet = [p for k, p in enumerate(parts)
+             if not erased[k] and not (k > 0 and erased[k - 1])]
+    assert parts[0] > 1 and quiet == [1] * len(quiet) and len(quiet) == 8
     change = s.stored_volume() - v0
     assert change == pytest.approx(budget[0], rel=1e-7)
-    # a record of what the code gave on 2026-11-30, to notice a change by: the
-    # head's valley-mean elevation had risen 13.9720 m (12.0242 m on 11-29, with
-    # the width relaxation's bug of that day, which held the second cell's
-    # channel open)
-    assert _valley_mean(s)[0] - m0[0] == pytest.approx(13.9720, rel=0.01)
+    # a record of what the code gave on 2026-12-03, to notice a change by: the
+    # head's valley-mean elevation had risen 15.5551 m, with the standard step
+    # and the law face (13.9720 m on 11-30, with the centered energy slope and
+    # face sections; 12.0242 m on 11-29, with the width relaxation's bug of that
+    # day, which held the second cell's channel open)
+    assert _valley_mean(s)[0] - m0[0] == pytest.approx(15.5551, rel=0.01)
 
 
 # ---------------------------------------------------------------------- #
