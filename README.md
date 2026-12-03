@@ -239,6 +239,18 @@ model.add(ft.SandBed(D=0.5e-3, n=0.035, tau_crit_bank=6.0,
 python -m pytest -q
 ```
 
+To run them in parallel, or only the subset for the work at hand:
+
+```sh
+python tests/run_tests.py                 # everything, about 90 s on 8 workers
+python tests/run_tests.py --list          # the named subsets and their files
+python tests/run_tests.py quick           # every file but the long runs, about 20 s
+python tests/run_tests.py transcritical   # one subset
+```
+
+Subsets are entries of `SUBSETS` in `tests/run_tests.py`; add one for a new
+line of work.
+
 ## License
 
 GPL-3.0-or-later; see `LICENSE`.
