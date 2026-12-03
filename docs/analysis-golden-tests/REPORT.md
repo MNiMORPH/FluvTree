@@ -382,3 +382,35 @@ size), after the residual's source is known.
 ## Decision, 2026-12-03
 
 AW defers the testing choices to the main session. The tolerances, the 190 km limit of the D-Flow FM comparison and the spacing ratio above 8 are adopted as proposed above. The overbank difference from D-Flow FM (1.19e-2 m) is under investigation (docs/analysis-delft-overbank/).
+
+## Added 2026-12-03, evening: D-Flow FM with its SOBEK-RE flow solver
+
+At AW's request ("build the Goldens based on Sobek-RE"). Reference
+`tests/golden/sobekre_reference.npz` (generator `generate_sobekre_reference.py`,
+which copies from `docs/analysis-sobek-implicit1d`; a rerun reproduces every
+array), tests `tests/test_golden_sobekre.py` (6 tests, 13 s). Nothing is
+interpolated: the flow is compared at FluvTree's 500-m nodes, the bed on the
+reference's own 200-m nodes.
+
+Largest difference measured, FluvTree minus reference, and the tolerance adopted
+(about 1.5 times it; a proposal, adopted under AW's deferral above):
+
+| quantity | case | measured [m] | tolerance [m] |
+|---|---|---|---|
+| water surface | normal flow | 3.62e-04 | 1e-3 |
+| water surface | drawdown | 1.74e-03 (outlet) | 3e-3 |
+| water surface | overbank backwater | 5.48e-03 (x = 180.5 km) | 8e-3 |
+| bed, 1, 5, 20, 50 yr | equilibrium | 0.0000, 0.0000, 0.0000, 0.0001 | 5e-4 each |
+| bed, 1, 5, 20, 50 yr | level raised 3 m (rise 0.30 to 2.72 m) | 0.0009, 0.0058, 0.0215, 0.0293 | 2e-3, 1e-2, 3e-2, 4.5e-2 |
+| bed, 1, 5, 20, 50 yr | supply doubled (rise 1.36 to 7.96 m) | 0.0352, 0.0033, 0.0054, 0.0084 | 5e-2, 6e-3, 1e-2, 1.5e-2 |
+
+The tests bite (`sobekre_bite.py`, `sobekre_bite_output.txt`): with the supply
+raised by 2 % every bed case fails (0.0323 to 0.2908 m), and with Manning's n
+raised by 1 % every flow case fails (0.0259 to 0.0284 m).
+
+On 1-km cells FluvTree differs from the same reference by more (level raised:
+0.0056, 0.1217, 0.0462, 0.0635 m; supply doubled: 0.0599, 0.0543, 0.0541,
+0.0563 m; a scratch run, not stored): the difference falls as FluvTree's cells
+approach the reference's nodes. The reference's stored map at 0 yr is not
+used: it is taken after its first morphological step.
+

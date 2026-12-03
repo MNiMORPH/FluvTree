@@ -176,4 +176,7 @@ front, all as recorded at the end of `CHECKLIST-gravel-river.md`.
   `analysis-sobek-implicit1d/REPORT.md`.
 - Next: AW's decision on near-critical flow over a floor without a channel; Wilcock and Crowe in the
   dynamic gravel tests; A4.
+- Golden tests from the SOBEK-RE runs (`tests/test_golden_sobekre.py`, 6 tests): flow, and bed change at
+  fixed width to 50 yr on the reference's own nodes (0.0009 to 0.0352 m where the bed rose 0.30 to 7.96 m).
+  This is the bed-change golden test that A3 lacked.
 
