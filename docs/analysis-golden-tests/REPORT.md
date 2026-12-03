@@ -378,3 +378,7 @@ size), after the residual's source is known.
   step in 100 s.
 - All tolerances, the 190-km cut-off for D-Flow FM, and the ratio > 8 are
   proposals for AW.
+
+## Decision, 2026-12-03
+
+AW defers the testing choices to the main session. The tolerances, the 190 km limit of the D-Flow FM comparison and the spacing ratio above 8 are adopted as proposed above. The overbank difference from D-Flow FM (1.19e-2 m) is under investigation (docs/analysis-delft-overbank/).
