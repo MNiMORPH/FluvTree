@@ -30,9 +30,11 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
   (three agent reports, nothing run); the devices tried on the gravel fill case in
   `analysis-outside-lessons/README.md`. None lowers the failed solves under both transport laws without a
   cost in accuracy (close-and-solve-again, pseudo-time and damped steps, friction weight, donor-cell face,
-  shorter steps, finer cells). Taking the velocity head away does (36 to 7, 12 to 4), which names the cause:
-  near-critical flow over a valley floor whose channel was erased, and small channels formed and erased
-  beside it. OPEN FOR AW: what the model should do there. The trial options are a patch in that directory,
+  shorter steps, finer cells). Taking the velocity head away does (36 to 7, 12 to 4). WHY is not known: near-critical flow over a floor
+  without a channel was my first reading and did not survive (`analysis-partial-inertia/README.md`: fading
+  the velocity head towards critical flow, a fraction of it, no alpha, a lagged width: none lowers them).
+  AW (2026-12-03): stay with the coupled implicit solve; MASCARET for validation, also of transcritical
+  states; think through transcritical flow in the implicit solve. The trial options are a patch in that directory,
   not in the solver. SOBEK-RE's solver inside D-Flow FM as a benchmark: `analysis-sobek-implicit1d/`.
 - **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
   held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.

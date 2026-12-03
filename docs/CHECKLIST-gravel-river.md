@@ -795,3 +795,11 @@ Where the solves fail, the head has no channel and the flow over the floor is at
 median -0.028); 24 of the 36 are in year 19, around a channel 5 to 9 m wide in cell 2 and channels 186 m wide
 formed and erased within the year in cells 0 and 1. Supercritical flow is now told (5e980c9). 348 tests.
 
+**2026-12-03, night. Near-critical flow is not the cause of the fill case's failed solves.** Record:
+`analysis-partial-inertia/README.md`. Velocity head faded by 1 - Fr^m (m 10, 4, 2): 29, 40, 32 failed solves
+(tapered Wong and Parker, 20 yr; defaults 36) and 12, 13, 5 (Wilcock and Crowe, 60 yr; defaults 12); velocity
+head times 0.75, 0.5, 0.25: 34, 36, 33 and 22, 4, 4; alpha = 1: 125 by year 8 and 16; velocity head from the
+width before the step: 42 and 13. Only a velocity head of zero gives 7 and 4. The reading of the entry above
+(near-critical flow) is withdrawn. Golden tests against the SOBEK-RE solver added (6; `test_golden_sobekre.py`).
+AW: stay coupled and implicit; MASCARET for validation.
+
