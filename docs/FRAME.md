@@ -72,6 +72,12 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     the others) all 108 flow solves reach one answer, 36 / 36 / 35 of 36 within 0.05 away from the changes on
     1,000 / 100 / 10 m nodes; under the defaults 23 / 20 / 16. One known miss: a backwater at Froude 0.95 on
     10-m nodes, 0.083, the cost of the fading (m 10, F_T 1; sharper fading loses solves).
+  - WHERE THE FADING IS NEEDED IS DERIVED (`NOTE-velocity-head-fade.md`, last section; AW asked for it): with
+    the fitted weight a departure of the depth is damped from node to node where Fr^2 < (r/2) coth(r/2),
+    r = kappa L S / h (cell length over backwater length). Predicted against the scorecard: 21 of 21.
+    `_fade_fit = "limit"` (trial, off) ends the fading at that limit: every solve still converges and the
+    fading costs nothing on long cells (gap 0.0121 m, as with no fading). `_fade_fit = <number>` is the
+    earlier, tuned form of the same idea; the derived one replaces it unless AW says otherwise.
   - Under test there is `_flow_only` of the evolving-channel solver with its width held. Still to do for a
     "fully working" fixed channel: a public method for it; a confluence; roughness that differs between
     channel and floodplain, Debord, relief; AW's choice of the fading's two numbers and of defaults.
