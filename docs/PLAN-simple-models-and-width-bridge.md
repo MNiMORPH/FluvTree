@@ -213,3 +213,13 @@ because the morphology evolves. Measured basis:
   cost 0.12 m against 0.026 m, not understood), the SOBEK-RE golden tests, the
   fill case.
 - T7. Defaults, with tests shown to fail without each piece.
+
+**Plan T, progress (2026-12-03, late night).** Record: `analysis-partial-inertia/README.md`.
+
+- T1 done: `_friction_fit` inside Newton (7540b57), and the face follows the weight (0e03df8).
+- T2 tried, not adopted (d653f62). T3: nothing built (the ramp is 30 to 40 m).
+- T4: an agent's runs, `analysis-mascaret-transcritical/`.
+- T5: on the fixed beds Newton takes 3 to 7 iterations with the fading; the step of dE/dh was not seen.
+- T6 done for fixed-width gravel, the sand backwater and the gap to the base model; the gravel fill case is
+  NOT better and its head is less accurate under the fitted weight. Open.
+- T7: tests exist (9, c0bfbf2); the defaults are NOT switched, for the fill case.

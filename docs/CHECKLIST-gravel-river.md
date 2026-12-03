@@ -814,3 +814,15 @@ depth more than 500 m from the break or jump. On 1,000-m nodes the depth is wron
 alone, 0.15 at the break node and 0.0023 to 0.0072 at the jump, every solve converging without the fading.
 Trial option `_inertia_fade` in the solver, off by default (448beee). Proposed, not built: a friction weight
 set by cell length over backwater length.
+
+**2026-12-03, late night, second entry. Plan T built as trial options.** Record:
+`analysis-partial-inertia/README.md` (four sections added), tests `tests/test_mixed_regime_flow.py` (9).
+`_friction_fit = 10/3`: friction weight fitted to reach length over backwater length, inside Newton, with the
+face of the rule "law" reaching to its neighbors by 2 (1 - psi). Fixed beds, 1,000-m nodes, with the fading:
+0.0340 (break, far) and 0.0040 (jump) against 9.6131 and 0.6372. Gap to the base model with the weight alone
+0.0121 / 0.0243 m (supply x 2 / x 0.5; defaults 0.0259 / 0.0326 m); without the face following, 0.9704 /
+0.5030 m. Fixed-width gravel at Froude 1.37: 50 yr in 50 steps, head -3.0082 and -7.6291 m against the
+finite-volume solver's -3.0021 and -7.6030 m (it stopped at 3 yr and 0 yr). Sand backwater: within 0.0001 m
+of the defaults. Fill case: failed solves 24 (36) and 12 (12); head floodplain at 20 yr (Wilcock and Crowe)
+511.8109 / 510.6797 / 510.0842 m on 1,000 / 500 / 250 m against the defaults' 510.2996 / 509.8486 /
+509.6076 m. A critical-depth control: not adopted. Defaults unchanged.
