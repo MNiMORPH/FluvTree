@@ -52,11 +52,17 @@ SUBSETS = {
     "transcritical": (
         "flow through critical flow and on cells longer than the backwater length, "
         "and that the defaults did not move",
-        _named("test_mixed_regime_flow.py", "test_fixed_width_dynamic.py", "test_golden_flow.py",
-               "test_golden_sobekre.py", "test_backwater.py", "test_compound_backwater.py")),
+        _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_fixed_width_dynamic.py",
+               "test_golden_flow.py", "test_golden_sobekre.py", "test_backwater.py",
+               "test_compound_backwater.py")),
+    "fixed-channel": (
+        "steady flow over a fixed bed between fixed banks, across Froude number and geometry",
+        _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_backwater.py",
+               "test_compound_backwater.py", "test_golden_flow.py")),
     "flow": ("the flow alone: backwater, divided channel, outside models",
              _named("test_backwater.py", "test_compound_backwater.py", "test_debord.py",
-                    "test_golden_flow.py", "test_mixed_regime_flow.py", "test_flow_after_edit.py")),
+                    "test_golden_flow.py", "test_mixed_regime_flow.py", "test_fixed_channel_flow.py",
+                    "test_flow_after_edit.py")),
     "fixed-width": ("bed change at a held width, with and without a floodplain",
                     _named("test_fixed_width_dynamic.py", "test_golden_sobekre.py",
                            "test_finite_volume_solver.py", "test_transport_limited.py",
@@ -153,7 +159,7 @@ def main():
     for job, text in bad:
         print("=" * 30, job, "\n" + text)
     slowest.sort(reverse=True)
-    print("%s: %d passed, %d failed, %d skipped, in %.0f s (%d files, %d jobs, %d workers)"
+    print("%s: %d passed, %d failed, %d skipped or expected to fail, in %.0f s (%d files, %d jobs, %d workers)"
           % (" ".join(a.what), passed, failed, other, time.time() - t0, len(chosen), len(jobs), a.j))
     print("longest: " + "; ".join("%.0f s %s" % (dt, job.split("/")[-1]) for dt, job in slowest[:3]))
     return 1 if bad else 0
