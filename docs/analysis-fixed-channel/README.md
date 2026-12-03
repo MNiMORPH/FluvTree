@@ -1,0 +1,87 @@
+# Flow over a fixed bed between fixed banks: the suite and what it shows
+
+2026-12-03, at AW's request: "Let's finish making a fully working model for a
+stable bed and banks... Generate a comprehensive suite of tests across Froude
+number, with spatially uniform and varying geometries of channel and
+floodplain, and anything else."
+
+## What exists
+
+| File | Role |
+|---|---|
+| `tests/mixed_regime_cases.py` | the 36 cases, the reference method, the solver set up on a case |
+| `tests/golden/mixed_regime_reference.npz` | the reference depths (generator `generate_mixed_regime_reference.py`, 10 s) |
+| `tests/test_fixed_channel_flow.py` | 111 tests: every case on 1,000, 100 and 10 m nodes, with the two options |
+| `scorecard.py`, `scorecard_output.txt` | every case, spacing and setting, with every column defined (9 s) |
+| `fade_choices_output.txt` | the scorecard's summary under six choices of the fading's two numbers |
+
+Run: `python tests/run_tests.py fixed-channel` (14 s).
+
+Under test is the flow-only solve of the evolving-channel solver with its
+width held (`_flow_only`), not `GraduallyVariedFlow`.
+
+## The cases
+
+One reach of 20 km, 100 m3/s, channel 100 m wide, gravel friction.
+
+| Group | Cases | What varies |
+|---|---|---|
+| U | 7 | uniform, in bank: Froude 0.2, 0.5, 0.8, 0.95, 1.05, 1.3, 2 |
+| L | 4 | a water level imposed at base level: backwater and drawdown at Froude 0.5, backwater at 0.95, a reach at Froude 1.3 drowned from below (jump inside the reach) |
+| S | 9 | bed slope changes: through critical depth, a jump, within one regime (0.3 to 0.7, 1.2 to 2, 2 to 1.2), barely across (0.8 to 1.1, 1.1 to 0.8), and two changes 2 km apart |
+| W | 7 | channel width: narrowing and widening by half at Froude 0.5 and 1.5, a throat of 40 m, a width that waves by 30 % |
+| F | 7 | flow over the floodplain: uniform, a valley that narrows by half, banks that fall so that the flow leaves the channel, a backwater, a break and a jump |
+| Q | 2 | discharge 100 then 150 m3/s, at Froude 0.5 and 1.3 |
+
+The reference is the method of HEC-RAS for mixed flow on 2-m nodes. It is not
+an outside model; MASCARET's transcritical kernel agrees with it on three
+in-bank cases (`../analysis-mascaret-transcritical`). Against 1-m nodes it
+moves by at most 2.2e-3 of the depth (beside a break). In five F cases the
+specific energy of the section has two minima; the flow in them is far above
+both.
+
+Not in the suite: a confluence; roughness that differs between channel and
+floodplain; Debord's interaction; a floodplain with relief; unsteady flow.
+
+## Measured (`scorecard_output.txt`)
+
+Cases of 36 in which Newton's iteration reaches one answer from two starts,
+and of those the ones within 0.01 and 0.05 of the reference depth away from
+the changes ("far"):
+
+| Nodes | Setting | One answer | < 0.01 | < 0.05 |
+|---|---|---|---|---|
+| 1,000 m | defaults | 36 | 15 | 23 |
+| 1,000 m | both options | 36 | 27 | 36 |
+| 100 m | defaults | 25 | 15 | 20 |
+| 100 m | both options | 36 | 34 | 36 |
+| 10 m | defaults | 16 | 15 | 16 |
+| 10 m | both options | 36 | 35 | 35 |
+
+- With both options every one of the 108 solves reaches one answer. The
+  fading alone does that too; the fitted weight alone does not on 10-m nodes
+  (16).
+- Under the defaults the errors on 1,000-m nodes reach 24 times the depth
+  (S_Fr1.2_to_2) and 21 times (F_break); with both options the largest "far"
+  error is 0.0363.
+- Over all nodes, with both options, the largest error is 0.43: the node of a
+  jump (drawn as a ramp) or of a break (its cell's normal depth).
+- **The one case outside the tolerances:** the backwater at Froude 0.95 on
+  10-m nodes, 0.083 with the fading against 0.011 without. At Froude 0.95 the
+  fading (m 10, F_T 1) keeps 40 % of the velocity head. This is the cost of
+  the fading on resolved cells between Froude 0.8 and 1.
+
+## Two things built on the way
+
+- **The reach to base level** under a given water level took the outlet
+  node's own friction slope (first order in the reach's length: 0.039 of the
+  depth on 1,000-m nodes and 0.023 on 100-m nodes in L_Fr0.5_high, under the
+  defaults too). With the fitted weight that reach is now a reach like the
+  others, with the friction slope of the section at base level (0.0048 and
+  0.0052). Under the defaults it is unchanged.
+- **The fading's two numbers** (`fade_choices_output.txt`), both options, 10-m
+  nodes, one answer of 36 and the error of the Froude-0.95 backwater:
+  m 4, F_T 0.8: 36 and 0.19; m 10, F_T 1: 36 and 0.083; m 32, F_T 1: 33 and
+  0.029; m 10, F_T 1.2: 34 and 0.030; m 20, F_T 1.1: 32 and 0.017; m 32,
+  F_T 1.2: 32 and 0.011. Sharper fading is more accurate below critical flow
+  and loses solves, as the HEC-RAS manual says. (10, 1) is the proposal.
