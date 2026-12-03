@@ -36,13 +36,25 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
   AW (2026-12-03): stay with the coupled implicit solve; MASCARET for validation, also of transcritical
   states; think through transcritical flow in the implicit solve. The trial options are a patch in that directory,
   not in the solver. SOBEK-RE's solver inside D-Flow FM as a benchmark: `analysis-sobek-implicit1d/`.
+- **Transcritical flow on a fixed bed (AW, 2026-12-03: finish this first, then gravel and sand beds).**
+  `_inertia_fade = (m, F_T)` is in the solver as a trial option, off by default (448beee): the velocity head
+  times the local-partial-inertia factor. Its source, exact form and what differs from the source:
+  `NOTE-velocity-head-fade.md` (AW: "Ensure that its provenance is recorded"). Measured on fixed beds
+  (`analysis-partial-inertia/README.md`, last section; `fixed_bed.py`): flow solves converging 11 of 18
+  without it, 54 of 54 with it. SEPARATE FINDING: on cells much longer than the backwater length the depth is
+  grossly wrong with or without it (up to 10.0 times the reference depth at 1,000 m); the cause is the mean of
+  the two nodes' friction slopes; `_friction_weight = 1` (upper node) removes it (0.15 at the break node) and
+  converges without the fade, but is first order. NEXT ACTION, proposed to AW and not built: a friction weight
+  that goes from 0.5 to 1 with cell length over backwater length (exponential fitting); then MASCARET's
+  transcritical kernel on the same three beds; then defaults. AW asked whether to remesh dynamically; my
+  answer was not now (the weight first; a fixed uneven mesh before a moving one). His decision is open.
 - **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
   held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.
 - **Outside models on this machine and their records:** HEC-RAS 6.6 steady (`analysis-hecras-benchmark/`),
   D-Flow FM 1D built with gfortran (`analysis-delft-benchmark/`, `analysis-delft-overbank/`), MASCARET. Golden
   tests from them: `tests/golden/`, `analysis-golden-tests/REPORT.md`. Bed change at fixed width against D-Flow
   FM: `analysis-bedchange-benchmark/`.
-- **Next, in order:** Wilcock and Crowe in the dynamic gravel tests; the note of simple results (plan, A4);
+- **Next, in order:** the transcritical bullet above; then Wilcock and Crowe in the dynamic gravel tests; the note of simple results (plan, A4);
   then AW's choice among what is held in the plan.
 
 ## State at the end of 2026-11-29 (the defaults named here were replaced on 2026-12-03, see above)

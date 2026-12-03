@@ -180,3 +180,12 @@ front, all as recorded at the end of `CHECKLIST-gravel-river.md`.
   fixed width to 50 yr on the reference's own nodes (0.0009 to 0.0352 m where the bed rose 0.30 to 7.96 m).
   This is the bed-change golden test that A3 lacked.
 
+
+**2026-12-03, late night.**
+
+- Transcritical flow on a fixed bed, at AW's request: `analysis-partial-inertia/README.md` (last section) and
+  `NOTE-velocity-head-fade.md`. The fading of the velocity head (trial option, off) makes every fixed-bed flow
+  solve converge (54 of 54 against 11 of 18); the errors on 1,000-m cells belong to the averaging of the
+  friction slope and go with the upper node's slope alone.
+- Next: a friction weight set by cell length over backwater length (proposed); MASCARET's transcritical
+  kernel on the same beds; then gravel and sand beds.
