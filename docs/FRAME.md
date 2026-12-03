@@ -64,7 +64,20 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     MASCARET has g = 9.81 compiled in; the reference uses 9.805.
   - RUNNING THE TESTS: `python tests/run_tests.py [subset ...]` (`--list` shows the subsets). `transcritical`
     takes 8 s, `quick` 20 s, everything 90 s (363 tests; it took 3 to 4 minutes before).
-  - NEXT ACTION: AW's reading of the above; then the scour below the head mound of the fill case.
+  - AW (2026-12-03): "Let's finish making a fully working model for a stable bed and banks"; the evolving
+    channel comes after. THE FIXED-CHANNEL SUITE: `tests/mixed_regime_cases.py` (36 cases across Froude number
+    and geometry, with a mixed-regime reference for each), `tests/test_fixed_channel_flow.py` (111 tests),
+    scorecard and record in `analysis-fixed-channel/` (README.md). Run: `python tests/run_tests.py
+    fixed-channel` (14 s). With both options (and `_outlet_fit = True`, the reach to base level as a reach like
+    the others) all 108 flow solves reach one answer, 36 / 36 / 35 of 36 within 0.05 away from the changes on
+    1,000 / 100 / 10 m nodes; under the defaults 23 / 20 / 16. One known miss: a backwater at Froude 0.95 on
+    10-m nodes, 0.083, the cost of the fading (m 10, F_T 1; sharper fading loses solves).
+  - Under test there is `_flow_only` of the evolving-channel solver with its width held. Still to do for a
+    "fully working" fixed channel: a public method for it; a confluence; roughness that differs between
+    channel and floodplain, Debord, relief; AW's choice of the fading's two numbers and of defaults.
+  - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
+    backwater's bed becomes first order in the cell with it: `analysis-fixed-channel/README.md`).
+  - NEXT ACTION: AW's reading of the scorecard; then the items of the bullet above, in his order.
 - **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
   held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.
 - **Outside models on this machine and their records:** HEC-RAS 6.6 steady (`analysis-hecras-benchmark/`),
