@@ -113,7 +113,7 @@ def test_fixed_width_needs_its_width_and_takes_no_bank_coefficients():
     with pytest.raises(ValueError, match="no meaning"):
         EvolvingChannelSolver(nw, r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
                               width="fixed")
-    with pytest.raises(ValueError, match="k_w is required"):
+    with pytest.raises(TypeError, match="k_w is required"):
         EvolvingChannelSolver(net(r), r["c"], Xi=0.1)
     with pytest.raises(ValueError, match='"dynamic" or "fixed"'):
         EvolvingChannelSolver(net(r), r["c"], Xi=0.1, width="held")

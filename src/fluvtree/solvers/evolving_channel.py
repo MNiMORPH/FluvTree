@@ -254,7 +254,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     "given")
             k_w = k_n = 0.0
         elif k_w is None:
-            raise ValueError('k_w is required with width="dynamic"; it has no default')
+            raise TypeError('k_w is required with width="dynamic"; it has no default')
         if not k_w >= 0:
             raise ValueError("k_w must be zero or positive")
         self.Xi = float(Xi)
