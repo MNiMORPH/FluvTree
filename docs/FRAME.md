@@ -13,13 +13,27 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
   what three cells carry there (`_face_rule = "law"`, `_face_kappa = 0`, widths by the bounded ratio). The
   centered energy slope and the face sections, which the older sections below call the default, are options.
   The centered form stalled the sand backwater at 10 yr with fixed and dynamic width alike.
-- **Cost of the new defaults, measured, not diagnosed:** on the gravel fill case the threshold-type laws
+- **Cost of the new defaults, measured (diagnosed in the bullet on the outside codes below):** on the gravel fill case the threshold-type laws
   (tapered Wong and Parker, Parker 1990, sharp Wong and Parker) have more failed solves than under the old
   defaults (36 and 31 against 9 and 8 for the first two, same 200-s budget); Wilcock and Crowe, AW's choice for
   the dynamic model, runs 258 yr with 12. Outputs: `analysis-energy-forms/default_switch/`.
-- **The standard step is a method for subcritical flow.** Nothing in the solver detects a flow whose normal
-  depth is supercritical (found in `tests/test_fixed_width_dynamic.py`: a 4-m channel with 3-m banks on the
-  gravel river at slope 0.005; short steps do not leave that start). Open for AW: a plain error there.
+- **The standard step is a method for subcritical flow, and the solver now says so (5e980c9).** `evolve`
+  warns once per call where any cell is supercritical (specific energy falling as depth rises;
+  `last_supercritical`), and `_march` raises where no part converges and the flow is supercritical. Measured
+  at fixed width (`analysis-fixed-width/supercritical_flow_output.txt`): equilibrium holds at Froude 0.68 to
+  1.37; an incising bed is followed at Froude 1.08 (2.2595 m against the normal-flow solver's 2.2448 m) and
+  the run crawls at 1.37; no unconverged solve accepted. Not tested: a supercritical reach under an imposed
+  downstream level (no hydraulic jump is placed). Side finding, not looked into: at fixed width a raised
+  supply stalls in year 1 at steps of 1 yr at every slope (the head channel fills; a held channel is not
+  erased).
+- **What D-Flow FM, SOBEK-RE and HEC-RAS do, and what it gave us:** readings in `analysis-outside-solvers/`
+  (three agent reports, nothing run); the devices tried on the gravel fill case in
+  `analysis-outside-lessons/README.md`. None lowers the failed solves under both transport laws without a
+  cost in accuracy (close-and-solve-again, pseudo-time and damped steps, friction weight, donor-cell face,
+  shorter steps, finer cells). Taking the velocity head away does (36 to 7, 12 to 4), which names the cause:
+  near-critical flow over a valley floor whose channel was erased, and small channels formed and erased
+  beside it. OPEN FOR AW: what the model should do there. The trial options are a patch in that directory,
+  not in the solver. SOBEK-RE's solver inside D-Flow FM as a benchmark: `analysis-sobek-implicit1d/`.
 - **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
   held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.
 - **Outside models on this machine and their records:** HEC-RAS 6.6 steady (`analysis-hecras-benchmark/`),

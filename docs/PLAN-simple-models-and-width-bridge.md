@@ -164,3 +164,16 @@ front, all as recorded at the end of `CHECKLIST-gravel-river.md`.
   start with flow over low banks now starts at normal depth in the whole
   section (29b9542).
 - Next: Wilcock and Crowe in the dynamic gravel tests; A4.
+
+**2026-12-03, evening.**
+
+- Supercritical flow is detected (5e980c9): a warning once per `evolve` call, an error where no part
+  converges. Record: `analysis-fixed-width/supercritical_flow_output.txt`.
+- Readings of D-Flow FM (flow, morphology) and HEC-RAS: `analysis-outside-solvers/`. Their devices tried on
+  the gravel fill case: `analysis-outside-lessons/README.md`. None adopted; the failed solves there come from
+  near-critical flow over cells whose channel was erased. 348 tests pass.
+- SOBEK-RE's solver in D-Flow FM (`FlowSolver = implicit1d`) tried as a benchmark by an agent:
+  `analysis-sobek-implicit1d/REPORT.md`.
+- Next: AW's decision on near-critical flow over a floor without a channel; Wilcock and Crowe in the
+  dynamic gravel tests; A4.
+
