@@ -143,6 +143,20 @@ from fluvtree.solvers.finite_volume import FiniteVolumeSolver, IMPOSED_WIDTH_FIE
 _GAUSS_16 = np.polynomial.legendre.leggauss(16)    # for the floodplain's relief
 
 
+def _fitted_psi(r):
+    """``psi(r) = 1 / (1 - exp(-r)) - 1 / r`` and its derivative, for ``r >= 0``:
+    the weight of the upper node in a two-node step over a reach ``r`` decay
+    lengths long that makes the step's decay ``exp(-r)``,
+    ``(1 - r (1 - psi)) / (1 + r psi) = exp(-r)`` (by its series below 0.01)."""
+    r = np.asarray(r, float)
+    small = r < 1e-2
+    rs = np.where(small, 1.0, r)
+    e, e1 = np.exp(-rs), -np.expm1(-rs)
+    psi = np.where(small, 0.5 + r / 12.0 - r ** 3 / 720.0, 1.0 / e1 - 1.0 / rs)
+    dpsi = np.where(small, 1.0 / 12.0 - r ** 2 / 240.0, -e / e1 ** 2 + 1.0 / rs ** 2)
+    return psi, dpsi
+
+
 class EvolvingChannelSolver(FiniteVolumeSolver):
     """
     Thalweg and floodplain as two stores of bed material, with an exchange by lateral
@@ -1568,13 +1582,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         g = s["S"] / h
         dn = self._down
         gd = np.where(dn >= 0, g[np.where(dn >= 0, dn, 0)], g)
-        r = self._friction_fit * self._Ldown * 0.5 * (g + gd)
-        small = r < 1e-2
-        rs = np.where(small, 1.0, r)
-        e = np.exp(-rs)
-        psi = np.where(small, 0.5 + r / 12.0 - r ** 3 / 720.0, 1.0 / (1.0 - e) - 1.0 / rs)
-        dpsi = np.where(small, 1.0 / 12.0 - r ** 2 / 240.0,
-                        -e / (1.0 - e) ** 2 + 1.0 / rs ** 2)
+        psi, dpsi = _fitted_psi(self._friction_fit * self._Ldown * 0.5 * (g + gd))
         return psi, dpsi, g
 
     def _energy_rows(self, zt, zf, h, b, partials=False):
