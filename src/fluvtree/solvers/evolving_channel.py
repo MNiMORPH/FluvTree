@@ -420,6 +420,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # (10 / 3: Manning's friction in a wide channel). None: the weight above.
         self._friction_fit = None
         self._face_fit = True
+        # With the fitted weight, whether the reach from the outlet node to a
+        # water level given at base level is a reach like the others
+        # (``_fitted_outlet``; second order for the flow). False: it takes the
+        # node's own friction slope, as without the fitted weight. On a mobile
+        # bed True needs the face below the outlet node to follow, which is
+        # not built: the bed is then first order in the cell
+        # (docs/analysis-fixed-channel/sand_outlet_refinement_output.txt).
+        self._outlet_fit = False
         # The sediment that crosses a face (``_faces``; "law", described below
         # with ``_face_ratio``, is the default since 2026-12-03): "section", the
         # rule before it, the capacity
@@ -1313,7 +1321,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
             if kind == "level":
                 G[o] -= e_bc * bc_a
-                if fit and self._energy_form == "step":
+                if fit and self._outlet_fit and self._energy_form == "step":
                     out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, g)
                     G[o] += out_add
         if kind != "level":
@@ -1415,7 +1423,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     for cell in (j, jd):
                         add_section(2 * n + rw, cell, lambda k, cell=cell, q=q: q * (
                             d[k]["S"][cell] - (g[cell] if k == "h" else 0.0)) / h[cell])
-                if kind == "level" and self._energy_form == "step":
+                if kind == "level" and self._outlet_fit and self._energy_form == "step":
                     # (the section at base level is taken as given, as the
                     # row's level there is)
                     add_section(2 * n + oa, oa, lambda k: out_S * d[k]["S"][oa] + out_g * (
@@ -1640,7 +1648,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
             if kind == "level":
                 G[o] -= e_bc * bc_a
-                if fit and self._energy_form == "step":
+                if fit and self._outlet_fit and self._energy_form == "step":
                     out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, g)
                     G[o] += out_add
         if kind != "level":
@@ -1672,7 +1680,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         * self._friction_fit * L[j] * 0.5
                     for cell in (j, jd):
                         add(rw, cell, q * (dS[cell] - g[cell]) / h[cell])
-                if kind == "level" and self._energy_form == "step":
+                if kind == "level" and self._outlet_fit and self._energy_form == "step":
                     add(oa, oa, out_S * dS[oa] + out_g * (dS[oa] - g[oa]) / h[oa])
         if kind != "level":
             add(oa, oa, (dS * L)[oa])
