@@ -148,3 +148,33 @@ model, where a weight of 0.55 cost 0.12 m against 0.026 m.
   30 to 150 m), because every node of a supercritical reach is shallower than
   its critical depth. The 0.1514 at the break node stays: it is that node's
   own depth, the normal depth of the steep cell it stands for.
+
+## Mobile bed: the face must follow the friction weight (plan T6, first finding)
+
+`gap_fitted_weight_output.txt` (`../analysis-outside-lessons/gap_trial.py`;
+gravel, 8 steps of 250 yr; gap of the valley floor to the base model on 1-km
+and 500-m cells, supply x 2 / x 0.5). The first six rows were run before the
+face followed the weight; the rows with `_friction_fit` and nothing on the
+face, after.
+
+| Friction weight | Face | Gap, 1 km | Gap, 500 m |
+|---|---|---|---|
+| 0.5 (default) | law, three cells (default) | 0.0259 / 0.0326 | 0.0149 / 0.0268 |
+| 1 | law, three cells | 1.0028 / 0.5837 | 0.5094 / 0.3064 |
+| fitted | law, three cells | 0.9704 / 0.5030 | 0.4769 / 0.2254 |
+| 1 | the upper cell's own section (`centers`, `_face_upwind = 1`) | 0.0114 / 0.0237 | 0.0114 / 0.0243 |
+| fitted | law, neighbors scaled by 2 (1 - psi) (now part of `_friction_fit`) | 0.0121 / 0.0243 | 0.0117 / 0.0248 |
+| fitted, fading m 10, F_T 1 | the same | 0.0200 / 0.0254 | 0.0199 / 0.0258 |
+| fitted, fading m 4, F_T 0.8 | the same | 0.0288 / 0.0402 | 0.0283 / 0.0410 |
+
+Reading (hypothesis, tested by the fourth row before the fifth was built):
+with psi = 1 the depth of a node is the normal depth of the reach BELOW it, so
+the node's section already is the section of the face below. A face that
+reaches symmetrically to its neighbors then sits half a cell downstream of
+where it should, and the bed is out of place by about half a cell's fall (the
+gap halves with the cell). This is also why a weight of 0.55 cost accuracy on
+2026-12-03 (0.1233 m), and why the donor-cell face alone, under a weight of
+0.5, did (0.9440 m): each is half of a pair. Built: the neighbors' reach in
+the face rule "law" is scaled by theta = 2 (1 - psi) of the reach, with its
+derivatives in the Jacobian (central differences: no larger miss than without
+it, 5e-7 to 4e-6 of a block's largest entry).
