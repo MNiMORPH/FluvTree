@@ -1,0 +1,5 @@
+DT = 3600.0 s, NSTEP = 40 (implicit1d); executable /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/bin/run_fm1dsre.sh
+sre_backwater_overbank+dhtyp0cfl10: {'case': 'backwater_overbank', 'solver': 'implicit1d', 'DX': 100.0, 'extra': '\n[implicit1d]\ndhtyp = 0.0\ncflpse = 10.0\nflitmx = 1000\n', 'days': None, 'nstep': 40} written to /home/awickert/models/FluvTree-backwater/docs/analysis-sobek-implicit1d/work_sre_backwater_overbank+dhtyp0cfl10
+sre_backwater_overbank+dhtyp0cfl10: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 144010 s; largest |change| per map interval [mm]: 3000.0000 6.8541 3.4122 0.9365 0.7915 0.8869 0.1450 0.0763 0.0401 0.5569 0.5436 0.0973 0.0820 0.6332 0.6065 0.1106 0.9232 0.9975 0.1202 0.7591 0.8240 0.1183 0.7248 0.8411 0.1202 0.0629 0.9117 1.0319 0.5951 0.0706 0.5074 0.6828 0.6351 0.1011 0.0439 0.5836 0.8163 0.8907 0.0954 0.6905
