@@ -10,10 +10,10 @@ difference of the mean bed from the run under the defaults [m]; the range of
 the fitted weight over the reaches at the end; wall time.
 Run: PYTHONPATH=src:tests python docs/analysis-partial-inertia/sand_backwater_options.py
 fixed   | defaults | 500 yr | parts  100 | outlet bank 4.9522 | rise outlet 2.8481 head 1.7335 | from defaults 0.0000 | weight 0.5            |   1 s
-fixed   | fit      | 500 yr | parts  100 | outlet bank 4.9521 | rise outlet 2.8481 head 1.7336 | from defaults 0.0001 | weight 0.515 to 0.517 |   1 s
+fixed   | fit      | 500 yr | parts  100 | outlet bank 4.9664 | rise outlet 2.7316 head 1.6337 | from defaults 0.1165 | weight 0.515 to 0.517 |   1 s
 fixed   | fade     | 500 yr | parts  100 | outlet bank 4.9522 | rise outlet 2.8481 head 1.7335 | from defaults 0.0000 | weight 0.5            |   1 s
-fixed   | both     | 500 yr | parts  100 | outlet bank 4.9521 | rise outlet 2.8481 head 1.7336 | from defaults 0.0001 | weight 0.515 to 0.517 |   1 s
-dynamic | defaults | 500 yr | parts  104 | outlet bank 5.8192 | rise outlet 2.9014 head 0.4415 | from defaults 0.0000 | weight 0.5            |   9 s
-dynamic | fit      | 500 yr | parts  103 | outlet bank 5.8193 | rise outlet 2.9013 head 0.4414 | from defaults 0.0001 | weight 0.512 to 0.517 |   7 s
-dynamic | fade     | 500 yr | parts  104 | outlet bank 5.8192 | rise outlet 2.9014 head 0.4415 | from defaults 0.0000 | weight 0.5            |   9 s
-dynamic | both     | 500 yr | parts  103 | outlet bank 5.8193 | rise outlet 2.9013 head 0.4414 | from defaults 0.0001 | weight 0.512 to 0.517 |   7 s
+fixed   | both     | 500 yr | parts  100 | outlet bank 4.9664 | rise outlet 2.7316 head 1.6337 | from defaults 0.1165 | weight 0.515 to 0.517 |   1 s
+dynamic | defaults | 500 yr | parts  104 | outlet bank 5.8192 | rise outlet 2.9014 head 0.4415 | from defaults 0.0000 | weight 0.5            |   7 s
+dynamic | fit      | 500 yr | parts  103 | outlet bank 5.7709 | rise outlet 2.7855 head 0.4223 | from defaults 0.1158 | weight 0.512 to 0.517 |   6 s
+dynamic | fade     | 500 yr | parts  104 | outlet bank 5.8192 | rise outlet 2.9014 head 0.4415 | from defaults 0.0000 | weight 0.5            |   7 s
+dynamic | both     | 500 yr | parts  103 | outlet bank 5.7709 | rise outlet 2.7855 head 0.4223 | from defaults 0.1158 | weight 0.512 to 0.517 |   6 s
