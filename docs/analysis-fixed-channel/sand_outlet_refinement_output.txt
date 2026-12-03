@@ -1,0 +1,21 @@
+The sand backwater at fixed width (analysis-partial-inertia/sand_backwater_options.py:
+water level 3 m above the valley floor at base level, 500 yr in 5-yr steps) on
+cells of 4,000, 2,000, 1,000 and 500 m, under the defaults, with
+`_friction_fit = 10/3`, and with that and `_outlet_fit = True`, which makes the
+reach to base level a reach like the others (second order for the flow;
+without it that reach takes the outlet node's own friction slope). Printed: the rise of the valley's mean bed at x = 0, 100 and
+196 km [m] (nodes common to all four), and the starting depth at 196 km [m].
+Run: PYTHONPATH=src:tests python docs/analysis-fixed-channel/sand_outlet_refinement.py
+reach 202 km; supply 0.579472 m3/s; width 2416.3658 m
+defaults    dx  4000: rise at 0, 100, 196 km: 1.7252 1.8383 2.7959 | flow depth at 196 km at the start 7.0758
+defaults    dx  2000: rise at 0, 100, 196 km: 1.7335 1.8381 2.7958 | flow depth at 196 km at the start 7.0576
+defaults    dx  1000: rise at 0, 100, 196 km: 1.7410 1.8403 2.7955 | flow depth at 196 km at the start 7.0563
+defaults    dx   500: rise at 0, 100, 196 km: 1.7443 1.8411 2.7953 | flow depth at 196 km at the start 7.0560
+fit         dx  4000: rise at 0, 100, 196 km: 1.7251 1.8380 2.7960 | flow depth at 196 km at the start 7.0758
+fit         dx  2000: rise at 0, 100, 196 km: 1.7336 1.8381 2.7958 | flow depth at 196 km at the start 7.0576
+fit         dx  1000: rise at 0, 100, 196 km: 1.7410 1.8403 2.7955 | flow depth at 196 km at the start 7.0563
+fit         dx   500: rise at 0, 100, 196 km: 1.7443 1.8411 2.7953 | flow depth at 196 km at the start 7.0560
+fit, outlet dx  4000: rise at 0, 100, 196 km: 1.4393 1.5948 2.4541 | flow depth at 196 km at the start 7.0587
+fit, outlet dx  2000: rise at 0, 100, 196 km: 1.6337 1.7564 2.6810 | flow depth at 196 km at the start 7.0562
+fit, outlet dx  1000: rise at 0, 100, 196 km: 1.6904 1.7994 2.7381 | flow depth at 196 km at the start 7.0560
+fit, outlet dx   500: rise at 0, 100, 196 km: 1.7189 1.8207 2.7667 | flow depth at 196 km at the start 7.0559
