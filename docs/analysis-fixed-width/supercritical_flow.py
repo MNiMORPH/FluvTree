@@ -1,6 +1,6 @@
 """Fixed width, flow in bank at the start: the gravel river of the tests at three
-bed slopes, width = the closure's own at that slope. Supply 1x (the bed should
-hold) and 2x (aggradation). Energy form 'step' (default) and 'centered', against
+bed slopes, width = the closure's own at that slope. Supply 0.8x and 0.5x of the load at the
+initial slope (incision; no channel fills). Energy form 'step' (default) and 'centered', against
 the finite-volume solver with normal flow (no energy equation)."""
 import sys, time, signal, warnings, numpy as np
 sys.path.insert(0, "tests")
