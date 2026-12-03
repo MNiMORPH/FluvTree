@@ -45,7 +45,7 @@ TOL_ALL = 0.5
 KNOWN = {("L_Fr0.95_high", 10.0)}
 
 
-def solve(name, dx, fade, fit):
+def solve(name, dx, fade, fit, fade_fit=None):
     """Depths from the two starts, whether each converged, the reference at
     the nodes, and the nodes far from every change and jump."""
     case = C.CASES[name]
@@ -56,6 +56,7 @@ def solve(name, dx, fade, fit):
         far &= np.abs(x - xm) > 500.0
     s._inertia_fade, s._friction_fit = fade, fit
     s._outlet_fit = True              # the reach to base level as the others
+    s._fade_fit = fade_fit
     start, out = s.h.copy(), []
     for factor in (1.0, 1.3):
         s.h = factor * start
@@ -103,3 +104,30 @@ def test_without_the_two_options_a_third_of_the_cases_are_lost():
         good += bool(oka and okb and np.max(np.abs(ha - hb)) < 1e-6
                      and (err[far].max() if far.any() else err.max()) < TOL_FAR[100.0])
     assert good <= 24
+
+
+@pytest.mark.parametrize("dx", [1000.0, 100.0, 10.0])
+def test_the_stability_limit_says_where_the_fading_is_needed(dx):
+    # docs/NOTE-velocity-head-fade.md: with the fitted weight and all of the
+    # velocity head, a departure of the depth is damped from node to node
+    # where Fr^2 < (r / 2) coth(r / 2), r = (10 / 3) L S / h. Read: whether
+    # the flow solve without the fading reaches one answer, in the seven
+    # uniform cases, against that inequality at normal flow.
+    sec = C.gravel_section()
+    for name in [n for n in C.CASES if n.startswith("U_")]:
+        Fr = float(name[4:])
+        h = ((C.Q0 / C.B0) ** 2 / (C.G * Fr * Fr)) ** (1.0 / 3.0)
+        r = 10.0 / 3.0 * dx * sec.S(h, C.DEEP, C.B0, C.VALLEY, C.Q0) / h
+        damps = Fr * Fr < 0.5 * r / np.tanh(0.5 * r)
+        ((ha, oka), (hb, okb)), ref, far = solve(name, dx, None, FIT)
+        assert bool(oka and okb and np.max(np.abs(ha - hb)) < 1e-6) is bool(damps), name
+
+
+@pytest.mark.parametrize("dx", [1000.0, 100.0, 10.0])
+def test_the_fading_that_ends_at_the_stability_limit_loses_no_case(dx):
+    for name in C.CASES:
+        ((ha, oka), (hb, okb)), ref, far = solve(name, dx, FADE, FIT, "limit")
+        assert oka and okb and np.max(np.abs(ha - hb)) < 1e-6, name
+        if (name, dx) not in KNOWN:
+            err = np.abs(ha - ref) / ref
+            assert (err[far].max() if far.any() else err.max()) < TOL_FAR[dx], name
