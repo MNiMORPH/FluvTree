@@ -774,3 +774,13 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
   stall are the ones with many closings (7 to 29) or, under Wilcock and Crowe with plain ratios, none.
   Not run: the tapered Wong and Parker law and Parker (1990) with the bounded widths; the full test of
   the refinement ratio; the 31-cell tributary.
+
+**2026-12-03. Course change and switch of defaults.** AW: simple models first, benchmarked against outside
+models; the record is `PLAN-simple-models-and-width-bridge.md` (Progress). The solver's defaults are now the
+standard step and the transport law at the face from three cells (kappa 0, bounded widths), commit be9eb8a.
+Measured under them: gap to the base model on gravel 0.0326, 0.0268, 0.0253 m at 1000, 500, 250 m cells
+(floor near 0.025 m); filling river head rise 15.5551 m (13.9720 m before). Gravel fill case, 200-s budget
+on a loaded machine, failed solves new against old defaults: tapered Wong and Parker 36 against 9, Parker
+1990 31 against 8; sharp Wong and Parker 32; Wilcock and Crowe 12 (258 yr). Not diagnosed. Found on the way:
+a fixed-width start with flow over low banks took the in-bank depth (fixed, 29b9542); the standard step has
+no answer where normal flow is supercritical, and nothing detects that.

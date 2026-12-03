@@ -137,6 +137,30 @@ front, all as recorded at the end of `CHECKLIST-gravel-river.md`.
   divided channel to 0.26 mm overbank at 500 m. No sediment on Linux without a
   template from one Windows run.
 - Agent 3 (literature) done: `analysis-width-bridge-literature/REPORT.md`.
-- Agent 2 (Delft3D) running.
-- Next: A2 golden tests (agent 4), with the HEC-RAS flow cases among them; the
-  bed-change benchmark needs a model with sediment (Delft3D, pending).
+- Agent 2 (Delft3D) done: `analysis-delft-benchmark/REPORT.md`. D-Flow FM 1D
+  is built with gfortran and runs flow and morphology.
+
+**2026-12-03, later.**
+
+- A2 done: `tests/golden/` and three test files (20 tests: SRLP, GRLP
+  transients, flow against HEC-RAS, MASCARET and D-Flow FM), record and
+  adopted tolerances in `analysis-golden-tests/REPORT.md`. No cross-tier
+  transient test yet (a 2 to 3 mm residual is not understood).
+- A3, bed change, done at fixed width without a floodplain against D-Flow FM
+  1D (`analysis-bedchange-benchmark/`, agent's record; the comparison script
+  reruns to its stored output). D-Flow FM at MorFac 100 and 200-m nodes against
+  FluvTree on 500-m cells, to 50 yr: raised base level, largest difference in
+  bed elevation 0.0073 to 0.1397 m where the bed rose 0.29 to 2.78 m; step in
+  supply, 0.0354 to 0.0838 m where it rose 1.36 to 8.02 m. FluvTree's own
+  500-m against 2-km cells differ by as much (0.011 to 0.153 m). Not yet a
+  golden test.
+- The overbank difference from D-Flow FM (1.2 cm) is explained
+  (`analysis-delft-overbank/`, agent's record; its two comparison scripts rerun
+  to their stored outputs): 0.0091 m because D-Flow FM's 1D equation has no
+  velocity-distribution coefficient, 0.0027 m from its upwind depth at
+  velocity points at 100-m nodes, 0.0002 m from the ramp at the bank step.
+- Defaults of the dynamic solver switched (be9eb8a): standard step, transport
+  law at the face from three cells. Three tests re-recorded. A fixed-width
+  start with flow over low banks now starts at normal depth in the whole
+  section (29b9542).
+- Next: Wilcock and Crowe in the dynamic gravel tests; A4.

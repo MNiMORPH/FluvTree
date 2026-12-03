@@ -3,7 +3,33 @@
 Written 2026-11-27 before a context compaction. Read this first, then verify every structural fact below with git
 before acting. Roles and next actions, not a results log.
 
-## State at the end of 2026-11-29 (read this before the sections below, which are older)
+## State at the end of 2026-12-03 (read this first; the sections below are older)
+
+**AW changed course on 2026-12-03: simple models first, benchmarked against outside models, then back to the
+morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-bridge.md`; read it next.
+
+- **Defaults of the dynamic solver, since be9eb8a (AW: "we really need to update what our defaults are"):**
+  the standard step for the energy equation (`_energy_form = "step"`), the transport law applied at the face to
+  what three cells carry there (`_face_rule = "law"`, `_face_kappa = 0`, widths by the bounded ratio). The
+  centered energy slope and the face sections, which the older sections below call the default, are options.
+  The centered form stalled the sand backwater at 10 yr with fixed and dynamic width alike.
+- **Cost of the new defaults, measured, not diagnosed:** on the gravel fill case the threshold-type laws
+  (tapered Wong and Parker, Parker 1990, sharp Wong and Parker) have more failed solves than under the old
+  defaults (36 and 31 against 9 and 8 for the first two, same 200-s budget); Wilcock and Crowe, AW's choice for
+  the dynamic model, runs 258 yr with 12. Outputs: `analysis-energy-forms/default_switch/`.
+- **The standard step is a method for subcritical flow.** Nothing in the solver detects a flow whose normal
+  depth is supercritical (found in `tests/test_fixed_width_dynamic.py`: a 4-m channel with 3-m banks on the
+  gravel river at slope 0.005; short steps do not leave that start). Open for AW: a plain error there.
+- **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
+  held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.
+- **Outside models on this machine and their records:** HEC-RAS 6.6 steady (`analysis-hecras-benchmark/`),
+  D-Flow FM 1D built with gfortran (`analysis-delft-benchmark/`, `analysis-delft-overbank/`), MASCARET. Golden
+  tests from them: `tests/golden/`, `analysis-golden-tests/REPORT.md`. Bed change at fixed width against D-Flow
+  FM: `analysis-bedchange-benchmark/`.
+- **Next, in order:** Wilcock and Crowe in the dynamic gravel tests; the note of simple results (plan, A4);
+  then AW's choice among what is held in the plan.
+
+## State at the end of 2026-11-29 (the defaults named here were replaced on 2026-12-03, see above)
 
 The record of the day, in order, with every number and file, is the Log at the end of
 `CHECKLIST-gravel-river.md`. What the dynamic-channel solver (`src/fluvtree/solvers/evolving_channel.py`, branch
