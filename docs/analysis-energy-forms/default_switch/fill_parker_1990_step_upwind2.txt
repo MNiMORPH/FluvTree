@@ -1,0 +1,5 @@
+  step upwind2 0:    5 yr at   65 s: parts 10, closings 2, failed solves 5; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -1.496e-03
+  step upwind2 0:   10 yr at   72 s: parts 15, closings 2, failed solves 5; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -1.496e-03
+  step upwind2 0:   20 yr at   88 s: parts 25, closings 3, failed solves 5; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -6.063e-03
+  step upwind2 0:   40 yr at  123 s: parts 45, closings 4, failed solves 5; head b 0.00 H 0.0000; cells closed 4; least load at a face in any trial state -4.176e-02
+step upwind2 0, law parker_1990: 45 yr in 210 s; parts 52; closings 4; failed solves 7; least load at a face [m3/s]: in any trial state -4.176e-02, at the end of any step 7.645e-04; head floodplain 543.442 m
