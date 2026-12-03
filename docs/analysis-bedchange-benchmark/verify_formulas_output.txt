@@ -1,0 +1,21 @@
+Are FluvTree's and D-Flow FM's Engelund-Hansen the same formula, with the
+coefficients chosen for the benchmark?  Both are evaluated at the same flow
+(discharge Q, width b, slope S; the depth from Manning with the hydraulic radius
+R_h = b h / (b + 2 h)) and their unit loads q_s [m2/s, solid volume] printed.
+
+FluvTree: SandClosure._unit_sediment_discharge(R_h, S), called as the solver calls it
+  (closure built with hydraulic_radius=True), and sediment_discharge_fixed_width / b.
+D-Flow FM: tranb1.f90 (Delft3D morphology library, commit 5102fa8e) transcribed:
+  th   = (u / C)**2 / (delta * d50)
+  q_s  = 0.05 * ACal * (C**2 / g) * d50**1.5 * sqrt(g * delta) * th**2.5   (SusFac = 0)
+  with C = R_h**(1/6) / n (get_chezy.f90, Manning), u = Q / (b h), delta = (rhosol -
+  rhow) / rhow, and ACal = 1.
+Run: PYTHONPATH=../../src python verify_formulas.py
+closure: D = 0.0005 m, n = 0.035, rho_s = 2650.0, rho = 1000.0, g = 9.805, lambda_p = 0.35, hydraulic_radius = True
+D-Flow FM side: ACal = 1.0, RhoSol = 2650.0, Rhomean = 1000.0, Ag = 9.805
+         S      h [m]    R_h [m]   u [m/s]    q_s FluvTree  q_s FluvTree Qs/b       q_s Delft  rel. diff
+  5.00e-05    6.83858    6.80014   0.72515 3.867214820e-05    3.867214820e-05 3.867214820e-05   0.00e+00
+  1.00e-04    5.55230    5.52694   0.89314 1.215846323e-04    1.215846323e-04 1.215846323e-04   4.46e-16
+  1.50e-04    4.91535    4.89546   1.00888 2.375834911e-04    2.375834911e-04 2.375834911e-04   0.00e+00
+  3.00e-04    3.99129    3.97817   1.24246 7.465820645e-04    7.465820645e-04 7.465820645e-04   2.90e-16
+  6.00e-04    3.24113    3.23248   1.53002 2.345489169e-03    2.345489169e-03 2.345489169e-03  -3.70e-16

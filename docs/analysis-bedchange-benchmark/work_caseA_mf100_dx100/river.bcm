@@ -1,0 +1,12 @@
+table-name           'Boundary Section : 1'
+contents             'Uniform             '
+location             'up                  '
+time-function        'non-equidistant'
+reference-time       20000101
+time-unit            'minutes'
+interpolation        'linear'
+parameter            'time                '                     unit '[min]'
+parameter            'transport excl pores sand'                unit '[m3/s/m]'
+records-in-table     2
+ 0.0000000e+000  2.3758349113e-04
+ 1.3895863e+05  2.3758349113e-04

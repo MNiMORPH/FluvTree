@@ -1,0 +1,49 @@
+[model]
+Program                 = D-Flow FM
+MDUFormatVersion        = 1.09
+AutoStart               = 0
+
+[geometry]
+NetFile                 = river_net.nc
+CrossDefFile            = crsdef.ini
+CrossLocFile            = crsloc.ini
+FrictFile               = roughness-Main.ini
+IniFieldFile            = initialFields.ini
+BedlevType              = 1
+Conveyance2D            = -1
+
+[numerics]
+CFLMax                  = 0.7
+
+[physics]
+UnifFrictCoef           = 0.0350000000
+UnifFrictType           = 1
+UnifFrictCoef1D         = 0.0350000000
+Ag                      = 9.805
+Rhomean                 = 1000.
+Idensform               = 0
+
+[sediment]
+Sedimentmodelnr         = 4
+SedFile                 = sand.sed
+MorFile                 = river.mor
+MorCFL                  = 0
+
+[time]
+RefDate                 = 20000101
+Tunit                   = S
+DtUser                  = 3155.760000
+DtMax                   = 600.
+DtInit                  = 10.
+TStart                  = 0.
+TStop                   = 4168758.9600
+
+[external forcing]
+ExtForceFileNew         = bnd.ext
+
+[output]
+OutputDir               = output
+HisInterval             = 0.
+MapInterval             = 315576.0000 2590878.9600 4168758.9600
+RstInterval             = 0.
+MapFormat               = 4
