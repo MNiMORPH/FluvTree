@@ -1,0 +1,39 @@
+law wong_parker_tapered, defaults: energy form step, face rule law, kappa 0
+columns: year being taken; part length [yr]; iteration at which it stopped; class at the full step; class at the shortest; cells (of the full-step class); residual [m]; open cell of least bank height, that height [m] at the start of the part; cells with no channel
+  yr   1 part 1.000e+00 it  6 depth              worse  cells [np.int64(0), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7)] res 1.18e+00 least open bank: cell 76 0.6276 m; closed 0
+  yr   1 part 5.000e-01 it  8 depth              worse  cells [np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9)] res 5.79e-01 least open bank: cell 76 0.6276 m; closed 0
+  yr   1 part 2.500e-01 it  7 depth              worse  cells [np.int64(0)]  res 2.77e-01 least open bank: cell 76 0.6276 m; closed 0
+  yr   1 part 1.250e-01 it 39 depth              worse  cells [np.int64(0), np.int64(5), np.int64(6)] res 1.36e-01 least open bank: cell 76 0.6276 m; closed 0
+  yr   1 part 6.250e-02 it 50 iters                     cells [0]            res 6.01e-02 least open bank: cell 76 0.6276 m; closed 0
+  yr   4 part 1.000e+00 it 50 iters                     cells [0]            res 5.44e-03 least open bank: cell 19 0.6276 m; closed 1
+  yr   4 part 5.000e-01 it 50 iters                     cells [1]            res 2.35e-02 least open bank: cell 1 0.3557 m; closed 1
+  yr   4 part 2.500e-01 it 50 iters                     cells [1]            res 1.77e-01 least open bank: cell 1 0.3557 m; closed 1
+  yr   4 part 1.250e-01 it 10 worse              worse  cells [np.int64(1)]  res 2.04e-01 least open bank: cell 1 0.3557 m; closed 1
+  yr   4 part 6.250e-02 it  8 worse              worse  cells [np.int64(1)]  res 3.46e-02 least open bank: cell 1 0.3557 m; closed 1
+  yr   4 part 3.125e-02 it 50 iters                     cells [0]            res 5.93e-03 least open bank: cell 1 0.3557 m; closed 1
+  yr   4 part 3.125e-02 it  7 depth              worse  cells [np.int64(1)]  res 4.03e-02 least open bank: cell 1 0.3482 m; closed 1
+  yr  19 part 1.000e+00 it  9 worse              worse  cells [np.int64(4)]  res 4.45e-02 least open bank: cell 2 0.2489 m; closed 2
+  yr  19 part 5.000e-01 it 12 worse              worse  cells [np.int64(2)]  res 2.44e-03 least open bank: cell 2 0.2489 m; closed 2
+  yr  19 part 2.500e-01 it 14 worse              worse  cells [np.int64(3)]  res 7.01e-04 least open bank: cell 2 0.2489 m; closed 2
+  yr  19 part 1.250e-01 it 50 iters                     cells [1]            res 1.89e-04 least open bank: cell 2 0.2489 m; closed 2
+  yr  19 part 1.250e-01 it 50 iters                     cells [1]            res 2.99e-04 least open bank: cell 2 0.2474 m; closed 2
+  yr  19 part 1.250e-01 it 45 depth              worse  cells [np.int64(1), np.int64(3), np.int64(4), np.int64(5), np.int64(6)] res 9.32e-04 least open bank: cell 2 0.2460 m; closed 2
+  yr  19 part 6.250e-02 it  9 depth              worse  cells [np.int64(0), np.int64(2)] res 1.53e-04 least open bank: cell 2 0.2460 m; closed 2
+  yr  19 part 6.250e-02 it  7 depth              worse  cells [np.int64(1), np.int64(3), np.int64(4), np.int64(5), np.int64(6)] res 5.30e-04 least open bank: cell 2 0.2438 m; closed 2
+  yr  19 part 3.125e-02 it 23 depth              worse  cells [np.int64(1), np.int64(3), np.int64(4)] res 1.24e-04 least open bank: cell 2 0.2438 m; closed 2
+  yr  19 part 3.125e-02 it 50 iters                     cells [2]            res 1.92e-04 least open bank: cell 2 0.2424 m; closed 2
+  yr  19 part 3.125e-02 it 50 iters                     cells [2]            res 1.56e-04 least open bank: cell 2 0.2435 m; closed 2
+  yr  19 part 3.125e-02 it 19 depth              worse  cells [np.int64(0), np.int64(2)] res 1.57e-04 least open bank: cell 2 0.2498 m; closed 2
+  yr  19 part 1.562e-02 it 13 depth              worse  cells [np.int64(1), np.int64(3)] res 1.37e-04 least open bank: cell 2 0.2498 m; closed 2
+  yr  19 part 7.812e-03 it 41 depth              worse  cells [np.int64(1), np.int64(3)] res 8.53e-03 least open bank: cell 2 0.2498 m; closed 2
+  yr  19 part 7.812e-03 it  9 depth              worse  cells [np.int64(1), np.int64(3)] res 2.10e-02 least open bank: cell 2 0.2554 m; closed 2
+  yr  19 part 7.812e-03 it  7 depth              worse  cells [np.int64(1), np.int64(3)] res 4.99e-02 least open bank: cell 2 0.2670 m; closed 2
+  yr  19 part 7.812e-03 it 29 depth              worse  cells [np.int64(0), np.int64(2), np.int64(4), np.int64(5)] res 2.64e-01 least open bank: cell 2 0.3164 m; closed 2
+  yr  19 part 3.906e-03 it 29 depth              worse  cells [np.int64(1), np.int64(3)] res 2.00e-01 least open bank: cell 2 0.3164 m; closed 2
+  yr  19 part 3.906e-03 it 50 iters                     cells [2]            res 3.66e-01 least open bank: cell 2 0.3608 m; closed 2
+  yr  19 part 2.500e-01 it 25 worse              worse  cells [np.int64(0)]  res 2.45e-01 least open bank: cell 2 0.0009 m; closed 1
+  yr  19 part 1.602e-01 it 43 bank               worse  cells [np.int64(0)]  res 1.27e-01 least open bank: cell 1 0.0161 m; closed 2
+  yr  19 part 8.008e-02 it 50 iters                     cells [0]            res 6.90e-02 least open bank: cell 1 0.0161 m; closed 2
+  yr  19 part 8.008e-02 it 50 iters                     cells [0]            res 5.11e-02 least open bank: cell 1 0.0061 m; closed 2
+  yr  19 part 4.004e-02 it 50 iters                     cells [0]            res 1.73e-02 least open bank: cell 1 0.0061 m; closed 2
+reached 20 yr in 98 s; failed solves 36; by class (full step, shortest): {('depth', 'worse'): 16, ('iters', ''): 13, ('worse', 'worse'): 6, ('bank', 'worse'): 1}
