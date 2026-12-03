@@ -50,7 +50,6 @@ marks = []
 with warnings.catch_warnings(record=True) as caught:
     warnings.simplefilter("always")
     while yr < years and time.time() - t0 < budget:
-        r0 = s.last_rescues
         for _ in range(int(round(1.0 / DT))):
             s.evolve(1, DT * YR); parts += s.last_substeps; events += s.last_events
         yr += 1
@@ -60,4 +59,4 @@ loose = sum("under-converged" in str(w.message) for w in caught)
 print("%s; %s: %d yr in %.0f s; parts %d; failed solves %d (%s); closings %d; rescued steps %d; channels closed to solve again %d; "
       "head floodplain %.4f m; accepted unconverged %d"
       % (law, " ".join(opts) or "defaults", yr, time.time() - t0, parts, fails[0], ", ".join(marks),
-         events, s.last_rescues, s.last_forced, s.z_f[0], loose), flush=True)
+         events, getattr(s, "last_rescues", 0), getattr(s, "last_forced", 0), s.z_f[0], loose), flush=True)

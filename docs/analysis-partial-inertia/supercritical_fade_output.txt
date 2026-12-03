@@ -1,0 +1,27 @@
+columns: S0 bed slope; Fr = V / sqrt(g h) of the starting flow; supply factor; m of the fading (None: none);
+  yr = model years reached of 50 (1-yr steps, 60-s limit); parts = sum of parts; warn = solves accepted unconverged;
+  dz head, dz mid = change of thalweg at cell 0 and cell 50 [m]; FV = same from FiniteVolumeSolver (normal flow)
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.8 m None  yr 50 parts     50 warn    0 | dz head  -1.2052 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.8 m 10.0  yr 50 parts     50 warn    0 | dz head  -1.2054 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.8 m 4.0   yr 50 parts     50 warn    0 | dz head  -1.2062 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.8 m 2.0   yr 50 parts     50 warn    0 | dz head  -1.2066 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.5 m None  yr 50 parts     50 warn    0 | dz head  -3.0709 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.5 m 10.0  yr 50 parts     50 warn    0 | dz head  -3.0715 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.5 m 4.0   yr 50 parts     50 warn    0 | dz head  -3.0736 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 b  103.7 h nan Fr 0.68 | x0.5 m 2.0   yr 50 parts     50 warn    0 | dz head  -3.0747 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.8 m None  yr 50 parts     50 warn   50 | dz head  -2.2595 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.8 m 10.0  yr 50 parts     50 warn    0 | dz head  -2.2602 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.8 m 4.0   yr 50 parts     50 warn    0 | dz head  -2.2602 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.8 m 2.0   yr 50 parts     50 warn    0 | dz head  -2.2602 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.5 m None  yr 50 parts     50 warn   50 | dz head  -5.7457 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.5 m 10.0  yr 50 parts     50 warn    0 | dz head  -5.7476 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.5 m 4.0   yr 50 parts     50 warn    0 | dz head  -5.7476 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 b  522.5 h nan Fr 1.08 | x0.5 m 2.0   yr 50 parts     50 warn    0 | dz head  -5.7476 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.040 b 1173.1 h nan Fr 1.37 | x0.8 m None  yr  3 parts      3 warn    3 | dz head  -0.5156 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h nan Fr 1.37 | x0.8 m 10.0  yr  3 parts      3 warn    0 | dz head  -0.5086 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h nan Fr 1.37 | x0.8 m 4.0   yr  3 parts      3 warn    0 | dz head  -0.5086 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h nan Fr 1.37 | x0.8 m 2.0   yr  3 parts      3 warn    0 | dz head  -0.5086 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h 0.073 Fr 1.37 | x0.5 m None  yr  0 parts      0 warn    0 | dz head  -0.1215 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h 0.074 Fr 1.37 | x0.5 m 10.0  yr  0 parts      0 warn    0 | dz head  -0.1458 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h 0.074 Fr 1.37 | x0.5 m 4.0   yr  0 parts      0 warn    0 | dz head  -0.1458 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT
+S0 0.040 b 1173.1 h 0.074 Fr 1.37 | x0.5 m 2.0   yr  0 parts      0 warn    0 | dz head  -0.1458 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT

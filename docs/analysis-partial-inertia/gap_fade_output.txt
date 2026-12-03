@@ -1,0 +1,4 @@
+_inertia_fade=10.0, supply x 2: gap 1 km 0.0342 m, 500 m 0.0233 m, ratio 0.68; parts 8, 8
+_inertia_fade=2.0, supply x 2: gap 1 km 0.0323 m, 500 m 0.0213 m, ratio 0.66; parts 8, 8
+_inertia_fade=10.0, supply x 0.5: gap 1 km 0.0337 m, 500 m 0.0278 m, ratio 0.83; parts 19, 22
+_inertia_fade=2.0, supply x 0.5: gap 1 km 0.0385 m, 500 m 0.0328 m, ratio 0.85; parts 19, 22

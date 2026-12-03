@@ -1,0 +1,2 @@
+wilcock_crowe; _head_width_lagged=True: 60 yr in 63 s; parts 72; failed solves 13 (5 yr: 4, 10 yr: 4, 20 yr: 13, 40 yr: 13); closings 2; rescued steps 0; channels closed to solve again 0; head floodplain 518.1535 m; accepted unconverged 0
+wong_parker_tapered; _head_width_lagged=True: 20 yr in 154 s; parts 63; failed solves 42 (5 yr: 6, 10 yr: 9, 20 yr: 42); closings 10; rescued steps 0; channels closed to solve again 0; head floodplain 523.5625 m; accepted unconverged 0
