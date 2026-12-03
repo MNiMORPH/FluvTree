@@ -1,0 +1,27 @@
+Energy balance read back from HEC-RAS's own output, between each pair of
+neighboring sections, for the runs of run_hecras_cases.py.
+
+Columns (all from the HDF results of RasSteady, US units as computed):
+  max|dE - hf| [ft]: largest over the reach of (energy grade upstream - energy grade
+      downstream) - L * ((Q1 + Q2) / (K1 + K2))^2, with L the reach length between
+      the sections and K the total conveyance HEC-RAS reports ("average conveyance"
+      friction slope, its default).  It is what is left for contraction/expansion
+      loss and for the standard-step convergence error.
+  max|d(hv)| [ft]: largest change of alpha V^2 / 2g between neighbors; a loss
+      coefficient C would add C * |d(hv)| to the column before.
+  alpha min, max: HEC-RAS's velocity-distribution coefficient over the reach.
+Run: /home/awickert/anaconda3/envs/gom-data/bin/python check_hecras_energy.py
+
+                   run              profile  max|dE-hf| [ft]  max|d(hv)| [ft]  alpha min  alpha max
+    dx2000_hec_default             drawdown         1.76e-03         8.63e-02     1.0000     1.0000
+    dx2000_hec_default          normal_flow         4.82e-06         1.13e-06     1.0000     1.0000
+    dx2000_hec_default         backwater_ov         8.36e-04         1.93e-02     1.0000     1.9949
+    dx1000_hec_default             drawdown         5.05e-04         5.50e-02     1.0000     1.0000
+    dx1000_hec_default          normal_flow         6.45e-06         1.64e-06     1.0000     1.0000
+    dx1000_hec_default         backwater_ov         2.67e-04         9.65e-03     1.0000     2.0028
+     dx500_hec_default             drawdown         2.12e-04         3.21e-02     1.0000     1.0000
+     dx500_hec_default          normal_flow         6.30e-06         1.42e-06     1.0000     1.0000
+     dx500_hec_default         backwater_ov         1.22e-04         4.82e-03     1.0000     2.0028
+     dx100_hec_default             drawdown         4.71e-05         7.48e-03     1.0000     1.0001
+     dx100_hec_default          normal_flow         5.70e-06         1.92e-06     1.0000     1.0001
+     dx100_hec_default         backwater_ov         4.28e-04         9.54e-04     1.0000     2.0028

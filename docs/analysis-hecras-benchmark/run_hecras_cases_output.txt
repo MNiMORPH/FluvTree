@@ -1,0 +1,43 @@
+HEC-RAS (Linux RasSteady 6.6) on the MASCARET check cases of
+../analysis-mascaret-check: the same section, discharge, roughness and water level
+at base level.
+
+Section (from case_<name>_m<m>.json): rectangular channel of width b in the middle
+of a flat floodplain, total valley width B, vertical valley walls 60 m high (as in
+mascaret_side.py), channel bed z_t falling linearly from x = 0 to base level at
+x_bl, floodplain z_t + bank.  Manning n in channel and floodplain.  Bank stations
+at the channel edges, so HEC-RAS divides the section into left floodplain,
+channel and right floodplain (its default conveyance method).  Reach lengths equal
+in all three parts.  One plan per spacing, three profiles: the levels at base
+level of the drawdown, normal-flow and overbank-backwater cases.  Subcritical,
+known water surface at the section at x_bl, no upstream boundary needed.
+
+Sections: at FluvTree's cell centers of each resolution (2 km, 1 km, 500 m) plus
+one at x_bl; and every 100 m (MASCARET's spacing).
+
+Option sets (each printed with its run):
+  "hec_default": contraction 0.1, expansion 0.3, standard-step tolerance 0.01 ft
+                 (the GUI defaults, as in EX1.r01)
+  "no_minor_loss": contraction 0, expansion 0, tolerance 0.01 ft
+  "no_minor_loss_tight": contraction 0, expansion 0, tolerance 0.0001 ft
+The last two were PROPOSALS (not asked for): FluvTree's energy equation has no
+contraction or expansion loss, and 0.01 ft = 3 mm is the size of the differences
+being measured.  Measured 2026-12-03: all three give the same water surface to the
+last bit (max difference 0.0 m, every spacing and profile), and the energy balance
+read back from the output holds with no contraction/expansion term (REPORT.md,
+section 7): with a script-written .r01 these fields do not reach the computation.
+So only "hec_default" is run by default; `--all-options` runs the three again.
+
+Writes hecras_<spacing>_<option>.json here (water level in m at every section, by
+profile) and the run files under ~/models/HEC-RAS/work/cases/.
+Run: /home/awickert/anaconda3/envs/gom-data/bin/python run_hecras_cases.py
+
+engine: /home/awickert/models/HEC-RAS/Linux_RAS_v66/bin/RasSteady
+inputs: b 2419.839098914469 m, B 20000.0 m, Q 12000.0 m3/s, n 0.035, bank 4.915351832199285 m, x_bl 202000.0 m, bed at x=0 25.384648167800712 m, bed at x_bl -4.915351832199285 m (z_bl_floodplain - bank); levels at base level: drawdown -1.5 m, normal_flow 0.0 m, backwater_overbank 3.0 m
+m=1: 101 cell centers, largest |z_t(json) - linear bed| = 6.39e-14 m
+m=2: 202 cell centers, largest |z_t(json) - linear bed| = 6.39e-14 m
+m=4: 404 cell centers, largest |z_t(json) - linear bed| = 1.78e-13 m
+dx  2000 m hec_default         : 102 sections; profiles ['drawdown', 'normal_flow', 'backwater_ov']; water level at x=0 [m]: 30.3000, 30.3000, 30.3000; at the last section above x_bl: -0.6858, 0.3000, 3.0111; log lines with WARN/ERROR (HDF5 diag excluded): 0
+dx  1000 m hec_default         : 203 sections; profiles ['drawdown', 'normal_flow', 'backwater_ov']; water level at x=0 [m]: 30.3000, 30.3000, 30.3000; at the last section above x_bl: -1.0477, 0.1500, 3.0052; log lines with WARN/ERROR (HDF5 diag excluded): 0
+dx   500 m hec_default         : 405 sections; profiles ['drawdown', 'normal_flow', 'backwater_ov']; water level at x=0 [m]: 30.3000, 30.3000, 30.3000; at the last section above x_bl: -1.2578, 0.0750, 3.0025; log lines with WARN/ERROR (HDF5 diag excluded): 0
+dx   100 m hec_default         : 2021 sections; profiles ['drawdown', 'normal_flow', 'backwater_ov']; water level at x=0 [m]: 30.3000, 30.3000, 30.3000; at the last section above x_bl: -1.4482, 0.0150, 3.0005; log lines with WARN/ERROR (HDF5 diag excluded): 0
