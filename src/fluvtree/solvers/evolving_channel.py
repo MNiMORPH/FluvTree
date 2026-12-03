@@ -1313,6 +1313,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
             if kind == "level":
                 G[o] -= e_bc * bc_a
+                if fit and self._energy_form == "step":
+                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, g)
+                    G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
         res = np.concatenate([R_t, R_f, G])
@@ -1412,6 +1415,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     for cell in (j, jd):
                         add_section(2 * n + rw, cell, lambda k, cell=cell, q=q: q * (
                             d[k]["S"][cell] - (g[cell] if k == "h" else 0.0)) / h[cell])
+                if kind == "level" and self._energy_form == "step":
+                    # (the section at base level is taken as given, as the
+                    # row's level there is)
+                    add_section(2 * n + oa, oa, lambda k: out_S * d[k]["S"][oa] + out_g * (
+                        d[k]["S"][oa] - (g[oa] if k == "h" else 0.0)) / h[oa])
         if kind != "level":      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
@@ -1585,6 +1593,23 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         psi, dpsi = _fitted_psi(self._friction_fit * self._Ldown * 0.5 * (g + gd))
         return psi, dpsi, g
 
+    def _fitted_outlet(self, s, h, H, S_b, g):
+        """With a fitted friction weight and a water level given at base level,
+        the reach from the outlet node to base level is a reach like the
+        others: the mean of the node's friction slope and that of the section
+        at base level (``S_b``, at the given level), by the fitted weight.
+        (Without it that reach takes the node's own friction slope, which is
+        first order in the reach's length.) Returns what this adds to the
+        outlet's energy row, and the two factors of its derivative: of the
+        node's friction slope, and of the node's S / h."""
+        o = self._out
+        L = self._Ldown[o]
+        h_b = float(self.water_level) - (self.z_bl - max(H[o], 0.0))
+        half = self._friction_fit * L * 0.5
+        psi, dpsi = _fitted_psi(half * (g[o] + S_b / h_b))
+        return (L * (1.0 - psi) * (s["S"][o] - S_b), L * (1.0 - psi),
+                -L * (s["S"][o] - S_b) * dpsi * half)
+
     def _energy_rows(self, zt, zf, h, b, partials=False):
         """The energy equation of every node (the third block of :meth:`_system`)
         at fixed bed and widths, and with ``partials`` its Jacobian with respect to
@@ -1615,6 +1640,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
             if kind == "level":
                 G[o] -= e_bc * bc_a
+                if fit and self._energy_form == "step":
+                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, g)
+                    G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
         if not partials:
@@ -1644,6 +1672,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         * self._friction_fit * L[j] * 0.5
                     for cell in (j, jd):
                         add(rw, cell, q * (dS[cell] - g[cell]) / h[cell])
+                if kind == "level" and self._energy_form == "step":
+                    add(oa, oa, out_S * dS[oa] + out_g * (dS[oa] - g[oa]) / h[oa])
         if kind != "level":
             add(oa, oa, (dS * L)[oa])
         J = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
