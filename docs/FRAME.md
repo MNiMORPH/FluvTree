@@ -57,7 +57,13 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     12 to 13 against 12). Fixed width with supply x 2 at Xi 0.1 still stops: the head's banks fall to zero in
     0.09 yr and a held channel is not erased (AW's question to decide: what a held channel does when it fills).
   - MASCARET's transcritical kernel on the three fixed beds: `analysis-mascaret-transcritical/` (an agent's
-    record; see its REPORT.md for the state).
+    record; `compare.py` rerun by the main session to its stored output). It confirms the REFERENCE that the
+    options were measured against (`tests/golden/mixed_regime_reference.npz`): relative depth difference
+    1.1e-05 to 1.9e-05 more than 500 m from the break or jump on the uniform and jump beds, and 1.1e-05 to
+    6.1e-03 on the break (2 to 50 m sections), where MASCARET does not settle (kicks of 1e-6 to 1e-3 m).
+    MASCARET has g = 9.81 compiled in; the reference uses 9.805.
+  - RUNNING THE TESTS: `python tests/run_tests.py [subset ...]` (`--list` shows the subsets). `transcritical`
+    takes 8 s, `quick` 20 s, everything 90 s (363 tests; it took 3 to 4 minutes before).
   - NEXT ACTION: AW's reading of the above; then the scour below the head mound of the fill case.
 - **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
   held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.
