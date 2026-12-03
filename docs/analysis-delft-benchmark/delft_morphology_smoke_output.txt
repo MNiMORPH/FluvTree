@@ -1,0 +1,29 @@
+SMOKE TEST, not a benchmark: does one-dimensional morphology run in this D-Flow FM build?
+
+A short straight channel (L = 20 km, nodes every 200 m), the same kind of section as
+delft_cases.py (rectangular channel b = 100 m, bank 4.0 m, flat floodplain to B = 1000 m,
+type zwRiver), Manning n = 0.03, bed slope 2e-4, constant Q = 500 m3/s, downstream water
+level held 2 m above the bank top of the outlet section (a backwater).  Sediment: one
+bed-load fraction, D50 = 0.5 mm, Engelund-Hansen (TraFrm = 1), MorFac = 100, ACal = 1 (the formula's
+calibration factor, 1 = as published), bed updated after 1 day; boundary bed conditions left at the defaults;
+one cross-section definition per node (required for 1D morphology).  All numbers here are arbitrary
+choices for a smoke test (they are not FluvTree's sand case).
+
+Prints, from the map file: the bed level (mesh1d_mor_bl) at the start and at the end
+at every 2 km, and the largest rise and fall.  Run: python delft_morphology_smoke.py   (add `extract` to reread an existing run)
+
+map variables with 'mor' or 'sb' or 'bl': ['mesh1d_flowelem_bl', 'mesh1d_mor_bl', 'morfac', 'morft', 'mesh1d_sbn', 'mesh1d_sbt', 'mesh1d_sbxcum', 'mesh1d_sbycum', 'mesh1d_mor_crs_z', 'mesh1d_mor_crs_n', 'mesh1d_mor_crs_name']
+times [s]: 0 to 432000 (6 maps); morphological time at the end = MorFac x (t - MorStt) = 1.10 yr
+     x [km]   bed start [m]   bed end [m]   change [m]
+       0.0          0.0000       -0.0000      -0.0000
+       2.0         -0.4000       -0.0209       0.3791
+       4.0         -0.8000       -0.0276       0.7724
+       6.0         -1.2000       -0.0378       1.1622
+       8.0         -1.6000       -0.0542       1.5458
+      10.0         -2.0000       -0.0825       1.9175
+      12.0         -2.4000       -0.1357       2.2643
+      14.0         -2.8000       -0.2376       2.5624
+      16.0         -3.2000       -0.3614       2.8386
+      18.0         -3.6000       -0.4734       3.1266
+      20.0         -4.0000        2.0452       6.0452
+largest rise 7.9200 m at x = 19.6 km; largest fall -0.0000 m at x = 0.0 km

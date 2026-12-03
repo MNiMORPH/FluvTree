@@ -1,0 +1,7 @@
+[MorphologyFileInformation]
+   FileVersion      = 02.00
+[Morphology]
+   MorFac           = 100.0
+   MorStt           = 86400.
+   BedUpd           = true
+   MorUpd           = true

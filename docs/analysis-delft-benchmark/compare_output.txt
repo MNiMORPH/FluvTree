@@ -1,0 +1,57 @@
+Water-surface profiles over a fixed bed: D-Flow FM 1D vs FluvTree vs MASCARET.
+
+Inputs (all in this directory):
+  case_<name>_m<m>.json         FluvTree, divided-channel method (ours.py), cells of 2000 / m m
+  case_<name>_m<m>_debord.json  FluvTree with the Debord formula (ours.py debord)
+  delft_<name>.json             D-Flow FM 1D (delft_cases.py), nodes every 100 m, last map time
+  mascaret_<name>.json          MASCARET SARAP (mascaret_profiles.py), sections every 100 m
+All four share one thalweg (linear from x = 0 to base level at x_bl) and one section,
+so a difference in water level is the same number as a difference in flow depth.
+
+Comparison points: FluvTree's cell centers (x = 0 to 200 km; 101 points for 2-km cells,
+401 for 500-m cells).  D-Flow FM and MASCARET are interpolated linearly in x to them.
+Run: python compare.py
+
+Columns:
+  case      : case name (level at base level relative to the normal level: normal 0, drawdown -1.5 m, backwater +3.0 m)
+  A - B     : the two water surfaces differenced; FT = FluvTree divided channel, FTd = FluvTree with Debord,
+              D = D-Flow FM 1D, M = MASCARET; (2 km) / (500 m) = FluvTree cell size, which sets the comparison points
+  n         : number of comparison points
+  max|dh|   : largest absolute difference in flow depth (= in water level) over the points [m]
+  med|dh|   : median absolute difference in flow depth over the points [m]
+  at x      : position of the largest difference [km]
+
+                case            A - B     n  max|dh| [m]  med|dh| [m]  at x [km]
+         normal_flow    D - FT (2 km)   101       0.0014       0.0000      200.0
+         normal_flow   D - FTd (2 km)   101       0.0014       0.0000      200.0
+         normal_flow     D - M (2 km)   101       0.0033       0.0033        4.0
+         normal_flow    FT - M (2 km)   101       0.0033       0.0033        0.0
+         normal_flow   FTd - M (2 km)   101       0.0033       0.0033        0.0
+         normal_flow   D - FT (500 m)   404       0.0017       0.0000      201.5
+         normal_flow  D - FTd (500 m)   404       0.0017       0.0000      201.5
+         normal_flow    D - M (500 m)   404       0.0033       0.0033        1.5
+         normal_flow   FT - M (500 m)   404       0.0033       0.0033        0.0
+         normal_flow  FTd - M (500 m)   404       0.0033       0.0033        0.0
+
+            drawdown    D - FT (2 km)   101       0.0528       0.0000      200.0
+            drawdown   D - FTd (2 km)   101       0.0528       0.0000      200.0
+            drawdown     D - M (2 km)   101       0.0192       0.0036      200.0
+            drawdown    FT - M (2 km)   101       0.0336       0.0035      200.0
+            drawdown   FTd - M (2 km)   101       0.0336       0.0035      200.0
+            drawdown   D - FT (500 m)   404       0.0382       0.0000      201.5
+            drawdown  D - FTd (500 m)   404       0.0382       0.0000      201.5
+            drawdown    D - M (500 m)   404       0.0367       0.0036      201.5
+            drawdown   FT - M (500 m)   404       0.0078       0.0035      156.5
+            drawdown  FTd - M (500 m)   404       0.0078       0.0035      156.5
+
+  backwater_overbank    D - FT (2 km)   101       0.0149       0.0000      182.0
+  backwater_overbank   D - FTd (2 km)   101       0.0109       0.0000      172.0
+  backwater_overbank     D - M (2 km)   101       0.0137       0.0032      182.0
+  backwater_overbank    FT - M (2 km)   101       0.0286       0.0032      182.0
+  backwater_overbank   FTd - M (2 km)   101       0.0061       0.0032      184.0
+  backwater_overbank   D - FT (500 m)   404       0.0121       0.0000      181.5
+  backwater_overbank  D - FTd (500 m)   404       0.0106       0.0000      180.5
+  backwater_overbank    D - M (500 m)   404       0.0137       0.0032      181.5
+  backwater_overbank   FT - M (500 m)   404       0.0258       0.0032      181.5
+  backwater_overbank  FTd - M (500 m)   404       0.0050       0.0031      160.5
+

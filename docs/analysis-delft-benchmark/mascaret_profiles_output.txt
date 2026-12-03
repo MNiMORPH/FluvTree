@@ -1,0 +1,12 @@
+MASCARET's side, rerun to keep its whole water-surface profile: the same set-up as
+../analysis-mascaret-check/mascaret_side.py (steady kernel SARAP through TelApy; two
+cross-sections, at x = 0 and at base level, linearly interpolated; sections every
+DX = 100 m; Strickler 1 / n in channel and floodplain; MASCARET's Debord composition,
+as in that script's steering file), reading the case_<name>_m1.json written here by
+../analysis-mascaret-check/ours.py.  Writes mascaret_<name>.json: x [m] and water
+level [m] at MASCARET's sections, and the floodplain's share of the discharge.
+Run: conda run -n mascaret python mascaret_profiles.py
+normal_flow: 2021 sections every 100 m; water level at x = 0: 30.2967 m, at x = 202000 m: 0.0000 m
+drawdown: 2021 sections every 100 m; water level at x = 0: 30.2967 m, at x = 202000 m: -1.5000 m
+backwater_overbank: 2021 sections every 100 m; water level at x = 0: 30.2967 m, at x = 202000 m: 3.0000 m
+
