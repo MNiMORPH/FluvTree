@@ -405,6 +405,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # of its two nodes (``_fitted_weight``); the number is kappa there
         # (10 / 3: Manning's friction in a wide channel). None: the weight above.
         self._friction_fit = None
+        self._face_fit = True
         # The sediment that crosses a face (``_faces``; "law", described below
         # with ``_face_ratio``, is the default since 2026-12-03): "section", the
         # rule before it, the capacity
@@ -1001,6 +1002,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             plain = (closed[i] | closed[dn] | closed[upc]) & self._face_plain_beside_closed
             wa = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 - ka), 0.0))
             wb = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 + ka), 1.0))
+            # With a fitted friction weight psi (``_friction_fit``) the reach
+            # of the two neighbors is scaled by 2 (1 - psi) of the reach below
+            # the node: all of it where the reach resolves the backwater
+            # (psi = 1/2), none where the reach is at the normal flow of its
+            # upper node (psi = 1), whose section is then the face's own.
+            # Without this the bed is half a cell out of place on long cells
+            # (gap to the base model 0.97 m against 0.012 m, 2026-12-03).
+            fitted = self._friction_fit is not None and self._face_fit
+            wa0, wb0 = wa, wb
+            if fitted:
+                psi_f, dpsi_f, g_f = self._fitted_weight(s, h)
+                theta = 2.0 * (1.0 - psi_f[i])
+                wa, wb = wa0 * theta, wb0 * theta
 
             def carried(x, share, width=False):
                 xi, xu, xd = x[i], x[upc], share * x[dn]
@@ -1014,11 +1028,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     E = (2.0 * (xi + e) / sa) ** wa * (2.0 * (xd + e) / sb) ** wb
                     return xi * E, (E * (1.0 + xi * (wa * (1.0 / (xi + e) - 1.0 / sa) - wb / sb)),
                                     xi * E * wb * (1.0 / (xd + e) - 1.0 / sb) * share,
-                                    -xi * E * wa / sa)
+                                    -xi * E * wa / sa), \
+                        xi * E * (wa0 * np.log(2.0 * (xi + e) / sa) + wb0 * np.log(2.0 * (xd + e) / sb))
                 E = ((xi + e) / (xu + e)) ** (0.5 * wa) * ((xd + e) / (xi + e)) ** (0.5 * wb)
                 return xi * E, (E * (1.0 + 0.5 * (wa - wb) * xi / (xi + e)),
                                 0.5 * wb * xi * E / (xd + e) * share,
-                                -0.5 * wa * xi * E / (xu + e))
+                                -0.5 * wa * xi * E / (xu + e)), \
+                    xi * E * 0.5 * (wa0 * np.log((xi + e) / (xu + e)) + wb0 * np.log((xd + e) / (xi + e)))
 
             # the floodplain's law is a function of the depth of the water
             # over it, which is carried as it stands, the water surface minus
@@ -1027,15 +1043,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             over = h - np.maximum(H, 0.0)
             yF = over[i] + 0.5 * (wa * (over[i] - over[upc]) + wb * (over[dn] - over[i]))
             gy = (1.0 + 0.5 * (wa - wb), 0.5 * wb, -0.5 * wa)
+            ty = 0.5 * (wa0 * (over[i] - over[upc]) + wb0 * (over[dn] - over[i]))   # d yF / d theta
             sf = {k: s[k].copy() for k in self._face_keys}
             parts = {}
             for k, (kw, kR, kS) in (("Qc", ("b", "Rc", "S_channel")),
                                     ("Qf", ("W", "over", "S_floodplain"))):
                 wid = b if kw == "b" else s["W"]
-                wF, gw = carried(wid, wq, width=True)
-                SF, gS = carried(s[kS], 1.0)
+                wF, gw, tw = carried(wid, wq, width=True)
+                SF, gS, tS = carried(s[kS], 1.0)
                 if k == "Qc":
-                    RF, gR = carried(s[kR], 1.0)
+                    RF, gR, tR = carried(s[kR], 1.0)
                     R_w = 0.0
                 else:
                     yp = np.maximum(yF, 0.0)
@@ -1045,6 +1062,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     else:
                         RF, R_y, R_w = yp, 1.0, 0.0
                     gR = tuple(R_y * g for g in gy)
+                    tR = R_y * ty
                 wet = RF > 0
                 Rs = np.where(wet, RF, 1.0)
                 q = np.where(wet, c._unit_sediment_discharge(Rs, SF), 0.0)
@@ -1052,9 +1070,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 if d is not None:
                     qR = np.where(wet, (c._unit_sediment_discharge(Rs * (1 + 1e-7), SF) - q) / (1e-7 * Rs), 0.0)
                     qS = np.where(wet, (c._unit_sediment_discharge(Rs, SF * (1 + 1e-7)) - q) / (1e-7 * SF), 0.0)
-                    parts[k] = ((kw, self.intermittency * (q + wF * qR * R_w), gw),
-                                (kR, self.intermittency * wF * qR, gR),
-                                (kS, self.intermittency * wF * qS, gS))
+                    parts[k] = ((kw, self.intermittency * (q + wF * qR * R_w), gw, tw),
+                                (kR, self.intermittency * wF * qR, gR, tR),
+                                (kS, self.intermittency * wF * qS, gS, tS))
             if d is None:
                 return sf, None
             d = {name: dict(d[name]) for name in ("h", "H")}
@@ -1069,10 +1087,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     below, above = np.zeros(self._n), np.zeros(self._n)
                     if k in parts:
                         own[i] = 0.0
-                        for key, dQ, g in parts[k]:
+                        for key, dQ, g, t in parts[k]:
                             own[i] += dQ * g[0] * d[name][key][i]
                             below[i] += dQ * g[1] * d[name][key][dn]
                             above[i] += dQ * g[2] * d[name][key][upc]
+                        if fitted:             # through theta, of the reach's two nodes
+                            dQ_theta = sum(dQ * t for _, dQ, _, t in parts[k])
+                            c_r = -2.0 * dpsi_f[i] * self._friction_fit * self._Ldown[i] * 0.5
+                            for cell, side in ((i, own), (dn, below)):
+                                side[i] += dQ_theta * c_r * (
+                                    d[name]["S"][cell] - (g_f[cell] if name == "h" else 0.0)) / h[cell]
                     dF["own"][name][k], dF["dn"][name][k] = own, below
                     dF["up"][name][k] = above
             return sf, dF
