@@ -104,6 +104,21 @@ def test_a_held_channel_is_not_erased_where_the_dynamic_model_erases_one():
     assert np.array_equal(s.b, b)
 
 
+def test_the_starting_flow_over_low_banks_is_normal_flow_in_the_whole_section():
+    # banks 3 m high where the channel alone would flow 4.15 m deep: the flow is
+    # over the floodplain, and the depth the solver starts from is the one whose
+    # friction slope, in channel and floodplain together, is the slope of the bed
+    r = RIVERS["gravel"]
+    nw = net(r, 1.0)
+    n = r["X"].size
+    nw.set_segment_field(0, "b_engineered", np.full(n, 4.0))
+    nw.set_segment_field(0, "thalweg", np.asarray(nw.get_segment_field(0, "z")) - 3.0)
+    s = EvolvingChannelSolver(nw, r["c"], Xi=0.1, width="fixed")
+    assert np.all(s.h > s.z_f - s.z_t)
+    S_f = s._section(s.h, s.z_f - s.z_t, s.b)["S"]
+    assert np.allclose(S_f, r["S0"], rtol=1e-9, atol=0.0)
+
+
 def test_fixed_width_needs_its_width_and_takes_no_bank_coefficients():
     r = RIVERS["sand"]
     with pytest.raises(ValueError, match="b_engineered"):

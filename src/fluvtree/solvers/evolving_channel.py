@@ -459,7 +459,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     'width="fixed" holds a channel in every cell: the thalweg '
                     "must lie below the floodplain everywhere")
             self.z_f, self.z_t, self.b = zf, zt, b
-            self.h = np.maximum(h, 1e-6)
+            h = np.maximum(h, 1e-6)
+            if np.any(h > zf - zt):
+                # banks lower than that depth: the flow is over the floodplain,
+                # and the depth is that of normal flow in the whole section
+                # (its friction slope falls as the depth rises), by bisection
+                H = zf - zt
+                lo, hi = np.minimum(H, h), h.copy()
+                for _ in range(200):
+                    mid = 0.5 * (lo + hi)
+                    steep = self._section(mid, H, b)["S"] > S
+                    lo, hi = np.where(steep, mid, lo), np.where(steep, hi, mid)
+                    if np.all(hi - lo <= 1e-13 * hi):
+                        break
+                h = np.where(h > H, 0.5 * (lo + hi), h)
+            self.h = h
             self._check_width(self.b)
             return
 
