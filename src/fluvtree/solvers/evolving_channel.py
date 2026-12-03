@@ -738,7 +738,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             m, F_T = self._inertia_fade
             Fr = np.sqrt(2.0 * head / h)
             sigma = np.maximum(1.0 - (Fr / F_T) ** m, 0.0)
-            if self._fade_fit is not None and np.size(h) == self._n and Q is self._Qn:
+            if self._fade_fit == "limit" and np.size(h) == self._n and Q is self._Qn:
+                # trial (2026-12-03, derived in docs/NOTE-velocity-head-fade.md):
+                # the fading ends not at Fr = F_T but at the Froude number up
+                # to which the step from the node below to this one, with the
+                # fitted friction weight, damps a departure of the depth:
+                #     Fr^2 < Psi(r) = (r / 2) coth(r / 2) = 1 + r (psi(r) - 1/2),
+                # r = kappa L S / h. Psi = 1 for a short reach (critical flow),
+                # r / 2 for a long one.
+                r = (self._friction_fit or 10.0 / 3.0) * self._Ldown * S_f / h
+                Psi = 1.0 + r * (_fitted_psi(r)[0] - 0.5)
+                sigma = np.maximum(1.0 - (Fr * Fr / (F_T * F_T * Psi)) ** (0.5 * m), 0.0)
+            elif self._fade_fit is not None and np.size(h) == self._n and Q is self._Qn:
                 # trial (AW, 2026-12-03): the fading only as far as the cell
                 # resolves the backwater: all of it where the reach below the
                 # node is short against h / (kappa S) (w = 1), none where it
