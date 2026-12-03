@@ -378,6 +378,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # A trial: the share of the velocity head kept in the specific energy
         # (1: all of it; 0: the water surface alone drives the flow).
         self._velocity_head_factor = 1.0
+        self._inertia_fade = None          # trial: (m, F_T) of the fading; None: none
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -692,7 +693,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
-        E = h + self._velocity_head_factor * alpha * u * u / (2.0 * self.g)
+        head = alpha * u * u / (2.0 * self.g)
+        if self._inertia_fade is not None:
+            # trial (2026-12-03): the velocity head is multiplied by
+            #     sigma = 1 - (Fr / F_T)^m   (Fr <= F_T),   0   (Fr > F_T),
+            # the factor of the local partial inertia technique (Fread, Jin and
+            # Lewis, 1996; HEC-RAS 5.0 User's Manual, Eq. 16-1, which multiplies
+            # the inertia terms of the momentum equation by it; defaults there
+            # F_T = 0.8, m = 4). Here Fr^2 = 2 head / h, and sigma multiplies
+            # the head itself, so that the specific energy stays a function of
+            # the section: it then rises with the depth at every Froude number,
+            # and at Fr > F_T the energy equation is the diffusive wave
+            # (friction slope = slope of the water surface)
+            m, F_T = self._inertia_fade
+            Fr = np.sqrt(2.0 * head / h)
+            head = head * np.maximum(1.0 - (Fr / F_T) ** m, 0.0)
+        E = h + self._velocity_head_factor * head
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
         relax = self.Xi * Qc / (b * h)                     # X per unit of h - H
