@@ -704,7 +704,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # the head itself, so that the specific energy stays a function of
             # the section: it then rises with the depth at every Froude number,
             # and at Fr > F_T the energy equation is the diffusive wave
-            # (friction slope = slope of the water surface)
+            # (friction slope = slope of the water surface). Source, what
+            # differs from it and what is derived: docs/NOTE-velocity-head-fade.md
             m, F_T = self._inertia_fade
             Fr = np.sqrt(2.0 * head / h)
             head = head * np.maximum(1.0 - (Fr / F_T) ** m, 0.0)
