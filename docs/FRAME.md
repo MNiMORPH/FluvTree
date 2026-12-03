@@ -36,18 +36,29 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
   AW (2026-12-03): stay with the coupled implicit solve; MASCARET for validation, also of transcritical
   states; think through transcritical flow in the implicit solve. The trial options are a patch in that directory,
   not in the solver. SOBEK-RE's solver inside D-Flow FM as a benchmark: `analysis-sobek-implicit1d/`.
-- **Transcritical flow on a fixed bed (AW, 2026-12-03: finish this first, then gravel and sand beds).**
-  `_inertia_fade = (m, F_T)` is in the solver as a trial option, off by default (448beee): the velocity head
-  times the local-partial-inertia factor. Its source, exact form and what differs from the source:
-  `NOTE-velocity-head-fade.md` (AW: "Ensure that its provenance is recorded"). Measured on fixed beds
-  (`analysis-partial-inertia/README.md`, last section; `fixed_bed.py`): flow solves converging 11 of 18
-  without it, 54 of 54 with it. SEPARATE FINDING: on cells much longer than the backwater length the depth is
-  grossly wrong with or without it (up to 10.0 times the reference depth at 1,000 m); the cause is the mean of
-  the two nodes' friction slopes; `_friction_weight = 1` (upper node) removes it (0.15 at the break node) and
-  converges without the fade, but is first order. NEXT ACTION, proposed to AW and not built: a friction weight
-  that goes from 0.5 to 1 with cell length over backwater length (exponential fitting); then MASCARET's
-  transcritical kernel on the same three beds; then defaults. AW asked whether to remesh dynamically; my
-  answer was not now (the weight first; a fixed uneven mesh before a moving one). His decision is open.
+- **Flow through critical flow and on cells that do not resolve the backwater (plan T in the plan file; AW,
+  2026-12-03: no remeshing; "attempt this full implementation").** Two trial options in the solver, OFF by
+  default, with 9 tests (`tests/test_mixed_regime_flow.py`) and the record `analysis-partial-inertia/README.md`:
+  - `_inertia_fade = (m, F_T)`: the velocity head fades to zero at Froude F_T (local partial inertia; source
+    and exact form in `NOTE-velocity-head-fade.md`). It makes the flow solve converge through critical flow.
+    Use (10, 1): the HEC-RAS pair (4, 0.8) moves subcritical answers.
+  - `_friction_fit = kappa` (10/3): the friction weight of the standard step fitted to reach length over
+    backwater length, psi(r) = 1/(1 - exp(-r)) - 1/r, r = kappa L mean(S/h), inside Newton; AND the face rule
+    "law" reaches to its neighbors by 2 (1 - psi) (`_face_fit`). The two belong together: with psi = 1 a node's
+    depth is the normal depth of the reach below it, so its section is the face's; a symmetric face then puts
+    the bed half a cell out of place (gap to the base model 0.97 m against 0.012 m).
+  - Measured with both: fixed beds on 1,000-m nodes, depth error 0.034 (break) and 0.004 (jump) against 9.6
+    and 0.64; fixed-width gravel incision at Froude 1.37 runs (it stalled) and follows normal flow to 0.3 %;
+    sand backwater unchanged to 0.0001 m; gap to the base model 0.0200 / 0.0254 m (defaults 0.0259 / 0.0326).
+  - NOT adopted: a critical-depth control at a break (it destroys normal flow in steep reaches on fine cells).
+  - OPEN, and the reason the defaults are not switched: on the gravel fill case the fitted weight is about 2.5
+    times farther from the refined answer at the head than the defaults (a mound narrower than a cell, with a
+    scour below it that the fitted weight deepens), and the failed solves are not fewer (24 to 26 against 36;
+    12 to 13 against 12). Fixed width with supply x 2 at Xi 0.1 still stops: the head's banks fall to zero in
+    0.09 yr and a held channel is not erased (AW's question to decide: what a held channel does when it fills).
+  - MASCARET's transcritical kernel on the three fixed beds: `analysis-mascaret-transcritical/` (an agent's
+    record; see its REPORT.md for the state).
+  - NEXT ACTION: AW's reading of the above; then the scour below the head mound of the fill case.
 - **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
   held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.
 - **Outside models on this machine and their records:** HEC-RAS 6.6 steady (`analysis-hecras-benchmark/`),
