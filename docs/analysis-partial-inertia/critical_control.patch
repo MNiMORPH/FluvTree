@@ -1,0 +1,153 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index af37244..01653e5 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -405,6 +405,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         # of its two nodes (``_fitted_weight``); the number is kappa there
+         # (10 / 3: Manning's friction in a wide channel). None: the weight above.
+         self._friction_fit = None
++        # A trial (2026-12-03): the reach above a node sees that node no
++        # shallower than its critical depth (``_seen_depth``; the control at a
++        # break from a mild to a steep bed). The number is the rounding of the
++        # greater-of-the-two, as a share of the critical depth. None: none.
++        # So far in the flow-only solve alone (``_energy_rows``).
++        self._critical_control = None
+         # The sediment that crosses a face (``_faces``; "law", described below
+         # with ``_face_ratio``, is the default since 2026-12-03): "section", the
+         # rule before it, the capacity
+@@ -1449,7 +1455,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         self._write_fields()
+         self._advance_clock(int(nt) * dt)
+ 
+-    def _energy_atoms(self, kind, psi=None, steps=None):
++    def _energy_atoms(self, kind, psi=None, steps=None, lower=None):
+         """The energy equation of every node as a sum of terms: row ``r`` holds
+         ``E * level[c] + S * friction_slope[c]`` summed over the returned arrays
+         ``(r, c, E, S)``, less the last value returned times the energy level at
+@@ -1472,11 +1478,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         if psi is None:                        # else: one weight per node, of the state
+             psi = self._friction_weight
+         level = kind == "level"
+-        R, C, E, S = [], [], [], []
++        R, C, E, S, W = [], [], [], [], []
+ 
+-        def atom(r, c, e, s):
++        def atom(r, c, e, s, low=False):       # low: the lower node of a reach
+             r = np.atleast_1d(r)
+             R.append(r)
++            W.append(np.full(r.shape, low))
+             C.append(np.broadcast_to(np.asarray(c, int), r.shape))
+             E.append(np.broadcast_to(np.asarray(e, float), r.shape))
+             S.append(np.broadcast_to(np.asarray(s, float), r.shape))
+@@ -1497,7 +1504,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             if steps is not None:              # for the derivatives of a fitted weight
+                 steps.append((np.atleast_1d(rows), np.atleast_1d(j), coef))
+             atom(rows, j, coef, -coef * psi_n[j] * L[j])
+-            atom(rows, self._down[j], -coef, -coef * (1.0 - psi_n[j]) * L[j])
++            atom(rows, self._down[j], -coef, -coef * (1.0 - psi_n[j]) * L[j], True)
+ 
+         form = self._energy_form
+         if form == "centered":
+@@ -1519,10 +1526,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             bc = 1.0 + wb
+         else:
+             raise ValueError("_energy_form must be 'centered', 'step' or 'blend'")
+-        R, C, E, S = (np.concatenate(v) for v in (R, C, E, S))
++        R, C, E, S, W = (np.concatenate(v) for v in (R, C, E, S, W))
+         if not level:
+             keep = R != o
+-            R, C, E, S = R[keep], C[keep], E[keep], S[keep]
++            R, C, E, S, W = R[keep], C[keep], E[keep], S[keep], W[keep]
++        if lower is not None:
++            lower.append(W)
+         return R, C, E, S, bc
+ 
+     def _fitted_weight(self, s, h):
+@@ -1553,6 +1562,45 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+                         -e / (1.0 - e) ** 2 + 1.0 / rs ** 2)
+         return psi, dpsi, g
+ 
++    def _critical_depth(self, H, b):
++        """The depth of least specific energy (all of the velocity head, no
++        fading) of each section at its discharge: golden-section search in the
++        logarithm of the depth between 1e-3 and 1e3 times the critical depth of
++        the channel alone, in bank and without limit of bank height. It takes
++        the specific energy to have one minimum; a section with a floodplain
++        can have two, and this then finds one of them. Kept for the last
++        ``(H, b)``."""
++        key = (H.tobytes(), b.tobytes())
++        if getattr(self, "_hc_key", None) == key:
++            return self._hc
++        fade, self._inertia_fade = self._inertia_fade, None
++        try:
++            x0 = np.log((self._Qn / b) ** 2 / self.g) / 3.0
++            lo, hi = x0 + np.log(1e-3), x0 + np.log(1e3)
++            ratio = 0.5 * (np.sqrt(5.0) - 1.0)
++            E = lambda x: self._section(np.exp(x), H, b)["E"]
++            c, d = hi - ratio * (hi - lo), lo + ratio * (hi - lo)
++            Ec, Ed = E(c), E(d)
++            for _ in range(70):
++                left = Ec < Ed
++                hi, lo = np.where(left, d, hi), np.where(left, lo, c)
++                c2, d2 = hi - ratio * (hi - lo), lo + ratio * (hi - lo)
++                Ec, Ed = E(c2), E(d2)
++                c, d = c2, d2
++        finally:
++            self._inertia_fade = fade
++        self._hc_key, self._hc = key, np.exp(0.5 * (lo + hi))
++        return self._hc
++
++    def _seen_depth(self, h, H, b):
++        """The depth of each node as the reach above it sees it
++        (``_critical_control = mu``): the greater of the depth and the critical
++        depth ``h_c``, rounded over ``mu h_c``; and its derivative with respect
++        to the depth."""
++        hc = self._critical_depth(H, b)
++        root = np.sqrt((h - hc) ** 2 + 4.0 * (self._critical_control * hc) ** 2)
++        return 0.5 * (h + hc + root), 0.5 * (1.0 + (h - hc) / root)
++
+     def _energy_rows(self, zt, zf, h, b, partials=False):
+         """The energy equation of every node (the third block of :meth:`_system`)
+         at fixed bed and widths, and with ``partials`` its Jacobian with respect to
+@@ -1579,8 +1627,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             fit, steps = self._friction_fit is not None, []
+             if fit:
+                 psi, dpsi, g = self._fitted_weight(s, h)
+-            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind, psi if fit else None, steps)
+-            np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
++            control, lower = self._critical_control is not None, []
++            e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind, psi if fit else None, steps,
++                                                          lower)
++            lev_a, S_a = level[e_c], s["S"][e_c]
++            if control:                        # the lower node of a reach, as seen from above
++                low = lower[0]
++                h_seen, dseen = self._seen_depth(h, H, b)
++                ss = self._section(h_seen, H, b)
++                lev_a = np.where(low, (zt + ss["E"])[e_c], lev_a)
++                S_a = np.where(low, ss["S"][e_c], S_a)
++            np.add.at(G, e_r, e_E * lev_a + e_S * S_a)
+             if kind == "level":
+                 G[o] -= e_bc * bc_a
+         if kind != "level":
+@@ -1604,11 +1661,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             if kind == "level":
+                 add(oa, oa, (dE - dS * Lc2)[oa])
+         else:
+-            add(e_r, e_c, e_E * dE[e_c] + e_S * dS[e_c])
++            dE_a, dS_a = dE[e_c], dS[e_c]
++            S_low = s["S"]
++            if control:
++                dhs = 1e-7 * h_seen
++                ss1 = self._section(h_seen + dhs, H, b)
++                dE_a = np.where(low, ((ss1["E"] - ss["E"]) / dhs * dseen)[e_c], dE_a)
++                dS_a = np.where(low, ((ss1["S"] - ss["S"]) / dhs * dseen)[e_c], dS_a)
++                S_low = ss["S"]
++            add(e_r, e_c, e_E * dE_a + e_S * dS_a)
+             if fit:                            # through the weight
+                 for rw, j, coef in steps:
+                     jd = self._down[j]
+-                    q = -coef * L[j] * (s["S"][j] - s["S"][jd]) * dpsi[j] \
++                    q = -coef * L[j] * (s["S"][j] - S_low[jd]) * dpsi[j] \
+                         * self._friction_fit * L[j] * 0.5
+                     for cell in (j, jd):
+                         add(rw, cell, q * (dS[cell] - g[cell]) / h[cell])
