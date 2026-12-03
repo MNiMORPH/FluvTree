@@ -109,3 +109,34 @@ Agents 1 to 3 can start at once and in parallel. Agent 4 starts after A1.
 The law face (weighting 0, bounded widths), the switch of defaults, Wilcock and
 Crowe in the dynamic gravel tests, and the Meyer-Peter and Müller closing
 front, all as recorded at the end of `CHECKLIST-gravel-river.md`.
+
+## Progress
+
+**2026-12-03.**
+
+- A1 done (6b3f690, a17c7dc): `EvolvingChannelSolver(..., width="fixed")` with
+  the width in the segment field `b_engineered`, held; no channel erased or
+  formed. `tests/test_fixed_width_dynamic.py` (8 tests): steady slope equals the
+  closure's fixed-width law and the finite-volume solver's; the no-erase test
+  fails without its guard. AW: later, the width may be changed by a decision
+  imposed on the model during a run; not built.
+- Sand backwater at fixed width (`analysis-fixed-width/`): under the standard
+  step, 500 yr in 100 whole steps of 5 yr in 1 s, with the two-cell mean face
+  and with three cells alike. Under the default (centered energy slope, face
+  sections) it stalls at 10 yr, as the dynamic width does: that stall is the
+  default's and not the width's.
+- B1 done, and its premise corrected: the exponential approach to the balance
+  has been the default width solve since 2026-11-29 (`_width_relaxed`,
+  `_width_relaxation`); backward Euler is the option. The ill-conditioned band
+  of the two-cell mean face is there under both
+  (`analysis-energy-forms/width_solve_forms.py`): the exact solution does not
+  remove it; three cells do. The literature agent's proposed cause (a fold of
+  the backward-Euler root) is therefore not the cause.
+- Agent 1 (HEC-RAS) done: `analysis-hecras-benchmark/REPORT.md`. Steady engine
+  6.6 runs on Linux from a scripted run file; flow agrees with FluvTree's
+  divided channel to 0.26 mm overbank at 500 m. No sediment on Linux without a
+  template from one Windows run.
+- Agent 3 (literature) done: `analysis-width-bridge-literature/REPORT.md`.
+- Agent 2 (Delft3D) running.
+- Next: A2 golden tests (agent 4), with the HEC-RAS flow cases among them; the
+  bed-change benchmark needs a model with sediment (Delft3D, pending).
