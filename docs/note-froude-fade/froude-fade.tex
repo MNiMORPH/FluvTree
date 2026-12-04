@@ -65,7 +65,31 @@ there was 0.958~m.
   \label{fig:fade}
 \end{figure}
 
+\section{Three cases of a crossing of critical flow}
+\label{sec:three}
+
+The length of a crossing, and so what smooths it, differs among three cases, and they are kept apart here.
+\begin{enumerate}
+  \item \emph{Theory.} In one-dimensional flow with hydrostatic pressure a hydraulic jump is a discontinuity,
+        and a control is a point: the crossing has no length. This is Equation~\eqref{eq:felt}, $\delta = 0$,
+        and the baseline that the other two depart from.
+  \item \emph{Real water over a smooth bed.} The crossing has a length of a few depths, through which the flow
+        itself integrates. The roller of a strong jump in a flume is some four to six downstream depths long; a
+        weak jump (an upstream Froude number below about 1.7) has no roller and is a train of standing waves over
+        many depths; a control felt from below responds only once the level reaches a share of the head above it
+        (the modular limit of a weir). These are recalled, not read from a source for this note. They act
+        without any relief, and they are set by the flow.
+  \item \emph{A natural rough bed.} Relief changes the depth from place to place, and with it the local Froude
+        number: the flow goes in and out of critical flow at places that the bed decides. This is a spread of
+        Froude numbers within one section of the model, and Sections~\ref{sec:average} to~\ref{sec:sum} are
+        about it.
+\end{enumerate}
+The first drops out as the baseline. The second and the third both smooth the crossing, and they differ in kind:
+the second is set by the flow and would be there over glass; the third is a matter of chance, set by the relief
+against the depth.
+
 \section{The smoothing is an average over the Froude numbers of one section}
+\label{sec:average}
 
 A section of a river does not have one Froude number. Write $x = 1 - \mathrm{Fr}^2$ for its mean and let the local
 value be spread evenly over $x \pm \delta$. The mean of the sensitivity of Equation~\eqref{eq:felt} over that
@@ -186,6 +210,7 @@ Slope & $h/D$ & $B_D$ & $\delta_g$ \\
 \end{figure}
 
 \section{Grains, bedforms, bars: scales of roughness}
+\label{sec:sum}
 
 Each scale of relief $j$ has an amplitude $a_j$, a wavelength $\lambda_j$, and a kernel $K_j$ between 0 and 1 that
 says how much of it lies in the band. Independent scales add in their variances:
@@ -236,17 +261,19 @@ Equation~\eqref{eq:grains} alone,
   \delta = \delta_g = 3\left(\frac{D}{h}\right)^{3/2}\sqrt{1 - c_s S}
   \label{eq:transfer}
 \end{equation}
-with the constants assumed above, and other scales of relief add to it by Equation~\eqref{eq:sum}. Without
-relief the width is zero: the flow alone gives the ideal rule of Equation~\eqref{eq:felt}, which needs no
-smoothing.
+with the constants assumed above, and other scales of relief add to it by Equation~\eqref{eq:sum}. This is
+the third case of Section~\ref{sec:three}. In distance along the river the grains' fade is shorter than a real
+crossing on all but the steepest slopes; what the grains change is the energy head that the reach feels, by
+about $\delta^2 h/18$.
 
-A real crossing of critical flow does take a few depths (a hydraulic jump is some five depths long, and the
-drawdown to a free overfall three to four, as the writer recalls them; no source was read). A first draft of this
-section added a term for that length to $\delta$. It was taken out (A.~Wickert, 5 December 2026: the flow alone
-should give an approximately instantaneous jump): that length is not a spread of Froude numbers, which is what
-$\delta$ is, and it is far below the length of a cell of the model. Its only place here is as a yardstick. The
-grains' fade is shorter than it on all but the steepest slopes, so in distance along the river the grains do not
-lengthen the transition; what they change is the energy head that the reach feels, by about $\delta^2 h/18$.
+\textbf{The second case is not in this function, and it is owed.} A first draft added a width for the length of
+a real crossing by asking that Equation~\eqref{eq:length} be $c_h$ depths long, $\delta_h^2 = \tfrac{9}{2} c_h S$
+(0.13 to 0.73 at slopes of 0.001 to 0.03 with $c_h = 4$). It was taken out on 5 December 2026: it rested on a
+recalled constant, and it put a length where $\delta$ is defined as a spread. The case itself stands (A.~Wickert,
+the same day: from real water depths there must be some integration through the flow itself). What it needs is
+its own derivation, from the equations of a flow whose pressure is not hydrostatic near critical depth, or from
+measured modular limits. Until then the width from the flow is unknown, and the one estimate made here says that
+it may be the larger of the two on all but steep slopes.
 
 \section{What Grant (1997) adds}
 
