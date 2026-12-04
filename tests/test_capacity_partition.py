@@ -45,11 +45,8 @@ def test_the_floodplain_takes_its_share_of_the_gain_of_the_cell():
     exchange (Xi = 0). Expected: the rise of the floodplain, plus the cell's net
     export (the two loads at the face below less the two at the faces above and
     the supply) times the floodplain's share of the cell's own transport, over the
-    floodplain's area; each piece computed here from the sections. (Under the
-    three-cell face some face of this state has a negative load, and the solver
-    would refuse it; the identity is read with that refusal off.)"""
+    floodplain's area; each piece computed here from the sections."""
     s = _solver(Xi=0.0)
-    s._refuse_negative_loads = False
     n, dt = s._n, 0.01 * YR
     x = _overbank(s)
     zt, zf, h = x[:n], x[n:2 * n], x[2 * n:]
