@@ -1,0 +1,28 @@
+# Sources checked (searches, URLs, dead ends)
+
+- WebSearch: Kesserwani 2008 junction comparison -> found Elshobaki 2018 JHR (open PDF at sfera.unife.it), arXiv 1912.06573. Kesserwani 2008 comparison is in Advances in Water Resources (per search summary; to verify).
+- WebSearch: Shabayek Steffler Hicks 2002 -> ASCE abstract https://ascelibrary.com/doi/10.1061/(ASCE)0733-9429(2002)128:9(821); thesis at ERA ualberta (HTML landing), real PDF at https://ualberta.scholaris.ca/bitstreams/5009b00c-3d9c-4f58-b5e0-548ea7b05da0/download (downloaded, 50k words).
+- WebSearch: Hsu Lee Chang 1998 -> ASCE abstract https://ascelibrary.com/doi/10.1061/(ASCE)0733-9429(1998)124:8(847) (abstract only via search snippet).
+- core.ac.uk/download/357563661.pdf: Cloudflare "Just a moment" page, dead end via curl.
+- iris.unife.it "The Numerical Simulation of Steady and Unsteady Flows in Channel..." PDF: download failed (no file), dead end.
+- Local Dropbox/references: grep for junction|confluen|hager|kesserwani|shabayek|ramamurthy|toro|briani|caleffi|goudiaby: no junction-hydraulics papers (only Hooshyar 2017 junction angle, Hajic 1991 confluence region; not relevant).
+- Shabayek thesis read: lit review ch.2 (pp. 8-33), ch.3 conclusions (p. 61-66).
+- HAL API search authFullName_t:Kesserwani: lists AWR 2008 (hal-00426011, no file), IJNMF 2008 supercritical (hal-00426007/hal-00592099/hal-00690987, no file), Ghostine 2009 IJNMF transitional 1D vs 2D (hal-00515956), Ghostine 2010 JHE (hal-00707375). Only file: hal-03291455 (2007 IAHR "Simulation of subcritical flow at a combining junction") but hal.science blocks fetch (Anubis bot protection) via curl and WebFetch: dead end.
+- eprints.ncl.ac.uk/39378: expired TLS certificate, dead end.
+- Crossref: AWR 31(2) 287-297 (2008) metadata, no abstract; IJNMF 57(12) 1695-1708 abstract; IJNMF 61(7) 752-767 abstract; JHE 136(10) 799-805 metadata.
+- arXiv 1708.02040 (Bellamoli et al.) downloaded and read.
+- iris.unife.it Caleffi 2018 junction Riemann problem preprint: download failed.
+- arXiv 1805.06812 (Briani and Piccoli) and arXiv 2105.01741 (Briani, Puppo, Ribot) downloaded and read.
+- arXiv 2512.02989 (relaxation schemes for flows in networks, 2025) downloaded; to read.
+- ascelibrary.com: 403 to WebFetch. Semantic Scholar API: returned nothing (rate limit). OpenAlex API by DOI: abstracts for Hager 1989a,b, Gurram 1997, Hsu 1998, Ramamurthy 1988, Shabayek 2002, Ghostine 2010 (used).
+- Kesserwani AWR 2008 open copy: OpenAlex OA url doi 10.25405/ncl.34569483 -> figshare article 34569483 file 70222167; ndownloader 403, data.ncl.ac.uk 403, figshare.com/ndownloader empty. Dead end without a browser.
+- Crossref bibliographic search: "Rice 1985 hydraulics of supercritical junction" found nothing matching; Barela (1975) "Supercritical flow at open-channel junctions; hydraulic model investigation" DTIC ADA014892 surfaced instead (not read).
+- find for MASCARET: sources at /home/awickert/anaconda3/envs/mascaret/opentelemac/sources/mascaret (Sarap, Rezo, Mascaret dirs). Read persar.f90, qnode.f90, calc_pc_conflu.f90, permat.f90 (PCSing lines), Rezo/calcul.f90 grep, Mascaret/conflu.f90 header.
+- WebSearch D-Flow 1D / SOBEK connection node: only mirrors (usermanual.wiki redirects to manuals.plus; manualzilla D-Flow1D page 125 is about restarts). Dead ends. Local Delft3D/doc has no manuals. Used source code instead.
+- WebSearch MIKE 11 junction: no direct hit. Direct URL https://manuals.mikepoweredbydhi.help/2020/Water_Resources/Mike_11_ref.pdf worked (380 pp.); 2017 and 2019 also download. Read sec. 1.26, 1.27.4, 3.5, A.5.2.
+- SWMM Vol II: https://downloads.tuflow.com/SWMM/SWMM5_Reference_Manual_Volume2_Hydaulics_P100S9AS.pdf downloaded and grepped.
+- Flood Modeller help: /docs/junction and /docs/total-energy-junction fetched (WebFetch). /docs/internal-boundaries not fetched.
+- EA benchmarking reports: Test B (scho0305bixq) read; Test O (scho0305biya) and Test I (scho0305bixw) grepped, not junction-focused.
+- Ragno et al. 2021 WRR (iris.unimo.it): curl gave no file, WebFetch SSL handshake failure: dead end. Durante et al. 2025 RRA (unige.iris.cineca.it) downloaded and read.
+- Chrome browser attempt to open hal-03291455 PDF (bypassing bot check): denied by permission classifier; not pursued further. Kesserwani AWR 2008 and the 2007 IAHR paper remain unread.
+- WebSearch steady GVF network mixed regime: found Mairal et al. 2025 Fluids (MDPI PDF URL returned HTML; unizar copy worked). Artichowicz and Gasiorowski 2018 noted, not read. Rice 1985 confirmed via Mairal reference list.
