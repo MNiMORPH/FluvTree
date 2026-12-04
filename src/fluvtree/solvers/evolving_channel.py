@@ -389,9 +389,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # one).
         self._energy_form = "step"
         self._friction_weight = 0.5
-        # the same weight in the reach below a head (None: as elsewhere; 1: the
-        # head's own friction slope, as in the centered form)
-        self._friction_weight_head = None
         # A trial (2026-12-03, docs/analysis-partial-inertia/): the weight set
         # reach by reach from the reach's length against the backwater length
         # of its two nodes (``_fitted_weight``); the number is kappa there
@@ -1611,8 +1608,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 atom(o, o, 1.0, -Lc2[o])
 
         psi_n = np.broadcast_to(np.asarray(psi, float), (n,)).copy()   # one weight, or one per node
-        if self._friction_weight_head is not None:
-            psi_n[self._L_up == 0] = self._friction_weight_head
 
         def step(rows, j, coef):               # T of the reaches below nodes j
             if steps is not None:              # for the derivatives of a fitted weight
