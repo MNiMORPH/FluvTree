@@ -572,7 +572,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         With ``width="fixed"`` the width is the segment field of the imposed
         width as it now stands. Where the state is not what this solver last
         wrote, what it remembered of its last step (the length of the part it
-        took, the forecast of a channel filling) is dropped."""
+        took, the forecast of a channel filling) is dropped. Base level is the
+        outlet node's as it stands, in elevation and in position."""
+        if self._read_base_level():             # base level has moved along the river
+            self._build_faces()
+            self._Ldown = self._fdx[self._face_below] * self.sinuosity
         if self.width == "fixed":
             self.b = np.concatenate([np.asarray(
                 self.network.get_segment_field(s, IMPOSED_WIDTH_FIELD), float)
@@ -792,7 +796,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         each. They depend on the section, the discharge and the reach, not on
         the depth, and are kept until one of those changes."""
         key = (Hp.tobytes(), b.tobytes(), mu, self._friction_fit, self._Qn.tobytes(),
-               self._Bn.tobytes())
+               self._Bn.tobytes(), self._Ldown.tobytes())
         if getattr(self, "_floor_key", None) == key:
             return self._floor_kept
         n_of = lambda h: sum(self._floor_parts(h, Hp, b)) - mu
