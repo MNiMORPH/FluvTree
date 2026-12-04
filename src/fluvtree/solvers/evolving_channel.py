@@ -1872,12 +1872,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             than the backwater accurate. 10 / 3: Manning's friction in a wide
             channel. None: the mean of the two friction slopes.
         store : bool
-            Keep the depths as the solver's state and write the solver's
-            fields to the network (among them ``h`` and ``water_surface``).
+            Write the result to the network: the depth ``h`` (the state),
+            ``water_surface``, and each quantity returned, as segment fields
+            of those names.
 
         Returns
         -------
-        dict of arrays over the solver's nodes
+        dict of arrays over the solver's nodes (segment by segment, in the
+        order of the network's segments)
             ``h`` depth over the thalweg [m]; ``water_surface`` [m];
             ``velocity`` discharge over wetted area [m/s]; ``friction_slope``;
             ``energy_head`` thalweg plus specific energy, with all of the
@@ -1922,13 +1924,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         top = np.where(y > 0, self._Bn, self.b)
         dh = 1e-6 * h
         falls = self._floor_raw(h + dh, H, self.b)[0] < self._floor_raw(h - dh, H, self.b)[0]
+        out = dict(h=h, water_surface=self.z_t + h, velocity=u, friction_slope=S_f,
+                   energy_head=self.z_t + E, froude=u / np.sqrt(self.g * A / top),
+                   overbank=y > 0, supercritical=falls, floored=floored)
         if store:
             self.h = h.copy()
             self._write_fields()
+            for name in ("velocity", "friction_slope", "energy_head", "froude",
+                         "supercritical", "floored"):
+                for si, seg in enumerate(self._segs):
+                    sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
+                    self.network.set_segment_field(seg, name, out[name][sl].copy())
             self._seen = self._state_bytes()
-        return dict(h=h, water_surface=self.z_t + h, velocity=u, friction_slope=S_f,
-                    energy_head=self.z_t + E, froude=u / np.sqrt(self.g * A / top),
-                    overbank=y > 0, supercritical=falls, floored=floored)
+        return out
 
     def _settle_flow(self):
         """After an edit of the bed between two parts (``_flow_after_edit``)."""

@@ -78,6 +78,8 @@ def test_state_is_kept_and_the_options_of_evolve_are_untouched():
     out = s.solve_flow()
     assert np.array_equal(s.h, out["h"]) and not np.array_equal(s.h, before)
     assert np.array_equal(s.network.get_segment_field(0, "water_surface"), out["water_surface"])
+    for name in ("h", "velocity", "friction_slope", "energy_head", "froude", "supercritical"):
+        assert np.array_equal(s.network.get_segment_field(0, name), out[name])
     assert (s._energy_floor, s._friction_fit, s._outlet_fit) == (None, None, False)
 
 
