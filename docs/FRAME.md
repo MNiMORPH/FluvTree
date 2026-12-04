@@ -120,7 +120,22 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     the two-band frontier (`analysis-two-bands/`), a confluence suite across regimes
     (`analysis-confluence-flow/`), and an audit of CSDMS/BMI/Landlab compatibility (report in the session
     scratchpad, `bmi-audit/REPORT.md`). AW on the first: "If and when you find it, you know what to do."
-  - Still to do for a "fully working" fixed channel: the confluence results; relief; AW's choice of defaults.
+  - CONFLUENCE SUITE (agent, 2026-12-04; `analysis-confluence-flow/REPORT.md`; its matrix numbers are the
+    agent's, I reran only its three minimal scripts): Y network, 64 regime combinations x 2 discharge ratios
+    x 3 spacings. With floor + fit all 384 runs reach one answer within the single-reach far tolerances.
+    The solver's junction is an ENERGY step from each tributary's last node to the trunk's first node, and
+    the trunk's first node always sits on its own reach's depth. Three junction errors follow, all within
+    100 m of the junction and only at unequal unit discharge: (F1) the gap's friction partly from the
+    trunk's section ponds a tributary above a steep trunk; (F2) a supercritical arrival cannot set the
+    trunk; (F3) a tributary of high unit discharge chokes at the junction under the energy rule. Stage and
+    momentum rules differ from energy by tens of percent near the junction. No fix made; the junction rule
+    is AW's decision.
+  - AUDIT of CSDMS/BMI/Landlab (agent, 2026-12-04; scratchpad `bmi-audit/REPORT.md`, summary in the session):
+    no written BMI intent for FluvTree (BMI is in the TerraPIN coupling note); the written contract is
+    read-fields/write-fields processes without state (`fluvtree-engine-architecture.md`), which
+    `EvolvingChannelSolver` does not honor (state on the solver, no Process, private switches).
+  - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
+    AW); AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
     backwater's bed becomes first order in the cell with it: `analysis-fixed-channel/README.md`).
   - NEXT ACTION: AW says which section is next (he chunks the work; do not list later sections as "not
