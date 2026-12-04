@@ -188,6 +188,22 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     on a half cell). Recommended: the face below the outlet node from two sections, the node's and one at
     base level, as an interior face (second order in a stand-in problem). AW: "If anyone has a good
     solution, I'd like to implement it". Not built.
+  - **QUEUE (AW away, 2026-12-04: "queue the base level updates to run immediately after the junction
+    agent finishes, so long as there are no errors that would block it").** An Opus agent is programming
+    the equal-level junction as the option `junction="level"` (default unchanged), committing locally;
+    notes in `analysis-junction-level/NOTES.md`; REVIEW its diff and rerun the suite before building on
+    it. THEN, in order: (1) base level read from the network at each step in all solvers: `x_bl`, `z_bl`
+    and the new outlet-node field `water_surface_bl` (an elevation or "normal"; set by
+    `net.set_water_surface_bl`, `net.set_normal_flow_bl`, built in 7d8cdf2; also `net.set_x_bl`,
+    `net.set_z_bl`). AW: with backwater the water surface at base level must be given explicitly, by
+    elevation or by asking for normal flow; no silent default; the solver's `water_level` argument
+    gives way to the field. (2) the sediment face below the outlet node computed against a section at
+    base level as the cell below (AW agreed; `analysis-outlet-cell/REPORT.md`; check with
+    `analysis-fixed-channel/sand_outlet_refinement.py`). One rule for both ends: the last reach of any
+    segment sees "the section below" (bed and water surface): fixed fields at the outlet, the trunk's
+    state at a junction. NOT in the queue (under discussion with AW): discharge re-read each step;
+    decisions open: what is held at a head when Q changes (slope or supply), and variability within a
+    step.
   - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
     AW); AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
