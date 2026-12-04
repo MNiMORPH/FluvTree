@@ -324,8 +324,9 @@ def test_the_channel_that_forms_is_the_smallest_that_does_not_heal():
     fifths as high, no width has both: a smaller channel does not hold."""
     solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=0.1)
     j, S = 3, 0.011
-    solver.h = solver.h.copy()
-    solver.h[j] = 0.18                                     # the sheet of water there
+    h = solver.h.copy()
+    h[j] = 0.18                                            # the sheet of water there
+    solver.h = h
     H, b, h = solver._nucleus(j, S)
     Q, B = solver._Qn[j:j + 1], solver._Bn[j:j + 1]
     one = np.ones(1)
@@ -351,19 +352,23 @@ def test_forming_and_erasing_a_channel_conserve_bed_material():
     n = solver._n
     # cell 3: no channel, and told that it is cutting down; cell 6: valley-wide
     mean = (solver.b * solver.z_t + (solver._Bn - solver.b) * solver.z_f) / solver._Bn
-    solver.z_t, solver.z_f = solver.z_t.copy(), solver.z_f.copy()
-    surface = solver.z_t[3] + solver.h[3]
-    solver.z_t[3] = solver.z_f[3] = mean[3]
-    solver.h = solver.h.copy()
-    solver.h[3] = surface - mean[3]
-    solver._closed[3] = True
+    zt, zf, h, closed = (a.copy() for a in (solver.z_t, solver.z_f, solver.h, solver._closed))
+    surface = zt[3] + h[3]
+    zt[3] = zf[3] = mean[3]
+    h[3] = surface - mean[3]
+    closed[3] = True
+    solver.z_t, solver.z_f, solver.h, solver._closed = zt, zf, h, closed
     solver._F_ok = np.where(np.arange(n) == 3, -1.0, 1.0)
     solver._net_accepted = np.where(np.arange(n) == 3, 1.0, -1.0)
     solver._cut = np.where(np.arange(n) == 3, 1e9, 0.0)    # and that it has cut far enough
     b = solver.b.copy()
     zt6 = solver.z_f[6] - (solver.z_f[6] - solver.z_t[6]) * b[6] / (0.995 * solver._Bn[6])
-    solver.z_t[6], b[6] = zt6, 0.995 * solver._Bn[6]       # same volume, valley-wide
-    solver.b = b
+    zt = solver.z_t.copy()
+    zt[6], b[6] = zt6, 0.995 * solver._Bn[6]               # same volume, valley-wide
+    solver.z_t, solver.b = zt, b
+    # the state on the network is now this test's, and so is what the solver
+    # remembers of its last step (set above): it is told to keep it
+    solver._seen = solver._state_bytes()
     before = solver.stored_volume()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")

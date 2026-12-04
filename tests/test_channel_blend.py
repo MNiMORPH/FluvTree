@@ -80,12 +80,12 @@ def test_a_channel_that_carries_no_more_than_its_floodplain_is_removed():
     s = _solver(0.0)
     s.evolve(nt=1, dt=1e-4 * YR)
     j = 4
-    s.z_t, s.z_f, s.h = s.z_t.copy(), s.z_f.copy(), s.h.copy()
-    surface = s.z_t[j] + s.h[j]
-    s.z_t[j] = s.z_f[j] - 2e-4                       # a bank of 0.2 mm
-    s.z_f[j] = s.z_f[j] - 0.3                        # and 0.3 m lower, so water stands over it
-    s.z_t[j] = s.z_f[j] - 2e-4
-    s.h[j] = surface - s.z_t[j]
+    zt, zf, h = s.z_t.copy(), s.z_f.copy(), s.h.copy()
+    surface = zt[j] + h[j]
+    zf[j] = zf[j] - 0.3                              # 0.3 m lower, so water stands over it
+    zt[j] = zf[j] - 2e-4                             # and a bank of 0.2 mm
+    h[j] = surface - zt[j]
+    s.z_t, s.z_f, s.h = zt, zf, h
     sec = s._section(s.h, s.z_f - s.z_t, s.b, only_width=True)
     assert sec["chi"][j] < s._chi_gone and np.all(np.delete(sec["chi"], j) > 0.5)
     before = s.stored_volume()
