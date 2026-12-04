@@ -216,6 +216,62 @@ Two cautions for the bars. Redolfi (2021) shows that free bars, which vary acros
 free surface, and that relief which spans the channel does; $3\sqrt{3}\,a/h$ therefore overstates what bars add in
 a one-dimensional model. And where the backwater length is shorter than a bar, the bar is geometry.
 
+\section{From the width to a length, and a transfer function}
+
+The width $\delta$ lies in $1 - \mathrm{Fr}^2$, not along the river. Within the band the smoothed profile
+follows $w\,\mathrm{d}h/\mathrm{d}s = \Delta S$, with $s$ the distance along the channel and $\Delta S$ the bed
+slope less the friction slope. The distance over which it crosses the band is
+\begin{equation}
+  L_\mathrm{fade} = \frac{h}{3\,\Delta S}\int_{-\delta}^{\delta} w\,\mathrm{d}x = \frac{2}{9}\,\delta^2\,\frac{h}{\Delta S} ,
+  \label{eq:length}
+\end{equation}
+a share $\tfrac{2}{9}\delta^2$ of the backwater length where $\Delta S$ is of the order of the slope (within 7~\%
+of a numerical integration for $\delta \le 0.1$, and 28~\% low at 0.3: \texttt{fade\_length.py}). For grains
+alone, with the constants above, $L_\mathrm{fade}/D = 2\,(D/h)^3\,B_D\,(1 - c_s S)$: 5.0, 1.9, and 0.6 grain
+diameters at slopes of 0.03, 0.01, and 0.003 at the threshold of motion, less than one depth but for the first.
+
+That is shorter than a flow can be. Where a profile crosses critical flow its pressure is not hydrostatic, and
+the crossing takes a few depths, $c_h h$. Equation~\eqref{eq:length} is that long at
+$\delta_h^2 = \tfrac{9}{2} c_h\,\Delta S$. With the grains' spread added to it in variance, and $\Delta S$ taken
+as the slope:
+\begin{equation}
+  \delta^2 = \underbrace{A\left(\frac{D}{h}\right)^3 (1 - c_s S)}_{\text{grains}} +
+  \underbrace{\frac{9}{2}\,c_h\,S}_{\text{the flow's own length}} ,
+  \qquad A = 108\,c_\sigma^2\,\frac{c_\ell}{c_s} ,
+  \label{eq:transfer}
+\end{equation}
+which gives $L_\mathrm{fade} = c_h h + 2\,(D/h)^3 (1 - c_s S)\,h/S$. In the grain backwater number the second
+term is $\tfrac{9}{2} c_h\,(h/D)/B_D$: the relative submergence sets the grains' part, and $B_D$, with it, the
+flow's. With $A = 9$ and $c_h = 4$ (assumed), for a gravel channel at the threshold of motion
+(Figure~\ref{fig:transfer}; \texttt{transfer.py}):
+
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+Slope & $h/D$ & $B_D$ & $\delta_g$ & $\delta_h$ & $\delta$ & $L_\mathrm{fade}/h$ \\
+\midrule
+0.050 & 2.0 & 40 & 0.90 & 0.95 & 1.31 & 7.6 \\
+0.030 & 3.3 & 110 & 0.45 & 0.73 & 0.86 & 5.5 \\
+0.010 & 9.9 & 990 & 0.093 & 0.42 & 0.43 & 4.2 \\
+0.003 & 33.0 & 11,000 & 0.016 & 0.23 & 0.23 & 4.0 \\
+0.001 & 99.0 & 99,000 & 0.003 & 0.13 & 0.13 & 4.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two parts are equal at a slope of 0.044 ($h/D = 2.2$). Below it the flow's own length sets the width, and the
+grains add to it only in steep, shallow channels. A width of 1 or more means that the whole range from quiet to
+shooting flow lies in the band.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{transfer.pdf}
+  \caption{The transfer function of Equation~\eqref{eq:transfer}. Left: the width of the fade and its two parts
+  against slope, for a gravel channel at the threshold of motion. Right: the width against the relative
+  submergence at three slopes; dotted, the grains alone.}
+  \label{fig:transfer}
+\end{figure}
+
 \section{What Grant (1997) adds}
 
 \begin{enumerate}
@@ -242,6 +298,9 @@ a one-dimensional model. And where the backwater length is shorter than a bar, t
   \item The even spread of Equation~\eqref{eq:w} is the simplest that is symmetric. Another distribution gives
         another curve inside the band and the same rule outside it.
   \item The kernels of Equation~\eqref{eq:sum} are stated, not derived, and the bars' part is not measured.
+  \item In Equation~\eqref{eq:transfer}, $c_h = 4$ is assumed (a free overfall has its critical section three to
+        four critical depths above the brink, as the writer recalls it; no source was read). Adding the two parts
+        in variance treats the flow's own length as one more spread, which is a choice.
   \item Equation~\eqref{eq:felt} takes a rectangular section; Equation~\eqref{eq:general} is the form for others.
   \item The papers were read by a search agent on 5 December 2026, and not by the writer of this note. Shaw and
         McElroy (2016) was reached in abstract only; the ranges of $B_w$ are from their 2014 abstract.
