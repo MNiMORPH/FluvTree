@@ -125,3 +125,48 @@ fading all on until the cell is about ten times longer than with the weight's
 own number) every solve converges, and on long cells the fading's cost is
 gone: the gap returns from 0.0200 m to 0.0130 m. It does not help the
 Froude-0.95 backwater on 10-m nodes, where the fading must stay on.
+
+## The fading as a floor on the step's own stability quantity (trial, 2026-12-04)
+
+AW, after the derivation: adjust the ramp that leads up to the limit. Built as
+a trial option, off by default: `_fade_fit = ("floor", mu)`. Derivation and
+tables: `../note-stability-limit/stability-limit.tex`.
+
+The step from the node below to a node damps a departure of the depth where
+n(h) = dE/dh + (psi(r) - 1/2) L s > 0 (s = -dS/dh, r = kappa L S / h). Per
+node, h* is the greatest depth at which n falls to mu. Above h* nothing is
+changed. Below it the specific energy is continued with n = mu,
+E(h) = E(h*) - mu (h* - h) + integral from h to h* of (psi - 1/2) L s, as far
+as that lies below the specific energy itself. h* depends on the section and
+the discharge, not on the depth. On 1,000-m nodes no node of the uniform
+Froude-1.3 case has an h*: the option does nothing there.
+
+Output: `fade_floor_output.txt` (FADEFIT=floor:0.1; the 'both' rows).
+
+| | Fading (10, 1) | Floor, mu 0.1 |
+|---|---|---|
+| One answer, of 36: 1,000 / 100 / 10 m | 36 / 36 / 36 | 36 / 36 / 36 |
+| Far < 0.05: 1,000 / 100 / 10 m | 36 / 36 / 35 | 36 / 36 / 36 |
+| Largest far error: 1,000 / 100 / 10 m | 0.0363 / 0.0211 / 0.0829 | 0.0331 / 0.0249 / 0.0109 |
+| Froude-0.95 backwater, 10 m | 0.0829 | 0.0109 (as with no fading; depths within 3.1e-11 m) |
+| Largest error at any node, 10 m | 0.4302 (S_Fr1.28_to_0.45) | 0.5953 (S_Fr1.2_to_2) |
+
+mu 0.05 and 0.3 also give one answer in 36 / 36 / 36. mu 0.1 is a proposal.
+
+Two shapes tried first, which lost solves on 10-m nodes (kept as a record; the
+code is not kept):
+
+1. sigma = t^2 (3 - 2 t), t = (F* / Fr^2)^(1/3), with F* from the limit. For
+   a fixed F* this is the straight continuation of E. F* depends on the depth
+   through r, so the floor was not held: dE/dh was -0.56 where 0.6 was meant
+   (uniform Froude 1.3, 10-m nodes). One answer in 17 to 29 of 36 on 10-m
+   nodes across eleven settings.
+2. The lower envelope of N = E - (psi - 1/2) L S. dN/dh holds a term in
+   d(psi)/dh that the step's own derivative does not (it cancels between the
+   two nodes of a uniform reach), so N rising is not the condition. One
+   answer in 17 / 19 / 25 of 36 for mu 0.05 / 0.1 / 0.3.
+
+Not done: a mobile bed (h* is found again whenever the banks or the widths
+change: cost not measured; gap to the base model not measured); a section
+with two ranges of depth where n < mu (only the upper is treated; the seven
+floodplain cases pass).

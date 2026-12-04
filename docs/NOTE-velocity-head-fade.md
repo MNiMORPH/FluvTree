@@ -178,3 +178,15 @@ rectangular section in bank with alpha = 1 and Manning friction in a wide
 channel. Over a floodplain e and s are other functions of the depth; the
 solver uses the same Psi there with r = kappa L S / h, which the scorecard's
 seven floodplain cases pass but the derivation does not cover.
+
+## The fading rebuilt on the condition itself (2026-12-04)
+
+`_fade_fit = ("floor", mu)`, a trial option, off by default, replaces the
+factor sigma: below the greatest depth at which
+n = dE/dh + (psi - 1/2) L s falls to mu, the specific energy is continued
+with n = mu; above it nothing is changed. It is not the local partial inertia
+factor and owes nothing to the HEC-RAS manual. With mu 0.1 every one of the
+108 solves of the fixed-channel suite reaches one answer, and the Froude-0.95
+backwater on 10-m nodes is off by 0.0109, as with no fading (0.0829 with the
+fading (10, 1)). Record: `analysis-fixed-channel/README.md`, last section;
+derivation: `note-stability-limit/stability-limit.tex`.

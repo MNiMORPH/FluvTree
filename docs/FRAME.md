@@ -83,8 +83,14 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     Froude-0.95 backwater on 10-m nodes converges in every form. Its backwater is two cells long; the fading
     (10, 1) keeps 0.40 of the velocity head at Froude 0.95, makes dE/dh 4.69 where it is 0.0975, and the
     depth at the third node is 0.040 m too great, with a tail over the next nodes. The limit cannot help: it
-    says where the fading must end, and the error comes from the ramp below it. Not built: a fading that holds
-    dE/dh just above -r (psi - 1/2) and leaves E alone elsewhere.
+    says where the fading must end, and the error comes from the ramp below it.
+  - THE RAMP IS REBUILT ON THE CONDITION (2026-12-04, AW: "move on to adjusting the ramp"):
+    `_fade_fit = ("floor", mu)`, trial, off. Below the greatest depth h* at which
+    n = dE/dh + (psi - 1/2) L s falls to mu, E is continued with n = mu; above it E is untouched. mu 0.1
+    (proposal): 108 of 108 solves reach one answer; Froude-0.95 backwater on 10-m nodes 0.0109, as with no
+    fading; largest far error 0.0331 / 0.0249 / 0.0109. Record with the two shapes that failed first:
+    `analysis-fixed-channel/README.md`, last section. NOT DONE: mobile bed (h* is recomputed when banks or
+    widths change; cost and gap unmeasured). AW has not chosen among (10, 1), "limit", and the floor.
   - Under test there is `_flow_only` of the evolving-channel solver with its width held. Still to do for a
     "fully working" fixed channel: a public method for it; a confluence; roughness that differs between
     channel and floodplain, Debord, relief; AW's choice of the fading's two numbers and of defaults.
