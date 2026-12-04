@@ -278,6 +278,12 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       instantaneous (approx) hydraulic jump"): that length is not a spread of Froude numbers, and it is
       below the model's cells (`analysis-froude-fade/transfer_withdrawn.py`, kept as a record). The
       smoothed rule lowers the energy head felt below the band by delta^2 h / 18 (checked numerically).
+      THREE CASES, in the note at AW's request (section "Three cases of a crossing of critical flow"):
+      (1) theory, zero length, delta = 0, the baseline; (2) real water over a smooth bed, a crossing a
+      few depths long, set by the flow; (3) a rough bed, a spread of local Froude numbers. AW: (1) drops
+      out and (2) and (3) both remain. (3) is derived (grains). (2) is OWED: it needs its own derivation
+      (non-hydrostatic flow near critical depth, or measured modular limits); the withdrawn
+      length-matching term was the only estimate and is not to be used as it stands.
       NOT BUILT.
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
