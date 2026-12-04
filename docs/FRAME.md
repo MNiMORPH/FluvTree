@@ -78,6 +78,13 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     `_fade_fit = "limit"` (trial, off) ends the fading at that limit: every solve still converges and the
     fading costs nothing on long cells (gap 0.0121 m, as with no fading). `_fade_fit = <number>` is the
     earlier, tuned form of the same idea; the derived one replaces it unless AW says otherwise.
+    In LaTeX at AW's request (2026-12-04): `note-stability-limit/stability-limit.tex` and `.pdf`.
+  - THE ONE MISS IS NOT A FAILED SOLVE (2026-12-04, `analysis-fixed-channel/near_critical_miss.py`): the
+    Froude-0.95 backwater on 10-m nodes converges in every form. Its backwater is two cells long; the fading
+    (10, 1) keeps 0.40 of the velocity head at Froude 0.95, makes dE/dh 4.69 where it is 0.0975, and the
+    depth at the third node is 0.040 m too great, with a tail over the next nodes. The limit cannot help: it
+    says where the fading must end, and the error comes from the ramp below it. Not built: a fading that holds
+    dE/dh just above -r (psi - 1/2) and leaves E alone elsewhere.
   - Under test there is `_flow_only` of the evolving-channel solver with its width held. Still to do for a
     "fully working" fixed channel: a public method for it; a confluence; roughness that differs between
     channel and floodplain, Debord, relief; AW's choice of the fading's two numbers and of defaults.
