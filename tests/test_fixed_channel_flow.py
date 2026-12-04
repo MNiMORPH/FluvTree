@@ -164,3 +164,59 @@ def test_the_floor_does_not_touch_a_backwater_below_critical_flow():
     ((h, _), _), ref, _ = solve(name, dx, FLOOR, FIT)
     ((h0, _), _), _, _ = solve(name, dx, None, FIT)
     assert np.max(np.abs(h - h0)) < 1e-8               # as with no fading at all
+
+
+# The floodplain's other three forms (AW, 2026-12-04; no relief): a floodplain
+# rougher than the channel (Manning's n 0.06 against 0.0303), the Debord
+# formula, and both, on the seven cases with flow over the floodplain.
+# Reference: golden/floodplain_reference.npz, the same method with each form's
+# section. Measured (docs/analysis-fixed-channel/floodplain_forms_output.txt):
+# far at most 0.0309, 0.0006, 0.0001 on 1,000, 100, 10 m; over all nodes 0.2564.
+TOL_FAR_F = {1000.0: 0.05, 100.0: 0.003, 10.0: 0.001}
+with np.load(os.path.join(os.path.dirname(__file__), "golden", "floodplain_reference.npz")) as _f:
+    REF_F = {k: _f[k] for k in _f.files}
+FORMS = [f for f in C.FLOODPLAINS if f != "plain"]
+OVER_BANK = [n for n in C.CASES if n.startswith("F_")]
+
+
+def solve_floodplain(form, name, dx, reference_form=None):
+    """As ``solve``, with the floodplain of ``form``, the floor and the fitted
+    weight; the reference is that of ``reference_form`` (default: ``form``)."""
+    case = C.CASES[name]
+    s, x = C.solver(case, dx, form)
+    key = "_%s_%s" % (reference_form or form, name)
+    ref = REF_F["depth" + key][np.searchsorted(REF_F["x"], x)]
+    far = np.ones(x.size, bool)
+    for xm in list(case.marks) + list(REF_F["jumps" + key]):
+        far &= np.abs(x - xm) > 500.0
+    s._energy_floor, s._friction_fit, s._outlet_fit = FLOOR, FIT, True
+    start, out = s.h.copy(), []
+    for factor in (1.0, 1.3):
+        s.h = factor * start
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            out.append(s._flow_only(tol=1e-9, max_iter=200))
+    return out, ref, far
+
+
+@pytest.mark.parametrize("form", FORMS)
+@pytest.mark.parametrize("name", OVER_BANK)
+@pytest.mark.parametrize("dx", [1000.0, 100.0, 10.0])
+def test_flow_over_a_rough_floodplain_and_with_debord(form, name, dx):
+    ((ha, oka), (hb, okb)), ref, far = solve_floodplain(form, name, dx)
+    assert oka and okb
+    assert np.max(np.abs(ha - hb)) < 1e-6              # one answer from two starts
+    err = np.abs(ha - ref) / ref
+    assert err.max() < TOL_ALL
+    assert (err[far].max() if far.any() else err.max()) < TOL_FAR_F[dx]
+
+
+@pytest.mark.parametrize("form", FORMS)
+def test_each_floodplain_form_has_its_own_section_and_depths(form):
+    assert C.check_section(floodplain=form) < 1e-12
+    # the test above bites: the solver with another form's floodplain is far
+    # from this form's reference (by more than three times TOL_FAR_F there)
+    for other in C.FLOODPLAINS:
+        if other != form:
+            ((ha, _), _), ref, far = solve_floodplain(other, "F_uniform_mild", 100.0, form)
+            assert np.max(np.abs(ha - ref)[far] / ref[far]) > 0.01, other
