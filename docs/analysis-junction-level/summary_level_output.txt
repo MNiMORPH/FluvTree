@@ -1,0 +1,54 @@
+
+Summary of matrix_level_results.csv (written by matrix_level.py).
+
+(1) Default unchanged: every row of the energy rule (junction="energy",
+    floor+fit and defaults, against the energy-rule reference) against the
+    same row of docs/analysis-confluence-flow/matrix_results.csv (written
+    before this work, at HEAD ea4712b): how many rows have every field
+    identical as written, and the largest difference of each number.
+(2) Counts, as summarize.py there: runs that reach one answer (both starts
+    converge, |h_A - h_B| < 1e-6 m) / of those, far error within the
+    single-reach suite's tolerance (0.05, 0.03, 0.01 on 1,000, 100, 10 m) /
+    runs; and the largest far and all-node relative depth errors (with where
+    the all-node one is) over the runs that reached one answer. Lines:
+      energy rule vs energy-rule reference (before),
+      level rule vs stage-rule reference (after),
+      level rule vs energy-rule reference (the same solves).
+    The references are confluence_cases.network_reference, 2-m nodes: NOT an
+    outside model.
+(3) Compact table, 4:1: far / all-node error at 1,000 | 100 | 10 m, energy
+    rule against the energy reference, level rule against the stage reference.
+
+Run: python docs/analysis-junction-level/summarize_level.py
+
+(1) energy rule now against matrix_results.csv: 2304 of 2304 rows identical in every field; largest |difference| dAB 0.0e+00, err_all 0.0e+00, err_far 0.0e+00; convergence flags that differ 0, 0
+
+(2) Counts: one answer / far within tolerance / runs; largest far, largest all-node (reach, x) over runs with one answer
+  energy vs energy floor+fit 1:1  dx 1000: 64/64/64 far 0.0099 all 0.1605 (m, 10000) | dx  100: 64/64/64 far 0.0001 all 0.1605 (m, 10000) | dx   10: 64/64/64 far 0.0000 all 0.1921 (m, 14990)
+  energy vs energy floor+fit 4:1  dx 1000: 64/64/64 far 0.0480 all 0.3481 (m, 10000) | dx  100: 64/64/64 far 0.0012 all 0.4381 (t2, 9900) | dx   10: 64/64/64 far 0.0004 all 0.6479 (t1, 9980)
+  level  vs stage  floor+fit 1:1  dx 1000: 64/64/64 far 0.0099 all 0.1605 (m, 10000) | dx  100: 64/64/64 far 0.0001 all 0.1605 (m, 10000) | dx   10: 64/64/64 far 0.0000 all 0.1921 (m, 14990)
+  level  vs stage  floor+fit 4:1  dx 1000: 64/64/64 far 0.0426 all 0.2955 (m, 10000) | dx  100: 64/64/64 far 0.0046 all 0.3263 (t1, 9900) | dx   10: 64/64/64 far 0.0012 all 0.5496 (t1, 9990)
+  level  vs energy floor+fit 1:1  dx 1000: 64/64/64 far 0.0099 all 0.1605 (m, 10000) | dx  100: 64/64/64 far 0.0001 all 0.1605 (m, 10000) | dx   10: 64/64/64 far 0.0000 all 0.1921 (m, 14990)
+  level  vs energy floor+fit 4:1  dx 1000: 64/64/64 far 0.0426 all 0.3481 (m, 10000) | dx  100: 64/64/64 far 0.0046 all 0.3481 (m, 10000) | dx   10: 64/64/64 far 0.0012 all 0.5496 (t1, 9990)
+  energy vs energy defaults  1:1  dx 1000: 64/ 2/64 far 22.8940 all 22.8940 (t1, 9000) | dx  100: 22/ 3/64 far 0.7926 all 1.0887 (t1, 9900) | dx   10:  1/ 1/64 far 0.0000 all 0.0000 (t1, 60)
+  energy vs energy defaults  4:1  dx 1000: 64/ 1/64 far 51.5220 all 51.5220 (t2, 4000) | dx  100: 26/ 3/64 far 1.4453 all 5.2141 (t2, 4900) | dx   10:  0/ 0/64 far nan all nan (-, -)
+
+(3) 4:1, floor+fit, far/all at 1,000 | 100 | 10 m ('!': not one answer)
+case             energy rule vs energy reference              level rule vs stage reference
+sub+sub>sub_4:1  0.0382/0.038 | 0.0001/0.164 | 0.0002/0.356   0.0105/0.010 | 0.0003/0.043 | 0.0000/0.003
+sub+sup>sub_4:1  0.0353/0.035 | 0.0001/0.159 | 0.0002/0.411   0.0090/0.009 | 0.0003/0.043 | 0.0000/0.088
+sub+sup>sup_4:1  0.0254/0.160 | 0.0001/0.160 | 0.0004/0.416   0.0426/0.160 | 0.0046/0.326 | 0.0012/0.328
+sup+sup>sub_4:1  0.0065/0.007 | 0.0000/0.061 | 0.0000/0.534   0.0029/0.003 | 0.0000/0.030 | 0.0000/0.088
+sup+sup>sup_4:1  0.0041/0.348 | 0.0000/0.348 | 0.0000/0.648   0.0061/0.296 | 0.0000/0.296 | 0.0000/0.550
+sub+sub>sup_4:1  0.0480/0.160 | 0.0001/0.438 | 0.0004/0.416   0.0426/0.160 | 0.0046/0.326 | 0.0012/0.328
+ms+sub>sub_4:1   0.0382/0.160 | 0.0012/0.164 | 0.0001/0.534   0.0148/0.160 | 0.0012/0.160 | 0.0001/0.160
+ms+sup>sub_4:1   0.0148/0.160 | 0.0012/0.160 | 0.0001/0.534   0.0148/0.160 | 0.0012/0.160 | 0.0001/0.160
+ms+ms>sub_4:1    0.0148/0.160 | 0.0012/0.160 | 0.0001/0.534   0.0148/0.160 | 0.0012/0.160 | 0.0001/0.196
+sm+sub>sub_4:1   0.0382/0.038 | 0.0001/0.164 | 0.0002/0.356   0.0105/0.010 | 0.0003/0.043 | 0.0000/0.046
+sm+sup>sub_4:1   0.0353/0.035 | 0.0001/0.159 | 0.0002/0.411   0.0090/0.009 | 0.0003/0.043 | 0.0000/0.088
+sm+sm>sub_4:1    0.0382/0.038 | 0.0001/0.164 | 0.0002/0.356   0.0105/0.010 | 0.0003/0.043 | 0.0000/0.046
+ms+sub>sup_4:1   0.0480/0.348 | 0.0012/0.438 | 0.0001/0.648   0.0148/0.296 | 0.0012/0.296 | 0.0001/0.550
+sm+sub>sup_4:1   0.0480/0.160 | 0.0001/0.438 | 0.0004/0.416   0.0426/0.160 | 0.0046/0.326 | 0.0012/0.328
+sub+sub>ms_4:1   0.0382/0.160 | 0.0001/0.164 | 0.0002/0.356   0.0105/0.160 | 0.0003/0.160 | 0.0000/0.160
+sub+sub>sm_4:1   0.0480/0.160 | 0.0001/0.438 | 0.0004/0.416   0.0426/0.160 | 0.0046/0.326 | 0.0012/0.328
+sup+sup>sm_4:1   0.0041/0.348 | 0.0000/0.348 | 0.0000/0.648   0.0061/0.296 | 0.0000/0.296 | 0.0000/0.550
