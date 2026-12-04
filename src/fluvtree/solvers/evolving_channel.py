@@ -269,6 +269,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the outlet (no backwater).
     floodplain_manning_n : float, optional
         Manning's roughness of the floodplain (default: the channel's resistance).
+    stability_floor : float, optional
+        The margin of the floor on the step's stability quantity
+        (docs/note-stability-limit; 0.1 in the tests): the flow solve is then
+        well posed through and above critical flow. Default: none.
+    friction_fit : float, optional
+        ``kappa`` of the fitted friction weight (10 / 3: Manning's friction in
+        a wide channel): the weight of the upper node's friction slope in each
+        reach follows the reach's length over the backwater length, which
+        keeps cells longer than the backwater accurate. Default: the mean of
+        the two friction slopes.
     resume : bool, optional
         ``False`` (default): the channel is set up on the network's valley floor
         ``z`` (normal flow on it; the thalweg of the segment field ``thalweg``
@@ -312,7 +322,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
                  sediment_partition="capacity", channel_blend=False, g=9.805,
-                 width="dynamic", resume=False):
+                 width="dynamic", resume=False, stability_floor=None,
+                 friction_fit=None):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -413,7 +424,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the parts of a step in which the relaxation of the width is taken
         # (``_width_relaxation``)
         self._width_relax_parts = 16
-        self._energy_floor = None          # trial: mu of the floor on the step's stability quantity; see _floor_table
+        # the margin of the floor on the step's stability quantity (see
+        # _floor_table); None: no floor
+        self._energy_floor = stability_floor
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -433,7 +446,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # reach by reach from the reach's length against the backwater length
         # of its two nodes (``_fitted_weight``); the number is kappa there
         # (10 / 3: Manning's friction in a wide channel). None: the weight above.
-        self._friction_fit = None
+        self._friction_fit = friction_fit
         self._face_fit = True
         # With the fitted weight, whether the reach from the outlet node to a
         # water level given at base level is a reach like the others
