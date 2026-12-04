@@ -72,7 +72,7 @@ SUBSETS = {
                        "test_dynamic_guard.py", "test_dynamic_confluence.py", "test_flow_after_edit.py",
                        "test_three_cell_face.py", "test_face_sections.py", "test_exchange_relaxed.py",
                        "test_width_relaxation.py", "test_capacity_partition.py", "test_channel_blend.py",
-                       "test_arrival_rule.py", "test_mixed_regime_flow.py")),
+                       "test_state_on_the_network.py", "test_arrival_rule.py", "test_mixed_regime_flow.py")),
     "golden": ("stored references: GRLP, SRLP, HEC-RAS, MASCARET, D-Flow FM, SOBEK-RE",
                lambda files: [f for f in files if "golden" in os.path.basename(f)
                               or os.sep + "gravel_river" + os.sep in f
