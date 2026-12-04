@@ -25,6 +25,16 @@ import numpy as np
 from fluvtree.valley import RectangularValley
 
 
+class OverconstrainedHeadWarning(UserWarning):
+    """A channel head carries both a sediment supply ``Q_s_0`` and a slope
+    ``S0``. It needs one: the supply is used."""
+
+
+class DischargeContinuityWarning(UserWarning):
+    """The discharge below a junction is not the sum of the discharges that
+    arrive there."""
+
+
 class LongProfileSolver(object):
     """
     Network access, storage geometry and time-stepping history shared by the
@@ -34,9 +44,10 @@ class LongProfileSolver(object):
     ----------
     network : RiverNetwork
         Canonical network carrying per-segment arrays ``x, z, Q, B`` (full node
-        arrays, GRLP layout) and node boundaries ``S0`` (channel heads),
-        ``x_bl``/``z_bl`` (outlet); optional network-level ``Q_s_0`` (graph
-        attribute) sets the upstream sediment supply instead of ``S0``.
+        arrays, GRLP layout), at each channel head a sediment supply ``Q_s_0``
+        [m3/s] or a slope ``S0`` (the network-level ``Q_s_0``, a graph
+        attribute, stands for every head that carries no supply of its own),
+        and ``x_bl``/``z_bl`` at the outlet.
     closure : TransportClosure
         The transport physics.
     intermittency : float, optional
@@ -47,8 +58,10 @@ class LongProfileSolver(object):
         Valley-storage geometry, flat in the global node order. Default: a
         rectangular valley from the network's own ``B``.
 
-    Topology is fixed, so the index maps are built once at construction. Only ``z``
-    changes during a solve.
+    Topology is fixed, so the index maps are built once at construction. The
+    discharge ``Q``, the valley width ``B``, the boundary at each head and base
+    level are read from the network before every step (:meth:`_read_reach`,
+    :meth:`_read_base_level`): another process may change them between steps.
     """
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
@@ -63,10 +76,8 @@ class LongProfileSolver(object):
         self._segs = segs
         self._pos = {s: i for i, s in enumerate(segs)}   # seg id -> position
 
-        # Constant-in-time reach state: references into the network's own arrays.
+        # Node positions, fixed with the topology.
         self.x = [np.asarray(network.get_segment_field(s, "x"), float) for s in segs]
-        self.Q = [np.asarray(network.get_segment_field(s, "Q"), float) for s in segs]
-        self.B = [np.asarray(network.get_segment_field(s, "B"), float) for s in segs]
         self._lengths = [len(xi) for xi in self.x]
 
         # Global node ordering: segment by segment, as in GRLP's assembler.
@@ -83,17 +94,8 @@ class LongProfileSolver(object):
         # (kept under its own name: a solver may use ``_down`` for its nodes)
         self._segment_below = list(self._down)
 
-        # Boundaries: the network-level sediment supply (if any), the head slope
-        # S0 per channel head (if any), and base level at the outlet.
-        self._Q_s_0 = network.graph.graph.get("Q_s_0")
-        self._S0_field = [None] * len(segs)
-        for i, s in enumerate(segs):
-            if not self._up[i]:                     # channel head
-                try:
-                    self._S0_field[i] = float(
-                        network.get_node_field(network.edge_of(s)[0], "S0"))
-                except KeyError:
-                    pass
+        # Boundaries: at each channel head a supply or a slope, read with the
+        # discharge; base level at the outlet.
         outlet_seg = network.mouth_segments()[0]
         outlet_node = network.edge_of(outlet_seg)[1]
         self._mouth = self._pos[outlet_seg]
@@ -101,6 +103,79 @@ class LongProfileSolver(object):
         self.x_bl = self.z_bl = None
         self._read_base_level()
 
+        # Valley-storage geometry (general, not transport-specific): the solve
+        # conserves stored sediment volume V, not elevation z, and recovers z through
+        # this geometry. Without one given, a rectangular valley of the network's
+        # B, built again where B changes.
+        self._geometry_given = geometry
+        self._reach_read = None
+        self._read_reach()
+
+        # Two-level BDF2 history, persisted across evolve() calls so the scheme
+        # engages even when the scheduler advances one step at a time. None until
+        # the solver has taken its self-starting first step.
+        self._zold2 = None      # z^{n-1}
+        self._dt_prev = None    # the previous step's dt (for variable-step weights)
+
+    def _read_reach(self):
+        """Discharge ``Q`` [m3/s] and valley width ``B`` [m] of every node, and
+        the boundary of each channel head (its supply ``Q_s_0`` [m3/s] or its
+        slope ``S0``, None where it has none), as they stand on the network.
+        Read before every step: a change is a step change at the start of the
+        step, held through it. Returns whether any of them has changed since
+        they were last read; where one has, the junctions are checked and the
+        default storage geometry is built again."""
+        net = self.network
+        Q = [np.array(net.get_segment_field(s, "Q"), float) for s in self._segs]
+        B = [np.array(net.get_segment_field(s, "B"), float) for s in self._segs]
+        everywhere = net.graph.graph.get("Q_s_0")
+        supply, slope = [None] * len(self._segs), [None] * len(self._segs)
+        for i, s in enumerate(self._segs):
+            if not self._up[i]:                     # channel head
+                fields = net.graph.nodes[net.edge_of(s)[0]]
+                supply[i] = fields.get("Q_s_0", everywhere)
+                slope[i] = fields.get("S0")
+                supply[i] = None if supply[i] is None else float(supply[i])
+                slope[i] = None if slope[i] is None else float(slope[i])
+        read = (b"".join(q.tobytes() for q in Q), b"".join(b.tobytes() for b in B),
+                tuple(supply), tuple(slope))
+        if read == self._reach_read:
+            return False
+        self._reach_read = read
+        self.Q, self.B = Q, B
+        self._Q_s_0_head, self._S0_field = supply, slope
+        self._check_reach()
+        B_flat = np.concatenate(self.B) if self.B else np.zeros(0)
+        self.geometry = (self._geometry_given if self._geometry_given is not None
+                         else RectangularValley(B_flat, self.lambda_p))
+        return True
+
+    def _check_reach(self):
+        """Warnings about the discharge and the heads as just read: a head
+        with both a supply and a slope; a junction whose discharge below is
+        not the sum of those above (by more than 1e-12 of it); a branch with
+        no water where it joins one with water."""
+        segs = self._segs
+        for i, s in enumerate(segs):
+            if self._Q_s_0_head[i] is not None and self._S0_field[i] is not None:
+                warnings.warn(
+                    "the channel head %r (at the top of segment %r) carries both a "
+                    "sediment supply Q_s_0 = %g m3/s and a slope S0 = %g, and needs "
+                    "one: the supply is used. Give the head one of the two (a "
+                    "network-wide Q_s_0 counts as every head's supply; "
+                    "network.set_Q_s_0 writes a supply and removes the slope)."
+                    % (self.network.edge_of(s)[0], s, self._Q_s_0_head[i],
+                       self._S0_field[i]), OverconstrainedHeadWarning, stacklevel=4)
+            if self._up[i]:
+                above = sum(self.Q[j][-1] for j in self._up[i])
+                below = self.Q[i][0]
+                if abs(below - above) > 1e-12 * max(abs(below), abs(above)):
+                    warnings.warn(
+                        "the discharge below the junction %r (Q = %.12g m3/s, first "
+                        "node of segment %r) differs from the sum of the discharges "
+                        "arriving there (%.12g m3/s): water is not conserved there."
+                        % (self.network.edge_of(s)[0], below, s, above),
+                        DischargeContinuityWarning, stacklevel=4)
         # A branch with no water where it joins one that has some cannot follow
         # the junction as it cuts down, and is left hanging above it.
         for i, s in enumerate(segs):
@@ -111,20 +186,7 @@ class LongProfileSolver(object):
                     "which does: its bed cannot follow the junction and may be left "
                     "hanging above it. A switched-off branch still collects its "
                     "local runoff; consider giving it that discharge."
-                    % (s, segs[d]), UserWarning, stacklevel=3)
-
-        # Valley-storage geometry (general, not transport-specific): the solve
-        # conserves stored sediment volume V, not elevation z, and recovers z through
-        # this geometry.
-        B_flat = np.concatenate(self.B) if self.B else np.zeros(0)
-        self.geometry = (geometry if geometry is not None
-                         else RectangularValley(B_flat, self.lambda_p))
-
-        # Two-level BDF2 history, persisted across evolve() calls so the scheme
-        # engages even when the scheduler advances one step at a time. None until
-        # the solver has taken its self-starting first step.
-        self._zold2 = None      # z^{n-1}
-        self._dt_prev = None    # the previous step's dt (for variable-step weights)
+                    % (s, segs[d]), UserWarning, stacklevel=4)
 
     def _read_base_level(self):
         """Base level as it stands on the network: the bed elevation ``z_bl``

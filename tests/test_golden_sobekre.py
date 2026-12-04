@@ -71,7 +71,7 @@ def _bed(case, supply_factor=1.0):
     assert closure.lambda_p == float(_REF["bed__%s__lambda_p" % case])
     x = np.arange(0.0, X_BL - 0.5 * DX, DX)
     rn = build_network([[]], [[]], x=[x], z=[S0 * (X_BL - x)], Q=[np.full(x.size, Q)],
-                       B=[np.full(x.size, b)], S0=S0, x_bl=X_BL, z_bl=0.0,
+                       B=[np.full(x.size, b)], x_bl=X_BL, z_bl=0.0,
                        Q_s_0=supply_factor * supply)
     rn.set_segment_field(0, "b_engineered", np.full(x.size, b))
     solver = FiniteVolumeSolver(rn, closure, hydraulics=GraduallyVariedFlow(water_level=level))

@@ -89,9 +89,11 @@ class FiniteVolumeSolver(LongProfileSolver):
     # ------------------------------------------------------------------ #
 
     def _build_faces(self):
-        """Index every face once (topology is fixed): its upstream and downstream
-        global nodes (``-1`` at a head or the outlet), discharge, length, and the
-        two nodes whose valley widths it averages; and each cell's length."""
+        """Index every face: its upstream and downstream global nodes (``-1`` at
+        a head or the outlet), discharge, length, and the two nodes whose valley
+        widths it averages; and each cell's length. Built at construction, and
+        again before a step where the discharge, the valley width, a head's
+        boundary or the position of base level has changed."""
         starts, lengths = self._starts, self._lengths
         up_n, dn_n, Qf, dxf, wa, wb = [], [], [], [], [], []
 
@@ -101,7 +103,7 @@ class FiniteVolumeSolver(LongProfileSolver):
             up_n.append(u); dn_n.append(d); Qf.append(Q); dxf.append(dx)
             wa.append(a); wb.append(b); junction.append(at_junction)
 
-        head_S0 = {}
+        head_of = {}                  # head face -> its segment
         for si in range(len(self._segs)):
             g0, L = starts[si], lengths[si]
             x, Q = self.x[si], self.Q[si]
@@ -110,7 +112,7 @@ class FiniteVolumeSolver(LongProfileSolver):
                      x[i + 1] - x[i], g0 + i, g0 + i + 1)
             ups = self._up[si]
             if not ups:                                   # channel head: supply
-                head_S0[len(up_n)] = self._S0_field[si]
+                head_of[len(up_n)] = si
                 face(-1, g0, Q[0], x[1] - x[0], g0, g0)
             for j in ups:                                 # links into this segment
                 gj = starts[j] + lengths[j] - 1
@@ -134,7 +136,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         self._head = self._fu < 0
         self._outlet = self._fd < 0
         self._inner = ~self._head & ~self._outlet
-        self._head_S0 = head_S0
+        self._head_of = head_of
 
         # Cell length: half the distance to each neighbor (the ghost spacing at a
         # head, the base-level distance at the outlet). A cell below a confluence
@@ -217,22 +219,29 @@ class FiniteVolumeSolver(LongProfileSolver):
         return (zu - zd) / (self._fdx * self.sinuosity), Bv
 
     def _head_supply(self, Bv):
-        """Sediment supply through each head face: the network ``Q_s_0``, else the
-        closure's flux at the head slope ``S0``."""
+        """Sediment supply through each head face: the head's supply ``Q_s_0``,
+        else the closure's flux at the head slope ``S0`` (:meth:`_supply_at_slope`)."""
         F = np.zeros(len(self._fu))
-        for f, S0 in self._head_S0.items():
-            if self._Q_s_0 is not None:
-                F[f] = self._Q_s_0
-            elif not self._wet[f] or S0 == 0:
-                F[f] = 0.0
+        for f, si in self._head_of.items():
+            if self._Q_s_0_head[si] is not None:
+                F[f] = self._Q_s_0_head[si]
             else:
+                S0 = self._S0_field[si]
                 if S0 is None:
-                    raise ValueError("a channel head needs S0 or a network Q_s_0")
-                imposed = None if self._imposed is None else self._imposed[f:f + 1]
-                F[f] = self._width_and_flux(
-                    self._fQ[f:f + 1], np.array([S0 / self.sinuosity]),
-                    Bv[f:f + 1], imposed)[2][0]
+                    raise ValueError("a channel head needs S0 or Q_s_0")
+                F[f] = self._supply_at_slope(f, S0, Bv)
         return F
+
+    def _supply_at_slope(self, f, S0, Bv):
+        """Sediment flux through head face ``f`` at the head slope ``S0``: the
+        closure's, in normal flow at the head's discharge and valley width
+        ``Bv[f]``; zero where the head has no discharge or no slope."""
+        if not self._wet[f] or S0 == 0:
+            return 0.0
+        imposed = None if self._imposed is None else self._imposed[f:f + 1]
+        return float(self._width_and_flux(
+            self._fQ[f:f + 1], np.array([S0 / self.sinuosity]),
+            Bv[f:f + 1], imposed)[2][0])
 
     # ------------------------------------------------------------------ #
     # Residual and Jacobian
@@ -331,7 +340,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         per-segment rate [m/s] (scalar or list), and a callable ``dynamic_source(Z)``
         re-evaluated on every iterate.
         """
-        if self._read_base_level():             # base level has moved along the river
+        moved = self._read_base_level()         # base level along the river
+        if self._read_reach() or moved:         # discharge, valley width, heads
             self._build_faces()
             if self.hydraulics is not None:
                 self.hydraulics.bind_geometry()

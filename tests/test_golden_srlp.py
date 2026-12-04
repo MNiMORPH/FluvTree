@@ -45,7 +45,7 @@ def _network(z, Q_s_0, z_bl):
     x = _REF["x"]
     return build_network(
         [[]], [[]], x=[x.copy()], z=[np.array(z, float)], Q=[_REF["Q"].copy()],
-        B=[_REF["B"].copy()], S0=float(_REF["S0"]), x_bl=float(_REF["x_bl"]),
+        B=[_REF["B"].copy()], x_bl=float(_REF["x_bl"]),
         z_bl=z_bl, Q_s_0=Q_s_0)
 
 

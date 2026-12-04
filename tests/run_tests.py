@@ -73,7 +73,7 @@ SUBSETS = {
                        "test_three_cell_face.py", "test_face_sections.py", "test_exchange_relaxed.py",
                        "test_width_relaxation.py", "test_capacity_partition.py", "test_channel_blend.py",
                        "test_state_on_the_network.py", "test_arrival_rule.py", "test_mixed_regime_flow.py",
-                       "test_junction_level.py")),
+                       "test_junction_level.py", "test_discharge_each_step.py")),
     "golden": ("stored references: GRLP, SRLP, HEC-RAS, MASCARET, D-Flow FM, SOBEK-RE",
                lambda files: [f for f in files if "golden" in os.path.basename(f)
                               or os.sep + "gravel_river" + os.sep in f
@@ -82,7 +82,8 @@ SUBSETS = {
                                                          "test_mixed_regime_flow.py")]),
     "network": ("networks, confluences, the scheduler and the model object",
                 _named("test_network_solver.py", "test_network_substrate.py", "test_dynamic_confluence.py",
-                       "test_scheduler.py", "test_model.py", "test_generate.py", "test_junction_level.py")),
+                       "test_scheduler.py", "test_model.py", "test_generate.py", "test_junction_level.py",
+                       "test_discharge_each_step.py")),
     "closures": ("transport laws, widths and other closures, with no solver run",
                  _named("test_closures.py", "test_gravel_transport_laws.py", "test_rouse_profile.py",
                         "test_gravel_attrition.py", "test_width.py", "test_valley.py", "test_debord.py")),

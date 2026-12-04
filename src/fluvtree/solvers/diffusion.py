@@ -61,9 +61,12 @@ class DiffusionSolver(LongProfileSolver):
     ----------
     network : RiverNetwork
         Canonical network carrying per-segment arrays ``x, z, Q, B`` (full node
-        arrays, GRLP layout) and node boundaries ``S0`` (channel heads),
-        ``x_bl``/``z_bl`` (outlet); optional network-level ``Q_s_0`` (graph
-        attribute) sets the upstream sediment supply instead of ``S0``.
+        arrays, GRLP layout), at each channel head a slope ``S0`` or a sediment
+        supply ``Q_s_0`` (the head's node field, or the network-level graph
+        attribute for every head), and ``x_bl``/``z_bl`` (outlet). Here, as in
+        GRLP, a supply and a head slope are one boundary in two forms: a supply
+        is converted to the slope that passes it under the power law, at each
+        step with that step's discharge, and a slope stays a slope.
     closure : TransportClosure
         The transport physics: ``p``, ``conductance_exponent`` (``= p - 1``),
         ``k_Qs``, ``lambda_p``.
@@ -73,8 +76,11 @@ class DiffusionSolver(LongProfileSolver):
         Channel sinuosity (default 1); enters ``C0`` as ``sinuosity**-p`` and the
         head-supply conversion.
 
-    Topology is fixed, so all index maps, node classifications, and confluence
-    land areas are built once at construction. Only ``z`` changes during a solve.
+    Topology is fixed, so the index maps and node classifications are built
+    once at construction. The discharge, the valley width and the heads are read
+    from the network before every step, and the head slopes and confluence land
+    areas derived again where they have changed. Only ``z`` changes during a
+    solve.
     """
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
@@ -83,20 +89,8 @@ class DiffusionSolver(LongProfileSolver):
         self.p = float(closure.p)
         self.p_conductance = float(closure.conductance_exponent)
 
-        # Head slope S0 per channel head. A network-level Q_s_0 overrides S0
-        # (converted per head via the closure).
-        self._S0 = [None] * len(self._segs)
-        for i in range(len(self._segs)):
-            if not self._up[i]:                     # channel head
-                if self._Q_s_0 is not None:
-                    self._S0[i] = self._S0_from_Qs0(self._Q_s_0, self.Q[i][0])
-                elif self._S0_field[i] is None:
-                    raise KeyError("S0")
-                else:
-                    self._S0[i] = self._S0_field[i]
-
         self._check_confluence_sizes()
-        self._land_area = self._compute_land_areas()
+        self._from_reach()
 
         # C0 = k_Qs I / ((1 - lambda_p) sinuosity**p) * dt, per unit dt (times dt
         # in the assembler). Uniform closure -> one scalar for the whole network.
@@ -106,6 +100,24 @@ class DiffusionSolver(LongProfileSolver):
     # ------------------------------------------------------------------ #
     # One-time setup
     # ------------------------------------------------------------------ #
+
+    def _from_reach(self):
+        """What the assembly derives from the discharge, the valley width and
+        the heads, as last read (:meth:`_read_reach`): the head slope ``S0`` of
+        each channel head, and the land area of each confluence. A head that
+        carries a supply ``Q_s_0`` has the slope that passes it under the
+        power law at the head's discharge of this step (GRLP's equivalence of
+        the two, exact in this form of the model)."""
+        self._S0 = [None] * len(self._segs)
+        for i in range(len(self._segs)):
+            if not self._up[i]:                     # channel head
+                if self._Q_s_0_head[i] is not None:
+                    self._S0[i] = self._S0_from_Qs0(self._Q_s_0_head[i], self.Q[i][0])
+                elif self._S0_field[i] is None:
+                    raise KeyError("S0")
+                else:
+                    self._S0[i] = self._S0_field[i]
+        self._land_area = self._compute_land_areas()
 
     def _S0_from_Qs0(self, Q_s_0, Q0):
         """Head boundary slope equivalent to an upstream sediment supply ``Q_s_0``
@@ -361,6 +373,8 @@ class DiffusionSolver(LongProfileSolver):
         ``update_gravel_loss``). Both default ``None`` -- off, the common-module opt-in.
         """
         self._read_base_level()
+        if self._read_reach():                  # discharge, valley width, heads
+            self._from_reach()
         nseg = len(self._segs)
         C0 = self._C0_per_dt * dt
         # static per-node source (m/s): the optional graph "source" field, plus the

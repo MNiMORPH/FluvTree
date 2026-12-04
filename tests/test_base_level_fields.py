@@ -157,7 +157,7 @@ def _sand_backwater(outlet_fit):
     r = RIVERS["sand"]
     X = r["X"][::4]
     net = build_network([[]], [[]], x=[X.copy()], z=[r["S0"] * (x_bl(r) - X)],
-                        Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])], S0=r["S0"],
+                        Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])],
                         x_bl=x_bl(r), z_bl=0.0, Q_s_0=0.58, water_surface_bl=3.0)
     net.set_segment_field(0, "b_engineered", np.full(X.size, 2400.0))
     with warnings.catch_warnings():
