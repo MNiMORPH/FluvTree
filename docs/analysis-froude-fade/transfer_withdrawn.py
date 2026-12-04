@@ -1,4 +1,9 @@
 """
+WITHDRAWN 2026-12-05: the term "the flow's own length" (delta_h) is not a spread of
+Froude numbers and was taken out of the transfer function (AW: the flow alone should
+give an approximately instantaneous jump). Kept as a record; it no longer writes into
+the note.
+
 A transfer function from the grains and the flow to the width delta of the
 Froude fade (docs/note-froude-fade/froude-fade.tex, section "A transfer
 function"):
@@ -85,5 +90,5 @@ b.set_ylabel(r"Width of the fade, $\delta$", fontweight="bold")
 if check_figure is not None:
     print("figure check: %d problem(s)" % len(check_figure(fig, pad_px=3)))
 here = os.path.dirname(os.path.abspath(__file__))
-fig.savefig(os.path.join(here, "..", "note-froude-fade", "transfer.pdf"))
-fig.savefig(os.path.join(here, "transfer.png"), dpi=200)
+
+fig.savefig(os.path.join(here, "transfer_withdrawn.png"), dpi=200)
