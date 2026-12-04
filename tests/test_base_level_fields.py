@@ -105,8 +105,10 @@ def test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would(
 def test_the_flow_needs_the_water_surface_at_base_level_and_follows_it():
     net = _net()
     net.set_segment_field(0, "b_engineered", np.full(10, 40.0))
-    with pytest.raises(ValueError, match="set_normal_flow_bl"):
+    with pytest.raises(ValueError) as told:
         EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed")       # no silent default
+    for way in ("set_normal_flow_bl()", "set_z_bl(", "set_water_surface_bl("):
+        assert way in str(told.value)                  # the error says how to fix it
     net.set_normal_flow_bl()
     s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed")
     normal = s.solve_flow()["water_surface"][-1]

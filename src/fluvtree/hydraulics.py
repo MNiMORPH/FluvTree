@@ -145,10 +145,14 @@ class GraduallyVariedFlow(object):
             return s.network.get_node_field(s._outlet_node, "water_surface_bl")
         except KeyError:
             raise ValueError(
-                "the water surface at base level is not given: a backwater needs "
-                "it as its downstream boundary. Set it on the network with "
-                "set_water_surface_bl(elevation), or ask for normal flow there "
-                "with set_normal_flow_bl(); or pass water_level") from None
+                "the water surface at base level is not given, and the flow needs "
+                "it as its downstream boundary. To fix this, do one of two things "
+                "on the network before the solver is built: (1) ask for normal "
+                "flow at the outlet, network.set_normal_flow_bl(); or (2) "
+                "prescribe base level, its bed elevation with "
+                "network.set_z_bl(z) and its water-surface elevation with "
+                "network.set_water_surface_bl(elevation). (The argument "
+                "water_level, an elevation or 'normal', does the same.)") from None
 
     @water_level.setter
     def water_level(self, value):

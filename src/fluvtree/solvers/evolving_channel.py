@@ -351,10 +351,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return self.network.get_node_field(self._outlet_node, "water_surface_bl")
         except KeyError:
             raise ValueError(
-                "the water surface at base level is not given: the flow needs it "
-                "as its downstream boundary. Set it on the network with "
-                "set_water_surface_bl(elevation), or ask for normal flow there "
-                "with set_normal_flow_bl()") from None
+                "the water surface at base level is not given, and the flow needs "
+                "it as its downstream boundary. To fix this, do one of two things "
+                "on the network before the solver is built: (1) ask for normal "
+                "flow at the outlet, network.set_normal_flow_bl(); or (2) "
+                "prescribe base level, its bed elevation with "
+                "network.set_z_bl(z) and its water-surface elevation with "
+                "network.set_water_surface_bl(elevation). (The argument "
+                "water_level, an elevation or 'normal', does the same.)") from None
 
     def __init__(self, network, closure, Xi, k_w=None, k_n=None, water_level=None,
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
