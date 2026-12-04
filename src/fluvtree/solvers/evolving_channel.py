@@ -1786,6 +1786,95 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             norm = np.max(np.abs(G))
         return h, norm < tol
 
+    def solve_flow(self, tol=1e-9, max_iter=200, stability_floor=0.1, friction_fit=10.0 / 3.0,
+                   store=True):
+        """Steady flow over the present bed, banks and widths, which are held:
+        the solver as a model of the flow alone. Gradually varied flow in one
+        dimension on the network, by the standard step from the water level at
+        base level (``water_level``) upstream, at the discharges of the network.
+
+        It is well posed below, through and above critical flow: normal flow
+        at a Froude number above one is held, and a profile passes through
+        critical depth. It places no hydraulic jump as a jump: one appears as
+        a ramp over a few cells, and next to a jump or a break of slope the
+        depth can be off by half of itself. It has no unsteady flow.
+
+        Parameters
+        ----------
+        tol : float
+            Every node's energy equation holds to this [m].
+        max_iter : int
+            Newton iterations allowed.
+        stability_floor : float or None
+            The margin mu of the floor on the step's stability quantity
+            (docs/note-stability-limit): where the standard step would amplify
+            a departure of the depth from node to node (at and above critical
+            flow on cells that resolve the backwater), the specific energy is
+            continued so that it damps it. Elsewhere the energy equation is
+            exact. None: no floor; the solve then fails near and above
+            critical flow on short cells.
+        friction_fit : float or None
+            kappa of the fitted friction weight: the weight of the upper
+            node's friction slope in each reach follows the reach's length
+            over the backwater length h / (kappa S), which keeps cells longer
+            than the backwater accurate. 10 / 3: Manning's friction in a wide
+            channel. None: the mean of the two friction slopes.
+        store : bool
+            Keep the depths as the solver's state and write them to the
+            network (``h``, ``water_surface``).
+
+        Returns
+        -------
+        dict of arrays over the solver's nodes
+            ``h`` depth over the thalweg [m]; ``water_surface`` [m];
+            ``velocity`` discharge over wetted area [m/s]; ``friction_slope``;
+            ``energy_head`` thalweg plus specific energy, with all of the
+            velocity head and the velocity-distribution coefficient of the
+            divided section [m]; ``froude`` velocity over sqrt(g A / T), T the
+            width of the water surface (the channel's in bank, the valley's
+            over bank); ``overbank`` whether the floodplain is wet;
+            ``supercritical`` whether the specific energy falls as the depth
+            rises; ``floored`` where the floor has altered the specific energy
+            (all False without it).
+
+        Raises
+        ------
+        RuntimeError
+            If Newton's iteration does not converge. The state is not changed.
+
+        The two options act in this solve alone: :meth:`evolve` is as it was.
+        """
+        saved = self._energy_floor, self._friction_fit, self._outlet_fit
+        self._energy_floor, self._friction_fit = stability_floor, friction_fit
+        self._outlet_fit = friction_fit is not None
+        try:
+            h, ok = self._flow_only(tol=tol, max_iter=max_iter)
+            H = np.maximum(self.z_f - self.z_t, 0.0)
+            if stability_floor is None:
+                floored = np.zeros(self._n, bool)
+            else:
+                floored = h < self._floor_depth(H, self.b, stability_floor)[0]
+        finally:
+            self._energy_floor, self._friction_fit, self._outlet_fit = saved
+            self._floor_key = None
+        if not ok:
+            raise RuntimeError(
+                "the flow solve did not converge in %d iterations (stability_floor=%r, "
+                "friction_fit=%r)" % (max_iter, stability_floor, friction_fit))
+        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, H, self.b, self._Qn, self._Bn)
+        A = A_c + A_f
+        u = self._Qn / A
+        E, S_f = self._floor_raw(h, H, self.b)
+        top = np.where(y > 0, self._Bn, self.b)
+        dh = 1e-6 * h
+        falls = self._floor_raw(h + dh, H, self.b)[0] < self._floor_raw(h - dh, H, self.b)[0]
+        if store:
+            self.h = h.copy()
+            self._write_fields()
+        return dict(h=h, water_surface=self.z_t + h, velocity=u, friction_slope=S_f,
+                    energy_head=self.z_t + E, froude=u / np.sqrt(self.g * A / top),
+                    overbank=y > 0, supercritical=falls, floored=floored)
+
     def _settle_flow(self):
         """After an edit of the bed between two parts (``_flow_after_edit``)."""
         if not self._flow_after_edit:
