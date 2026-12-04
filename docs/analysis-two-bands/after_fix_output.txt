@@ -1,0 +1,42 @@
+
+The two reproductions of this directory (repro_uniform.py: modes a and c;
+repro_middle_band.py: modes b and d) with the floor that treats every range of
+depth with n < mu (`_floor_table`, 2026-12-04), which replaced the floor on
+the uppermost range alone (`_floor_depth`; the other scripts here ran with
+that one, at commit 0b3d1c0 or before).
+
+Case 1: uniform slope of in-bank Froude 1.3, b 100 m, Q 100 m3/s, banks
+H = 1.5 hc, valley 2000 m, normal flow at base level.
+Case 2: uniform slope of in-bank Froude 0.9, banks H = 1.2 hc, valley 5000 m,
+water level at base level 1.05 hc; reference gvf_check.ref_profile (standard
+step on 1-m nodes, no clamp at critical depth; not an outside model).
+Both on nodes 10 m apart, `_energy_floor = 0.1`, `_friction_fit = 10/3`,
+`_outlet_fit = True`, `_flow_only(tol=1e-9, max_iter=200)` from the solver's
+starting depths (start 1) and 1.3 times them (start 2).
+
+Printed per case: the ranges of depth with raw n < 0.1 (2001-point grid,
+0.05 to 20 hc); the least n with the solver's floored energy over that grid;
+the largest change of the floored energy's offset (raw E minus floored E)
+within each range where raw n > 0.1 [m] (zero: the energy equation between
+two nodes of one section is untouched there); whether each start converged
+and the largest |h1 - h2| [m]; and for case 2 the largest |h - h_ref| / h_ref
+with the floor and without it.
+
+case 1 (Froude 1.3, H 1.5 hc, B 2000 m)
+  raw n < 0.1 at depths [m]: 0.2388-0.4743, 0.7085-0.7523
+  least floored n over the grid: 0.1000
+  raw n > 0.1 at 0.0234-0.2381 m: offset 0.15405 m, changing by 3.6e-15 m within it
+  raw n > 0.1 at 0.4757-0.7064 m: offset 0.00885 m, changing by 0.0e+00 m within it
+  raw n > 0.1 at 0.7545-9.3443 m: offset 0.00000 m, changing by 0.0e+00 m within it
+  floor+fit start 1 converged True, start 2 converged True, largest |h1 - h2| 4.353e-11 m
+  fit       start 1 converged True, start 2 converged False, largest |h1 - h2| 1.076e-02 m
+case 2 (Froude 0.9, H 1.2 hc, B 5000 m, level 1.05 hc)
+  raw n < 0.1 at depths [m]: 0.2388-0.4743, 0.5609-0.6136
+  least floored n over the grid: 0.1000
+  raw n > 0.1 at 0.0234-0.2381 m: offset 0.23594 m, changing by 3.6e-15 m within it
+  raw n > 0.1 at 0.4757-0.5592 m: offset 0.09075 m, changing by 0.0e+00 m within it
+  raw n > 0.1 at 0.6155-9.3443 m: offset 0.00000 m, changing by 0.0e+00 m within it
+  floor+fit start 1 converged True, start 2 converged True, largest |h1 - h2| 1.599e-10 m
+  fit       start 1 converged True, start 2 converged False, largest |h1 - h2| 1.482e-01 m
+  floor+fit largest |h - h_ref| / h_ref: 0.0055
+  fit       largest |h - h_ref| / h_ref: 0.0055

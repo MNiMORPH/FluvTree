@@ -97,8 +97,13 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     tests (its two mobile-bed tests among them) run on the floor and pass: 480 of 480, no expected failure.
     Without the fitted weight the floor takes psi = 1/2 (n = dE/dh). Scorecard: `MU=0.1 ... scorecard.py`,
     output `analysis-fixed-channel/floor_scorecard_output.txt`.
-  - Frontier AW named (2026-12-04, not started): sections with two ranges of depth where n < mu (a channel
-    with a floodplain can have two minima of specific energy); the floor treats the upper range only.
+  - Two ranges of depth with n < mu (a channel with a floodplain: below critical depth in bank, and just
+    above the banks). An agent's search found the floor of the upper range alone failing there
+    (`analysis-two-bands/REPORT.md`; reproduced by me). FIXED 2026-12-04: the floor is E - D,
+    D(h) = integral above h of max(mu - n, 0), any number of ranges, bank height a bound of the quadrature,
+    the base-level energy lowered by the outlet node's D (`_floor_table`, `_floor_drop`). After the fix:
+    `analysis-two-bands/after_fix.py`; three tests that fail on the old floor. Open inside it: where the
+    section changes along the reach under a flow between the two ranges, D does not cancel (unmeasured).
   - **PUBLIC FLOW-ONLY METHOD (AW, 2026-12-04: "Please build the public flow only method"):**
     `EvolvingChannelSolver.solve_flow(tol, max_iter, stability_floor=0.1, friction_fit=10/3, store=True)`:
     the steady flow on the held bed, banks and widths, with the floor and the fitted weight on for this
