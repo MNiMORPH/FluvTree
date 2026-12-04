@@ -1,0 +1,40 @@
+
+Minimal reproduction 3: an all-subcritical network in which the tributary of
+the greater unit discharge is choked at the junction.
+
+Case: sub + sub into sub (normal-flow Froude 0.5 in all three reaches), 4:1:
+tributary 1 160 m3/s in 100 m (1.6 m2/s), tributary 2 40 m3/s in 100 m
+(0.4 m2/s), trunk 200 m3/s in 200 m (1 m2/s). Control: the same at 1:1
+(100 + 100 m3/s in 100 + 100 m; no choke).
+
+Reads: the trunk's specific energy at its first node (normal depth there),
+against tributary 1's least (critical) specific energy: where the first is
+the smaller, the solver's junction condition (equal energy level, plus
+friction over the junction reach) has no subcritical depth at tributary 1's
+end. Then the flow solve with the defaults and with floor+fit
+(_energy_floor 0.1, _friction_fit 10/3, _outlet_fit True), nodes 10, 100 and
+1,000 m apart: converged from both starts, and tributary 1's last three nodes
+(depth, Froude number) against the reference (2-m nodes; it holds tributary 1
+at critical depth at its end).
+
+Run: PYTHONPATH=src:tests python docs/analysis-confluence-flow/min_choke.py
+
+Provenance: worktree HEAD ea4712b, src clean, evolving_channel.py sha1 5ffccddd3743
+
+sub+sub>sub_4:1: trunk specific energy at its first node 0.8344 m; tributary 1 (q 1.6 m2/s) critical specific energy 0.9587 m -> CHOKED
+  reference, tributary 1 last node (x 9998): h 0.6391, critical 0.6391
+  defaults  dx    10 converged False False max|hA-hB| 3.6e-01 | x 9970: h 0.6952 Fr 0.88 ref 0.8632; x 9980: h 0.7697 Fr 0.76 ref 0.8311; x 9990: h 0.5611 Fr 1.22 ref 0.7801
+  defaults  dx   100 converged True  True  max|hA-hB| 1.7e-10 | x 9700: h 1.0165 Fr 0.50 ref 1.0076; x 9800: h 1.0201 Fr 0.50 ref 0.9954; x 9900: h 0.7855 Fr 0.73 ref 0.9571
+  defaults  dx  1000 converged True  True  max|hA-hB| 4.0e-15 | x 7000: h 0.9968 Fr 0.51 ref 1.0146; x 8000: h 1.0447 Fr 0.48 ref 1.0146; x 9000: h 0.9757 Fr 0.53 ref 1.0146
+  floor+fit dx    10 converged True  True  max|hA-hB| 2.6e-10 | x 9970: h 0.9051 Fr 0.59 ref 0.8632; x 9980: h 0.8872 Fr 0.61 ref 0.8311; x 9990: h 0.5022 Fr 1.44 ref 0.7801
+  floor+fit dx   100 converged True  True  max|hA-hB| 4.7e-12 | x 9700: h 1.0048 Fr 0.51 ref 1.0076; x 9800: h 0.9861 Fr 0.52 ref 0.9954; x 9900: h 0.8047 Fr 0.71 ref 0.9571
+  floor+fit dx  1000 converged True  True  max|hA-hB| 2.0e-15 | x 7000: h 1.0145 Fr 0.50 ref 1.0146; x 8000: h 1.0159 Fr 0.50 ref 1.0146; x 9000: h 0.9787 Fr 0.53 ref 1.0146
+
+sub+sub>sub_1:1: trunk specific energy at its first node 0.8344 m; tributary 1 (q 1.0 m2/s) critical specific energy 0.7008 m -> not choked
+  reference, tributary 1 last node (x 9998): h 0.7417, critical 0.4672
+  defaults  dx    10 converged True  True  max|hA-hB| 5.7e-11 | x 9970: h 0.7417 Fr 0.50 ref 0.7417; x 9980: h 0.7417 Fr 0.50 ref 0.7417; x 9990: h 0.7417 Fr 0.50 ref 0.7417
+  defaults  dx   100 converged True  True  max|hA-hB| 5.7e-11 | x 9700: h 0.7417 Fr 0.50 ref 0.7417; x 9800: h 0.7417 Fr 0.50 ref 0.7417; x 9900: h 0.7417 Fr 0.50 ref 0.7417
+  defaults  dx  1000 converged True  True  max|hA-hB| 5.7e-11 | x 7000: h 0.7417 Fr 0.50 ref 0.7417; x 8000: h 0.7417 Fr 0.50 ref 0.7417; x 9000: h 0.7417 Fr 0.50 ref 0.7417
+  floor+fit dx    10 converged True  True  max|hA-hB| 5.7e-11 | x 9970: h 0.7417 Fr 0.50 ref 0.7417; x 9980: h 0.7417 Fr 0.50 ref 0.7417; x 9990: h 0.7417 Fr 0.50 ref 0.7417
+  floor+fit dx   100 converged True  True  max|hA-hB| 5.7e-11 | x 9700: h 0.7417 Fr 0.50 ref 0.7417; x 9800: h 0.7417 Fr 0.50 ref 0.7417; x 9900: h 0.7417 Fr 0.50 ref 0.7417
+  floor+fit dx  1000 converged True  True  max|hA-hB| 5.7e-11 | x 7000: h 0.7417 Fr 0.50 ref 0.7417; x 8000: h 0.7417 Fr 0.50 ref 0.7417; x 9000: h 0.7417 Fr 0.50 ref 0.7417
