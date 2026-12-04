@@ -1,0 +1,129 @@
+
+Step 2b: flow solves on sections with two bands. Cases are built as
+tests/mixed_regime_cases.py builds them (C.Case; 20-km reach, GravelClosure D 0.03
+in channel and floodplain, divided channel without interaction, b 100 m, Q 100
+m3/s, hc 0.4672 m), with bank height H and valley width B chosen from
+static_map_output.txt so that the floor leaves n < 0 on 10-m nodes.
+
+Each case is solved as tests/test_fixed_channel_flow.py `solve` does (Newton,
+tol 1e-9, max_iter 200, `_outlet_fit = True`), from two starts (the solver's
+normal depths at the local bed slope, and 1.3 times them), under:
+  floor+fit  `_energy_floor = 0.1`, `_friction_fit = 10/3` (the suite's settings)
+  fit        `_friction_fit = 10/3` alone
+Reference: C.reference(case) (the method of HEC-RAS for mixed flow on 2-m nodes
+with the section's own E and S; it does not use the solver's energy equation or
+the floor; not an outside model, and it shares the section formulas with the
+solver, checked by C.check_section).
+
+Columns:
+  case, dx, setting
+  conv   y/N for start 1 and start 2 (Newton reached 1e-9 m)
+  a-b    largest |h_start1 - h_start2| [m]
+  max    largest |h - h_ref| / h_ref over the nodes (start 1)
+  far    the same more than 500 m from every change of the case and every jump of
+         the reference ("-" if none)
+  nsol   least n at the solved depths (start 1) with the solver's own E of that
+         setting (central difference 1e-6 h), as `_stability_quantity`
+  h/hc   least and greatest reference depth over in-bank critical depth
+  H/hc   bank height over hc
+
+Usage: PYTHONPATH=src:tests python docs/analysis-two-bands/flow_cases.py GROUP
+GROUP selects the list of cases defined below.
+
+group breaks, spacings [10.0, 30.0, 100.0], mu 0.1, fit 10/3
+
+S2_0.45_to_1.5_H1.5_B20 dx 10: slope of in-bank Froude 0.45 then 1.5 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.763 to 1.632; H/hc 1.500; two minima of E in ref True
+  floor+fit conv NN  a-b 2.20e-01  max 0.2369  far 0.0560  nsol -0.7186
+  fit       conv NN  a-b 2.20e-01  max 0.2369  far 0.0560  nsol -0.7186
+
+S2_0.45_to_1.5_H1.5_B20 dx 30: slope of in-bank Froude 0.45 then 1.5 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.763 to 1.632; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 4.87e-11  max 0.2996  far 0.0315  nsol 0.1000
+  fit       conv NN  a-b 1.36e-01  max 0.3434  far 0.0315  nsol -0.0991
+
+S2_0.45_to_1.5_H1.5_B20 dx 100: slope of in-bank Froude 0.45 then 1.5 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.763 to 1.632; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 1.82e-10  max 0.2369  far 0.0628  nsol 0.1000
+  fit       conv yy  a-b 6.32e-10  max 0.2369  far 0.0643  nsol 0.0559
+
+S2_1.5_to_0.45_H1.5_B20 dx 10: slope of in-bank Froude 1.5 then 0.45 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.763 to 1.632; H/hc 1.500; two minima of E in ref True
+  floor+fit conv NN  a-b 3.79e-01  max 0.0563  far 0.0563  nsol -0.7186
+  fit       conv NN  a-b 3.79e-01  max 0.0563  far 0.0563  nsol -0.7186
+
+S2_1.5_to_0.45_H1.5_B20 dx 30: slope of in-bank Froude 1.5 then 0.45 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.763 to 1.632; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.35e-12  max 0.3288  far 0.0240  nsol 0.1000
+  fit       conv NN  a-b 1.03e-01  max 0.3376  far 0.0237  nsol -0.1095
+
+S2_1.5_to_0.45_H1.5_B20 dx 100: slope of in-bank Froude 1.5 then 0.45 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.763 to 1.632; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.42e-13  max 0.0560  far 0.0560  nsol 0.1000
+  fit       conv yy  a-b 2.41e-13  max 0.0560  far 0.0560  nsol 0.0879
+
+S2_0.8_to_1.3_H1.5_B20 dx 10: slope of in-bank Froude 0.8 then 1.3 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.840 to 1.160; H/hc 1.500; two minima of E in ref True
+  floor+fit conv NN  a-b 7.65e-02  max 0.1605  far 0.0000  nsol -0.4438
+  fit       conv NN  a-b 6.90e-02  max 0.1605  far 0.0000  nsol -0.4438
+
+S2_0.8_to_1.3_H1.5_B20 dx 30: slope of in-bank Froude 0.8 then 1.3 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.840 to 1.160; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 7.27e-14  max 0.1733  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 5.43e-10  max 0.1733  far 0.0000  nsol 0.1789
+
+S2_0.8_to_1.3_H1.5_B20 dx 100: slope of in-bank Froude 0.8 then 1.3 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.840 to 1.160; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.70e-14  max 0.1605  far 0.0000  nsol 1.2383
+  fit       conv yy  a-b 2.70e-14  max 0.1605  far 0.0000  nsol 1.2383
+
+S2_1.3_to_0.8_H1.5_B20 dx 10: slope of in-bank Froude 1.3 then 0.8 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.840 to 1.160; H/hc 1.500; two minima of E in ref True
+  floor+fit conv NN  a-b 6.90e-02  max 0.3822  far 0.0000  nsol -0.4438
+  fit       conv NN  a-b 6.90e-02  max 0.3822  far 0.0000  nsol -0.4438
+
+S2_1.3_to_0.8_H1.5_B20 dx 30: slope of in-bank Froude 1.3 then 0.8 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.840 to 1.160; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 5.82e-13  max 0.1445  far 0.0000  nsol 0.4218
+  fit       conv yy  a-b 3.15e-14  max 0.1445  far 0.0000  nsol 0.4218
+
+S2_1.3_to_0.8_H1.5_B20 dx 100: slope of in-bank Froude 1.3 then 0.8 at 10 km, H 1.500 hc, B 20 b; ref h/hc 0.840 to 1.160; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.91e-12  max 0.3822  far 0.0000  nsol 1.5843
+  fit       conv yy  a-b 2.91e-12  max 0.3822  far 0.0000  nsol 1.5843
+
+S2_0.45_to_1.5_H1.75_B50 dx 10: slope of in-bank Froude 0.45 then 1.5 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.763 to 1.703; H/hc 1.750; two minima of E in ref True
+  floor+fit conv NN  a-b 2.50e-01  max 0.3106  far 0.0007  nsol -0.7186
+  fit       conv NN  a-b 2.50e-01  max 0.3106  far 0.0007  nsol -0.7186
+
+S2_0.45_to_1.5_H1.75_B50 dx 30: slope of in-bank Froude 0.45 then 1.5 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.763 to 1.703; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.70e-12  max 0.2996  far 0.0004  nsol 0.4398
+  fit       conv yy  a-b 1.69e-13  max 0.2996  far 0.0004  nsol 0.4398
+
+S2_0.45_to_1.5_H1.75_B50 dx 100: slope of in-bank Froude 0.45 then 1.5 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.763 to 1.703; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.09e-13  max 0.2369  far 0.0000  nsol 0.1000
+  fit       conv yy  a-b 6.60e-12  max 0.2369  far 0.0001  nsol -0.1839
+
+S2_1.5_to_0.45_H1.75_B50 dx 10: slope of in-bank Froude 1.5 then 0.45 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.763 to 1.703; H/hc 1.750; two minima of E in ref True
+  floor+fit conv NN  a-b 3.31e-01  max 0.0000  far 0.0000  nsol -0.7186
+  fit       conv NN  a-b 3.31e-01  max 0.0000  far 0.0000  nsol -0.7186
+
+S2_1.5_to_0.45_H1.75_B50 dx 30: slope of in-bank Froude 1.5 then 0.45 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.763 to 1.703; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 1.97e-12  max 0.4764  far 0.0000  nsol 0.4764
+  fit       conv yy  a-b 1.97e-12  max 0.4764  far 0.0000  nsol 0.4764
+
+S2_1.5_to_0.45_H1.75_B50 dx 100: slope of in-bank Froude 1.5 then 0.45 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.763 to 1.703; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 1.19e-11  max 0.0080  far 0.0000  nsol 0.8532
+  fit       conv yy  a-b 1.19e-11  max 0.0080  far 0.0000  nsol 0.8532
+
+S2_0.8_to_1.3_H1.75_B50 dx 10: slope of in-bank Froude 0.8 then 1.3 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.840 to 1.160; H/hc 1.750; two minima of E in ref True
+  floor+fit conv NN  a-b 9.18e-02  max 0.1605  far 0.0000  nsol -0.4438
+  fit       conv NN  a-b 9.18e-02  max 0.1605  far 0.0000  nsol -0.4438
+
+S2_0.8_to_1.3_H1.75_B50 dx 30: slope of in-bank Froude 0.8 then 1.3 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.840 to 1.160; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.24e-13  max 0.1733  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 2.24e-13  max 0.1733  far 0.0000  nsol 0.1789
+
+S2_0.8_to_1.3_H1.75_B50 dx 100: slope of in-bank Froude 0.8 then 1.3 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.840 to 1.160; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.58e-14  max 0.1605  far 0.0000  nsol 1.2383
+  fit       conv yy  a-b 2.58e-14  max 0.1605  far 0.0000  nsol 1.2383
+
+S2_1.3_to_0.8_H1.75_B50 dx 10: slope of in-bank Froude 1.3 then 0.8 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.840 to 1.160; H/hc 1.750; two minima of E in ref True
+  floor+fit conv NN  a-b 2.06e-01  max 0.3822  far 0.0000  nsol -0.4438
+  fit       conv NN  a-b 2.06e-01  max 0.3822  far 0.0000  nsol -0.4438
+
+S2_1.3_to_0.8_H1.75_B50 dx 30: slope of in-bank Froude 1.3 then 0.8 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.840 to 1.160; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 3.55e-13  max 0.1445  far 0.0000  nsol 0.4218
+  fit       conv yy  a-b 3.55e-13  max 0.1445  far 0.0000  nsol 0.4218
+
+S2_1.3_to_0.8_H1.75_B50 dx 100: slope of in-bank Froude 1.3 then 0.8 at 10 km, H 1.750 hc, B 50 b; ref h/hc 0.840 to 1.160; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.91e-12  max 0.3822  far 0.0000  nsol 1.5843
+  fit       conv yy  a-b 2.91e-12  max 0.3822  far 0.0000  nsol 1.5843

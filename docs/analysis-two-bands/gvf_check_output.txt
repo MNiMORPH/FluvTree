@@ -1,0 +1,86 @@
+
+Failure mode (d): depths in the stable middle band against a reference that does
+not clamp at a critical depth. Cases: the "middle" group of flow_cases.py with a
+level imposed at base level (uniform bed slope of in-bank Froude 0.85 or 0.9,
+banks H = 1.2 hc, valley B = 50 b; b 100 m, Q 100 m3/s, hc 0.4672 m).
+
+Reference (written here; independent of the solver's energy equation and floor,
+but it uses the section of C.Section, which C.check_section matches to the
+solver's to 1e-12): the standard step from base level upstream with the mean of
+the two friction slopes, on nodes DXR apart, each depth by Newton's iteration
+started from the depth below, kept only where dE/dh > 0 (the subcritical branch
+of the middle band). Run at DXR = 1 m and 0.5 m to show it does not hang on its
+spacing.
+
+Solver: as tests/test_fixed_channel_flow.py `solve`, start 1 (normal depths),
+under floor+fit (`_energy_floor` 0.1, `_friction_fit` 10/3) and fit alone, and
+under floor+fit with psi = 1/2 replaced... no: only the two settings.
+
+Columns per case and spacing dx:
+  setting, conv (start 1), largest |h - h_ref| / h_ref over the nodes, the node's
+  x [m] and depths there, the range of reference depths [m], and the largest
+  |h_floor+fit - h_fit| [m].
+Also: the reference's own spacing check (largest relative difference between 1 m
+and 0.5 m references at the solver nodes) and whether every reference depth has
+dE/dh > 0.
+
+
+M2_Fr0.85_lev1.05_H1.2_B50 dx 10: Froude 0.85, level 1.05 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5179 to 0.5207 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 6.3e-05
+  floor+fit conv y  max rel err 0.2859 at x 19990 m (h 0.6660, ref 0.5179)
+  fit       conv y  max rel err 0.0111 at x 19990 m (h 0.5237, ref 0.5179)
+  largest |h_floor+fit - h_fit| 0.1423 m
+
+M2_Fr0.85_lev1.05_H1.2_B50 dx 30: Froude 0.85, level 1.05 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5203 to 0.5207 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.2e-05
+  floor+fit conv y  max rel err 0.1992 at x 19980 m (h 0.6239, ref 0.5203)
+  fit       conv y  max rel err 0.0183 at x 19980 m (h 0.5298, ref 0.5203)
+  largest |h_floor+fit - h_fit| 0.0941 m
+
+M2_Fr0.85_lev1.05_H1.2_B50 dx 100: Froude 0.85, level 1.05 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5207 to 0.5207 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.3e-11
+  floor+fit conv y  max rel err 0.0101 at x 19900 m (h 0.5259, ref 0.5207)
+  fit       conv y  max rel err 0.0101 at x 19900 m (h 0.5259, ref 0.5207)
+  largest |h_floor+fit - h_fit| 0.0000 m
+
+M2_Fr0.85_lev1.19_H1.2_B50 dx 10: Froude 0.85, level 1.19 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5207 to 0.5298 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.7e-05
+  floor+fit conv y  max rel err 0.2640 at x 19990 m (h 0.6696, ref 0.5298)
+  fit       conv y  max rel err 0.0012 at x 19980 m (h 0.5217, ref 0.5223)
+  largest |h_floor+fit - h_fit| 0.1404 m
+
+M2_Fr0.85_lev1.19_H1.2_B50 dx 30: Froude 0.85, level 1.19 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5207 to 0.5223 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.3e-05
+  floor+fit conv y  max rel err 0.1680 at x 19980 m (h 0.6101, ref 0.5223)
+  fit       conv y  max rel err 0.0060 at x 19980 m (h 0.5192, ref 0.5223)
+  largest |h_floor+fit - h_fit| 0.0909 m
+
+M2_Fr0.85_lev1.19_H1.2_B50 dx 100: Froude 0.85, level 1.19 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5207 to 0.5207 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 3.9e-11
+  floor+fit conv y  max rel err 0.0089 at x 19900 m (h 0.5161, ref 0.5207)
+  fit       conv y  max rel err 0.0089 at x 19900 m (h 0.5161, ref 0.5207)
+  largest |h_floor+fit - h_fit| 0.0000 m
+
+M2_Fr0.9_lev1.05_H1.2_B50 dx 10: Froude 0.9, level 1.05 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5009 to 0.5012 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.9e-05
+  floor+fit conv y  max rel err 0.3058 at x 19990 m (h 0.6541, ref 0.5009)
+  fit       conv y  max rel err 0.0055 at x 19990 m (h 0.5037, ref 0.5009)
+  largest |h_floor+fit - h_fit| 0.1504 m
+
+M2_Fr0.9_lev1.05_H1.2_B50 dx 30: Froude 0.9, level 1.05 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5012 to 0.5012 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.2e-06
+  floor+fit conv y  max rel err 0.1838 at x 19980 m (h 0.5933, ref 0.5012)
+  fit       conv y  max rel err 0.0080 at x 19980 m (h 0.5052, ref 0.5012)
+  largest |h_floor+fit - h_fit| 0.0881 m
+
+M2_Fr0.9_lev1.05_H1.2_B50 dx 100: Froude 0.9, level 1.05 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5012 to 0.5012 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 8.8e-13
+  floor+fit conv y  max rel err 0.0033 at x 19900 m (h 0.5029, ref 0.5012)
+  fit       conv y  max rel err 0.0033 at x 19900 m (h 0.5029, ref 0.5012)
+  largest |h_floor+fit - h_fit| 0.0000 m
+
+M2_Fr0.9_lev1.19_H1.2_B50 dx 10: Froude 0.9, level 1.19 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5012 to 0.5101 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 3.8e-05
+  floor+fit conv y  max rel err 0.2897 at x 19990 m (h 0.6578, ref 0.5101)
+  fit       conv y  max rel err 0.0027 at x 19980 m (h 0.5003, ref 0.5017)
+  largest |h_floor+fit - h_fit| 0.1482 m
+
+M2_Fr0.9_lev1.19_H1.2_B50 dx 30: Froude 0.9, level 1.19 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5012 to 0.5017 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.7e-05
+  floor+fit conv y  max rel err 0.1667 at x 19980 m (h 0.5853, ref 0.5017)
+  fit       conv y  max rel err 0.0130 at x 19980 m (h 0.4951, ref 0.5017)
+  largest |h_floor+fit - h_fit| 0.0902 m
+
+M2_Fr0.9_lev1.19_H1.2_B50 dx 100: Froude 0.9, level 1.19 hc at base level, H 1.200 hc, B 50 b. reference depths 0.5012 to 0.5012 m; dE/dh > 0 throughout: True; reference 1 m vs 0.5 m: 1.3e-12
+  floor+fit conv y  max rel err 0.0127 at x 19900 m (h 0.4948, ref 0.5012)
+  fit       conv y  max rel err 0.0127 at x 19900 m (h 0.4948, ref 0.5012)
+  largest |h_floor+fit - h_fit| 0.0000 m

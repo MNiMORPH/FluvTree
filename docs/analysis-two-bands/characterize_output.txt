@@ -1,0 +1,179 @@
+
+Step 1: the existing floodplain cases. For each case whose name starts with F_
+or whose reference flags two minima of specific energy, on nodes 1000, 100, 10 m
+apart, with `_friction_fit = 10/3` and margin mu = 0.1 (the suite's settings),
+tabulate per node type (distinct bank height H, channel width b, valley width B,
+discharge Q, reach length below L):
+
+  count      nodes of that type
+  hc         in-bank critical depth (Q/b)^2/g)^(1/3) [m]
+  H          bank height [m]
+  bands<mu   depth intervals [m] where raw n < mu (raw: all of the velocity head, no floor)
+  bands<0    depth intervals where raw n < 0
+  h*         the solver's _floor_depth (0: none)
+  stab<h*    grid depths below h* where raw n >= mu (a stable band below h*)
+  touched    of those, how many have floored E != raw E (relative 1e-12)
+  nf_min     least n with the solver's floored E over the grid (finite difference
+             1e-6 h; at the kink of min(E, E_mu) it is not meaningful), and its depth
+  floored<mu depth intervals where floored n < mu - 1e-3
+  mid        grid depths in the middle stable band (raw n >= mu, below h*, above
+             the top of the lowest band; only where two or more bands)
+  midT       of those, how many have floored E != raw E
+  dEmid      largest |E_floor - E_raw| there [m]
+Cases with more than 12 node types print a summary per case instead of every type.
+
+Depth grid: 2001 points log spaced from 0.05 to 20 times hc per node (the
+range `_floor_depth` scans, which uses 241 points).
+
+Run: PYTHONPATH=src:tests python docs/analysis-two-bands/characterize.py
+
+cases: ['F_uniform_mild', 'F_uniform_steeper', 'F_valley_narrows', 'F_banks_fall', 'F_backwater', 'F_break', 'F_jump']
+
+F_uniform_mild dx 1000: 20 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+     20  0.500  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9930  1.3696 []
+  nodes by number of bands with raw n < mu: {0: 20}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.9930 at node 0 (B 300.0, H 0.500) depth 1.3696, bands [], h* 0.0000
+
+F_uniform_mild dx 100: 200 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+    200  0.500  100.0  300.0    100  0.4672  []                           []                      0.0000     0     0  0.00000   0.7489  0.6574 []
+  nodes by number of bands with raw n < mu: {0: 200}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.7489 at node 1 (B 300.0, H 0.500) depth 0.6574, bands [], h* 0.0000
+
+F_uniform_mild dx 10: 2000 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+   2000  0.500  100.0  300.0     10  0.4672  [0.239-0.474, 0.504-0.571]   [0.241-0.456, 0.511-0.551]  0.5712    19    19  0.00759   0.0984  0.4829 [0.364-0.372, 0.403-0.413, 0.434-0.440, 0.455-0.459, 0.470-0.473, 0.481-0.483, 0.489-0.489, 0.495-0.495]
+  nodes by number of bands with raw n < mu: {2: 2000}
+  nodes with middle band touched: 2000; largest dEmid 0.00759 m
+  nodes with floored n < mu - 1e-3 somewhere: 2000; with floored n < 0: 0; least floored n 0.0984 at node 0 (B 300.0, H 0.500) depth 0.4829, bands [0.239-0.474, 0.504-0.571], h* 0.5712
+
+F_uniform_steeper dx 1000: 20 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+     20  0.500  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9930  1.3696 []
+  nodes by number of bands with raw n < mu: {0: 20}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.9930 at node 0 (B 300.0, H 0.500) depth 1.3696, bands [], h* 0.0000
+
+F_uniform_steeper dx 100: 200 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+    200  0.500  100.0  300.0    100  0.4672  []                           []                      0.0000     0     0  0.00000   0.7489  0.6574 []
+  nodes by number of bands with raw n < mu: {0: 200}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.7489 at node 0 (B 300.0, H 0.500) depth 0.6574, bands [], h* 0.0000
+
+F_uniform_steeper dx 10: 2000 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+   2000  0.500  100.0  300.0     10  0.4672  [0.239-0.474, 0.504-0.571]   [0.241-0.456, 0.511-0.551]  0.5712    19    19  0.00759   0.0984  0.4829 [0.364-0.372, 0.403-0.413, 0.434-0.440, 0.455-0.459, 0.470-0.473, 0.481-0.483, 0.489-0.489, 0.495-0.495]
+  nodes by number of bands with raw n < mu: {2: 2000}
+  nodes with middle band touched: 2000; largest dEmid 0.00759 m
+  nodes with floored n < mu - 1e-3 somewhere: 2000; with floored n < 0: 0; least floored n 0.0984 at node 0 (B 300.0, H 0.500) depth 0.4829, bands [0.239-0.474, 0.504-0.571], h* 0.5712
+
+F_valley_narrows dx 1000: 20 nodes, 3 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+     17  0.500  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9930  1.3696 []
+      2  0.500  100.0  225.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9916  1.4541 []
+      1  0.500  100.0  150.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9893  1.5814 []
+  nodes by number of bands with raw n < mu: {0: 20}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.9893 at node 10 (B 150.0, H 0.500) depth 1.5814, bands [], h* 0.0000
+
+F_valley_narrows dx 100: 200 nodes, 21 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+  nodes by number of bands with raw n < mu: {0: 200}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.7489 at node 1 (B 300.0, H 0.500) depth 0.6574, bands [], h* 0.0000
+
+F_valley_narrows dx 10: 2000 nodes, 201 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+  nodes by number of bands with raw n < mu: {1: 155, 2: 1845}
+  nodes with middle band touched: 1841; largest dEmid 0.00759 m
+  nodes with floored n < mu - 1e-3 somewhere: 1825; with floored n < 0: 46; least floored n -0.0456 at node 918 (B 211.5, H 0.500) depth 0.4494, bands [0.239-0.474, 0.516-0.528], h* 0.5286
+
+F_banks_fall dx 1000: 20 nodes, 5 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+      9  2.000  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9843  2.1210 []
+      1  1.575  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9749  1.7249 []
+      1  1.150  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9778  1.4984 []
+      1  0.725  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9899  1.4197 []
+      8  0.300  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9945  1.3094 []
+  nodes by number of bands with raw n < mu: {0: 20}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.9749 at node 9 (B 300.0, H 1.575) depth 1.7249, bands [], h* 0.0000
+
+F_banks_fall dx 100: 200 nodes, 41 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+  nodes by number of bands with raw n < mu: {0: 200}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.6908 at node 112 (B 300.0, H 0.640) depth 0.7192, bands [], h* 0.0000
+
+F_banks_fall dx 10: 2000 nodes, 401 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+  nodes by number of bands with raw n < mu: {1: 1987, 2: 13}
+  nodes with middle band touched: 13; largest dEmid 0.01746 m
+  nodes with floored n < mu - 1e-3 somewhere: 854; with floored n < 0: 810; least floored n -0.2149 at node 1146 (B 300.0, H 0.530) depth 0.4232, bands [0.239-0.474, 0.551-0.566], h* 0.5661
+
+F_backwater dx 1000: 20 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+     20  0.500  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9930  1.3696 []
+  nodes by number of bands with raw n < mu: {0: 20}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.9930 at node 0 (B 300.0, H 0.500) depth 1.3696, bands [], h* 0.0000
+
+F_backwater dx 100: 200 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+    200  0.500  100.0  300.0    100  0.4672  []                           []                      0.0000     0     0  0.00000   0.7489  0.6574 []
+  nodes by number of bands with raw n < mu: {0: 200}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.7489 at node 1 (B 300.0, H 0.500) depth 0.6574, bands [], h* 0.0000
+
+F_backwater dx 10: 2000 nodes, 1 types; two_minima in reference: True
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+   2000  0.500  100.0  300.0     10  0.4672  [0.239-0.474, 0.504-0.571]   [0.241-0.456, 0.511-0.551]  0.5712    19    19  0.00759   0.0984  0.4829 [0.364-0.372, 0.403-0.413, 0.434-0.440, 0.455-0.459, 0.470-0.473, 0.481-0.483, 0.489-0.489, 0.495-0.495]
+  nodes by number of bands with raw n < mu: {2: 2000}
+  nodes with middle band touched: 2000; largest dEmid 0.00759 m
+  nodes with floored n < mu - 1e-3 somewhere: 2000; with floored n < 0: 0; least floored n 0.0984 at node 0 (B 300.0, H 0.500) depth 0.4829, bands [0.239-0.474, 0.504-0.571], h* 0.5712
+
+F_break dx 1000: 20 nodes, 1 types; two_minima in reference: False
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+     20  0.300  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9945  1.3094 []
+  nodes by number of bands with raw n < mu: {0: 20}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.9945 at node 16 (B 300.0, H 0.300) depth 1.3094, bands [], h* 0.0000
+
+F_break dx 100: 200 nodes, 1 types; two_minima in reference: False
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+    200  0.300  100.0  300.0    100  0.4672  []                           []                      0.0000     0     0  0.00000   0.8932  0.6229 []
+  nodes by number of bands with raw n < mu: {0: 200}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.8932 at node 198 (B 300.0, H 0.300) depth 0.6229, bands [], h* 0.0000
+
+F_break dx 10: 2000 nodes, 1 types; two_minima in reference: False
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+   2000  0.300  100.0  300.0     10  0.4672  [0.239-0.459]                [0.241-0.451]           0.4598     0     0  0.00000  -0.0966  0.2621 [0.182-0.210, 0.221-0.240, 0.249-0.262, 0.268-0.277, 0.282-0.288, 0.292-0.295, 0.298-0.300]
+  nodes by number of bands with raw n < mu: {1: 2000}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 2000; with floored n < 0: 2000; least floored n -0.0966 at node 1552 (B 300.0, H 0.300) depth 0.2621, bands [0.239-0.459], h* 0.4598
+
+F_jump dx 1000: 20 nodes, 1 types; two_minima in reference: False
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+     20  0.300  100.0  300.0   1000  0.4672  []                           []                      0.0000     0     0  0.00000   0.9945  1.3094 []
+  nodes by number of bands with raw n < mu: {0: 20}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.9945 at node 7 (B 300.0, H 0.300) depth 1.3094, bands [], h* 0.0000
+
+F_jump dx 100: 200 nodes, 1 types; two_minima in reference: False
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+    200  0.300  100.0  300.0    100  0.4672  []                           []                      0.0000     0     0  0.00000   0.8932  0.6229 []
+  nodes by number of bands with raw n < mu: {0: 200}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 0; with floored n < 0: 0; least floored n 0.8932 at node 161 (B 300.0, H 0.300) depth 0.6229, bands [], h* 0.0000
+
+F_jump dx 10: 2000 nodes, 1 types; two_minima in reference: False
+  count      H      b      B      L      hc  bands<mu                     bands<0                     h*   mid  midT    dEmid   nf_min    at h floored<mu
+   2000  0.300  100.0  300.0     10  0.4672  [0.239-0.459]                [0.241-0.451]           0.4598     0     0  0.00000  -0.0966  0.2621 [0.182-0.210, 0.221-0.240, 0.249-0.262, 0.268-0.277, 0.282-0.288, 0.292-0.295, 0.298-0.300]
+  nodes by number of bands with raw n < mu: {1: 2000}
+  nodes with middle band touched: 0; largest dEmid 0.00000 m
+  nodes with floored n < mu - 1e-3 somewhere: 2000; with floored n < 0: 2000; least floored n -0.0966 at node 621 (B 300.0, H 0.300) depth 0.2621, bands [0.239-0.459], h* 0.4598

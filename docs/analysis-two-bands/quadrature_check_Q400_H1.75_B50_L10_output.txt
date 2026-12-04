@@ -1,0 +1,76 @@
+
+Is the 'line' failure of static_map.py the solver's 16-point Gauss quadrature of
+the integral in E_mu across the kink of the section at bankfull (h = H)?
+
+For one section, at depths below h*: n with the solver's floored E (n_solver),
+and n with E_mu recomputed with scipy.integrate.quad split at h = H (n_exact),
+both by central differences of 1e-6 h, plus the integrand (psi - 1/2) L s on each
+side of H. If n_exact = mu where n_solver is not, the quadrature is the cause.
+Inputs: static_solver of twoband_lib (GravelClosure D 0.03, b 100 m), mu 0.1, fit 10/3.
+Usage: python quadrature_check.py Q H/hc B/b L
+Columns: h [m]; n_raw; n_solver; n_exact (min(E_raw, E_mu exact)); which E is used.
+
+Q 400 b 100 B 5000 L 10 H 2.06029 hc 1.17731 h* 2.16473 E(h*) 2.242021
+integrand (psi-1/2) L s just below / above H: 0.00004 / 0.00004
+       h     n_raw  n_solver   n_exact used(exact)
+  0.5887   -5.5349    0.1000    0.1000 E_mu
+  0.6153   -4.9268    0.1001    0.1000 E_mu
+  0.6420   -4.3769    0.1000    0.1000 E_mu
+  0.6687   -3.8787    0.1000    0.1000 E_mu
+  0.6954   -3.4279    0.1000    0.1000 E_mu
+  0.7220   -3.0211    0.1000    0.1000 E_mu
+  0.7487   -2.6550    0.1000    0.1000 E_mu
+  0.7754   -2.3263    0.1000    0.1000 E_mu
+  0.8021   -2.0316   -2.0316   -2.0316 E_raw
+  0.8287   -1.7676   -1.7676   -1.7676 E_raw
+  0.8554   -1.5312   -1.5312   -1.5312 E_raw
+  0.8821   -1.3192   -1.3192   -1.3192 E_raw
+  0.9088   -1.1291   -1.1291   -1.1291 E_raw
+  0.9354   -0.9583   -0.9583   -0.9583 E_raw
+  0.9621   -0.8046   -0.8046   -0.8046 E_raw
+  0.9888   -0.6661   -0.6661   -0.6661 E_raw
+  1.0155   -0.5410   -0.5410   -0.5410 E_raw
+  1.0422   -0.4278   -0.4278   -0.4278 E_raw
+  1.0688   -0.3253   -0.3253   -0.3253 E_raw
+  1.0955   -0.2322   -0.2322   -0.2322 E_raw
+  1.1222   -0.1474   -0.1474   -0.1474 E_raw
+  1.1489   -0.0702   -0.0702   -0.0702 E_raw
+  1.1755    0.0004    0.0004    0.0004 E_raw
+  1.2022    0.0649    0.0649    0.0649 E_raw
+  1.2289    0.1240    0.1240    0.1240 E_raw
+  1.2556    0.1783    0.1783    0.1783 E_raw
+  1.2822    0.2283    0.2283    0.2283 E_raw
+  1.3089    0.2743    0.2743    0.2743 E_raw
+  1.3356    0.3167    0.3167    0.3167 E_raw
+  1.3623    0.3559    0.3559    0.3559 E_raw
+  1.3889    0.3922    0.3922    0.3922 E_raw
+  1.4156    0.4258    0.4258    0.4258 E_raw
+  1.4423    0.4569    0.4569    0.4569 E_raw
+  1.4690    0.4859    0.4859    0.4859 E_raw
+  1.4957    0.5129    0.5129    0.5129 E_raw
+  1.5223    0.5380    0.5380    0.5380 E_raw
+  1.5490    0.5614    0.5614    0.5614 E_raw
+  1.5757    0.5833    0.5833    0.5833 E_raw
+  1.6024    0.6037    0.6037    0.6037 E_raw
+  1.6290    0.6228    0.6228    0.6228 E_raw
+  1.6557    0.6407    0.6407    0.6407 E_raw
+  1.6824    0.6575    0.6575    0.6575 E_raw
+  1.7091    0.6733    0.6733    0.6733 E_raw
+  1.7357    0.6881    0.6881    0.6881 E_raw
+  1.7624    0.7021    0.7021    0.7021 E_raw
+  1.7891    0.7152    0.7152    0.7152 E_raw
+  1.8158    0.7275    0.7275    0.7275 E_raw
+  1.8424    0.7392    0.7392    0.7392 E_raw
+  1.8691    0.7502    0.7502    0.7502 E_raw
+  1.8958    0.7606    0.7606    0.7606 E_raw
+  1.9225    0.7704    0.7704    0.7704 E_raw
+  1.9491    0.7797    0.7797    0.7797 E_raw
+  1.9758    0.7885    0.7885    0.7885 E_raw
+  2.0025    0.7968    0.7968    0.7968 E_raw
+  2.0292    0.8047    0.8047    0.8047 E_raw
+  2.0559    0.8122    0.1000    0.1000 E_mu
+  2.0825   -0.1267    0.1000    0.1000 E_mu
+  2.1092   -0.3173    0.1000    0.1000 E_mu
+  2.1359   -0.1685    0.1000    0.1000 E_mu
+  2.1626    0.0795    0.1000    0.1000 E_mu
+least n_solver -2.0316, least n_exact -2.0316 over these depths
