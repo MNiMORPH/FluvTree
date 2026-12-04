@@ -80,6 +80,8 @@ class LongProfileSolver(object):
         for s in segs:
             d = network.downstream_segment(s)
             self._down.append(None if d is None else self._pos[d])
+        # (kept under its own name: a solver may use ``_down`` for its nodes)
+        self._segment_below = list(self._down)
 
         # Boundaries: the network-level sediment supply (if any), the head slope
         # S0 per channel head (if any), and base level at the outlet.
@@ -95,11 +97,9 @@ class LongProfileSolver(object):
         outlet_seg = network.mouth_segments()[0]
         outlet_node = network.edge_of(outlet_seg)[1]
         self._mouth = self._pos[outlet_seg]
-        self.z_bl = float(network.get_node_field(outlet_node, "z_bl"))
-        try:
-            self.x_bl = float(network.get_node_field(outlet_node, "x_bl"))
-        except KeyError:
-            self.x_bl = None
+        self._outlet_node = outlet_node
+        self.x_bl = self.z_bl = None
+        self._read_base_level()
 
         # A branch with no water where it joins one that has some cannot follow
         # the junction as it cuts down, and is left hanging above it.
@@ -125,6 +125,22 @@ class LongProfileSolver(object):
         # the solver has taken its self-starting first step.
         self._zold2 = None      # z^{n-1}
         self._dt_prev = None    # the previous step's dt (for variable-step weights)
+
+    def _read_base_level(self):
+        """Base level as it stands on the network: the bed elevation ``z_bl``
+        [m] and the position ``x_bl`` [m] of the outlet node (None where none
+        is given: one node spacing below the last node). Read before every
+        step, so that base level may move in x and in z during a run. Returns
+        whether its position has changed since it was last read."""
+        node = self._outlet_node
+        self.z_bl = float(self.network.get_node_field(node, "z_bl"))
+        try:
+            x_bl = float(self.network.get_node_field(node, "x_bl"))
+        except KeyError:
+            x_bl = None
+        moved = x_bl != self.x_bl
+        self.x_bl = x_bl
+        return moved
 
     def _pull_z(self):
         """The network's current elevation, one array per segment (copies)."""

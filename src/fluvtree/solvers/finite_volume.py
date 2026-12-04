@@ -119,7 +119,7 @@ class FiniteVolumeSolver(LongProfileSolver):
                     face(gj, g0, self.Q[j][-1], gap, gj, gj, at_junction=True)
                 else:
                     face(gj, g0, 0.5 * (self.Q[j][-1] + Q[0]), gap, gj, g0)
-            if self._down[si] is None:                    # outlet: base level
+            if self._segment_below[si] is None:           # outlet: base level
                 x_down = self.x_bl if self.x_bl is not None else 2 * x[-1] - x[-2]
                 face(g0 + L - 1, -1, Q[-1], x_down - x[-1], g0 + L - 1,
                      g0 + L - 1)
@@ -331,6 +331,10 @@ class FiniteVolumeSolver(LongProfileSolver):
         per-segment rate [m/s] (scalar or list), and a callable ``dynamic_source(Z)``
         re-evaluated on every iterate.
         """
+        if self._read_base_level():             # base level has moved along the river
+            self._build_faces()
+            if self.hydraulics is not None:
+                self.hydraulics.bind_geometry()
         static = np.concatenate([np.zeros(L) + r for L, r in zip(
             self._lengths, self._static_source_rate(source_rate))])
 

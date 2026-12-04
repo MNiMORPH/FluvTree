@@ -360,6 +360,7 @@ class DiffusionSolver(LongProfileSolver):
         per-segment rates [m/s] added to the source term (as in GRLP's
         ``update_gravel_loss``). Both default ``None`` -- off, the common-module opt-in.
         """
+        self._read_base_level()
         nseg = len(self._segs)
         C0 = self._C0_per_dt * dt
         # static per-node source (m/s): the optional graph "source" field, plus the
