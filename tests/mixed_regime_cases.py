@@ -52,11 +52,13 @@ DEEP = 30.0                               # bank height of the in-bank cases
 class Section:
     """Friction slope ``S``, specific energy ``E`` and specific force ``M`` of the
     divided section (channel of width b and bank height H in a valley of width
-    B), as the evolving-channel solver has them without floodplain interaction
-    or relief. Scalars, for speed."""
+    B), as the evolving-channel solver has them without relief; ``debord``:
+    with the Debord formula for the drag between channel and floodplain
+    (written out here, not called from the solver). Scalars, for speed."""
 
-    def __init__(self, K, Kfp, use_R, g=G):
+    def __init__(self, K, Kfp, use_R, g=G, debord=False):
         self.K, self.Kfp, self.use_R, self.g = float(K), float(Kfp), bool(use_R), float(g)
+        self.debord = bool(debord)
 
     def parts(self, h, H, b, B):
         Hp = max(H, 0.0)
@@ -68,6 +70,11 @@ class Section:
         if A_f > 0:
             R_f = A_f / (W + 2.0 * y) if self.use_R else y
             K_f = self.Kfp * A_f * R_f ** (2.0 / 3.0)
+            if self.debord:
+                A0 = 0.9 * (self.Kfp / self.K) ** (1.0 / 6.0)
+                r = R_f / R_c
+                A = A0 if r >= 0.3 else 0.5 * (1.0 - A0) * math.cos(math.pi * r / 0.3) + 0.5 * (1.0 + A0)
+                K_c, K_f = A * K_c, K_f * math.sqrt(1.0 + A_c / A_f * (1.0 - A * A))
         else:
             K_f = 0.0
         return y, W, A_c, K_c, A_f, K_f
@@ -136,10 +143,19 @@ class Case:
         return drop[-1] - np.interp(x, xs, drop)
 
 
-def gravel_section():
+# The floodplain's four forms (AW, 2026-12-04; no relief): its Manning's n
+# (None: the channel's resistance, n = 0.0303) and the Debord formula.
+ROUGH_N = 0.06
+FLOODPLAINS = {"plain": dict(n=None, debord=False), "rough": dict(n=ROUGH_N, debord=False),
+               "debord": dict(n=None, debord=True), "rough_debord": dict(n=ROUGH_N, debord=True)}
+
+
+def gravel_section(floodplain="plain"):
     from fluvtree.closures.gravel import GravelClosure
     c = GravelClosure(D=D)
-    return Section(c._resistance_coefficient(), c._resistance_coefficient(), c.hydraulic_radius)
+    f = FLOODPLAINS[floodplain]
+    K = c._resistance_coefficient()
+    return Section(K, K if f["n"] is None else 1.0 / f["n"], c.hydraulic_radius, debord=f["debord"])
 
 
 def slope_for_froude(Fr, b=B0, Q=Q0, sec=None):
@@ -270,9 +286,10 @@ def reference(case, dxr=2.0, sec=None):
     return dict(x=x, h=h, hc=hc, jumps=jumps, two_minima=two)
 
 
-def solver(case, dx):
+def solver(case, dx, floodplain="plain"):
     """The evolving-channel solver with its width held on ``case``, nodes ``dx``
-    apart from the head to one node short of base level, and the nodes' x."""
+    apart from the head to one node short of base level, and the nodes' x;
+    ``floodplain``: one of ``FLOODPLAINS``."""
     from fluvtree.closures.gravel import GravelClosure
     from fluvtree.processes import build_network
     from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
@@ -286,17 +303,20 @@ def solver(case, dx):
     nw.set_segment_field(0, "thalweg", zt)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
+        f = FLOODPLAINS[floodplain]
         s = EvolvingChannelSolver(nw, GravelClosure(D=D), Xi=0.1, width="fixed", g=G,
+                                  floodplain_manning_n=f["n"],
+                                  floodplain_interaction="debord" if f["debord"] else None,
                                   water_level="normal" if case.level is None else float(case.level))
     return s, x
 
 
-def check_section(sec=None):
+def check_section(sec=None, floodplain="plain"):
     """Largest relative difference between ``Section`` and the solver's own
     section, in friction slope and specific energy, over depths from 0.05 to
     10 m in and over the banks."""
-    sec = sec or gravel_section()
-    s, x = solver(CASES["F_uniform_mild"], 1000.0)
+    sec = sec or gravel_section(floodplain)
+    s, x = solver(CASES["F_uniform_mild"], 1000.0, floodplain)
     worst = 0.0
     one = np.ones(1)
     for H in (0.3, 0.5, 2.0, 30.0):
