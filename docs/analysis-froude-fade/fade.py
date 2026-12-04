@@ -85,3 +85,4 @@ if check_figure is not None:
     problems = check_figure(fig, pad_px=3)
     print("figure check: %d problem(s)" % len(problems))
 fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fade.png"), dpi=200)
+fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "note-froude-fade", "fade.pdf"))

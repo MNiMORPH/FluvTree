@@ -249,6 +249,18 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       chosen; the first form shown to AW, [x + sqrt(x^2 + delta^2)] / 2, is dropped: sensitivity
       above 1 at low Froude and an energy shift at every depth). It settles the shallow-trunk problem
       only. NOT BUILT.
+    - NOTE ON THE FADE AND THE GRAIN BACKWATER NUMBER (AW asked, 2026-12-05):
+      `note-froude-fade/froude-fade.tex` and `.pdf` (6 pages; figures `fade.pdf`, `kernels.pdf` from
+      `analysis-froude-fade/fade.py`, `kernels.py`). B_D = h / (D S), AW's group (the backwater length in
+      grain diameters), named there the "grain backwater number" (my proposal for the name; a member of
+      Shaw and McElroy's B_w = H / (S lambda)). The smoothing (x + delta)^2 / (4 delta) is the mean of the
+      ideal rule over an even spread of local 1 - Fr^2; delta = 3 sqrt(3) zeta_rms / h for relief along
+      the flow between a few depths and the backwater length; grains (flat spectrum):
+      delta_g^2 = 108 c_sigma^2 c_l (D/h)^2 [D / (c_s h) - 1 / B_D], about 3 (D/h)^(3/2) with the
+      assumed c_sigma 0.5, c_l 2, c_s 6 (an earlier figure of 0.9 given to AW in conversation was a
+      rough one and is superseded). AW's goal: kernels for several scales (grains, bedforms, bars) with
+      a smooth passage among them; the note states the sum in variances and leaves the kernels' shapes
+      underived. Literature read by an agent, not by me. NOT BUILT, NOT TESTED.
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
