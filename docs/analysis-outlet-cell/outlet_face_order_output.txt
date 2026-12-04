@@ -1,0 +1,14 @@
+n = 1.5, q0 = 1, T = 0.05, K = 1 + 2x, z0 = 0.2(1-x); reference: N=2560, 'mean'
+error of z(0.3, T) against the reference; order = log2(e_N / e_2N)
+own     errors 4.222e-04 1.076e-04 2.715e-05 6.801e-06 1.685e-06  orders 1.97 1.99 2.00 2.01
+mean    errors 4.130e-04 1.053e-04 2.658e-05 6.657e-06 1.649e-06  orders 1.97 1.99 2.00 2.01
+extrap  errors 4.130e-04 1.053e-04 2.658e-05 6.657e-06 1.649e-06  orders 1.97 1.99 2.00 2.01
+exact   errors 4.130e-04 1.053e-04 2.658e-05 6.657e-06 1.649e-06  orders 1.97 1.99 2.00 2.01
+ownS    errors 3.355e-04 8.303e-06 7.992e-05 1.045e-04 1.118e-04  orders 5.34 -3.27 -0.39 -0.10
+n = 1.5, q0 = 1, T = 0.5, K = 1 + 2x, z0 = 0.2(1-x); reference: N=2560, 'mean'
+error of z(0.3, T) against the reference; order = log2(e_N / e_2N)
+own     errors 3.358e-04 8.471e-05 2.127e-05 5.324e-06 1.327e-06  orders 1.99 1.99 2.00 2.00
+mean    errors 1.241e-04 3.156e-05 7.954e-06 1.991e-06 4.931e-07  orders 1.98 1.99 2.00 2.01
+extrap  errors 1.241e-04 3.156e-05 7.954e-06 1.991e-06 4.931e-07  orders 1.98 1.99 2.00 2.01
+exact   errors 1.241e-04 3.156e-05 7.954e-06 1.991e-06 4.931e-07  orders 1.98 1.99 2.00 2.01
+ownS    errors 9.901e-02 8.774e-02 8.228e-02 7.959e-02 7.826e-02  orders 0.17 0.09 0.05 0.02
