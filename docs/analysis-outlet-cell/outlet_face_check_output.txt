@@ -1,0 +1,49 @@
+
+The face below the outlet node with base level as the cell below
+(`_base_level_section`; rule "law", fitted weight, `_outlet_fit`, a water
+level given at base level), in the evolving-channel solver itself.
+
+1. Jacobian of the coupled system against central differences of its
+   residuals (largest difference relative to the largest entry), for the sand
+   river of tests/test_dynamic_against_base.py with a water level 3 m above
+   the valley floor at base level, at the flow of the initial bed: width
+   held, and width on its own law; and the same with the Jacobian taken from
+   a solver whose outlet face is the node's own, to show that the check sees
+   the face.
+2. Refinement: the sand backwater at fixed width of
+   analysis-fixed-channel/sand_outlet_refinement.py (500 yr in 5-yr steps,
+   cells of 4, 2, 1 and 0.5 km), with `_friction_fit = 10/3` and
+   with `_outlet_fit` off ("no outlet": the reach to base level takes the
+   outlet node's own friction slope, and the face below it the node's own
+   section), and with `_outlet_fit = True` and the face below the outlet node
+   as the node's own section ("own": `_base_level_section` made to return
+   None) or with base level as the cell below ("base level"). Printed: the rise of the valley's
+   mean bed at x = 0, 100 and 196 km [m], and for the rise at 0 km the
+   difference from the 0.5-km run and the ratio of successive differences
+   (2: first order in the cell; 4: second order).
+Run: PYTHONPATH=src:tests python docs/analysis-outlet-cell/outlet_face_check.py
+
+reach 202 km; supply 0.579472 m3/s; width 2416.3658 m; water level at base level 3 m
+
+1. Jacobian miss relative to the largest entry: over all rows; in the outlet cell's two sediment
+   rows; and in those two rows with the Jacobian taken from a solver whose face below the outlet
+   node is the node's own (the check sees the face)
+  width held        2.89e-06   1.63e-10   4.36e-05
+  width on its law  3.46e-06   3.12e-10   4.34e-05
+
+2. Refinement of the rise of the bed after 500 yr
+  no outlet  dx  4000: rise at 0, 100, 196 km: 1.7251 1.8380 2.7960
+  no outlet  dx  2000: rise at 0, 100, 196 km: 1.7336 1.8381 2.7958
+  no outlet  dx  1000: rise at 0, 100, 196 km: 1.7410 1.8403 2.7955
+  no outlet  dx   500: rise at 0, 100, 196 km: 1.7443 1.8411 2.7953
+  no outlet  rise at 0 km less that on 0.5 km: 0.0192 0.0107 0.0033; ratios 1.79 3.26
+  own        dx  4000: rise at 0, 100, 196 km: 1.4393 1.5948 2.4541
+  own        dx  2000: rise at 0, 100, 196 km: 1.6337 1.7564 2.6810
+  own        dx  1000: rise at 0, 100, 196 km: 1.6904 1.7994 2.7381
+  own        dx   500: rise at 0, 100, 196 km: 1.7189 1.8207 2.7667
+  own        rise at 0 km less that on 0.5 km: 0.2796 0.0851 0.0285; ratios 3.28 2.99
+  base level dx  4000: rise at 0, 100, 196 km: 1.7936 1.9465 3.1456
+  base level dx  2000: rise at 0, 100, 196 km: 1.7873 1.9065 2.9882
+  base level dx  1000: rise at 0, 100, 196 km: 1.7712 1.8780 2.8890
+  base level dx   500: rise at 0, 100, 196 km: 1.7605 1.8611 2.8443
+  base level rise at 0 km less that on 0.5 km: 0.0332 0.0269 0.0107; ratios 1.24 2.50
