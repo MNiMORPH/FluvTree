@@ -234,6 +234,21 @@ nothing is changed. In \texttt{EvolvingChannelSolver} it is the option \texttt{\
 default. On 4 December 2026 it replaced the fading of Equations~\eqref{eq:fade} and~\eqref{eq:fadelimit}, which
 are no longer in the solver (AW's decision).
 
+A section with a floodplain can have two ranges of depth with $n < \mu$: below the critical depth in bank, and
+just above the banks, with a range of $n > \mu$ between them. Equation~\eqref{eq:floor} is one case of a form
+that covers any number of ranges:
+\begin{equation}
+  E \rightarrow E - D(h) , \qquad D(h) = \int_h^{\infty} \max\left(\mu - n,\; 0\right) \mathrm{d}h' ,
+  \label{eq:floorall}
+\end{equation}
+whose $n$ is $\max(n, \mu)$ at every depth. Above every range, $D = 0$. Between two ranges $D$ is a constant,
+which cancels in the energy equation between two nodes of one section; the energy of a water level given at base
+level is lowered by the outlet node's $D$ for the same reason. This is the form in the solver. A search of
+sections on 4 December 2026 (\texttt{docs/analysis-two-bands}) found that Equation~\eqref{eq:floor} alone left
+$n < 0$ in the lower range or lowered $E$ unevenly between the two. With Equation~\eqref{eq:floorall}, flow at
+Froude 1.3 below banks 1.5 critical depths high in a valley 20 channel widths wide reaches one answer from both
+starts on 10-m nodes, and a backwater between the two ranges matches the solve without a floor to $10^{-8}$~m.
+
 Measured with $\mu = 0.1$ and the fitted weight on the 36 cases:
 
 \begin{center}
@@ -269,7 +284,8 @@ carries a term in $\mathrm{d}\psi/\mathrm{d}h$ that the step does not have.
         does not cover them.
   \item Equation~\eqref{eq:floor} is tested on a fixed bed between fixed banks. On a mobile bed $h^*$ must be
         found again as the banks and the width change; neither its cost nor the gap to the base model is measured.
-  \item Where a section has two ranges of depth with $n < \mu$, Equation~\eqref{eq:floor} treats the upper one.
+  \item Where the section changes along a reach and the flow lies between two ranges, $D$ differs from node to
+        node and does not cancel. Its size there is not measured.
   \item The margin is $\mu = 0.1$ (AW, 4 December 2026); 0.05 and 0.3 also lose no case.
   \item I have not read Fread, Jin, and Lewis (1996); the form of $\sigma$ is taken from the HEC-RAS manual.
 \end{enumerate}
