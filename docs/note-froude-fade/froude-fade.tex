@@ -266,14 +266,31 @@ the third case of Section~\ref{sec:three}. In distance along the river the grain
 crossing on all but the steepest slopes; what the grains change is the energy head that the reach feels, by
 about $\delta^2 h/18$.
 
-\textbf{The second case is not in this function, and it is owed.} A first draft added a width for the length of
-a real crossing by asking that Equation~\eqref{eq:length} be $c_h$ depths long, $\delta_h^2 = \tfrac{9}{2} c_h S$
-(0.13 to 0.73 at slopes of 0.001 to 0.03 with $c_h = 4$). It was taken out on 5 December 2026: it rested on a
-recalled constant, and it put a length where $\delta$ is defined as a spread. The case itself stands (A.~Wickert,
-the same day: from real water depths there must be some integration through the flow itself). What it needs is
-its own derivation, from the equations of a flow whose pressure is not hydrostatic near critical depth, or from
-measured modular limits. Until then the width from the flow is unknown, and the one estimate made here says that
-it may be the larger of the two on all but steep slopes.
+\textbf{The second case, looked up.} A search of 5 December 2026 (\texttt{docs/analysis-froude-fade/real-water};
+read by an agent, and its conversions are its own algebra) found that real water over a smooth bed shifts the
+limit and does not round it.
+\begin{enumerate}
+  \item \emph{Where a control begins to feel the water below it.} The ideal rule puts it where the depth offered
+        reaches $h_c$, two thirds of the head above. In Bos (1989, his Equation 1-117) the measured limit follows
+        from the head lost below the control, and it is the ideal two thirds where none of the velocity head is
+        recovered; a sharp-cornered broad-crested weir measures 0.66. Structures that recover velocity head feel
+        the water later (0.75 to 0.96), and strongly curved crests sooner. A reach of a river that ends on a
+        level recovers none.
+  \item \emph{How it comes on.} Turned into the sensitivity of Equation~\eqref{eq:felt}, the measured
+        drowned-flow curves of broad-crested weirs switch on abruptly, fitted best by $\delta \to 0$, and return
+        to within about 0.15 of $1 - \mathrm{Fr}^2$.
+  \item \emph{The band in which the pressure is not hydrostatic}, from the agent's scaling of the Serre
+        equations (not a published result): $\delta \sim (|S - S_f|/\sqrt{3})^{2/3}$, 0.007 at a difference of
+        slopes of 0.001 and 0.03 at 0.01.
+  \item \emph{Lengths.} A free overfall has its control 3.7 critical depths above the brink and draws down
+        over 7 to 8 (Nakagawa, 1969); an undular jump's first wave is 5.5 to 8.5 critical depths long for
+        upstream Froude numbers of 1.05 to 1.5 (Montes and Chanson, 1998); a jump with a roller is 4 to 6
+        downstream depths long (Peterka, 1958).
+\end{enumerate}
+So the flow's own width is small, 0.03 or less, against the grains' 0.02 to 0.45 at slopes of 0.003 to 0.03, and
+the ideal rule with the grains' width stands as the transfer function. (A first draft of this section had put the
+flow's width at 0.13 to 0.73 by asking that Equation~\eqref{eq:length} be four depths long. That was wrong by an
+order of magnitude and is withdrawn: the length of a crossing does not fix its width in Froude space.)
 
 \section{What Grant (1997) adds}
 
@@ -309,14 +326,22 @@ it may be the larger of the two on all but steep slopes.
 
 \section*{References}
 \begin{description}\setlength{\itemsep}{0pt}
+  \item Bos, M.~G. (ed.) (1989). \emph{Discharge Measurement Structures}, 3rd ed. ILRI Publication 20,
+        Wageningen.
   \item Grant, G.~E. (1997). Critical flow constrains flow hydraulics in mobile-bed streams: a new hypothesis.
         \emph{Water Resources Research} 33(2), 349--358. doi:10.1029/96WR03134
+  \item Montes, J.~S., and Chanson, H. (1998). Characteristics of undular hydraulic jumps: experiments and
+        analysis. \emph{Journal of Hydraulic Engineering} 124(2), 192--205.
   \item Montgomery, D.~R., and Buffington, J.~M. (1997). Channel-reach morphology in mountain drainage basins.
         \emph{GSA Bulletin} 109(5), 596--611.
+  \item Nakagawa, H. (1969). Flow behaviours near the brink of free overfall. \emph{Bulletin of the Disaster
+        Prevention Research Institute, Kyoto University} 18(4), 65--77.
   \item Palucis, M.~C., and Lamb, M.~P. (2017). What controls channel form in steep mountain streams?
         \emph{Geophysical Research Letters} 44, 7245--7255. doi:10.1002/2017GL074198
   \item Paola, C., and Mohrig, D. (1996). Palaeohydraulics revisited: palaeoslope estimation in coarse-grained
         braided rivers. \emph{Basin Research} 8, 243--254. doi:10.1046/j.1365-2117.1996.00253.x
+  \item Peterka, A.~J. (1958). \emph{Hydraulic Design of Stilling Basins and Energy Dissipators}. Engineering
+        Monograph 25, U.S.\ Bureau of Reclamation.
   \item Redolfi, M. (2021). Free alternate bars in rivers: key physical mechanisms and simple formation
         criterion. \emph{Water Resources Research} 57, e2021WR030617. doi:10.1029/2021WR030617
   \item Shaw, J.~B., and McElroy, B. (2016). Backwater number scaling of alluvial bed forms. \emph{Journal of
