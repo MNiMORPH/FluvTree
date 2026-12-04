@@ -285,6 +285,27 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       (non-hydrostatic flow near critical depth, or measured modular limits); the withdrawn
       length-matching term was the only estimate and is not to be used as it stands.
       NOT BUILT.
+    - DISCHARGE EACH STEP, BUILT (agent, 2026-12-05; brief `PROPOSAL-discharge-each-step.md`, approved by
+      AW; commits b633fff, 144acbd, c1766d8, b131db6, 209e616, 4149575; suite rerun by me: 595 of 595;
+      its other numbers are the agent's; notes `analysis-discharge-each-step/NOTES.md`). All three solvers
+      read `Q`, `B` and each head's boundary before every step. A head carries a supply `Q_s_0` (node
+      field; `net.set_Q_s_0(value, head=None)`, which removes that head's slope) or a slope `S0`; both at
+      once raises `OverconstrainedHeadWarning`; `set_supply_from_slope` on the processes converts once.
+      GRLP's passage between supply and slope stays where it is exact (diffusion solver, GRLP adapter).
+      A junction that loses water: `DischargeContinuityWarning` at 1e-12. NO FLOW, NO CHANGE as an
+      outcome (AW: not a rule): where Q = 0 the evolving channel takes the limit Q -> 0+ (depth zero, no
+      transport); 1e-9 of the discharge gives the same beds as zero within 8e-8 m. Where discharge does
+      not change, results are identical to the bit.
+      FOUND, NOT FIXED: (1) at small positive discharge the evolving channel's Jacobian worsens as 1/h
+      (condition number 6e2, 4e6, 3e8, 2e10 at 1, 1e-3, 1e-6, 1e-9 of the discharge; more parts per
+      step): the case a scaled depth eta = h / h_ref(Q) would cure (idea of the same day, checked in
+      `analysis-scaled-depth/`: a standard normalization, this use not found; NOT BUILT). (2) in the
+      finite-volume and diffusion solvers a dry branch's bed keeps moving by a third of its last change
+      each step: the BDF2 history. (3) a large tributary brought back in one 20-yr step does not
+      converge (1-yr steps do). (4) a held supply at a dry head still enters, and in the diffusion
+      solver its conversion to a slope divides by zero discharge. (5) terms with no finite limit as
+      Q -> 0: S/h in the fitted weight, Hp/h in the Rouse layer, the face ratio below a dry cell.
+      Not done: `set_S0`; the GRLP adapter and `TransportLimitedRate` still need `S0`.
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
