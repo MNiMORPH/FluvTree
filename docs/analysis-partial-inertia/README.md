@@ -1,5 +1,9 @@
 # Near-critical flow in the implicit solve: four switch-off experiments
 
+(2026-12-04: `_inertia_fade` is removed from the solver; the floor
+`_energy_floor = mu` replaced it. What follows, and the scripts here that set
+it, are records and run at commit a308133 or before.)
+
 2026-12-03, after AW's decision to stay with the coupled implicit solve and his
 question of how it can manage transcritical states. Solver at c413b69; the
 trial options are `trial_options.patch` here, not in the solver

@@ -21,6 +21,7 @@ formulas of docs/NOTE-velocity-head-fade.md for a rectangular section in bank:
   e h/(k S)    decay length of a departure from normal depth that the
                linearized step gives, with kappa = 10/3 [m]
 Run: PYTHONPATH=src:tests python docs/analysis-fixed-channel/near_critical_miss.py
+(at commit a308133 or before: the fading it measures was removed 2026-12-04)
 """
 import sys
 import numpy as np

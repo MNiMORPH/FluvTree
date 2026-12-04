@@ -812,7 +812,7 @@ it (21 iterations or fewer; two starts agree to 4e-10 m); faded depths on 10-m n
 depth more than 500 m from the break or jump. On 1,000-m nodes the depth is wrong with or without it (9.6 to
 10.0 times the depth above the break; 0.63 to 0.93 at the jump); with the friction slope of the upper node
 alone, 0.15 at the break node and 0.0023 to 0.0072 at the jump, every solve converging without the fading.
-Trial option `_inertia_fade` in the solver, off by default (448beee). Proposed, not built: a friction weight
+Trial option `_inertia_fade` in the solver, off by default (448beee; removed 2026-12-04, replaced by `_energy_floor`). Proposed, not built: a friction weight
 set by cell length over backwater length.
 
 **2026-12-03, late night, second entry. Plan T built as trial options.** Record:
