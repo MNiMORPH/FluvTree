@@ -269,6 +269,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the outlet (no backwater).
     floodplain_manning_n : float, optional
         Manning's roughness of the floodplain (default: the channel's resistance).
+    resume : bool, optional
+        ``False`` (default): the channel is set up on the network's valley floor
+        ``z`` (normal flow on it; the thalweg of the segment field ``thalweg``
+        where one is given; the width of the width law's own balance, or the
+        imposed one). ``True``: the state that the network carries is taken as
+        it is (``z``, ``thalweg``, ``b``, ``h``, and ``no_channel`` and
+        ``cut_without_channel`` where present): a run is taken up where another
+        solver, or a file, left it.
     floodplain_interaction : None or "debord", optional
         ``"debord"``: the Debord formula for the drag of the floodplain flow on
         the channel flow (:func:`fluvtree.hydraulics.debord_conveyances`). The
@@ -304,7 +312,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
                  sediment_partition="capacity", channel_blend=False, g=9.805,
-                 width="dynamic"):
+                 width="dynamic", resume=False):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -468,15 +476,23 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._supply = np.zeros(n)
         heads = self._fd[self._head]
         np.add.at(self._supply, heads, self._head_supply(self._Bn[self._fwa])[self._head])
-        self._read_initial_channel()
-        # which cells have no channel is found anew at the first step, not
-        # taken from a run that this network carried before
-        for seg in self._segs:
-            for name in ("no_channel", "cut_without_channel"):
+        if resume:
+            for name in ("z", "thalweg", "b", "h"):
                 try:
-                    self.network.remove_segment_field(seg, name)
+                    [self.network.get_segment_field(s, name) for s in self._segs]
                 except KeyError:
-                    pass
+                    raise ValueError("resume=True needs the state on the network: "
+                                     "the segment field %r is missing" % name) from None
+        else:
+            self._read_initial_channel()
+            # which cells have no channel is found anew at the first step, not
+            # taken from a run that this network carried before
+            for seg in self._segs:
+                for name in ("no_channel", "cut_without_channel"):
+                    try:
+                        self.network.remove_segment_field(seg, name)
+                    except KeyError:
+                        pass
         self._write_fields()
         self._seen = self._state_bytes()
 
