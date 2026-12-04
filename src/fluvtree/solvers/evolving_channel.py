@@ -524,16 +524,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._face_upwind = 0.5
         # A second-order face from three cells: ``_face_rule = "law"`` (the
         # transport law applied at the face to the width, hydraulic radius and
-        # slope carried there, the floodplain's depth carried as a difference),
-        # and the trial ``"upwind2"`` (the loads themselves carried).
-        # The load at the face below a cell is the cell's own plus half a
-        # slope: of the differences a (cell above to this cell) and b (this
-        # cell to the cell below), (1 - kappa) / 2 of a and (1 + kappa) / 2 of
-        # b (``_face_kappa``: -1 from the two cells above alone, 0 Fromm, 1
-        # the mean of the two cells). Where a cell has not exactly one cell
-        # above it (a head, a confluence), a is taken as b.
+        # slope carried there, the floodplain's depth carried as a difference).
+        # What is carried to the face below a cell is the cell's own times
+        # ratios to its neighbors: of the steps a (cell above to this cell)
+        # and b (this cell to the cell below), (1 - kappa) / 2 of a and
+        # (1 + kappa) / 2 of b (``_face_kappa``: -1 from the two cells above
+        # alone, 0 Fromm, 1 the mean of the two cells). Where a cell has not
+        # exactly one cell above it (a head, a confluence), a is taken as b.
         self._face_kappa = 0.0
-        self._face_log = False
         self._face_ratio = "bounded_width"          # of the rule "law": "power" | "bounded" | "bounded_width" (the widths alone)
         self._face_log_floor = 1e-12
         self.last_events = 0
@@ -1159,72 +1157,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     below[i] = (1.0 - au) * wq * d[name][k][dn]
                     dF["own"][name][k], dF["dn"][name][k] = own, below
             return sf, dF
-        elif self._face_rule == "upwind2":
-            up = self._up_one[i]
-            one = up >= 0
-            upc = np.where(one, up, i)
-            plain = closed[i] | closed[dn] | closed[upc]
-            sf = {k: s[k].copy() for k in self._face_keys}
-            slope = {}
-            for k in ("Qc", "Qf"):
-                db = wq * s[k][dn] - s[k][i]
-                da = np.where(one, s[k][i] - s[k][upc], db)
-                ka = self._face_kappa
-                dl = 0.5 * (1.0 - ka) * da + 0.5 * (1.0 + ka) * db
-                dl_a = np.full(i.size, 0.5 * (1.0 - ka))
-                dl_b = np.full(i.size, 0.5 * (1.0 + ka))
-                # where a is b, all of the slope's derivative is b's
-                dl_b = np.where(one, dl_b, dl_a + dl_b)
-                dl_a = np.where(one, dl_a, 0.0)
-                # beside a cell without a channel the capacity jumps and a slope
-                # through it means nothing (it can make the load negative):
-                # the cell's own load crosses the face
-                dl, dl_a, dl_b = (np.where(plain, 0.0, v) for v in (dl, dl_a, dl_b))
-                if self._face_log:
-                    # trial: the same slope taken on the logarithms of the
-                    # loads, so the face is the cell's load times ratios of
-                    # loads and cannot be negative; ``_face_log_floor``
-                    # [m^3 s^-1] keeps the ratios finite at no load
-                    e = self._face_log_floor
-                    ka = self._face_kappa
-                    wa = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 - ka), 0.0))
-                    wb = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 + ka), 1.0))
-                    ci, cu, cd = s[k][i], s[k][upc], wq * s[k][dn]
-                    E = ((ci + e) / (cu + e)) ** (0.5 * wa) * ((cd + e) / (ci + e)) ** (0.5 * wb)
-                    sf[k][i] = ci * E
-                    slope[k] = (E * (1.0 + 0.5 * (wa - wb) * ci / (ci + e)),
-                                0.5 * wb * ci * E / (cd + e),
-                                -0.5 * wa * ci * E / (cu + e))
-                else:
-                    sf[k][i] = s[k][i] + 0.5 * dl
-                    slope[k] = (1.0 + 0.5 * (dl_a - dl_b), 0.5 * dl_b, -0.5 * dl_a)
-            if d is None:
-                return sf, None
-            zero = {k: np.zeros(self._n) for k in self._face_keys}
-            dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
-            for name in ("h", "H"):
-                for side in dF:
-                    dF[side][name] = {}
-                for k in self._face_keys:
-                    own = d[name][k].copy()
-                    below, above = np.zeros(self._n), np.zeros(self._n)
-                    if k in slope:
-                        g_own, g_dn, g_up = slope[k]
-                        own[i] = g_own * d[name][k][i]
-                        below[i] = g_dn * wq * d[name][k][dn]
-                        above[i] = g_up * d[name][k][upc]
-                    dF["own"][name][k], dF["dn"][name][k] = own, below
-                    dF["up"][name][k] = above
-            return sf, dF
         elif self._face_rule == "law":
-            # trial (AW, 2026-12-02): the face has the shape of the transport
-            # law. What the law is a function of (the channel's width, hydraulic
+            # The face has the shape of the transport law (AW, 2026-12-02).
+            # What the law is a function of (the channel's width, hydraulic
             # radius and slope; the floodplain's) is carried to the face from
             # three cells, and the law is applied there. Widths, the channel's
-            # hydraulic radius and slopes are carried as the load is with
-            # ``_face_log``: the cell's own times ratios, by ``_face_kappa``,
-            # so that none can be negative; the floor ``_face_log_floor``
-            # keeps the ratios finite where one is zero.
+            # hydraulic radius and slopes are carried as the cell's own times
+            # ratios, by ``_face_kappa``, so that none can be negative; the
+            # floor ``_face_log_floor`` keeps the ratios finite where one is
+            # zero.
             if self._floodplain_relief > 0:
                 raise NotImplementedError("_face_rule 'law' with floodplain relief")
             c, e, ka = self.closure, self._face_log_floor, self._face_kappa
@@ -1382,7 +1323,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     dF["up"][name][k] = above
             return sf, dF
         elif self._face_rule != "section":
-            raise ValueError("_face_rule must be 'section', 'centers', 'upwind2' or 'law'")
+            raise ValueError("_face_rule must be 'section', 'centers' or 'law'")
         w_own = np.where(closed[i] & ~closed[dn], 0.0, np.where(closed[dn] & ~closed[i], 1.0, au))
         w_dn = np.where(closed[i] & ~closed[dn], wq, np.where(closed[dn] & ~closed[i], 0.0, (1.0 - au) * wq))
         bf, Q = w_own * b[i] + w_dn * b[dn], self._Qn[i]
