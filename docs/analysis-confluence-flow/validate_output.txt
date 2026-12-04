@@ -1,0 +1,63 @@
+
+Validation of the harness: a Y network whose two tributaries are identical
+(100 m3/s in 100 m each) and whose trunk has their combined width and discharge
+(200 m3/s in 200 m) is, per unit width, one reach of 1 m2/s (no hydraulic
+radius: depth for radius; in bank, so the velocity-distribution coefficient
+is 1). So it must reproduce (a) the single-reach reference
+(tests/mixed_regime_cases.reference, 2-m nodes) and (b) the single-reach
+solver (tests/mixed_regime_cases.solver) of the same bed.
+
+Run: PYTHONPATH=src:tests python docs/analysis-confluence-flow/validate.py
+
+Provenance: worktree HEAD ea4712b, src clean, evolving_channel.py sha1 5ffccddd3743
+Columns: combo = tributary 1 + tributary 2 > trunk regimes (sub Froude 0.5, sup 1.3,
+ms 0.5 then 1.3 at the reach's midpoint, sm 1.3 then 0.5); ref_dmax = largest |depth
+difference| [m] between the network reference (each tributary and the trunk) and the
+single-reach reference at the same x; golden = same against
+tests/golden/mixed_regime_reference.npz where that case exists (U_Fr0.5, U_Fr1.3).
+solver rows: largest |depth difference| [m] between the network solver (both tributaries
+and trunk, start A) and the single-reach solver on the same nodes, options as named,
+and whether each converged from the start (normal depth) A; tol 1e-9 m, 200 iterations.
+
+sub+sub>sub_1:1        ref_dmax 2.09e-13  golden U_Fr0.5: 2.01e-13  (single-reach jumps at []; network [[], [], []])
+    solver floor+fit dx   1000: max|network - single| 1.33e-15  converged network True single True
+    solver floor+fit dx    100: max|network - single| 1.28e-14  converged network True single True
+    solver floor+fit dx     10: max|network - single| 1.27e-13  converged network True single True
+    solver defaults  dx   1000: max|network - single| 1.33e-15  converged network True single True
+    solver defaults  dx    100: max|network - single| 1.28e-14  converged network True single True
+    solver defaults  dx     10: max|network - single| 1.27e-13  converged network True single True
+sup+sup>sup_1:1        ref_dmax 1.24e-13  golden U_Fr1.3: 1.17e-13  (single-reach jumps at []; network [[], [], []])
+    solver floor+fit dx   1000: max|network - single| 3.33e-16  converged network True single True
+    solver floor+fit dx    100: max|network - single| 3.22e-15  converged network True single True
+    solver floor+fit dx     10: max|network - single| 3.23e-14  converged network True single True
+    solver defaults  dx   1000: max|network - single| 3.33e-16  converged network True single True
+    solver defaults  dx    100: max|network - single| 3.22e-15  converged network True single True
+    solver defaults  dx     10: max|network - single| 3.23e-14  converged network True single True
+sub+sub>sup_1:1        ref_dmax 2.41e-09  (single-reach jumps at []; network [[], [], []])
+    solver floor+fit dx   1000: max|network - single| 2.78e-16  converged network True single True
+    solver floor+fit dx    100: max|network - single| 6.16e-14  converged network True single True
+    solver floor+fit dx     10: max|network - single| 2.40e-13  converged network True single True
+    solver defaults  dx   1000: max|network - single| 1.12e-14  converged network True single True
+    solver defaults  dx    100: max|network - single| 2.65e-07  converged network True single True
+    solver defaults  dx     10: max|network - single| 5.10e-13  converged network False single False
+sup+sup>sub_1:1        ref_dmax 1.52e-13  (single-reach jumps at [np.float64(9994.0)]; network [[np.float64(9994.0)], [np.float64(9994.0)], []])
+    solver floor+fit dx   1000: max|network - single| 3.33e-16  converged network True single True
+    solver floor+fit dx    100: max|network - single| 1.64e-14  converged network True single True
+    solver floor+fit dx     10: max|network - single| 5.18e-11  converged network True single True
+    solver defaults  dx   1000: max|network - single| 6.33e-15  converged network True single True
+    solver defaults  dx    100: max|network - single| 8.42e-14  converged network True single True
+    solver defaults  dx     10: max|network - single| 2.55e-13  converged network False single False
+ms+ms>sm_1:1           ref_dmax 2.41e-09  (single-reach jumps at [np.float64(14994.0)]; network [[], [], [np.float64(14994.0)]])
+    solver floor+fit dx   1000: max|network - single| 2.78e-16  converged network True single True
+    solver floor+fit dx    100: max|network - single| 3.87e-14  converged network True single True
+    solver floor+fit dx     10: max|network - single| 1.16e-11  converged network True single True
+    solver defaults  dx   1000: max|network - single| 9.66e-15  converged network True single True
+    solver defaults  dx    100: max|network - single| 5.08e-14  converged network False single False
+    solver defaults  dx     10: max|network - single| 5.10e-13  converged network False single False
+sm+sm>ms_1:1           ref_dmax 2.41e-09  (single-reach jumps at [np.float64(4994.0)]; network [[np.float64(4994.0)], [np.float64(4994.0)], []])
+    solver floor+fit dx   1000: max|network - single| 2.22e-16  converged network True single True
+    solver floor+fit dx    100: max|network - single| 2.61e-14  converged network True single True
+    solver floor+fit dx     10: max|network - single| 2.55e-11  converged network True single True
+    solver defaults  dx   1000: max|network - single| 1.78e-14  converged network True single True
+    solver defaults  dx    100: max|network - single| 7.26e-11  converged network True single True
+    solver defaults  dx     10: max|network - single| 5.10e-13  converged network False single False
