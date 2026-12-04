@@ -160,6 +160,34 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     Their removal takes those halves of the tests with it; proposed for the pass that puts the solver
     under the field contract. Live options, not trials: `_energy_floor`, `_friction_fit`, `_outlet_fit`,
     `_floodplain_relief` (parked by AW), `channel_blend`.
+  - **STATE ON THE NETWORK (AW, 2026-12-04: "Having the state held together is essential because then any
+    process module can act on it. And nothing is hidden inside a process module ... ensure that all of the
+    code follows it").** Done for the evolving channel: `z_f`, `z_t`, `b`, `h`, `_closed`, `_cut` of
+    `EvolvingChannelSolver` are properties over the segment fields `z`, `thalweg`, `b`, `h`, `no_channel`,
+    `cut_without_channel` (arrays read from them are read-only: assign whole arrays); the state is written
+    at construction and read before every step (`_take_state`; a held width is `b_engineered` as it
+    stands); where another process changed it, the solver drops what it remembered of its last step
+    (`_part`, `_fill_rate`, `_net_accepted`); `resume=True` takes up a run from the network; the flow
+    options are constructor arguments (`stability_floor`, `friction_fit`); `solve_flow` writes its results
+    as fields; `fluvtree.EvolvingChannel` is the process (front door). Tests:
+    `tests/test_state_on_the_network.py` (564 of 564 in all). STILL OFF THE NETWORK, in every solver, not
+    changed (it would move golden results or is the framework's stated rule): the BDF2 history `_zold2` of
+    the finite-volume and diffusion solvers (a change by another process between steps enters it as bed
+    velocity), and `Q`, `B`, `x` read once at binding (`solvers/base.py`: "Constant-in-time reach state";
+    re-binding the process is the way to change them). The test-only switches (see above) are still
+    private attributes. Found on the way: a held gravel channel WIDENED by 2 % from its threshold width
+    stalls the next step (the bed goes immobile); narrowed, it runs.
+  - JUNCTION LITERATURE (agent, 2026-12-04, `analysis-junction-literature/REPORT.md`; its claims are the
+    agent's): equal water level at the junction point with each tributary marched up from it is what
+    MASCARET's steady kernel, MIKE 11, D-Flow FM 1D, SWMM and Flood Modeller do; flume errors of equal
+    stage 10 to 20 % at downstream Froude 0.5 to 0.7, small below about 0.35 (Kesserwani 2008, not read);
+    the energy rule can have no solution; only HEC-RAS steady covers a transcritical network marched from
+    downstream (specific force for supercritical arrivals). AW leans to equal water level; not built.
+  - OUTLET CELL OF THE BED (agent, 2026-12-04, `analysis-outlet-cell/REPORT.md`): no code read fixes the bed
+    one reach below the last cell; SOBEK-RE alone is better than first order (extrapolated flux, free bed
+    on a half cell). Recommended: the face below the outlet node from two sections, the node's and one at
+    base level, as an interior face (second order in a stand-in problem). AW: "If anyone has a good
+    solution, I'd like to implement it". Not built.
   - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
     AW); AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
