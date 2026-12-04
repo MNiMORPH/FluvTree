@@ -2,7 +2,7 @@
 Scales of bed relief and the width delta of the Froude fade
 (docs/note-froude-fade/froude-fade.tex; figures written there).
 
-grain_kernel: the grains' part of delta against the grain backwater number
+grain_kernel, left: the grains' part of delta against the grain backwater number
 B_D = h / (D S), for a channel at 1, 2 and 4 times the Shields stress of
 incipient motion.
   delta_g = 6 sqrt(3) c_sigma (D / h)^(3/2) sqrt(c_l (1 / c_s - S)),
@@ -12,6 +12,10 @@ incipient motion.
   c_sigma = 0.5, c_l = 2, c_s = 6 (assumed here, not measured).
   At a Shields stress tau*: h / D = R tau* / S (Grant, 1997, Eq. 5, with
   R = 1.65 and tau*_cr = 0.06), so h / D = sqrt(R tau* B_D), S = sqrt(R tau* / B_D).
+grain_kernel, right: the grains' kernel K_g = delta_g^2 / delta_g^2(S -> 0)
+= 1 - c_s S = 1 - c_s (h / D) / B_D: the share of the grains' relief that lies
+between the short cutoff c_s h and the backwater length, against B_D, for
+h / D of 3, 10 and 30; dots: each depth at the threshold of motion.
 scales: the share of a relief of wavelength lambda that lies within one
 backwater length, against the backwater number B = h / (S lambda) of Shaw and
 McElroy (2016), as K = B^2 / (1 + B^2) (a shape assumed here), with the
@@ -51,7 +55,7 @@ for S in (0.03, 0.02, 0.01, 0.005, 0.003):
     print("  S %.3f: h/D %.2f, B_D %.0f, delta_g %.4f" % (S, R * TAU_CR / S, B, delta_grains(B, 1.0)))
 
 use_style(fontsize=9)
-fig, a = plt.subplots(figsize=(4.4, 3.7), constrained_layout=True)
+fig, (a, k) = plt.subplots(1, 2, figsize=(7.6, 3.7), constrained_layout=True)
 fig2, b = plt.subplots(figsize=(4.4, 3.3), constrained_layout=True)
 B = np.logspace(1.5, 5, 400)
 a.set_xscale("log"); a.set_yscale("log")
@@ -72,6 +76,21 @@ top.set_xticklabels(["0.03", "0.01", "0.003", "0.001"])
 top.set_xlabel("Slope at the threshold of motion", fontweight="bold")
 a.set_xlabel(r"Grain backwater number, $B_D = h / (D\,S)$", fontweight="bold")
 a.set_ylabel(r"Width of the fade from grains, $\delta_g$", fontweight="bold")
+
+# the grains' kernel: the share of their relief that lies in the band, against B_D
+Bk = np.logspace(0.5, 5, 600)
+k.set_xscale("log")
+k.set_xlim(Bk[0], Bk[-1]); k.set_ylim(0.0, 1.08)
+for hD, color, lw in ((30.0, "0.65", 2.0), (10.0, "0.4", 2.0), (3.0, "k", 3.0)):
+    Kg = np.maximum(1.0 - C_S * hD / Bk, 0.0)
+    k.plot(Bk, Kg, color=color, lw=lw)
+    Bt = hD ** 2 / (R * TAU_CR)                  # this depth at the threshold of motion
+    k.plot([Bt], [1.0 - C_S * hD / Bt], "o", color=color, ms=6, mec="k", mew=0.8)
+    x0 = {3.0: 45.0, 10.0: 1.6e2, 30.0: 5.0e2}[hD]
+    along(k, Bk, Kg, x0, r"$h/D = %g$" % hD, side=-1, gap=9, span=0.5 * x0, color=color if hD < 5 else "0.3",
+          fontsize=9)
+k.set_xlabel(r"Grain backwater number, $B_D = h / (D\,S)$", fontweight="bold")
+k.set_ylabel(r"Grains' kernel, $K_g = 1 - c_s S$", fontweight="bold")
 
 Bw = np.logspace(-1, 5, 400)
 b.set_xscale("log")

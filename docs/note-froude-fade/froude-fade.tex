@@ -139,6 +139,16 @@ and with Equation~\eqref{eq:delta},
   \label{eq:grains}
 \end{equation}
 
+The bracket of Equation~\eqref{eq:grains} is the leading term times a kernel between 0 and 1,
+\begin{equation}
+  K_g = \frac{\delta_g^2}{\delta_g^2\,(S \to 0)} = 1 - \frac{c_s\,h/D}{B_D} = 1 - c_s S ,
+  \label{eq:Kg}
+\end{equation}
+the share of the grains' relief that the band holds (Figure~\ref{fig:kernels}, right). It is zero where the
+backwater length is no longer than the short cutoff, $B_D \le c_s h/D$, and rises to 1 as the grain backwater
+number grows. With cutoffs that are not sharp its foot would be rounded. At the threshold of motion it is
+already 0.80 at $h/D = 3$ and 0.94 at $h/D = 10$.
+
 \textbf{Why the relative submergence leads and the slope follows.} A flat spectrum has as much variance in each
 unit of wavenumber, so the short end of the band holds nearly all of it. The short end is set by the depth, and
 with the grain's own scatter that gives $(D/h)^{3/2}$. The slope sets only the long end, where little is left: it
@@ -166,10 +176,12 @@ Slope & $h/D$ & $B_D$ & $\delta_g$ \\
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.6\textwidth]{grain_kernel.pdf}
-  \caption{The grains' kernel: the width of the fade that grains give (Equation~\ref{eq:grains}) against the
-  grain backwater number, for a channel at one, two, and four times the Shields stress of incipient motion. The
-  upper axis is the slope of the first.}
+  \includegraphics[width=\textwidth]{grain_kernel.pdf}
+  \caption{Left: the width of the fade that grains give (Equation~\ref{eq:grains}) against the grain backwater
+  number, for a channel at one, two, and four times the Shields stress of incipient motion; the upper axis is the
+  slope of the first. Right: the grains' kernel (Equation~\ref{eq:Kg}), the share of their relief that lies
+  between the short cutoff and the backwater length, for three relative submergences; the dot on each curve is
+  that depth at the threshold of motion.}
   \label{fig:kernels}
 \end{figure}
 
