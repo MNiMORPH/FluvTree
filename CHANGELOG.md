@@ -39,6 +39,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   left hanging above it.
 
 ### Added
+- A sediment supply of each channel head: the node field `Q_s_0` [m3/s],
+  written by `RiverNetwork.set_Q_s_0(Q_s_0, head=None)` (one head segment, or
+  every head), which also removes that head's slope `S0`, so that the head
+  carries one of the two. The network-wide `Q_s_0` (`from_arrays(Q_s_0=...)`)
+  stands, as before, for every head that has no supply of its own.
+  `RiverNetwork.head_node(seg)` names the head at the top of a head segment.
+  `from_arrays` takes either `S0` or `Q_s_0` (both now optional; `z_bl` and
+  one of the two are required).
 - Backwater on a channel with a flat floodplain:
   `fluvtree.hydraulics.CompoundChannelFlow` (the divided-channel method), or
   `backwater=True, floodplain=True` on `GravelBed` and `SandBed`
