@@ -163,6 +163,15 @@ is what it is with no fading (0.0200 / 0.0254 m with the fading everywhere).
 fading is what it was: the backwater at Froude 0.95 on 10-m nodes is still off
 by 0.079 (0.083). That error belongs to the shape of the fading below its
 limit (m), not to where the limit is.
+Measured 2026-12-04 (`analysis-fixed-channel/near_critical_miss.py`): all three
+forms converge there. The error is in the first nodes above base level: the
+reference backwater is over by the third node (30 m), and under the fading the
+depth there is 0.5238 m against 0.4837 m, returning to normal over the next
+several nodes. At Froude 0.95 the fading (10, 1) keeps 0.4013 of the velocity
+head and makes dE/dh 4.6906 where it is 0.0975 without it.
+
+The derivation with its test and this case, in LaTeX:
+`docs/note-stability-limit/stability-limit.tex` (and `.pdf`).
 
 **Limits of the derivation.** It is linear, about a uniform state, for a
 rectangular section in bank with alpha = 1 and Manning friction in a wide
