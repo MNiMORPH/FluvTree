@@ -20,7 +20,8 @@
 between each node and the node below it. Near and above critical flow it fails unless the velocity head is faded
 out. A.~Wickert asked (3 December 2026) whether the ratio of the cell length to the backwater length can say
 beforehand where the fading is needed. This note derives the condition, tests it against solves made before the
-derivation, and gives the fading that follows from it.
+derivation, and gives two fadings that follow from it: one that ends at the limit, and one built on the
+condition itself (Section~\ref{sec:floor}).
 
 \section{The step}
 
@@ -210,6 +211,53 @@ $m$ & $F_T$ & Solves reaching one answer, of 36 & Error of this case \\
 \end{tabular}
 \end{center}
 
+\section{The fading rebuilt on the condition}
+\label{sec:floor}
+
+Equation~\eqref{eq:condition} holds without the two assumptions of Equation~\eqref{eq:limit}. For any section
+and friction law, the step damps a departure where
+\begin{equation}
+  n(h) = \frac{\mathrm{d}E}{\mathrm{d}h} + \left(\psi(r) - \tfrac{1}{2}\right) L\,s \;>\; 0 .
+  \label{eq:n}
+\end{equation}
+Let $h^*$ be the greatest depth at which $n$ falls to a margin $\mu$. It belongs to the node: it depends on the
+section, the discharge, and the reach below, and not on the depth. Above $h^*$ the specific energy is left as it
+is. Below $h^*$ it is continued with $n = \mu$:
+\begin{equation}
+  E_\mu(h) = E(h^*) - \mu\,(h^* - h) + \int_h^{h^*} \left(\psi - \tfrac{1}{2}\right) L\,s\;\mathrm{d}h' ,
+  \qquad
+  E \rightarrow \min\left(E,\; E_\mu\right) \quad (h < h^*) .
+  \label{eq:floor}
+\end{equation}
+The specific energy and its derivative are continuous at $h^*$. Where a node has no $h^*$, as on long cells,
+nothing is changed. In \texttt{EvolvingChannelSolver} it is a trial option, off by default:
+\texttt{\_fade\_fit = ("floor", mu)}.
+
+Measured with $\mu = 0.1$ and the fitted weight on the 36 cases:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & Eq.~\eqref{eq:fade} & Eq.~\eqref{eq:floor} \\
+\midrule
+One answer, of 36; 1,000 / 100 / 10 m nodes & 36 / 36 / 36 & 36 / 36 / 36 \\
+Largest error far from breaks and jumps & 0.0363 / 0.0211 / 0.0829 & 0.0331 / 0.0249 / 0.0109 \\
+The backwater of Section~\ref{sec:near} & 0.0829 & 0.0109 \\
+Largest error at any node, 10 m nodes & 0.4302 & 0.5953 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The backwater of Section~\ref{sec:near} is solved as with no fading: its depths differ from those by
+$3.1 \times 10^{-11}$~m at most. Margins of 0.05 and 0.3 also give one answer in all 108 solves. The largest error
+at any node is at a break in slope from Froude 1.2 to Froude 2. Equation~\eqref{eq:fade} is taken with $m = 10$
+and $F_T = 1$. The output is \texttt{fade\_floor\_output.txt} in \texttt{docs/analysis-fixed-channel}.
+
+Two shapes tried before this one lost solves on 10-m nodes, each for a reason that Equation~\eqref{eq:n} names.
+A factor $\sigma$ shaped to hold $\mathrm{d}E/\mathrm{d}h$ at a floor for a fixed limit did not hold it,
+because the limit moves with the depth through $r$. The lower envelope of $E - (\psi - \tfrac{1}{2})\,L\,S$
+carries a term in $\mathrm{d}\psi/\mathrm{d}h$ that the step does not have.
+
 \section{Limits of the derivation}
 
 \begin{enumerate}
@@ -218,9 +266,10 @@ $m$ & $F_T$ & Solves reaching one answer, of 36 & Error of this case \\
         a wide channel. Over a floodplain $e$ and $s$ are other functions of the depth. The solver uses the same
         $\Psi$ there with $r = \kappa L S/h$; the seven floodplain cases of the suite pass, and the derivation
         does not cover them.
-  \item Equation~\eqref{eq:condition} is a condition on $\mathrm{d}E/\mathrm{d}h$. A fading shaped to hold
-        $\mathrm{d}E/\mathrm{d}h$ just above $-r\left(\psi - \tfrac{1}{2}\right)$ and to leave $E$ alone elsewhere
-        would not touch the flow of Section~\ref{sec:near}. It is not built.
+  \item Equation~\eqref{eq:floor} is tested on a fixed bed between fixed banks. On a mobile bed $h^*$ must be
+        found again as the banks and the width change; neither its cost nor the gap to the base model is measured.
+  \item Where a section has two ranges of depth with $n < \mu$, Equation~\eqref{eq:floor} treats the upper one.
+  \item The margin $\mu = 0.1$ is a proposal.
   \item I have not read Fread, Jin, and Lewis (1996); the form of $\sigma$ is taken from the HEC-RAS manual.
 \end{enumerate}
 
