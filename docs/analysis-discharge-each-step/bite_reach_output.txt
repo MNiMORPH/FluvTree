@@ -1,0 +1,25 @@
+== -p without_rereading
+E         comparison failed
+FAILED tests/test_discharge_each_step.py::test_a_doubled_discharge_reaches_the_faces_and_the_bed[finite-volume]
+FAILED tests/test_discharge_each_step.py::test_a_doubled_discharge_reaches_the_faces_and_the_bed[diffusion]
+FAILED tests/test_discharge_each_step.py::test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_it
+FAILED tests/test_discharge_each_step.py::test_a_wider_valley_reaches_the_storage
+FAILED tests/test_discharge_each_step.py::test_held_supply_against_held_slope_when_the_discharge_doubles
+FAILED tests/test_discharge_each_step.py::test_a_supply_set_on_the_network_between_steps_enters_at_the_next
+FAILED tests/test_discharge_each_step.py::test_a_junction_that_does_not_conserve_water_is_named
+7 failed, 1 passed in 1.22s
+== -p without_warnings
+FAILED tests/test_discharge_each_step.py::test_a_head_given_both_warns_and_the_supply_is_used
+FAILED tests/test_discharge_each_step.py::test_a_junction_that_does_not_conserve_water_is_named
+2 failed, 6 passed in 1.95s
+== -p without_supply_from_slope
+FAILED tests/test_discharge_each_step.py::test_set_supply_from_slope_is_the_transport_law_at_the_head
+1 failed, 8 passed in 1.98s
+== -p without_zero_limit
+FAILED tests/test_discharge_each_step.py::test_water_into_a_reach_with_none_below_it_is_an_error
+FAILED tests/test_discharge_each_step.py::test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none[diffusion]
+ERROR tests/test_discharge_each_step.py::test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on
+ERROR tests/test_discharge_each_step.py::test_the_result_at_a_very_small_discharge_is_the_result_at_none
+ERROR tests/test_discharge_each_step.py::test_sediment_is_conserved_with_a_tributary_switched_off
+ERROR tests/test_discharge_each_step.py::test_water_comes_back_to_a_tributary_that_had_none
+2 failed, 10 passed, 4 errors in 2.61s
