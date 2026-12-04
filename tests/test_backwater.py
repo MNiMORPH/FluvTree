@@ -293,13 +293,17 @@ def test_steps_grow_by_at_most_ten_percent():
 # The downstream boundary, and the process-level option
 # --------------------------------------------------------------------------- #
 
-def test_no_water_level_warns_and_normal_does_not():
-    with pytest.warns(BackwaterWarning, match="no downstream water level"):
-        GraduallyVariedFlow()
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        GraduallyVariedFlow("normal")
-        GraduallyVariedFlow(12.0)
+def test_the_water_level_is_the_networks_and_has_no_default():
+    rn, solver, hyd, x, x_bl = _reach(water_level="normal")
+    out = rn.outlet_node()
+    assert rn.get_node_field(out, "water_surface_bl") == "normal"      # written at binding
+    rn.set_water_surface_bl(12.0)                                       # a lake rises
+    assert hyd.water_level == 12.0
+    hyd.water_level = "normal"
+    assert rn.get_node_field(out, "water_surface_bl") == "normal"
+    rn.remove_node_field(out, "water_surface_bl")
+    with pytest.raises(ValueError, match="set_normal_flow_bl"):        # neither gives it
+        FiniteVolumeSolver(rn, solver.closure, hydraulics=GraduallyVariedFlow())
 
 
 def test_water_level_must_stand_above_the_bed_at_base_level():
@@ -321,7 +325,7 @@ def test_process_option_turns_backwater_on():
     proc.step(5 * YR, nt=2)
     assert rn.get_segment_field(0, "h")[-1] > 2.5 * H_N
     assert SandBed(net(), **kw).solver.hydraulics is None        # off by default
-    with pytest.warns(BackwaterWarning, match="no downstream water level"):
+    with pytest.raises(ValueError, match="set_normal_flow_bl"):
         SandBed(net(), backwater=True, **kw)
     with pytest.warns(BackwaterWarning, match="water_level is ignored"):
         SandBed(net(), water_level=3 * H_N, **kw)

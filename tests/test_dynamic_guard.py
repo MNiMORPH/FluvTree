@@ -42,7 +42,7 @@ def _forbid_equilibrium_relation(closure, monkeypatch):
 def _gravel_river(closure, supply_factor):
     return build_network(
         [[]], [[]], x=[X.copy()], z=[S0 * (X_BL - X)], Q=[np.full(X.size, Q)],
-        B=[np.full(X.size, B)], S0=S0, x_bl=X_BL, z_bl=0.0,
+        B=[np.full(X.size, B)], S0=S0, x_bl=X_BL, z_bl=0.0, water_surface_bl="normal",
         Q_s_0=supply_factor * float(closure.sediment_discharge(Q, S0)))
 
 
