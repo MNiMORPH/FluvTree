@@ -123,8 +123,8 @@ Confluences are taken as any other faces, with the share described above
 (tests/test_dynamic_confluence.py). Set aside for later (AW,
 2026-11-29), in the code and off: relief of the floodplain
 (``_floodplain_relief``) and the blend of a channel into its floodplain
-(``channel_blend``). Trials that failed are still here, off
-(``_switch_between_steps = False`` with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
+(``channel_blend``). Trials that failed were removed on 2026-12-04; their
+record is docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
 
@@ -340,9 +340,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # between steps and held through each solve (``_march``; AW, 2026-11-29),
         # and a step that meets a closing ends at the time forecast for it.
         # ``_closed`` is that state and ``_closed_fixed`` what a solve uses.
-        # ``_switch_between_steps = False`` is the older way: the state decided
-        # anew at every trial state of the iteration (``_advance``).
-        self._switch_between_steps = True
         self._closed_fixed = None
         self._closed = None
         self._part = None
@@ -1573,10 +1570,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     "normal flow there, but it may converge slowly or not at all, "
                     "and it places no hydraulic jump." % self.last_supercritical,
                     RuntimeWarning)
-            if self._switch_between_steps:
-                self._march(dt, tol, max_iter)
-            else:
-                self._advance(dt, tol, max_iter, 0)
+            self._march(dt, tol, max_iter)
         self._write_fields()
         self._advance_clock(int(nt) * dt)
 
@@ -2038,58 +2032,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if step == part:               # a part cut by the end of the step does not
                 part = min(2.0 * part, dt) # shorten the next step's
         self._part = part
-
-    def _advance(self, dt, tol, max_iter, depth, events=0):
-        """One step of length ``dt``, in parts where it must be.
-
-        A cell's channel is open (its floodplain balance holds) or closed (its bank
-        is held at zero: no channel). That state is decided between steps and held
-        through each solve, so that Newton's iteration never switches it (with
-        ``_switch_between_steps``; otherwise it is decided at every trial state and
-        nothing below applies). An open
-        channel that would pass below zero within the step ends a
-        shorter step at the time it arrives there (forecast by interpolation over
-        the step just tried), and is closed from then on; a closed cell whose
-        floodplain balance says its channel would deepen is opened for the next
-        step."""
-        Hs = 0.0
-        switch = self._switch_between_steps
-        if switch and self._closed is None:
-            self._closed = (self.z_f - self.z_t) <= Hs * (1.0 + 1e-9)
-        self._closed_fixed = self._closed.copy() if switch else None
-        H0 = self.z_f - self.z_t
-        zt, zf, h, b, ok, norm = self._newton(dt, tol, max_iter)
-        if not ok and depth < 12:
-            self._advance(0.5 * dt, tol, max_iter, depth + 1, events)
-            self._advance(0.5 * dt, tol, max_iter, depth + 1, events)
-            return
-        if not ok:
-            warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
-                          "result may be under-converged." % (tol, norm),
-                          RuntimeWarning)
-        if ok and switch and events < 60:
-            H1 = zf - zt
-            low = ~self._closed & (H1 < Hs - 1e-9)       # an open channel below zero
-            if low.any():
-                near = low & (H0 - Hs < 1e-4)
-                self.last_events += 1
-                if near.any():                           # at zero already: closed
-                    self._closed = self._closed | near
-                    self._advance(dt, tol, max_iter, depth, events + 1)
-                    return
-                first = 0.98 * dt * float(np.min((H0[low] - Hs) / (H0[low] - H1[low])))
-                self._advance(first, tol, max_iter, depth, events + 1)
-                self._advance(dt - first, tol, max_iter, depth, events + 1)
-                return
-        self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
-        self.last_substeps += 1
-        self.last_substep_lengths.append(dt)
-        if ok and switch:
-            H1 = zf - zt
-            newly = ~self._closed & (H1 - Hs < 1e-4) & (H1 < H0)    # arrived, still filling
-            reopen = self._closed & (self._F_accepted < 0)          # would deepen
-            self._closed = (self._closed | newly) & ~reopen
-        self._finish_step()
 
     def _width(self, h, H, b, b_old, dt):
         """The width at the end of the step: held (``width="fixed"``), by the
