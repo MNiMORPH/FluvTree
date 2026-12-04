@@ -261,6 +261,15 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       rough one and is superseded). AW's goal: kernels for several scales (grains, bedforms, bars) with
       a smooth passage among them; the note states the sum in variances and leaves the kernels' shapes
       underived. Literature read by an agent, not by me. NOT BUILT, NOT TESTED.
+    - FADE LENGTH (AW asked, 2026-12-05; `analysis-froude-fade/fade_length.py` and output): delta is a
+      width in 1 - Fr^2, not a distance (AW: "my conceptual error"). The distance over which a profile
+      crosses the band is L_fade = (2/9) delta^2 h / dS (dS: bed slope less friction slope there;
+      checked numerically, within 7 % for delta up to 0.1): a fraction (2/9) delta^2 of the backwater
+      length. Grains alone, threshold of motion: L_fade / D = 2 (D/h)^3 B_D (1 - 6 S): 5.0, 1.9, 0.6
+      grain diameters at slopes of 0.03, 0.01, 0.003, all shorter than the short cutoff of 6 depths that
+      the estimate of delta_g assumes, so it is not self-consistent there (the fade in physical space is
+      then no shorter than a few depths). Also `collapse.py` (delta_g against h/D: one line for any
+      Shields stress) and `relief.py` (the grain relief felt, zeta_rms / D).
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
