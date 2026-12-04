@@ -77,20 +77,31 @@ class RiverNetwork(object):
 
     @classmethod
     def from_arrays(cls, upstream_segment_IDs, downstream_segment_IDs,
-                    x, z, Q, B, S0, x_bl, z_bl, Q_s_0=None, water_surface_bl=None):
+                    x, z, Q, B, S0=None, x_bl=None, z_bl=None, Q_s_0=None,
+                    water_surface_bl=None):
         """
         Construct a network from explicit per-segment arrays and boundary values.
 
         The topology comes from the upstream/downstream ID lists (as in
         :meth:`from_segment_lists`); ``x, z, Q, B`` are per-segment interior arrays
-        stamped onto the edges, and ``S0`` (a scalar applied at every channel head,
-        or one value per head in ascending head-segment-ID order), ``x_bl``/``z_bl``
-        (outlet base level), and optional network-level ``Q_s_0`` set the boundaries.
+        stamped onto the edges; ``x_bl``/``z_bl`` set base level at the outlet
+        (``x_bl`` may be left out: one node spacing below the last node). Each
+        channel head takes one boundary: a slope ``S0`` (a scalar applied at
+        every channel head, or one value per head in ascending head-segment-ID
+        order), or a sediment supply ``Q_s_0`` [m3/s], the network's, which
+        stands for every head that carries no supply of its own (see
+        :meth:`set_Q_s_0`). Given both, a head is overconstrained: the supply is
+        used, and the solvers say so (:class:`OverconstrainedHeadWarning`).
 
         This is the *explicit* constructor: the caller provides the values. Synthetic
         networks belong in ``fluvtree.generate``, DEM/measured loading in an ``io``
         layer -- see docs/DESIGN-structure-and-naming.md.
         """
+        if z_bl is None:
+            raise TypeError("from_arrays needs z_bl, the bed elevation at base level")
+        if S0 is None and Q_s_0 is None:
+            raise TypeError("from_arrays needs a boundary at the channel heads: a "
+                            "slope S0 or a sediment supply Q_s_0")
         rn = cls.from_segment_lists(upstream_segment_IDs, downstream_segment_IDs)
         for i, s in enumerate(rn.segment_ids):
             # copy, so the graph holds independent arrays: guards against a caller
@@ -101,15 +112,17 @@ class RiverNetwork(object):
             rn.set_segment_field(s, "Q", np.array(Q[i], dtype=float))
             rn.set_segment_field(s, "B", np.array(B[i], dtype=float))
         heads = sorted(rn.head_segments())
-        try:
-            iter(S0)
-            S0_per_head = list(S0)
-        except TypeError:
-            S0_per_head = [S0] * len(heads)
-        for head, _S0 in zip(heads, S0_per_head):
-            rn.set_node_field(rn.edge_of(head)[0], "S0", _S0)
+        if S0 is not None:
+            try:
+                iter(S0)
+                S0_per_head = list(S0)
+            except TypeError:
+                S0_per_head = [S0] * len(heads)
+            for head, _S0 in zip(heads, S0_per_head):
+                rn.set_node_field(rn.edge_of(head)[0], "S0", _S0)
         outlet = rn.edge_of(rn.mouth_segments()[0])[1]
-        rn.set_node_field(outlet, "x_bl", x_bl)
+        if x_bl is not None:
+            rn.set_node_field(outlet, "x_bl", x_bl)
         rn.set_node_field(outlet, "z_bl", z_bl)
         if Q_s_0 is not None:
             rn.graph.graph["Q_s_0"] = Q_s_0
@@ -221,6 +234,27 @@ class RiverNetwork(object):
     def remove_node_field(self, node, name):
         """Remove the scalar ``name`` from junction ``node``."""
         del self.graph.nodes[node][name]
+
+    # ------------------------------------------------------------------ #
+    # Channel heads: a sediment supply or a slope
+    # ------------------------------------------------------------------ #
+
+    def head_node(self, seg):
+        """The channel head at the top of head segment ``seg``."""
+        if seg not in self.head_segments():
+            raise ValueError("segment %r does not start at a channel head" % (seg,))
+        return self.edge_of(seg)[0]
+
+    def set_Q_s_0(self, Q_s_0, head=None):
+        """Sediment supply [m3/s] at the channel head of head segment ``head``
+        (default: every head), as the node field ``Q_s_0``. The head then
+        carries a supply and not a slope: its field ``S0``, if any, is removed.
+        Read by the solvers before every step."""
+        heads = sorted(self.head_segments()) if head is None else [head]
+        for seg in heads:
+            node = self.head_node(seg)
+            self.set_node_field(node, "Q_s_0", float(Q_s_0))
+            self.graph.nodes[node].pop("S0", None)
 
     # ------------------------------------------------------------------ #
     # Base level: the boundary at the outlet
