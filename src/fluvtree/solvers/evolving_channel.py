@@ -124,7 +124,7 @@ Confluences are taken as any other faces, with the share described above
 2026-11-29), in the code and off: relief of the floodplain
 (``_floodplain_relief``) and the blend of a channel into its floodplain
 (``channel_blend``). Trials that failed are still here, off
-(``_narrowing_fade_power``, ``_narrowing_explicit``,
+(``_narrowing_explicit``,
 ``_width_substeps``, ``_velocity_head_factor``, ``_switch_between_steps = False``
 with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
@@ -334,10 +334,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
-        # A trial, off (docs/analysis-gravel-threshold/DIAGNOSIS.md: it did not
-        # lower the count of failed solves): narrowing fading towards the least
-        # width with this power.
-        self._narrowing_fade_power = 0.0
         # A trial (docs/analysis-doublemanning-irregularity): relief of the
         # floodplain, its elevations spread evenly over this height [m] above and
         # below the bank top (0: a flat floodplain).
@@ -812,9 +808,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             * self._bank_excess(tau_beta)                   # per unit k_w
         narrowing = (q_bed - c._unit_sediment_discharge(
             R_c / (1.0 + c.epsilon), S_c)) / (4.0 * (1.0 - self.lambda_p) * Hb)
-        if self._narrowing_fade_power:     # nothing is left to narrow at the least width
-            narrowing = narrowing * np.maximum(
-                1.0 - (self._least_width(Hp) / b) ** self._narrowing_fade_power, 0.0)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         if self.channel_blend:
             dbdt = chi * dbdt
