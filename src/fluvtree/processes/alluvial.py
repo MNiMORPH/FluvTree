@@ -60,9 +60,13 @@ class DiffusionProcess(Process):
     Parameters
     ----------
     network : RiverNetwork, optional
-        Canonical network carrying ``x, z, Q, B`` (edges) and ``S0`` (head nodes),
-        ``x_bl``/``z_bl`` (outlet node); optional ``Q_s_0`` (graph attribute). Omit
-        to bind later via a :class:`FluvTree` model or :class:`Scheduler`.
+        Canonical network carrying ``x, z, Q, B`` (edges), at each head node a
+        slope ``S0`` or a supply ``Q_s_0`` (or the network-level ``Q_s_0``, a
+        graph attribute, for every head), and ``x_bl``/``z_bl`` (outlet node);
+        all read before every step. Unconfined (GRLP's form) a supply is the
+        head slope that passes it at the step's discharge; confined, a supply
+        enters as a flux. Omit to bind later via a :class:`FluvTree` model or
+        :class:`Scheduler`.
     closure : TransportClosure
         The physics (e.g. ``GravelClosure`` or ``SandClosure``).
     valley_confined : bool, optional
@@ -114,7 +118,7 @@ class DiffusionProcess(Process):
         written for the self-formed channel's flux.
     """
 
-    reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "b_engineered")
+    reads = ("x", "z", "Q", "B", "S0", "Q_s_0", "x_bl", "z_bl", "b_engineered")
     #: ``b`` and ``wall_bound`` are written when the river is confined by its valley
     #: ``h`` and ``water_surface`` are written with ``backwater``
     writes = ("z", "b", "wall_bound", "h", "water_surface")
@@ -188,6 +192,21 @@ class DiffusionProcess(Process):
                                              hydraulics=self._hydraulics)
         else:
             self.solver = DiffusionSolver(self.network, self.closure)
+
+    def set_supply_from_slope(self, S0, head=None):
+        """Give the channel head of head segment ``head`` (default: every
+        head) the sediment supply that the slope ``S0`` passes under normal
+        flow at the discharge it now carries (the solver's own conversion,
+        :meth:`~fluvtree.solvers.base.LongProfileSolver.supply_from_slope`),
+        once, and write it to the network as that head's ``Q_s_0``
+        (:meth:`~fluvtree.network.RiverNetwork.set_Q_s_0`, which removes the
+        head's ``S0``). The supply is then held as the discharge changes.
+        Returns the supplies, head segment -> [m3/s]."""
+        self._require_bound()
+        supplies = self.solver.supply_from_slope(S0, head)
+        for seg, Q_s_0 in supplies.items():
+            self.network.set_Q_s_0(Q_s_0, head=seg)
+        return supplies
 
     def _static_source_rate(self):
         """Sum the static per-node forcings (uplift + distributed source/sink) into
