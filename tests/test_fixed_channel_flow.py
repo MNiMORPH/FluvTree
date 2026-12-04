@@ -131,3 +131,61 @@ def test_the_fading_that_ends_at_the_stability_limit_loses_no_case(dx):
         if (name, dx) not in KNOWN:
             err = np.abs(ha - ref) / ref
             assert (err[far].max() if far.any() else err.max()) < TOL_FAR[dx], name
+
+
+FLOOR = ("floor", 0.1)
+
+
+def _stability_quantity(s, f):
+    """n = dE/dh + (psi(r) - 1/2) L s at the depths ``f`` times the solver's
+    own, with the solver's specific energy: the step from the node below damps
+    a departure of the depth where n > 0 (docs/note-stability-limit)."""
+    H = s.z_f - s.z_t
+    h = f * s.h
+    d = 1e-6 * h
+    dE = (s._section(h + d, H, s.b)["E"] - s._section(h - d, H, s.b)["E"]) / (2.0 * d)
+    return dE + s._floor_parts(h, np.maximum(H, 0.0), s.b)[1]
+
+
+def test_the_floor_holds_the_stability_quantity_at_its_margin():
+    # Reads the quantity the option acts on. Froude 1.3 on 10-m nodes: without
+    # the option n is negative over a range of depths; with it n is the margin
+    # there, and the specific energy above that range is untouched.
+    s, x = C.solver(C.CASES["U_Fr1.3"], 10.0)
+    s._friction_fit = FIT
+    factors = (0.5, 0.8, 1.0, 1.1, 1.2, 1.5, 2.5)
+    assert min(_stability_quantity(s, f).min() for f in factors) < -0.4
+    H = s.z_f - s.z_t
+    plain = s._section(1.5 * s.h, H, s.b)["E"]
+    s._fade_fit = FLOOR
+    assert min(_stability_quantity(s, f).min() for f in factors) > FLOOR[1] - 1e-4
+    assert np.allclose(_stability_quantity(s, 1.0), FLOOR[1], atol=1e-4)
+    assert np.array_equal(s._section(1.5 * s.h, H, s.b)["E"], plain)
+
+
+def test_the_floor_leaves_long_cells_alone():
+    # on 1,000-m nodes n > 0 at every depth: no node has a depth h*
+    s, x = C.solver(C.CASES["U_Fr1.3"], 1000.0)
+    s._friction_fit = FIT
+    H = np.maximum(s.z_f - s.z_t, 0.0)
+    assert not s._floor_depth(H, s.b, FLOOR[1])[0].any()
+
+
+@pytest.mark.parametrize("dx", [1000.0, 100.0, 10.0])
+def test_the_floor_loses_no_case(dx):
+    for name in C.CASES:
+        ((ha, oka), (hb, okb)), ref, far = solve(name, dx, None, FIT, FLOOR)
+        assert oka and okb and np.max(np.abs(ha - hb)) < 1e-6, name
+        err = np.abs(ha - ref) / ref
+        tol = 0.012 if (name, dx) in KNOWN else TOL_FAR[dx]
+        assert (err[far].max() if far.any() else err.max()) < tol, name
+
+
+def test_the_floor_does_not_touch_a_backwater_below_critical_flow():
+    # the case the fading (10, 1) misses: Froude 0.95 on nodes that resolve it
+    name, dx = next(iter(KNOWN))
+    ((h, _), _), ref, _ = solve(name, dx, None, FIT, FLOOR)
+    ((h0, _), _), _, _ = solve(name, dx, None, FIT)
+    ((h1, _), _), _, _ = solve(name, dx, FADE, FIT)
+    assert np.max(np.abs(h - h0)) < 1e-8               # as with no fading at all
+    assert np.max(np.abs(h1 - ref) / ref) > 0.05       # and the fading is off there
