@@ -226,8 +226,11 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       be a good diagnostic but is usually bad in a model: nature likes to bend rules."): `_system` no
       longer returns no residual where the energy line rises across a face. Measured before and after
       (`analysis-energy-refusal/`): it fired in 2 to 4 of 128 to 846 calls of `_system` in three
-      mobile-bed runs; results differ by at most 9e-11 m (bed) and 2e-9 m (width); 582 tests pass. The
-      other refusal still stands: a negative sediment load at a face (`_refuse_negative_loads`).
+      mobile-bed runs; results differ by at most 9e-11 m (bed) and 2e-9 m (width). The other refusal (a
+      negative sediment load at a face, `_refuse_negative_loads`) and the old face rule that needed it
+      ("upwind2", with `_face_log`) are removed too (AW: "Yes and yes. Streamlining is good"): the
+      default rule "law" carries ratios and cannot give a negative load. 579 tests pass (three tests
+      of the old rule went; five now read the rule "law").
     - AGREED WITH AW (2026-12-05), not built: ONE "section below" for every node, used by its flow
       equation and by its sediment face (along a reach the next node's; at a tributary's end the
       tributary's own channel and discharge under the trunk's water surface; at the outlet what base
