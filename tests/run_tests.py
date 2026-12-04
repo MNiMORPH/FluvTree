@@ -57,7 +57,7 @@ SUBSETS = {
                "test_compound_backwater.py")),
     "fixed-channel": (
         "steady flow over a fixed bed between fixed banks, across Froude number and geometry",
-        _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_backwater.py",
+        _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_solve_flow.py", "test_backwater.py",
                "test_compound_backwater.py", "test_golden_flow.py")),
     "flow": ("the flow alone: backwater, divided channel, outside models",
              _named("test_backwater.py", "test_compound_backwater.py", "test_debord.py",
