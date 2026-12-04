@@ -155,6 +155,30 @@ def _fitted_psi(r):
     return psi, dpsi
 
 
+def _state_field(name, kind=float, optional=False):
+    """A property of the solver that is the segment field ``name`` of its
+    network: read as one array over the solver's nodes, written back segment
+    by segment. ``optional``: None where the network does not carry it yet."""
+    def get(self):
+        try:
+            parts = [self.network.get_segment_field(s, name) for s in self._segs]
+        except KeyError:
+            if optional:
+                return None
+            raise AttributeError("the network does not carry the field %r" % name) from None
+        out = np.concatenate([np.asarray(p, kind) for p in parts])
+        out.flags.writeable = False
+        return out
+
+    def put(self, values):
+        values = np.asarray(values, kind)
+        for si, seg in enumerate(self._segs):
+            sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
+            self.network.set_segment_field(seg, name, values[sl].copy())
+
+    return property(get, put)
+
+
 class EvolvingChannelSolver(FiniteVolumeSolver):
     """
     Thalweg and floodplain as two stores of bed material, with an exchange by lateral
@@ -266,6 +290,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     ``Q_s_channel`` are written to the network.
     """
 
+    # The state lives on the network, as segment fields; the solver keeps none
+    # of it. These names read the fields (all segments, in the solver's node
+    # order; the arrays cannot be written in place) and write them.
+    z_f = _state_field("z")                              # floodplain elevation [m]
+    z_t = _state_field("thalweg")                        # thalweg elevation [m]
+    b = _state_field("b")                                # channel width [m]
+    h = _state_field("h")                                # flow depth over the thalweg [m]
+    _closed = _state_field("no_channel", bool, optional=True)     # cells with no channel
+    _cut = _state_field("cut_without_channel", optional=True)     # lowering of a cell with none so far [m]
+
     def __init__(self, network, closure, Xi, k_w=None, k_n=None, water_level="normal",
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
@@ -341,7 +375,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # and a step that meets a closing ends at the time forecast for it.
         # ``_closed`` is that state and ``_closed_fixed`` what a solve uses.
         self._closed_fixed = None
-        self._closed = None
         self._part = None
         # There is no seed (AW, 2026-11-29). A cell with no channel is one surface.
         # A channel is erased when it has filled, when it is as wide as its valley,
@@ -351,7 +384,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the last call of ``evolve``'s step.
         self.last_births = 0
         self.last_erased = 0
-        self._cut = None                   # lowering of each channel-less cell so far
         # After a channel is cut or erased between two parts of a step, the flow
         # is solved alone on the new bed (``_flow_only``), so that the next solve
         # starts from depths that carry the discharge (AW, 2026-11-30). False:
@@ -437,6 +469,36 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         heads = self._fd[self._head]
         np.add.at(self._supply, heads, self._head_supply(self._Bn[self._fwa])[self._head])
         self._read_initial_channel()
+        # which cells have no channel is found anew at the first step, not
+        # taken from a run that this network carried before
+        for seg in self._segs:
+            for name in ("no_channel", "cut_without_channel"):
+                try:
+                    self.network.remove_segment_field(seg, name)
+                except KeyError:
+                    pass
+        self._write_fields()
+        self._seen = self._state_bytes()
+
+    def _state_bytes(self):
+        """The state as it stands on the network, to tell whether another
+        process has changed it since this solver last wrote it."""
+        return tuple(None if a is None else a.tobytes() for a in
+                     (self.z_f, self.z_t, self.b, self.h, self._closed, self._cut))
+
+    def _take_state(self):
+        """Before a step: the state is the network's, whoever wrote it last.
+        With ``width="fixed"`` the width is the segment field of the imposed
+        width as it now stands. Where the state is not what this solver last
+        wrote, what it remembered of its last step (the length of the part it
+        took, the forecast of a channel filling) is dropped."""
+        if self.width == "fixed":
+            self.b = np.concatenate([np.asarray(
+                self.network.get_segment_field(s, IMPOSED_WIDTH_FIELD), float)
+                for s in self._segs])
+            self._check_width(self.b)
+        if self._state_bytes() != self._seen:
+            self._part = self._fill_rate = self._net_accepted = None
 
     # ------------------------------------------------------------------ #
     # Initial state
@@ -1509,6 +1571,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # The two bounds of the channel are part of the solve: the width in
         # ``_width``, the bank height in the floodplain's row of ``_system``.
         told = False
+        self._take_state()
         for _ in range(int(nt)):
             self.last_substeps = 0
             self.last_substep_lengths = []
@@ -1530,6 +1593,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     RuntimeWarning)
             self._march(dt, tol, max_iter)
         self._write_fields()
+        self._seen = self._state_bytes()
         self._advance_clock(int(nt) * dt)
 
     def _energy_atoms(self, kind, psi=None, steps=None):
@@ -1803,6 +1867,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         The two options act in this solve alone: :meth:`evolve` is as it was.
         """
+        self._take_state()
         saved = self._energy_floor, self._friction_fit, self._outlet_fit
         self._energy_floor, self._friction_fit = stability_floor, friction_fit
         self._outlet_fit = friction_fit is not None
@@ -1831,6 +1896,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if store:
             self.h = h.copy()
             self._write_fields()
+            self._seen = self._state_bytes()
         return dict(h=h, water_surface=self.z_t + h, velocity=u, friction_slope=S_f,
                     energy_head=self.z_t + E, froude=u / np.sqrt(self.g * A / top),
                     overbank=y > 0, supercritical=falls, floored=floored)
@@ -1883,6 +1949,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 if born.size:
                     S = self._section(self.h, self.z_f - self.z_t, self.b)["S"]
                     zt, zf, h, b = (a.copy() for a in (self.z_t, self.z_f, self.h, self.b))
+                    cut, closed = self._cut.copy(), self._closed.copy()
                     for j in born:
                         nucleus = self._nucleus(j, S[j])
                         if nucleus is None:
@@ -1891,9 +1958,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         # channel holds (AW, 2026-11-29: "the area associated with
                         # the amount of material that's eroded"): a floor that
                         # only wavers between cutting and filling forms none
-                        if self._cut[j] < nucleus[0] * nucleus[1] / B[j]:
+                        if cut[j] < nucleus[0] * nucleus[1] / B[j]:
                             continue
-                        self._cut[j] = 0.0
+                        cut[j] = 0.0
                         H, b[j], _ = nucleus
                         surface = zt[j] + h[j]
                         zf[j] += H * b[j] / B[j]
@@ -1903,10 +1970,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         # downstream (the depth of the scan, normal flow at the
                         # cell's friction slope, can stand below its neighbors')
                         h[j] = surface - zt[j]
-                        self._closed[j] = False
+                        closed[j] = False
                         self.last_births += 1
                         self.last_events += 1
                     self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
+                    self._cut, self._closed = cut, closed
                     self._fill_rate = None
                     if self.last_births:
                         self._settle_flow()
