@@ -413,7 +413,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # coefficient a_u; 1: all from the cell above).
         self._face_rule = "law"
         self._face_upwind = 0.5
-        self._allow_rising_energy = False
         # A second-order face from three cells: ``_face_rule = "law"`` (the
         # transport law applied at the face to the width, hydraulic radius and
         # slope carried there, the floodplain's depth carried as a difference),
@@ -1292,12 +1291,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         i, dn, L = self._inn, self._down[self._inn], self._Ldown
         level = zt + s["E"]                                # energy line at the centers
         S_face = self._face_slope(zt, s)
-        # no flow up the energy line (a face section could not carry the discharge;
-        # ``_allow_rising_energy``, a trial for the cells' own capacities, which
-        # ask nothing of that slope: it let the centered form run on to an
-        # energy line that rises at the outlet, 2026-12-02)
-        if not np.all(S_face > 0) and not (self._allow_rising_energy
-                                           and self._face_rule != "section"):
+        # no flow up the energy line (a face section could not carry the discharge)
+        if not np.all(S_face > 0):
             return None, s, None
         sf, dF = self._faces(h, H, b, s, S_face, d if jacobian else None)
         # nor a negative load at a face: the three-cell face can give one at a
