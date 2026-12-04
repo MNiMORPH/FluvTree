@@ -2,7 +2,7 @@
 Scales of bed relief and the width delta of the Froude fade
 (docs/note-froude-fade/froude-fade.tex; figures written there).
 
-Left: the grains' part of delta against the grain backwater number
+grain_kernel: the grains' part of delta against the grain backwater number
 B_D = h / (D S), for a channel at 1, 2 and 4 times the Shields stress of
 incipient motion.
   delta_g = 6 sqrt(3) c_sigma (D / h)^(3/2) sqrt(c_l (1 / c_s - S)),
@@ -12,7 +12,7 @@ incipient motion.
   c_sigma = 0.5, c_l = 2, c_s = 6 (assumed here, not measured).
   At a Shields stress tau*: h / D = R tau* / S (Grant, 1997, Eq. 5, with
   R = 1.65 and tau*_cr = 0.06), so h / D = sqrt(R tau* B_D), S = sqrt(R tau* / B_D).
-Right: the share of a relief of wavelength lambda that lies within one
+scales: the share of a relief of wavelength lambda that lies within one
 backwater length, against the backwater number B = h / (S lambda) of Shaw and
 McElroy (2016), as K = B^2 / (1 + B^2) (a shape assumed here), with the
 ranges of B that their 2014 abstract reports for avulsions (about 1),
@@ -51,7 +51,8 @@ for S in (0.03, 0.02, 0.01, 0.005, 0.003):
     print("  S %.3f: h/D %.2f, B_D %.0f, delta_g %.4f" % (S, R * TAU_CR / S, B, delta_grains(B, 1.0)))
 
 use_style(fontsize=9)
-fig, (a, b) = plt.subplots(1, 2, figsize=(7.6, 3.5), constrained_layout=True)
+fig, a = plt.subplots(figsize=(4.4, 3.7), constrained_layout=True)
+fig2, b = plt.subplots(figsize=(4.4, 3.3), constrained_layout=True)
 B = np.logspace(1.5, 5, 400)
 a.set_xscale("log"); a.set_yscale("log")
 a.set_xlim(B[0], B[-1]); a.set_ylim(0.003, 3.0)
@@ -85,10 +86,12 @@ for name, lo, hi, y in ranges:
                ha="right" if left else "left", va="center", fontsize=9)
 b.annotate("", (6.0e3, 0.62), (2.0e3, 0.62), arrowprops=dict(arrowstyle="->", color="0.55", lw=1.5))
 b.set_xlabel(r"Backwater number of the relief, $B_\lambda = h / (S\,\lambda)$", fontweight="bold")
-b.set_ylabel("Share within one backwater length", fontweight="bold")
+b.set_ylabel(r"Weight of the relief, $K_\mathrm{long}$", fontweight="bold")
 
-if check_figure is not None:
-    print("figure check: %d problem(s)" % len(check_figure(fig, pad_px=3)))
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "note-froude-fade")
-fig.savefig(os.path.join(out, "kernels.pdf"))
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kernels.png"), dpi=200)
+here = os.path.dirname(os.path.abspath(__file__))
+out = os.path.join(here, "..", "note-froude-fade")
+for f, name in ((fig, "grain_kernel"), (fig2, "scales")):
+    if check_figure is not None:
+        print("figure check, %s: %d problem(s)" % (name, len(check_figure(f, pad_px=3))))
+    f.savefig(os.path.join(out, name + ".pdf"))
+    f.savefig(os.path.join(here, name + ".png"), dpi=200)

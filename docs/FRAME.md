@@ -250,7 +250,7 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       above 1 at low Froude and an energy shift at every depth). It settles the shallow-trunk problem
       only. NOT BUILT.
     - NOTE ON THE FADE AND THE GRAIN BACKWATER NUMBER (AW asked, 2026-12-05):
-      `note-froude-fade/froude-fade.tex` and `.pdf` (6 pages; figures `fade.pdf`, `kernels.pdf` from
+      `note-froude-fade/froude-fade.tex` and `.pdf` (6 pages; figures `fade.pdf`, `grain_kernel.pdf`, `scales.pdf` from
       `analysis-froude-fade/fade.py`, `kernels.py`). B_D = h / (D S), AW's group (the backwater length in
       grain diameters), named there the "grain backwater number" (my proposal for the name; a member of
       Shaw and McElroy's B_w = H / (S lambda)). The smoothing (x + delta)^2 / (4 delta) is the mean of the
