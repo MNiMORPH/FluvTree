@@ -533,7 +533,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the mean of the two cells). Where a cell has not exactly one cell
         # above it (a head, a confluence), a is taken as b.
         self._face_kappa = 0.0
-        self._refuse_negative_loads = True
         self._face_log = False
         self._face_ratio = "bounded_width"          # of the rule "law": "power" | "bounded" | "bounded_width" (the widths alone)
         self._face_log_floor = 1e-12
@@ -1483,17 +1482,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the flow equation itself brings it down)
         S_face = self._face_slope(zt, s)
         sf, dF = self._faces(h, H, b, s, S_face, d if jacobian else None)
-        # nor a negative load at a face: the three-cell face can give one at a
-        # trial state where the capacity falls by orders of magnitude from one
-        # cell to the next (gravel near its threshold of motion); the solve
-        # then takes a shorter step towards that state (AW, 2026-12-02)
-        # (the whole load; the channel's and the floodplain's apart only where
-        # they are used apart, under the Rouse partition)
-        if self._refuse_negative_loads and (
-                np.any(sf["Qc"] + sf["Qf"] < 0) or (
-                    self.sediment_partition != "capacity"
-                    and (np.any(sf["Qc"] < 0) or np.any(sf["Qf"] < 0)))):
-            return None, s, None
         a = self._arriving(sf, s["share"])
         Q_in, Qf_in = a["Q_in"], a["Qf_in"]
         back, keep, leaves, capped, out = (a[k] for k in (
@@ -2309,8 +2297,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     raise RuntimeError(
                         "the evolving-channel solver cannot leave its present state: "
                         "at every length of step down to %.3g s the first trial state "
-                        "is refused (a negative sediment load at a face, or a width "
-                        "with no value)." % step)
+                        "has no value (a width that the width equation cannot "
+                        "give)." % step)
                 warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
                               "result may be under-converged." % (tol, norm),
                               RuntimeWarning)
