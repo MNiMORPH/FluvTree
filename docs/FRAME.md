@@ -134,6 +134,18 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     no written BMI intent for FluvTree (BMI is in the TerraPIN coupling note); the written contract is
     read-fields/write-fields processes without state (`fluvtree-engine-architecture.md`), which
     `EvolvingChannelSolver` does not honor (state on the solver, no Process, private switches).
+  - INTERFACE (AW, 2026-12-04): "ideally ... something that looks like my coding style, and then have
+    something that is CSDMS/BMI compliant. If this is too great a leap, at very least ... our prior method
+    for managing inputs and outputs", which he then named: "the read field, write field contract".
+    Checked the same day: his style is in SRLP (`~/models/SRLP/srlp/srlp.py`), pre-AI GRLP (dd3b923) and
+    `~/models/model-template` (README says where each convention came from): one class, `__init__()` with
+    no arguments listing every state attribute with units, one `set_*` per input, `compute_*` for derived
+    quantities, `initialize / update / run / finalize`, state read off attributes. gFlex adds a YAML file in
+    sections (mode, parameter, input, output, numerical) and `gflex/bmi.py`, a BMI v2 wrapper whose
+    `initialize(config_file)` reads it. FluvTree's ports (2026-07-29 on) were NOT in that style from the
+    start: constructor keywords, Process classes, fields on the network. Proposed order, not started:
+    (1) field contract in EvolvingChannelSolver + a Process; (2) a front class in his style over the
+    network; (3) YAML as gFlex; (4) BMI wrapper as gFlex.
   - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
     AW); AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
