@@ -9,6 +9,8 @@ evolving-channel solver's flow-only solve (`_flow_only`, width held):
     fade       `_inertia_fade = (10, 1)`, or (m, F_T) from the environment: FADE=m,F_T
     fit        `_friction_fit = 10/3`
     both       the two together
+FADEFIT=limit, FADEFIT=<number> or FADEFIT=floor:<mu> in the environment sets
+the trial option `_fade_fit` ("limit", the number, or ("floor", mu)).
 
 against the reference of tests/golden/mixed_regime_reference.npz (the method
 of HEC-RAS for mixed flow on 2-m nodes; not an outside model).
@@ -55,7 +57,9 @@ def score(name, dx, fade, fit):
     s._inertia_fade, s._friction_fit = fade, fit
     s._outlet_fit = True              # the reach to base level as the others
     if os.environ.get("FADEFIT"):     # trial: the fading by cell length over backwater length
-        s._fade_fit = "limit" if os.environ["FADEFIT"] == "limit" else float(os.environ["FADEFIT"])
+        v = os.environ["FADEFIT"]     # limit | floor:mu | number
+        s._fade_fit = "limit" if v == "limit" else ("floor", float(v[6:])) if v[:6] == "floor:" \
+            else float(v)
     start, out = s.h.copy(), []
     for f in (1.0, 1.3):
         s.h = f * start
@@ -79,6 +83,9 @@ def one(name):
 if __name__ == "__main__":
     print(__doc__)
     print("fade: m %g, F_T %g" % FADE)
+    if os.environ.get("FADEFIT"):
+        print("FADEFIT=%s: `_fade_fit` set in all four settings; with floor:mu the fading (m, F_T) is "
+              "not used, and 'fit' and 'both' are the same solve" % os.environ["FADEFIT"])
     with Pool(8) as pool:
         res = dict(pool.map(one, list(C.CASES)))
     for name in C.CASES:
