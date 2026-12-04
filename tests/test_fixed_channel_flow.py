@@ -7,7 +7,7 @@ discharge), each on nodes 1,000, 100 and 10 m apart.
 
 Under test: the flow-only solve of the evolving-channel solver with its width
 held, with the two trial options that this flow needs (off by default):
-``_fade_fit = ("floor", 0.1)`` and ``_friction_fit = 10 / 3`` (AW, 2026-12-04:
+``_energy_floor = 0.1`` and ``_friction_fit = 10 / 3`` (AW, 2026-12-04:
 the floor is the fading of this suite; docs/note-stability-limit).
 
 What each test reads is what the flow solve sets, the depth at every node:
@@ -37,7 +37,7 @@ import mixed_regime_cases as C
 
 with np.load(os.path.join(os.path.dirname(__file__), "golden", "mixed_regime_reference.npz")) as _f:
     REF = {k: _f[k] for k in _f.files}
-FADE, FIT = (10.0, 1.0), 10.0 / 3.0
+FIT = 10.0 / 3.0
 TOL_FAR = {1000.0: 0.05, 100.0: 0.03, 10.0: 0.01}
 TOL_ALL = 0.65
 # A backwater at Froude 0.95 that is two 10-m cells long: off by 0.0109 with
@@ -45,11 +45,10 @@ TOL_ALL = 0.65
 # taken 60 % of the velocity head there and was off by 0.083
 # (docs/analysis-fixed-channel/near_critical_miss_output.txt).
 NEAR_CRITICAL = {("L_Fr0.95_high", 10.0): 0.012}
-KNOWN = set(NEAR_CRITICAL)
-FLOOR = ("floor", 0.1)
+FLOOR = 0.1
 
 
-def solve(name, dx, fade, fit, fade_fit=None):
+def solve(name, dx, floor, fit):
     """Depths from the two starts, whether each converged, the reference at
     the nodes, and the nodes far from every change and jump."""
     case = C.CASES[name]
@@ -58,9 +57,8 @@ def solve(name, dx, fade, fit, fade_fit=None):
     far = np.ones(x.size, bool)
     for xm in list(case.marks) + list(REF["jumps_" + name]):
         far &= np.abs(x - xm) > 500.0
-    s._inertia_fade, s._friction_fit = fade, fit
+    s._energy_floor, s._friction_fit = floor, fit
     s._outlet_fit = True              # the reach to base level as the others
-    s._fade_fit = fade_fit
     start, out = s.h.copy(), []
     for factor in (1.0, 1.3):
         s.h = factor * start
@@ -78,7 +76,7 @@ def _params():
 
 @pytest.mark.parametrize("name, dx", list(_params()))
 def test_flow_converges_to_the_reference(name, dx):
-    ((ha, oka), (hb, okb)), ref, far = solve(name, dx, None, FIT, FLOOR)
+    ((ha, oka), (hb, okb)), ref, far = solve(name, dx, FLOOR, FIT)
     assert oka and okb
     assert np.max(np.abs(ha - hb)) < 1e-6              # one answer from two starts
     err = np.abs(ha - ref) / ref
@@ -125,16 +123,6 @@ def test_the_stability_limit_says_where_the_fading_is_needed(dx):
         assert bool(oka and okb and np.max(np.abs(ha - hb)) < 1e-6) is bool(damps), name
 
 
-@pytest.mark.parametrize("dx", [1000.0, 100.0, 10.0])
-def test_the_fading_that_ends_at_the_stability_limit_loses_no_case(dx):
-    for name in C.CASES:
-        ((ha, oka), (hb, okb)), ref, far = solve(name, dx, FADE, FIT, "limit")
-        assert oka and okb and np.max(np.abs(ha - hb)) < 1e-6, name
-        if (name, dx) not in KNOWN:
-            err = np.abs(ha - ref) / ref
-            assert (err[far].max() if far.any() else err.max()) < TOL_FAR[dx], name
-
-
 def _stability_quantity(s, f):
     """n = dE/dh + (psi(r) - 1/2) L s at the depths ``f`` times the solver's
     own, with the solver's specific energy: the step from the node below damps
@@ -156,9 +144,9 @@ def test_the_floor_holds_the_stability_quantity_at_its_margin():
     assert min(_stability_quantity(s, f).min() for f in factors) < -0.4
     H = s.z_f - s.z_t
     plain = s._section(1.5 * s.h, H, s.b)["E"]
-    s._fade_fit = FLOOR
-    assert min(_stability_quantity(s, f).min() for f in factors) > FLOOR[1] - 1e-4
-    assert np.allclose(_stability_quantity(s, 1.0), FLOOR[1], atol=1e-4)
+    s._energy_floor = FLOOR
+    assert min(_stability_quantity(s, f).min() for f in factors) > FLOOR - 1e-4
+    assert np.allclose(_stability_quantity(s, 1.0), FLOOR, atol=1e-4)
     assert np.array_equal(s._section(1.5 * s.h, H, s.b)["E"], plain)
 
 
@@ -167,14 +155,12 @@ def test_the_floor_leaves_long_cells_alone():
     s, x = C.solver(C.CASES["U_Fr1.3"], 1000.0)
     s._friction_fit = FIT
     H = np.maximum(s.z_f - s.z_t, 0.0)
-    assert not s._floor_depth(H, s.b, FLOOR[1])[0].any()
+    assert not s._floor_depth(H, s.b, FLOOR)[0].any()
 
 
 def test_the_floor_does_not_touch_a_backwater_below_critical_flow():
-    # the case the fading (10, 1) misses: Froude 0.95 on nodes that resolve it
-    name, dx = next(iter(KNOWN))
-    ((h, _), _), ref, _ = solve(name, dx, None, FIT, FLOOR)
+    # the case that the fading (10, 1), now removed, missed by 0.083: Froude 0.95 on nodes that resolve it
+    name, dx = next(iter(NEAR_CRITICAL))
+    ((h, _), _), ref, _ = solve(name, dx, FLOOR, FIT)
     ((h0, _), _), _, _ = solve(name, dx, None, FIT)
-    ((h1, _), _), _, _ = solve(name, dx, FADE, FIT)
     assert np.max(np.abs(h - h0)) < 1e-8               # as with no fading at all
-    assert np.max(np.abs(h1 - ref) / ref) > 0.05       # and the fading is off there

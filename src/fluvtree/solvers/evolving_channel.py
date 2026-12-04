@@ -392,8 +392,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # A trial: the share of the velocity head kept in the specific energy
         # (1: all of it; 0: the water surface alone drives the flow).
         self._velocity_head_factor = 1.0
-        self._inertia_fade = None          # trial: (m, F_T) of the fading; None: none
-        self._fade_fit = None              # trial: kappa | "limit" | ("floor", mu); see _section, _floor_depth
+        self._energy_floor = None          # trial: mu of the floor on the step's stability quantity; see _floor_depth
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -670,7 +669,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """Trial (2026-12-04; docs/note-stability-limit). The step from the node
         below to a node damps a departure of the depth where
             n(h) = dE/dh + (psi(r) - 1/2) L s > 0 .
-        `_fade_fit = ("floor", mu)`: below the greatest depth h* at which n
+        `_energy_floor = mu`: below the greatest depth h* at which n
         falls to mu, the specific energy is continued with n = mu,
             E(h) = E(h*) - mu (h* - h) + integral from h to h* of (psi - 1/2) L s,
         as far as that lies below the specific energy itself. Above h* nothing
@@ -778,10 +777,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
         head = alpha * u * u / (2.0 * self.g)
-        if isinstance(self._fade_fit, tuple):
-            # trial (2026-12-04): see _floor_depth
+        if self._energy_floor is not None:
+            # trial (2026-12-04): see _floor_depth. It replaced the fading of
+            # the velocity head by the factor of the local partial inertia
+            # technique (docs/NOTE-velocity-head-fade.md; removed 2026-12-04)
             if np.size(h) == self._n and Q is self._Qn and B is self._Bn:
-                mu = self._fade_fit[1]
+                mu = self._energy_floor
                 hs, Es = self._floor_depth(Hp, b, mu)
                 under = h < hs
                 if np.any(under):
@@ -792,40 +793,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     line = Es - mu * span + integral
                     head = np.where(under, np.minimum(head, (line - h) / self._velocity_head_factor),
                                     head)
-        elif self._inertia_fade is not None:
-            # trial (2026-12-03): the velocity head is multiplied by
-            #     sigma = 1 - (Fr / F_T)^m   (Fr <= F_T),   0   (Fr > F_T),
-            # the factor of the local partial inertia technique (Fread, Jin and
-            # Lewis, 1996; HEC-RAS 5.0 User's Manual, Eq. 16-1, which multiplies
-            # the inertia terms of the momentum equation by it; defaults there
-            # F_T = 0.8, m = 4). Here Fr^2 = 2 head / h, and sigma multiplies
-            # the head itself, so that the specific energy stays a function of
-            # the section: it then rises with the depth at every Froude number,
-            # and at Fr > F_T the energy equation is the diffusive wave
-            # (friction slope = slope of the water surface). Source, what
-            # differs from it and what is derived: docs/NOTE-velocity-head-fade.md
-            m, F_T = self._inertia_fade
-            Fr = np.sqrt(2.0 * head / h)
-            sigma = np.maximum(1.0 - (Fr / F_T) ** m, 0.0)
-            if self._fade_fit == "limit" and np.size(h) == self._n and Q is self._Qn:
-                # trial (2026-12-03, derived in docs/NOTE-velocity-head-fade.md):
-                # the fading ends not at Fr = F_T but at the Froude number up
-                # to which the step from the node below to this one, with the
-                # fitted friction weight, damps a departure of the depth:
-                #     Fr^2 < Psi(r) = (r / 2) coth(r / 2) = 1 + r (psi(r) - 1/2),
-                # r = kappa L S / h. Psi = 1 for a short reach (critical flow),
-                # r / 2 for a long one.
-                r = (self._friction_fit or 10.0 / 3.0) * self._Ldown * S_f / h
-                Psi = 1.0 + r * (_fitted_psi(r)[0] - 0.5)
-                sigma = np.maximum(1.0 - (Fr * Fr / (F_T * F_T * Psi)) ** (0.5 * m), 0.0)
-            elif self._fade_fit is not None and np.size(h) == self._n and Q is self._Qn:
-                # trial (AW, 2026-12-03): the fading only as far as the cell
-                # resolves the backwater: all of it where the reach below the
-                # node is short against h / (kappa S) (w = 1), none where it
-                # is long (w = 0); w = 2 (1 - psi(r)), r = kappa L S / h
-                w = 2.0 * (1.0 - _fitted_psi(self._fade_fit * self._Ldown * S_f / h)[0])
-                sigma = 1.0 - w * (1.0 - sigma)
-            head = head * sigma
         E = h + self._velocity_head_factor * head
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
@@ -1579,7 +1546,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_supercritical = int(self._supercritical().sum())
             # (not with the floor on the step's stability quantity: the solve
             # from downstream is then well posed at any Froude number)
-            if self.last_supercritical and not told and not isinstance(self._fade_fit, tuple):
+            if self.last_supercritical and not told and self._energy_floor is None:
                 told = True
                 warnings.warn(
                     "the flow is supercritical in %d cells. The energy equation is "
