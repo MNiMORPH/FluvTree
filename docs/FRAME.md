@@ -222,6 +222,20 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       (`_outlet_fit`) or in the face. On a FIXED bed, where the bed is prescribed down to base level,
       `_outlet_fit` is right (the fixed-channel suite). For AW: on a mobile bed leave `_outlet_fit` off
       (nothing to build), and decide whether the face stays in the code.
+    - ENERGY REFUSAL REMOVED (AW, 2026-12-05: "Let us abandon the energy rule overall. A refusal rule can
+      be a good diagnostic but is usually bad in a model: nature likes to bend rules."): `_system` no
+      longer returns no residual where the energy line rises across a face. Measured before and after
+      (`analysis-energy-refusal/`): it fired in 2 to 4 of 128 to 846 calls of `_system` in three
+      mobile-bed runs; results differ by at most 9e-11 m (bed) and 2e-9 m (width); 582 tests pass. The
+      other refusal still stands: a negative sediment load at a face (`_refuse_negative_loads`).
+    - AGREED WITH AW (2026-12-05), not built: ONE "section below" for every node, used by its flow
+      equation and by its sediment face (along a reach the next node's; at a tributary's end the
+      tributary's own channel and discharge under the trunk's water surface; at the outlet what base
+      level supplies), and the level below felt by Froude number, fading smoothly to the section's
+      critical depth as Froude nears one (no hard switch; derive the fade and show AW first). Energy
+      HEAD (per unit weight) is what the flow equation holds; at a junction the weaker stream's head
+      rises. Caution: on a mobile bed the outlet's own section was the best "section below" at base
+      level (delta front); measure the same at a junction before assuming.
     - STILL OPEN from the discussion with AW: discharge re-read each step (what is held at a head when Q
       changes: slope or supply; variability within a step); `Q`, `B`, `Q_s_0`, `S0` are still read once.
   - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
