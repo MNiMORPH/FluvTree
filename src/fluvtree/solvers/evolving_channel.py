@@ -124,8 +124,7 @@ Confluences are taken as any other faces, with the share described above
 2026-11-29), in the code and off: relief of the floodplain
 (``_floodplain_relief``) and the blend of a channel into its floodplain
 (``channel_blend``). Trials that failed are still here, off
-(``_narrowing_explicit``,
-``_width_substeps``, ``_velocity_head_factor``, ``_switch_between_steps = False``
+(``_width_substeps``, ``_velocity_head_factor``, ``_switch_between_steps = False``
 with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
@@ -338,9 +337,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # floodplain, its elevations spread evenly over this height [m] above and
         # below the bank top (0: a flat floodplain).
         self._floodplain_relief = 0.0
-        # A trial (docs/analysis-gravel-threshold/DIAGNOSIS.md): in the width
-        # equation, narrowing taken at the width of the start of the step.
-        self._narrowing_explicit = False
         # A trial: the width equation taken in this many parts of the step.
         self._width_substeps = 1
         # Which cells are closed (no channel: one surface, bank height zero) is decided
@@ -2235,24 +2231,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         floor = self._least_width(H)
         w = 1.0 / (1.0 + dt * self.intermittency * 1.2 * self.k_w * self._tau_c / b_old)
 
-        if self._narrowing_explicit:
-            # Narrowing at the width of the start of the step (at this trial state's
-            # depth and bank height); widening at the new width. Narrowing grows as
-            # the channel narrows, and taken at the new width over a long step it
-            # gives the equation several roots (a channel that stays wide, and one
-            # that has collapsed within the step). Widening falls as the channel
-            # widens, so with it alone at the new width the root is the only one.
-            N_old = self._section(h, H, np.clip(b_old, floor, (1.0 - 1e-12) * B),
-                                  rouse=False)["narrowing"]
-
-            def g(x):
-                W = self._section(h, H, x, rouse=False)["widening"]
-                return w * ((x - b_old) - dt * self.intermittency
-                            * (self.k_w * W - self.k_n * N_old))
-        else:
-            def g(x):
-                return w * ((x - b_old)
-                            - dt * self._section(h, H, x, only_width=True)["dbdt"])
+        def g(x):
+            return w * ((x - b_old)
+                        - dt * self._section(h, H, x, only_width=True)["dbdt"])
 
         b = np.clip(b, floor, (1.0 - 1e-12) * B)
         gb = g(b)
