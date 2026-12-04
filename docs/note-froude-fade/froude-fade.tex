@@ -147,7 +147,7 @@ For relief with a wavelength of its own (dunes, bars) the reverse holds: whether
 decided by its backwater number, and so by the slope.
 
 In a channel at a given Shields stress the two are tied by Equation~\eqref{eq:threshold}, and $\delta_g$ is a
-function of $B_D$ alone, $\delta_g \propto B_D^{-3/4}$ (Figure~\ref{fig:kernels}, left). With $c_\sigma = 0.5$,
+function of $B_D$ alone, $\delta_g \propto B_D^{-3/4}$ (Figure~\ref{fig:kernels}). With $c_\sigma = 0.5$,
 $c_\ell = 2$, and $c_s = 6$, which are assumed here and not measured:
 
 \begin{center}
@@ -166,13 +166,10 @@ Slope & $h/D$ & $B_D$ & $\delta_g$ \\
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{kernels.pdf}
-  \caption{Left: the width of the fade that grains give (Equation~\ref{eq:grains}) against the grain backwater
-  number, for a channel at one, two, and four times the Shields stress of incipient motion; the upper axis is the
-  slope of the first. Right: the share of a relief that lies within one backwater length against its backwater
-  number (a shape assumed here, $B_\lambda^2/(1 + B_\lambda^2)$), with the ranges that Shaw and McElroy report for
-  avulsions, meanders, braid bars, and dunes, and that of gravel at the threshold of motion on slopes of 0.03 to
-  0.003.}
+  \includegraphics[width=0.6\textwidth]{grain_kernel.pdf}
+  \caption{The grains' kernel: the width of the fade that grains give (Equation~\ref{eq:grains}) against the
+  grain backwater number, for a channel at one, two, and four times the Shields stress of incipient motion. The
+  upper axis is the slope of the first.}
   \label{fig:kernels}
 \end{figure}
 
@@ -186,10 +183,22 @@ says how much of it lies in the band. Independent scales add in their variances:
   \label{eq:sum}
 \end{equation}
 The sum passes smoothly from one scale to the next as the kernels do. $K_\mathrm{long}$ is a function of the
-backwater number of the relief (Figure~\ref{fig:kernels}, right): near 1 for dunes ($B_w > 140$ in Shaw and
+backwater number of the relief (Figure~\ref{fig:scales}): near 1 for dunes ($B_w > 140$ in Shaw and
 McElroy's data), in between for braid bars (13 to 37) and meanders (13 to 18), and small for avulsions (about 1).
 Grains lie far to the right, at $B_D$ of $10^2$ to $10^4$: they are always within the band at its long end, and
 it is the short end that removes them. The two kernels' shapes are not derived here.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.6\textwidth]{scales.pdf}
+  \caption{Other scales of relief on the same axis. Curve: the weight $K_\mathrm{long}$ given to a relief of
+  backwater number $B_\lambda$, 1 where many of the form lie within one backwater length and 0 where the form is
+  longer than it (a shape assumed here, $B_\lambda^2/(1 + B_\lambda^2)$; it is not a cumulative curve of the
+  bars). Bars: the ranges of $B_\lambda$ that Shaw and McElroy report for avulsions, meanders, braid bars, and
+  dunes, and that of gravel at the threshold of motion on slopes of 0.03 to 0.003, at heights chosen only to keep
+  them apart.}
+  \label{fig:scales}
+\end{figure}
 
 Two cautions for the bars. Redolfi (2021) shows that free bars, which vary across the channel, barely deform the
 free surface, and that relief which spans the channel does; $3\sqrt{3}\,a/h$ therefore overstates what bars add in
