@@ -95,3 +95,59 @@ def test_a_second_solver_takes_up_the_run_from_the_network():
     assert not carried
     with pytest.raises(ValueError):
         EvolvingChannelSolver(_net(2.0), GRAVEL, resume=True, **kw)
+
+
+def test_the_process_runs_the_solver_through_the_model():
+    import fluvtree as ft
+    dt = 50 * YR
+    direct = EvolvingChannelSolver(_net(2.0), GRAVEL, Xi=0.1, k_w=K_W_FAST)
+    _run(direct, 3, dt)
+    net = _net(2.0)
+    model = ft.FluvTree(net)
+    model.add(ft.EvolvingChannel(closure=GRAVEL, Xi=0.1, k_w=K_W_FAST))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        model.run(dt, nt=3)
+    assert model.t == 3 * dt
+    for name, mine in zip(STATE, (direct.z_f, direct.z_t, direct.b, direct.h)):
+        assert np.array_equal(_field(net, name), mine)
+
+
+def test_another_process_acts_on_the_bed_between_the_steps():
+    # a rule lowers the valley floor and the thalweg of one cell at a steady
+    # rate; the evolving channel sees it at every step. Bed material is
+    # conserved but for what the rule takes.
+    import fluvtree as ft
+    dt, rate, j = 1e-3 * YR, 1e-7, 40                  # m/s: 3 mm per step
+    net = _net(1.0)
+    model = ft.FluvTree(net)
+    channel = ft.EvolvingChannel(closure=GRAVEL, Xi=0.1, k_w=K_W_FAST)
+    model.add(channel)
+    dig = lambda network, dt: {0: np.where(np.arange(101) == j, -rate, 0.0)}
+    model.add(ft.Rule(rate=dig, field="z"))
+    model.add(ft.Rule(rate=dig, field="thalweg"))
+    s = channel.solver
+    stored, floor = s.stored_volume(), s.z_f[j]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        model.run(dt, nt=5)
+    taken = 5 * rate * dt * (1.0 - s.lambda_p) * s._Bn[j] * s._Lcell[j]
+    supplied, leaving = s.boundary_fluxes()
+    budget = (supplied - leaving) * 5 * dt
+    assert s.z_f[j] < floor - 4 * rate * dt            # the pit is in the state
+    assert abs(s.stored_volume() - stored + taken - budget) < 0.02 * taken
+
+
+def test_the_flow_options_are_arguments_of_the_solver():
+    import mixed_regime_cases as C
+    from fluvtree.closures.gravel import GravelClosure
+    case = C.CASES["U_Fr1.3"]
+    s, x = C.solver(case, 10.0)
+    s._energy_floor, s._friction_fit = 0.1, 10.0 / 3.0
+    h, ok = s._flow_only(tol=1e-9, max_iter=200)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        t = EvolvingChannelSolver(s.network, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+                                  stability_floor=0.1, friction_fit=10.0 / 3.0)
+    h2, ok2 = t._flow_only(tol=1e-9, max_iter=200)
+    assert ok and ok2 and np.array_equal(h, h2)
