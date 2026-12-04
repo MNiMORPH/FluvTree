@@ -1,7 +1,7 @@
 # PROPOSAL: discharge and sediment supply read from the network at every step
 
-Written 2026-12-05 for AW's approval, as the brief for an Opus agent. Nothing
-here is built. Background: `docs/FRAME.md`, top section (search "discharge").
+Written 2026-12-05 as the brief for an Opus agent. APPROVED by AW the same day
+("Agree with the build"), with his changes worked in below. Background: `docs/FRAME.md`, top section (search "discharge").
 
 ## What it would do
 
@@ -10,7 +10,8 @@ here is built. Background: `docs/FRAME.md`, top section (search "discharge").
    `B` before each step and rebuild what they derive from them (the discharge
    at each face, which faces are dry, shares at junctions) where either has
    changed. A change is a step change at a step boundary; within a step, and
-   its sub-steps, discharge is held.
+   its sub-steps, discharge is held. The step after a change starts from the
+   bed as it stands and evolves it from there (AW); nothing is set up anew.
 2. **Sediment supply as a field of each head.** A head carries either a supply
    `Q_s_0` [m3/s] or a slope `S0`, and says which. `net.set_Q_s_0(value,
    head=None)` writes the supply (one head, or all); the supply given for the
@@ -18,11 +19,18 @@ here is built. Background: `docs/FRAME.md`, top section (search "discharge").
    method `set_supply_from_slope(S0, head=None)` converts a slope to a supply
    once, under normal flow at the head's present discharge, and writes it:
    GRLP's equivalence kept as an input convenience. Read at every step.
-3. **A dry branch is frozen.** In the evolving channel, nodes with no
-   discharge keep their state for that step and take no part in the solve
-   (the finite-volume solver already does this). A dry tributary adds nothing
-   at its junction. A branch may dry and rewet between steps. Water flowing
-   into a dry branch below it remains an error, with a message that says so.
+3. **No flow, no change, as an outcome and not as a rule** (AW: "this should
+   not be a binary rule but simply an obvious outcome of no flow"). Where the
+   discharge is zero the equations themselves give no transport and no change
+   of the bed or the banks; there is no switch, no flag, and no stored state
+   that says a branch is off. What is dry is read from `Q` at that step. The
+   work is in the evolving channel, which today refuses a node with no
+   discharge because its section divides by the depth: its section, its flow
+   equation and its faces are to be written so that they hold in the limit
+   Q -> 0, and the result at a very small discharge passes over smoothly to
+   the result at none. Depth zero and the water surface at the bed where dry.
+   Water flowing into a dry reach below it is not a state of steady flow and
+   remains an error that says so.
 4. **Continuity is checked, not enforced.** Where the discharge below a
    junction differs from the sum above it by more than a part in a million, a
    warning names the junction once per run.
@@ -44,19 +52,27 @@ here is built. Background: `docs/FRAME.md`, top section (search "discharge").
 - Supply: held supply against held slope when discharge doubles (the two give
   different beds, each as its definition says); `set_supply_from_slope`
   against the transport law evaluated by hand.
-- A tributary switched off and on again: its bed does not move while dry, the
-  trunk carries on, sediment is conserved.
+- A tributary with no discharge for some steps, then with discharge again:
+  its bed does not move while it has none, the trunk carries on, sediment is
+  conserved; and the same run at a discharge of 1e-9 of the trunk's gives the
+  same beds to a small tolerance (the limit is smooth, so no rule is at work).
 - Each new test shown to fail without its change.
 
-## Not in it
+## Other jobs, not this one
 
-Flow-duration curves; daily hydrographs beyond what item 1 already allows;
-junction rules; the outlet; anything in the cleanup list.
+Flow-duration curves and daily hydrographs; the junction rules; the outlet;
+the cleanup list. Each is its own piece of work.
 
-## For AW to settle (my proposals in brackets)
+## Settled by AW (2026-12-05)
 
-- The name of the supply field [`Q_s_0` on each head node, as the network
-  already calls it].
-- Where both a supply and a slope are given at a head [the supply is used and
-  a warning says so; today it is used silently].
-- The continuity tolerance [a part in a million, as a warning].
+- The supply field is `Q_s_0`, on each head node. GRLP's free passage between
+  a supply and a head slope is given up; `set_supply_from_slope` is what is
+  left of it, as a conversion at input.
+- A head with both a supply and a slope is overconstrained. The supply is
+  used and a strong warning says so (its own warning class, raised at every
+  binding, naming the head). AW "would consider erroring out": if the warning
+  proves easy to miss, it becomes an error. The network builder is to take
+  either one, and the tests' builders are to give only one, so that the suite
+  runs without this warning.
+- Continuity at a junction: a relative difference above 1e-12, just above
+  what rounding of a sum gives.
