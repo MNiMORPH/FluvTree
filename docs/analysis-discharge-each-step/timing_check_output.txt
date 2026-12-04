@@ -1,0 +1,8 @@
+before (ff9aff5, with the network module of b633fff):
+finite volume, 600 nodes, 200 steps      0.196 s
+diffusion, 600 nodes, 200 steps          0.986 s
+evolving channel, 60 nodes, 40 steps     0.983 s
+after (209e616):
+finite volume, 600 nodes, 200 steps      0.194 s
+diffusion, 600 nodes, 200 steps          1.000 s
+evolving channel, 60 nodes, 40 steps     1.007 s
