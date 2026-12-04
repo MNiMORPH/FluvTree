@@ -270,6 +270,11 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       the estimate of delta_g assumes, so it is not self-consistent there (the fade in physical space is
       then no shorter than a few depths). Also `collapse.py` (delta_g against h/D: one line for any
       Shields stress) and `relief.py` (the grain relief felt, zeta_rms / D).
+    - TRANSFER FUNCTION for the fade's width (AW asked, 2026-12-05; `analysis-froude-fade/transfer.py`;
+      in the note as its own section): delta^2 = A (D/h)^3 (1 - c_s S) + (9/2) c_h S, grains plus the
+      flow's own length (a profile cannot cross critical flow in less than c_h depths). A = 9, c_h = 4
+      assumed. Threshold gravel: delta 0.86, 0.43, 0.23, 0.13 at slopes 0.03, 0.01, 0.003, 0.001; the
+      two parts equal at S = 0.044. In AW's number the second term is (9/2) c_h (h/D) / B_D. NOT BUILT.
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
