@@ -239,6 +239,22 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       HEAD (per unit weight) is what the flow equation holds; at a junction the weaker stream's head
       rises. Caution: on a mobile bed the outlet's own section was the best "section below" at base
       level (delta front); measure the same at a junction before assuming.
+    - FROUDE FADE, derived and plotted for AW (2026-12-05; `analysis-froude-fade/fade.py`, `fade.png`):
+      the energy head that a level offered from below imposes on the section at a reach's lower end is
+      E(h_L) on the subcritical branch and E(h_c) below it, so its sensitivity to the level is
+      max(1 - Fr^2, 0): continuous in value and slope, a step only in curvature (3/h_c to 0). General
+      form: E - integral above h_L of max(-dE/dh, 0), the floor on dE/dh alone at zero margin (no
+      friction term: a boundary section has no reach below it). Optional smoothing over the band
+      |1 - Fr^2| < delta, exact outside it: w = (x + delta)^2 / (4 delta), x = 1 - Fr^2 (delta not
+      chosen; the first form shown to AW, [x + sqrt(x^2 + delta^2)] / 2, is dropped: sensitivity
+      above 1 at low Froude and an energy shift at every depth). It settles the shallow-trunk problem
+      only. NOT BUILT.
+    - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
+      the session scratchpad): about 260 lines and six tests could go (centered energy form, face
+      rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
+      Rouse, and for the rest, we'll come back to them when ready." NOTHING REMOVED. Defect it found,
+      not fixed: `docs/analysis-stage2-benchmark/rivers.py` puts this worktree's absolute `src` path
+      on `sys.path`, and six test files import it.
     - STILL OPEN from the discussion with AW: discharge re-read each step (what is held at a head when Q
       changes: slope or supply; variability within a step); `Q`, `B`, `Q_s_0`, `S0` are still read once.
   - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
