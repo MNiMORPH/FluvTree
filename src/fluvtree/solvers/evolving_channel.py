@@ -392,7 +392,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # A trial: the share of the velocity head kept in the specific energy
         # (1: all of it; 0: the water surface alone drives the flow).
         self._velocity_head_factor = 1.0
-        self._energy_floor = None          # trial: mu of the floor on the step's stability quantity; see _floor_depth
+        self._energy_floor = None          # trial: mu of the floor on the step's stability quantity; see _floor_table
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -665,37 +665,88 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         r = self._friction_fit * self._Ldown * 0.5 * (Sa + Sb) / h
         return (Ea - Eb) / (2.0 * d), (_fitted_psi(r)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
 
-    def _floor_depth(self, Hp, b, mu):
+    def _floor_table(self, Hp, b, mu):
         """Trial (2026-12-04; docs/note-stability-limit). The step from the node
         below to a node damps a departure of the depth where
             n(h) = dE/dh + (psi(r) - 1/2) L s > 0 .
-        `_energy_floor = mu`: below the greatest depth h* at which n
-        falls to mu, the specific energy is continued with n = mu,
-            E(h) = E(h*) - mu (h* - h) + integral from h to h* of (psi - 1/2) L s,
-        as far as that lies below the specific energy itself. Above h* nothing
-        is changed. This returns h* (zero where n > mu at every depth) and
-        E(h*); they depend on the section and the discharge, not on the depth,
-        and are kept until the banks or the widths change."""
-        key = (Hp.tobytes(), b.tobytes(), mu)
+        `_energy_floor = mu`: the specific energy E is replaced by E - D, with
+            D(h) = integral from h upwards of max(mu - n, 0) ,
+        so that its n is max(n, mu) at every depth. Above every depth with
+        n < mu nothing is changed (D = 0). A section with a floodplain can have
+        two ranges of depth with n < mu (below the critical depth in bank, and
+        just above the banks): in the range between them, where n > mu, E is
+        lowered by a constant, which leaves the energy equation between two
+        nodes of one section as it was.
+
+        This returns, per node: the depths that bound the ranges, greatest
+        first, with the bank height among them (the friction term has a step
+        there) and zeros to fill; E and D at each; and whether n < mu below
+        each. They depend on the section, the discharge and the reach, not on
+        the depth, and are kept until one of those changes."""
+        key = (Hp.tobytes(), b.tobytes(), mu, self._friction_fit, self._Qn.tobytes(),
+               self._Bn.tobytes())
         if getattr(self, "_floor_key", None) == key:
-            return self._floor_table
+            return self._floor_kept
         n_of = lambda h: sum(self._floor_parts(h, Hp, b)) - mu
         hc = ((self._Qn / b) ** 2 / self.g) ** (1.0 / 3.0)        # critical depth in bank
         grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
         below = np.array([n_of(row) for row in grid]) < 0.0
-        cross = below[:-1] & ~below[1:]
+        change = below[:-1] != below[1:]
+        rank = np.cumsum(change[::-1], axis=0)[::-1]              # counted from the greatest depth
         cols = np.arange(self._n)
-        j = cross.shape[0] - 1 - np.argmax(cross[::-1], axis=0)   # the greatest such depth
-        has = cross[j, cols]
-        lo, hi = grid[j, cols], grid[j + 1, cols]
-        for _ in range(60):
-            mid = 0.5 * (lo + hi)
-            neg = n_of(mid) < 0.0
-            lo, hi = np.where(neg, mid, lo), np.where(neg, hi, mid)
-        hs = np.where(has, 0.5 * (lo + hi), 0.0)
-        Es = self._floor_raw(np.where(has, hs, hc), Hp, b)[0]
-        self._floor_key, self._floor_table = key, (hs, Es)
-        return hs, Es
+        found = []
+        for k in range(1, int(rank.max()) + 1):
+            at = change & (rank == k)
+            has = at.any(axis=0)
+            j = np.argmax(at, axis=0)
+            lo, hi, side = grid[j, cols], grid[j + 1, cols], below[j, cols]
+            for _ in range(60):
+                mid = 0.5 * (lo + hi)
+                same = (n_of(mid) < 0.0) == side
+                lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+            found.append(np.where(has, 0.5 * (lo + hi), 0.0))
+        found.append(np.where((Hp > grid[0]) & (Hp < grid[-1]), Hp, 0.0))
+        edges = -np.sort(-np.array(found).T, axis=1)              # (nodes, edges), greatest first
+        m = edges.shape[1]
+        real = edges > 0
+        lower = np.concatenate([edges[:, 1:], np.zeros((self._n, 1))], axis=1)
+        lower = np.where(lower > 0, lower, 0.5 * edges)           # under the last: to half of it
+        E = np.zeros_like(edges)
+        unstable = np.zeros(edges.shape, bool)
+        I = np.zeros_like(edges)
+        xg, wg = _GAUSS_16                                        # points and weights on (-1, 1)
+        for k in range(m):
+            top = np.where(real[:, k], edges[:, k], hc)
+            bot = np.where(real[:, k], lower[:, k], 0.5 * hc)
+            E[:, k] = self._floor_raw(top, Hp, b)[0]
+            unstable[:, k] = real[:, k] & (n_of(0.5 * (top + bot)) < 0.0)
+            span = top - bot
+            g = sum(0.5 * w * self._floor_parts(bot + span * 0.5 * (xq + 1.0), Hp, b)[1]
+                    for xq, w in zip(xg, wg)) * span
+            I[:, k] = np.where(unstable[:, k],
+                               mu * span - (E[:, k] - self._floor_raw(bot, Hp, b)[0]) - g, 0.0)
+        D = np.concatenate([np.zeros((self._n, 1)), np.cumsum(I, axis=1)[:, :-1]], axis=1)
+        self._floor_key = key
+        self._floor_kept = dict(edges=edges, E=E, D=D, unstable=unstable)
+        return self._floor_kept
+
+    def _floor_drop(self, h, E, Hp, b, mu):
+        """D of :meth:`_floor_table` at the depths ``h``, where the specific
+        energy with all of its velocity head is ``E``; and whether n < mu there."""
+        t = self._floor_table(Hp, b, mu)
+        above = (t["edges"] > h[:, None]).sum(axis=1)             # bounds above each depth
+        inside = above > 0
+        rows, k = np.arange(self._n), np.maximum(above - 1, 0)
+        top = t["edges"][rows, k]
+        D = np.where(inside, t["D"][rows, k], 0.0)
+        under = inside & t["unstable"][rows, k]
+        if np.any(under):
+            span = np.where(under, top - h, 0.0)
+            xg, wg = _GAUSS_16                                    # points and weights on (-1, 1)
+            g = sum(0.5 * w * self._floor_parts(h + span * 0.5 * (xq + 1.0), Hp, b)[1]
+                    for xq, w in zip(xg, wg)) * span
+            D = D + np.where(under, mu * span - (t["E"][rows, k] - E) - g, 0.0)
+        return D, under
 
     def _section(self, h, H, b, Q=None, B=None, rouse=True, only_width=False):
         """The section at channel depths ``h``, bank heights ``H`` (negative bank
@@ -777,23 +828,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
         head = alpha * u * u / (2.0 * self.g)
+        E = h + self._velocity_head_factor * head
         if self._energy_floor is not None:
-            # trial (2026-12-04): see _floor_depth. It replaced the fading of
+            # trial (2026-12-04): see _floor_table. It replaced the fading of
             # the velocity head by the factor of the local partial inertia
             # technique (docs/NOTE-velocity-head-fade.md; removed 2026-12-04)
             if np.size(h) == self._n and Q is self._Qn and B is self._Bn:
-                mu = self._energy_floor
-                hs, Es = self._floor_depth(Hp, b, mu)
-                under = h < hs
-                if np.any(under):
-                    span = np.where(under, hs - h, 0.0)
-                    xg, wg = _GAUSS_16                 # points and weights on (-1, 1)
-                    integral = sum(0.5 * w * self._floor_parts(h + span * 0.5 * (xq + 1.0), Hp, b)[1]
-                                   for xq, w in zip(xg, wg)) * span
-                    line = Es - mu * span + integral
-                    head = np.where(under, np.minimum(head, (line - h) / self._velocity_head_factor),
-                                    head)
-        E = h + self._velocity_head_factor * head
+                E = E - self._floor_drop(h, E, Hp, b, self._energy_floor)[0]
         Qc = self.intermittency * b * q_bed
         X = self.Xi * Qc * (h - Hp) / (b * h)
         relax = self.Xi * Qc / (b * h)                     # X per unit of h - H
@@ -893,7 +934,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                              "thalweg there")
         sb = self._section(np.array([h_b]), H[o:o + 1], b[o:o + 1],
                            self._Qn[o:o + 1], self._Bn[o:o + 1])
-        return "level", zt_bl + sb["E"][0], sb["S"][0]
+        E_b = sb["E"][0]
+        if self._energy_floor is not None:     # the level's energy as the outlet node's
+            E_b -= self._floor_drop(np.full(self._n, h_b), np.full(self._n, E_b),
+                                    np.maximum(H, 0.0), b, self._energy_floor)[0][o]
+        return "level", zt_bl + E_b, sb["S"][0]
 
     def _face_depth(self, H, b, B, Q, S, guess):
         """Flow depth at which the section of bank height ``H``, channel width ``b``
@@ -1834,7 +1879,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             width of the water surface (the channel's in bank, the valley's
             over bank); ``overbank`` whether the floodplain is wet;
             ``supercritical`` whether the specific energy falls as the depth
-            rises; ``floored`` where the floor has altered the specific energy
+            rises; ``floored`` where the floor acts on the energy equation
             (all False without it).
 
         Raises
@@ -1853,7 +1898,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if stability_floor is None:
                 floored = np.zeros(self._n, bool)
             else:
-                floored = h < self._floor_depth(H, self.b, stability_floor)[0]
+                floored = self._floor_drop(h, self._floor_raw(h, H, self.b)[0], H, self.b,
+                                           stability_floor)[1]
         finally:
             self._energy_floor, self._friction_fit, self._outlet_fit = saved
             self._floor_key = None
