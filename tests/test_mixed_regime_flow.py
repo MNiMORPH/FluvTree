@@ -2,8 +2,9 @@
 Flow through critical flow and on cells longer than the backwater length, in
 the evolving-channel solver: two trial options, off by default.
 
-- ``_inertia_fade = (m, F_T)``: the velocity head fades to zero as the Froude
-  number rises to ``F_T`` (docs/NOTE-velocity-head-fade.md).
+- ``_fade_fit = ("floor", mu)``: the specific energy is continued below the
+  depth at which the step's stability quantity falls to ``mu``
+  (docs/note-stability-limit).
 - ``_friction_fit = kappa``: the weight of the upper node's friction slope in
   the standard step is fitted to the reach's length over the backwater length,
   and the face's reach to its neighbors follows it.
@@ -20,8 +21,9 @@ What each test reads is what the option sets:
 - the bed of a mobile-bed run: at fixed width against the finite-volume solver
   with normal flow, and with dynamic width against the self-formed solver.
 
-Tolerances are about 1.3 times what was measured on 2026-12-03
-(docs/analysis-partial-inertia/README.md).
+Tolerances are about 1.3 times what was measured on 2026-12-03 with the fading
+(10, 1) (docs/analysis-partial-inertia/README.md); the floor, which replaced
+it on 2026-12-04, passes them unchanged.
 """
 
 import os
@@ -38,7 +40,7 @@ from test_dynamic_against_base import RIVERS, YR, net, k_w_for_widening_time
 
 with np.load(os.path.join(os.path.dirname(__file__), "golden", "mixed_regime_reference.npz")) as _f:
     REF = {k: _f[k] for k in _f.files}
-FADE, FIT = (10.0, 1.0), 10.0 / 3.0
+FADE, FIT = ("floor", 0.1), 10.0 / 3.0
 BEDS = {"uniform": "U_Fr1.3", "break": "S_Fr0.45_to_1.28", "jump": "S_Fr1.28_to_0.45",
         "steepens": "S_Fr1.2_to_2"}
 
@@ -59,7 +61,7 @@ def _fixed_bed(bed, dx):
 
 def _depth_error(bed, dx, fade, fit):
     s, ref, far = _fixed_bed(bed, dx)
-    s._inertia_fade, s._friction_fit = fade, fit
+    s._fade_fit, s._friction_fit = fade, fit
     h, ok = s._flow_only(tol=1e-9, max_iter=200)
     return ok, np.abs(h - ref) / ref, far
 
@@ -99,7 +101,7 @@ def test_the_fading_lets_the_flow_solve_pass_critical_flow(bed):
     start = s.h.copy()
     ends = {}
     for fade in (FADE, None):
-        s._inertia_fade = fade
+        s._fade_fit = fade
         out = []
         for factor in (1.0, 1.3):
             s.h = factor * start
@@ -109,7 +111,7 @@ def test_the_fading_lets_the_flow_solve_pass_critical_flow(bed):
     assert oka and okb and np.max(np.abs(ha - hb)) < 1e-8
     # dE/dh > 0 at every node: the energy determines the depth
     H = s.z_f - s.z_t
-    s._inertia_fade = FADE
+    s._fade_fit = FADE
     rise = s._section(ha * (1 + 1e-6), H, s.b)["E"] - s._section(ha * (1 - 1e-6), H, s.b)["E"]
     assert np.all(rise > 0)
     # the test bites: without the fading the same solves do not all converge
@@ -145,7 +147,7 @@ def _jacobian_miss(s):
 def test_jacobian_with_the_fitted_weight(monkeypatch):
     r = RIVERS["gravel"]
     s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
-    s._inertia_fade, s._friction_fit = FADE, FIT
+    s._fade_fit, s._friction_fit = FADE, FIT
     assert _jacobian_miss(s) < 2e-5
     # the test bites: without the derivative of the weight the Jacobian is off
     fitted = ec._fitted_psi
@@ -167,7 +169,7 @@ def test_incision_at_fixed_width_at_froude_1_37_follows_normal_flow():
     nw2 = net(r, 0.8)
     nw2.set_segment_field(0, "b_engineered", np.full(r["X"].size, b))
     s = EvolvingChannelSolver(nw2, r["c"], Xi=0.1, width="fixed")
-    s._inertia_fade, s._friction_fit = FADE, FIT
+    s._fade_fit, s._friction_fit = FADE, FIT
     zt0 = s.z_t.copy()
     parts = 0
     with warnings.catch_warnings():
