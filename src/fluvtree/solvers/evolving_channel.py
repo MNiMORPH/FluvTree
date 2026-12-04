@@ -331,6 +331,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     fields ``z`` (floodplain),
     ``thalweg``, ``b``, ``bank_height``, ``h``, ``water_surface``, ``overbank`` and
     ``Q_s_channel`` are written to the network.
+
+    The discharge ``Q``, the valley width ``B`` and the heads are read from the
+    network before every step. A node may carry no discharge (a tributary
+    switched off): there every quantity of its section takes its limit as the
+    discharge falls to zero (no velocity, friction slope, transport or
+    exchange, and no change of the width), its energy equation is that limit,
+    depth zero with the water surface at the bed, and so its bed, floodplain
+    and width do not change. That is the outcome of the equations at no
+    discharge, and a very small discharge gives the same beds. Where water
+    returns to such a node, the flow's iteration starts there from the
+    critical depth of its channel. Water flowing into a node that has none is
+    not a state of steady flow, and is an error. The initial channel needs
+    discharge everywhere (or ``resume=True``).
     """
 
     # The state lives on the network, as segment fields; the solver keeps none
@@ -539,10 +552,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         at each head [m3/s]."""
         n = self._n
         self._Qn = np.abs(np.concatenate(self.Q))
-        if np.any(self._Qn <= 0):
-            raise NotImplementedError("every node needs a discharge (Q > 0)")
         self._Bn = np.concatenate(self.B).astype(float)
         self._down = self._fd[self._face_below]            # node below, -1 at outlet
+        below = self._down >= 0
+        into_dry = below & (self._Qn > 0) & (self._Qn[np.maximum(self._down, 0)] == 0)
+        if into_dry.any():
+            j = int(np.flatnonzero(into_dry)[0])
+            raise ValueError(
+                "node %d carries water (Q = %g m3/s) into node %d, which carries none: "
+                "that is not a state of steady flow. Give the nodes below it at least "
+                "its discharge." % (j, self._Qn[j], self._down[j]))
         self._Ldown = self._fdx[self._face_below] * self.sinuosity
         self._out = int(np.nonzero(self._down < 0)[0][0])
         self._inn = np.nonzero(self._down >= 0)[0]
@@ -552,7 +571,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         fu, fd = self._fu[self._inner], self._fd[self._inner]
         Q_above = np.zeros(n)
         np.add.at(Q_above, fd, self._Qn[fu])
-        self._w_up = self._Qn[fu] / Q_above[fd]
+        # (where no water arrives at all, no node above has a share of it)
+        arrives = Q_above[fd] > 0
+        self._w_up = np.where(arrives, self._Qn[fu] / np.where(arrives, Q_above[fd], 1.0), 0.0)
         # a node's share of the discharge that arrives in the node below it
         self._q_share = np.ones(n)
         self._q_share[fu] = self._w_up
@@ -601,6 +622,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         took, the forecast of a channel filling) is dropped. Base level is the
         outlet node's as it stands, in elevation and in position."""
         self._take_reach()
+        # Where water comes back to a node that had none, its depth is zero,
+        # from which the flow's iteration cannot start (the friction slope of a
+        # discharge at depth zero is unbounded): it starts from the critical
+        # depth of the channel, which the energy equation then replaces.
+        back = (self._Qn > 0) & (self.h == 0)
+        if back.any():
+            hc = ((self._Qn / self.b) ** 2 / self.g) ** (1.0 / 3.0)
+            self.h = np.where(back, hc, self.h)
         if self.width == "fixed":
             self.b = np.concatenate([np.asarray(
                 self.network.get_segment_field(s, IMPOSED_WIDTH_FIELD), float)
@@ -615,6 +644,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _read_initial_channel(self):
         c = self.closure
+        if np.any(self._Qn == 0):
+            raise ValueError(
+                "the initial channel is the width law's balance in normal flow at "
+                "the discharge of each node, and node %d has none. Set the solver "
+                "up with discharge everywhere and take it away on the network "
+                "afterwards, or give the state on the network (resume=True)."
+                % int(np.flatnonzero(self._Qn == 0)[0]))
         zf = np.concatenate(self._pull_z())
         z_d = np.where(self._down < 0, self.z_bl, zf[np.maximum(self._down, 0)])
         S = np.maximum((zf - z_d) / self._Ldown, 1e-9)
@@ -784,11 +820,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Wd, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
         Kt, A = K_c + K_f, A_c + A_f
         wet = y > 0
+        dry = Q == 0                           # the limits at no discharge (``_section``)
         with np.errstate(divide="ignore", invalid="ignore"):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
-        return h + alpha * (Q / A) ** 2 / (2.0 * self.g), (Q / Kt) ** 2
+            return (h + np.where(dry, 0.0, alpha * (Q / A) ** 2 / (2.0 * self.g)),
+                    np.where(dry, 0.0, (Q / Kt) ** 2))
 
     def _floor_parts(self, h, Hp, b):
         """dE/dh with all of the velocity head, and (psi(r) - 1/2) L s of the
@@ -825,6 +863,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return self._floor_kept
         n_of = lambda h: sum(self._floor_parts(h, Hp, b)) - mu
         hc = ((self._Qn / b) ** 2 / self.g) ** (1.0 / 3.0)        # critical depth in bank
+        # with no discharge n = 1 at every depth (E = h, no friction): no range
+        # is found on any grid, and the grid of such a node is taken on 1 m
+        hc = np.where(self._Qn == 0, 1.0, hc)
         grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
         below = np.array([n_of(row) for row in grid]) < 0.0
         change = below[:-1] != below[1:]
@@ -898,20 +939,31 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Hp = np.maximum(H, 0.0)
         W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
         Kt, A = K_c + K_f, A_c + A_f
-        S_f = (Q / Kt) ** 2
-        u = Q / A
+        # Where the discharge is zero, each quantity is its limit as the
+        # discharge falls to zero (the depth with it, as Q to the 3/5 in normal
+        # flow): no velocity, friction slope, transport or exchange. Those
+        # limits are written in directly (``dry``), so that no ratio of two
+        # vanishing quantities is formed; where Q > 0 nothing is changed.
+        dry = np.asarray(Q) == 0
+        Kt_d, A_d = np.where(dry, 1.0, Kt), np.where(dry, 1.0, A)
+        S_f = np.where(dry, 0.0, (Q / Kt_d) ** 2)
+        u = np.where(dry, 0.0, Q / A_d)
         wet = y > 0
         # the slope in each part's boundary stress, rho g R S = rho C_f u**2 with
         # C_f = g / (K_r**2 R**(1/3)): the friction slope of that part's own mean
         # velocity. Without drag between the parts it is the section's.
         S_c = S_p = S_f
         if self.floodplain_interaction == "debord":
-            S_c = (Q * K_c / (Kt * A_c * self._K * R_c ** (2 / 3.0))) ** 2
             with np.errstate(divide="ignore", invalid="ignore"):
+                S_c = np.where(dry, 0.0,
+                               (Q * K_c / (Kt * A_c * self._K * R_c ** (2 / 3.0))) ** 2)
                 S_p = np.where(wet, (Q * K_f / (Kt * np.where(wet, A_f, 1.0) * self._Kfp
                                                 * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
                                S_f)
-        q_bed = c._unit_sediment_discharge(R_c, S_c)
+        # (the transport law at no slope is zero; a hydraulic radius of zero is
+        # not given to it, which some laws divide by)
+        R_q = np.where(dry, 1.0, R_c)
+        q_bed = np.where(dry, 0.0, c._unit_sediment_discharge(R_q, S_c))
         rel = self._floodplain_relief
         lean = only_width and not self.channel_blend       # the width law alone
         if lean:
@@ -948,8 +1000,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
             * self._bank_excess(tau_beta)                   # per unit k_w
-        narrowing = (q_bed - c._unit_sediment_discharge(
-            R_c / (1.0 + c.epsilon), S_c)) / (4.0 * (1.0 - self.lambda_p) * Hb)
+        narrowing = (q_bed - np.where(dry, 0.0, c._unit_sediment_discharge(
+            R_q / (1.0 + c.epsilon), S_c))) / (4.0 * (1.0 - self.lambda_p) * Hb)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         if self.channel_blend:
             dbdt = chi * dbdt
@@ -960,7 +1012,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
-        head = alpha * u * u / (2.0 * self.g)
+            head = np.where(dry, 0.0, alpha * u * u / (2.0 * self.g))
         E = h + head
         if self._energy_floor is not None:
             # trial (2026-12-04): see _floor_table. It replaced the fading of
@@ -969,17 +1021,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if np.size(h) == self._n and Q is self._Qn and B is self._Bn:
                 E = E - self._floor_drop(h, E, Hp, b, self._energy_floor)[0]
         Qc = self.intermittency * b * q_bed
-        X = self.Xi * Qc * (h - Hp) / (b * h)
-        relax = self.Xi * Qc / (b * h)                     # X per unit of h - H
+        h_d = np.where(dry, 1.0, h)
+        X = np.where(dry, 0.0, self.Xi * Qc * (h - Hp) / (b * h_d))
+        relax = np.where(dry, 0.0, self.Xi * Qc / (b * h_d))   # X per unit of h - H
         # the part of the channel's load that stands above its banks, and the
-        # concentration of that layer as a multiple of the channel's mean
-        top, lift = c.load_above(Hp / h, R_c, S_c) if rouse else (None, None)
+        # concentration of that layer as a multiple of the channel's mean (no
+        # load and no layer where there is no discharge)
+        if rouse:
+            top, lift = c.load_above(np.where(dry, 0.5, Hp / h_d), R_q,
+                                     np.where(dry, 1e-3, S_c))
+            top, lift = np.where(dry, 0.0, top), np.where(dry, 0.0, lift)
+        else:
+            top, lift = None, None
         with np.errstate(divide="ignore", invalid="ignore"):
             share = np.where(Qc + Qf > 0, Qf / np.where(Qc + Qf > 0, Qc + Qf, 1.0), 0.0)
         return dict(S=S_f, S_channel=S_c, S_floodplain=S_p, E=E, Qc=Qc, Qf=Qf, X=X,
                     relax=relax,
                     y=y, dbdt=dbdt, chi=chi, bank_seen=Hb,
-                    widening=widening, narrowing=narrowing, phi=K_f / Kt,
+                    widening=widening, narrowing=narrowing, phi=K_f / Kt_d,
                     top=top, lift=lift, share=share, Rc=R_c, Rf=R_f, W=W)
 
     def _least_width(self, H):
@@ -1037,7 +1096,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         less of its threshold, and a difference of the widening rate itself would
         step across that threshold."""
         s0 = self._section(h, H, b)
-        dh = 1e-7 * h
+        # at no discharge the section is E = h and nothing else, at any depth:
+        # the differences are taken there over a step of 1e-7 m (depth zero)
+        dh = np.where(self._Qn == 0, 1e-7, 1e-7 * h)
         keys = ("S", "E", "Qc", "Qf", "X", "relax", "phi", "top", "lift", "share")
         if self._face_rule == "law":
             keys = keys + ("S_channel", "S_floodplain", "Rc", "W")
@@ -1284,8 +1345,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 q = np.where(wet, c._unit_sediment_discharge(Rs, SF), 0.0)
                 sf[k][i] = self.intermittency * wF * q
                 if d is not None:
-                    qR = np.where(wet, (c._unit_sediment_discharge(Rs * (1 + 1e-7), SF) - q) / (1e-7 * Rs), 0.0)
-                    qS = np.where(wet, (c._unit_sediment_discharge(Rs, SF * (1 + 1e-7)) - q) / (1e-7 * SF), 0.0)
+                    # below a node with no discharge the slope carried to the
+                    # face is zero, where the law and its derivatives are zero
+                    on = wet & (self._Qn[i] > 0)
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        qR = np.where(on, (c._unit_sediment_discharge(Rs * (1 + 1e-7), SF) - q) / (1e-7 * Rs), 0.0)
+                        qS = np.where(on, (c._unit_sediment_discharge(Rs, SF * (1 + 1e-7)) - q) / (1e-7 * SF), 0.0)
                     parts[k] = ((kw, self.intermittency * (q + wF * qR * R_w), gw, tw),
                                 (kR, self.intermittency * wF * qR, gR, tR),
                                 (kS, self.intermittency * wF * qS, gS, tS))
@@ -1296,7 +1361,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # d (S / h) of a reach's lower end: its own depth divides it
             g_h = g_f if fitted else None
             g_H = np.zeros(self._n)
-            h_cells, cell_d = h, d
+            # (a cell with no discharge has depth zero and carries nothing: its
+            # term here is zero, and its depth is not divided by)
+            h_cells, cell_d = np.where(self._Qn == 0, 1.0, h), d
             if ghost is not None:
                 # the section at base level follows the outlet node's banks
                 # (with them its thalweg, and so its depth) and its width
@@ -1315,7 +1382,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                                 (by_H[key] if name == "H" else 0.0)
                                                 + by_b[key] * d[name]["b"][o])
                                  for key in by_H} for name in ("h", "H")}
-                h_cells = np.append(h, h_b)
+                h_cells = np.append(h_cells, h_b)
                 if fitted:                     # its depth follows the bank height alone
                     g_h, g_H = np.append(g_f, 0.0), np.append(g_H, sb["S"][0] / h_b)
             zero = {k: np.zeros(self._n) for k in self._face_keys}
@@ -1537,6 +1604,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
+        # where there is no discharge, the flow's limit: depth zero, the water
+        # surface at the bed (``_section``)
+        dry = self._Qn == 0
+        G = np.where(dry, h, G)
         res = np.concatenate([R_t, R_f, G])
         if not jacobian:
             return res, s, None
@@ -1668,10 +1739,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if kind != "level":      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
-        J = sparse.csr_matrix(
-            (np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
-                             for r, v in zip(rows, vals)]),
-             (np.concatenate(rows), np.concatenate(cols))), shape=(3 * n, 3 * n))
+        vals = np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
+                               for r, v in zip(rows, vals)])
+        rows, cols = np.concatenate(rows), np.concatenate(cols)
+        if dry.any():          # the energy row of a node with no discharge: h = 0
+            keep = ~((rows >= 2 * n) & dry[np.clip(rows - 2 * n, 0, n - 1)])
+            on = 2 * n + nodes[dry]
+            rows = np.concatenate([rows[keep], on])
+            cols = np.concatenate([cols[keep], on])
+            vals = np.concatenate([vals[keep], np.ones(on.size)])
+        J = sparse.csr_matrix((vals, (rows, cols)), shape=(3 * n, 3 * n))
         if relaxed:             # the rows above are those of F0
             scale = np.ones(3 * n)
             scale[n + nodes] = phi
@@ -1829,7 +1906,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         one much longer (the upper node's slope alone, which damps a departure
         in one reach where the mean of the two returns it with its sign
         changed). Returns psi, d psi / d r, and S / h, each by node."""
-        g = s["S"] / h
+        # (where there is no discharge, S / h has no limit; it enters only the
+        # energy rows of nodes with no discharge, which hold depth zero)
+        dry = self._Qn == 0
+        g = np.where(dry, 0.0, s["S"] / np.where(dry, 1.0, h))
         dn = self._down
         gd = np.where(dn >= 0, g[np.where(dn >= 0, dn, 0)], g)
         psi, dpsi = _fitted_psi(self._friction_fit * self._Ldown * 0.5 * (g + gd))
@@ -1976,9 +2056,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
+        dry = self._Qn == 0                    # no discharge: depth zero (``_system``)
+        G = np.where(dry, h, G)
         if not partials:
             return G, None
-        dh = 1e-7 * h
+        dh = np.where(dry, 1e-7, 1e-7 * h)
         s1 = self._section(h + dh, H, b)
         dE, dS = (s1["E"] - s["E"]) / dh, (s1["S"] - s["S"]) / dh
         rows, cols, vals = [], [], []
@@ -2011,8 +2093,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 add(t, t, der["h"])
         if kind != "level":
             add(oa, oa, (dS * L)[oa])
-        J = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
-                              shape=(n, n))
+        rows, cols, vals = (np.concatenate(v) for v in (rows, cols, vals))
+        if dry.any():
+            keep = ~dry[rows]
+            on = np.flatnonzero(dry)
+            rows, cols = np.concatenate([rows[keep], on]), np.concatenate([cols[keep], on])
+            vals = np.concatenate([vals[keep], np.ones(on.size)])
+        J = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         return G, J
 
     def _supercritical(self, h=None):
@@ -2042,7 +2129,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             damp, better = 1.0, False
             for _ in range(30):
                 h2 = h + damp * step
-                if np.all(h2 > 0):
+                if np.all(np.where(self._Qn == 0, h2 >= 0, h2 > 0)):
                     G2 = self._energy_rows(zt, zf, h2, b)[0]
                     if np.all(np.isfinite(G2)) and np.max(np.abs(G2)) < norm:
                         better = True
@@ -2494,7 +2581,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             for _ in range(30):
                 zt2, zf2, h2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
                                 h + damp * step[2 * n:])
-                if np.all(h2 > 0) and (self._closed_fixed is None or np.all(
+                if np.all(np.where(self._Qn == 0, h2 >= 0, h2 > 0)) and (
+                        self._closed_fixed is None or np.all(
                         (zf2 - zt2)[~self._closed_fixed] > 0)):   # no bank upside down
                     res2, b2, _ = self._reduced(zt2, zf2, h2, b, old, dt, False)
                     if res2 is not None and np.all(np.isfinite(res2)) \

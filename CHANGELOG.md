@@ -50,6 +50,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   converted to the head slope that passes it, at each step with that step's
   discharge. With backwater hydraulics (the finite-volume solver with
   `hydraulics`, the evolving channel) a supply enters as a flux.
+- **No flow, no change, as an outcome.** The evolving channel takes nodes with
+  no discharge (it refused them before): each quantity of such a node's section
+  is its limit as the discharge falls to zero (no velocity, friction slope,
+  transport or exchange, no change of width), and its energy equation is depth
+  zero with the water surface at the bed. Its bed, floodplain and width then do
+  not change, with no switch or flag; a discharge of 1e-9 of its own gives the
+  same beds. Water flowing into a node with none is a `ValueError`. The diffusion
+  solver takes a node with no discharge as the same limit of its stencil. In the
+  finite-volume and diffusion solvers the bed of a branch with no water keeps
+  only the motion of the BDF2 history, a third of its last step's change in each
+  step.
 - A head given both a supply and a slope is overconstrained: the supply is
   used, and an `OverconstrainedHeadWarning` (`fluvtree.solvers.base`) names the
   head each time the solver reads it so. A junction whose discharge below
