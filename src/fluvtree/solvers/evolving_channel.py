@@ -124,8 +124,7 @@ Confluences are taken as any other faces, with the share described above
 2026-11-29), in the code and off: relief of the floodplain
 (``_floodplain_relief``) and the blend of a channel into its floodplain
 (``channel_blend``). Trials that failed are still here, off
-(``_velocity_head_factor``, ``_switch_between_steps = False``
-with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
+(``_switch_between_steps = False`` with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
 
@@ -377,9 +376,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the parts of a step in which the relaxation of the width is taken
         # (``_width_relaxation``)
         self._width_relax_parts = 16
-        # A trial: the share of the velocity head kept in the specific energy
-        # (1: all of it; 0: the water surface alone drives the flow).
-        self._velocity_head_factor = 1.0
         self._energy_floor = None          # trial: mu of the floor on the step's stability quantity; see _floor_table
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
@@ -640,7 +636,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
-        return h + self._velocity_head_factor * alpha * (Q / A) ** 2 / (2.0 * self.g), (Q / Kt) ** 2
+        return h + alpha * (Q / A) ** 2 / (2.0 * self.g), (Q / Kt) ** 2
 
     def _floor_parts(self, h, Hp, b):
         """dE/dh with all of the velocity head, and (psi(r) - 1/2) L s of the
@@ -813,7 +809,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
         head = alpha * u * u / (2.0 * self.g)
-        E = h + self._velocity_head_factor * head
+        E = h + head
         if self._energy_floor is not None:
             # trial (2026-12-04): see _floor_table. It replaced the fading of
             # the velocity head by the factor of the local partial inertia
