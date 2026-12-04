@@ -20,9 +20,9 @@ from fluvtree.model import FluvTree
 from fluvtree.scheduler import Scheduler
 from fluvtree.processes import (
     GravelBed, SandBed, StreamPower, FixedBed, Rule, GRLP,
-    DiffusionProcess, Process, build_network,
+    DiffusionProcess, EvolvingChannel, Process, build_network,
 )
 
 __all__ = ["FluvTree", "RiverNetwork", "Scheduler",
            "GravelBed", "SandBed", "StreamPower", "FixedBed", "Rule", "GRLP",
-           "DiffusionProcess", "Process", "build_network"]
+           "DiffusionProcess", "EvolvingChannel", "Process", "build_network"]
