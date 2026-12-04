@@ -155,6 +155,12 @@ def _fitted_psi(r):
     return psi, dpsi
 
 
+def _flowing(dry, value, limit):
+    """``value``, with ``limit`` in its place where there is no discharge:
+    ``dry`` marks those nodes (None where every node has discharge)."""
+    return value if dry is None else np.where(dry, limit, value)
+
+
 def _state_field(name, kind=float, optional=False):
     """A property of the solver that is the segment field ``name`` of its
     network: read as one array over the solver's nodes, written back segment
@@ -552,6 +558,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         at each head [m3/s]."""
         n = self._n
         self._Qn = np.abs(np.concatenate(self.Q))
+        # the nodes with no discharge (None where there are none): ``_section``
+        self._dry = (self._Qn == 0) if np.any(self._Qn == 0) else None
         self._Bn = np.concatenate(self.B).astype(float)
         self._down = self._fd[self._face_below]            # node below, -1 at outlet
         below = self._down >= 0
@@ -934,7 +942,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         which the width law does not use; ``only_width=True`` returns the rate of
         change of the width and its two parts alone."""
         c = self.closure
-        Q = self._Qn if Q is None else Q
+        if Q is None:
+            Q, dry = self._Qn, self._dry
+        else:
+            dry = np.asarray(Q) == 0
+            dry = dry if dry.any() else None
         B = self._Bn if B is None else B
         Hp = np.maximum(H, 0.0)
         W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
@@ -944,10 +956,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # flow): no velocity, friction slope, transport or exchange. Those
         # limits are written in directly (``dry``), so that no ratio of two
         # vanishing quantities is formed; where Q > 0 nothing is changed.
-        dry = np.asarray(Q) == 0
-        Kt_d, A_d = np.where(dry, 1.0, Kt), np.where(dry, 1.0, A)
-        S_f = np.where(dry, 0.0, (Q / Kt_d) ** 2)
-        u = np.where(dry, 0.0, Q / A_d)
+        Kt_d, A_d = _flowing(dry, Kt, 1.0), _flowing(dry, A, 1.0)
+        S_f = _flowing(dry, (Q / Kt_d) ** 2, 0.0)
+        u = _flowing(dry, Q / A_d, 0.0)
         wet = y > 0
         # the slope in each part's boundary stress, rho g R S = rho C_f u**2 with
         # C_f = g / (K_r**2 R**(1/3)): the friction slope of that part's own mean
@@ -955,15 +966,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         S_c = S_p = S_f
         if self.floodplain_interaction == "debord":
             with np.errstate(divide="ignore", invalid="ignore"):
-                S_c = np.where(dry, 0.0,
-                               (Q * K_c / (Kt * A_c * self._K * R_c ** (2 / 3.0))) ** 2)
+                S_c = _flowing(dry, (Q * K_c / (Kt * A_c * self._K * R_c ** (2 / 3.0))) ** 2,
+                               0.0)
                 S_p = np.where(wet, (Q * K_f / (Kt * np.where(wet, A_f, 1.0) * self._Kfp
                                                 * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
                                S_f)
         # (the transport law at no slope is zero; a hydraulic radius of zero is
         # not given to it, which some laws divide by)
-        R_q = np.where(dry, 1.0, R_c)
-        q_bed = np.where(dry, 0.0, c._unit_sediment_discharge(R_q, S_c))
+        R_q = _flowing(dry, R_c, 1.0)
+        q_bed = _flowing(dry, c._unit_sediment_discharge(R_q, S_c), 0.0)
         rel = self._floodplain_relief
         lean = only_width and not self.channel_blend       # the width law alone
         if lean:
@@ -1000,8 +1011,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
         widening = 2.0 * np.minimum(h, Hb) / Hb \
             * self._bank_excess(tau_beta)                   # per unit k_w
-        narrowing = (q_bed - np.where(dry, 0.0, c._unit_sediment_discharge(
-            R_q / (1.0 + c.epsilon), S_c))) / (4.0 * (1.0 - self.lambda_p) * Hb)
+        narrowing = (q_bed - _flowing(dry, c._unit_sediment_discharge(
+            R_q / (1.0 + c.epsilon), S_c), 0.0)) / (4.0 * (1.0 - self.lambda_p) * Hb)
         dbdt = self.intermittency * (self.k_w * widening - self.k_n * narrowing)
         if self.channel_blend:
             dbdt = chi * dbdt
@@ -1012,7 +1023,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             alpha = (K_c ** 3 / A_c ** 2
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
-            head = np.where(dry, 0.0, alpha * u * u / (2.0 * self.g))
+            head = _flowing(dry, alpha * u * u / (2.0 * self.g), 0.0)
         E = h + head
         if self._energy_floor is not None:
             # trial (2026-12-04): see _floor_table. It replaced the fading of
@@ -1021,16 +1032,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if np.size(h) == self._n and Q is self._Qn and B is self._Bn:
                 E = E - self._floor_drop(h, E, Hp, b, self._energy_floor)[0]
         Qc = self.intermittency * b * q_bed
-        h_d = np.where(dry, 1.0, h)
-        X = np.where(dry, 0.0, self.Xi * Qc * (h - Hp) / (b * h_d))
-        relax = np.where(dry, 0.0, self.Xi * Qc / (b * h_d))   # X per unit of h - H
+        h_d = _flowing(dry, h, 1.0)
+        X = _flowing(dry, self.Xi * Qc * (h - Hp) / (b * h_d), 0.0)
+        relax = _flowing(dry, self.Xi * Qc / (b * h_d), 0.0)   # X per unit of h - H
         # the part of the channel's load that stands above its banks, and the
         # concentration of that layer as a multiple of the channel's mean (no
         # load and no layer where there is no discharge)
         if rouse:
-            top, lift = c.load_above(np.where(dry, 0.5, Hp / h_d), R_q,
-                                     np.where(dry, 1e-3, S_c))
-            top, lift = np.where(dry, 0.0, top), np.where(dry, 0.0, lift)
+            top, lift = c.load_above(_flowing(dry, Hp / h_d, 0.5), R_q,
+                                     _flowing(dry, S_c, 1e-3))
+            top, lift = _flowing(dry, top, 0.0), _flowing(dry, lift, 0.0)
         else:
             top, lift = None, None
         with np.errstate(divide="ignore", invalid="ignore"):
