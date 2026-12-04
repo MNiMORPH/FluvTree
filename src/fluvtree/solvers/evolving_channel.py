@@ -1478,10 +1478,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # sediment crosses the faces: the sections there, not those of the centers
         i, dn, L = self._inn, self._down[self._inn], self._Ldown
         level = zt + s["E"]                                # energy line at the centers
+        # (a state whose energy line rises across a face is not refused: at a
+        # junction the weaker stream's energy head does rise, and along a reach
+        # the flow equation itself brings it down)
         S_face = self._face_slope(zt, s)
-        # no flow up the energy line (a face section could not carry the discharge)
-        if not np.all(S_face > 0):
-            return None, s, None
         sf, dF = self._faces(h, H, b, s, S_face, d if jacobian else None)
         # nor a negative load at a face: the three-cell face can give one at a
         # trial state where the capacity falls by orders of magnitude from one
@@ -2309,8 +2309,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     raise RuntimeError(
                         "the evolving-channel solver cannot leave its present state: "
                         "at every length of step down to %.3g s the first trial state "
-                        "is refused (flow up the energy line between two nodes, or a "
-                        "width with no value)." % step)
+                        "is refused (a negative sediment load at a face, or a width "
+                        "with no value)." % step)
                 warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
                               "result may be under-converged." % (tol, norm),
                               RuntimeWarning)
