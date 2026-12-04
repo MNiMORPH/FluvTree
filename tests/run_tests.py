@@ -62,7 +62,7 @@ SUBSETS = {
     "flow": ("the flow alone: backwater, divided channel, outside models",
              _named("test_backwater.py", "test_compound_backwater.py", "test_debord.py",
                     "test_golden_flow.py", "test_mixed_regime_flow.py", "test_fixed_channel_flow.py",
-                    "test_flow_after_edit.py")),
+                    "test_flow_after_edit.py", "test_junction_level.py")),
     "fixed-width": ("bed change at a held width, with and without a floodplain",
                     _named("test_fixed_width_dynamic.py", "test_golden_sobekre.py",
                            "test_finite_volume_solver.py", "test_transport_limited.py",
@@ -72,7 +72,8 @@ SUBSETS = {
                        "test_dynamic_guard.py", "test_dynamic_confluence.py", "test_flow_after_edit.py",
                        "test_three_cell_face.py", "test_face_sections.py", "test_exchange_relaxed.py",
                        "test_width_relaxation.py", "test_capacity_partition.py", "test_channel_blend.py",
-                       "test_state_on_the_network.py", "test_arrival_rule.py", "test_mixed_regime_flow.py")),
+                       "test_state_on_the_network.py", "test_arrival_rule.py", "test_mixed_regime_flow.py",
+                       "test_junction_level.py")),
     "golden": ("stored references: GRLP, SRLP, HEC-RAS, MASCARET, D-Flow FM, SOBEK-RE",
                lambda files: [f for f in files if "golden" in os.path.basename(f)
                               or os.sep + "gravel_river" + os.sep in f
@@ -81,7 +82,7 @@ SUBSETS = {
                                                          "test_mixed_regime_flow.py")]),
     "network": ("networks, confluences, the scheduler and the model object",
                 _named("test_network_solver.py", "test_network_substrate.py", "test_dynamic_confluence.py",
-                       "test_scheduler.py", "test_model.py", "test_generate.py")),
+                       "test_scheduler.py", "test_model.py", "test_generate.py", "test_junction_level.py")),
     "closures": ("transport laws, widths and other closures, with no solver run",
                  _named("test_closures.py", "test_gravel_transport_laws.py", "test_rouse_profile.py",
                         "test_gravel_attrition.py", "test_width.py", "test_valley.py", "test_debord.py")),
