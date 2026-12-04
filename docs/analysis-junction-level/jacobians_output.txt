@@ -1,0 +1,67 @@
+
+Item 2: the Jacobians with junction="level" against central differences of
+the residuals.
+
+(a) Flow alone, ``_energy_rows``: the confluence harness's Y (fixed width,
+    depth for radius), 4:1, nodes 1,000 m apart (every column) and 10 m
+    apart (the columns of the last three nodes of each tributary and the
+    first three of the trunk), at a state off the solution (depths times
+    1 + 0.05 N(0, 1), seed 0). Step 1e-6 of the depth.
+(b) Coupled system, ``_system``: the same networks and state, and the
+    thalweg and floodplain moved by 0.02 N(0, 1) m (the floodplain as
+    thalweg plus bank height times 1 + 0.02 N(0, 1)); on 10-m nodes the
+    thalweg's and the depth's moves are 1/100 of these, so that no energy
+    line rises between two nodes (where it does, ``_system`` has no faces
+    and returns no Jacobian), and about the solved flow (``_flow_only``,
+    junction="level") rather than the start; the same columns as in (a) (z_t,
+    z_f: step 1e-5 m; h: 1e-6 of the depth). Width held (width="fixed").
+(c) Coupled system with the width following (the dynamic sand Y of
+    tests/test_dynamic_confluence.py, 8,000 + 4,000 m3/s, banks of widening
+    time 0.01 yr, the state set as in its Jacobian test: banks 1.1 + 0.05
+    sin(0.7 i) times the depth, depth 0.93 of the start), every column, by
+    ``_reduced`` as that test does.
+Cases: sub+sub>sub (all subcritical), sup+sub>sub (tributary 1
+supercritical, Froude 1.3) and sub+sub>sup (trunk supercritical: the section
+below tributary 1, 1.6 m2/s at the trunk's depth, is supercritical), each
+with no option, fitted weight alone, floor alone, floor and fit. Number:
+largest |J - central difference| over the energy rows, divided by the
+largest |J| in those rows; and the same over the two tributaries' last rows
+alone. "floored": at how many of the two sections below the tributaries the
+floor acts at that state. "without": the junction rows' miss with the
+derivatives of ``_junction_rows`` set to zero (the check reads them).
+
+Run: PYTHONPATH=src:tests python docs/analysis-junction-level/jacobians.py
+
+Provenance: worktree HEAD 5a61a83, src modified, evolving_channel.py sha1 582ec809b7a6
+sub+sub>sub_4:1  dx  1000 none      (a) energy rows 2.1e-07, junction rows 2.3e-07 (without 1.3e+00)   (b) energy rows 2.1e-07, junction rows 2.3e-07 (without 1.3e+00); floored 0
+sub+sub>sub_4:1  dx  1000 fit       (a) energy rows 2.1e-07, junction rows 2.0e-07 (without 9.6e-02)   (b) energy rows 2.1e-07, junction rows 2.0e-07 (without 9.6e-02); floored 0
+sub+sub>sub_4:1  dx  1000 floor     (a) energy rows 2.1e-07, junction rows 2.3e-07 (without 1.3e+00)   (b) energy rows 2.1e-07, junction rows 2.3e-07 (without 1.3e+00); floored 0
+sub+sub>sub_4:1  dx  1000 floor+fit (a) energy rows 2.1e-07, junction rows 2.0e-07 (without 9.6e-02)   (b) energy rows 2.1e-07, junction rows 2.0e-07 (without 9.6e-02); floored 0
+sup+sub>sub_4:1  dx  1000 none      (a) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.9e-01)   (b) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.9e-01); floored 0
+sup+sub>sub_4:1  dx  1000 fit       (a) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.2e-02)   (b) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.2e-02); floored 0
+sup+sub>sub_4:1  dx  1000 floor     (a) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.9e-01)   (b) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.9e-01); floored 0
+sup+sub>sub_4:1  dx  1000 floor+fit (a) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.2e-02)   (b) energy rows 2.2e-07, junction rows 2.2e-07 (without 1.2e-02); floored 0
+sub+sub>sup_4:1  dx  1000 none      (a) energy rows 2.2e-07, junction rows 2.2e-07 (without 2.2e+01)   (b) energy rows 2.2e-07, junction rows 2.2e-07 (without 2.2e+01); floored 0
+sub+sub>sup_4:1  dx  1000 fit       (a) energy rows 2.2e-07, junction rows 2.1e-07 (without 1.5e-01)   (b) energy rows 2.2e-07, junction rows 2.1e-07 (without 1.5e-01); floored 0
+sub+sub>sup_4:1  dx  1000 floor     (a) energy rows 2.2e-07, junction rows 2.2e-07 (without 2.1e+01)   (b) energy rows 2.2e-07, junction rows 2.2e-07 (without 2.1e+01); floored 1
+sub+sub>sup_4:1  dx  1000 floor+fit (a) energy rows 2.2e-07, junction rows 2.1e-07 (without 1.5e-01)   (b) energy rows 2.2e-07, junction rows 2.1e-07 (without 1.5e-01); floored 0
+sub+sub>sub_4:1  dx    10 none      (a) energy rows 1.2e-07, junction rows 1.2e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-7.40e-03)
+sub+sub>sub_4:1  dx    10 fit       (a) energy rows 1.2e-07, junction rows 1.2e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-7.40e-03)
+sub+sub>sub_4:1  dx    10 floor     (a) energy rows 1.2e-07, junction rows 1.2e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-7.40e-03)
+sub+sub>sub_4:1  dx    10 floor+fit (a) energy rows 1.2e-07, junction rows 1.2e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-7.40e-03)
+sup+sub>sub_4:1  dx    10 none      (a) energy rows 1.1e-07, junction rows 1.4e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-3.51e-02)
+sup+sub>sub_4:1  dx    10 fit       (a) energy rows 1.3e-07, junction rows 1.2e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-3.51e-02)
+sup+sub>sub_4:1  dx    10 floor     (a) energy rows 9.3e-08, junction rows 1.4e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-7.40e-03)
+sup+sub>sub_4:1  dx    10 floor+fit (a) energy rows 5.0e-07, junction rows 1.2e-07 (without 1.1e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-7.40e-03)
+sub+sub>sup_4:1  dx    10 none      (a) energy rows 2.1e-07, junction rows 2.1e-07 (without 5.8e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-2.41e-02)
+sub+sub>sup_4:1  dx    10 fit       (a) energy rows 2.1e-07, junction rows 2.1e-07 (without 4.2e+00)   (b) energy rows nan, junction rows nan (without nan); floored 0; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-2.41e-02)
+sub+sub>sup_4:1  dx    10 floor     (a) energy rows 2.4e-07, junction rows 2.4e-07 (without 2.2e+00)   (b) energy rows nan, junction rows nan (without nan); floored 1; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-2.15e-02)
+sub+sub>sup_4:1  dx    10 floor+fit (a) energy rows 2.1e-06, junction rows 2.4e-06 (without 1.9e+00)   (b) energy rows nan, junction rows nan (without nan); floored 1; _system refuses the state: face slopes <= 0 below nodes [np.int64(1999)] (-2.25e-02)
+sand Y 8000+4000 none      (c) energy rows 1.6e-08, junction rows 1.7e-08 (without 9.0e-01); widths moved: min |b/b0 - 1| 8.8e-02
+sand Y 8000+4000 fit       (c) energy rows 1.5e-08, junction rows 1.6e-08 (without 9.0e-01); widths moved: min |b/b0 - 1| 8.8e-02
+sand Y 8000+4000 floor     (c) energy rows 1.6e-08, junction rows 1.7e-08 (without 9.0e-01); widths moved: min |b/b0 - 1| 8.8e-02
+sand Y 8000+4000 floor+fit (c) energy rows 1.5e-08, junction rows 1.6e-08 (without 9.0e-01); widths moved: min |b/b0 - 1| 8.8e-02
+
+real	0m52.618s
+user	0m53.630s
+sys	0m1.258s
