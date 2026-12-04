@@ -1865,8 +1865,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             than the backwater accurate. 10 / 3: Manning's friction in a wide
             channel. None: the mean of the two friction slopes.
         store : bool
-            Keep the depths as the solver's state and write them to the
-            network (``h``, ``water_surface``).
+            Keep the depths as the solver's state and write the solver's
+            fields to the network (among them ``h`` and ``water_surface``).
 
         Returns
         -------
