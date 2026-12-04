@@ -1611,10 +1611,27 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         add_section(2 * n + rw, cell, lambda k, cell=cell, q=q: q * (
                             d[k]["S"][cell] - (g[cell] if k == "h" else 0.0)) / h[cell])
                 if kind == "level" and self._outlet_fit and self._energy_form == "step":
-                    # (the section at base level is taken as given, as the
-                    # row's level there is)
                     add_section(2 * n + oa, oa, lambda k: out_S * d[k]["S"][oa] + out_g * (
                         d[k]["S"][oa] - (g[oa] if k == "h" else 0.0)) / h[oa])
+            if kind == "level":
+                # the level and the section at base level follow the outlet
+                # node's bank height (the thalweg there lies one bank height
+                # below z_bl) and its width
+                def below_outlet(H1, b1):
+                    a1, S1 = self._boundary(zt, H1, b1)[1:]
+                    part = -e_bc * a1
+                    if fit and self._outlet_fit and self._energy_form == "step":
+                        part += self._fitted_outlet(s, h, H1, S1, g)[0]
+                    return part
+                part0 = below_outlet(H, b)
+                eH, eb = 1e-7 * h[o], 1e-7 * b[o]
+                H1, b1 = H.copy(), b.copy()
+                H1[o] += eH
+                b1[o] += eb
+                by_H = (below_outlet(H1, b) - part0) / eH
+                by_b = (below_outlet(H, b1) - part0) / eb
+                add_section(2 * n + oa, oa, lambda k: (by_H if k == "H" else 0.0)
+                            + by_b * d[k]["b"][oa])
             if joined:     # the section below each tributary's last node, on node t's
                 # width and bank height and node m's depth and thalweg
                 t, _, der = self._junction_rows(
