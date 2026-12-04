@@ -393,7 +393,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # (1: all of it; 0: the water surface alone drives the flow).
         self._velocity_head_factor = 1.0
         self._inertia_fade = None          # trial: (m, F_T) of the fading; None: none
-        self._fade_fit = None              # trial: kappa; the fading by cell length over backwater length
+        self._fade_fit = None              # trial: kappa | "limit" | ("floor", mu); see _section, _floor_depth
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -643,6 +643,59 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                           self._K, self._Kfp)
         return W, y, A_c, R_c, K_c, A_f, R_f, K_f
 
+    def _floor_raw(self, h, Hp, b):
+        """Specific energy with all of its velocity head, and friction slope."""
+        Q, B = self._Qn, self._Bn
+        Wd, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
+        Kt, A = K_c + K_f, A_c + A_f
+        wet = y > 0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            alpha = (K_c ** 3 / A_c ** 2
+                     + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
+                / (Kt ** 3 / A ** 2)
+        return h + self._velocity_head_factor * alpha * (Q / A) ** 2 / (2.0 * self.g), (Q / Kt) ** 2
+
+    def _floor_parts(self, h, Hp, b):
+        """dE/dh with all of the velocity head, and (psi(r) - 1/2) L s of the
+        reach below each node: s = -dS/dh, r = kappa L S / h."""
+        d = 1e-5 * h
+        Ea, Sa = self._floor_raw(h + d, Hp, b)
+        Eb, Sb = self._floor_raw(h - d, Hp, b)
+        r = (self._friction_fit or 10.0 / 3.0) * self._Ldown * 0.5 * (Sa + Sb) / h
+        return (Ea - Eb) / (2.0 * d), (_fitted_psi(r)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
+
+    def _floor_depth(self, Hp, b, mu):
+        """Trial (2026-12-04; docs/note-stability-limit). The step from the node
+        below to a node damps a departure of the depth where
+            n(h) = dE/dh + (psi(r) - 1/2) L s > 0 .
+        `_fade_fit = ("floor", mu)`: below the greatest depth h* at which n
+        falls to mu, the specific energy is continued with n = mu,
+            E(h) = E(h*) - mu (h* - h) + integral from h to h* of (psi - 1/2) L s,
+        as far as that lies below the specific energy itself. Above h* nothing
+        is changed. This returns h* (zero where n > mu at every depth) and
+        E(h*); they depend on the section and the discharge, not on the depth,
+        and are kept until the banks or the widths change."""
+        key = (Hp.tobytes(), b.tobytes(), mu)
+        if getattr(self, "_floor_key", None) == key:
+            return self._floor_table
+        n_of = lambda h: sum(self._floor_parts(h, Hp, b)) - mu
+        hc = ((self._Qn / b) ** 2 / self.g) ** (1.0 / 3.0)        # critical depth in bank
+        grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
+        below = np.array([n_of(row) for row in grid]) < 0.0
+        cross = below[:-1] & ~below[1:]
+        cols = np.arange(self._n)
+        j = cross.shape[0] - 1 - np.argmax(cross[::-1], axis=0)   # the greatest such depth
+        has = cross[j, cols]
+        lo, hi = grid[j, cols], grid[j + 1, cols]
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            neg = n_of(mid) < 0.0
+            lo, hi = np.where(neg, mid, lo), np.where(neg, hi, mid)
+        hs = np.where(has, 0.5 * (lo + hi), 0.0)
+        Es = self._floor_raw(np.where(has, hs, hc), Hp, b)[0]
+        self._floor_key, self._floor_table = key, (hs, Es)
+        return hs, Es
+
     def _section(self, h, H, b, Q=None, B=None, rouse=True, only_width=False):
         """The section at channel depths ``h``, bank heights ``H`` (negative bank
         heights are taken as zero) and channel widths ``b``: the friction slope,
@@ -723,7 +776,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
                 / (Kt ** 3 / A ** 2)
         head = alpha * u * u / (2.0 * self.g)
-        if self._inertia_fade is not None:
+        if isinstance(self._fade_fit, tuple):
+            # trial (2026-12-04): see _floor_depth
+            if np.size(h) == self._n and Q is self._Qn and B is self._Bn:
+                mu = self._fade_fit[1]
+                hs, Es = self._floor_depth(Hp, b, mu)
+                under = h < hs
+                if np.any(under):
+                    span = np.where(under, hs - h, 0.0)
+                    xg, wg = _GAUSS_16                 # points and weights on (-1, 1)
+                    integral = sum(0.5 * w * self._floor_parts(h + span * 0.5 * (xq + 1.0), Hp, b)[1]
+                                   for xq, w in zip(xg, wg)) * span
+                    line = Es - mu * span + integral
+                    head = np.where(under, np.minimum(head, (line - h) / self._velocity_head_factor),
+                                    head)
+        elif self._inertia_fade is not None:
             # trial (2026-12-03): the velocity head is multiplied by
             #     sigma = 1 - (Fr / F_T)^m   (Fr <= F_T),   0   (Fr > F_T),
             # the factor of the local partial inertia technique (Fread, Jin and
