@@ -155,7 +155,7 @@ def test_the_floor_leaves_long_cells_alone():
     s, x = C.solver(C.CASES["U_Fr1.3"], 1000.0)
     s._friction_fit = FIT
     H = np.maximum(s.z_f - s.z_t, 0.0)
-    assert not s._floor_depth(H, s.b, FLOOR)[0].any()
+    assert not s._floor_table(H, s.b, FLOOR)["unstable"].any()
 
 
 def test_the_floor_does_not_touch_a_backwater_below_critical_flow():
@@ -164,6 +164,63 @@ def test_the_floor_does_not_touch_a_backwater_below_critical_flow():
     ((h, _), _), ref, _ = solve(name, dx, FLOOR, FIT)
     ((h0, _), _), _, _ = solve(name, dx, None, FIT)
     assert np.max(np.abs(h - h0)) < 1e-8               # as with no fading at all
+
+
+# A section with a floodplain can have two ranges of depth with n < mu: below
+# the critical depth in bank, and just above the banks. Both are floored; in
+# the range between them the energy is lowered by a constant
+# (docs/analysis-two-bands; found by a search on 2026-12-04, when the floor
+# treated the upper range alone).
+HC = ((C.Q0 / C.B0) ** 2 / C.G) ** (1.0 / 3.0)
+TWO_STEEP = C.Case("two_steep", "Froude 1.3 in bank, banks 1.5 hc, valley 2000 m",
+                   ((0.0, C.slope_for_froude(1.3)),), H=1.5 * HC, B=2000.0)
+TWO_MILD = C.Case("two_mild", "Froude 0.9 in bank, banks 1.2 hc, valley 5000 m, level 1.05 hc",
+                  ((0.0, C.slope_for_froude(0.9)),), H=1.2 * HC, B=5000.0, level=1.05 * HC)
+
+
+def _two_starts(case, floor):
+    out = []
+    for factor in (1.0, 1.3):
+        s, x = C.solver(case, 10.0)
+        s._energy_floor, s._friction_fit, s._outlet_fit = floor, FIT, True
+        s.h = factor * s.h
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            out.append(s._flow_only(tol=1e-9, max_iter=200))
+    return out
+
+
+def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain():
+    s, x = C.solver(TWO_STEEP, 10.0)
+    s._friction_fit = FIT
+    H = s.z_f - s.z_t
+    depths = np.linspace(0.2, 1.0, 81)                       # m; the ranges: 0.24-0.47, 0.71-0.75
+    n_of = lambda: np.array([_stability_quantity(s, d / s.h)[0] for d in depths])
+    E_of = lambda d: s._section(np.full(s._n, d), H, s.b)["E"][0]
+    raw = n_of()
+    in_lower, in_upper = (depths > 0.25) & (depths < 0.46), (depths > 0.715) & (depths < 0.75)
+    assert raw[in_lower].max() < FLOOR and raw[in_upper].max() < FLOOR
+    plain = [E_of(d) for d in (0.5, 0.6, 0.7, 0.9)]
+    s._energy_floor = FLOOR
+    assert n_of().min() > FLOOR - 1e-4
+    lowered = [a - E_of(d) for a, d in zip(plain, (0.5, 0.6, 0.7, 0.9))]
+    # between the ranges: lowered by one constant; above both: untouched
+    assert lowered[0] > 1e-3 and max(lowered[:3]) - min(lowered[:3]) < 1e-12 and lowered[3] == 0.0
+
+
+def test_flow_in_the_lower_range_of_two_reaches_one_answer():
+    (ha, oka), (hb, okb) = _two_starts(TWO_STEEP, FLOOR)
+    assert oka and okb and np.max(np.abs(ha - hb)) < 1e-6
+    # the test bites: without the floor the second start does not converge
+    assert not _two_starts(TWO_STEEP, None)[1][1]
+
+
+def test_flow_between_the_two_ranges_is_as_without_the_floor():
+    # the depths lie where n > mu, under a water level given at base level
+    (ha, oka), (hb, okb) = _two_starts(TWO_MILD, FLOOR)
+    (h0, ok0), _ = _two_starts(TWO_MILD, None)
+    assert oka and okb and ok0 and np.max(np.abs(ha - hb)) < 1e-6
+    assert np.max(np.abs(ha - h0)) < 1e-8
 
 
 # The floodplain's other three forms (AW, 2026-12-04; no relief): a floodplain
