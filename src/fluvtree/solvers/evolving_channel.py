@@ -124,7 +124,7 @@ Confluences are taken as any other faces, with the share described above
 2026-11-29), in the code and off: relief of the floodplain
 (``_floodplain_relief``) and the blend of a channel into its floodplain
 (``channel_blend``). Trials that failed are still here, off
-(``_bound_smoothing``, ``_narrowing_fade_power``, ``_narrowing_explicit``,
+(``_narrowing_fade_power``, ``_narrowing_explicit``,
 ``_width_substeps``, ``_velocity_head_factor``, ``_switch_between_steps = False``
 with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
@@ -334,11 +334,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
-        # Two trials, off (docs/analysis-gravel-threshold/DIAGNOSIS.md: neither
-        # lowered the count of failed solves): the bound on the bank height coming
-        # on over this height [m], and narrowing fading towards the least width
-        # with this power.
-        self._bound_smoothing = 0.0
+        # A trial, off (docs/analysis-gravel-threshold/DIAGNOSIS.md: it did not
+        # lower the count of failed solves): narrowing fading towards the least
+        # width with this power.
         self._narrowing_fade_power = 0.0
         # A trial (docs/analysis-doublemanning-irregularity): relief of the
         # floodplain, its elevations spread evenly over this height [m] above and
@@ -1387,18 +1385,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             F = (zf - zf_old) + c_f * own
         a = H
         self._last_net = sf["Qc"] + sf["Qf"] - Q_in        # leaving less arriving
-        mu = self._bound_smoothing
-        if mu > 0:       # the lesser of the two, rounded over the height mu
-            root = np.sqrt((a - F) ** 2 + 4.0 * mu * mu)
-            R_f = 0.5 * (a + F - root)
-            w_a = 0.5 * (1.0 - (a - F) / root)             # weight of the bound
-            closed = None
-        else:
-            # which cells have no channel is decided here, at every trial state,
-            # or, as a trial, held through the solve (``_closed_fixed``)
-            closed = (a < F) if self._closed_fixed is None else self._closed_fixed
-            R_f = np.where(closed, a, F)
-            w_a = closed.astype(float)
+        # which cells have no channel is held through the solve
+        # (``_closed_fixed``); before the first step it is read from this state
+        closed = (a < F) if self._closed_fixed is None else self._closed_fixed
+        R_f = np.where(closed, a, F)
+        w_a = closed.astype(float)
         self._last_F, self._last_a = F, a
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         o = self._out
