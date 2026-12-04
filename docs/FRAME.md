@@ -146,6 +146,20 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     start: constructor keywords, Process classes, fields on the network. Proposed order, not started:
     (1) field contract in EvolvingChannelSolver + a Process; (2) a front class in his style over the
     network; (3) YAML as gFlex; (4) BMI wrapper as gFlex.
+  - CONCLUDED TRIAL PATHS REMOVED from `EvolvingChannelSolver` (AW, 2026-12-04: "Indeed, remove. The
+    concluded trial paths."), one commit each, 557 of 557 tests after: `_bound_smoothing`,
+    `_narrowing_fade_power`, `_narrowing_explicit`, `_width_substeps`, `_velocity_head_factor`,
+    `_switch_between_steps = False` with `_advance`, the energy form "blend" (`_energy_blend`),
+    `_friction_weight_head`, `_allow_rising_energy`, `_face_plain_beside_closed`, `_face_limiter`
+    (van Albada, bounded). None was set by any test. Last commit with them: 6adb992; analysis scripts under
+    `docs/` that set them are records and run there (set on a newer solver they do nothing, silently).
+    LEFT, because tests set them (mostly to show that a test bites against the older way):
+    `_width_relaxed = False` with `_width_root`, `_exchange_relaxed = False`, `_flow_after_edit = False`,
+    `_energy_form = "centered"`, `_face_rule` "section" | "centers" | "upwind2" with `_face_upwind`,
+    `_face_kappa`, `_face_log`, `_face_ratio`, `_refuse_negative_loads = False`, `_face_fit = False`.
+    Their removal takes those halves of the tests with it; proposed for the pass that puts the solver
+    under the field contract. Live options, not trials: `_energy_floor`, `_friction_fit`, `_outlet_fit`,
+    `_floodplain_relief` (parked by AW), `channel_blend`.
   - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
     AW); AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
