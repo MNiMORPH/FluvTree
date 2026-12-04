@@ -1,0 +1,141 @@
+==============================================================================
+CHECK 1: formula w = -f'/(1.5 f - s f') on the ideal lossless relation
+ s           : [0.67 0.7  0.8  0.9  0.95]
+ w numeric   : [0.0149 0.1429 0.5    0.7778 0.8947]
+ 3 - 2/s     : [0.0149 0.1429 0.5    0.7778 0.8947]
+ max abs diff: 8.283844721290734e-10
+
+CHECK 2: Bos (1989) Eq. 1-117 modular limit, ideal C_d = 1, u = 3/2:
+ ML = 1 - xi (v_c^2/2g)/H1 with v_c^2/2g = H1/3 and v_2 ~ 0
+  xi = 1.00  ->  ML = 0.667
+  xi = 0.80  ->  ML = 0.733
+  xi = 0.50  ->  ML = 0.833
+  xi = 0.30  ->  ML = 0.900
+  xi = 0.27  ->  ML = 0.910
+
+==============================================================================
+Per relation. s = H2/H1 (or h2/h1 where the relation uses levels).
+ML_1% = s at which Q/Q_free = 0.99 (the Bos/ISO definition).
+s(w=..) = s at which the implied sensitivity w = dH1/dH2 first reaches
+the value; x = 3 - 2/s is the ideal-map Froude coordinate 1 - Fr^2.
+Ideal: ML = 2/3, w(s) = 3 - 2/s, w=0.1 at s=0.690, w=0.5 at s=0.800.
+Fit A: delta only (x0 = 0), task model.  Fit B: delta and shift x0.
+Fits over s = 0.40-0.98. rms in units of w.
+------------------------------------------------------------------------------
+Ideal lossless (task rule)
+   ML_1% s=0.720 (x=+0.221)   w=0.01 at s=0.669 (x=+0.010)   w=0.1 at s=0.690 (x=+0.100)   w=0.5 at s=0.800 (x=+0.500)
+   Fit A: delta=0.002 rms=0.000    Fit B: delta=0.002 x0=-0.000 rms=0.000
+Villemonte n=1.5 (sharp-crested, h2/h1)
+   ML_1% s=0.087 (x=-19.924)   w=0.01 at s=0.010 (x=-197.000)   w=0.1 at s=0.066 (x=-27.267)   w=0.5 at s=0.696 (x=+0.128)
+   Fit A: delta=1.824 rms=0.171    Fit B: delta=9.903 x0=+5.303 rms=0.061
+Zachoval 2019 h/P=0.1 (ML=0.745)
+   ML_1% s=0.766 (x=+0.390)   w=0.01 at s=0.745 (x=+0.314)   w=0.1 at s=0.746 (x=+0.319)   w=0.5 at s=0.802 (x=+0.508)
+   Fit A: delta=0.000 rms=0.073    Fit B: delta=0.000 x0=+0.062 rms=0.058
+Zachoval 2019 h/P=0.5 (ML=0.809)
+   ML_1% s=0.825 (x=+0.576)   w=0.01 at s=0.809 (x=+0.527)   w=0.1 at s=0.809 (x=+0.529)   w=0.5 at s=0.837 (x=+0.612)
+   Fit A: delta=0.000 rms=0.167    Fit B: delta=0.000 x0=+0.178 rms=0.111
+Zachoval 2019 h/P=1.0 (ML=0.851)
+   ML_1% s=0.864 (x=+0.685)   w=0.01 at s=0.851 (x=+0.651)   w=0.1 at s=0.852 (x=+0.652)   w=0.5 at s=0.866 (x=+0.692)
+   Fit A: delta=0.000 rms=0.233    Fit B: delta=0.001 x0=+0.273 rms=0.140
+Zachoval 2019 h/P=3.0 (ML=0.915)
+   ML_1% s=0.923 (x=+0.832)   w=0.01 at s=0.915 (x=+0.815)   w=0.1 at s=0.915 (x=+0.815)   w=0.5 at s=0.919 (x=+0.823)
+   Fit A: delta=0.000 rms=0.336    Fit B: delta=0.000 x0=+0.462 rms=0.160
+D-Flow FM Villemonte, vertical faces, long crest (Cd0=0.817, p=10.4)
+   ML_1% s=0.686 (x=+0.086)   w=0.01 at s=0.537 (x=-0.722)   w=0.1 at s=0.690 (x=+0.100)   w=0.5 at s=0.846 (x=+0.635)
+   Fit A: delta=0.254 rms=0.076    Fit B: delta=0.367 x0=+0.099 rms=0.037
+D-Flow FM Villemonte, 1:4 faces, long crest (Cd0=0.992, p=59.8)
+   ML_1% s=0.937 (x=+0.865)   w=0.01 at s=0.879 (x=+0.724)   w=0.1 at s=0.915 (x=+0.815)   w=0.5 at s=0.949 (x=+0.892)
+   Fit A: delta=0.000 rms=0.359    Fit B: delta=0.001 x0=+0.562 rms=0.106
+D-Flow FM Villemonte, vertical faces, low weir d*=0.5 (Cd0=0.817, p=18.2)
+   ML_1% s=0.807 (x=+0.520)   w=0.01 at s=0.689 (x=+0.099)   w=0.1 at s=0.791 (x=+0.472)   w=0.5 at s=0.889 (x=+0.749)
+   Fit A: delta=0.000 rms=0.190    Fit B: delta=0.085 x0=+0.252 rms=0.081
+HEC-RAS Fig 5-8 (digitized)
+   ML_1% s=0.840 (x=+0.619)   w=0.01 at s=0.759 (x=+0.363)   w=0.1 at s=0.838 (x=+0.614)   w=0.5 at s=0.880 (x=+0.728)
+   Fit A: delta=0.000 rms=0.208    Fit B: delta=0.001 x0=+0.266 rms=0.101
+Bos Fig 4.11 triangular (digitized)
+   ML_1% s=0.809 (x=+0.528)   w=0.01 at s=0.798 (x=+0.494)   w=0.1 at s=0.799 (x=+0.496)   w=0.5 at s=0.844 (x=+0.629)
+   Fit A: delta=0.000 rms=0.147    Fit B: delta=0.000 x0=+0.138 rms=0.110
+
+w(s) table
+ s       0.300  0.500  0.600  0.667  0.700  0.750  0.800  0.850  0.900  0.950  0.980
+ x       -3.67  -1.00  -0.33  +0.00  +0.14  +0.33  +0.50  +0.65  +0.78  +0.89  +0.96
+ Ideal lossless (task rule)                  
+        -0.000 -0.000 -0.000  0.001  0.143  0.333  0.500  0.647  0.778  0.895  0.959
+ Villemonte n=1.5 (sharp-crested, h2/h1)     
+         0.235  0.348  0.418  0.473  0.503  0.555  0.615  0.685  0.769  0.872  0.945
+ Zachoval 2019 h/P=0.1 (ML=0.745)            
+        -0.000 -0.000 -0.000 -0.000 -0.000  0.194  0.492  0.633  0.752  0.871  0.946
+ Zachoval 2019 h/P=0.5 (ML=0.809)            
+        -0.000 -0.000 -0.000 -0.000 -0.000 -0.000 -0.000  0.563  0.733  0.867  0.946
+ Zachoval 2019 h/P=1.0 (ML=0.851)            
+        -0.000 -0.000 -0.000 -0.000 -0.000 -0.000 -0.000 -0.000  0.700  0.862  0.945
+ Zachoval 2019 h/P=3.0 (ML=0.915)            
+        -0.000 -0.000 -0.000 -0.000 -0.000 -0.000 -0.000 -0.000 -0.000  0.837  0.943
+ D-Flow FM Villemonte, vertical faces, long c
+         0.000  0.005  0.028  0.074  0.114  0.206  0.342  0.517  0.706  0.875  0.956
+ D-Flow FM Villemonte, 1:4 faces, long crest 
+        -0.000 -0.000 -0.000  0.000  0.000  0.000  0.000  0.001  0.039  0.519  0.913
+ D-Flow FM Villemonte, vertical faces, low we
+         0.000  0.000  0.001  0.006  0.013  0.042  0.120  0.293  0.567  0.839  0.951
+ HEC-RAS Fig 5-8 (digitized)                 
+        -0.000 -0.000 -0.000 -0.000 -0.000 -0.000  0.078  0.311  0.642  0.847  0.934
+ Bos Fig 4.11 triangular (digitized)         
+        -0.000 -0.000 -0.000 -0.000 -0.000 -0.000  0.286  0.643  0.717  0.879  0.969
+
+==============================================================================
+Linearized steady Serre / Green-Naghdi equation about depth h0, Froude F:
+  (1 - F^2) eta + (F^2 h0^2 / 3) eta'' = 0
+  F < 1: standing waves, wavelength lambda = 2 pi h0 F / sqrt(3 (1 - F^2))
+  F > 1: monotone, e-folding length l = h0 F / sqrt(3 (F^2 - 1))
+Check against undular jump: F1 upstream, downstream F2 and h2 from Belanger.
+ F1    D2/D1   F2     h2/hc  lambda/h2  lambda/hc
+ 1.05   1.067  0.953  1.033     11.39     11.77
+ 1.10   1.134  0.911  1.064      8.01      8.52
+ 1.15   1.201  0.873  1.095      6.50      7.12
+ 1.20   1.269  0.839  1.124      5.60      6.29
+ 1.25   1.337  0.808  1.152      4.98      5.74
+ 1.30   1.405  0.780  1.180      4.53      5.34
+ 1.40   1.542  0.731  1.232      3.89      4.79
+ 1.50   1.679  0.689  1.282      3.45      4.42
+(Montes and Chanson 1998 Fig. 13: data 5.5-8.5 h_c for F0 = 1.05-1.5;
+ their theory about 11 at 1.05, 8 at 1.15, 6.5 at 1.25, 6 at 1.3-1.5.)
+
+Non-hydrostatic adjustment length l/h0 = F/sqrt(3|1 - F^2|) against x = 1 - F^2
+  x= 0.50  F=0.707  l/h=  0.58  lambda/h=  3.63
+  x= 0.30  F=0.837  l/h=  0.88  lambda/h=  5.54
+  x= 0.20  F=0.894  l/h=  1.15  lambda/h=  7.26
+  x= 0.10  F=0.949  l/h=  1.73  lambda/h= 10.88
+  x= 0.05  F=0.975  l/h=  2.52  lambda/h= 15.81
+  x= 0.02  F=0.990  l/h=  4.04  lambda/h= 25.39
+  x= 0.01  F=0.995  l/h=  5.74  lambda/h= 36.09
+
+Band where the non-hydrostatic length exceeds the hydrostatic one.
+Hydrostatic GVF: dh/dx = (S - Sf)/(1 - F^2), length L_h ~ h x / |S - Sf|.
+Set l = L_h with l = h/sqrt(3 x) (F ~ 1): x* = (|S - Sf| / sqrt 3)^(2/3).
+  |S - Sf| =  0.0001  ->  delta ~ x* = 0.0015
+  |S - Sf| =  0.0010  ->  delta ~ x* = 0.0069
+  |S - Sf| =  0.0030  ->  delta ~ x* = 0.0144
+  |S - Sf| =  0.0100  ->  delta ~ x* = 0.0322
+  |S - Sf| =  0.0300  ->  delta ~ x* = 0.0669
+  |S - Sf| =  0.1000  ->  delta ~ x* = 0.1494
+Forcing over a length L (crest, sill, relief): l = L when x = h^2/(3 L^2):
+  L/h =   2  ->  delta ~ 0.0833
+  L/h =   5  ->  delta ~ 0.0133
+  L/h =  10  ->  delta ~ 0.0033
+  L/h =  20  ->  delta ~ 0.0008
+  L/h =  50  ->  delta ~ 0.0001
+
+==============================================================================
+Peterka (1958) Fig. 7 L/D2 (digitized) converted to L/h_c
+  F1=2  D2/D1=2.372  L/D2=4.2  L/h_c=6.28
+  F1=3  D2/D1=3.772  L/D2=5.2  L/h_c=9.43
+  F1=4  D2/D1=5.179  L/D2=5.8  L/h_c=11.92
+  F1=5  D2/D1=6.589  L/D2=6.0  L/h_c=13.52
+  F1=6  D2/D1=8.000  L/D2=6.1  L/h_c=14.78
+  F1=9  D2/D1=12.238  L/D2=6.1  L/h_c=17.25
+Hager et al. (1990) roller (secondary form) L_r/h1 = -12 + 160 tanh(F1/20):
+  F1=2  L_r/h1=  3.95  L_r/h_c=  2.49
+  F1=3  L_r/h1= 11.82  L_r/h_c=  5.68
+  F1=4  L_r/h1= 19.58  L_r/h_c=  7.77
+  F1=6  L_r/h1= 34.61  L_r/h_c= 10.48
+  F1=9  L_r/h1= 55.50  L_r/h_c= 12.83
