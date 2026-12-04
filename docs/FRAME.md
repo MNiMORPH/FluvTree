@@ -99,9 +99,23 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     output `analysis-fixed-channel/floor_scorecard_output.txt`.
   - Frontier AW named (2026-12-04, not started): sections with two ranges of depth where n < mu (a channel
     with a floodplain can have two minima of specific energy); the floor treats the upper range only.
-  - Under test there is `_flow_only` of the evolving-channel solver with its width held. Still to do for a
-    "fully working" fixed channel: a public method for it; a confluence; roughness that differs between
-    channel and floodplain, Debord, relief; AW's choice of defaults.
+  - **PUBLIC FLOW-ONLY METHOD (AW, 2026-12-04: "Please build the public flow only method"):**
+    `EvolvingChannelSolver.solve_flow(tol, max_iter, stability_floor=0.1, friction_fit=10/3, store=True)`:
+    the steady flow on the held bed, banks and widths, with the floor and the fitted weight on for this
+    solve alone (`evolve` is untouched); returns depth, water surface, velocity, friction slope, energy
+    head, Froude number, and flags (overbank, supercritical, floored); raises where Newton does not
+    converge. Tests: `tests/test_solve_flow.py`. No YAML input exists in FluvTree yet. AW (2026-12-04):
+    his other models have YAML input files (gFlex; "Hydro Ravens", since renamed) and a YAML file feeding
+    CSDMS/BMI-compliant code "should be straightforward, especially with these examples". Not started;
+    shape it after the BMI audit (BMI's initialize takes a configuration file).
+  - Floodplain forms (AW, 2026-12-04: rough floodplain and Debord now, NO RELIEF for now, "this caused
+    errors"): all four combinations pass on the seven over-bank cases (`analysis-fixed-channel/
+    floodplain_forms_output.txt`; tests in `test_fixed_channel_flow.py`).
+  - Agents out on 2026-12-04 (measure and diagnose only; their numbers are UNVERIFIED until recomputed):
+    the two-band frontier (`analysis-two-bands/`), a confluence suite across regimes
+    (`analysis-confluence-flow/`), and an audit of CSDMS/BMI/Landlab compatibility (report in the session
+    scratchpad, `bmi-audit/REPORT.md`). AW on the first: "If and when you find it, you know what to do."
+  - Still to do for a "fully working" fixed channel: the confluence results; relief; AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
     backwater's bed becomes first order in the cell with it: `analysis-fixed-channel/README.md`).
   - NEXT ACTION: AW says which section is next (he chunks the work; do not list later sections as "not
