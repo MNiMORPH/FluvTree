@@ -1083,6 +1083,23 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     _face_keys = ("Qc", "Qf", "phi", "top", "lift")
 
+    def _base_level_section(self, H, b):
+        """The section at base level, where the reach from the outlet node to
+        a water level given there is a reach like the others (the fitted
+        weight with ``_outlet_fit``): the outlet node's own channel, banks and
+        valley, its thalweg one bank height below ``z_bl``, under the given
+        water surface. Base level is a boundary: nothing of it is solved for.
+        Returns its depth [m] and its section (arrays of one), or None where
+        that reach is not such a reach (normal flow at the outlet, or no
+        fitted weight): the face below the outlet node is then the node's own."""
+        if not (self._friction_fit is not None and self._outlet_fit and self._face_fit
+                and self._energy_form == "step") or isinstance(self.water_level, str):
+            return None
+        o = self._out
+        h_b = float(self.water_level) - (self.z_bl - max(H[o], 0.0))
+        return h_b, self._section(np.array([h_b]), H[o:o + 1], b[o:o + 1],
+                                  self._Qn[o:o + 1], self._Bn[o:o + 1], rouse=False)
+
     def _face_slope(self, zt, s):
         """Energy slope at the face below every node but the outlet: the drop of
         the energy line (thalweg ``zt`` plus the specific energy of the section
@@ -1100,7 +1117,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         drop of the energy line between the two centers over their distance
         (:meth:`_face_slope`), and its flow depth is the one at which that section
         carries the discharge at that slope. Below the outlet node there is no
-        second center, and the section is the node's own.
+        second center, and the section is the node's own; or, with the rule
+        "law" where the reach to base level is a reach like the others, base
+        level stands as the cell below (:meth:`_base_level_section`).
 
         Returns the sections (arrays over nodes; the keys of ``_face_keys``) and,
         with the partials ``d`` of the node sections, their derivatives with
@@ -1206,6 +1225,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if self._floodplain_relief > 0:
                 raise NotImplementedError("_face_rule 'law' with floodplain relief")
             c, e, ka = self.closure, self._face_log_floor, self._face_kappa
+            # Base level as the cell below the outlet node (AW, 2026-12-04): a
+            # fixed boundary, whose section stands in the place of a cell's
+            # (``_base_level_section``). It is held here as one more entry
+            # after the nodes', and the outlet node joins the nodes with a
+            # cell below.
+            n, o = self._n, self._out
+            ghost = self._base_level_section(H, b)
+            if ghost is not None:
+                h_b, sb = ghost
+                i, dn, wq = np.append(i, o), np.append(dn, n), np.append(wq, 1.0)
+                closed = np.append(closed, False)
             up = self._up_one[i]
             one = up >= 0
             upc = np.where(one, up, i)
@@ -1223,6 +1253,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             wa0, wb0 = wa, wb
             if fitted:
                 psi_f, dpsi_f, g_f = self._fitted_weight(s, h)
+                if ghost is not None:          # the weight of the reach to base level
+                    psi_f[o], dpsi_f[o] = _fitted_psi(
+                        self._friction_fit * self._Ldown[o] * 0.5 * (g_f[o] + sb["S"][0] / h_b))
                 theta = 2.0 * (1.0 - psi_f[i])
                 wa, wb = wa0 * theta, wb0 * theta
 
@@ -1251,6 +1284,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # the bank top: linearly, and negative where the floodplain is dry
             # (a ratio of depths has no meaning across the water's edge)
             over = h - np.maximum(H, 0.0)
+            # each quantity of the cells, with that of base level after them
+            cells = {key: s[key] for key in ("W", "Rc", "S_channel", "S_floodplain")}
+            cells["b"] = b
+            if ghost is not None:
+                cells = {key: np.append(v, sb[key][0] if key != "b" else b[o])
+                         for key, v in cells.items()}
+                over = np.append(over, h_b - max(H[o], 0.0))
             yF = over[i] + 0.5 * (wa * (over[i] - over[upc]) + wb * (over[dn] - over[i]))
             gy = (1.0 + 0.5 * (wa - wb), 0.5 * wb, -0.5 * wa)
             ty = 0.5 * (wa0 * (over[i] - over[upc]) + wb0 * (over[dn] - over[i]))   # d yF / d theta
@@ -1258,11 +1298,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             parts = {}
             for k, (kw, kR, kS) in (("Qc", ("b", "Rc", "S_channel")),
                                     ("Qf", ("W", "over", "S_floodplain"))):
-                wid = b if kw == "b" else s["W"]
-                wF, gw, tw = carried(wid, wq, width=True)
-                SF, gS, tS = carried(s[kS], 1.0)
+                wF, gw, tw = carried(cells[kw], wq, width=True)
+                SF, gS, tS = carried(cells[kS], 1.0)
                 if k == "Qc":
-                    RF, gR, tR = carried(s[kR], 1.0)
+                    RF, gR, tR = carried(cells[kR], 1.0)
                     R_w = 0.0
                 else:
                     yp = np.maximum(yF, 0.0)
@@ -1287,6 +1326,31 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 return sf, None
             d = {name: dict(d[name]) for name in ("h", "H")}
             d["h"]["over"], d["H"]["over"] = np.ones(self._n), -(H > 0).astype(float)
+            # d (S / h) of a reach's lower end: its own depth divides it
+            g_h = g_f if fitted else None
+            g_H = np.zeros(self._n)
+            h_cells, cell_d = h, d
+            if ghost is not None:
+                # the section at base level follows the outlet node's banks
+                # (with them its thalweg, and so its depth) and its width
+                eH, eb = 1e-7 * h_b, 1e-7 * b[o]
+                Q1, B1 = self._Qn[o:o + 1], self._Bn[o:o + 1]
+                sH = self._section(np.array([h_b + eH]), H[o:o + 1] + eH, b[o:o + 1], Q1, B1,
+                                   rouse=False)
+                sw = self._section(np.array([h_b]), H[o:o + 1], b[o:o + 1] + eb, Q1, B1,
+                                   rouse=False)
+                keys = ("W", "Rc", "S_channel", "S_floodplain", "S")
+                by_H = {key: (sH[key][0] - sb[key][0]) / eH for key in keys}
+                by_b = {key: (sw[key][0] - sb[key][0]) / eb for key in keys}
+                by_H["b"], by_b["b"] = 0.0, 1.0
+                by_H["over"], by_b["over"] = 1.0 - float(H[o] > 0), 0.0
+                cell_d = {name: {key: np.append(d[name][key],
+                                                (by_H[key] if name == "H" else 0.0)
+                                                + by_b[key] * d[name]["b"][o])
+                                 for key in by_H} for name in ("h", "H")}
+                h_cells = np.append(h, h_b)
+                if fitted:                     # its depth follows the bank height alone
+                    g_h, g_H = np.append(g_f, 0.0), np.append(g_H, sb["S"][0] / h_b)
             zero = {k: np.zeros(self._n) for k in self._face_keys}
             dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
             for name in ("h", "H"):
@@ -1298,15 +1362,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     if k in parts:
                         own[i] = 0.0
                         for key, dQ, g, t in parts[k]:
-                            own[i] += dQ * g[0] * d[name][key][i]
-                            below[i] += dQ * g[1] * d[name][key][dn]
-                            above[i] += dQ * g[2] * d[name][key][upc]
+                            own[i] += dQ * g[0] * cell_d[name][key][i]
+                            below[i] += dQ * g[1] * cell_d[name][key][dn]
+                            above[i] += dQ * g[2] * cell_d[name][key][upc]
                         if fitted:             # through theta, of the reach's two nodes
                             dQ_theta = sum(dQ * t for _, dQ, _, t in parts[k])
                             c_r = -2.0 * dpsi_f[i] * self._friction_fit * self._Ldown[i] * 0.5
                             for cell, side in ((i, own), (dn, below)):
                                 side[i] += dQ_theta * c_r * (
-                                    d[name]["S"][cell] - (g_f[cell] if name == "h" else 0.0)) / h[cell]
+                                    cell_d[name]["S"][cell] - (g_h if name == "h" else g_H)[cell]
+                                ) / h_cells[cell]
+                        if ghost is not None:  # base level is the outlet node's own
+                            own[o] += below[o]
+                            below[o] = 0.0
                     dF["own"][name][k], dF["dn"][name][k] = own, below
                     dF["up"][name][k] = above
             return sf, dF
@@ -2512,8 +2580,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def boundary_fluxes(self):
         """Bed material entering at the heads, and leaving through the outlet
         (channel plus floodplain) [m^3/s], for the current state."""
-        s = self._section(self.h, self.z_f - self.z_t, self.b)
+        H = self.z_f - self.z_t
+        s = self._section(self.h, H, self.b)
         o = self._out
+        if self._face_rule == "law" and self._base_level_section(H, self.b) is not None:
+            s = self._faces(self.h, H, self.b, s, None)[0]     # the face below the outlet
         return float(self._supply.sum()), float(s["Qc"][o] + s["Qf"][o])
 
     def _write_fields(self):
