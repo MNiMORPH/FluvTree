@@ -264,9 +264,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         a bank that stays there (OTTAR). Default: ``8 Xi``, so that one coefficient
         serves exchange, migration and narrowing
         (docs/NOTE-narrowing-and-exchange.md).
-    water_level : float or "normal"
-        Water-surface elevation at base level, or ``"normal"`` for normal depth at
-        the outlet (no backwater).
+    water_level : float or "normal", optional
+        The water surface at base level, the downstream boundary of the flow: an
+        elevation [m], or ``"normal"`` for normal flow at the outlet (no
+        backwater from below). It is the network's: the field
+        ``water_surface_bl`` of the outlet node, set by
+        ``network.set_water_surface_bl(elevation)`` or
+        ``network.set_normal_flow_bl()`` and read at every solve, so that it
+        may change during a run. Given here, it is written to the network.
+        It has no default: where neither gives it, the solver refuses.
     floodplain_manning_n : float, optional
         Manning's roughness of the floodplain (default: the channel's resistance).
     stability_floor : float, optional
@@ -337,7 +343,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     _closed = _state_field("no_channel", bool, optional=True)     # cells with no channel
     _cut = _state_field("cut_without_channel", optional=True)     # lowering of a cell with none so far [m]
 
-    def __init__(self, network, closure, Xi, k_w=None, k_n=None, water_level="normal",
+    @property
+    def water_level(self):
+        """The water surface at base level, as the network carries it on its
+        outlet node (``water_surface_bl``): an elevation [m], or "normal"."""
+        try:
+            return self.network.get_node_field(self._outlet_node, "water_surface_bl")
+        except KeyError:
+            raise ValueError(
+                "the water surface at base level is not given: the flow needs it "
+                "as its downstream boundary. Set it on the network with "
+                "set_water_surface_bl(elevation), or ask for normal flow there "
+                "with set_normal_flow_bl()") from None
+
+    def __init__(self, network, closure, Xi, k_w=None, k_n=None, water_level=None,
                  intermittency=1.0, sinuosity=1.0, floodplain_manning_n=None,
                  floodplain_interaction=None, bank_taper_exponent=None,
                  sediment_partition="capacity", channel_blend=False, g=9.805,
@@ -374,7 +393,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             raise ValueError('sediment_partition must be "rouse" or "capacity"')
         self.sediment_partition = sediment_partition
         self.channel_blend = bool(channel_blend)
-        self.water_level = water_level
+        if water_level is not None:            # given here: written to the network
+            if isinstance(water_level, str):
+                if water_level != "normal":
+                    raise ValueError("water_level must be an elevation or 'normal'")
+                network.set_normal_flow_bl()
+            else:
+                network.set_water_surface_bl(water_level)
+        self.water_level                       # it must be given, here or on the network
         self.g = float(g)
         if junction not in ("energy", "level"):
             raise ValueError('junction must be "energy" or "level"')

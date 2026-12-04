@@ -77,7 +77,7 @@ class RiverNetwork(object):
 
     @classmethod
     def from_arrays(cls, upstream_segment_IDs, downstream_segment_IDs,
-                    x, z, Q, B, S0, x_bl, z_bl, Q_s_0=None):
+                    x, z, Q, B, S0, x_bl, z_bl, Q_s_0=None, water_surface_bl=None):
         """
         Construct a network from explicit per-segment arrays and boundary values.
 
@@ -113,6 +113,12 @@ class RiverNetwork(object):
         rn.set_node_field(outlet, "z_bl", z_bl)
         if Q_s_0 is not None:
             rn.graph.graph["Q_s_0"] = Q_s_0
+        if isinstance(water_surface_bl, str):
+            if water_surface_bl != "normal":
+                raise ValueError("water_surface_bl must be an elevation or 'normal'")
+            rn.set_normal_flow_bl()
+        elif water_surface_bl is not None:
+            rn.set_water_surface_bl(water_surface_bl)
         return rn
 
     # ------------------------------------------------------------------ #

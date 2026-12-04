@@ -49,7 +49,7 @@ def _solver(r1, r2, rm, dx, junction, Q=(160.0, 40.0), b=(100.0, 100.0), **kw):
                        z=[zts[k] + C.DEEP for k in range(3)],
                        Q=[np.full(xs[k].size, Qs[k]) for k in range(3)],
                        B=[np.full(xs[k].size, 3.0 * bs[k]) for k in range(3)], S0=float(S[2]),
-                       x_bl=2.0 * LR, z_bl=C.DEEP, Q_s_0=1.0)
+                       x_bl=2.0 * LR, z_bl=C.DEEP, water_surface_bl="normal", Q_s_0=1.0)
     for k in range(3):
         nw.set_segment_field(k, "b_engineered", np.full(xs[k].size, bs[k]))
         nw.set_segment_field(k, "thalweg", zts[k])
@@ -97,7 +97,8 @@ def test_a_tributary_ends_as_an_outlet_does_at_a_water_level_given_there():
     xs, zts, Qs, bs, S = _y("sub", "sub", "sup", 100.0)
     nw = build_network([[]], [[]], x=[xs[0].copy()], z=[zts[0] + C.DEEP],
                        Q=[np.full(xs[0].size, Qs[0])], B=[np.full(xs[0].size, 3.0 * bs[0])],
-                       S0=float(S[0]), x_bl=LR, z_bl=float(s.z_t[m] + C.DEEP), Q_s_0=1.0)
+                       S0=float(S[0]), x_bl=LR, z_bl=float(s.z_t[m] + C.DEEP), Q_s_0=1.0,
+                       water_surface_bl="normal")
     nw.set_segment_field(0, "b_engineered", np.full(xs[0].size, bs[0]))
     nw.set_segment_field(0, "thalweg", zts[0])
     from fluvtree.closures.gravel import GravelClosure

@@ -62,9 +62,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `FiniteVolumeSolver(hydraulics=...)` solves the flow depths together with the
   bed in each step, and writes the segment fields `h` and `water_surface`.
   `GravelBed`, `SandBed`, and `DiffusionProcess` take `backwater=True` and
-  `water_level` (a water-surface elevation at base level, or `"normal"`); with no
-  water level, normal depth is assumed at the outlet and a `BackwaterWarning` is
-  issued. Sediment leaves each cell at the transport capacity of its own
+  `water_level` (a water-surface elevation at base level, or `"normal"`). The
+  water surface at base level is the network's: the outlet-node field
+  `water_surface_bl`, set by `RiverNetwork.set_water_surface_bl(elevation)` or
+  `RiverNetwork.set_normal_flow_bl()` and read at every solve; `water_level`
+  writes it. It has no default: a backwater with neither is refused. Sediment leaves each cell at the transport capacity of its own
   section. Subcritical flow only.
 - Step-size control in `FiniteVolumeSolver.evolve` (`step_control=True`, the
   default): each `dt` may be covered in several shorter steps. With backwater,

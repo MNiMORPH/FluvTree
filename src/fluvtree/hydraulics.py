@@ -107,9 +107,13 @@ class GraduallyVariedFlow(object):
         Water-surface elevation at base level [m], the downstream boundary of the
         flow (the bed elevation there, ``z_bl``, stays the boundary of the sediment
         balance). ``"normal"``: the outlet section is at normal depth for the bed
-        slope to base level. ``None`` (default): the same, with a warning that no
-        water level was given. The attribute ``water_level`` may be changed between
-        steps (a lake that rises or falls).
+        slope to base level. It is the network's: the field ``water_surface_bl``
+        of the outlet node, set by ``network.set_water_surface_bl(elevation)`` or
+        ``network.set_normal_flow_bl()`` and read at every solve, so that it may
+        change between steps (a lake that rises or falls). Given here, it is
+        written to the network when the flow is bound to a solver; the attribute
+        ``water_level`` reads and writes that field. It has no default: where
+        neither gives it, binding refuses.
     g : float, optional
         Gravitational acceleration [m/s^2] (default 9.805, as in the closures).
 
@@ -123,14 +127,8 @@ class GraduallyVariedFlow(object):
     max_iter = 100
 
     def __init__(self, water_level=None, g=9.805):
-        if water_level is None:
-            warnings.warn(
-                "no downstream water level was given: the outlet is taken to be at "
-                "normal depth. Pass water_level='normal' to choose this on purpose, "
-                "or a water-surface elevation at base level.", BackwaterWarning,
-                stacklevel=2)
-            water_level = "normal"
-        self.water_level = water_level
+        self._water_level_given = water_level     # written to the network at binding
+        self.solver = None
         self.g = float(g)
         self.h = None                 # flow depth at every node (nan where dry)
 
@@ -138,8 +136,41 @@ class GraduallyVariedFlow(object):
     # Binding to a solver (topology is fixed)
     # ------------------------------------------------------------------ #
 
+    @property
+    def water_level(self):
+        """The water surface at base level, as the network carries it on its
+        outlet node (``water_surface_bl``): an elevation [m], or "normal"."""
+        s = self.solver
+        try:
+            return s.network.get_node_field(s._outlet_node, "water_surface_bl")
+        except KeyError:
+            raise ValueError(
+                "the water surface at base level is not given: a backwater needs "
+                "it as its downstream boundary. Set it on the network with "
+                "set_water_surface_bl(elevation), or ask for normal flow there "
+                "with set_normal_flow_bl(); or pass water_level") from None
+
+    @water_level.setter
+    def water_level(self, value):
+        if isinstance(value, str):
+            if value != "normal":
+                raise ValueError("water_level must be an elevation or 'normal'")
+            self.solver.network.set_normal_flow_bl()
+        else:
+            self.solver.network.set_water_surface_bl(value)
+
     def bind(self, solver):
-        s = self.solver = solver
+        self.solver = solver
+        if self._water_level_given is not None:    # once: later it is the network's
+            self.water_level = self._water_level_given
+            self._water_level_given = None
+        self.water_level                           # it must be given
+        return self.bind_geometry()
+
+    def bind_geometry(self):
+        """What the flow keeps of the solver's faces and reaches; again after
+        base level has moved along the river."""
+        s = self.solver
         n = s._n
         fb = s._face_below                       # each node's downstream face
         self._Q = np.abs(np.concatenate(s.Q))

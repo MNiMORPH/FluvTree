@@ -31,7 +31,7 @@ QS_EQ = float(GRAVEL.sediment_discharge(Q, S0))
 def _net(supply_factor=1.0, valley=B, x=X):
     return build_network(
         [[]], [[]], x=[x.copy()], z=[S0 * (X_BL - x)], Q=[np.full(x.size, Q)],
-        B=[np.full(x.size, valley)], S0=S0, x_bl=X_BL, z_bl=0.0,
+        B=[np.full(x.size, valley)], S0=S0, x_bl=X_BL, z_bl=0.0, water_surface_bl="normal",
         Q_s_0=supply_factor * QS_EQ)
 
 

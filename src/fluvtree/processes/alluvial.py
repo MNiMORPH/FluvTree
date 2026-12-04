@@ -94,8 +94,10 @@ class DiffusionProcess(Process):
         of the floodplain flow on the channel flow.
     water_level : float or "normal", optional
         With ``backwater``: the water-surface elevation at base level [m], or
-        ``"normal"`` for normal depth at the outlet. If it is not given, normal
-        depth is assumed and a warning says so.
+        ``"normal"`` for normal depth at the outlet. It is the network's field
+        ``water_surface_bl`` (``network.set_water_surface_bl``,
+        ``network.set_normal_flow_bl``); given here, it is written there. It
+        has no default: with ``backwater`` one of the two must give it.
     tol : float, optional
         Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
         sediment imbalance of a cell, as the bed-elevation change it would cause.

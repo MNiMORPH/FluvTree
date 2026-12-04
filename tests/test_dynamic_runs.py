@@ -93,7 +93,7 @@ def _filling_river():
         return build_network(
             [[]], [[]], x=[X.copy()], z=[r["S0"] * (x_bl(r) - X)],
             Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])], S0=r["S0"],
-            x_bl=x_bl(r), z_bl=0.0, Q_s_0=Qs)
+            x_bl=x_bl(r), z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
     k_w = k_w_for_widening_time(r, 0.07)
     first = EvolvingChannelSolver(network(1e-3), c, Xi=0.01, k_w=k_w)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
@@ -185,7 +185,7 @@ def _sand_river(factor):
         return build_network(
             [[]], [[]], x=[X.copy()], z=[r["S0"] * (x_bl(r) - X)],
             Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])], S0=r["S0"],
-            x_bl=x_bl(r), z_bl=0.0, Q_s_0=Qs)
+            x_bl=x_bl(r), z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
     k_w = k_w_for_widening_time(r, 0.07)
     first = EvolvingChannelSolver(network(1e-3), r["c"], Xi=0.1, k_w=k_w)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
