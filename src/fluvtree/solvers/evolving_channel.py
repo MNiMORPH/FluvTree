@@ -294,6 +294,25 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         sediment and the banks, are then each that of the part's own mean
         velocity, ``rho C_f u**2``. Default: none (the divided-channel method,
         in which that stress is ``rho g R S_f`` for both).
+    junction : "energy" or "level", optional
+        How the last node of a tributary is tied to the trunk's first node
+        by the standard step of the reach between them (``_energy_form``
+        "step" only). ``"energy"`` (default): the lower end of that reach is
+        the trunk's first node itself, its specific energy and friction slope
+        those of the trunk's section, discharge and width. ``"level"``: each
+        tributary takes the water surface at the junction as its base level,
+        as the outlet node takes a water level given at base level. The lower
+        end of its last reach is then a section at the trunk's first node
+        with the tributary's own geometry and discharge (the channel width,
+        bank height, valley width and discharge of its last node) on the
+        trunk's thalweg, under the trunk's water surface: its depth is the
+        trunk node's depth. With ``stability_floor`` its specific energy is
+        lowered by the tributary node's own floor at that depth, and with
+        ``friction_fit`` the reach's weight is formed from the tributary
+        node and that section. The trunk's first node keeps its own row, and
+        the sediment faces are the same under either rule. Where the
+        tributaries and the trunk have one unit discharge and one section
+        per unit width, the two rules are one.
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -323,7 +342,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  floodplain_interaction=None, bank_taper_exponent=None,
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
-                 friction_fit=None):
+                 friction_fit=None, junction="energy"):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -357,6 +376,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self.channel_blend = bool(channel_blend)
         self.water_level = water_level
         self.g = float(g)
+        if junction not in ("energy", "level"):
+            raise ValueError('junction must be "energy" or "level"')
+        self.junction = junction
         n = self._n
         self._Qn = np.abs(np.concatenate(self.Q))
         if np.any(self._Qn <= 0):
@@ -380,6 +402,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._up_one = np.full(n, -1)
         self._up_one[fd] = fu
         self._up_one[np.bincount(fd, minlength=n) != 1] = -1
+        # the last node of each tributary: a node whose node below has
+        # more than one node above it
+        many = np.bincount(fd, minlength=n) > 1
+        self._trib_end = self._inn[many[self._down[self._inn]]]
         self._L_up = np.zeros(n)
         np.add.at(self._L_up, fd, self._w_up * self._Ldown[fu])
         self._K = closure._resistance_coefficient()
@@ -1428,6 +1454,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # (``_energy_form``: or the standard step, or the two together)
         Lc2, w = L + self._L_up, self._w_up
         centered = self._energy_form == "centered"
+        if centered and self.junction == "level":
+            raise ValueError('junction="level" is a form of the standard step: '
+                             '_energy_form must be "step"')
         G = np.zeros(n)
         if centered:
             np.add.at(G, fd, w * (level[fu] - level[fd]))
@@ -1436,10 +1465,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
         else:
             fit, steps = self._friction_fit is not None, []
+            fitted = None
             if fit:
-                psi, dpsi, g = self._fitted_weight(s, h)
+                psi, dpsi, g = fitted = self._fitted_weight(s, h)
+            joined = self.junction == "level" and self._trib_end.size > 0
+            if joined:                         # before the atoms: it sets their weight
+                hv, sv = self._junction_below(h, H, b, fitted)
             e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind, psi if fit else None, steps)
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
+            if joined:
+                t, part, _ = self._junction_rows(zt, h, H, b, s, hv, sv, fitted)
+                G[t] += part
             if kind == "level":
                 G[o] -= e_bc * bc_a
                 if fit and self._outlet_fit and self._energy_form == "step":
@@ -1549,6 +1585,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     # row's level there is)
                     add_section(2 * n + oa, oa, lambda k: out_S * d[k]["S"][oa] + out_g * (
                         d[k]["S"][oa] - (g[oa] if k == "h" else 0.0)) / h[oa])
+            if joined:     # the section below each tributary's last node, on node t's
+                # width and bank height and node m's depth and thalweg
+                t, _, der = self._junction_rows(
+                    zt, h, H, b, s, hv, sv, fitted, {k: d[k]["S"][t] for k in ("h", "H")},
+                    {k: d[k]["b"][t] for k in ("h", "H")})
+                tm = self._down[t]
+                add(2 * n + t, tm, -1.0)
+                add(2 * n + t, 2 * n + tm, der["hm"])
+                add_section(2 * n + t, t, lambda k: der[k])
         if kind != "level":      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
@@ -1677,7 +1722,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             centered()
             bc = 1.0
         elif form == "step":
-            step(i, i, 1.0)
+            if self.junction == "level":
+                # the last node of a tributary: its own terms here, the
+                # section below it in ``_junction_rows``
+                t = self._trib_end
+                rest = np.setdiff1d(i, t)
+                step(rest, rest, 1.0)
+                atom(t, t, 1.0, -psi_n[t] * L[t])
+            else:
+                step(i, i, 1.0)
             if level:
                 atom(o, o, 1.0, -L[o])
             bc = 1.0
@@ -1728,6 +1781,85 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return (L * (1.0 - psi) * (s["S"][o] - S_b), L * (1.0 - psi),
                 -L * (s["S"][o] - S_b) * dpsi * half)
 
+    def _junction_below(self, h, H, b, fitted=None):
+        """With ``junction="level"``: the section at the lower end of the last
+        reach of each tributary. It stands at the trunk's first node ``m``
+        under its water surface, on its thalweg, and is the tributary's last
+        node ``t``'s own section (channel width, bank height, valley width,
+        discharge and, with the floor, the floor of node t) at node m's
+        depth. Returns the depths ``hv`` at which it is taken (node m's at
+        each t; the other nodes' own, not used) and ``_section`` there. With
+        ``fitted`` (psi, d psi / d r and S / h of :meth:`_fitted_weight`),
+        the weight of each tributary's last reach is formed in place from
+        node t and this section."""
+        t = self._trib_end
+        m = self._down[t]
+        hv = h.copy()
+        hv[t] = h[m]
+        sv = self._section(hv, H, b, rouse=False)
+        if fitted is not None:
+            psi, dpsi, g = fitted
+            psi[t], dpsi[t] = _fitted_psi(self._friction_fit * self._Ldown[t] * 0.5
+                                          * (g[t] + sv["S"][t] / h[m]))
+        return hv, sv
+
+    def _junction_rows(self, zt, h, H, b, s, hv, sv, fitted=None, dS=None, db=None):
+        """With ``junction="level"``: the part of the energy row of each
+        tributary's last node ``t`` that the section below it
+        (:meth:`_junction_below`) gives,
+
+            - (z_t[m] + E_v) - L (1 - psi) S_v ,
+
+        ``E_v``, ``S_v`` that section's specific energy and friction slope;
+        :meth:`_energy_atoms` holds the rest, z_t[t] + E_t - L psi S_t.
+        Returns the rows ``t``, that part, and with ``dS`` (the derivatives
+        of node t's friction slope, a dict by "h", or by "h" and "H") the
+        derivatives of the whole row through the section below and through
+        the weight: "hm" with respect to node m's depth, and by the keys of
+        ``dS`` with respect to node t's state. With ``db`` (the derivatives
+        of node t's width by the same keys: the width following its state,
+        as in :meth:`_section_with_partials`) the section below follows that
+        width and bank height; without it they are held. Forward differences
+        of a 1e-7 part of the depth, as in :meth:`_section_with_partials`."""
+        t = self._trib_end
+        m = self._down[t]
+        L = self._Ldown[t]
+        Ev, Sv = sv["E"][t], sv["S"][t]
+        if fitted is None:
+            psi_t, q = self._friction_weight, 0.0
+        else:
+            psi, dpsi, g = fitted
+            psi_t = psi[t]
+            # the row's derivative with respect to r of the weight, times
+            # d r / d (S / h) of either end
+            q = -L * (s["S"][t] - Sv) * dpsi[t] * self._friction_fit * L * 0.5
+        part = -(zt[m] + Ev) - L * (1.0 - psi_t) * Sv
+        if dS is None:
+            return t, part, None
+
+        def through(sv1, dx):
+            return ((sv1["E"][t] - Ev) / dx, (sv1["S"][t] - Sv) / dx)
+
+        der = {}
+        dm = 1e-7 * h[m]
+        h1 = hv.copy()
+        h1[t] += dm
+        dEv, dSv = through(self._section(h1, H, b, rouse=False), dm)
+        der["hm"] = -(dEv + L * (1.0 - psi_t) * dSv) + q * (dSv - Sv / h[m]) / h[m]
+        dk = 1e-7 * h[t]
+        for k in dS:
+            own = q * (dS[k] - (s["S"][t] / h[t] if k == "h" else 0.0)) / h[t]
+            if db is None:
+                der[k] = own
+                continue
+            H1, b1 = H.copy(), b.copy()
+            if k == "H":
+                H1[t] += dk
+            b1[t] += db[k] * dk
+            dEv, dSv = through(self._section(hv, H1, b1, rouse=False), dk)
+            der[k] = own - (dEv + L * (1.0 - psi_t) * dSv) + q * dSv / h[m]
+        return t, part, der
+
     def _energy_rows(self, zt, zf, h, b, partials=False):
         """The energy equation of every node (the third block of :meth:`_system`)
         at fixed bed and widths, and with ``partials`` its Jacobian with respect to
@@ -1744,6 +1876,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         o = self._out
         Lc2, w = L + self._L_up, self._w_up
         centered = self._energy_form == "centered"
+        if centered and self.junction == "level":
+            raise ValueError('junction="level" is a form of the standard step: '
+                             '_energy_form must be "step"')
         G = np.zeros(n)
         if centered:
             np.add.at(G, fd, w * (level[fu] - level[fd]))
@@ -1752,10 +1887,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 G[o] += level[o] - bc_a - s["S"][o] * Lc2[o]
         else:
             fit, steps = self._friction_fit is not None, []
+            fitted = None
             if fit:
-                psi, dpsi, g = self._fitted_weight(s, h)
+                psi, dpsi, g = fitted = self._fitted_weight(s, h)
+            joined = self.junction == "level" and self._trib_end.size > 0
+            if joined:                         # before the atoms: it sets their weight
+                hv, sv = self._junction_below(h, H, b, fitted)
             e_r, e_c, e_E, e_S, e_bc = self._energy_atoms(kind, psi if fit else None, steps)
             np.add.at(G, e_r, e_E * level[e_c] + e_S * s["S"][e_c])
+            if joined:
+                t, part, _ = self._junction_rows(zt, h, H, b, s, hv, sv, fitted)
+                G[t] += part
             if kind == "level":
                 G[o] -= e_bc * bc_a
                 if fit and self._outlet_fit and self._energy_form == "step":
@@ -1792,6 +1934,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         add(rw, cell, q * (dS[cell] - g[cell]) / h[cell])
                 if kind == "level" and self._outlet_fit and self._energy_form == "step":
                     add(oa, oa, out_S * dS[oa] + out_g * (dS[oa] - g[oa]) / h[oa])
+            if joined:                         # the section below each tributary's last node
+                t, _, der = self._junction_rows(zt, h, H, b, s, hv, sv, fitted, {"h": dS[t]})
+                add(t, self._down[t], der["hm"])
+                add(t, t, der["h"])
         if kind != "level":
             add(oa, oa, (dS * L)[oa])
         J = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),

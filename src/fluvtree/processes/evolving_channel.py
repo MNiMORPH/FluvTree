@@ -39,7 +39,7 @@ class EvolvingChannel(Process):
         Every other argument of :class:`EvolvingChannelSolver`
         (``k_n``, ``water_level``, ``intermittency``, ``sinuosity``,
         ``floodplain_manning_n``, ``floodplain_interaction``,
-        ``stability_floor``, ``friction_fit``, ``resume``, ...).
+        ``stability_floor``, ``friction_fit``, ``junction``, ``resume``, ...).
     """
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "Q_s_0",
