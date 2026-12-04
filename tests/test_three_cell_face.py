@@ -1,7 +1,9 @@
 """
-The three-cell face (trial, ``_face_rule = "upwind2"``): the load that crosses the
-face below a cell is the cell's own plus half a slope taken from the cell above,
-the cell itself and the cell below. With the standard step for the energy line
+The three-cell face (``_face_rule = "law"``, the default): what the transport
+law is a function of is carried to the face below a cell from the cell above,
+the cell itself and the cell below, and the law is applied there. (An older
+form that carried the loads themselves, "upwind2", could give a negative load
+and was removed on 2026-12-05.) With the standard step for the energy line
 (``_energy_form = "step"``), the two cells' mean at the face leaves the channel's
 shape to the energy equation alone once the banks respond within a step, and
 the Jacobian is then close to singular (docs/CHECKLIST-gravel-river.md, log of
@@ -51,46 +53,12 @@ def _system(s, dt, jacobian=True):
     return res, (J.toarray() if jacobian else None)
 
 
-def test_with_kappa_one_the_three_cell_face_is_the_mean_of_the_two_cells():
-    """kappa = 1 leaves the cell above out: the face is the mean of its two
-    cells, which the rule "centers" gives at an upstream weight of 0.5.
-    Expected: the same residuals and the same Jacobian, on an uneven state."""
-    a = _sand(_energy_form="step", _face_rule="upwind2", _face_kappa=1.0)
-    b = _sand(_energy_form="step", _face_rule="centers", _face_upwind=0.5)
-    _uneven(a), _uneven(b)
-    ra, Ja = _system(a, 0.25 * YR)
-    rb, Jb = _system(b, 0.25 * YR)
-    assert np.max(np.abs(rb)) > 1e-4                # the state is not a solution
-    np.testing.assert_allclose(ra, rb, rtol=0, atol=1e-13 * np.max(np.abs(rb)))
-    np.testing.assert_allclose(Ja, Jb, rtol=0, atol=1e-11 * np.max(np.abs(Jb)))
-
-
-def test_the_face_takes_its_slope_from_the_two_cells_above_at_kappa_minus_one():
-    """Read at the face itself: with kappa = -1 the load below a cell with one
-    cell above it is 3/2 of its own less 1/2 of that of the cell above; at a
-    head, where no cell stands above, the mean of the head and the cell below."""
-    s = _sand(_energy_form="step", _face_rule="upwind2", _face_kappa=-1.0)
-    _uneven(s)
-    H = s.z_f - s.z_t
-    q = s._section(s.h, H, s.b)
-    sf, _ = s._faces(s.h, H, s.b, q, s._face_slope(s.z_t, q))
-    for key in ("Qc", "Qf"):
-        c = q[key]
-        np.testing.assert_allclose(sf[key][1:-1], 1.5 * c[1:-1] - 0.5 * c[:-2], rtol=1e-13)
-        np.testing.assert_allclose(sf[key][0], 0.5 * (c[0] + c[1]), rtol=1e-13)
-
-
 def test_the_jacobian_of_the_three_cell_face_matches_differences():
     """kappa = -1 and kappa = 0, on an uneven state, step 0.25 yr: every block of
     the Jacobian against central differences, as closely as the default's does
-    (2e-3 of the block's largest entry). The same for the slope taken on the
-    logarithms of the loads (``_face_log``) and for the transport law applied
-    at the face (``_face_rule = "law"``)."""
-    for rule, kappa, log in (("upwind2", -1.0, False), ("upwind2", 0.0, False),
-                             ("upwind2", -1.0, True), ("upwind2", 0.0, True),
-                             ("law", -1.0, False), ("law", 0.0, False)):
-        s = _sand(_energy_form="step", _face_rule=rule, _face_kappa=kappa,
-                  _face_log=log)
+    (2e-3 of the block's largest entry)."""
+    for kappa in (-1.0, 0.0):
+        s = _sand(_energy_form="step", _face_rule="law", _face_kappa=kappa)
         _uneven(s)
         n, dt = s._n, 0.25 * YR
         _, J = _system(s, dt)
@@ -112,7 +80,7 @@ def test_the_jacobian_of_the_three_cell_face_matches_differences():
                 blk = (slice(row * n, (row + 1) * n), slice(col * n, (col + 1) * n))
                 scale = np.max(np.abs(J[blk]))
                 if scale > 0:
-                    assert np.max(np.abs(J[blk] - D[blk])) < 2e-3 * scale, (rule, kappa, log, row, col)
+                    assert np.max(np.abs(J[blk] - D[blk])) < 2e-3 * scale, (kappa, row, col)
 
 
 def test_the_standard_step_is_well_conditioned_with_the_three_cell_face():
@@ -125,17 +93,16 @@ def test_the_standard_step_is_well_conditioned_with_the_three_cell_face():
         s = _sand(_energy_form="step", **options)
         return np.linalg.cond(_system(s, 0.1 * YR)[1])
     assert cond(_face_rule="centers", _face_upwind=0.5) > 1e12
-    assert cond(_face_rule="upwind2", _face_kappa=-1.0) < 1e5
-    assert cond(_face_rule="upwind2", _face_kappa=0.0) < 1e5
+    assert cond(_face_rule="law", _face_kappa=-1.0) < 1e5
+    assert cond(_face_rule="law", _face_kappa=0.0) < 1e5
 
 
 def test_the_run_that_broke_the_standard_step_is_taken_in_whole_steps():
     """Sand, supply doubled, Xi = 1, banks of 1e-6 yr, 14 steps of 0.1 yr: with
     the mean of the two cells at the face this run did not return (2026-11-28,
-    2026-12-02). Expected with kappa = -1: every step in one part, no solve
-    left unconverged."""
-    s = _sand(Xi=1.0, banks=1e-6, _energy_form="step", _face_rule="upwind2",
-              _face_kappa=-1.0)
+    2026-12-02). Expected with the three-cell face: every step in one part, no
+    solve left unconverged."""
+    s = _sand(Xi=1.0, banks=1e-6, _energy_form="step", _face_rule="law")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         parts = []
@@ -148,10 +115,10 @@ def test_the_run_that_broke_the_standard_step_is_taken_in_whole_steps():
 
 def test_beside_a_cell_without_a_channel_the_cells_own_load_crosses_the_face():
     """The capacity jumps at a cell without a channel, and a slope taken through
-    it can make the load at a face negative. Expected, with cell 5 held as
-    channel-less: the faces below cells 4, 5 and 6 carry those cells' own loads,
-    and the face below cell 7 the three-cell value."""
-    s = _sand(_energy_form="step", _face_rule="upwind2", _face_kappa=-1.0)
+    it means nothing. Expected, with cell 5 held as channel-less: the faces
+    below cells 4, 5 and 6 carry those cells' own loads, and the face below
+    cell 7 a three-cell value that is not the cell's own."""
+    s = _sand(_energy_form="step", _face_rule="law", _face_kappa=-1.0)
     _uneven(s)
     s._closed_fixed = np.zeros(s._n, bool)
     s._closed_fixed[5] = True
@@ -159,31 +126,8 @@ def test_beside_a_cell_without_a_channel_the_cells_own_load_crosses_the_face():
     q = s._section(s.h, H, s.b)
     sf, _ = s._faces(s.h, H, s.b, q, s._face_slope(s.z_t, q))
     c = q["Qc"]
-    np.testing.assert_allclose(sf["Qc"][4:7], c[4:7], rtol=0, atol=0)
-    np.testing.assert_allclose(sf["Qc"][7], 1.5 * c[7] - 0.5 * c[6], rtol=1e-13)
+    np.testing.assert_allclose(sf["Qc"][4:7], c[4:7], rtol=1e-12, atol=0)
     assert abs(sf["Qc"][7] - c[7]) > 1e-9 * c[7]
-
-
-def test_a_trial_state_with_a_negative_face_load_is_refused():
-    """The overbank gravel state of test_capacity_partition.py, whose loads change
-    by orders of magnitude from cell to cell: the three-cell face gives a
-    negative load somewhere. Expected: the system returns no residual there
-    (the solve then shortens its step towards such a state), and with
-    ``_refuse_negative_loads`` off it returns one."""
-    from test_capacity_partition import _solver, _overbank
-    s = _solver(Xi=0.01)
-    s._energy_form, s._face_rule = "step", "upwind2"
-    n = s._n
-    x = _overbank(s)
-    zt, zf, h = x[:n], x[n:2 * n], x[2 * n:]
-    s._closed_fixed = np.zeros(n, bool)
-    sec = s._section(h, zf - zt, s.b)
-    faces, _ = s._faces(h, zf - zt, s.b, sec, s._face_slope(zt, sec))
-    assert np.min(faces["Qc"] + faces["Qf"]) < 0
-    old = (s.z_t, s.z_f, s.b)
-    assert s._system(zt, zf, h, s.b, *old, 0.01 * YR, False)[0] is None
-    s._refuse_negative_loads = False
-    assert s._system(zt, zf, h, s.b, *old, 0.01 * YR, False)[0] is not None
 
 
 def test_the_law_face_carries_a_width_no_more_than_twice_the_cells_own():
