@@ -117,3 +117,67 @@ def test_the_flow_needs_the_water_surface_at_base_level_and_follows_it():
     assert abs(s.solve_flow()["water_surface"][-1] - normal) < 1e-9
     given = EvolvingChannelSolver(_net(), GRAVEL, Xi=0.1, k_w=K_W_FAST, water_level="normal")
     assert given.network.get_node_field(given.network.outlet_node(), "water_surface_bl") == "normal"
+
+
+# --- the Jacobian at a water level given at base level ----------------------
+
+def _jacobian_miss(s, J_from=None):
+    """Largest difference between the Jacobian of the coupled system and
+    central differences of its residuals, relative to the largest entry: over
+    all rows, and in the outlet cell's two sediment balances."""
+    n = s._n
+    rng = np.random.default_rng(0)
+    zt = s.z_t + 1e-4 * rng.standard_normal(n)
+    zf = s.z_f + 1e-4 * rng.standard_normal(n)
+    h = s.h * (1.0 + 1e-4 * rng.standard_normal(n))
+    b, dt = s.b.copy(), 0.1 * YR
+
+    def residual(x):
+        a, c, hh = x[:n], x[n:2 * n], x[2 * n:]
+        return s._system(a, c, hh, s._width(hh, c - a, b, b, dt), zt, zf, b, dt, False)[0]
+
+    q = J_from or s
+    J = q._system(zt, zf, h, q._width(h, zf - zt, b, b, dt), zt, zf, b, dt, True)[2].toarray()
+    x = np.concatenate([zt, zf, h])
+    miss = out = 0.0
+    for k in range(3 * n):
+        dx = 1e-6 * h[k % n]
+        xp, xm = x.copy(), x.copy()
+        xp[k] += dx
+        xm[k] -= dx
+        D = np.abs((residual(xp) - residual(xm)) / (2.0 * dx) - J[:, k])
+        miss, out = max(miss, D.max()), max(out, D[[s._out, n + s._out]].max())
+    return miss / np.max(np.abs(J)), out / np.max(np.abs(J))
+
+
+def _sand_backwater(outlet_fit):
+    from test_dynamic_against_base import RIVERS, x_bl
+    r = RIVERS["sand"]
+    X = r["X"][::4]
+    net = build_network([[]], [[]], x=[X.copy()], z=[r["S0"] * (x_bl(r) - X)],
+                        Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])], S0=r["S0"],
+                        x_bl=x_bl(r), z_bl=0.0, Q_s_0=0.58, water_surface_bl=3.0)
+    net.set_segment_field(0, "b_engineered", np.full(X.size, 2400.0))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = EvolvingChannelSolver(net, r["c"], Xi=0.1, width="fixed", friction_fit=10.0 / 3.0)
+        s._outlet_fit = outlet_fit
+        s.h = s._flow_only(tol=1e-9, max_iter=200)[0]
+    return s
+
+
+@pytest.mark.parametrize("outlet_fit", [False, True])
+def test_jacobian_with_a_water_level_at_base_level(outlet_fit):
+    # the level and the section at base level follow the outlet node's bank
+    # height: without those entries the miss is 2e-5 (False) and 8e-4 (True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = _sand_backwater(outlet_fit)
+        miss, at_outlet = _jacobian_miss(s)
+        assert miss < 8e-6
+        if outlet_fit:
+            # base level as the cell below the outlet node: its face's entries
+            assert at_outlet < 1e-8
+            own = _sand_backwater(True)
+            own._base_level_section = lambda H, b: None
+            assert _jacobian_miss(s, own)[1] > 1e-6          # the test bites
