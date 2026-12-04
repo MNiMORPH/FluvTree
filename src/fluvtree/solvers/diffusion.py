@@ -315,18 +315,33 @@ class DiffusionSolver(LongProfileSolver):
                 dQ_2c = Q_down - Q_up
                 S = np.abs(z_down - z_up) / dx_2c
                 C1 = C0 * S ** self.p_conductance * Q[i] / B[i]
+                if Q[i] != 0:
+                    dQ_Q = dQ_2c / Q[i]
+                    C1_dQ_Q = None
+                else:
+                    # no discharge at the node: C1 is zero, and C1 dQ / Q is
+                    # its limit as Q -> 0, C0 S**(p-1) dQ / B (the change of
+                    # the flux along the river with the discharge alone)
+                    dQ_Q = 0.0
+                    C1_dQ_Q = C0 * S ** self.p_conductance * dQ_2c / B[i]
                 center = -C1 / dx_2c * (twop * (-1 / dx_up - 1 / dx_down)) + time_diag
-                left = -C1 / dx_2c * (twop / dx_up - dQ_2c / Q[i] / dx_2c)
-                right = -C1 / dx_2c * (twop / dx_down + dQ_2c / Q[i] / dx_2c)
+                left = -C1 / dx_2c * (twop / dx_up - dQ_Q / dx_2c)
+                right = -C1 / dx_2c * (twop / dx_down + dQ_Q / dx_2c)
+                if C1_dQ_Q is not None:
+                    left += C1_dQ_Q / dx_2c ** 2
+                    right -= C1_dQ_Q / dx_2c ** 2
                 rhs_g = src[si][i]
                 if is_head:                         # sediment-flux Neumann
                     right = -C1 / dx_2c * twop * (1 / dx_up + 1 / dx_down)
-                    rhs_g += self._S0[si] * C1 * (twop / dx_up
-                                                  - dQ_2c / Q[i] / dx_2c)
+                    rhs_g += self._S0[si] * C1 * (twop / dx_up - dQ_Q / dx_2c)
+                    if C1_dQ_Q is not None:
+                        rhs_g -= self._S0[si] * C1_dQ_Q / dx_2c
                 if is_outlet:                       # base-level Dirichlet
                     rhs_g += z_down * C1 / dx_2c * (
                         twop * (1 / (x[-1] - x[-2]) + 1 / (x_down - x[-1])) / 2.0
-                        + dQ_2c / Q[i] / dx_2c)
+                        + dQ_Q / dx_2c)
+                    if C1_dQ_Q is not None:
+                        rhs_g += z_down * C1_dQ_Q / dx_2c ** 2
                 rows.append(g); cols.append(g)
                 vals.append(center)
                 if up_g is not None:

@@ -179,7 +179,7 @@ class LongProfileSolver(object):
         # A branch with no water where it joins one that has some cannot follow
         # the junction as it cuts down, and is left hanging above it.
         for i, s in enumerate(segs):
-            d = self._down[i]
+            d = self._segment_below[i]
             if d is not None and self.Q[i][-1] == 0 and self.Q[d][0] != 0:
                 warnings.warn(
                     "segment %r carries no water (Q = 0) where it joins segment %r, "

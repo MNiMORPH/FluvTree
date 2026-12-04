@@ -25,6 +25,7 @@ from fluvtree.solvers.base import OverconstrainedHeadWarning, DischargeContinuit
 from fluvtree.solvers.diffusion import DiffusionSolver
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 from fluvtree.closures.gravel import GravelClosure
+from fluvtree.closures.sand import SandClosure
 from test_evolving_channel import GRAVEL, K_W_FAST, YR, _net as _valley
 
 GRAVEL_W = GravelClosure(D=0.03)          # the closure of the long-profile solvers
@@ -212,3 +213,146 @@ def test_set_supply_from_slope_is_the_transport_law_at_the_head():
     assert got == pytest.approx(float(GRAVEL.sediment_discharge(100.0, 0.005)), rel=1e-9)
     _quiet(e.step, 1e-3 * YR)
     assert e.solver.boundary_fluxes()[0] == got       # read at the next step
+
+
+# --- no flow, no change: an outcome of the equations at zero discharge -------
+
+XT, XM = np.linspace(0.0, 9e3, 10), np.linspace(10e3, 19e3, 10)
+
+
+def _confluence(Q1=20.0, Q0=100.0, S=0.005, B=500.0, S_head=None):
+    """Two tributaries, 10 km, joining a trunk 10 km long, on a slope ``S``,
+    the heads at ``S_head`` (default ``S``)."""
+    zm = S * (20e3 - XM)
+    zt = zm[0] + S * (XM[0] - XT)
+    return build_network([[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
+                         z=[zt.copy(), zt.copy(), zm.copy()],
+                         Q=[np.full(10, Q0), np.full(10, Q1), np.full(10, Q0 + Q1)],
+                         B=[np.full(10, B)] * 3, S0=S if S_head is None else S_head,
+                         x_bl=20e3, z_bl=0.0,
+                         water_surface_bl="normal")
+
+
+def _tributary_at(net, f, Q1=20.0, Q0=100.0):
+    net.set_segment_field(1, "Q", np.full(10, f * Q1))
+    net.set_segment_field(2, "Q", np.full(10, Q0 + f * Q1))
+
+
+def _switched_off(f, dt=20 * YR):
+    """The evolving channel: two steps on, three with tributary 1 at f times
+    its discharge. Returns the solver, and the tributary's state before the
+    first step off and after each of the steps off."""
+    net = _confluence()
+    s = _channel(net)
+    _quiet(s.evolve, 2, dt)
+    trib = slice(s._starts[1], s._starts[1] + s._lengths[1])
+    _tributary_at(net, f)
+    states = [(s.z_t[trib].copy(), s.z_f[trib].copy(), s.b[trib].copy())]
+    for _ in range(3):
+        _quiet(s.evolve, 1, dt)
+        states.append((s.z_t[trib].copy(), s.z_f[trib].copy(), s.b[trib].copy()))
+    return s, trib, states
+
+
+@pytest.fixture(scope="module")
+def off_runs():
+    return {0.0: _switched_off(0.0)}
+
+
+def test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on(off_runs):
+    s, trib, states = off_runs[0.0]
+    for later in states[1:]:                          # bed, floodplain and width held
+        for a, b in zip(states[0], later):
+            assert np.array_equal(a, b)
+    assert np.all(s.h[trib] == 0.0)                   # depth zero, water surface at the bed
+    assert np.array_equal(np.asarray(s.network.get_segment_field(1, "water_surface")), s.z_t[trib])
+    sec = s._section(s.h, s.z_f - s.z_t, s.b)
+    for k in ("S", "Qc", "Qf", "X", "dbdt"):          # the limits at no discharge
+        assert np.all(sec[k][trib] == 0.0)
+    trunk = slice(s._starts[2], s._starts[2] + s._lengths[2])
+    assert np.all(s.h[trunk] > 0) and np.all(sec["Qc"][trunk] > 0)   # the trunk runs on
+
+
+def _taken_up(s, f):
+    """A second solver on the state of solver ``s``, tributary 1 at ``f``."""
+    net = _confluence()
+    for seg in range(3):
+        for name in ("z", "thalweg", "b", "h", "no_channel", "cut_without_channel"):
+            try:
+                value = s.network.get_segment_field(seg, name)
+            except KeyError:
+                continue
+            net.set_segment_field(seg, name, np.array(value).copy())
+    _tributary_at(net, f)
+    return _channel(net, resume=True)
+
+
+def test_the_result_at_a_very_small_discharge_is_the_result_at_none(off_runs):
+    # from one state, a tributary with no discharge, and one with 1e-9 of its
+    # own (2e-8 m3/s): the same step gives the same beds. (Switched off from
+    # the full discharge, a run at 1e-9 takes its first step in other parts
+    # than one at none, while its depth falls by five orders of magnitude, and
+    # the two then differ by the error of the time step.)
+    s = off_runs[0.0][0]
+    none, small = _taken_up(s, 0.0), _taken_up(s, 1e-9)
+    _quiet(none.evolve, 1, 20 * YR)
+    _quiet(small.evolve, 1, 20 * YR)
+    assert none.last_substeps == small.last_substeps == 1
+    trib = slice(s._starts[1], s._starts[1] + s._lengths[1])
+    moved = np.max(np.abs(none.z_t - s.z_t))
+    assert moved > 0.01                               # the trunk and tributary 0 move
+    for a, b in ((none.z_t, small.z_t), (none.z_f, small.z_f), (none.b, small.b)):
+        assert np.max(np.abs(a - b)) < 1e-6           # the tolerance of the step [m]
+    assert 0.0 < np.max(small.h[trib]) < 1e-4         # a film of water, against none
+
+
+def test_sediment_is_conserved_with_a_tributary_switched_off(off_runs):
+    s = off_runs[0.0][0]
+    stored = s.stored_volume()
+    dt = 1e-3 * YR                                    # one part: backward Euler's budget
+    _quiet(s.evolve, 1, dt)
+    assert s.last_substeps == 1
+    supplied, leaving = s.boundary_fluxes()
+    assert abs(s.stored_volume() - stored - (supplied - leaving) * dt) < 1e-9 * abs(stored)
+
+
+def test_water_into_a_reach_with_none_below_it_is_an_error():
+    net = _confluence()
+    s = _channel(net)
+    net.set_segment_field(2, "Q", np.zeros(10))       # the trunk dry below wet tributaries
+    with pytest.raises(ValueError, match="not a state of steady flow"):
+        _quiet(s.evolve, 1, YR)
+
+
+@pytest.mark.parametrize("solver", list(SOLVERS))
+def test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none(solver):
+    # the bed of a tributary with no water keeps only the motion of the BDF2
+    # history, a third of its last step's change in each step
+    sand = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+    make = {"finite-volume": FiniteVolumeSolver, "diffusion": DiffusionSolver}[solver]
+
+    def run(f):
+        net = _confluence(Q1=300.0, Q0=500.0, S=2e-4, B=1500.0, S_head=3e-4)
+        s = _quiet(make, net, sand)
+        _quiet(s.evolve, 2, 50 * YR)
+        _tributary_at(net, f, Q1=300.0, Q0=500.0)
+        moves = []
+        for _ in range(3):
+            z = np.asarray(net.get_segment_field(1, "z")).copy()
+            _quiet(s.evolve, 1, 50 * YR)
+            moves.append(np.asarray(net.get_segment_field(1, "z")) - z)
+        return np.concatenate([net.get_segment_field(k, "z") for k in range(3)]), moves
+    z0, moves = run(0.0)
+    z9, _ = run(1e-9)
+    assert np.max(np.abs(z0 - z9)) < 1e-6
+    assert np.max(np.abs(moves[0])) > 1e-3            # it was moving when the water stopped
+    for a, b in zip(moves[:-1], moves[1:]):
+        assert np.allclose(b, a / 3.0, rtol=1e-9, atol=1e-14)
+
+
+def test_water_comes_back_to_a_tributary_that_had_none(off_runs):
+    s, trib, states = off_runs[0.0]
+    t = _taken_up(s, 1.0)                             # the tributary at its discharge again
+    _quiet(t.evolve, 1, 20 * YR)
+    assert np.all(t.h[trib] > 0.1)                    # it flows, at a depth of its own
+    assert np.max(np.abs(t.z_t[trib] - states[-1][0])) > 1e-3   # and its bed moves again
