@@ -661,7 +661,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         d = 1e-5 * h
         Ea, Sa = self._floor_raw(h + d, Hp, b)
         Eb, Sb = self._floor_raw(h - d, Hp, b)
-        r = (self._friction_fit or 10.0 / 3.0) * self._Ldown * 0.5 * (Sa + Sb) / h
+        if self._friction_fit is None:         # the mean of two friction slopes: psi = 1/2
+            return (Ea - Eb) / (2.0 * d), np.zeros_like(h)
+        r = self._friction_fit * self._Ldown * 0.5 * (Sa + Sb) / h
         return (Ea - Eb) / (2.0 * d), (_fitted_psi(r)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
 
     def _floor_depth(self, Hp, b, mu):
@@ -1575,7 +1577,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_flow_solves = 0
             # said before the step, which may be slow or fail for this reason
             self.last_supercritical = int(self._supercritical().sum())
-            if self.last_supercritical and not told:
+            # (not with the floor on the step's stability quantity: the solve
+            # from downstream is then well posed at any Froude number)
+            if self.last_supercritical and not told and not isinstance(self._fade_fit, tuple):
                 told = True
                 warnings.warn(
                     "the flow is supercritical in %d cells. The energy equation is "
