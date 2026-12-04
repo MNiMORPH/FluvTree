@@ -204,6 +204,17 @@ class LongProfileSolver(object):
         self.x_bl = x_bl
         return moved
 
+    def supply_from_slope(self, S0, head=None):
+        """The sediment supply [m3/s] that a head slope ``S0`` passes at the
+        channel head of head segment ``head`` (default: every head), under
+        normal flow at the discharge and valley width that the network now
+        carries: the supply that this solver would take from a head that holds
+        that slope. Returns a dict, head segment -> supply."""
+        self._take_reach()
+        heads = sorted(self.network.head_segments()) if head is None else [head]
+        return {seg: self._supply_at_head_slope(self._pos[seg], float(S0))
+                for seg in heads}
+
     def _pull_z(self):
         """The network's current elevation, one array per segment (copies)."""
         return [np.asarray(self.network.get_segment_field(s, "z"), float).copy()

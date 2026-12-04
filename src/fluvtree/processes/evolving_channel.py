@@ -21,9 +21,12 @@ class EvolvingChannel(Process):
     ----------
     network : RiverNetwork, optional
         Canonical network carrying ``x, z, Q, B`` (edges; ``z`` is the valley
-        floor), ``S0`` (head nodes), ``x_bl``/``z_bl`` (outlet node) and
-        ``Q_s_0`` (graph attribute). Omit to bind later via a :class:`FluvTree`
-        model or :class:`Scheduler`.
+        floor), at each head node a supply ``Q_s_0`` (or the network-level
+        ``Q_s_0``, a graph attribute, for every head) or a slope ``S0``, and
+        ``x_bl``/``z_bl`` (outlet node); all read before every step. A supply
+        enters as a flux; a slope gives the supply of normal flow at the
+        head's discharge of the step. Omit to bind later via a
+        :class:`FluvTree` model or :class:`Scheduler`.
     closure : TransportClosure
         The physics (e.g. ``GravelClosure`` or ``SandClosure``).
     Xi : float
@@ -65,6 +68,21 @@ class EvolvingChannel(Process):
         """Advance ``nt`` steps of ``dt`` [s], in place on the graph."""
         self._require_bound()
         self.solver.evolve(nt=nt, dt=dt, tol=self._tol)
+
+    def set_supply_from_slope(self, S0, head=None):
+        """Give the channel head of head segment ``head`` (default: every
+        head) the sediment supply that the slope ``S0`` passes under normal
+        flow at the discharge it now carries (the solver's own conversion,
+        :meth:`~fluvtree.solvers.base.LongProfileSolver.supply_from_slope`),
+        once, and write it to the network as that head's ``Q_s_0``
+        (:meth:`~fluvtree.network.RiverNetwork.set_Q_s_0`, which removes the
+        head's ``S0``). The supply is then held as the discharge changes.
+        Returns the supplies, head segment -> [m3/s]."""
+        self._require_bound()
+        supplies = self.solver.supply_from_slope(S0, head)
+        for seg, Q_s_0 in supplies.items():
+            self.network.set_Q_s_0(Q_s_0, head=seg)
+        return supplies
 
     def solve_flow(self, **options):
         """The steady flow on the present bed, banks and widths

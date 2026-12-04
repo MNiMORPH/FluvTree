@@ -119,6 +119,21 @@ class DiffusionSolver(LongProfileSolver):
                     self._S0[i] = self._S0_field[i]
         self._land_area = self._compute_land_areas()
 
+    def _take_reach(self):
+        """Before a step: base level, the discharge, the valley width and the
+        heads as they stand on the network, and the head slopes and land areas
+        derived again where any of the last three has changed."""
+        self._read_base_level()
+        if self._read_reach():                  # discharge, valley width, heads
+            self._from_reach()
+
+    def _supply_at_head_slope(self, si, S0):
+        """The power law at the head of segment position ``si``, at slope
+        ``S0``: the inverse of :meth:`_S0_from_Qs0`."""
+        Q0 = self.Q[si][0]
+        return float(self.closure.k_Qs * self.intermittency * np.abs(Q0)
+                     * (np.abs(S0) / self.sinuosity) ** self.p)
+
     def _S0_from_Qs0(self, Q_s_0, Q0):
         """Head boundary slope equivalent to an upstream sediment supply ``Q_s_0``
         (inverse of ``Q_s = k_Qs I Q S**p`` at the head), sinuosity external."""
@@ -372,9 +387,7 @@ class DiffusionSolver(LongProfileSolver):
         per-segment rates [m/s] added to the source term (as in GRLP's
         ``update_gravel_loss``). Both default ``None`` -- off, the common-module opt-in.
         """
-        self._read_base_level()
-        if self._read_reach():                  # discharge, valley width, heads
-            self._from_reach()
+        self._take_reach()
         nseg = len(self._segs)
         C0 = self._C0_per_dt * dt
         # static per-node source (m/s): the optional graph "source" field, plus the

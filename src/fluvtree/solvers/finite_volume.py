@@ -232,6 +232,24 @@ class FiniteVolumeSolver(LongProfileSolver):
                 F[f] = self._supply_at_slope(f, S0, Bv)
         return F
 
+    def _take_reach(self):
+        """Before a step: base level, the discharge, the valley width and the
+        heads as they stand on the network, and the faces built again where
+        any of them has changed."""
+        moved = self._read_base_level()         # base level along the river
+        if self._read_reach() or moved:         # discharge, valley width, heads
+            self._build_faces()
+            if self.hydraulics is not None:
+                self.hydraulics.bind_geometry()
+
+    def _head_valley_width(self):
+        """Valley width at every face, as the head supply is taken at it [m]."""
+        return self._slopes(np.concatenate(self._pull_z()))[1]
+
+    def _supply_at_head_slope(self, si, S0):
+        f = next(f for f, sj in self._head_of.items() if sj == si)
+        return self._supply_at_slope(f, S0, self._head_valley_width())
+
     def _supply_at_slope(self, f, S0, Bv):
         """Sediment flux through head face ``f`` at the head slope ``S0``: the
         closure's, in normal flow at the head's discharge and valley width
@@ -340,11 +358,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         per-segment rate [m/s] (scalar or list), and a callable ``dynamic_source(Z)``
         re-evaluated on every iterate.
         """
-        moved = self._read_base_level()         # base level along the river
-        if self._read_reach() or moved:         # discharge, valley width, heads
-            self._build_faces()
-            if self.hydraulics is not None:
-                self.hydraulics.bind_geometry()
+        self._take_reach()
         static = np.concatenate([np.zeros(L) + r for L, r in zip(
             self._lengths, self._static_source_rate(source_rate))])
 

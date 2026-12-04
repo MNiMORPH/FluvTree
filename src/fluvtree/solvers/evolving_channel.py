@@ -569,7 +569,23 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # upstream supply of bed material, per node (all of it into the channel)
         self._supply = np.zeros(n)
         heads = self._fd[self._head]
-        np.add.at(self._supply, heads, self._head_supply(self._Bn[self._fwa])[self._head])
+        np.add.at(self._supply, heads, self._head_supply(self._head_valley_width())[self._head])
+
+    def _take_reach(self):
+        """Base level, the discharge, the valley width and the heads as they
+        stand on the network, and what is derived from them built again where
+        any has changed. Where the discharge, the valley width or a head has
+        changed, what the solver remembered of its last step is dropped."""
+        moved = self._read_base_level()         # base level along the river
+        changed = self._read_reach()            # discharge, valley width, heads
+        if moved or changed:
+            self._build_faces()
+            self._from_reach()
+        if changed:
+            self._part = self._fill_rate = self._net_accepted = None
+
+    def _head_valley_width(self):
+        return self._Bn[self._fwa]
 
     def _state_bytes(self):
         """The state as it stands on the network, to tell whether another
@@ -584,13 +600,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         wrote, what it remembered of its last step (the length of the part it
         took, the forecast of a channel filling) is dropped. Base level is the
         outlet node's as it stands, in elevation and in position."""
-        moved = self._read_base_level()         # base level along the river
-        changed = self._read_reach()            # discharge, valley width, heads
-        if moved or changed:
-            self._build_faces()
-            self._from_reach()
-        if changed:
-            self._part = self._fill_rate = self._net_accepted = None
+        self._take_reach()
         if self.width == "fixed":
             self.b = np.concatenate([np.asarray(
                 self.network.get_segment_field(s, IMPOSED_WIDTH_FIELD), float)

@@ -67,6 +67,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `RiverNetwork.head_node(seg)` names the head at the top of a head segment.
   `from_arrays` takes either `S0` or `Q_s_0` (both now optional; `z_bl` and
   one of the two are required).
+- `set_supply_from_slope(S0, head=None)` on `DiffusionProcess` (`GravelBed`,
+  `SandBed`) and `EvolvingChannel`: converts a head slope to the sediment
+  supply that it passes under normal flow at the head's present discharge (the
+  solver's own conversion, `LongProfileSolver.supply_from_slope`), once, and
+  writes it as that head's `Q_s_0`; the supply is then held as the discharge
+  changes.
 - Backwater on a channel with a flat floodplain:
   `fluvtree.hydraulics.CompoundChannelFlow` (the divided-channel method), or
   `backwater=True, floodplain=True` on `GravelBed` and `SandBed`

@@ -183,3 +183,32 @@ def test_a_junction_that_does_not_conserve_water_is_named():
     s.network.set_segment_field(2, "Q", np.full(5, 50.0 * (1.0 + 1e-9)))
     with pytest.warns(DischargeContinuityWarning, match=r"\('jcn', 2\)"):
         s.evolve(1, YR)
+
+
+# --- a slope converted to a supply once, at input -------------------------------
+
+def test_set_supply_from_slope_is_the_transport_law_at_the_head():
+    # GRLP's form: the power law, k_Qs I Q S**p
+    p = _quiet(ft.GravelBed, _reach(S0=S_HEAD), D=0.03, valley_confined=False)
+    by_hand = GRAVEL_W.k_Qs * Q0 * S_HEAD ** (7.0 / 6.0)
+    assert p.set_supply_from_slope(S_HEAD)[0] == pytest.approx(by_hand, rel=1e-12)
+    # confined: the channel of the self-formed width, or the valley's, in normal
+    # flow at the hydraulic radius, by the closure's unit transport law
+    p = ft.GravelBed(_reach(S0=S_HEAD), D=0.03)
+    c = p.closure
+    b = min(float(c.channel_width(Q0, S_HEAD)), 200.0)
+    h = float(c.flow_depth_fixed_width(Q0, S_HEAD, b))
+    by_hand = b * float(c._unit_sediment_discharge(b * h / (b + 2.0 * h), S_HEAD))
+    got = p.set_supply_from_slope(S_HEAD)[0]
+    assert got == pytest.approx(by_hand, rel=1e-9)
+    head = p.network.graph.nodes[p.network.head_node(0)]
+    assert head["Q_s_0"] == got and "S0" not in head  # a supply now, and not a slope
+    _double(p.network)                                # held as the discharge changes
+    p.step(YR)
+    assert p.solver.boundary_fluxes()[0] == got
+    # the evolving channel takes the same conversion
+    e = _quiet(ft.EvolvingChannel, _valley(1.0), GRAVEL, Xi=0.1, k_w=K_W_FAST)
+    got = e.set_supply_from_slope(0.005)[0]
+    assert got == pytest.approx(float(GRAVEL.sediment_discharge(100.0, 0.005)), rel=1e-9)
+    _quiet(e.step, 1e-3 * YR)
+    assert e.solver.boundary_fluxes()[0] == got       # read at the next step
