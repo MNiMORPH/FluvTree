@@ -6,11 +6,12 @@ discharge), on nodes 1,000, 100 and 10 m apart, under four settings of the
 evolving-channel solver's flow-only solve (`_flow_only`, width held):
 
     defaults   the standard step, friction weight 0.5, all of the velocity head
-    fade       `_inertia_fade = (10, 1)`, or (m, F_T) from the environment: FADE=m,F_T
+    floor      `_energy_floor = 0.1`, or mu from the environment: MU=mu
     fit        `_friction_fit = 10/3`
     both       the two together
-FADEFIT=limit, FADEFIT=<number> or FADEFIT=floor:<mu> in the environment sets
-the trial option `_fade_fit` ("limit", the number, or ("floor", mu)).
+(Until 2026-12-04 the second setting was the fading of the velocity head,
+`_inertia_fade = (m, F_T)`, with its variants `_fade_fit`; they are removed
+from the solver, and the outputs made with them here are records.)
 
 against the reference of tests/golden/mixed_regime_reference.npz (the method
 of HEC-RAS for mixed flow on 2-m nodes; not an outside model).
@@ -40,13 +41,13 @@ import mixed_regime_cases as C
 
 with np.load(os.path.join(os.path.dirname(C.__file__), "golden", "mixed_regime_reference.npz")) as _f:
     REF = {k: _f[k] for k in _f.files}     # read whole: the processes of the pool share it
-FADE = tuple(float(v) for v in os.environ.get("FADE", "10,1").split(","))     # (m, F_T)
-SETTINGS = (("defaults", None, None), ("fade", FADE, None), ("fit", None, 10.0 / 3.0),
-            ("both", FADE, 10.0 / 3.0))
+MU = float(os.environ.get("MU", "0.1"))     # the floor's margin
+SETTINGS = (("defaults", None, None), ("floor", MU, None), ("fit", None, 10.0 / 3.0),
+            ("both", MU, 10.0 / 3.0))
 SPACINGS = (1000.0, 100.0, 10.0)
 
 
-def score(name, dx, fade, fit):
+def score(name, dx, floor, fit):
     case = C.CASES[name]
     s, x = C.solver(case, dx)
     k = np.searchsorted(REF["x"], x)
@@ -54,12 +55,8 @@ def score(name, dx, fade, fit):
     far = np.ones(x.size, bool)
     for xm in list(case.marks) + list(REF["jumps_" + name]):
         far &= np.abs(x - xm) > 500.0
-    s._inertia_fade, s._friction_fit = fade, fit
+    s._energy_floor, s._friction_fit = floor, fit
     s._outlet_fit = True              # the reach to base level as the others
-    if os.environ.get("FADEFIT"):     # trial: the fading by cell length over backwater length
-        v = os.environ["FADEFIT"]     # limit | floor:mu | number
-        s._fade_fit = "limit" if v == "limit" else ("floor", float(v[6:])) if v[:6] == "floor:" \
-            else float(v)
     start, out = s.h.copy(), []
     for f in (1.0, 1.3):
         s.h = f * start
@@ -77,15 +74,12 @@ def score(name, dx, fade, fit):
 
 
 def one(name):
-    return name, {(dx, lab): score(name, dx, fade, fit) for dx in SPACINGS for lab, fade, fit in SETTINGS}
+    return name, {(dx, lab): score(name, dx, floor, fit) for dx in SPACINGS for lab, floor, fit in SETTINGS}
 
 
 if __name__ == "__main__":
     print(__doc__)
-    print("fade: m %g, F_T %g" % FADE)
-    if os.environ.get("FADEFIT"):
-        print("FADEFIT=%s: `_fade_fit` set in all four settings; with floor:mu the fading (m, F_T) is "
-              "not used, and 'fit' and 'both' are the same solve" % os.environ["FADEFIT"])
+    print("floor: mu %g" % MU)
     with Pool(8) as pool:
         res = dict(pool.map(one, list(C.CASES)))
     for name in C.CASES:
