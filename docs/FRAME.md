@@ -188,22 +188,42 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     on a half cell). Recommended: the face below the outlet node from two sections, the node's and one at
     base level, as an interior face (second order in a stand-in problem). AW: "If anyone has a good
     solution, I'd like to implement it". Not built.
-  - **QUEUE (AW away, 2026-12-04: "queue the base level updates to run immediately after the junction
-    agent finishes, so long as there are no errors that would block it").** An Opus agent is programming
-    the equal-level junction as the option `junction="level"` (default unchanged), committing locally;
-    notes in `analysis-junction-level/NOTES.md`; REVIEW its diff and rerun the suite before building on
-    it. THEN, in order: (1) base level read from the network at each step in all solvers: `x_bl`, `z_bl`
-    and the new outlet-node field `water_surface_bl` (an elevation or "normal"; set by
-    `net.set_water_surface_bl`, `net.set_normal_flow_bl`, built in 7d8cdf2; also `net.set_x_bl`,
-    `net.set_z_bl`). AW: with backwater the water surface at base level must be given explicitly, by
-    elevation or by asking for normal flow; no silent default; the solver's `water_level` argument
-    gives way to the field. (2) the sediment face below the outlet node computed against a section at
-    base level as the cell below (AW agreed; `analysis-outlet-cell/REPORT.md`; check with
-    `analysis-fixed-channel/sand_outlet_refinement.py`). One rule for both ends: the last reach of any
-    segment sees "the section below" (bed and water surface): fixed fields at the outlet, the trunk's
-    state at a junction. NOT in the queue (under discussion with AW): discharge re-read each step;
-    decisions open: what is held at a head when Q changes (slope or supply), and variability within a
-    step.
+  - **QUEUE OF 2026-12-04, DONE while AW was away** (he asked: the base level updates right after the
+    junction agent, unless something blocks). 582 of 582 tests at tip 9701656.
+    - JUNCTION `junction="level"` (agent; commits 0cad8b7, 6abbe5f, 19fa62e; reviewed, suite rerun by me;
+      its numbers are the agent's): an option of `EvolvingChannelSolver`, default "energy" unchanged
+      (2304 of 2304 rows of the confluence matrix identical). Each tributary's last reach ends on its own
+      section at the trunk's water surface and thalweg. Against the stage-rule reference: F1 (ponded
+      tributary) gone, F3 (choke) gone, F2 (supercritical arrival cannot set the trunk) unchanged. Two
+      problems it found, NOT fixed: where the trunk is shallower than the tributary's critical depth the
+      section below is supercritical and drowns the tributary's end (suggested: take it at no less than
+      its critical depth); on 10-m nodes with a mobile bed the unchanged sediment face below a slow
+      tributary gets a negative slope. `analysis-junction-level/NOTES.md`.
+    - BASE LEVEL FROM THE NETWORK (mine): all three solvers read `x_bl`, `z_bl` before every step
+      (`LongProfileSolver._read_base_level`); where `x_bl` moved the faces are rebuilt
+      (`_build_faces`; the backwater's `bind_geometry`). The water surface at base level is the
+      outlet-node field `water_surface_bl` (an elevation or "normal"), read at every solve by the
+      evolving channel and by `GraduallyVariedFlow`; their `water_level` argument writes it; NO DEFAULT:
+      where neither gives it they raise (the evolving channel used to take normal flow silently, the
+      backwater warned). `build_network(..., water_surface_bl=...)`. Tests' builders state normal flow.
+      Analysis scripts under `docs/` that build a solver with no water level now raise: records.
+    - JACOBIAN at a water level given at base level: the outlet's energy row lacked its dependence on
+      the outlet node's bank height (the thalweg at base level lies one bank height below `z_bl`); miss
+      2e-5 -> 3e-6, and 8e-4 -> 3e-6 with `_outlet_fit`.
+    - OUTLET FACE with base level as the cell below (`_base_level_section`; acts only with the fitted
+      weight, `_outlet_fit` and a given water level): BUILT, Jacobian exact (1.6e-10 in the outlet's
+      sediment rows), and MEASURED NOT BETTER (`analysis-outlet-cell/outlet_face_check_output.txt`,
+      sand backwater, 500 yr, cells 4, 2, 1, 0.5 km; rise of the bed at 196 km, 4 km above the outlet):
+      outlet left as it was (`_outlet_fit` off) 2.7960 2.7958 2.7955 2.7953; `_outlet_fit` with the
+      node's own face 2.4541 2.6810 2.7381 2.7667; with base level as the cell below 3.1456 2.9882
+      2.8890 2.8443. HYPOTHESIS (not tested): a bed fixed at base level under standing water is a sink
+      with a step in the bed (a delta front); the river just above it keeps its own section, so a
+      section at base level, deep and slow, is not what the last reach runs into, in the flow
+      (`_outlet_fit`) or in the face. On a FIXED bed, where the bed is prescribed down to base level,
+      `_outlet_fit` is right (the fixed-channel suite). For AW: on a mobile bed leave `_outlet_fit` off
+      (nothing to build), and decide whether the face stays in the code.
+    - STILL OPEN from the discussion with AW: discharge re-read each step (what is held at a head when Q
+      changes: slope or supply; variability within a step); `Q`, `B`, `Q_s_0`, `S0` are still read once.
   - Still to do for a "fully working" fixed channel: AW's decision on the junction rule; relief (parked by
     AW); AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
