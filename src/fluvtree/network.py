@@ -216,6 +216,34 @@ class RiverNetwork(object):
         """Remove the scalar ``name`` from junction ``node``."""
         del self.graph.nodes[node][name]
 
+    # ------------------------------------------------------------------ #
+    # Base level: the boundary at the outlet
+    # ------------------------------------------------------------------ #
+
+    def outlet_node(self):
+        """The node at the downstream end of the network, which carries base
+        level."""
+        return self.edge_of(self.mouth_segments()[0])[1]
+
+    def set_x_bl(self, x_bl):
+        """Position of base level along the river [m]."""
+        self.set_node_field(self.outlet_node(), "x_bl", float(x_bl))
+
+    def set_z_bl(self, z_bl):
+        """Bed elevation at base level [m]: where the valley floor ends."""
+        self.set_node_field(self.outlet_node(), "z_bl", float(z_bl))
+
+    def set_water_surface_bl(self, elevation):
+        """Water-surface elevation at base level [m]: a lake, a sea, or the
+        stage of the river below. Read by the processes that solve for a
+        backwater."""
+        self.set_node_field(self.outlet_node(), "water_surface_bl", float(elevation))
+
+    def set_normal_flow_bl(self):
+        """Normal flow at base level: the water surface there is that of
+        uniform flow in the last reach, and no backwater enters from below."""
+        self.set_node_field(self.outlet_node(), "water_surface_bl", "normal")
+
     def reach_profile(self, seg, name):
         """
         Assemble the full profile of field ``name`` over reach ``seg``:
