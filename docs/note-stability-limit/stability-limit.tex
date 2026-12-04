@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Where the standard step is stable: a limit on the Froude number set by the cell length and the backwater length}
+\author{Note for A.~Wickert, FluvTree dynamic-channel model}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Purpose.} The flow solve of the dynamic-channel model is the standard step: an energy equation
+between each node and the node below it. Near and above critical flow it fails unless the velocity head is faded
+out. A.~Wickert asked (3 December 2026) whether the ratio of the cell length to the backwater length can say
+beforehand where the fading is needed. This note derives the condition, tests it against solves made before the
+derivation, and gives the fading that follows from it.
+
+\section{The step}
+
+Between an upper node $u$ and a lower node $d$ a distance $L$ apart, the energy equation is
+\begin{equation}
+  G = z_u + E(h_u) - z_d - E(h_d) - L\left[\psi\,S(h_u) + (1-\psi)\,S(h_d)\right] = 0 .
+  \label{eq:step}
+\end{equation}
+Here $z$ is the bed elevation, $h$ the flow depth, $E$ the specific energy, $S$ the friction slope, and $\psi$ the
+weight on the upper node's friction slope. The mean of the two friction slopes is $\psi = 1/2$. The solve finds
+each depth from the one below it, from base level upstream.
+
+\section{A departure passed from node to node}
+
+Take a uniform reach at normal flow and disturb the lower depth by $\delta_d$. With
+\begin{equation}
+  e = \frac{\mathrm{d}E}{\mathrm{d}h}, \qquad s = -\frac{\mathrm{d}S}{\mathrm{d}h} > 0, \qquad r = L\,s ,
+\end{equation}
+the linearized Equation~\eqref{eq:step} gives the departure at the upper node:
+\begin{equation}
+  \frac{\delta_u}{\delta_d} = A = \frac{e - (1-\psi)\,r}{e + \psi\,r} = 1 - \frac{r}{e + \psi\,r} .
+  \label{eq:A}
+\end{equation}
+
+\section{The condition}
+
+The solve is well posed where a departure shrinks from node to node, $|A| < 1$. From Equation~\eqref{eq:A} this
+is $0 < r/(e + \psi r) < 2$, or
+\begin{equation}
+  \boxed{\; e > -\,r\left(\psi - \tfrac{1}{2}\right) \;}
+  \label{eq:condition}
+\end{equation}
+For $\psi = 1/2$ the condition is $e > 0$: subcritical flow, whatever the cell length. For $\psi > 1/2$ friction
+carries part of it, and some supercritical flow is stable.
+
+\section{With Manning friction and the fitted weight}
+
+For a rectangular section with all of its velocity head, $e = 1 - \mathrm{Fr}^2$. For Manning friction in a wide
+channel $S \propto h^{-10/3}$, so
+\begin{equation}
+  r = \kappa\,\frac{L\,S}{h}, \qquad \kappa = \frac{10}{3} .
+  \label{eq:r}
+\end{equation}
+The length $h/(\kappa S)$ is the backwater length, and $r$ is the cell length over the backwater length. The
+fitted friction weight of the solver is a function of this same $r$,
+\begin{equation}
+  \psi(r) = \frac{1}{1 - e^{-r}} - \frac{1}{r} ,
+\end{equation}
+which is $1/2$ for a short cell and tends to 1 for a long one. Then
+$r\left(\psi - \tfrac{1}{2}\right) = \tfrac{r}{2}\coth\tfrac{r}{2} - 1$, and Equation~\eqref{eq:condition} becomes
+\begin{equation}
+  \boxed{\; \mathrm{Fr}^2 < \Psi(r) = \frac{r}{2}\,\coth\frac{r}{2} \;}
+  \label{eq:limit}
+\end{equation}
+
+\begin{itemize}
+  \item \textbf{Short cell} ($r \to 0$): $\Psi \to 1 + r^2/12$. The limit is critical flow.
+  \item \textbf{Long cell} ($r$ large): $\Psi \to r/2$. For normal flow at Froude 1.3 on nodes 1,000~m apart,
+        $r = 176$ and the limit is Froude 9.4.
+\end{itemize}
+
+\section{A test against solves made beforehand}
+
+Seven uniform reaches at normal flow, Froude 0.2 to 2, had been solved on nodes 1,000, 100, and 10~m apart with
+the fitted weight and no fading, each from two starting depths, before the derivation. Table~\ref{tab:test} gives
+$\Psi(r)$ at normal flow for each. Equation~\eqref{eq:limit} predicts growth in three of the 21, and those three
+are the solves that did not reach one answer. The other 18 did.
+
+\begin{table}[h]
+\centering
+\caption{$\Psi(r)$ at normal flow. Bold: $\mathrm{Fr}^2 > \Psi$, growth predicted. $\dagger$: the solve did not
+reach one answer from two starts. Source: \texttt{docs/analysis-fixed-channel/stability\_limit\_output.txt}.}
+\label{tab:test}
+\begin{tabular}{rrrrr}
+\toprule
+ & & \multicolumn{3}{c}{$\Psi(r)$ on nodes} \\
+\cmidrule{3-5}
+Froude number & $\mathrm{Fr}^2$ & 1,000 m & 100 m & 10 m \\
+\midrule
+0.2  & 0.0400 & 1.051   & 1.001  & 1.000 \\
+0.5  & 0.2500 & 5.574   & 1.101  & 1.001 \\
+0.8  & 0.6400 & 21.667  & 2.224  & 1.016 \\
+0.95 & 0.9025 & 35.597  & 3.565  & 1.042 \\
+1.05 & 1.1025 & 47.531  & 4.754  & \textbf{1.074}$^\dagger$ \\
+1.3  & 1.6900 & 88.091  & 8.809  & \textbf{1.246}$^\dagger$ \\
+2    & 4.0000 & 305.778 & 30.578 & \textbf{3.071}$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The fading that ends at the limit}
+
+The fading multiplies the velocity head by a factor $\sigma$ that falls from 1 to 0 as the Froude number rises
+to a threshold $F_T$ (the local partial inertia of Fread, Jin, and Lewis, 1996, as given in the HEC-RAS 5.0
+User's Manual, Eq.~16-1; its provenance is in \texttt{docs/NOTE-velocity-head-fade.md}):
+\begin{equation}
+  \sigma = 1 - \left(\frac{\mathrm{Fr}}{F_T}\right)^{m} \quad (\mathrm{Fr} \le F_T), \qquad \sigma = 0 \quad (\mathrm{Fr} > F_T).
+  \label{eq:fade}
+\end{equation}
+With Equation~\eqref{eq:limit}, the fading can end at each cell's own limit:
+\begin{equation}
+  \sigma = 1 - \left[\frac{\mathrm{Fr}^2}{F_T^2\,\Psi(r)}\right]^{m/2} \quad \text{below that limit}, \qquad \sigma = 0 \quad \text{above.}
+  \label{eq:fadelimit}
+\end{equation}
+On a short cell this is Equation~\eqref{eq:fade}. On a long cell it leaves the velocity head whole. It adds no
+constant. In \texttt{EvolvingChannelSolver} it is a trial option, off by default:
+\texttt{\_fade\_fit = "limit"}.
+
+Measured with $m = 10$, $F_T = 1$, and the fitted weight:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & Eq.~\eqref{eq:fade} & Eq.~\eqref{eq:fadelimit} \\
+\midrule
+One answer, of 36 cases; 1,000 / 100 / 10 m nodes & 36 / 36 / 36 & 36 / 36 / 36 \\
+Gap to the base model; gravel, supply $\times 2$ / $\times 0.5$ [m] & 0.0200 / 0.0254 & 0.0121 / 0.0243 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The gap with Equation~\eqref{eq:fadelimit} is the gap with no fading at all. The record is the
+\texttt{README.md} of \texttt{docs/analysis-fixed-channel}.
+
+\section{Below the limit on short cells}
+\label{sec:near}
+
+The limit says where the fading must have finished. The factor $\sigma$ approaches that point as a ramp, because
+Newton's method cannot use a switch, and the ramp removes velocity head from flow that Equation~\eqref{eq:limit}
+calls stable. On nodes 10~m apart $\Psi$ is 1.04 at Froude 0.95, so Equation~\eqref{eq:fadelimit} ends where
+Equation~\eqref{eq:fade} does, and at Froude 0.95 with $m = 10$:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+ & $\sigma$ & $\mathrm{d}E/\mathrm{d}h$ & $e\,h/(\kappa S)$ [m] \\
+\midrule
+No fading & 1.0000 & 0.0975 & 1 \\
+Equation~\eqref{eq:fade} & 0.4013 & 4.6906 & 66 \\
+Equation~\eqref{eq:fadelimit} & 0.5123 & 3.8386 & 54 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column is the length over which the linearized step lets a departure from normal depth decay. The
+fading multiplies $\mathrm{d}E/\mathrm{d}h$ by 48 and lengthens the tail of a backwater by as much.
+
+Table~\ref{tab:near} shows it in one case: normal flow at Froude 0.95 (depth 0.4835~m, bed slope 0.0103), with
+the water at base level held at 1.5 times the normal depth. The reference backwater is over by the third node.
+Under the fading the depth is 0.040~m too great there (a relative error of 0.083, the largest of the 108 solves'
+errors away from a break or jump) and returns to normal over the next several nodes. The solve converges in all
+three forms.
+
+\begin{table}[h]
+\centering
+\caption{Depth [m] at the nodes nearest base level; nodes 10~m apart. $\mathrm{Fr}$ and $\sigma$ (Equation~\ref{eq:fade})
+are those of the reference depth. Source: \texttt{docs/analysis-fixed-channel/near\_critical\_miss\_output.txt}.}
+\label{tab:near}
+\begin{tabular}{rrrrrrr}
+\toprule
+Distance above & & & & & & \\
+base level [m] & Reference & No fading & Eq.~\eqref{eq:fade} & Eq.~\eqref{eq:fadelimit} & $\mathrm{Fr}$ & $\sigma$ \\
+\midrule
+10 & 0.6218 & 0.6235 & 0.6256 & 0.6255 & 0.651 & 0.986 \\
+20 & 0.5259 & 0.5316 & 0.5530 & 0.5521 & 0.837 & 0.830 \\
+30 & 0.4837 & 0.4790 & 0.5238 & 0.5218 & 0.949 & 0.405 \\
+40 & 0.4835 & 0.4856 & 0.5112 & 0.5088 & 0.950 & 0.401 \\
+50 & 0.4835 & 0.4826 & 0.5040 & 0.5015 & 0.950 & 0.401 \\
+60 & 0.4835 & 0.4839 & 0.4994 & 0.4969 & 0.950 & 0.401 \\
+70 & 0.4835 & 0.4833 & 0.4961 & 0.4937 & 0.950 & 0.401 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A steeper ramp shrinks this error and costs convergence. On 10-m nodes with Equation~\eqref{eq:fade}
+(\texttt{docs/analysis-fixed-channel/fade\_choices\_output.txt}):
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$m$ & $F_T$ & Solves reaching one answer, of 36 & Error of this case \\
+\midrule
+4 & 0.8 & 36 & 0.19 \\
+10 & 1 & 36 & 0.083 \\
+32 & 1 & 33 & 0.029 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Limits of the derivation}
+
+\begin{enumerate}
+  \item It is linear, about a uniform state.
+  \item It takes a rectangular section in bank, a velocity-distribution coefficient of 1, and Manning friction in
+        a wide channel. Over a floodplain $e$ and $s$ are other functions of the depth. The solver uses the same
+        $\Psi$ there with $r = \kappa L S/h$; the seven floodplain cases of the suite pass, and the derivation
+        does not cover them.
+  \item Equation~\eqref{eq:condition} is a condition on $\mathrm{d}E/\mathrm{d}h$. A fading shaped to hold
+        $\mathrm{d}E/\mathrm{d}h$ just above $-r\left(\psi - \tfrac{1}{2}\right)$ and to leave $E$ alone elsewhere
+        would not touch the flow of Section~\ref{sec:near}. It is not built.
+  \item I have not read Fread, Jin, and Lewis (1996); the form of $\sigma$ is taken from the HEC-RAS manual.
+\end{enumerate}
+
+\end{document}
