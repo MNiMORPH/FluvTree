@@ -421,18 +421,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # slope: of the differences a (cell above to this cell) and b (this
         # cell to the cell below), (1 - kappa) / 2 of a and (1 + kappa) / 2 of
         # b (``_face_kappa``: -1 from the two cells above alone, 0 Fromm, 1
-        # the mean of the two cells), or their van Albada mean
-        # (``_face_limiter = "van_albada"``), which is smooth and takes the
-        # smaller where they differ, or a mean that keeps the face between its
-        # two cells (``"bounded"``; the others can give a negative load where
-        # the capacity jumps from cell to cell). Where a cell has not exactly one cell
+        # the mean of the two cells). Where a cell has not exactly one cell
         # above it (a head, a confluence), a is taken as b.
         self._face_kappa = 0.0
         self._refuse_negative_loads = True
-        self._face_limiter = "none"         # "none" | "van_albada" | "bounded"
-        # (load)^2 [m^6 s^-2] below which the van Albada mean of a and b goes
-        # over to their plain mean, and the bounded one to nothing
-        self._face_limiter_eps = 1e-24
         self._face_log = False
         self._face_ratio = "bounded_width"          # of the rule "law": "power" | "bounded" | "bounded_width" (the widths alone)
         self._face_log_floor = 1e-12
@@ -1008,32 +1000,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             for k in ("Qc", "Qf"):
                 db = wq * s[k][dn] - s[k][i]
                 da = np.where(one, s[k][i] - s[k][upc], db)
-                if self._face_limiter == "van_albada":
-                    eps = self._face_limiter_eps
-                    N = da * (db * db + eps) + db * (da * da + eps)
-                    D = da * da + db * db + 2.0 * eps
-                    dl = N / D
-                    dl_a = (db * db + eps + 2.0 * da * db - 2.0 * da * dl) / D
-                    dl_b = (da * da + eps + 2.0 * da * db - 2.0 * db * dl) / D
-                elif self._face_limiter == "bounded":
-                    # 2 (a + b) (a b)^2 / (a^2 + b^2)^2 where a and b have one
-                    # sign, and nothing where they do not: never more than
-                    # twice either, so the face lies between its two cells
-                    # and no load is negative; once differentiable
-                    eps = self._face_limiter_eps ** 2
-                    p = np.maximum(da * db, 0.0)
-                    q2 = da * da + db * db
-                    D = q2 * q2 + eps
-                    dl = 2.0 * (da + db) * p * p / D
-                    dl_a = (2.0 * p * p + 4.0 * (da + db) * p * db) / D - dl * 4.0 * da * q2 / D
-                    dl_b = (2.0 * p * p + 4.0 * (da + db) * p * da) / D - dl * 4.0 * db * q2 / D
-                elif self._face_limiter == "none":
-                    ka = self._face_kappa
-                    dl = 0.5 * (1.0 - ka) * da + 0.5 * (1.0 + ka) * db
-                    dl_a = np.full(i.size, 0.5 * (1.0 - ka))
-                    dl_b = np.full(i.size, 0.5 * (1.0 + ka))
-                else:
-                    raise ValueError("_face_limiter must be 'none', 'van_albada' or 'bounded'")
+                ka = self._face_kappa
+                dl = 0.5 * (1.0 - ka) * da + 0.5 * (1.0 + ka) * db
+                dl_a = np.full(i.size, 0.5 * (1.0 - ka))
+                dl_b = np.full(i.size, 0.5 * (1.0 + ka))
                 # where a is b, all of the slope's derivative is b's
                 dl_b = np.where(one, dl_b, dl_a + dl_b)
                 dl_a = np.where(one, dl_a, 0.0)
