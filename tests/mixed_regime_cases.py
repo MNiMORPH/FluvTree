@@ -297,7 +297,7 @@ def solver(case, dx, floodplain="plain"):
     zt = case.zt(x)
     end = np.array([LENGTH])
     nw = build_network([[]], [[]], x=[x], z=[zt + case.H(x)], Q=[np.asarray(case.Q(x), float)],
-                       B=[np.asarray(case.B(x), float)], S0=float(case.S0(end)[0]), x_bl=LENGTH,
+                       B=[np.asarray(case.B(x), float)], x_bl=LENGTH,
                        z_bl=float(case.H(end)[0]), Q_s_0=1.0)
     nw.set_segment_field(0, "b_engineered", np.asarray(case.b(x), float))
     nw.set_segment_field(0, "thalweg", zt)

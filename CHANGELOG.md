@@ -37,6 +37,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A long-profile solver now warns where a segment with `Q = 0` joins a segment
   with `Q != 0`: the bed of the dry branch cannot follow the junction and may be
   left hanging above it.
+- **Discharge, valley width and the head boundaries are read before every
+  step.** All three solvers (finite-volume, diffusion, evolving channel) read
+  the segment fields `Q` and `B` and each head's supply or slope from the
+  network before each step, and rebuild what they derive from them (the
+  discharge of every face, which faces are dry, shares at junctions, the head
+  supply, the default storage geometry) where any has changed. A change is a
+  step change at a step boundary; the step after it starts from the bed as it
+  stands. Results where nothing changes are unchanged. Before, these were read
+  once, when the solver was built. In the diffusion solver (GRLP's form) a
+  supply and a head slope remain one boundary in two forms: a held supply is
+  converted to the head slope that passes it, at each step with that step's
+  discharge. With backwater hydraulics (the finite-volume solver with
+  `hydraulics`, the evolving channel) a supply enters as a flux.
+- A head given both a supply and a slope is overconstrained: the supply is
+  used, and an `OverconstrainedHeadWarning` (`fluvtree.solvers.base`) names the
+  head each time the solver reads it so. A junction whose discharge below
+  differs from the sum of those arriving by more than 1e-12 of it is named by a
+  `DischargeContinuityWarning`. Both are issued where the discharge or the
+  heads are read and have changed (at construction, and before a step after a
+  change).
 
 ### Added
 - A sediment supply of each channel head: the node field `Q_s_0` [m3/s],

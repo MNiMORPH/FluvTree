@@ -32,7 +32,7 @@ def _reach(closure, B, Q_s_0, S_init=1.5e-4, Q_reach=Q, **solver_kwargs):
     rn = build_network(
         [[]], [[]], x=[X.copy()], z=[S_init * (X_BL - X)],
         Q=[np.full(X.size, Q_reach)], B=[np.asarray(B, float) + np.zeros(X.size)],
-        S0=S_init, x_bl=X_BL, z_bl=0.0, Q_s_0=Q_s_0)
+        x_bl=X_BL, z_bl=0.0, Q_s_0=Q_s_0)
     return rn, FiniteVolumeSolver(rn, closure, **solver_kwargs)
 
 
@@ -102,7 +102,7 @@ def _confluence(z_scale=1.0):
         z=[zt.copy(), zt.copy(), zm.copy()],
         Q=[np.full(XT.size, QT)] * 2 + [np.full(XM.size, QM)],
         B=[np.full(XT.size, BT)] * 2 + [np.full(XM.size, BM)],
-        S0=S_eq, x_bl=XM_BL, z_bl=0.0, Q_s_0=Q_s_head)
+        x_bl=XM_BL, z_bl=0.0, Q_s_0=Q_s_head)
     return rn, FiniteVolumeSolver(rn, SAND), Q_s_head
 
 
@@ -264,7 +264,7 @@ def test_engineered_gravel_channel_with_no_supply_stops_at_the_threshold_slope()
         gravel.tau_star_c)
     rn = build_network(
         [[]], [[]], x=[X.copy()], z=[2.0 * S_c * (X_BL - X)],
-        Q=[np.full(X.size, Qg)], B=[np.full(X.size, B)], S0=2.0 * S_c, x_bl=X_BL,
+        Q=[np.full(X.size, Qg)], B=[np.full(X.size, B)], x_bl=X_BL,
         z_bl=0.0, Q_s_0=0.0)
     rn.set_segment_field(0, "b_engineered", np.full(X.size, B))
     solver = FiniteVolumeSolver(rn, gravel)
@@ -297,7 +297,7 @@ def test_engineered_channel_width_sets_the_transport_width():
     Q_s_0 = SAND.sediment_discharge_fixed_width(Q, S_target, b_engineered)
     rn = build_network(
         [[]], [[]], x=[X.copy()], z=[1.0e-4 * (X_BL - X)], Q=[np.full(X.size, Q)],
-        B=[np.full(X.size, B)], S0=1.0e-4, x_bl=X_BL, z_bl=0.0, Q_s_0=Q_s_0)
+        B=[np.full(X.size, B)], x_bl=X_BL, z_bl=0.0, Q_s_0=Q_s_0)
     rn.set_segment_field(0, "b_engineered", np.full(X.size, b_engineered))
     solver = FiniteVolumeSolver(rn, SAND)
     _to_steady(solver)
@@ -358,7 +358,7 @@ def test_agrees_with_the_diffusion_solver_away_from_the_head():
     def bed(solver_class, **kwargs):
         rn = build_network(
             [[]], [[]], x=[X.copy()], z=[1.5e-4 * (X_BL - X)],
-            Q=[np.full(X.size, Q)], B=[np.full(X.size, 1.0e6)], S0=1.5e-4,
+            Q=[np.full(X.size, Q)], B=[np.full(X.size, 1.0e6)],
             x_bl=X_BL, z_bl=0.0, Q_s_0=Q_s_0)
         solver = solver_class(rn, SAND, **kwargs)
         solver.evolve(nt=10, dt=5 * YR, tol=1e-10)

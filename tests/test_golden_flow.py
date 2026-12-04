@@ -72,7 +72,7 @@ def _water_surface(case, dx=DX, floodplain_interaction=None):
                           hydraulic_radius=True)
     rn = build_network(
         [[]], [[]], x=[x.copy()], z=[G["z_bl"] + G["S"] * (G["x_bl"] - x)],
-        Q=[np.full(x.size, G["Q"])], B=[np.full(x.size, G["B"])], S0=G["S"],
+        Q=[np.full(x.size, G["Q"])], B=[np.full(x.size, G["B"])],
         x_bl=G["x_bl"], z_bl=G["z_bl"], Q_s_0=1.0)
     rn.set_segment_field(0, "b_engineered", np.full(x.size, G["b"]))
     rn.set_segment_field(0, "bank_height", np.full(x.size, G["bank"]))

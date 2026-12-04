@@ -39,12 +39,12 @@ def _network(Q0, Q1, supply_factor=None):
     zm = S * (XM_BL - XM)
     zt = zm[0] + S * (XM[0] - XT)
     Q = [np.full(NT, Q0), np.full(NT, Q1), np.full(XM.size, Q0 + Q1)]
-    kw = {} if supply_factor is None else dict(
+    kw = dict(S0=S) if supply_factor is None else dict(
         Q_s_0=supply_factor * float(SAND.sediment_discharge(Q0, S)))
     return build_network(
         [[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
         z=[zt.copy(), zt.copy(), zm.copy()], Q=Q, B=[q * 5.0 / 3.0 for q in Q],
-        S0=S, x_bl=XM_BL, z_bl=0.0, water_surface_bl="normal", **kw)
+        x_bl=XM_BL, z_bl=0.0, water_surface_bl="normal", **kw)
 
 
 def _k_w(years):
@@ -163,7 +163,7 @@ def _one_and_two_segments(r, Qs, cut, gap=1.0):
     X = r["X"]
     z = r["S0"] * (x_bl(r) - X)
     Q, B = np.full(X.size, r["Q"]), np.full(X.size, r["B"])
-    kw = dict(S0=r["S0"], x_bl=x_bl(r) + (gap - 1.0) * (X[1] - X[0]), z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
+    kw = dict(x_bl=x_bl(r) + (gap - 1.0) * (X[1] - X[0]), z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
     one = build_network([[]], [[]], x=[X.copy()], z=[z.copy()], Q=[Q.copy()],
                         B=[B.copy()], **kw)
     X2 = X[cut:] + (gap - 1.0) * (X[1] - X[0])
@@ -236,7 +236,7 @@ def _twin_tributaries_one_without_a_channel(ncells):
         return build_network(
             [[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
             z=[zt.copy(), zt.copy(), zm.copy()], Q=Q, B=[q * 5.0 / 3.0 for q in Q],
-            S0=S, x_bl=XM_BL, z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
+            x_bl=XM_BL, z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
     first = EvolvingChannelSolver(network(1e-6), SAND, Xi=0.1, k_w=k_w)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
     s = EvolvingChannelSolver(network(float((sec["Qc"] + sec["Qf"])[0])), SAND, Xi=0.1, k_w=k_w)

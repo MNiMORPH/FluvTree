@@ -89,7 +89,7 @@ def test_sand_process_reproduces_srlp():
     x_bl = x[-1] + (x[-1] - x[-2])
     rn = build_network(
         [[]], [[]], [x], [S0 * (x_bl - x)], [Q], [B],   # sloped IC
-        S0=S0, x_bl=x_bl, z_bl=0.0, Q_s_0=Qs0)          # flux boundary, as SRLP
+        x_bl=x_bl, z_bl=0.0, Q_s_0=Qs0)                 # flux boundary, as SRLP
     proc = SandBed(rn, D=1e-3, n=0.02, tau_crit_bank=2, valley_confined=False)
     proc.step(1e13, nt=200)
 
@@ -215,7 +215,7 @@ def test_wall_bound_steady_slope_follows_the_hydraulic_radius_law():
     x = 2000.0 * np.arange(0, 60.0)
     rn = build_network([[]], [[]], [x], [S_wide * (x[-1] + 2000.0 - x)],
                        [Q * np.ones(x.size)], [B * np.ones(x.size)],
-                       S0=S_wide, x_bl=x[-1] + 2000.0, z_bl=0.0, Q_s_0=Q_s_0)
+                       x_bl=x[-1] + 2000.0, z_bl=0.0, Q_s_0=Q_s_0)
     proc = SandBed(rn, **_SAND)
     for _ in range(40):
         proc.step(3e10, nt=10)

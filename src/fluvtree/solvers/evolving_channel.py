@@ -410,34 +410,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             raise ValueError('junction must be "energy" or "level"')
         self.junction = junction
         n = self._n
-        self._Qn = np.abs(np.concatenate(self.Q))
-        if np.any(self._Qn <= 0):
-            raise NotImplementedError("every node needs a discharge (Q > 0)")
-        self._Bn = np.concatenate(self.B).astype(float)
-        self._down = self._fd[self._face_below]            # node below, -1 at outlet
-        self._Ldown = self._fdx[self._face_below] * self.sinuosity
-        self._out = int(np.nonzero(self._down < 0)[0][0])
-        self._inn = np.nonzero(self._down >= 0)[0]
-        # a center's energy slope is the drop of the energy line from the node
-        # above to the node below over their distance; where several nodes stand
-        # above (a confluence), each counts by its share of their discharge
-        fu, fd = self._fu[self._inner], self._fd[self._inner]
-        Q_above = np.zeros(n)
-        np.add.at(Q_above, fd, self._Qn[fu])
-        self._w_up = self._Qn[fu] / Q_above[fd]
-        # a node's share of the discharge that arrives in the node below it
-        self._q_share = np.ones(n)
-        self._q_share[fu] = self._w_up
-        # the node above, where exactly one stands above (-1 elsewhere)
-        self._up_one = np.full(n, -1)
-        self._up_one[fd] = fu
-        self._up_one[np.bincount(fd, minlength=n) != 1] = -1
-        # the last node of each tributary: a node whose node below has
-        # more than one node above it
-        many = np.bincount(fd, minlength=n) > 1
-        self._trib_end = self._inn[many[self._down[self._inn]]]
-        self._L_up = np.zeros(n)
-        np.add.at(self._L_up, fd, self._w_up * self._Ldown[fu])
+        self._from_reach()
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
@@ -538,10 +511,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self.last_substep_lengths = []
         self.floodplain_interaction = _check_floodplain_interaction(
             floodplain_interaction)
-        # upstream supply of bed material, per node (all of it into the channel)
-        self._supply = np.zeros(n)
-        heads = self._fd[self._head]
-        np.add.at(self._supply, heads, self._head_supply(self._Bn[self._fwa])[self._head])
         if resume:
             for name in ("z", "thalweg", "b", "h"):
                 try:
@@ -562,6 +531,46 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._write_fields()
         self._seen = self._state_bytes()
 
+    def _from_reach(self):
+        """What the solver derives from the discharge, the valley width and the
+        heads as last read (:meth:`_read_reach`): the discharge ``_Qn`` [m3/s]
+        and valley width ``_Bn`` [m] of every node, each node's share of the
+        discharge arriving in the node below, and the supply of bed material
+        at each head [m3/s]."""
+        n = self._n
+        self._Qn = np.abs(np.concatenate(self.Q))
+        if np.any(self._Qn <= 0):
+            raise NotImplementedError("every node needs a discharge (Q > 0)")
+        self._Bn = np.concatenate(self.B).astype(float)
+        self._down = self._fd[self._face_below]            # node below, -1 at outlet
+        self._Ldown = self._fdx[self._face_below] * self.sinuosity
+        self._out = int(np.nonzero(self._down < 0)[0][0])
+        self._inn = np.nonzero(self._down >= 0)[0]
+        # a center's energy slope is the drop of the energy line from the node
+        # above to the node below over their distance; where several nodes stand
+        # above (a confluence), each counts by its share of their discharge
+        fu, fd = self._fu[self._inner], self._fd[self._inner]
+        Q_above = np.zeros(n)
+        np.add.at(Q_above, fd, self._Qn[fu])
+        self._w_up = self._Qn[fu] / Q_above[fd]
+        # a node's share of the discharge that arrives in the node below it
+        self._q_share = np.ones(n)
+        self._q_share[fu] = self._w_up
+        # the node above, where exactly one stands above (-1 elsewhere)
+        self._up_one = np.full(n, -1)
+        self._up_one[fd] = fu
+        self._up_one[np.bincount(fd, minlength=n) != 1] = -1
+        # the last node of each tributary: a node whose node below has
+        # more than one node above it
+        many = np.bincount(fd, minlength=n) > 1
+        self._trib_end = self._inn[many[self._down[self._inn]]]
+        self._L_up = np.zeros(n)
+        np.add.at(self._L_up, fd, self._w_up * self._Ldown[fu])
+        # upstream supply of bed material, per node (all of it into the channel)
+        self._supply = np.zeros(n)
+        heads = self._fd[self._head]
+        np.add.at(self._supply, heads, self._head_supply(self._Bn[self._fwa])[self._head])
+
     def _state_bytes(self):
         """The state as it stands on the network, to tell whether another
         process has changed it since this solver last wrote it."""
@@ -575,9 +584,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         wrote, what it remembered of its last step (the length of the part it
         took, the forecast of a channel filling) is dropped. Base level is the
         outlet node's as it stands, in elevation and in position."""
-        if self._read_base_level():             # base level has moved along the river
+        moved = self._read_base_level()         # base level along the river
+        changed = self._read_reach()            # discharge, valley width, heads
+        if moved or changed:
             self._build_faces()
-            self._Ldown = self._fdx[self._face_below] * self.sinuosity
+            self._from_reach()
+        if changed:
+            self._part = self._fill_rate = self._net_accepted = None
         if self.width == "fixed":
             self.b = np.concatenate([np.asarray(
                 self.network.get_segment_field(s, IMPOSED_WIDTH_FIELD), float)

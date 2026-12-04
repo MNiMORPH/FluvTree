@@ -39,7 +39,7 @@ def _reach(closure=SAND, dx=2e3, length=400e3, water_level="normal", Q_reach=Q,
             Q_reach, S_bed, min(B_valley, closure.channel_width(Q_reach, S_bed))))
     rn = build_network(
         [[]], [[]], x=[x], z=[S_bed * (x_bl - x)], Q=[np.full(x.size, Q_reach)],
-        B=[np.full(x.size, B_valley)], S0=S_bed, x_bl=x_bl, z_bl=0.0, Q_s_0=Q_s_0)
+        B=[np.full(x.size, B_valley)], x_bl=x_bl, z_bl=0.0, Q_s_0=Q_s_0)
     if engineered:
         rn.set_segment_field(0, "b_engineered", np.full(x.size, B_valley))
     hyd = GraduallyVariedFlow(water_level)
@@ -114,7 +114,7 @@ def test_water_surface_is_continuous_through_a_junction():
         z=[zt.copy(), zt.copy(), zm.copy()],
         Q=[np.full(xt.size, QT)] * 2 + [np.full(xm.size, QM)],
         B=[np.full(xt.size, BT)] * 2 + [np.full(xm.size, BM)],
-        S0=S_eq, x_bl=x_bl, z_bl=0.0, Q_s_0=float(SAND.sediment_discharge(QT, S_eq)))
+        x_bl=x_bl, z_bl=0.0, Q_s_0=float(SAND.sediment_discharge(QT, S_eq)))
     hyd = GraduallyVariedFlow(water_level=25.0)
     solver = FiniteVolumeSolver(rn, SAND, hydraulics=hyd)
     z, (h, eq) = _profile(solver, hyd)

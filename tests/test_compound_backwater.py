@@ -30,7 +30,7 @@ def _setup(hydraulic_radius=False, water_level="normal", flow=CompoundChannelFlo
     c = SandClosure(hydraulic_radius=hydraulic_radius, **KW)
     supply = float(c.sediment_discharge(Q, S0))
     rn = build_network([[]], [[]], x=[X.copy()], z=[S0 * (X_BL - X)],
-                       Q=[np.full(X.size, Q)], B=[np.full(X.size, B)], S0=S0,
+                       Q=[np.full(X.size, Q)], B=[np.full(X.size, B)],
                        x_bl=X_BL, z_bl=0.0, Q_s_0=supply)
     hyd = flow(water_level, **flow_kwargs)
     return rn, FiniteVolumeSolver(rn, c, hydraulics=hyd), hyd, c, supply
