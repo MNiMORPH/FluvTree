@@ -127,8 +127,8 @@ With Equation~\eqref{eq:limit}, the fading can end at each cell's own limit:
   \label{eq:fadelimit}
 \end{equation}
 On a short cell this is Equation~\eqref{eq:fade}. On a long cell it leaves the velocity head whole. It adds no
-constant. In \texttt{EvolvingChannelSolver} it is a trial option, off by default:
-\texttt{\_fade\_fit = "limit"}.
+constant. It was a trial option of \texttt{EvolvingChannelSolver} until 4 December 2026, when the floor of
+Equation~\eqref{eq:floor} replaced it.
 
 Measured with $m = 10$, $F_T = 1$, and the fitted weight:
 
@@ -230,8 +230,9 @@ is. Below $h^*$ it is continued with $n = \mu$:
   \label{eq:floor}
 \end{equation}
 The specific energy and its derivative are continuous at $h^*$. Where a node has no $h^*$, as on long cells,
-nothing is changed. In \texttt{EvolvingChannelSolver} it is a trial option, off by default:
-\texttt{\_fade\_fit = ("floor", mu)}.
+nothing is changed. In \texttt{EvolvingChannelSolver} it is the option \texttt{\_energy\_floor = mu}, off by
+default. On 4 December 2026 it replaced the fading of Equations~\eqref{eq:fade} and~\eqref{eq:fadelimit}, which
+are no longer in the solver (AW's decision).
 
 Measured with $\mu = 0.1$ and the fitted weight on the 36 cases:
 
@@ -269,7 +270,7 @@ carries a term in $\mathrm{d}\psi/\mathrm{d}h$ that the step does not have.
   \item Equation~\eqref{eq:floor} is tested on a fixed bed between fixed banks. On a mobile bed $h^*$ must be
         found again as the banks and the width change; neither its cost nor the gap to the base model is measured.
   \item Where a section has two ranges of depth with $n < \mu$, Equation~\eqref{eq:floor} treats the upper one.
-  \item The margin $\mu = 0.1$ is a proposal.
+  \item The margin is $\mu = 0.1$ (AW, 4 December 2026); 0.05 and 0.3 also lose no case.
   \item I have not read Fread, Jin, and Lewis (1996); the form of $\sigma$ is taken from the HEC-RAS manual.
 \end{enumerate}
 

@@ -126,10 +126,15 @@ own number) every solve converges, and on long cells the fading's cost is
 gone: the gap returns from 0.0200 m to 0.0130 m. It does not help the
 Froude-0.95 backwater on 10-m nodes, where the fading must stay on.
 
-## The fading as a floor on the step's own stability quantity (trial, 2026-12-04)
+## The fading as a floor on the step's own stability quantity (2026-12-04; adopted)
 
 AW, after the derivation: adjust the ramp that leads up to the limit. Built as
-a trial option, off by default: `_fade_fit = ("floor", mu)`. Derivation and
+the option `_fade_fit = ("floor", mu)`, off by default. AW, the same day: the
+floor is the fading, with mu = 0.1. The option is now `_energy_floor = mu`;
+`_inertia_fade` and the other forms of `_fade_fit` are removed from the
+solver (last commit with them: a308133), the suite and the scorecard run on
+the floor (`floor_scorecard_output.txt`), and the sections above and the
+outputs they name are records of the removed forms. Derivation and
 tables: `../note-stability-limit/stability-limit.tex`.
 
 The step from the node below to a node damps a departure of the depth where

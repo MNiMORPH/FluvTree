@@ -1,8 +1,11 @@
 # NOTE: the fading of the velocity head towards critical flow, and where it comes from
 
 Written 2026-12-03 at AW's request ("Ensure that its provenance is recorded").
-Status: a trial option of `EvolvingChannelSolver`, off by default
-(`_inertia_fade = None`; commit 448beee). Nothing here is adopted.
+Status: REMOVED from `EvolvingChannelSolver` on 2026-12-04 (AW's decision;
+last commit with it: a308133). The floor on the step's stability quantity,
+`_energy_floor = mu` (last section; `note-stability-limit/`), replaced it.
+This note is the record of the removed option `_inertia_fade` and of the
+derivation that led to the floor.
 
 ## The function
 
@@ -181,8 +184,9 @@ seven floodplain cases pass but the derivation does not cover.
 
 ## The fading rebuilt on the condition itself (2026-12-04)
 
-`_fade_fit = ("floor", mu)`, a trial option, off by default, replaces the
-factor sigma: below the greatest depth at which
+`_energy_floor = mu` (first built as `_fade_fit = ("floor", mu)`), off by
+default, replaces the factor sigma (AW, 2026-12-04: it is the fading, with
+mu = 0.1): below the greatest depth at which
 n = dE/dh + (psi - 1/2) L s falls to mu, the specific energy is continued
 with n = mu; above it nothing is changed. It is not the local partial inertia
 factor and owes nothing to the HEC-RAS manual. With mu 0.1 every one of the

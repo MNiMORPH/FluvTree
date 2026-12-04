@@ -89,14 +89,23 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
     n = dE/dh + (psi - 1/2) L s falls to mu, E is continued with n = mu; above it E is untouched. mu 0.1
     (proposal): 108 of 108 solves reach one answer; Froude-0.95 backwater on 10-m nodes 0.0109, as with no
     fading; largest far error 0.0331 / 0.0249 / 0.0109. Record with the two shapes that failed first:
-    `analysis-fixed-channel/README.md`, last section. NOT DONE: mobile bed (h* is recomputed when banks or
-    widths change; cost and gap unmeasured). AW has not chosen among (10, 1), "limit", and the floor.
+    `analysis-fixed-channel/README.md`, last section.
+  - **THE FLOOR IS THE FADING (AW, 2026-12-04: "keep the floor and remove the other 2, with mu equals 0.1.
+    That sounds pretty good to me").** The option is `_energy_floor = mu` (off by default; tests use 0.1).
+    `_inertia_fade` and every form of `_fade_fit` are REMOVED from the solver (last commit with them:
+    a308133); the bullets above that name them are history. The fixed-channel suite and the mixed-regime
+    tests (its two mobile-bed tests among them) run on the floor and pass: 480 of 480, no expected failure.
+    Without the fitted weight the floor takes psi = 1/2 (n = dE/dh). Scorecard: `MU=0.1 ... scorecard.py`,
+    output `analysis-fixed-channel/floor_scorecard_output.txt`.
+  - Frontier AW named (2026-12-04, not started): sections with two ranges of depth where n < mu (a channel
+    with a floodplain can have two minima of specific energy); the floor treats the upper range only.
   - Under test there is `_flow_only` of the evolving-channel solver with its width held. Still to do for a
     "fully working" fixed channel: a public method for it; a confluence; roughness that differs between
-    channel and floodplain, Debord, relief; AW's choice of the fading's two numbers and of defaults.
+    channel and floodplain, Debord, relief; AW's choice of defaults.
   - Before mobile beds use `_outlet_fit`: the sediment face below the outlet node must follow it (the sand
     backwater's bed becomes first order in the cell with it: `analysis-fixed-channel/README.md`).
-  - NEXT ACTION: AW's reading of the scorecard; then the items of the bullet above, in his order.
+  - NEXT ACTION: AW says which section is next (he chunks the work; do not list later sections as "not
+    done" in a report on the current one).
 - **Fixed width:** `EvolvingChannelSolver(..., width="fixed")`, width from the segment field `b_engineered`,
   held; no channel erased or formed. AW: later the width may be changed by a decision imposed during a run.
 - **Outside models on this machine and their records:** HEC-RAS 6.6 steady (`analysis-hecras-benchmark/`),
