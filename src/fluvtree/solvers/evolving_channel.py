@@ -386,11 +386,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # friction slope times that distance; "step", the standard step, the
         # drop from a node to the node below is the reach's length times the
         # mean of their two friction slopes (``_friction_weight`` on the upper
-        # one); "blend", the centered row plus ``_energy_blend`` times the
-        # difference of the standard-step rows of the reach below and the
-        # reaches above.
+        # one).
         self._energy_form = "step"
-        self._energy_blend = 1.0
         self._friction_weight = 0.5
         # the same weight in the reach below a head (None: as elsewhere; 1: the
         # head's own friction slope, as in the centered form)
@@ -1579,7 +1576,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         ``E * level[c] + S * friction_slope[c]`` summed over the returned arrays
         ``(r, c, E, S)``, less the last value returned times the energy level at
         base level (in the outlet's row, where a water level is given there;
-        with ``kind`` "normal" the outlet's row is not among them). Three forms
+        with ``kind`` "normal" the outlet's row is not among them). Two forms
         (``_energy_form``), with ``C`` the centered row of a node (the drop of
         the energy line from the nodes above, by their shares of discharge, to
         the node below, less its own friction slope times that distance; at a
@@ -1587,8 +1584,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         below a node (the drop from the node to the node below, less the reach's
         length times the mean of their two friction slopes, ``_friction_weight``
         on the upper; below the outlet node, its own friction slope):
-        "centered" ``C``; "step" ``T``; "blend" ``C + w (T - T of the reaches
-        above, by their shares)``, ``w = _energy_blend``, a head keeping ``C``."""
+        "centered" ``C``; "step" ``T``."""
         n, o = self._n, self._out
         inner = self._inner
         fu, fd = self._fu[inner], self._fd[inner]
@@ -1633,17 +1629,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if level:
                 atom(o, o, 1.0, -L[o])
             bc = 1.0
-        elif form == "blend":
-            wb = self._energy_blend
-            centered()
-            hu = self._L_up[i] > 0
-            step(i[hu], i[hu], wb)
-            step(fd, fu, -wb * w)
-            if level:
-                atom(o, o, wb, -wb * L[o])
-            bc = 1.0 + wb
         else:
-            raise ValueError("_energy_form must be 'centered', 'step' or 'blend'")
+            raise ValueError("_energy_form must be 'centered' or 'step'")
         R, C, E, S = (np.concatenate(v) for v in (R, C, E, S))
         if not level:
             keep = R != o
