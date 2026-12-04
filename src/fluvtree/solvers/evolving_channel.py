@@ -124,7 +124,7 @@ Confluences are taken as any other faces, with the share described above
 2026-11-29), in the code and off: relief of the floodplain
 (``_floodplain_relief``) and the blend of a channel into its floodplain
 (``channel_blend``). Trials that failed are still here, off
-(``_width_substeps``, ``_velocity_head_factor``, ``_switch_between_steps = False``
+(``_velocity_head_factor``, ``_switch_between_steps = False``
 with ``_advance``): docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
@@ -337,8 +337,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # floodplain, its elevations spread evenly over this height [m] above and
         # below the bank top (0: a flat floodplain).
         self._floodplain_relief = 0.0
-        # A trial: the width equation taken in this many parts of the step.
-        self._width_substeps = 1
         # Which cells are closed (no channel: one surface, bank height zero) is decided
         # between steps and held through each solve (``_march``; AW, 2026-11-29),
         # and a step that meets a closing ends at the time forecast for it.
@@ -2098,24 +2096,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._finish_step()
 
     def _width(self, h, H, b, b_old, dt):
-        """The width at the end of the step (:meth:`_width_root`), or, with
-        ``_width_substeps`` above 1, the width reached from ``b_old`` in that many
-        equal parts of the step, each the root nearest the width before it: the
-        width then follows its path in time at this trial state's depth and bank
-        height, and does not depend on the guess ``b``."""
-        m = int(self._width_substeps)
+        """The width at the end of the step: held (``width="fixed"``), by the
+        relaxation (:meth:`_width_relaxation`), or the root of the width
+        equation (:meth:`_width_root`)."""
         if self.width == "fixed":
             return b_old
         if self._width_relaxed:
             out = self._width_relaxation(h, H, b_old, dt)
-        elif m <= 1:
-            out = self._width_root(h, H, b, b_old, dt)
         else:
-            out = b_old
-            for _ in range(m):
-                out = self._width_root(h, H, out, out, dt / m)
-                if not np.all(np.isfinite(out)):
-                    break
+            out = self._width_root(h, H, b, b_old, dt)
         if self._closed_fixed is not None:
             # a cell with no channel has no banks to retreat or to build: its
             # width is a label, kept, and the bank laws are not asked
