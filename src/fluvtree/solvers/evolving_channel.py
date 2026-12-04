@@ -428,7 +428,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the capacity jumps from cell to cell). Where a cell has not exactly one cell
         # above it (a head, a confluence), a is taken as b.
         self._face_kappa = 0.0
-        self._face_plain_beside_closed = True
         self._refuse_negative_loads = True
         self._face_limiter = "none"         # "none" | "van_albada" | "bounded"
         # (load)^2 [m^6 s^-2] below which the van Albada mean of a and b goes
@@ -1003,7 +1002,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             up = self._up_one[i]
             one = up >= 0
             upc = np.where(one, up, i)
-            plain = (closed[i] | closed[dn] | closed[upc]) & self._face_plain_beside_closed
+            plain = closed[i] | closed[dn] | closed[upc]
             sf = {k: s[k].copy() for k in self._face_keys}
             slope = {}
             for k in ("Qc", "Qf"):
@@ -1093,7 +1092,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             up = self._up_one[i]
             one = up >= 0
             upc = np.where(one, up, i)
-            plain = (closed[i] | closed[dn] | closed[upc]) & self._face_plain_beside_closed
+            plain = closed[i] | closed[dn] | closed[upc]
             wa = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 - ka), 0.0))
             wb = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 + ka), 1.0))
             # With a fitted friction weight psi (``_friction_fit``) the reach
