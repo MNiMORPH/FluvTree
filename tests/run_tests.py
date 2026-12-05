@@ -74,7 +74,7 @@ SUBSETS = {
                        "test_width_relaxation.py", "test_capacity_partition.py", "test_channel_blend.py",
                        "test_state_on_the_network.py", "test_arrival_rule.py", "test_mixed_regime_flow.py",
                        "test_junction_level.py", "test_discharge_each_step.py",
-                       "test_scaled_depth.py")),
+                       "test_scaled_depth.py", "test_zero_discharge_limits.py")),
     "golden": ("stored references: GRLP, SRLP, HEC-RAS, MASCARET, D-Flow FM, SOBEK-RE",
                lambda files: [f for f in files if "golden" in os.path.basename(f)
                               or os.sep + "gravel_river" + os.sep in f

@@ -1,0 +1,14 @@
+finite-volume, dry tributary: largest change of its bed in each of five steps [m]
+  before: 1.8311e-01  6.1036e-02  2.0345e-02  6.7818e-03  2.2606e-03
+  after:  0.0000e+00  0.0000e+00  0.0000e+00  0.0000e+00  0.0000e+00
+finite-volume, discharge of the lower half doubled: after it, step 1, 2, 3
+  step 1: largest |after - before| 2.8391e-01 m at node 0 (bed there before 9.0055, after 8.7216 m)
+  step 2: largest |after - before| 2.1119e-01 m at node 0 (bed there before 8.0759, after 7.8647 m)
+  step 3: largest |after - before| 9.8618e-02 m at node 0 (bed there before 7.6107, after 7.5121 m)
+diffusion, dry tributary: largest change of its bed in each of five steps [m]
+  before: 1.8060e-01  6.0200e-02  2.0067e-02  6.6889e-03  2.2296e-03
+  after:  4.4409e-16  4.4409e-16  0.0000e+00  0.0000e+00  0.0000e+00
+diffusion, discharge of the lower half doubled: after it, step 1, 2, 3
+  step 1: largest |after - before| 3.0562e-01 m at node 0 (bed there before 8.8217, after 8.5160 m)
+  step 2: largest |after - before| 2.1263e-01 m at node 0 (bed there before 7.8048, after 7.5922 m)
+  step 3: largest |after - before| 8.9984e-02 m at node 0 (bed there before 7.3468, after 7.2568 m)

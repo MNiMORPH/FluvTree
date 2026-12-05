@@ -418,6 +418,7 @@ class DiffusionSolver(LongProfileSolver):
                          else np.asarray(source_rate[si], float))
             src_rate.append(r)
         Z = self._pull_z()
+        self._restart_where_changed(Z)
         for _ in range(int(nt)):
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             if self._zold2 is not None:                 # BDF2: three-level history

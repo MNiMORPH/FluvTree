@@ -306,6 +306,50 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       solver its conversion to a slope divides by zero discharge. (5) terms with no finite limit as
       Q -> 0: S/h in the fitted weight, Hp/h in the Rouse layer, the face ratio below a dry cell.
       Not done: `set_S0`; the GRLP adapter and `TransportLimitedRate` still need `S0`.
+    - TWO AGENTS RUNNING (2026-12-05, evening), on the same solver file in two worktrees:
+      (A) in THIS worktree: the three terms with no finite limit at zero discharge (AW: "let's fix
+      them"), and a restart of BDF2 in the two older solvers after any change the integrator did not
+      make (my recommendation for the dry-branch creep; its own commit, AW to keep or drop); notes
+      `analysis-zero-discharge-limits/NOTES.md`. (B) in a NEW worktree `~/models/FluvTree-scaled-depth`,
+      branch `feature/scaled-depth` (from 2726f1f): the scaled depth (AW: "Build the scaled depth as
+      its own job"): eta = h / h_ref(Q) as the Newton unknown, Stage 1 only (state unchanged; no
+      switch); Stage 2 (formulas rewritten in eta) is an assessment only; notes
+      `analysis-scaled-depth/NOTES.md` there. That branch also carries a fix of
+      `docs/analysis-stage2-benchmark/rivers.py` (absolute path to this worktree's `src`; six tests
+      import it). WHEN BOTH REPORT: review each, rerun both suites, then merge `feature/scaled-depth`
+      into `feature/dynamic-width` with a merge commit (never squash), rerun the suite on the merge.
+    - AGENT (A) REPORTED (commits b0bb23a, 7c5d221, c13f118; suite rerun by me: 603 of 603; its other
+      numbers are the agent's; `analysis-zero-discharge-limits/NOTES.md`). Fitted weight now formed in
+      rho = 1 / r (psi regular at rho = 0); Rouse layer in Hp / max(h, Hp); four masks removed. Results
+      with discharge everywhere change by at most 2e-12 relative. TERM 3 NOT FIXED: the ratio carried to
+      a face has no finite form (below a wet cell whose upper neighbor dries, the carried hydraulic
+      radius grows as (R_i / R_u)^(1/4): face load 43 to 7,346 times the cell's own at 1e-3 to 1e-12 of
+      the discharge); `term3_check.py`. BDF2 RESTART built (own commit 7c5d221, AW to keep or drop):
+      any change the integrator did not make (Q, B, head supply or slope, base level, water surface
+      there, or a bed written by another) drops the history; dry-branch creep 0.18 m -> 0; consequence:
+      a model in which another process writes z every step is first order throughout.
+    - STAGE 2 OF THE SCALED DEPTH: AW wants it ("Normalizing by the normal flow depth seems clever. I'm
+      in"): the section's formulas written in eta = h / h_ref so that discharge cancels analytically
+      (friction slope S_ref eta^(-10/3); velocity u_ref / eta; E = h_ref [eta + Fr_ref^2 / (2 eta^2)];
+      at Q = 0 the flow equation is normal flow, no special case). To be sent as its own job AFTER
+      agent (B) lands and its branch is merged. AW's preference for h_ref: the normal flow depth.
+    - AGENT (B) REPORTED: SCALED DEPTH, STAGE 1 (branch `feature/scaled-depth` in
+      `~/models/FluvTree-scaled-depth`, commits 25afcb1, 4702d45, 48ec7b4, 299bf5b; suite rerun by me
+      there: 601 of 601; NOT YET MERGED, wait for the source agent to leave this worktree). Newton in
+      eta = h / h_ref, h_ref the normal depth at the start of the solve (K, the width, the floodplain
+      slope below; rounded to a power of two), columns scaled only; whole suite equal to the bit.
+      Condition number at 1e-9 of the discharge 1.7e10 -> 4.6e5, flat in discharge. BUT the parts per
+      step did NOT change (18, 30, 31): MY HYPOTHESIS WAS WRONG, Newton does not care about the
+      conditioning of a column scaling; the parts come from the change of discharge at the junction
+      and from a stall of ponded nodes. A start value h (Q_new / Q_old)^(3/5) cut 31 parts to 19 (not
+      built). STAGE 2 ASSESSED: hydraulic terms become regular in eta; the fitted weight, exchange,
+      relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
+      scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
+      the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - SOURCE AGENT RUNNING in this worktree (AW, 2026-12-05: "please do make a common source"): fields
+      `source`, `channel_source`, `floodplain_source`, `source_channel_fraction`; setters on the
+      network; solved inside the evolving channel's step; uplift raises thalweg and floodplain by the
+      same amount (AW). Notes `analysis-common-source/NOTES.md`.
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep

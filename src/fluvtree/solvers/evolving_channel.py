@@ -141,18 +141,49 @@ from fluvtree.solvers.finite_volume import FiniteVolumeSolver, IMPOSED_WIDTH_FIE
 _GAUSS_16 = np.polynomial.legendre.leggauss(16)    # for the floodplain's relief
 
 
-def _fitted_psi(r):
-    """``psi(r) = 1 / (1 - exp(-r)) - 1 / r`` and its derivative, for ``r >= 0``:
-    the weight of the upper node in a two-node step over a reach ``r`` decay
-    lengths long that makes the step's decay ``exp(-r)``,
-    ``(1 - r (1 - psi)) / (1 + r psi) = exp(-r)`` (by its series below 0.01)."""
-    r = np.asarray(r, float)
-    small = r < 1e-2
-    rs = np.where(small, 1.0, r)
-    e, e1 = np.exp(-rs), -np.expm1(-rs)
-    psi = np.where(small, 0.5 + r / 12.0 - r ** 3 / 720.0, 1.0 / e1 - 1.0 / rs)
-    dpsi = np.where(small, 1.0 / 12.0 - r ** 2 / 240.0, -e / e1 ** 2 + 1.0 / rs ** 2)
+def _fitted_psi(rho):
+    """``psi = 1 / (1 - exp(-1 / rho)) - rho`` and ``d psi / d rho``, for
+    ``rho >= 0``: the weight of the upper node in a two-node step over a reach
+    ``r = 1 / rho`` decay lengths long that makes the step's decay ``exp(-r)``,
+    ``(1 - r (1 - psi)) / (1 + r psi) = exp(-r)``. It is regular at ``rho = 0``
+    (a reach long against its decay length): psi = 1, d psi / d rho = -1, the
+    exponential and its derivatives vanishing there. By its series in ``r``
+    above ``rho = 100``, and as ``1 - rho`` below ``rho = 1 / 50``, where
+    ``exp(-1 / rho)`` is below 2e-22, under the rounding of 1."""
+    rho = np.asarray(rho, float)
+    far, near = rho > 1e2, rho < 2e-2
+    rs = np.clip(rho, 2e-2, 1e2)
+    r, rf = 1.0 / rs, 1.0 / np.maximum(rho, 1e2)
+    e, e1 = np.exp(-r), -np.expm1(-r)
+    psi = np.where(far, 0.5 + rf / 12.0 - rf ** 3 / 720.0,
+                   np.where(near, 1.0 - rho, 1.0 / e1 - rs))
+    dpsi = np.where(far, -rf ** 2 * (1.0 / 12.0 - rf ** 2 / 240.0),
+                    np.where(near, -1.0, r * r * e / e1 ** 2 - 1.0))
     return psi, dpsi
+
+
+def _fitted_pair(lam_u, S_u, lam_d, S_d, half, dry_u):
+    """The fitted weight of a reach from the two ends' ``lam = h / S`` (their
+    decay lengths over kappa) and friction slopes ``S``, ``half`` being kappa
+    times half the reach's length:
+
+        rho = 1 / r = lam_u lam_d / ((lam_u + lam_d) half) ,
+
+    bounded by ``2 min(lam_u, lam_d) / half``, and zero where an end has no
+    depth. Returns psi, d psi / d rho, and the factors ``c_u``, ``c_d`` of a
+    change of rho: ``d rho = c_u (S_u dh_u - h_u dS_u) + c_d (S_d dh_d -
+    h_d dS_d)``. Where the upper end has no discharge (``dry_u``; the lower
+    then has none either, or is the trunk below a tributary with none) rho is
+    zero, its limit along the flow at a vanishing discharge (lam_u falls as
+    the depth, Q to the 3/5), and the factors are zero: such a reach enters
+    only rows that hold depth zero."""
+    tot = np.where(dry_u, 1.0, lam_u + lam_d)
+    a_u, a_d = lam_d / tot, lam_u / tot             # d rho / d lam = a**2 / half
+    rho = np.where(dry_u, 0.0, lam_u * a_u / half)
+    psi, dpsi = _fitted_psi(rho)
+    c_u = np.where(dry_u, 0.0, (a_u / np.where(dry_u, 1.0, S_u)) ** 2 / half)
+    c_d = np.where(dry_u, 0.0, (a_d / np.where(dry_u, 1.0, S_d)) ** 2 / half)
+    return psi, dpsi, c_u, c_d
 
 
 def _flowing(dry, value, limit):
@@ -838,14 +869,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _floor_parts(self, h, Hp, b):
         """dE/dh with all of the velocity head, and (psi(r) - 1/2) L s of the
-        reach below each node: s = -dS/dh, r = kappa L S / h."""
+        reach below each node: s = -dS/dh, r = kappa L S / h, taken as
+        rho = 1 / r = h / (kappa L S) (no friction slope: rho without bound,
+        psi = 1/2)."""
         d = 1e-5 * h
         Ea, Sa = self._floor_raw(h + d, Hp, b)
         Eb, Sb = self._floor_raw(h - d, Hp, b)
         if self._friction_fit is None:         # the mean of two friction slopes: psi = 1/2
             return (Ea - Eb) / (2.0 * d), np.zeros_like(h)
-        r = self._friction_fit * self._Ldown * 0.5 * (Sa + Sb) / h
-        return (Ea - Eb) / (2.0 * d), (_fitted_psi(r)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
+        S2 = Sa + Sb
+        rho = np.where(S2 > 0, 2.0 * h / (self._friction_fit * self._Ldown
+                                         * np.where(S2 > 0, S2, 1.0)), np.inf)
+        return (Ea - Eb) / (2.0 * d), (_fitted_psi(rho)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
 
     def _floor_table(self, Hp, b, mu):
         """Trial (2026-12-04; docs/note-stability-limit). The step from the node
@@ -1036,12 +1071,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         X = _flowing(dry, self.Xi * Qc * (h - Hp) / (b * h_d), 0.0)
         relax = _flowing(dry, self.Xi * Qc / (b * h_d), 0.0)   # X per unit of h - H
         # the part of the channel's load that stands above its banks, and the
-        # concentration of that layer as a multiple of the channel's mean (no
-        # load and no layer where there is no discharge)
+        # concentration of that layer as a multiple of the channel's mean. The
+        # height of the banks as a part of the depth is taken no greater than
+        # one, Hp / max(h, Hp), which the profile does (no layer above the
+        # banks where the flow is no deeper): bounded where the depth falls to
+        # zero (and zero with no banks). With no discharge the Rouse number is
+        # without bound and the load lies at the bed: no load and no layer.
         if rouse:
-            top, lift = c.load_above(_flowing(dry, Hp / h_d, 0.5), R_q,
-                                     _flowing(dry, S_c, 1e-3))
-            top, lift = _flowing(dry, top, 0.0), _flowing(dry, lift, 0.0)
+            top, lift = c.load_above(np.where(Hp > 0, Hp / np.where(Hp > 0, np.maximum(h, Hp), 1.0),
+                                              0.0), R_c, S_c)
         else:
             top, lift = None, None
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -1291,10 +1329,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             fitted = self._friction_fit is not None and self._face_fit
             wa0, wb0 = wa, wb
             if fitted:
-                psi_f, dpsi_f, g_f = self._fitted_weight(s, h)
+                psi_f, dpsi_f, cu_f, cd_f, lam_f, S_f = self._fitted_weight(s, h)
                 if ghost is not None:          # the weight of the reach to base level
-                    psi_f[o], dpsi_f[o] = _fitted_psi(
-                        self._friction_fit * self._Ldown[o] * 0.5 * (g_f[o] + sb["S"][0] / h_b))
+                    psi_f[o], dpsi_f[o], cu_f[o], cd_f[o] = _fitted_pair(
+                        lam_f[o], S_f[o], h_b / sb["S"][0], sb["S"][0],
+                        self._friction_fit * self._Ldown[o] * 0.5, self._Qn[o] == 0)
                 theta = 2.0 * (1.0 - psi_f[i])
                 wa, wb = wa0 * theta, wb0 * theta
 
@@ -1369,12 +1408,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 return sf, None
             d = {name: dict(d[name]) for name in ("h", "H")}
             d["h"]["over"], d["H"]["over"] = np.ones(self._n), -(H > 0).astype(float)
-            # d (S / h) of a reach's lower end: its own depth divides it
-            g_h = g_f if fitted else None
-            g_H = np.zeros(self._n)
-            # (a cell with no discharge has depth zero and carries nothing: its
-            # term here is zero, and its depth is not divided by)
-            h_cells, cell_d = np.where(self._Qn == 0, 1.0, h), d
+            # the depth, friction slope and change of depth of each cell, for
+            # d rho = c (S dh - h dS) of the fitted weight (``_fitted_pair``)
+            h_cells, S_cells, cell_d = h, s["S"], d
+            dh_cells = {"h": np.ones(self._n), "H": np.zeros(self._n)}
             if ghost is not None:
                 # the section at base level follows the outlet node's banks
                 # (with them its thalweg, and so its depth) and its width
@@ -1393,9 +1430,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                                 (by_H[key] if name == "H" else 0.0)
                                                 + by_b[key] * d[name]["b"][o])
                                  for key in by_H} for name in ("h", "H")}
-                h_cells = np.append(h_cells, h_b)
-                if fitted:                     # its depth follows the bank height alone
-                    g_h, g_H = np.append(g_f, 0.0), np.append(g_H, sb["S"][0] / h_b)
+                h_cells, S_cells = np.append(h_cells, h_b), np.append(S_cells, sb["S"][0])
+                # its depth follows the bank height alone
+                dh_cells = {"h": np.append(dh_cells["h"], 0.0), "H": np.append(dh_cells["H"], 1.0)}
             zero = {k: np.zeros(self._n) for k in self._face_keys}
             dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
             for name in ("h", "H"):
@@ -1412,11 +1449,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                             above[i] += dQ * g[2] * cell_d[name][key][upc]
                         if fitted:             # through theta, of the reach's two nodes
                             dQ_theta = sum(dQ * t for _, dQ, _, t in parts[k])
-                            c_r = -2.0 * dpsi_f[i] * self._friction_fit * self._Ldown[i] * 0.5
-                            for cell, side in ((i, own), (dn, below)):
-                                side[i] += dQ_theta * c_r * (
-                                    cell_d[name]["S"][cell] - (g_h if name == "h" else g_H)[cell]
-                                ) / h_cells[cell]
+                            c_r = -2.0 * dpsi_f[i]
+                            for cell, side, c in ((i, own, cu_f[i]), (dn, below, cd_f[i])):
+                                side[i] += dQ_theta * c_r * c * (
+                                    S_cells[cell] * dh_cells[name][cell]
+                                    - h_cells[cell] * cell_d[name]["S"][cell])
                         if ghost is not None:  # base level is the outlet node's own
                             own[o] += below[o]
                             below[o] = 0.0
@@ -1599,7 +1636,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             fit, steps = self._friction_fit is not None, []
             fitted = None
             if fit:
-                psi, dpsi, g = fitted = self._fitted_weight(s, h)
+                psi, dpsi, c_u, c_d, _, _ = fitted = self._fitted_weight(s, h)
             joined = self.junction == "level" and self._trib_end.size > 0
             if joined:                         # before the atoms: it sets their weight
                 hv, sv = self._junction_below(h, H, b, fitted)
@@ -1611,7 +1648,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if kind == "level":
                 G[o] -= e_bc * bc_a
                 if fit and self._outlet_fit and self._energy_form == "step":
-                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, g)
+                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b)
                     G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
@@ -1711,14 +1748,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if fit:                            # through the weight
                 for rw, j, coef in steps:
                     jd = self._down[j]
-                    q = -coef * L[j] * (s["S"][j] - s["S"][jd]) * dpsi[j] \
-                        * self._friction_fit * L[j] * 0.5
-                    for cell in (j, jd):
-                        add_section(2 * n + rw, cell, lambda k, cell=cell, q=q: q * (
-                            d[k]["S"][cell] - (g[cell] if k == "h" else 0.0)) / h[cell])
+                    q = -coef * L[j] * (s["S"][j] - s["S"][jd]) * dpsi[j]
+                    for cell, c in ((j, c_u[j]), (jd, c_d[j])):
+                        add_section(2 * n + rw, cell, lambda k, cell=cell, q=q * c: q * (
+                            (s["S"][cell] if k == "h" else 0.0) - h[cell] * d[k]["S"][cell]))
                 if kind == "level" and self._outlet_fit and self._energy_form == "step":
                     add_section(2 * n + oa, oa, lambda k: out_S * d[k]["S"][oa] + out_g * (
-                        d[k]["S"][oa] - (g[oa] if k == "h" else 0.0)) / h[oa])
+                        (s["S"][oa] if k == "h" else 0.0) - h[oa] * d[k]["S"][oa]))
             if kind == "level":
                 # the level and the section at base level follow the outlet
                 # node's bank height (the thalweg there lies one bank height
@@ -1727,7 +1763,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     a1, S1 = self._boundary(zt, H1, b1)[1:]
                     part = -e_bc * a1
                     if fit and self._outlet_fit and self._energy_form == "step":
-                        part += self._fitted_outlet(s, h, H1, S1, g)[0]
+                        part += self._fitted_outlet(s, h, H1, S1)[0]
                     return part
                 part0 = below_outlet(H, b)
                 eH, eb = 1e-7 * h[o], 1e-7 * b[o]
@@ -1916,17 +1952,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         shorter than that length (the trapezoid rule, second order) and 1 for
         one much longer (the upper node's slope alone, which damps a departure
         in one reach where the mean of the two returns it with its sign
-        changed). Returns psi, d psi / d r, and S / h, each by node."""
-        # (where there is no discharge, S / h has no limit; it enters only the
-        # energy rows of nodes with no discharge, which hold depth zero)
+        changed). It is formed in ``rho = 1 / r`` from ``lam = h / S`` of each
+        node (:func:`_fitted_pair`), which stay bounded as the discharge and
+        the depth fall to zero where ``S / h`` grows without bound. Returns
+        psi, d psi / d rho, the factors ``c_u``, ``c_d`` of d rho, and lam and
+        S, each by node."""
+        # (where there is no discharge, the depth is zero and lam takes its
+        # limit along the flow, zero: h / S at depth and discharge both zero
+        # has none in itself)
         dry = self._Qn == 0
-        g = np.where(dry, 0.0, s["S"] / np.where(dry, 1.0, h))
+        S = np.where(dry, 1.0, s["S"])
+        lam = np.where(dry, 0.0, h / S)
         dn = self._down
-        gd = np.where(dn >= 0, g[np.where(dn >= 0, dn, 0)], g)
-        psi, dpsi = _fitted_psi(self._friction_fit * self._Ldown * 0.5 * (g + gd))
-        return psi, dpsi, g
+        below = np.where(dn >= 0, dn, np.arange(self._n))
+        psi, dpsi, c_u, c_d = _fitted_pair(lam, S, lam[below], S[below],
+                                           self._friction_fit * self._Ldown * 0.5, dry)
+        return psi, dpsi, c_u, c_d, lam, S
 
-    def _fitted_outlet(self, s, h, H, S_b, g):
+    def _fitted_outlet(self, s, h, H, S_b):
         """With a fitted friction weight and a water level given at base level,
         the reach from the outlet node to base level is a reach like the
         others: the mean of the node's friction slope and that of the section
@@ -1934,14 +1977,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         (Without it that reach takes the node's own friction slope, which is
         first order in the reach's length.) Returns what this adds to the
         outlet's energy row, and the two factors of its derivative: of the
-        node's friction slope, and of the node's S / h."""
+        node's friction slope, and of the node's ``S dh - h dS``
+        (:func:`_fitted_pair`)."""
         o = self._out
         L = self._Ldown[o]
         h_b = float(self.water_level) - (self.z_bl - max(H[o], 0.0))
-        half = self._friction_fit * L * 0.5
-        psi, dpsi = _fitted_psi(half * (g[o] + S_b / h_b))
+        dry = self._Qn[o] == 0
+        S_o = np.where(dry, 1.0, s["S"][o])
+        psi, dpsi, c_u, _ = _fitted_pair(np.where(dry, 0.0, h[o] / S_o), S_o, h_b / S_b, S_b,
+                                         self._friction_fit * L * 0.5, dry)
         return (L * (1.0 - psi) * (s["S"][o] - S_b), L * (1.0 - psi),
-                -L * (s["S"][o] - S_b) * dpsi * half)
+                -L * (s["S"][o] - S_b) * dpsi * c_u)
 
     def _junction_below(self, h, H, b, fitted=None):
         """With ``junction="level"``: the section at the lower end of the last
@@ -1951,18 +1997,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         discharge and, with the floor, the floor of node t) at node m's
         depth. Returns the depths ``hv`` at which it is taken (node m's at
         each t; the other nodes' own, not used) and ``_section`` there. With
-        ``fitted`` (psi, d psi / d r and S / h of :meth:`_fitted_weight`),
-        the weight of each tributary's last reach is formed in place from
-        node t and this section."""
+        ``fitted`` (of :meth:`_fitted_weight`), the weight of each
+        tributary's last reach and the factors of its derivative are formed
+        in place from node t and this section."""
         t = self._trib_end
         m = self._down[t]
         hv = h.copy()
         hv[t] = h[m]
         sv = self._section(hv, H, b, rouse=False)
         if fitted is not None:
-            psi, dpsi, g = fitted
-            psi[t], dpsi[t] = _fitted_psi(self._friction_fit * self._Ldown[t] * 0.5
-                                          * (g[t] + sv["S"][t] / h[m]))
+            psi, dpsi, c_u, c_d, lam, S = fitted
+            dry = self._Qn[t] == 0
+            S_v = np.where(dry, 1.0, sv["S"][t])
+            psi[t], dpsi[t], c_u[t], c_d[t] = _fitted_pair(
+                lam[t], S[t], h[m] / S_v, S_v, self._friction_fit * self._Ldown[t] * 0.5, dry)
         return hv, sv
 
     def _junction_rows(self, zt, h, H, b, s, hv, sv, fitted=None, dS=None, db=None):
@@ -1988,13 +2036,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         L = self._Ldown[t]
         Ev, Sv = sv["E"][t], sv["S"][t]
         if fitted is None:
-            psi_t, q = self._friction_weight, 0.0
+            psi_t, q_t, q_v = self._friction_weight, 0.0, 0.0
         else:
-            psi, dpsi, g = fitted
+            psi, dpsi, c_u, c_d = fitted[:4]
             psi_t = psi[t]
-            # the row's derivative with respect to r of the weight, times
-            # d r / d (S / h) of either end
-            q = -L * (s["S"][t] - Sv) * dpsi[t] * self._friction_fit * L * 0.5
+            # the row's derivative with respect to rho of the weight, times
+            # d rho / d (S dh - h dS) of either end
+            q = -L * (s["S"][t] - Sv) * dpsi[t]
+            q_t, q_v = q * c_u[t], q * c_d[t]
         part = -(zt[m] + Ev) - L * (1.0 - psi_t) * Sv
         if dS is None:
             return t, part, None
@@ -2007,10 +2056,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         h1 = hv.copy()
         h1[t] += dm
         dEv, dSv = through(self._section(h1, H, b, rouse=False), dm)
-        der["hm"] = -(dEv + L * (1.0 - psi_t) * dSv) + q * (dSv - Sv / h[m]) / h[m]
+        der["hm"] = -(dEv + L * (1.0 - psi_t) * dSv) + q_v * (Sv - h[m] * dSv)
         dk = 1e-7 * h[t]
         for k in dS:
-            own = q * (dS[k] - (s["S"][t] / h[t] if k == "h" else 0.0)) / h[t]
+            own = q_t * ((s["S"][t] if k == "h" else 0.0) - h[t] * dS[k])
             if db is None:
                 der[k] = own
                 continue
@@ -2019,7 +2068,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 H1[t] += dk
             b1[t] += db[k] * dk
             dEv, dSv = through(self._section(hv, H1, b1, rouse=False), dk)
-            der[k] = own - (dEv + L * (1.0 - psi_t) * dSv) + q * dSv / h[m]
+            der[k] = own - (dEv + L * (1.0 - psi_t) * dSv) - q_v * h[m] * dSv
         return t, part, der
 
     def _energy_rows(self, zt, zf, h, b, partials=False):
@@ -2051,7 +2100,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             fit, steps = self._friction_fit is not None, []
             fitted = None
             if fit:
-                psi, dpsi, g = fitted = self._fitted_weight(s, h)
+                psi, dpsi, c_u, c_d, _, _ = fitted = self._fitted_weight(s, h)
             joined = self.junction == "level" and self._trib_end.size > 0
             if joined:                         # before the atoms: it sets their weight
                 hv, sv = self._junction_below(h, H, b, fitted)
@@ -2063,7 +2112,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if kind == "level":
                 G[o] -= e_bc * bc_a
                 if fit and self._outlet_fit and self._energy_form == "step":
-                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, g)
+                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b)
                     G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
@@ -2092,12 +2141,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if fit:                            # through the weight
                 for rw, j, coef in steps:
                     jd = self._down[j]
-                    q = -coef * L[j] * (s["S"][j] - s["S"][jd]) * dpsi[j] \
-                        * self._friction_fit * L[j] * 0.5
-                    for cell in (j, jd):
-                        add(rw, cell, q * (dS[cell] - g[cell]) / h[cell])
+                    q = -coef * L[j] * (s["S"][j] - s["S"][jd]) * dpsi[j]
+                    for cell, c in ((j, c_u[j]), (jd, c_d[j])):
+                        add(rw, cell, q * c * (s["S"][cell] - h[cell] * dS[cell]))
                 if kind == "level" and self._outlet_fit and self._energy_form == "step":
-                    add(oa, oa, out_S * dS[oa] + out_g * (dS[oa] - g[oa]) / h[oa])
+                    add(oa, oa, out_S * dS[oa] + out_g * (s["S"][oa] - h[oa] * dS[oa]))
             if joined:                         # the section below each tributary's last node
                 t, _, der = self._junction_rows(zt, h, H, b, s, hv, sv, fitted, {"h": dS[t]})
                 add(t, self._down[t], der["hm"])

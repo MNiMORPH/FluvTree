@@ -67,14 +67,16 @@ def _depth_error(bed, dx, fade, fit):
 
 
 def test_the_fitted_weight_makes_the_decay_over_a_reach_exact():
-    r = np.concatenate([np.logspace(-6, 2, 400), [0.00999, 0.01, 0.01001]])
-    psi, dpsi = ec._fitted_psi(r)
+    # psi is a function of rho = 1 / r, regular at rho = 0 (r without bound)
+    r = np.concatenate([np.logspace(-6, 2, 400), [0.00999, 0.01, 0.01001, 49.9, 50.0, 50.1]])
+    psi, dpsi = ec._fitted_psi(1.0 / r)
     assert np.allclose((1.0 - r * (1.0 - psi)) / (1.0 + r * psi), np.exp(-r), rtol=0.0, atol=1e-12)
-    assert abs(psi[0] - 0.5) < 1e-6 and abs(psi[-4] - 1.0) < 0.011       # r = 1e-6, r = 100
-    r, dpsi = r[:-3], dpsi[:-3]              # not across the change to the series
-    dr = 1e-4 * r
-    central = (ec._fitted_psi(r + dr)[0] - ec._fitted_psi(r - dr)[0]) / (2.0 * dr)
-    assert np.allclose(dpsi[r > 1e-3], central[r > 1e-3], rtol=1e-5, atol=0.0)
+    assert abs(psi[0] - 0.5) < 1e-6 and abs(psi[399] - 1.0) < 0.011       # r = 1e-6, r = 100
+    assert ec._fitted_psi(0.0)[0] == 1.0 and ec._fitted_psi(0.0)[1] == -1.0
+    rho, dpsi = 1.0 / r[:-6], dpsi[:-6]      # not across the changes of form
+    dr = 1e-4 * rho
+    central = (ec._fitted_psi(rho + dr)[0] - ec._fitted_psi(rho - dr)[0]) / (2.0 * dr)
+    assert np.allclose(dpsi[r[:-6] > 1e-3], central[r[:-6] > 1e-3], rtol=1e-5, atol=0.0)
 
 
 @pytest.mark.parametrize("bed, tol_far, tol_all", [("break", 0.045, 0.16), ("jump", 0.006, 0.006)])
