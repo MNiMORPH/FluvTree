@@ -334,6 +334,28 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **TWO OF THREE AGENTS MERGED (2026-12-05).** `feature/small-discharge` and `feature/floor-mobile`
+      merged into `feature/dynamic-width` (merge 10070ad; suite 652 passed, 0 failed, run by me).
+      The junction agent (a6e1fbda890c26a1f, `~/models/FluvTree-junctions`) is still out.
+      (2) Small discharge: BUILT, the width relaxation without overflow (test fails without it, shown by
+      me). DIAGNOSED, NOT BUILT: the start after a change of discharge. The agent's finding: the stall
+      is a ponded start that Newton cannot leave; rescaling h by (Q/Q_last)^(3/5) cures it (the agent's:
+      31 parts under-converged to 19 converged at f = 1e-9) but breaks the resume-equivalence test,
+      because Q_last lives in the solver's memory. The agent's recommendation, MINE TOO: write the
+      discharge that the depth belongs to on the network beside h. AWAITS AW. Alternation: the
+      step's odd-even mode at psi = 1/2 on long cells; `friction_fit` removes it. New: the fifth step
+      after a cut raises (tributary 0, deposit at the junction).
+      Notes: `docs/analysis-small-discharge/NOTES.md`; diffs kept: `rescale_start.diff`, `flow_start.diff`.
+      (3) Floor on mobile beds: BUILT, the table in whole arrays and regula falsi (the agent's cost
+      ratios against the defaults: 4.3-25.8 before, 1.2-4.2 after on coarse nodes; about 6 on 10-m
+      nodes, unchanged), no 0/0 at no discharge, scan follows the valley where banks are low.
+      Jacobian exact with the floor acting. RECOMMENDATION: neither floor nor fit ready as default.
+      OPEN FOR AW: where the floor's offset D is anchored (0.55 m at a bankfull node; a step in
+      section moves depth 10 % on 10-m nodes); the aggrading cobble case with width on its law is
+      worse with both options (undiagnosed); the fit's fill-case head 528.28 m against 524.86 m and a
+      refined 509.4 m; jumps on a mobile bed do not run with or without the options; whether
+      `_supercritical` reads the raw energy. Notes: `docs/analysis-floor-mobile-bed/NOTES.md`.
+      All numbers in this entry are the agents' unless marked mine.
     - **THREE AGENTS OUT (2026-12-05, night; AW: "Send all of the Opus agents right now, and wish them
       luck"; his aim: "solve all the remaining major issues ... so I can go on to sediment transport and
       morphological evolution").** Each in its own worktree and branch, all from 6b1a714:
