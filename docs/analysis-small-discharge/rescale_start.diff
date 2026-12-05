@@ -1,0 +1,50 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index 681630b..a13bd8c 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -658,14 +658,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         """Base level, the discharge, the valley width and the heads as they
+         stand on the network, and what is derived from them built again where
+         any has changed. Where the discharge, the valley width or a head has
+-        changed, what the solver remembered of its last step is dropped."""
++        changed, what the solver remembered of its last step is dropped.
++        Returns the discharge of every node [m3/s] as it was before this
++        read where it has changed, else None."""
+         moved = self._read_base_level()         # base level along the river
++        last = self._Qn
+         changed = self._read_reach()            # discharge, valley width, heads
+         if moved or changed:
+             self._build_faces()
+             self._from_reach()
+         if changed:
+             self._part = self._fill_rate = self._net_accepted = None
++            return last
++        return None
+ 
+     def _head_valley_width(self):
+         return self._Bn[self._fwa]
+@@ -739,8 +744,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         width as it now stands. Where the state is not what this solver last
+         wrote, what it remembered of its last step (the length of the part it
+         took, the forecast of a channel filling) is dropped. Base level is the
+-        outlet node's as it stands, in elevation and in position."""
+-        self._take_reach()
++        outlet node's as it stands, in elevation and in position. Where the
++        discharge has changed since it was last read, the depth is moved with
++        it as normal flow's is, the start of the step's solve."""
++        last = self._take_reach()
++        # Where the discharge has changed, the flow's iteration starts from the
++        # depth moved with it as normal flow's is, h (Q / Q_last)^(3/5) (zero
++        # where the water is gone), which the energy equation then replaces.
++        # From the depth of the old discharge, a node whose discharge has
++        # fallen by orders of magnitude starts as a pond with no friction,
++        # from which Newton's iteration crawls (docs/analysis-small-discharge).
++        if last is not None:
++            was = last > 0
++            moved = was & (self._Qn != last)
++            if moved.any():
++                ratio = self._Qn / np.where(was, last, 1.0)
++                self.h = np.where(moved, self.h * ratio ** 0.6, self.h)
+         # Where water comes back to a node that had none, its depth is zero,
+         # from which the flow's iteration cannot start (the friction slope of a
+         # discharge at depth zero is unbounded): it starts from the critical

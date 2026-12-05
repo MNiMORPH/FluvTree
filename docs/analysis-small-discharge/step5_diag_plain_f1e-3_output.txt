@@ -1,0 +1,53 @@
+
+The fifth step after the cut, which fails at f = 1e-3 and 1e-12 (parts_table.py:
+"does not converge at any length of step ..., and the flow is supercritical in
+5 cells (first: 0)"). Network of parts_table.py; two steps of 20 yr on, then
+four with tributary 1 at f times its discharge; then the state before the
+fifth is printed, and Newton's iteration (a copy of ``_newton`` with prints) is
+run on a part of 2^-24 of the step (37.6 s, the least length ``_march`` takes).
+
+Printed before the fifth step, per node of tributary 0 (segment 0; index 0 is
+the channel head) and the first three nodes of the trunk: thalweg z_t and
+floodplain z_f [m], bank height H [m], width b [m], depth h [m], Froude number
+(u / sqrt(g h), u = Q / (b h), in bank), whether a channel (False: none), and
+whether supercritical (``_supercritical``). Then per Newton iteration: largest
+residual [m], its block and node, damping accepted.
+
+    PYTHONPATH=<src>:. python step5_diag.py <form> <f>
+
+step 1 after the cut: parts 18
+step 2 after the cut: parts 2
+step 3 after the cut: parts 2
+step 4 after the cut: parts 1
+
+before the fifth step, form plain, f = 0.001
+  seg idx   z_t [m]    z_f [m]    H [m]     b [m]     h [m]    Froude  channel  supercritical
+    0   0   199.1762   199.7719   0.5957   101.981    0.5960   0.681  True     False
+    0   1   194.2354   194.8313   0.5960   101.882    0.5965   0.680  True     False
+    0   2   189.2994   189.8957   0.5963   101.722    0.5973   0.680  True     False
+    0   3   184.3716   184.9685   0.5969   101.448    0.5986   0.680  True     False
+    0   4   179.4571   180.0551   0.5981   101.001    0.6007   0.679  True     False
+    0   5   174.5635   175.1635   0.6000   100.311    0.6040   0.678  True     False
+    0   6   169.7012   170.3041   0.6030    99.292    0.6089   0.677  True     False
+    0   7   164.8836   165.4911   0.6074    97.843    0.6159   0.675  True     False
+    0   8   160.1279   160.7417   0.6139    95.848    0.6256   0.673  True     False
+    0   9   155.4548   156.0778   0.6229    93.176    0.6389   0.671  True     False
+    0  10   150.8894   151.5249   0.6355    89.682    0.6569   0.669  True     False
+    0  11   146.4606   147.1133   0.6527    85.229    0.6810   0.667  True     False
+    0  12   142.2014   142.8775   0.6762    79.636    0.7134   0.666  True     True
+    0  13   138.1468   138.8540   0.7072    72.907    0.7558   0.667  True     True
+    0  14   134.3360   135.0891   0.7531    64.414    0.8168   0.672  True     True
+    0  15   130.8043   131.6066   0.8023    55.858    0.8846   0.687  True     True
+    0  16   127.5763   128.5033   0.9270    41.460    1.0423   0.724  True     True
+    0  17   124.7566   125.6572   0.9006    39.019    1.0315   0.781  True     True
+    0  18   121.8683   123.2732   1.4049     9.368    1.6592   1.595  True     False
+    0  19   112.6760   112.6760   0.0000   495.000    0.1519   1.090  False    True
+    2   0    99.9717   100.0000   0.0282   206.736    0.2359   1.350  True     False
+    2   1    94.4108    95.0000   0.5891   206.736    0.3889   0.638  True     False
+    2   2    89.4108    90.0000   0.5891   206.736    0.3889   0.638  True     False
+  supercritical cells: [(0, 12), (0, 13), (0, 14), (0, 15), (0, 16), (0, 17), (0, 19)]
+
+Newton on a part of 37.6 s
+  it   max|res| [m]  block   seg idx  damp
+   0    5.1514e-06  bed       0  19  1.000e+00
+  converged in 1 iterations
