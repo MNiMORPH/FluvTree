@@ -306,6 +306,18 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       solver its conversion to a slope divides by zero discharge. (5) terms with no finite limit as
       Q -> 0: S/h in the fitted weight, Hp/h in the Rouse layer, the face ratio below a dry cell.
       Not done: `set_S0`; the GRLP adapter and `TransportLimitedRate` still need `S0`.
+    - TWO AGENTS RUNNING (2026-12-05, evening), on the same solver file in two worktrees:
+      (A) in THIS worktree: the three terms with no finite limit at zero discharge (AW: "let's fix
+      them"), and a restart of BDF2 in the two older solvers after any change the integrator did not
+      make (my recommendation for the dry-branch creep; its own commit, AW to keep or drop); notes
+      `analysis-zero-discharge-limits/NOTES.md`. (B) in a NEW worktree `~/models/FluvTree-scaled-depth`,
+      branch `feature/scaled-depth` (from 2726f1f): the scaled depth (AW: "Build the scaled depth as
+      its own job"): eta = h / h_ref(Q) as the Newton unknown, Stage 1 only (state unchanged; no
+      switch); Stage 2 (formulas rewritten in eta) is an assessment only; notes
+      `analysis-scaled-depth/NOTES.md` there. That branch also carries a fix of
+      `docs/analysis-stage2-benchmark/rivers.py` (absolute path to this worktree's `src`; six tests
+      import it). WHEN BOTH REPORT: review each, rerun both suites, then merge `feature/scaled-depth`
+      into `feature/dynamic-width` with a merge commit (never squash), rerun the suite on the merge.
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
