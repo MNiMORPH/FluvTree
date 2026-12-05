@@ -2122,25 +2122,48 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         E = [self._section(d, H, self.b)["E"] for d in (h - dh, h + dh)]
         return E[1] < E[0]
 
+    def _depth_scale(self):
+        """The reference depth h_ref [m] of every node, in which Newton's
+        iteration takes the depth: h = h_ref eta, eta the unknown. h_ref is the
+        normal depth of a wide channel, (Q / (K w_ref S_ref^(1/2)))^(3/5), at the
+        discharge as last read, K the channel's resistance coefficient, w_ref
+        the channel width and S_ref the slope of the floodplain surface over the
+        reach below (to base level at the outlet; at least 1e-9, as for the
+        initial channel), both as they stand when it is called, at the start of
+        a solve, and held through the solve: it adds no term to the Jacobian.
+        eta = 1 is then normal flow at that slope, and eta stays of order one
+        however small the discharge. Rounded to a power of two, so that h / h_ref
+        and h_ref eta are exact. 1 where there is no discharge (the row there
+        is the limit h = 0)."""
+        Q = self._Qn
+        zf = self.z_f
+        z_d = np.where(self._down < 0, self.z_bl, zf[np.maximum(self._down, 0)])
+        S_ref = np.maximum((zf - z_d) / self._Ldown, 1e-9)
+        h_n = (Q / (self._K * self.b * np.sqrt(S_ref))) ** 0.6
+        return np.where(Q > 0, 2.0 ** np.round(np.log2(np.where(Q > 0, h_n, 1.0))), 1.0)
+
     def _flow_only(self, tol=1e-9, max_iter=40):
         """Solve the flow alone on the present bed and widths: Newton's iteration
-        on the depths, damped, until every node's energy equation holds to ``tol``
-        [m]. Returns the depths and whether it converged; the solver's state is
-        not changed."""
+        on the depths, in eta = h / h_ref (:meth:`_depth_scale`), damped, until
+        every node's energy equation holds to ``tol`` [m]. Returns the depths and
+        whether it converged; the solver's state is not changed."""
         zt, zf, b = self.z_t, self.z_f, self.b
         h = self.h.copy()
+        h_ref = self._depth_scale()
+        eta = h / h_ref
         G, J = self._energy_rows(zt, zf, h, b, True)
         norm = np.max(np.abs(G))
         for _ in range(int(max_iter)):
             if norm < tol:
                 return h, True
-            step = spsolve(J.tocsc(), -G)
+            step = spsolve((J @ sparse.diags(h_ref)).tocsc(), -G)     # in eta
             if not np.all(np.isfinite(step)):
                 break
             damp, better = 1.0, False
             for _ in range(30):
-                h2 = h + damp * step
-                if np.all(np.where(self._Qn == 0, h2 >= 0, h2 > 0)):
+                eta2 = eta + damp * step
+                h2 = h_ref * eta2
+                if np.all(np.where(self._Qn == 0, eta2 >= 0, eta2 > 0)):
                     G2 = self._energy_rows(zt, zf, h2, b)[0]
                     if np.all(np.isfinite(G2)) and np.max(np.abs(G2)) < norm:
                         better = True
@@ -2148,7 +2171,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 damp *= 0.5
             if not better:
                 break
-            h = h2
+            eta, h = eta2, h2
             G, J = self._energy_rows(zt, zf, h, b, True)
             norm = np.max(np.abs(G))
         return h, norm < tol
@@ -2572,8 +2595,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return res, b, J
 
     def _newton(self, dt, tol, max_iter):
+        """Newton's iteration of the coupled system, damped, in the unknowns
+        (z_t, z_f, eta), eta = h / h_ref (:meth:`_depth_scale`): the Jacobian's
+        depth columns are those of :meth:`_system` times h_ref."""
         n = self._n
         zt, zf, h = self.z_t.copy(), self.z_f.copy(), self.h.copy()
+        h_ref = self._depth_scale()
+        eta = h / h_ref
+        columns = sparse.diags(np.concatenate([np.ones(2 * n), h_ref]))
         old = (self.z_t, self.z_f, self.b)
         res, b, J = self._reduced(zt, zf, h, self.b.copy(), old, dt, True)
         self.last_iterations = 0
@@ -2585,14 +2614,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         for k in range(int(max_iter)):
             if norm < tol:
                 break
-            step = spsolve(J, -res)
+            step = spsolve((J @ columns).tocsc(), -res)      # in (z_t, z_f, eta)
             if not np.all(np.isfinite(step)):
                 break
             damp, improved = 1.0, False
             for _ in range(30):
-                zt2, zf2, h2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
-                                h + damp * step[2 * n:])
-                if np.all(np.where(self._Qn == 0, h2 >= 0, h2 > 0)) and (
+                zt2, zf2, eta2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
+                                  eta + damp * step[2 * n:])
+                h2 = h_ref * eta2
+                if np.all(np.where(self._Qn == 0, eta2 >= 0, eta2 > 0)) and (
                         self._closed_fixed is None or np.all(
                         (zf2 - zt2)[~self._closed_fixed] > 0)):   # no bank upside down
                     res2, b2, _ = self._reduced(zt2, zf2, h2, b, old, dt, False)
@@ -2603,7 +2633,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 damp *= 0.5
             if not improved:
                 break
-            zt, zf, h = zt2, zf2, h2
+            zt, zf, eta, h = zt2, zf2, eta2, h2
             res, b, J = self._reduced(zt, zf, h, b2, old, dt, True)
             if res is None:        # far from the solution a cell can have two widths
                 return zt, zf, h, b2, False, np.inf
