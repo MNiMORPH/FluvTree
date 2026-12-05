@@ -42,7 +42,8 @@ Columns:
            nodes [m] (same options)
 Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/critical_runs.py [cases...]
 Environment: FAST=1 installs table_fast.py's table (equal to the solver's,
-table_check_output.txt) to save time; NT (default 10); BUDGET (default 900).
+table_check_output.txt) to save time; NT (default 10); BUDGET (default 900);
+OPTS (a list of the options to run); ANCHOR=last (`_floor_anchor_rule`).
 """
 import os, signal, sys, time, warnings
 import numpy as np
@@ -61,6 +62,9 @@ CASES = {"held-up-inc": ("held", "uniform", 0.8), "held-up-agg": ("held", "unifo
          "dyn-up-inc": ("dynamic", "uniform", 0.8), "dyn-up-agg": ("dynamic", "uniform", 1.25),
          "dyn-jump": ("dynamic", "jump", 1.0)}
 OPTS = {"none": {}, "both": dict(stability_floor=0.1, friction_fit=10.0 / 3.0)}
+if os.environ.get("OPTS"):
+    OPTS = {k: OPTS[k] for k in os.environ["OPTS"].split(",")}
+ANCHOR = os.environ.get("ANCHOR")           # "last": the floor's offset zero at the depth before
 
 
 def mean_bed(s):
@@ -71,6 +75,8 @@ def run(case, dx, opt):
     kind, shape, supply = CASES[case][:3]
     banks = CASES[case][3] if len(CASES[case]) > 3 else 1.0
     s, x = SC.make(kind, shape, dx, L, supply=supply, banks=banks, **OPTS[opt])
+    if ANCHOR and opt != "none":
+        s._floor_anchor_rule = ANCHOR
     if FAST and opt != "none":
         TF.install(s)
     z0 = mean_bed(s).copy()

@@ -502,3 +502,14 @@ Not yet measured: a mobile bed with nodes under a range or at bankfull below a s
 agent's dyn-jump node 40, D 0.55 m; `cost.py`, `critical_runs.py`), the aggrading cobble case, the
 cost of the second table lookup, and the step-to-step kick when a depth enters a range from below
 (the anchor then moves from the depth to the top of the range).
+
+5. Mobile bed, the two cobble cases of A4, both options, the two anchors side by side under one
+   limit (`critical_runs.py`, OPTS=both BUDGET=150 NT=5, with and without ANCHOR=last; outputs
+   `critical_runs_short_from_above_output.txt`, `critical_runs_short_last_output.txt`; the machine
+   at a load of about 32, so the limit cuts earlier than in A4 and the rows compare with each
+   other alone). dyn-up-inc: the same to every printed digit on 1,000- and 100-m nodes (5/5 steps,
+   head -11.6176 and -14.5135 m); on 10-m nodes neither finishes a step in 150 s. dyn-up-agg:
+   2/5 steps on 1,000-m nodes under both (head 65.1187 m from above, 64.7602 m with "last"; failed
+   solves 47 and 42); 0/5 on 100- and 10-m nodes under both. Measurement: the anchor does not
+   change whether the aggrading cobble case runs. The break and the jump were not run (they ran to
+   the limit with and without the floor in A4).
