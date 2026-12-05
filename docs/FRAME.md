@@ -334,6 +334,16 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **FLOOR'S RULE SET; AGGRADING COBBLE DIAGNOSED (2026-12-05, evening).** AW: "Sure. Make it
+      the rule." `_floor_anchor_rule = "last"` is the solver's rule (4649ac5; the floor itself still
+      off by default). AGGRADING COBBLE (dyn-up-agg, supply 1.25, defaults, 1,000-m nodes; mine,
+      `docs/analysis-floor-mobile-bed/agg_diag.py` and `_output.txt`): after the first 1-yr step
+      5 of 10 cells have NO CHANNEL, they alternate with cells whose channel incised, the flow over
+      the valley is 0.23 m deep at a Shields number 0.375 of critical (the channel at the start:
+      1.206), the load is zero at 8 of 10 nodes, and the head takes the supply (+30 m in year 1,
+      +96 m by year 4). So: AW's guess holds, it is the threshold of motion, reached by losing
+      the channel. NOT the floor or the fit. OPEN, AW's to steer: what a threshold channel should
+      do under oversupply (widen, steepen, or lose its channel).
     - **ALL THREE AGENTS MERGED (2026-12-05).** `feature/junctions` merged (74287fc; suite 665 passed,
       0 failed, my run). BUILT: `fade_width` argument (default 0, the ideal fade) for a level felt
       from below (base level, and the level junction); wet-dry face weighted by the share of
