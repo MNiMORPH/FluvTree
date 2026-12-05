@@ -370,6 +370,7 @@ class FiniteVolumeSolver(LongProfileSolver):
             return rate * self._Lcell * self.geometry.storage_jacobian(z)
 
         z = np.concatenate(self._pull_z())
+        self._restart_where_changed(self._split(z))
         hyd, h, eq = self.hydraulics, None, None
         if hyd is not None:                     # the water surface over the start bed
             h, eq = hyd.solve(z, self._valley_width(z))
