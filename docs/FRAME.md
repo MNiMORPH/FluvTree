@@ -359,8 +359,14 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       the anchor at the bank height is wrong where the banks are lower than the top of the
       channel's critical range (F_banks_fall: D at the bank height 0 -> 0.1878 m, far error 0.085
       on 10-m nodes); it takes a critical range for a spill range. Record: NOTES.md of that
-      directory, last section. AWAITS AW: the anchor's rule. My candidate: D zero at the node's
-      depth of the last step.
+      directory, last section. AW (2026-12-05): "Your floor rule suggestion sounds like where
+      I would start. Do it." BUILT AS A TRIAL, off by default: `_floor_anchor_rule = "last"` (D zero
+      at the depth of the part before; at the top of its range where that depth lies in one). Mine:
+      fixed-channel tests 203 passed with it on; the two-range offset errors gone (H-step, 10 m:
+      0.1032 -> 0.0055, the error without the floor). NEXT ACTION: measure it on mobile beds whose
+      nodes lie under a range (the agent's `cost.py`, `critical_runs.py`, dyn-jump); then AW decides
+      whether it becomes the floor's rule. Record: NOTES.md of that directory, last section.
+      Also 2026-12-05: `fade_width` renamed `froude_fade_width` (AW asked for a more specific name).
     - **TWO OF THREE AGENTS MERGED (2026-12-05).** `feature/small-discharge` and `feature/floor-mobile`
       merged into `feature/dynamic-width` (merge 10070ad; suite 652 passed, 0 failed, run by me).
       The junction agent (a6e1fbda890c26a1f, `~/models/FluvTree-junctions`) is still out.

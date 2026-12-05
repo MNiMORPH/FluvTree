@@ -474,3 +474,31 @@ Not committed in the solver. Open: an anchor that is exact in bank and does not 
 candidate, not built: D zero at the node's depth of the last step (a constant of the node during
 the solve, so the floor's slope and the Jacobian stand), which makes the energy exact at a steady
 state for whatever flow the node has.
+
+
+## The offset anchored at the depth before: a trial in the solver (2026-12-05, main session; AW: "Do it")
+
+`_floor_anchor_rule = "last"` (private, default None: the solver is as it was; full suite 665
+passed with it off). D is made zero at `_floor_anchor`, the node's depth at the start of the part
+(`_newton`); in a solve of the flow alone, at the depth of the solve before, the solve repeated
+until the depths stand (`_flow_only`). All runs below with `-p anchor_last` (`anchor_last.py`) or
+`ANCHOR=last`.
+
+1. First form, the anchor at the depth itself wherever it lies
+   (`anchor_last_fixed_channel_output.txt`): fixed-channel, mixed-regime and solve_flow tests
+   187 passed, 16 failed. All 16 are runs through critical flow on 10-m nodes: an anchor that
+   follows a depth inside a range of n < mu takes the floor away again there.
+2. Second form (in the solver now): an anchor inside a range of n < mu stands at the top of that
+   range (`anchor_last_top_fixed_channel_output.txt`): 203 passed, 0 failed, F_banks_fall among
+   them. The other tests that use the floor (`anchor_last_floor_tests_output.txt`): 15 passed.
+3. The two-range cases of A5 (`two_range_offset_last_output.txt`, rows "last"): the depths differ
+   from those of the fit alone by 0 in every case but one, 7.7e-10 m there (dh_fl). H-step on
+   10-m nodes: err 0.1032 with the offset from above, 0.0055 with "last", which is the error
+   without the floor.
+4. Mobile bed, a small gravel confluence (`anchor_last_mobile.py`): the two rules give the same
+   thalweg and width (no node lies under a range there). This run does NOT exercise the offset.
+
+Not yet measured: a mobile bed with nodes under a range or at bankfull below a spill range (the
+agent's dyn-jump node 40, D 0.55 m; `cost.py`, `critical_runs.py`), the aggrading cobble case, the
+cost of the second table lookup, and the step-to-step kick when a depth enters a range from below
+(the anchor then moves from the depth to the top of the range).
