@@ -1122,7 +1122,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if getattr(self, "_floor_key", None) == key:
             return self._floor_kept
         n_of = lambda h: sum(self._floor_parts(h, Hp, b)) - mu
-        hc = self._critical_depth(self._Qn, b)                    # critical depth in bank
+        # the scan is taken about the critical depth in bank; where the banks
+        # are lower than the critical depth of the valley above them, about
+        # that: bank height plus the critical depth over the whole valley (a
+        # cell with no banks is the valley at one depth, and the width it
+        # carries is a label that the scan must not follow)
+        hc = np.minimum(self._critical_depth(self._Qn, b),
+                        Hp + self._critical_depth(self._Qn, self._Bn))
         # with no discharge n = 1 at every depth (E = h, no friction): no range
         # is found on any grid, and the grid of such a node is taken on 1 m
         hc = np.where(self._Qn == 0, 1.0, hc)
