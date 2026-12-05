@@ -461,6 +461,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self.junction = junction
         n = self._n
         self._from_reach()
+        self._sources = self._read_sources()
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
@@ -646,6 +647,63 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _head_valley_width(self):
         return self._Bn[self._fwa]
+
+    def _read_sources(self, source_rate=None):
+        """The sources of bed material of every node, as they stand on the
+        network, with the vertical rate ``source_rate`` [m/s] of a process
+        (``uplift``, ``source_sink``; a scalar or one value or array per
+        segment), which is shared by width. Returns, per node [m/s]: ``U``,
+        the rise of the valley floor as a whole (``source_rate`` plus the
+        field ``source``); ``U_f`` and ``f``, the part of ``source`` with a
+        share ``f`` given for the channel (the field
+        ``source_channel_fraction``; zero where the share is by width); and
+        the fields ``channel_source`` and ``floodplain_source``. Read before
+        every step."""
+        def field(name, absent):
+            out = []
+            for si, s in enumerate(self._segs):
+                try:
+                    value = np.asarray(self.network.get_segment_field(s, name), float)
+                except KeyError:
+                    value = absent
+                out.append(np.zeros(self._lengths[si]) + value)
+            return np.concatenate(out)
+
+        whole = field("source", 0.0)
+        fraction = field("source_channel_fraction", np.nan)
+        given = np.isfinite(fraction)
+        U = whole.copy()
+        if source_rate is not None:
+            U = U + np.concatenate([
+                np.zeros(L) + (source_rate if np.isscalar(source_rate)
+                               else np.asarray(source_rate[si], float))
+                for si, L in enumerate(self._lengths)])
+        return dict(U=U, U_f=np.where(given, whole, 0.0), f=np.where(given, fraction, 0.0),
+                    channel=field("channel_source", 0.0),
+                    floodplain=field("floodplain_source", 0.0))
+
+    def _source_rates(self, b):
+        """Rates of rise [m/s] from the sources (:meth:`_read_sources`) at
+        channel width ``b``: of the cell's mean elevation over the valley
+        (what the whole-cell balance takes, and the rise of a cell with no
+        channel), of the floodplain, and the floodplain's derivative with
+        respect to ``b``. The thalweg rises at ``U + U_f (f B / b - 1) +
+        channel``, the floodplain at ``U + U_f ((1 - f) B / (B - b) - 1) +
+        floodplain``, and their mean over the valley at ``U + (channel b +
+        floodplain (B - b)) / B``, whatever the share ``f``."""
+        q, B = self._sources, self._Bn
+        mean = q["U"] + (q["channel"] * b + q["floodplain"] * (B - b)) / B
+        share = (1.0 - q["f"]) * B / (B - b)
+        floodplain = q["U"] + q["U_f"] * (share - 1.0) + q["floodplain"]
+        return mean, floodplain, q["U_f"] * share / (B - b)
+
+    def source_volume_rate(self):
+        """Bed material that the sources bring into the valley [m^3/s] (grains;
+        negative where they take it away), for the current state and the
+        sources of the last step: with :meth:`boundary_fluxes`, the change of
+        :meth:`stored_volume` is supplied less leaving plus this."""
+        mean = self._source_rates(self.b)[0]
+        return float(np.sum((1.0 - self.lambda_p) * self._Lcell * self._Bn * mean))
 
     def _state_bytes(self):
         """The state as it stands on the network, to tell whether another
@@ -1567,8 +1625,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             "back", "keep", "leaves", "capped", "out"))
         pu, pd, Qcu, Qfu, lift = (a[k] for k in ("pu", "pd", "Qcu", "Qfu", "lift"))
         mean_old = (b_old * zt_old + (B - b_old) * zf_old) / B
+        # the sources (rates of rise [m/s], backward Euler: at the end of the step)
+        rise, rise_f, rise_f_b = self._source_rates(b)
         R_t = (b * zt + (B - b) * zf) / B - mean_old \
-            + c_B * (sf["Qc"] + sf["Qf"] - Q_in)
+            + c_B * (sf["Qc"] + sf["Qf"] - Q_in) - dt * rise
         relaxed = self._exchange_relaxed
         capacity = self.sediment_partition == "capacity"
         net = sf["Qc"] + sf["Qf"] - Q_in                  # leaving less arriving
@@ -1598,7 +1658,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             gap = np.maximum(H, 0.0) - h
             u = (b / B) * gap
             u_old = (b_old / B) * (np.maximum(zf_old - zt_old, 0.0) - self.h)
-            F0 = (zf - zf_old) + c_f * own
+            F0 = (zf - zf_old) + c_f * own - dt * rise_f
             F = F0 * phi + u * (1.0 - phi) - u_old * (E - phi)
         else:
             own = (s["share"] * (sf["Qc"] + sf["Qf"] - Q_in) if capacity
@@ -1606,7 +1666,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # Either the floodplain's balance holds, or the cell has no channel and
             # is one surface (bank height zero): what arrives is then spread over
             # the valley by the whole-cell balance.
-            F = (zf - zf_old) + c_f * own
+            F = (zf - zf_old) + c_f * own - dt * rise_f
         a = H
         self._last_net = sf["Qc"] + sf["Qf"] - Q_in        # leaving less arriving
         # which cells have no channel is held through the solve
@@ -1694,6 +1754,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         add_section(nodes, nodes, lambda k: (zt - zf) / B * d[k]["b"])
         add_face(nodes, nodes, {"Qc": c_B, "Qf": c_B})
         add_face(fd, fu, {"Qc": -c_B[fd], "Qf": -c_B[fd]})
+        # the sources: the mean rise reads the width through the channel's and
+        # the floodplain's own sources, the floodplain's rise through a share
+        # given for the channel (entered only where they are not zero, which
+        # leaves the matrix of a run without them as it is, to the bit)
+        q = self._sources
+        if np.any(q["channel"] != q["floodplain"]):
+            add_section(nodes, nodes, lambda k: -dt * (q["channel"] - q["floodplain"]) / B
+                        * d[k]["b"])
+        if np.any(rise_f_b != 0):
+            add_section(n + nodes, nodes, lambda k: -dt * rise_f_b * d[k]["b"])
         # floodplain balance (and in the floodplain's own width, B - b)
         add(n + nodes, n + nodes, 1.0)
         if capacity:
@@ -1829,18 +1899,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # Time stepping (backward Euler)
     # ------------------------------------------------------------------ #
 
-    def evolve(self, nt, dt, tol=1e-6, max_iter=50):
+    def evolve(self, nt, dt, tol=1e-6, max_iter=50, source_rate=None):
         """Advance ``nt`` steps of ``dt`` [s] by backward Euler. Each is taken in
         one part where it can be, and otherwise in parts (:meth:`_march`): a part
         whose solve does not converge to ``tol`` [m] is halved, and a part in
         which a channel would close ends at the time forecast for the closing.
         ``last_substeps`` holds the number of steps that the last of the ``nt`` was
         taken in (1: in one), ``last_substep_lengths`` their lengths [s], and
-        ``last_events`` the closings met in it."""
+        ``last_events`` the closings met in it.
+
+        Sources of bed material are the segment fields ``source``,
+        ``channel_source``, ``floodplain_source`` and
+        ``source_channel_fraction`` (:meth:`~fluvtree.network.RiverNetwork.set_source`
+        and its siblings), read before every step, and ``source_rate``
+        [m/s], a vertical rate over the whole valley floor of each node (a
+        scalar, or one value or array per segment; uplift, for one), shared
+        between the channel and its floodplain by width. They enter both
+        balances of every cell inside the step."""
         # The two bounds of the channel are part of the solve: the width in
         # ``_width``, the bank height in the floodplain's row of ``_system``.
         told = False
         self._take_state()
+        self._sources = self._read_sources(source_rate)
         for _ in range(int(nt)):
             self.last_substeps = 0
             self.last_substep_lengths = []
@@ -2682,7 +2762,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def boundary_fluxes(self):
         """Bed material entering at the heads, and leaving through the outlet
-        (channel plus floodplain) [m^3/s], for the current state."""
+        (channel plus floodplain) [m^3/s], for the current state. What the
+        sources bring inside the valley is :meth:`source_volume_rate`."""
         H = self.z_f - self.z_t
         s = self._section(self.h, H, self.b)
         o = self._out

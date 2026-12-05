@@ -13,13 +13,17 @@ Jacobian against what they add to the residuals; and, in the two solvers with
 one store, the bed and the BDF2 history.
 """
 
+import warnings
+
 import numpy as np
 import pytest
 
 from fluvtree.common.rates import elevation_rate
 from fluvtree.processes import build_network
+from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
+from test_evolving_channel import GRAVEL, K_W_FAST, YR, _net
 
-U = 1e-3 / 3.15e7                                # 1 mm/yr
+U = 1e-3 / YR                                    # 1 mm/yr
 
 
 def _y():
@@ -62,3 +66,136 @@ def test_the_setters_write_the_fields_in_every_form():
     assert np.array_equal(net.get_segment_field(2, "floodplain_source"), np.full(5, 2.0 * U))
     # grains delivered at a volume rate, spread over an area, with porosity
     assert elevation_rate(0.6, 1000.0, 0.4) == 0.6 / (0.6 * 1000.0)
+
+
+# --- the evolving channel where no water flows: the sources alone ------------
+
+def _dry(setter, T=100 * YR):
+    """The rise of thalweg and floodplain, and the change of width, over a
+    step ``T`` with no discharge and no supply, under the sources that
+    ``setter(net)`` puts on the network."""
+    net = _net()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, k_w=K_W_FAST)
+        net.set_segment_field(0, "Q", np.zeros(len(s.x[0])))
+        net.set_Q_s_0(0.0)
+        setter(net)
+        zt, zf, b = s.z_t.copy(), s.z_f.copy(), s.b.copy()
+        s.evolve(1, T)
+    return s.z_t - zt, s.z_f - zf, s.b - b, b, s._Bn
+
+
+def test_a_source_over_the_valley_raises_thalweg_and_floodplain_alike():
+    dzt, dzf, db, _, _ = _dry(lambda net: net.set_source(U))
+    UT = U * 100 * YR
+    assert np.allclose(dzt, UT, rtol=1e-11, atol=0) and np.allclose(dzf, UT, rtol=1e-11, atol=0)
+    assert np.all(db == 0)
+    dzt, dzf, _, _, _ = _dry(lambda net: net.set_source(-U))        # a sink
+    assert np.allclose(dzt, -UT, rtol=1e-11, atol=0) and np.allclose(dzf, -UT, rtol=1e-11, atol=0)
+
+
+def test_a_source_given_to_the_channel_raises_the_thalweg_alone():
+    dzt, dzf, db, b, B = _dry(lambda net: net.set_source(U, channel_fraction=1.0))
+    assert np.allclose(dzt, U * 100 * YR * B / b, rtol=1e-11, atol=0)
+    assert np.all(dzf == 0) and np.all(db == 0)
+    dzt, dzf, _, b, B = _dry(lambda net: net.set_source(U, channel_fraction=0.3))
+    assert np.allclose(dzt, U * 100 * YR * 0.3 * B / b, rtol=1e-11, atol=0)
+    assert np.allclose(dzf, U * 100 * YR * 0.7 * B / (B - b), rtol=1e-11, atol=0)
+
+
+@pytest.mark.parametrize("sign", [1.0, -1.0])
+def test_channel_and_floodplain_sources_each_raise_their_own_surface(sign):
+    UT = sign * U * 100 * YR
+    dzt, dzf, db, _, _ = _dry(lambda net: net.set_channel_source(sign * U))
+    assert np.allclose(dzt, UT, rtol=1e-11, atol=0) and np.all(dzf == 0) and np.all(db == 0)
+    dzt, dzf, db, _, _ = _dry(lambda net: net.set_floodplain_source(sign * U))
+    assert np.allclose(dzf, UT, rtol=1e-11, atol=0) and np.all(dzt == 0) and np.all(db == 0)
+
+
+# --- with flow: the budget, uplift, a steady state ---------------------------
+
+@pytest.mark.parametrize("case", ["source", "sink", "fraction", "channel and floodplain",
+                                  "uplift"])
+def test_the_stored_bed_material_changes_by_what_the_sources_bring(case):
+    """Backward Euler: over each part of a step the store changes by its length
+    times (supplied - leaving + brought by the sources) at the end of the part
+    (the budget of test_each_step_conserves_bed_material, with its bound)."""
+    net = _net()
+    setters = {"source": lambda: net.set_source(U), "sink": lambda: net.set_source(-U),
+               "fraction": lambda: net.set_source(U, channel_fraction=0.8),
+               "channel and floodplain": lambda: (net.set_channel_source(U),
+                                                  net.set_floodplain_source(-U)),
+               "uplift": lambda: None}
+    s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, k_w=1e-4)
+    setters[case]()
+    budget = [0.0]
+    finish = s._finish_step
+
+    def finished():
+        finish()
+        supplied, leaving = s.boundary_fluxes()
+        budget[0] += s.last_substep_lengths[-1] * (supplied - leaving + s.source_volume_rate())
+    s._finish_step = finished
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for _ in range(3):
+            before, budget[0] = s.stored_volume(), 0.0
+            s.evolve(1, 250 * YR, source_rate=U if case == "uplift" else None)
+            change = s.stored_volume() - before
+            brought = 250 * YR * s.source_volume_rate()
+            assert abs(brought) > 0.5 * abs(change)             # the sources count
+            assert abs(change - budget[0]) <= s.last_substeps * 1e-6 * (
+                1 - s.lambda_p) * np.sum(s._Bn * s._Lcell)
+            assert change == pytest.approx(budget[0], rel=1e-6)
+
+
+# --- the Jacobian ------------------------------------------------------------
+
+def _source_jacobian_miss(s, sources):
+    """What the sources add to the Jacobian of ``_system``, against central
+    differences of what they add to its residuals, relative to the largest of
+    those differences."""
+    n = s._n
+    rng = np.random.default_rng(0)
+    zt = s.z_t + 1e-4 * rng.standard_normal(n)
+    zf = s.z_f + 1e-4 * rng.standard_normal(n)
+    h = s.h * (1.0 + 1e-4 * rng.standard_normal(n))
+    b, dt = s.b.copy(), 0.1 * YR
+    none = {key: np.zeros(n) for key in sources}
+
+    def system(x, q, jacobian):
+        s._sources = q
+        a, c, hh = x[:n], x[n:2 * n], x[2 * n:]
+        return s._system(a, c, hh, s._width(hh, c - a, b, b, dt), zt, zf, b, dt, jacobian)
+
+    x = np.concatenate([zt, zf, h])
+    dJ = system(x, sources, True)[2].toarray() - system(x, none, True)[2].toarray()
+    miss = size = 0.0
+    for k in range(3 * n):
+        dx = 1e-6 * h[k % n]
+        xp, xm = x.copy(), x.copy()
+        xp[k] += dx
+        xm[k] -= dx
+        dR = ((system(xp, sources, False)[0] - system(xp, none, False)[0])
+              - (system(xm, sources, False)[0] - system(xm, none, False)[0])) / (2.0 * dx)
+        miss, size = max(miss, np.abs(dR - dJ[:, k]).max()), max(size, np.abs(dR).max())
+    return miss / size
+
+
+@pytest.mark.parametrize("case", ["by width", "fraction", "channel and floodplain"])
+def test_the_jacobian_holds_the_sources(case):
+    """Measured 2.8e-6, 2.6e-6, 1.5e-6: the solver's own forward differences
+    of the width (a step of 1e-7 of the depth), the same at central-difference
+    steps of 1e-6 and 1e-7 (docs/analysis-common-source/NOTES.md)."""
+    net = _net(2.0, x=np.linspace(0.0, 100e3, 21))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, k_w=K_W_FAST)
+        s.evolve(1, 20 * YR)
+    big = 10.0 * U
+    {"by width": lambda: net.set_source(big),
+     "fraction": lambda: net.set_source(big, channel_fraction=0.8),
+     "channel and floodplain": lambda: (net.set_channel_source(big),
+                                        net.set_floodplain_source(-0.5 * big))}[case]()
+    assert _source_jacobian_miss(s, s._read_sources(source_rate=0.5 * big)) < 1e-5
