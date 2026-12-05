@@ -1,0 +1,57 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index 681630b..b1e4e39 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -2440,11 +2440,42 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         and h_ref eta are exact. 1 where there is no discharge (the row there
+         is the limit h = 0)."""
+         Q = self._Qn
++        h_n = self._normal_depth()
++        return np.where(Q > 0, 2.0 ** np.round(np.log2(np.where(Q > 0, h_n, 1.0))), 1.0)
++
++    def _normal_depth(self):
++        """The normal depth [m] of a wide channel at every node,
++        (Q / (K b S^(1/2)))^(3/5), at the discharge as last read, K the
++        channel's resistance coefficient, b the channel width and S the slope
++        of the floodplain surface over the reach below (to base level at the
++        outlet; at least 1e-9, as for the initial channel), as they stand.
++        Zero where there is no discharge."""
++        Q = self._Qn
+         zf = self.z_f
+         z_d = np.where(self._down < 0, self.z_bl, zf[np.maximum(self._down, 0)])
+         S_ref = np.maximum((zf - z_d) / self._Ldown, 1e-9)
+-        h_n = (Q / (self._K * self.b * np.sqrt(S_ref))) ** 0.6
+-        return np.where(Q > 0, 2.0 ** np.round(np.log2(np.where(Q > 0, h_n, 1.0))), 1.0)
++        return (Q / (self._K * self.b * np.sqrt(S_ref))) ** 0.6
++
++    def _start_flow(self, tol):
++        """Before a step: where the depth on the network is not the flow over
++        the bed and widths as they stand at the discharge as it stands (an
++        energy equation of :meth:`_energy_rows` does not hold to ``tol`` [m]:
++        the discharge has changed, or another process has written the state),
++        the depth is replaced by the flow alone on that bed (:meth:`_flow_only`,
++        from the normal depth, :meth:`_normal_depth`), where that converges: the
++        start of the step's solve. Where every equation holds, as after a step
++        that converged, nothing is done. From the depth of an old discharge, a
++        node whose discharge has fallen by orders of magnitude starts as a pond
++        with no friction, from which Newton's iteration crawls, and one whose
++        discharge has come back as a film far above critical flow, from which
++        no part can start (docs/analysis-small-discharge)."""
++        G = self._energy_rows(self.z_t, self.z_f, self.h, self.b)[0]
++        if np.max(np.abs(G)) < tol:
++            return
++        h = self.h
++        self.h = self._normal_depth()
++        flow, ok = self._flow_only()
++        self.h = flow if ok else h
+ 
+     def _flow_only(self, tol=1e-9, max_iter=40):
+         """Solve the flow alone on the present bed and widths: Newton's iteration
+@@ -2618,6 +2649,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             self._closed = (self.z_f - self.z_t) <= 0.0
+         if self._cut is None:
+             self._cut = np.zeros(self._n)
++        self._start_flow(tol)
+         left = float(dt)
+         part = min(self._part or dt, dt)
+         while left > 1e-12 * dt:
