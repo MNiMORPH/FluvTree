@@ -326,8 +326,9 @@ def test_water_into_a_reach_with_none_below_it_is_an_error():
 
 @pytest.mark.parametrize("solver", list(SOLVERS))
 def test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none(solver):
-    # the bed of a tributary with no water keeps only the motion of the BDF2
-    # history, a third of its last step's change in each step
+    # the bed of a tributary with no water does not move: the step after the
+    # change is the self-starting first-order step, and BDF2 resumes from a
+    # history taken with the discharge as it now is
     sand = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
     make = {"finite-volume": FiniteVolumeSolver, "diffusion": DiffusionSolver}[solver]
 
@@ -345,9 +346,49 @@ def test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none(solve
     z0, moves = run(0.0)
     z9, _ = run(1e-9)
     assert np.max(np.abs(z0 - z9)) < 1e-6
-    assert np.max(np.abs(moves[0])) > 1e-3            # it was moving when the water stopped
-    for a, b in zip(moves[:-1], moves[1:]):
-        assert np.allclose(b, a / 3.0, rtol=1e-9, atol=1e-14)
+    for move in moves:                                # it was moving 0.18 m a step
+        assert np.max(np.abs(move)) < 1e-12           # (by the history alone) before
+
+
+def _restarted(make, change):
+    """A run of two steps, ``change`` applied to its network, and one step
+    more; and a second solver set up on the network as it stands after the
+    change, one step (the head at twice the bed's slope: the bed
+    aggrades). Returns the two beds."""
+    net = _reach(S0=2.0 * S_HEAD)
+    s = _quiet(make, net)
+    _quiet(s.evolve, 2, 200 * YR)
+    change(net)
+    twin = _reach(S0=2.0 * S_HEAD)
+    for name in ("z", "Q"):
+        twin.set_segment_field(0, name, np.array(net.get_segment_field(0, name)).copy())
+    twin.set_z_bl(float(net.get_node_field(net.outlet_node(), "z_bl")))
+    t = _quiet(make, twin)
+    _quiet(s.evolve, 1, 200 * YR)
+    _quiet(t.evolve, 1, 200 * YR)
+    return (np.asarray(net.get_segment_field(0, "z")),
+            np.asarray(twin.get_segment_field(0, "z")))
+
+
+def _bed_lowered(net):
+    """Another process lowers the bed by 0.1 m."""
+    net.set_segment_field(0, "z", np.asarray(net.get_segment_field(0, "z")) - 0.1)
+
+
+def _base_level_lowered(net):
+    net.set_z_bl(float(net.get_node_field(net.outlet_node(), "z_bl")) - 0.5)
+
+
+@pytest.mark.parametrize("solver", list(SOLVERS))
+@pytest.mark.parametrize("change", [_inflow, _bed_lowered, _base_level_lowered])
+def test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run(solver, change):
+    # an identity: the step after a change that the time integrator did not
+    # make is the first step of a solver set up on the state as it stands
+    a, b = _restarted(SOLVERS[solver], change)
+    assert np.array_equal(a, b)
+    # and where nothing changed, the run keeps its history (BDF2)
+    a, b = _restarted(SOLVERS[solver], lambda net: None)
+    assert np.max(np.abs(a - b)) > 1e-6
 
 
 def test_water_comes_back_to_a_tributary_that_had_none(off_runs):
