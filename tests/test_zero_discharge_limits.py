@@ -33,7 +33,7 @@ def taken_up():
     for f in FS:
         net = _confluence()
         for seg in range(3):
-            for name in ("z", "thalweg", "b", "h", "no_channel", "cut_without_channel"):
+            for name in ("z", "thalweg", "b", "h", "Q_of_h", "no_channel", "cut_without_channel"):
                 try:
                     value = s0.network.get_segment_field(seg, name)
                 except KeyError:

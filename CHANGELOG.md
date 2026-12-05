@@ -70,6 +70,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Added
+- `EvolvingChannelSolver`: the segment field `Q_of_h` [m3/s], the discharge
+  that the depth `h` belongs to, written with the depth. Where the network's
+  discharge is another, a step starts from the depth moved with it as normal
+  flow's is, h (Q / Q_of_h)^(3/5), and not from a pond or a film that
+  Newton's iteration cannot leave. The field is part of the state: a run
+  taken up with `resume=True` carries it with `h`; without it the depth is
+  taken as the present discharge's.
 - One source and sink of bed material for every long-profile solver, held on
   the network: the segment fields `source` (a rate of rise of the whole valley
   floor [m/s], the field the older solvers already read), `channel_source`
