@@ -32,6 +32,9 @@ setting of tests/test_fixed_channel_flow.py), under
   fit        `_friction_fit` 10/3 alone
   anchored   floor+fit with the floor's offset anchored at the bank height
              (anchor.py here: a trial, not in the solver), when ANCHOR=1
+  last       floor+fit with the offset zero at the depth of the solve before,
+             or at the top of its range where that depth lies in one
+             (`_floor_anchor_rule = "last"`), when ANCHOR=last
 Reference: docs/analysis-two-bands/gvf_check.ref_profile, the standard step
 from base level upstream on 1-m nodes (the trapezoid rule, the mixed-regime
 suite's section; not an outside model); dE/dh > 0 at every reference depth.
@@ -84,11 +87,15 @@ if __name__ == "__main__":
             settings = [("fit", None), ("floor+fit", 0.1)]
             if os.environ.get("ANCHOR") == "1":
                 settings.append(("anchored", 0.1))
+            if os.environ.get("ANCHOR") == "last":         # the solver's own trial rule
+                settings.append(("last", 0.1))
             for lab, floor in settings:
                 s, x = C.solver(case, dx)
                 s._energy_floor, s._friction_fit, s._outlet_fit = floor, 10.0 / 3.0, True
                 if lab == "anchored":
                     anchor.install(s)
+                if lab == "last":
+                    s._floor_anchor_rule = "last"
                 h, conv = s._flow_only(tol=1e-9, max_iter=200)
                 hs[lab] = h
                 dfl = np.abs(h - hs["fit"])

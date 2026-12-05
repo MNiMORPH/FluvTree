@@ -563,6 +563,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the margin of the floor on the step's stability quantity (see
         # _floor_table); None: no floor
         self._energy_floor = stability_floor
+        # trial (2026-12-05; docs/analysis-floor-mobile-bed/NOTES.md): where the
+        # floor's offset D is zero. None: above every range of n < mu. "last":
+        # at the node's depth of the part before (``_floor_anchor``, a constant
+        # of the node through a solve), so that at a steady state the energy
+        # of every node is the one without the floor, whatever its flow
+        self._floor_anchor_rule = None
+        self._floor_anchor = None
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
         # times the step, the older way, which at a large Xi or a long step makes
@@ -1249,8 +1256,29 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return self._floor_kept
 
     def _floor_drop(self, h, E, Hp, b, mu):
-        """D of :meth:`_floor_table` at the depths ``h``, where the specific
-        energy with all of its velocity head is ``E``; and whether n < mu there."""
+        """The floor's offset D at the depths ``h``, where the specific energy
+        with all of its velocity head is ``E``; and whether n < mu there.
+        E - D has the slope of the floor for any D that differs from
+        :meth:`_floor_drop_from_above` by a constant of the node: with
+        ``_floor_anchor_rule = "last"`` that constant makes D zero at the
+        depths ``_floor_anchor``."""
+        D, under = self._floor_drop_from_above(h, E, Hp, b, mu)
+        if self._floor_anchor_rule == "last" and self._floor_anchor is not None:
+            ha = np.where(self._floor_anchor > 0, self._floor_anchor, 1.0)
+            # an anchor inside a range of n < mu stands at the top of that
+            # range: there the floor is at work, and an anchor that followed
+            # the depth would take it away again (measured: 16 fixed-channel
+            # solves through critical flow on 10-m nodes do not close)
+            Da = self._floor_drop_from_above(ha, self._floor_raw(ha, Hp, b)[0], Hp, b, mu,
+                                             within=False)[0]
+            D = D - np.where(self._floor_anchor > 0, Da, 0.0)
+        return D, under
+
+    def _floor_drop_from_above(self, h, E, Hp, b, mu, within=True):
+        """D of :meth:`_floor_table` at the depths ``h`` (zero above every
+        range of n < mu), where the specific energy with all of its velocity
+        head is ``E``; and whether n < mu there. ``within=False``: at a depth
+        inside such a range, D at the top of the range."""
         t = self._floor_table(Hp, b, mu)
         above = (t["edges"] > h[:, None]).sum(axis=1)             # bounds above each depth
         inside = above > 0
@@ -1258,7 +1286,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         top = t["edges"][rows, k]
         D = np.where(inside, t["D"][rows, k], 0.0)
         under = inside & t["unstable"][rows, k]
-        if np.any(under):
+        if within and np.any(under):
             span = np.where(under, top - h, 0.0)
             xg, wg = _GAUSS_16                                    # points and weights on (-1, 1)
             # the points of a node where the floor does not act are discarded;
@@ -2737,12 +2765,37 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return np.where(Q > 0, 2.0 ** np.round(np.log2(np.where(Q > 0, h_n, 1.0))), 1.0)
 
     def _flow_only(self, tol=1e-9, max_iter=40):
-        """Solve the flow alone on the present bed and widths: Newton's iteration
-        on the depths, in eta = h / h_ref (:meth:`_depth_scale`), damped, until
-        every node's energy equation holds to ``tol`` [m]. Returns the depths and
-        whether it converged; the solver's state is not changed."""
-        zt, zf, b = self.z_t, self.z_f, self.b
+        """Solve the flow alone on the present bed and widths (:meth:`_flow_once`).
+        With the floor's offset anchored at the depth before
+        (``_floor_anchor_rule = "last"``) there is no step before: the solve is
+        repeated from its own answer, the anchor at that answer, until the
+        depths move by less than ``tol`` (at most ``_floor_anchor_passes``
+        times; ``last_anchor_passes`` counts them)."""
+        if self._energy_floor is None or self._floor_anchor_rule != "last":
+            return self._flow_once(self.h.copy(), tol, max_iter)
+        saved = self._floor_anchor
         h = self.h.copy()
+        try:
+            for k in range(getattr(self, "_floor_anchor_passes", 50)):
+                self._floor_anchor = h
+                h2, ok = self._flow_once(h.copy(), tol, max_iter)
+                self.last_anchor_passes = k + 1
+                moved = np.max(np.abs(h2 - h))
+                h = h2
+                if not ok:
+                    return h, False
+                if moved < tol:
+                    return h, True
+            return h, False
+        finally:
+            self._floor_anchor = saved
+
+    def _flow_once(self, h, tol=1e-9, max_iter=40):
+        """Newton's iteration on the depths from ``h``, in eta = h / h_ref
+        (:meth:`_depth_scale`), damped, until every node's energy equation
+        holds to ``tol`` [m]. Returns the depths and whether it converged; the
+        solver's state is not changed."""
+        zt, zf, b = self.z_t, self.z_f, self.b
         h_ref = self._depth_scale()
         eta = h / h_ref
         G, J = self._energy_rows(zt, zf, h, b, True)
@@ -3199,6 +3252,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         depth columns are those of :meth:`_system` times h_ref."""
         n = self._n
         zt, zf, h = self.z_t.copy(), self.z_f.copy(), self.h.copy()
+        if self._floor_anchor_rule == "last":
+            self._floor_anchor = h.copy()           # the depth of the part before
         h_ref = self._depth_scale()
         eta = h / h_ref
         columns = sparse.diags(np.concatenate([np.ones(2 * n), h_ref]))
