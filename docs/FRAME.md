@@ -355,10 +355,17 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       `analysis-scaled-depth/NOTES-analytical-form.md` there. WHEN IT AND THE SOURCE AGENT HAVE BOTH
       REPORTED: review, merge `feature/scaled-depth` into `feature/dynamic-width` (merge commit, never
       squash), rerun the suite.
-    - SOURCE AGENT RUNNING in this worktree (AW, 2026-12-05: "please do make a common source"): fields
-      `source`, `channel_source`, `floodplain_source`, `source_channel_fraction`; setters on the
-      network; solved inside the evolving channel's step; uplift raises thalweg and floodplain by the
-      same amount (AW). Notes `analysis-common-source/NOTES.md`.
+    - COMMON SOURCE, BUILT (agent; commits b960177, d198fe6, 4101301, 3fe297a, c29b65a, 38cf857,
+      7745f95; suite rerun by me: 622 of 622; its other numbers are the agent's;
+      `analysis-common-source/NOTES.md`). Segment fields `source`, `channel_source`,
+      `floodplain_source` [m/s] and `source_channel_fraction`; `net.set_source(rate, seg=None,
+      channel_fraction=None)`, `net.set_channel_source`, `net.set_floodplain_source`;
+      `fluvtree.common.rates.elevation_rate(V, A, lambda_p)` from a volume rate. The evolving channel
+      solves them inside its step; by default (uplift) thalweg and floodplain rise by the same amount
+      (AW). `fluvtree.EvolvingChannel(uplift=, source_sink=)`. Older solvers: `source` as before;
+      the two new fields give `UnusedSourceWarning`; a change of source restarts BDF2. Steady uplift:
+      outflow = supply + uplifted material to 2e-10. FOR AW: in a cell with no channel,
+      `channel_source` lands at b / B of its rate with b only a label (the width at erasure).
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
