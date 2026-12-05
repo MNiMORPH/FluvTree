@@ -2832,8 +2832,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             with np.errstate(divide="ignore", invalid="ignore"):
                 arg = np.where(gap != 0, (dt / m) * g / np.where(gap != 0, gap, 1.0), 0.0)
             # the rate must still point at the balance (it does between the start
-            # and the balance; at the balance itself nothing moves)
-            x = np.where(moving & (gap != 0) & (arg > 0), b_eq - gap * np.exp(-arg), x)
+            # and the balance; at the balance itself nothing moves). exp(-arg) is
+            # taken for those cells alone: elsewhere arg can be large and negative
+            # (a cell at its balance to rounding, whose rate is rounding of the
+            # other sign), where exp(-arg) overflows and is not used.
+            on = moving & (gap != 0) & (arg > 0)
+            x = np.where(on, b_eq - gap * np.exp(-np.where(on, arg, 0.0)), x)
             if k < m - 1:
                 g = G(x)
         return x
