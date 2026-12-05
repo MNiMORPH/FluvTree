@@ -1,0 +1,37 @@
+
+The sand Y on 2-km nodes with junction="level" against "energy" (a copy of
+docs/analysis-junction-level/mobile_smoke.py, run on this branch and on a copy
+of 6b1a714; the face below each tributary's end now carries the section below
+it under the level rule). The sand Y of
+tests/test_dynamic_confluence.py (slope 1.5e-4, 2-km nodes, 1-km junction
+gap), unequal tributaries 8,000 + 4,000 m3/s, each head supplied at twice
+the load of the 8,000-m3/s tributary at the starting slope (the network's
+one Q_s_0), full exchange (Xi 1), banks of widening time 1e-6 yr (as that
+file's doubled-supply test); 10 steps of 25 yr, with each rule, defaults
+otherwise. Reads: parts per step, the budget of bed material (stored volume
+change against supply less outflow, summed over the parts, as that test
+does; its tolerance rel 1e-6), and the beds of the two rules against each
+other (thalweg, floodplain, width, depth: largest |difference| and where).
+Then the same with stability_floor 0.1 and friction_fit 10/3.
+
+Run: PYTHONPATH=src:tests python docs/analysis-section-below/sand_y.py
+
+Provenance: worktree HEAD , src clean, evolving_channel.py sha1 f510fe344679
+
+options: defaults
+  energy parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; stored volume change 7.564778e+09 m3, supply less outflow 7.564778e+09 m3, relative difference 8.0e-11
+  level  parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; stored volume change 7.564896e+09 m3, supply less outflow 7.564896e+09 m3, relative difference 8.3e-11
+  level - energy, z_t: largest |difference| 1.8172e-01 (segment 1, x 58000 m); at the tributaries' last nodes 5.7128e-02, -1.7974e-01; at the trunk's first node -9.8280e-02
+  level - energy, z_f: largest |difference| 2.1114e-01 (segment 1, x 60000 m); at the tributaries' last nodes 1.9314e-01, -2.1114e-01; at the trunk's first node -6.8698e-02
+  level - energy, b  : largest |difference| 7.1236e+01 (segment 1, x 60000 m); at the tributaries' last nodes -6.5539e+01, 7.1236e+01; at the trunk's first node -4.4560e+01
+  level - energy, h  : largest |difference| 1.4214e-01 (segment 0, x 60000 m); at the tributaries' last nodes 1.4214e-01, -3.2214e-02; at the trunk's first node 2.8400e-02
+  water surface at the tributaries' last nodes and the trunk's first: energy 24.2621, 24.4229 | 24.0651; level 24.4614, 24.2110 | 23.9952
+
+options: {'stability_floor': 0.1, 'friction_fit': 3.3333333333333335}
+  energy parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; stored volume change 7.564773e+09 m3, supply less outflow 7.564773e+09 m3, relative difference 8.0e-11
+  level  parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; stored volume change 7.564883e+09 m3, supply less outflow 7.564883e+09 m3, relative difference 8.3e-11
+  level - energy, z_t: largest |difference| 1.7218e-01 (segment 1, x 58000 m); at the tributaries' last nodes 5.6861e-02, -1.7146e-01; at the trunk's first node -9.0427e-02
+  level - energy, z_f: largest |difference| 1.9869e-01 (segment 1, x 60000 m); at the tributaries' last nodes 1.8135e-01, -1.9869e-01; at the trunk's first node -6.3593e-02
+  level - energy, b  : largest |difference| 6.0182e+01 (segment 0, x 60000 m); at the tributaries' last nodes -6.0182e+01, 5.9561e+01; at the trunk's first node -4.0518e+01
+  level - energy, h  : largest |difference| 1.2995e-01 (segment 0, x 60000 m); at the tributaries' last nodes 1.2995e-01, -2.7932e-02; at the trunk's first node 2.5809e-02
+  water surface at the tributaries' last nodes and the trunk's first: energy 24.2628, 24.4313 | 24.0670; level 24.4496, 24.2319 | 24.0024

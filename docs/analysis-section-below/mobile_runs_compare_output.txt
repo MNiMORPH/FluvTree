@@ -1,0 +1,12 @@
+candidate C (this branch) against 6b1a714:
+gravel identical to the bit: True; largest |difference| thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m; parts 20 and 20
+sand   identical to the bit: True; largest |difference| thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m; parts 22 and 22
+Y      identical to the bit: True; largest |difference| thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m; parts 13 and 13
+bounded ratio (6b1a714 with _face_ratio = bounded) against 6b1a714:
+gravel identical to the bit: False; largest |difference| thalweg 7.13e-02, floodplain 7.11e-02, width 1.39e-01, depth 2.72e-04 m; parts 20 and 20
+sand   identical to the bit: False; largest |difference| thalweg 7.01e-01, floodplain 1.31e-01, width 3.86e+03, depth 6.71e-01 m; parts 22 and 20
+Y      identical to the bit: False; largest |difference| thalweg 1.57e-02, floodplain 4.21e-03, width 9.74e+00, depth 1.80e-02 m; parts 13 and 13
+items 1-3 (this branch before the face-ratio change) against 6b1a714:
+gravel identical to the bit: True; largest |difference| thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m; parts 20 and 20
+sand   identical to the bit: True; largest |difference| thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m; parts 22 and 22
+Y      identical to the bit: True; largest |difference| thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m; parts 13 and 13
