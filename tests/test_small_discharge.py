@@ -1,6 +1,9 @@
 """
 The evolving channel at small discharge (docs/analysis-small-discharge/NOTES.md).
 
+- A step after a change of discharge starts from the depth moved with the
+  discharge as normal flow's is, h (Q / Q_of_h)^(3/5): the segment field
+  ``Q_of_h`` is the discharge that the depth belongs to, written with it.
 - The width's relaxation over a step takes exp(-arg) for the cells whose value
   it keeps alone; elsewhere (a cell at its balance to rounding, whose rate is
   rounding of the other sign) arg can be large and negative and exp overflows.
@@ -86,3 +89,47 @@ def test_the_width_relaxation_does_not_overflow_near_a_balance():
         b = s._width_relaxation(*args)
     assert np.array_equal(b, quiet)
     assert np.all(np.isfinite(b))
+
+
+def _stepped():
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = EvolvingChannelSolver(_network(), GravelClosure(D=0.03), Xi=0.1, k_w=4.880e-4)
+        s.evolve(1, 3.15576e7)
+    return s
+
+
+def test_the_depth_carries_its_discharge_on_the_network():
+    """After a step the segment field ``Q_of_h`` is the discharge of the step."""
+    s = _stepped()
+    for seg, q in ((0, QT), (1, QT), (2, 2 * QT)):
+        assert np.array_equal(s.network.get_segment_field(seg, "Q_of_h"), np.full(N, q))
+
+
+def test_a_changed_discharge_starts_from_the_depth_moved_with_it():
+    """Tributary 1 cut to 1e-9 of its discharge: the state taken before the
+    step has the depth of every node times (Q / Q_of_h)^(3/5), and ``Q_of_h``
+    is then the new discharge. Tributary 0, whose discharge is the same, keeps
+    its depth to the bit."""
+    s = _stepped()
+    h, q = s.h.copy(), s._Qn.copy()
+    _set_trib(s.network, 1e-9)
+    s._take_state()
+    assert np.array_equal(s._Q_h, s._Qn) and not np.array_equal(s._Qn, q)
+    assert np.allclose(s.h, h * (s._Qn / q) ** 0.6, rtol=1e-14, atol=0)
+    trib0 = slice(s._starts[0], s._starts[0] + s._lengths[0])
+    trib1 = slice(s._starts[1], s._starts[1] + s._lengths[1])
+    assert np.array_equal(s.h[trib0], h[trib0])
+    assert np.all(s.h[trib1] < 1e-5 * h[trib1])
+
+
+def test_a_network_without_the_depths_discharge_keeps_its_depth():
+    """Without ``Q_of_h`` the depth is taken as the present discharge's."""
+    s = _stepped()
+    h = s.h.copy()
+    for seg in range(3):
+        s.network.remove_segment_field(seg, "Q_of_h")
+    _set_trib(s.network, 1e-9)
+    s._take_state()
+    assert np.array_equal(s.h, h)
+    assert np.array_equal(s._Q_h, s._Qn)

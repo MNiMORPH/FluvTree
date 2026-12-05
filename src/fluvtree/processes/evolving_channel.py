@@ -64,9 +64,9 @@ class EvolvingChannel(Process):
     """
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "Q_s_0",
-             "thalweg", "b", "h", "no_channel", "cut_without_channel", "b_engineered",
+             "thalweg", "b", "h", "Q_of_h", "no_channel", "cut_without_channel", "b_engineered",
              "source", "channel_source", "floodplain_source", "source_channel_fraction")
-    writes = ("z", "thalweg", "b", "h", "no_channel", "cut_without_channel",
+    writes = ("z", "thalweg", "b", "h", "Q_of_h", "no_channel", "cut_without_channel",
               "bank_height", "water_surface", "overbank", "Q_s_channel")
 
     def __init__(self, network=None, closure=None, Xi=None, k_w=None, width="dynamic",

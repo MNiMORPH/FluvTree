@@ -327,9 +327,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         ``z`` (normal flow on it; the thalweg of the segment field ``thalweg``
         where one is given; the width of the width law's own balance, or the
         imposed one). ``True``: the state that the network carries is taken as
-        it is (``z``, ``thalweg``, ``b``, ``h``, and ``no_channel`` and
-        ``cut_without_channel`` where present): a run is taken up where another
-        solver, or a file, left it.
+        it is (``z``, ``thalweg``, ``b``, ``h``, and ``no_channel``,
+        ``cut_without_channel`` and ``Q_of_h`` where present): a run is taken up
+        where another solver, or a file, left it. ``Q_of_h`` [m3/s] is the
+        discharge that the depth ``h`` belongs to, written with it; where the
+        network's discharge is another, a step starts from the depth moved
+        with the discharge as normal flow's is. Without it the depth is taken
+        as the present discharge's.
     floodplain_interaction : None or "debord", optional
         ``"debord"``: the Debord formula for the drag of the floodplain flow on
         the channel flow (:func:`fluvtree.hydraulics.debord_conveyances`). The
@@ -411,6 +415,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     h = _state_field("h")                                # flow depth over the thalweg [m]
     _closed = _state_field("no_channel", bool, optional=True)     # cells with no channel
     _cut = _state_field("cut_without_channel", optional=True)     # lowering of a cell with none so far [m]
+    _Q_h = _state_field("Q_of_h", optional=True)         # the discharge that the depth belongs to [m3/s]
 
     @property
     def water_level(self):
@@ -596,11 +601,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # which cells have no channel is found anew at the first step, not
             # taken from a run that this network carried before
             for seg in self._segs:
-                for name in ("no_channel", "cut_without_channel"):
+                for name in ("no_channel", "cut_without_channel", "Q_of_h"):
                     try:
                         self.network.remove_segment_field(seg, name)
                     except KeyError:
                         pass
+            self._Q_h = self._Qn
         self._write_fields()
         self._seen = self._state_bytes()
 
@@ -739,8 +745,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         width as it now stands. Where the state is not what this solver last
         wrote, what it remembered of its last step (the length of the part it
         took, the forecast of a channel filling) is dropped. Base level is the
-        outlet node's as it stands, in elevation and in position."""
+        outlet node's as it stands, in elevation and in position. Where the
+        discharge is not the one that the depth belongs to (the segment field
+        ``Q_of_h``, written with the depth), the depth is moved with it as
+        normal flow's is, the start of the step's solve."""
         self._take_reach()
+        # From the depth of the old discharge, a node whose discharge has
+        # fallen by orders of magnitude starts as a pond with no friction,
+        # which Newton's iteration cannot leave (docs/analysis-small-discharge).
+        # It starts from h (Q / Q_of_h)^(3/5) (zero where the water is gone),
+        # which the energy equation then replaces. A network that does not
+        # carry ``Q_of_h`` has its depth taken as the present discharge's.
+        last = self._Q_h
+        if last is not None:
+            was = last > 0
+            moved = was & (self._Qn != last)
+            if moved.any():
+                ratio = self._Qn / np.where(was, last, 1.0)
+                self.h = np.where(moved, self.h * ratio ** 0.6, self.h)
         # Where water comes back to a node that had none, its depth is zero,
         # from which the flow's iteration cannot start (the friction slope of a
         # discharge at depth zero is unbounded): it starts from the critical
@@ -749,6 +771,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if back.any():
             hc = self._critical_depth(self._Qn, self.b)
             self.h = np.where(back, hc, self.h)
+        if last is None or not np.array_equal(last, self._Qn):
+            self._Q_h = self._Qn
         if self.width == "fixed":
             self.b = np.concatenate([np.asarray(
                 self.network.get_segment_field(s, IMPOSED_WIDTH_FIELD), float)

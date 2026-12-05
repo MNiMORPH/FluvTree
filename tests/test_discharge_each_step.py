@@ -103,7 +103,7 @@ def test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_
     s = _channel(net)
     _quiet(s.evolve, 3, dt)
     twin = _valley(2.0)
-    for name in ("z", "thalweg", "b", "h"):
+    for name in ("z", "thalweg", "b", "h", "Q_of_h"):
         twin.set_segment_field(0, name, np.asarray(net.get_segment_field(0, name)).copy())
     _double(net)
     _double(twin)
@@ -277,7 +277,7 @@ def _taken_up(s, f):
     """A second solver on the state of solver ``s``, tributary 1 at ``f``."""
     net = _confluence()
     for seg in range(3):
-        for name in ("z", "thalweg", "b", "h", "no_channel", "cut_without_channel"):
+        for name in ("z", "thalweg", "b", "h", "Q_of_h", "no_channel", "cut_without_channel"):
             try:
                 value = s.network.get_segment_field(seg, name)
             except KeyError:
