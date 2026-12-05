@@ -1,0 +1,36 @@
+
+The two forms of the hydraulics (``hydraulics_form`` "plain" and "scaled") where
+every node has discharge: the same solve made in each, from the same state.
+
+Groups (each a solve as the suite makes it):
+  fixed    the 36 fixed-channel cases (tests/mixed_regime_cases.py) on nodes
+           1,000, 100 and 10 m apart; the flow alone (``_flow_only``, tol 1e-9 m,
+           200 iterations) from the solver's start, with the suite's settings
+           (tests/test_fixed_channel_flow.py): ``_energy_floor`` 0.1,
+           ``_friction_fit`` 10/3, ``_outlet_fit`` True; plain floodplain
+  floodpl  the 7 over-bank cases (F_) under the floodplain forms "rough"
+           (Manning's n 0.06) and "debord", 1,000, 100 and 10 m, same settings
+  Y        the confluence harness (docs/analysis-confluence-flow/confluence_cases.py):
+           regimes (t1, t2, trunk, ratio) as listed, 100 and 10 m, options
+           "floor+fit", junction "energy" (the harness's) and "level"
+  mobile   three mobile-bed runs (docs/analysis-scaled-depth/mobile_runs.py:
+           gravel x2 supply 20 steps of 50 yr; sand x2 supply 20 steps of 5 yr;
+           sand Y x2 supply 10 steps of 25 yr), each built with the option
+
+Columns
+  conv     whether each form converged (plain/scaled)
+  it       Newton iterations, plain/scaled (flow alone: Jacobians formed less
+           one; mobile: sum over steps of the last part's iterations)
+  parts    mobile only: parts summed over the steps, plain/scaled
+  depth, thalweg, floodplain, width
+           largest |scaled - plain| / max|plain| over the nodes (thalweg and
+           floodplain over max|plain| of that field; mobile only for the three
+           bed fields)
+
+    PYTHONPATH=src:tests python docs/analysis-scaled-depth/agreement_check.py [group ...]
+
+mobile: three runs built with each form
+  gravel  it   53/  53  parts  20/ 20  sec    0.9/   1.1  depth 1.83e-11  thalweg 1.99e-13  floodplain 2.00e-13  width 1.58e-11
+  sand    it  131/ 131  parts  22/ 22  sec    8.6/   9.8  depth 1.74e-13  thalweg 2.38e-14  floodplain 6.86e-15  width 1.42e-13
+  Y       it   45/  45  parts  13/ 13  sec    2.8/   3.1  depth 4.07e-13  thalweg 5.65e-14  floodplain 9.17e-15  width 6.94e-13
+time 27 s

@@ -1,0 +1,3 @@
+gravel 20 steps in 20 parts, 0.7 s; equal to the bit: True; largest difference thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m
+sand   20 steps in 22 parts, 6.1 s; equal to the bit: True; largest difference thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m
+Y      10 steps in 13 parts, 2.0 s; equal to the bit: True; largest difference thalweg 0.00e+00, floodplain 0.00e+00, width 0.00e+00, depth 0.00e+00 m
