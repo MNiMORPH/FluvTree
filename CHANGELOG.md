@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The face rule "law": the step from the cell above counts by the part of the
+  node's discharge that the cell above carries, Q_u / Q_i, the rest of its
+  weight going to the step to the cell below. Along a reach of one discharge
+  nothing changes (to the bit); where water joins along a reach, the face
+  below a wet cell whose upper neighbor dries stays finite and tends to the
+  face of a head (the load at the face 0.98 of the cell's own at 1e-12 of the
+  discharge above it, against 7,346 times before).
 - **BREAKING: rivers honor their valley width by default.** `GravelBed`,
   `SandBed`, and `DiffusionProcess` take a new argument, `valley_confined`,
   which defaults to `True`: the channel takes its self-formed width until that
@@ -77,6 +84,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Newton's iteration cannot leave. The field is part of the state: a run
   taken up with `resume=True` carries it with `h`; without it the depth is
   taken as the present discharge's.
+- The level offered from below is felt by its Froude number
+  (docs/note-froude-fade; docs/analysis-section-below/NOTES.md). Where a
+  reach ends on a water level (a level given at base level; with
+  `junction="level"`, the trunk's water surface below each tributary), the
+  section at its lower end feels the energy head E(h_L) - integral of
+  (w(x) - x) dh over the range of depth above the offered depth h_L in which
+  x = dE/dh < delta, and its friction slope is read at h_L + the integral of
+  (1 - dw/dx) dh: in a rectangular channel at delta = 0, E(max(h_L, h_c)) at
+  max(h_L, h_c), so that a level below critical depth is met by a control at
+  critical depth and no longer drowns the reach (a tributary of 1.6 m2/s
+  above a trunk 0.392 m deep feels 0.959 m, against 1.241 m before). The
+  note's smoothing is the new argument
+  `EvolvingChannelSolver(fade_width=delta)` (default 0, the ideal form;
+  w = (x + delta)**2 / (4 delta) inside the band |x| < delta). Results change
+  only where the offered depth is below the subcritical branch (or in the
+  band).
 - One source and sink of bed material for every long-profile solver, held on
   the network: the segment fields `source` (a rate of rise of the whole valley
   floor [m/s], the field the older solvers already read), `channel_source`
