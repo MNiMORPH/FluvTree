@@ -21,6 +21,9 @@ import pytest
 import fluvtree as ft
 from fluvtree.common.rates import elevation_rate
 from fluvtree.processes import build_network
+from fluvtree.solvers import FiniteVolumeSolver
+from fluvtree.solvers.base import UnusedSourceWarning
+from fluvtree.solvers.diffusion import DiffusionSolver
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 from test_evolving_channel import GRAVEL, K_W_FAST, YR, _net
 
@@ -241,3 +244,38 @@ def test_the_jacobian_holds_the_sources(case):
      "channel and floodplain": lambda: (net.set_channel_source(big),
                                         net.set_floodplain_source(-0.5 * big))}[case]()
     assert _source_jacobian_miss(s, s._read_sources(source_rate=0.5 * big)) < 1e-5
+
+
+# --- the two solvers with one store ------------------------------------------
+
+def _reach():
+    x = np.linspace(0.0, 9000.0, 10)
+    return build_network([[]], [[]], x=[x], z=[0.001 * (10000.0 - x)], Q=[np.full(10, 50.0)],
+                         B=[np.full(10, 200.0)], S0=0.001, x_bl=10000.0, z_bl=0.0)
+
+
+SOLVERS = {"finite-volume": lambda net: FiniteVolumeSolver(net, GRAVEL),
+           "diffusion": lambda net: DiffusionSolver(net, GRAVEL)}
+
+
+@pytest.mark.parametrize("solver", list(SOLVERS))
+def test_sources_for_one_store_are_named_once_and_not_used(solver):
+    beds = []
+    for with_fields in (False, True):
+        net = _reach()
+        net.set_source(U)
+        s = SOLVERS[solver](net)
+        if with_fields:
+            net.set_channel_source(5 * U)
+            net.set_floodplain_source(-5 * U, seg=0)
+            with pytest.warns(UnusedSourceWarning) as told:
+                s.evolve(3, 200 * YR)
+                s.evolve(3, 200 * YR)
+            assert sorted(str(w.message).split("'")[1] for w in told
+                          if w.category is UnusedSourceWarning) == [
+                "channel_source", "floodplain_source"]
+        else:
+            s.evolve(3, 200 * YR)
+            s.evolve(3, 200 * YR)
+        beds.append(np.asarray(net.get_segment_field(0, "z")).copy())
+    assert np.array_equal(beds[0], beds[1])
