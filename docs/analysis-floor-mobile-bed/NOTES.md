@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: COMPLETE
 
 # The stability floor and the fitted friction weight on a mobile bed
 
@@ -201,6 +201,7 @@ wilcock_crowe; none: 60 yr in 415 s; parts 72; failed solves 12 (5 yr: 4, 10 yr:
 wilcock_crowe; floor: 60 yr in 477 s; parts 64; failed solves 5 (5 yr: 4, 10 yr: 4, 20 yr: 5, 40 yr: 5); closings 2; head floodplain 518.0919 m; accepted unconverged 0
 wilcock_crowe; fit: 60 yr in 353 s; parts 71; failed solves 12 (5 yr: 5, 10 yr: 5, 20 yr: 5, 40 yr: 12); closings 2; head floodplain 519.5742 m; accepted unconverged 0
 wilcock_crowe; both: 60 yr in 551 s; parts 71; failed solves 12 (5 yr: 5, 10 yr: 5, 20 yr: 5, 40 yr: 12); closings 2; head floodplain 519.5742 m; accepted unconverged 0
+wong_parker_tapered; floor: 19 yr in 1945 s; parts 48; failed solves 30 (5 yr: 6, 10 yr: 6); closings 10; head floodplain 525.0133 m; accepted unconverged 0
 wong_parker_tapered; none: 20 yr in 1003 s; parts 57; failed solves 36 (5 yr: 12, 10 yr: 12, 20 yr: 36); closings 13; head floodplain 524.8639 m; accepted unconverged 0
 wong_parker_tapered; fit: 20 yr in 439 s; parts 49; failed solves 24 (5 yr: 6, 10 yr: 17, 20 yr: 24); closings 3; head floodplain 528.2791 m; accepted unconverged 0
 wong_parker_tapered; both: 20 yr in 682 s; parts 49; failed solves 24 (5 yr: 6, 10 yr: 17, 20 yr: 24); closings 3; head floodplain 528.2791 m; accepted unconverged 0
@@ -209,7 +210,8 @@ The defaults and "fit" reproduce the record (`analysis-partial-inertia/fill_fitt
 36 / 12 failed, heads 524.8639 / 518.1548 and 528.2791 / 519.5742 m). "both" equals "fit" to the
 digits shown: on 1-km cells with the fitted weight the floor does not act in this case. The floor
 alone (psi = 1/2) halves the failed solves of Wilcock and Crowe (12 to 5) and moves the head by
-0.06 m. The head's distance from the refined answer (about 509.4 m at 20 yr, record) is the open
+0.06 m; under tapered Wong and Parker it reached 19 yr in its 1200-s budget (checked once a year)
+with 30 failed solves (the defaults: 36 at 20 yr) and 10 closings (13). The head's distance from the refined answer (about 509.4 m at 20 yr, record) is the open
 item of the fitted weight on this case, unchanged here.
 
 ## A5, a trial: the offset anchored at the bank height (not in the solver)
@@ -228,7 +230,7 @@ Its cost, measured: the fixed-channel tests with the anchored floor (`-p anchor`
 6 failed (the over-bank case F_banks_fall on 10-m nodes, in every floodplain form: flow over banks
 that fall along the reach, where the anchored offset now differs from node to node);
 test_mixed_regime_flow.py 9 passed; test_solve_flow.py 8 passed. The anchor moves the
-non-cancelling offset from in-bank flow between the ranges to over-bank flow above them. Not built:
+non-canceling offset from in-bank flow between the ranges to over-bank flow above them. Not built:
 which flows should carry the offset is AW's decision (proposal in C).
 
 ## A1 on fine nodes (measured 2026-12-05, solver at 3dc3b05)
@@ -344,3 +346,107 @@ Before (same runs, `cost_before_output.txt`, another sitting): both / none 4.3, 
 fine 5.2 (685 / 131 s; 130 ms a build, now 74 ms). Builds per Jacobian unchanged (2.0 to 5.6): every
 new state needs its table. What remains on fine nodes is one build per call of `_system` (about nine
 per Newton iteration in the line search), each a scan of 241 depths of every node.
+
+## A4. Mobile-bed runs through critical flow with long steps (measured 2026-12-05)
+
+Command: `BUDGET=900 PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/critical_runs.py <case>`
+(cases and columns in the script's header; reach 10 km, steps of 1 yr, NT 10). Outputs:
+`critical_runs_output.txt` (all rows; the uniform and break cases ran at 3dc3b05 with a budget checked
+after each step, the others again at 0c8e65a with a budget also inside a step).
+
+The table is in `critical_runs_output.txt` (columns there). In short, with "ok" the steps done of 10:
+
+| case | none 1000 / 100 / 10 m | both 1000 / 100 / 10 m |
+|---|---|---|
+| held-up-inc (Fr 1.3, supply 0.8) | 10 / 10 / 10, 0 failed solves | 10 / 10 / 10, 0 failed |
+| held-up-agg (Fr 1.3, supply 1.25) | 10 / 10 / 10, 0 | 10 / 10 / 10, 0 |
+| held-break (0.7 above 1.3) | 10 / 10 / 10, 0 | 10 / 10 / 10, 0 |
+| held-jump (1.3 above 0.7, banks 1 m) | 0 / 0 / 0 | 0 / 0 / 0 |
+| held-jump-deep (banks 30 m) | 0 / 0 / 5 (8779 failed) | 0 / 0 / 0 |
+| dyn-up-inc (cobble, Fr 1.37, supply 0.8) | 10 / 10 / 10 (1, 3, 7 failed) | 10 / 10 / 10 (0, 3, 8 failed) |
+| dyn-up-agg (supply 1.25) | 8 (time) / 10 / 0 | 6 / 0 / 0 |
+| dyn-jump (0.04 above 0.01) | 3 (time) / 0 / 0 | 7 / 0 / 0 |
+
+Measurement:
+- Where both run every step (held uniform, held break, dyn-up-inc), the options change the bed by
+  little: the head's change on 10-m nodes -18.0236 against -18.0120 m, 23.5049 against 23.4936 m,
+  -31.6845 against -31.6603 m, -21.1050 against -21.0600 m. The agreement across cell sizes is the
+  same (largest difference from the 10-m run on 1-km nodes 1.25 / 1.51 / 3.30 / 3.29 m with both,
+  1.20 / 1.47 / 3.08 / 3.10 m without; 0.12 to 0.35 m on 100-m nodes either way). The defaults warn
+  of supercritical flow at every step; with both, never. Every step there was one part, both ways,
+  in the held cases.
+- Against the finite-volume solver at normal flow on the same nodes (held uniform and break): 0.51 to
+  0.65 m, the same with and without the options and at every cell size, against bed changes of 16 to
+  46 m; on the 1-km incising run the difference grows from 0.449 m at the head to 0.584 m at the last
+  node (printed by hand: `critical_runs.run('held-up-inc', 1000.0, 'none')`), the mark of the two
+  models' base level (the evolving channel's thalweg one bank height below z_bl) and not of the
+  options. On the break the comparison is not fair within a backwater length of the break (5.7 to
+  34 m), which the 10-km reach dwarfs.
+- Jumps (steep above mild) on a mobile bed do not run, with or without the options. With banks of
+  1 m the held channel below the break fills (bank height 0) in 0.004 to 0.017 yr and the run stops
+  (a held channel is not erased: the open question in FRAME). With banks of 30 m, both, 100-m nodes:
+  after 41 parts (0.003 yr) the bed below the break is a node-to-node sawtooth (rises of 7.7, 14.7,
+  18.5, 19.9, 7.7, 14.7 m in successive cells; ponds of Froude 0.01 between supercritical cells),
+  and no shorter part converges. The supply there is 25 times what the mild reach carries.
+- Aggrading cobble with the width on its law (dyn-up-agg): heads rise by 100 m and more in 6 to
+  10 yr; the defaults complete 10 yr on 100-m nodes and both stop at year 0 there. NOT diagnosed.
+
+## C. Recommendation (2026-12-05)
+
+Measured for the decision:
+1. Cost, after B1, B1b: with both options a mobile-bed run costs 1.2 to 4.2 times the defaults on
+   1- to 2-km nodes (was 4 to 26), and 5.8 times on 10-m nodes where the floor acts (fine_cost:
+   373.8 against 64.6 s for one step of 200 nodes), the table 44 to 77 % of it; zero-discharge
+   network tests take about 10 times longer (2793 to 2881 s against the suite's whole 611 s).
+2. Jacobian: exact with the floor acting, held width and width on its law, plain and scaled.
+3. Tests: with both as defaults 12 of 220 mobile-bed tests and 4 of 429 others fail; none of the
+   remaining failures is a defect of the floor or the fit (two were, both fixed); they read the
+   defaults (pinned numbers; the "without" halves; the options' values), junction rows written by
+   hand, or results that move (filling river head +1.6 m, a pit 0.0038 against 0.002 m, channels
+   formed after an edit 2 against 3). The table of A2 lists each.
+4. Accuracy and robustness: on the runs that complete, both options change beds by 0.01 to 0.05 m in
+   20 to 30 m and silence the supercritical warning; the fill case's failed solves fall (36 to 24,
+   tapered Wong and Parker; Wilcock and Crowe unchanged, 12) but its head moves away from the refined
+   answer (528.28 against 524.86 m, refined about 509.4 at 20 yr: the open item of the fitted weight);
+   the floor alone halves Wilcock and Crowe's failed solves (12 to 5) and leaves the head (518.09
+   against 518.15 m). Jumps on a mobile bed run with neither. Aggrading cobble with its own width:
+   worse with both (0 against 10 yr on 100-m nodes), not diagnosed.
+5. The floor's own open item, larger on a mobile bed than on a fixed one: the offset D of a range of
+   n < mu above the depth. At a bankfull node (most self-formed channels) the range just above the
+   banks gives D = 0.55 m (A3, dyn-jump node 40) and makes the energy row move with the bank height
+   (0.739 per meter against 0.001 without the floor); a step in the section between two nodes moves
+   the depth by up to 0.052 m (10 % of it) on 10-m nodes (A5). Anchoring the offset at the bank
+   height removes it in bank and moves it to flows over the banks (6 fixed-channel tests fail).
+
+Recommendation (interpretation, for AW to decide):
+- `stability_floor=0.1` is NOT yet ready to be the evolving channel's default: item 5 needs AW's
+  decision on where the offset lives before mobile beds lean on it (bankfull nodes sit at the edge
+  of the upper range), and the aggrading-cobble regression (item 4) is undiagnosed. Its cost is now
+  acceptable on coarse nodes (1.2 to 4.2 times) and still high on fine ones (about 6 times).
+- `friction_fit=10/3` is not ready either, for the reason that already held it back: the fill case's
+  head (item 4). On the runs that complete it changes little and costs little (fit alone: 0.6 to 1.4
+  times the defaults' wall time).
+- If they were made defaults, these existing tests change (A2): 12 mobile-bed tests and 4 others,
+  of which 10 need only their expectation restated (pinned numbers, halves that need the options
+  off, the options' values), 3 move (filling river head, pit, channels after an edit), 2 are
+  junction tests of another agent, and 1 is an overflow in `_width_relaxation` at no discharge with
+  the fit (another agent's function).
+
+Proposals (thresholds and choices of mine, each for AW to accept or change):
+- Regula falsi to a bracket of 1e-14 of its upper end; the test's tolerances on the table 1e-10
+  (relative for bounds, meters for E and D).
+- The scan's scale min(hc(b), H + hc(B)).
+- Discarded quadrature points taken at 1 m.
+- Where the floor's offset lives (A5 and C5): at the top (now), at the bank height (anchor.py), or
+  elsewhere; AW's decision.
+- Whether `_supercritical` (the warning, and `_march`'s message) should read the raw specific energy
+  rather than the floored one, now silenced by the floor.
+- Measurement choices: the steep cases of `steep_cases.py` (held: b 100 m, banks 1 m, valley 300 m;
+  dynamic: cobble D 0.3 m, Q 1,000 m3/s, k_w 4.88e-4 m/(Pa s), mild slope 0.01), supplies 0.8 and
+  1.25, 10-km reaches, budgets of 600 and 900 s.
+
+Not done: a table that skips nodes by a cheap bound, reuses the last bounds, or works in eta (the
+scan of 241 depths is now most of a build on fine nodes and remains); the junction, small-discharge
+and sediment-face findings (another agent's functions: the level rule's hand row, channels formed at
+a junction, `_width_relaxation`'s overflow at no discharge with the fit, the sawtooth below a jump);
+the aggrading-cobble regression with both; the anchor in the solver; the defaults (unchanged).
