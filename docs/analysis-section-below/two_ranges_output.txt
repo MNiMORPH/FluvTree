@@ -1,0 +1,25 @@
+
+The note's general form E_felt = E(h_L) - integral from h_L upwards of
+max(-dE/dh, 0) in a section with two ranges of falling specific energy (in
+bank below critical depth, and just over the banks), on the case of
+tests/test_fixed_channel_flow.py, TWO_MILD: Froude 0.9 in bank, banks 1.2 h_c,
+valley 5,000 m, a water level given at base level 1.05 h_c over the thalweg
+(subcritical, in bank). Printed: the bounds and zones of the outlet node's
+section (``_fade_table``: 0 not felt, 1 felt in full), and at the level: E(h_L)
+[m], the energy felt [m], their difference [m], the depth of the section h_s
+[m]; then whether the flow solve without the floor converges from the
+normal depth. Run on a solver that has the general (global) form and on one
+that has the local form (the integral over the range that holds h_L).
+
+Run: PYTHONPATH=src:tests python docs/analysis-section-below/two_ranges.py <label>
+
+global bounds [m] [0.      0.46722 0.56066 0.56097 0.61215     inf] zones [0 1 1 0 1]
+global: h_L 0.49058 m, bank 0.56066 m; E(h_L) 0.702466 m, felt 0.616055 m, difference -8.641e-02 m, h_s 0.54176 m
+global: flow solve without the floor converged: False
+
+(the lines above: the general form, the solver as first built; below: the local form, as committed)
+local bounds [m] [0.      0.46722 0.56066 0.56097 0.61215     inf] zones [0 1 1 0 1]
+local: h_L 0.49058 m, bank 0.56066 m; E(h_L) 0.702466 m, felt 0.702466 m, difference 0.000e+00 m, h_s 0.49058 m
+local: flow solve without the floor converged: True
+local: offered 0.56097156 m: felt 0.722929 m (h_s 0.56097 m)
+local: offered 0.56097268 m: felt 0.636518 m (h_s 0.61215 m)

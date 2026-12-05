@@ -1,0 +1,41 @@
+
+Summary of matrix_before.csv and matrix_after.csv (matrix_fade.py): the
+level rule, floor + fit, before this work (6b1a714) and after (fade_width 0).
+
+(1) Counts per ratio and spacing: runs that reach one answer (both starts
+    converge, |h_A - h_B| < 1e-6 m) / of those, far error within the
+    single-reach suite's tolerance (0.05, 0.03, 0.01 on 1,000, 100, 10 m) /
+    runs; largest far and all-node relative depth errors (reach, x [m]) over
+    runs with one answer. Against the stage-rule reference (equal water
+    surface, the tributary's section at the junction at no less than its
+    critical depth) and the energy-rule reference. Neither is an outside
+    model (docs/analysis-confluence-flow/confluence_cases.py).
+(2) The named junction errors, before and after, stage-rule reference:
+    depth of the reach's last node (trunk: first node) [m], solver and
+    reference, and the reach's all-node error:
+      F1  sub+sub>sup_4:1, 100 m, tributary 2 (0.4 m2/s above a steep trunk)
+      F2  sup+sup>sup_4:1, 10 m, trunk's first node and tributary 1
+      F3  sub+sub>sub_4:1, 10 m, tributary 1 (1.6 m2/s, the choke)
+      shallow trunk  sub+sub>sup_4:1, 100 and 10 m, tributary 1 (the trunk,
+          0.392 m, below its critical depth 0.639 m)
+
+Run: python docs/analysis-section-below/summarize_matrix.py
+
+(1)
+  vs stage  before 1:1  dx 1000: 64/64/64 far 0.0099 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx  100: 64/64/64 far 0.0001 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx   10: 64/64/64 far 0.0000 all 0.1921 (sub+sub>sm_1:1, m, 14990)
+  vs stage  before 4:1  dx 1000: 64/64/64 far 0.0426 all 0.2955 (sup+sub>sup_4:1, m, 10000) | dx  100: 64/64/64 far 0.0046 all 0.3263 (sub+sub>sup_4:1, t1, 9900) | dx   10: 64/64/64 far 0.0012 all 0.5496 (sup+sub>sup_4:1, t1, 9990)
+  vs stage  after  1:1  dx 1000: 64/64/64 far 0.0099 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx  100: 64/64/64 far 0.0001 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx   10: 64/64/64 far 0.0000 all 0.1921 (sub+sub>sm_1:1, m, 14990)
+  vs stage  after  4:1  dx 1000: 64/64/64 far 0.0148 all 0.2955 (sup+sub>sup_4:1, m, 10000) | dx  100: 64/64/64 far 0.0012 all 0.2955 (sup+sub>sup_4:1, m, 10000) | dx   10: 64/64/64 far 0.0001 all 0.2955 (sup+sub>sup_4:1, m, 10000)
+  vs energy before 1:1  dx 1000: 64/64/64 far 0.0099 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx  100: 64/64/64 far 0.0001 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx   10: 64/64/64 far 0.0000 all 0.1921 (sub+sub>sm_1:1, m, 14990)
+  vs energy before 4:1  dx 1000: 64/64/64 far 0.0426 all 0.3481 (sup+sub>sup_4:1, m, 10000) | dx  100: 64/64/64 far 0.0046 all 0.3481 (sup+sub>sup_4:1, m, 10000) | dx   10: 64/64/64 far 0.0012 all 0.5496 (sup+sub>sup_4:1, t1, 9990)
+  vs energy after  1:1  dx 1000: 64/64/64 far 0.0099 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx  100: 64/64/64 far 0.0001 all 0.1605 (sub+sub>sup_1:1, m, 10000) | dx   10: 64/64/64 far 0.0000 all 0.1921 (sub+sub>sm_1:1, m, 14990)
+  vs energy after  4:1  dx 1000: 64/64/64 far 0.0148 all 0.3481 (sup+sub>sup_4:1, m, 10000) | dx  100: 64/64/64 far 0.0012 all 0.3481 (sup+sub>sup_4:1, m, 10000) | dx   10: 64/64/64 far 0.0001 all 0.5160 (sub+sup>sup_4:1, t2, 9990)
+
+(2) stage-rule reference
+  F1       sub+sub>sup_4:1  dx  100 t2 | before: end 0.402885 m (ref 0.406313), all-node 0.0084, far 0.0000 | after: end 0.402885 m (ref 0.406313), all-node 0.0084, far 0.0000
+  F2       sup+sup>sup_4:1  dx   10 m  | before: end 0.392243 m (ref 0.302761), all-node 0.2955, far 0.0000 | after: end 0.392243 m (ref 0.302761), all-node 0.2955, far 0.0000
+  F2       sup+sup>sup_4:1  dx   10 t1 | before: end 0.831463 m (ref 0.536581), all-node 0.5496, far 0.0000 | after: end 0.497461 m (ref 0.536581), all-node 0.0729, far 0.0000
+  F3       sub+sub>sub_4:1  dx   10 t1 | before: end 0.814513 m (ref 0.812374), all-node 0.0026, far 0.0000 | after: end 0.814513 m (ref 0.812374), all-node 0.0026, far 0.0000
+  shallow  sub+sub>sup_4:1  dx  100 t1 | before: end 1.271175 m (ref 0.958424), all-node 0.3263, far 0.0046 | after: end 1.051209 m (ref 0.958424), all-node 0.0968, far 0.0006
+  shallow  sub+sub>sup_4:1  dx   10 t1 | before: end 1.052715 m (ref 0.792978), all-node 0.3276, far 0.0012 | after: end 0.811253 m (ref 0.792978), all-node 0.0230, far 0.0000
+  shallow  sub+sub>sup_4:1  dx 1000 t1 | before: end 1.057784 m (ref 1.014568), all-node 0.0426, far 0.0426 | after: end 1.025524 m (ref 1.014568), all-node 0.0108, far 0.0108
