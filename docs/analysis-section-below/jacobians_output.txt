@@ -1,7 +1,7 @@
 
 Jacobians of the flow rows (``_energy_rows``) and of the coupled system
 (``_system`` through ``_reduced``, widths on their own law) against central
-differences, with junction="level" and the Froude fade (fade_width 0, the
+differences, with junction="level" and the Froude fade (froude_fade_width 0, the
 ideal form, and 0.1), in and near the band, with and without the floor
 (stability_floor 0.1) and the fitted weight (friction_fit 10/3), in both
 hydraulics forms ("plain", "scaled").

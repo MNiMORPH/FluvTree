@@ -1,6 +1,6 @@
 
 Summary of matrix_before.csv and matrix_after.csv (matrix_fade.py): the
-level rule, floor + fit, before this work (6b1a714) and after (fade_width 0).
+level rule, floor + fit, before this work (6b1a714) and after (froude_fade_width 0).
 
 (1) Counts per ratio and spacing: runs that reach one answer (both starts
     converge, |h_A - h_B| < 1e-6 m) / of those, far error within the

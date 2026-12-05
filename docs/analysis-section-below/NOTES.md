@@ -8,7 +8,7 @@ docs/analysis-section-below/<script>`. "Before" numbers come from a copy of 6b1a
 in the session scratchpad, run the same way from its own root.
 
 ## Commits (branch feature/junctions, local)
-- f0faf26 Froude fade at base level and below a tributary's end (`fade_width`), with tests.
+- f0faf26 Froude fade at base level and below a tributary's end (`froude_fade_width`), with tests.
 - efad04b The face below a tributary's end carrying the section below it (reverted by 33d1c38).
 - f479e4f Face rule "law": the step from the cell above by its share of the discharge (Term 3).
 - 33d1c38 Revert of efad04b (ill-posed on a mobile bed, see below).
@@ -16,13 +16,13 @@ in the session scratchpad, run the same way from its own root.
 
 ## Design (as built)
 
-### The fade (`fade_width`, `_fade_weight`, `_fade_table`, `_felt`, `_energy_raw`)
+### The fade (`froude_fade_width`, `_fade_weight`, `_fade_table`, `_felt`, `_energy_raw`)
 
 A level offered from below gives the section at a reach's lower end the depth h_L. With E the
 section's specific energy (all of its velocity head) and x = dE/dh (1 - Fr^2 in a rectangle):
 
     E_felt(h_L) = E(h_L) - integral over [h_L, top] of (w(x) - x) dh
-    w(x) = max(x, 0)                                  (fade_width delta = 0, the default)
+    w(x) = max(x, 0)                                  (froude_fade_width delta = 0, the default)
     w(x) = (x + delta)^2 / (4 delta) for |x| < delta, as at 0 outside   (delta > 0)
 
 so dE_felt/dh_L = w(x(h_L)): continuous in value and slope. At delta = 0 the integrand is
@@ -77,7 +77,7 @@ E_felt - E(h_s) (zero in a rectangle at delta = 0).
   new Jacobian terms.
 
 ## Proposals (choices of mine, one line each)
-- Name and default: `fade_width=0.0`; allowed 0 <= fade_width < 1 (at 1 the band reaches Fr = 0).
+- Name and default: `froude_fade_width=0.0`; allowed 0 <= froude_fade_width < 1 (at 1 the band reaches Fr = 0).
 - The friction depth h_s by the integral of 1 - dw/dx (above).
 - Grid of the fade table: 0.05 to 20 critical depths, 241 points, 60 bisections (as `_floor_table`).
 - Finite-difference steps: 1e-7 of the depth, forward (as `_section_with_partials`).
@@ -98,12 +98,12 @@ E_felt - E(h_s) (zero in a rectangle at delta = 0).
 
 ### The fade itself (`fade_check.py` -> `fade_check_output.txt`)
 Against the note's closed form for a rectangle (scipy quad), tributary 0's section (q 1.6 m2/s,
-h_c 0.639142 m, E_c 0.958713 m), fade_width 0, 0.1, 0.3, both hydraulics forms, h_L from 0.4 to
+h_c 0.639142 m, E_c 0.958713 m), froude_fade_width 0, 0.1, 0.3, both hydraulics forms, h_L from 0.4 to
 2 h_c: largest |solver - closed form| 8.0e-13 m; dE_felt/dh_L by central difference equals w(x) to
 the printed 6 digits on both sides of the band; across 0.9 to 1.1 h_c in steps of 1e-4 h_c the
 slope changes by at most 3.00e-04 per step (curvature 3/h_c times the step: no jump in value or
 slope). The note's example, trunk at 0.392 m: E(0.392) 1.2416 m, felt 0.9587 m at h_s 0.6391 m
-(fade_width 0; 0.9584 at 0.1, 0.9555 at 0.3: lower by delta^2 h_c / 18 = 3.6e-4 and 3.2e-3 m).
+(froude_fade_width 0; 0.9584 at 0.1, 0.9555 at 0.3: lower by delta^2 h_c / 18 = 3.6e-4 and 3.2e-3 m).
 
 ### Two ranges: the note's general form is ill-posed (`two_ranges.py` -> `two_ranges_output.txt`)
 TWO_MILD of tests/test_fixed_channel_flow.py (Froude 0.9 in bank, banks 1.2 h_c, valley 5,000 m,
@@ -124,7 +124,7 @@ cancels within a reach of one section (not built: it puts the fade on every node
 
 ### The confluence matrix (`matrix_fade.py before|after`, `summarize_matrix.py` -> `summary_matrix_output.txt`)
 junction="level", floor + fit, 64 regime combinations x 2 ratios x 3 spacings, two starts each;
-"before" on the copy of 6b1a714, "after" on this branch (fade_width 0). References: the stage rule
+"before" on the copy of 6b1a714, "after" on this branch (froude_fade_width 0). References: the stage rule
 (which already holds the tributary's junction section at no less than its critical depth:
 `ref_checks_fade.py` -> `ref_checks_fade_output.txt`: sub+sub>sup_4:1, reference trunk depth at
 its first node 0.4672 m, tributary 1's h_c 0.6391 m, junction depth 0.6391 m, its last reference
@@ -189,7 +189,7 @@ zero-discharge notes) because with q = 0 that slope no longer enters.
 flow rows are unchanged by the revert)
 `_energy_rows` (every column) and `_system` through `_reduced` (z_t, z_f, h of the last two nodes of
 each tributary and the first two of the trunk) against central differences, junction="level",
-fade_width 0 and 0.1, none / floor / fit / floor+fit, plain and scaled: on the gravel Y 4:1
+froude_fade_width 0 and 0.1, none / floor / fit / floor+fit, plain and scaled: on the gravel Y 4:1
 (width held) with the trunk's first node at 0.6, 0.98, 1.03 and 1.5 of tributary 0's critical depth
 (below, in, in and above the band of 0.1), and on the sand Y (width on its law) at 0.9, 0.98, 1.5.
 Largest |J - C| / largest |C| over 112 lines: energy rows 2.3e-06; coupled system 3.6e-06 (gravel Y),
@@ -270,7 +270,7 @@ Each reads the quantity its change acts on:
   and 2 at f = 1e-6, and the same at 1e-12 as at 0 (rel 1e-6).
 Bites, each commit's tests run on the code before it (copies in the scratchpad): the fade's tests on
 6b1a714: 9 of 9 fail (the two row tests by value: rows 21.61 m (junction) and 0.792 m (outlet)
-against 1e-9; the others for want of `fade_width`/`_felt`); the face and coupled-Jacobian tests on
+against 1e-9; the others for want of `froude_fade_width`/`_felt`); the face and coupled-Jacobian tests on
 the fade commit: 4 of 4 fail; the Term 3 test on the face commit: fails.
 Changed existing test: `test_identical_tributaries_give_the_energy_rule` (test_junction_level.py)
 now uses a subcritical trunk (sub+sub>sub): with the trunk supercritical at its first node

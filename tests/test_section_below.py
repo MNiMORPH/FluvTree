@@ -4,7 +4,7 @@ docs/analysis-section-below/NOTES.md). A level offered from below (a water
 level given at base level; with ``junction="level"``, the trunk's water
 surface below a tributary) is felt by the section at the reach's lower end
 as E_felt(h_L) = E(h_L) - integral from h_L upwards of (w(x) - x) dh, x =
-dE/dh: at ``fade_width`` 0, E(max(h_L, h_c)) in a rectangular channel, its
+dE/dh: at ``froude_fade_width`` 0, E(max(h_L, h_c)) in a rectangular channel, its
 friction slope at max(h_L, h_c); with a width delta, w = (x + delta)**2 /
 (4 delta) inside the band.
 
@@ -50,7 +50,7 @@ def _closed(hL, delta):
 def test_the_energy_head_felt_is_the_notes(form, delta):
     # read: E_felt of tributary 0's section against the depth offered, below,
     # in and above the band, and its slope against w(x)
-    s = TJ._solver("sub", "sub", "sup", 1000.0, "level", hydraulics_form=form, fade_width=delta)
+    s = TJ._solver("sub", "sub", "sup", 1000.0, "level", hydraulics_form=form, froude_fade_width=delta)
     sec = (np.array([30.0]), np.array([B0]), np.array([Q0]), np.array([3.0 * B0]))
     hc = (q0 * q0 / C.G) ** (1 / 3.0)
     for r in (0.613, 0.98, 1.0, 1.03, 1.2):
@@ -124,7 +124,7 @@ def test_a_water_level_below_critical_at_base_level_is_felt_at_critical_depth(fo
 def test_the_width_of_the_fade_is_checked():
     for bad in (-0.1, 1.0):
         with pytest.raises(ValueError):
-            TJ._solver("sub", "sub", "sub", 1000.0, "level", fade_width=bad)
+            TJ._solver("sub", "sub", "sub", 1000.0, "level", froude_fade_width=bad)
 
 
 def test_the_face_below_a_cell_whose_upper_neighbor_dries_is_finite():

@@ -61,9 +61,9 @@ for form in ("plain", "scaled"):
     for dl in (0.0, 0.1, 0.3):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            s = TJ._solver("sub", "sub", "sup", 1000.0, "level", hydraulics_form=form, fade_width=dl)
+            s = TJ._solver("sub", "sub", "sup", 1000.0, "level", hydraulics_form=form, froude_fade_width=dl)
         felt = lambda h: s._felt(np.array([h]), Hp, b, Q, B)
-        print("\nform %s, fade_width %.1f, h_c %.6f m, E_c %.6f m" % (form, dl, hc, E(hc)))
+        print("\nform %s, froude_fade_width %.1f, h_c %.6f m, E_c %.6f m" % (form, dl, hc, E(hc)))
         print("%8s %7s %10s %12s %12s %10s %10s %10s %9s" % ("h_L", "Fr^2", "E(h_L)", "E_felt", "closed",
                                                               "diff", "dE/dh_L", "w(x)", "h_s"))
         for r in (0.4, 0.613, 0.8, 0.95, 0.98, 0.995, 1.0, 1.005, 1.02, 1.05, 1.1, 1.2, 1.5, 2.0):
