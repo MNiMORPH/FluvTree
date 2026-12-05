@@ -172,3 +172,31 @@ def test_at_no_discharge_the_floors_drop_is_zero_and_computes_nothing_undefined(
                                  np.maximum(H, 0.0), s.b, 0.1)
     assert under[Q > 0].all() and not under[Q == 0].any()       # the floor acts beside them
     assert np.all(D[Q == 0] == 0.0) and np.all(sec["E"][Q == 0] == 0.0)
+
+
+def test_a_cell_with_no_banks_has_one_floor_whatever_width_it_carries():
+    # A cell with no channel is one layer, and the width it carries is a label
+    # (test_dynamic_runs.py). Bank height zero: the section is the valley at
+    # one depth. The floor, which scans depths about a critical depth, must
+    # find the range of n < mu of that section whatever the label: a label of
+    # 1e-5 m once put the scan at 1,490 m and more (the critical depth of a
+    # channel 1e-5 m wide), and the floor did not act there.
+    s = _solver("U_Fr1.3", 10.0)
+    s._friction_fit = None                     # psi = 1/2: n = dE/dh, below zero above critical flow
+    Hp = np.maximum(s.z_f - s.z_t, 0.0)
+    Hp[:5] = 0.0
+    B = s._Bn
+    h = s.h.copy()
+    h[:5] = 0.8 * ((C.Q0 / B[0]) ** 2 / C.G) ** (1.0 / 3.0)      # supercritical over the valley
+    out = []
+    for label in (1e-5, s.b[0], 0.98 * B[0]):
+        b = s.b.copy()
+        b[:5] = label
+        s._floor_key = None
+        E = s._floor_raw(h, Hp, b)[0]
+        D, under = s._floor_drop(h, E, Hp, b, 0.1)
+        out.append((E[:5], D[:5], under[:5]))
+    for E, D, under in out:
+        assert under.all()                                         # the floor acts there
+        assert np.allclose(E, out[1][0], rtol=0, atol=1e-13)
+        assert np.allclose(D, out[1][1], rtol=0, atol=1e-11)
