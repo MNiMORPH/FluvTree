@@ -70,6 +70,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Added
+- One source and sink of bed material for every long-profile solver, held on
+  the network: the segment fields `source` (a rate of rise of the whole valley
+  floor [m/s], the field the older solvers already read), `channel_source`
+  and `floodplain_source` (the thalweg alone, the floodplain alone) and
+  `source_channel_fraction` (the share of `source` that goes to the channel;
+  absent, it is shared by width and both surfaces rise alike), written by
+  `RiverNetwork.set_source(rate, seg=None, channel_fraction=None)`,
+  `set_channel_source` and `set_floodplain_source`, and read before every
+  step. `fluvtree.common.rates.elevation_rate` turns a volume rate of grains
+  into a rate of rise. The evolving channel solves them inside its step, in
+  the balance of the whole cell and in that of the floodplain, with their
+  partials in the Jacobian; `EvolvingChannelSolver.source_volume_rate()` is
+  what they bring, so that the stored bed material changes by supplied -
+  leaving + that. `EvolvingChannel` takes `uplift` and `source_sink` as
+  `GravelBed` does (shared by width; not written to the network). The
+  finite-volume and diffusion solvers keep `source`, `uplift` and
+  `source_sink` as they were (results identical to the bit); they have one
+  store, so `channel_source` and `floodplain_source` raise an
+  `UnusedSourceWarning` once and are not used; a change of their static
+  source between steps restarts BDF2, as a change of discharge does.
 - A sediment supply of each channel head: the node field `Q_s_0` [m3/s],
   written by `RiverNetwork.set_Q_s_0(Q_s_0, head=None)` (one head segment, or
   every head), which also removes that head's slope `S0`, so that the head
