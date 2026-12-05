@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The face rule "law": the step from the cell above counts by the part of the
+  node's discharge that the cell above carries, Q_u / Q_i, the rest of its
+  weight going to the step to the cell below. Along a reach of one discharge
+  nothing changes (to the bit); where water joins along a reach, the face
+  below a wet cell whose upper neighbor dries stays finite and tends to the
+  face of a head (the load at the face 0.98 of the cell's own at 1e-12 of the
+  discharge above it, against 7,346 times before).
 - **BREAKING: rivers honor their valley width by default.** `GravelBed`,
   `SandBed`, and `DiffusionProcess` take a new argument, `valley_confined`,
   which defaults to `True`: the channel takes its self-formed width until that

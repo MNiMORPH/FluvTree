@@ -215,3 +215,37 @@ def test_jacobian_of_the_coupled_system_where_the_trunk_is_shallow(kw, monkeypat
     monkeypatch.setattr(EvolvingChannelSolver, "_end_cells", bare)
     s, x = _sand_y(**kw)
     assert _coupled_miss(s, x) > 1e-2
+
+
+def test_the_face_below_a_cell_whose_upper_neighbor_dries_is_finite():
+    # read: the channel's load at the face below node 5 of a gravel reach
+    # (tests/test_evolving_channel.py's, after one step of 50 yr) over node
+    # 5's own, with the nodes above it at f times the discharge (water
+    # joining along the reach), the flow solved on that bed. The ratio
+    # carried from the cell above would grow without bound as f falls (285
+    # and 7,346 times the cell's own at f = 1e-6 and 1e-12); counted by the
+    # part of the discharge that cell carries, the face goes to its form at a
+    # head, the same at f = 0 as in the limit
+    import test_evolving_channel as E
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s0 = EvolvingChannelSolver(E._net(2.0), E.GRAVEL, Xi=0.1, k_w=E.K_W_FAST)
+        s0.evolve(1, 50 * E.YR)
+    i, ratio = 5, {}
+    for f in (1e-6, 1e-12, 0.0):
+        net = E._net(2.0)
+        for name in ("z", "thalweg", "b", "h"):
+            net.set_segment_field(0, name, np.asarray(s0.network.get_segment_field(0, name)).copy())
+        Q = np.full(s0._n, float(s0._Qn[0]))
+        Q[:i] *= f
+        net.set_segment_field(0, "Q", Q)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            s = EvolvingChannelSolver(net, E.GRAVEL, Xi=0.1, k_w=E.K_W_FAST, resume=True)
+            h, ok = s._flow_only(tol=1e-13, max_iter=400)
+        assert ok
+        H = s.z_f - s.z_t
+        sec = s._section(h, H, s.b)
+        ratio[f] = s._faces(h, H, s.b, sec, None)[0]["Qc"][i] / sec["Qc"][i]
+    assert 0.5 < ratio[1e-6] < 2.0
+    assert ratio[1e-12] == pytest.approx(ratio[0.0], rel=1e-6)
