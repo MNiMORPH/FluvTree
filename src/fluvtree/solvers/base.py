@@ -243,11 +243,12 @@ class LongProfileSolver(object):
             self.network.set_segment_field(s, "z", Z[si].copy())
         self._z_written = np.concatenate([np.asarray(z, float) for z in Z])
 
-    def _restart_where_changed(self, Z):
+    def _restart_where_changed(self, Z, forcing=None):
         """Before a step, after the network has been read: where anything the
         solver reads from it has changed since its last step (the discharge,
         the valley width or a head's boundary, base level in x or z, the
-        water surface at base level), or the bed ``Z`` is not the one it last
+        water surface at base level, the static source ``forcing`` [m/s], one
+        value per node), or the bed ``Z`` is not the one it last
         wrote (another process has changed it), the bed of the step before
         last is not the history of the problem now solved. The history is
         then dropped, and the next step is the self-starting first-order
@@ -257,7 +258,8 @@ class LongProfileSolver(object):
             level = self.network.get_node_field(self._outlet_node, "water_surface_bl")
         except KeyError:
             level = None
-        read = (self._reach_read, self.x_bl, self.z_bl, level)
+        read = (self._reach_read, self.x_bl, self.z_bl, level,
+                None if forcing is None else np.asarray(forcing, float).tobytes())
         if self._zold2 is not None and (
                 read != self._read_at_step or self._z_written is None
                 or not np.array_equal(np.concatenate(Z), self._z_written)):
@@ -268,6 +270,11 @@ class LongProfileSolver(object):
         """A flat node array as a list of per-segment arrays."""
         return [flat[self._starts[si]:self._starts[si] + self._lengths[si]]
                 for si in range(len(self._segs))]
+
+    def _flat_rate(self, rates):
+        """One array over every node from one value or array per segment."""
+        return np.concatenate([np.zeros(L) + np.asarray(r, float)
+                               for L, r in zip(self._lengths, rates)])
 
     def _name_unused_sources(self):
         """Warn, once for each, where the network carries ``channel_source``
