@@ -1,0 +1,20 @@
+source U                         thalweg rise / (U T): min 0.99999999999994316 max 1.0000000000002274
+                                 floodplain rise / (U T): min 0.99999999999994316 max 1.0000000000002274
+                                 width change max |db| 0 m; substeps 1
+source U, channel_fraction 1     thalweg rise / (U T): min 4.8370769972801497 max 4.8370769972802918
+                                 floodplain rise / (U T): min 0 max 0
+                                 width change max |db| 0 m; substeps 1
+                                 thalweg / (U T B / b): max |ratio - 1| 2.2e-14
+source U, channel_fraction 0.3   thalweg rise / (U T): min 1.4511230991840307 max 1.4511230991843149
+                                 floodplain rise / (U T): min 0.88243053253705739 max 0.88243053253734161
+                                 width change max |db| 0 m; substeps 1
+                                 thalweg / (U T 0.3 B / b) - 1: 1.79e-13; floodplain / (U T 0.7 B / (B - b)) - 1: 1.8e-13
+channel_source U                 thalweg rise / (U T): min 0.99999999999994316 max 1.0000000000002274
+                                 floodplain rise / (U T): min 0 max 0
+                                 width change max |db| 0 m; substeps 1
+floodplain_source U              thalweg rise / (U T): min 0 max 0
+                                 floodplain rise / (U T): min 0.99999999999994316 max 1.0000000000002274
+                                 width change max |db| 0 m; substeps 1
+floodplain_source -U (sink)      thalweg rise / (U T): min 0 max 0
+                                 floodplain rise / (U T): min -1.0000000000002274 max -0.99999999999994316
+                                 width change max |db| 0 m; substeps 1

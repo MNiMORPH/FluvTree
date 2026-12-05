@@ -1,0 +1,5 @@
+source_rate 0.5 U alone                       miss 2.83e-06 of the largest entry the sources add (0.000312)
+source U, by width                            miss 2.83e-06 of the largest entry the sources add (0.000936)
+source U, channel_fraction 0.8                miss 2.63e-06 of the largest entry the sources add (0.000664)
+channel_source U, floodplain_source -0.5 U    miss 1.51e-06 of the largest entry the sources add (0.00193)
+all four                                      miss 1.51e-06 of the largest entry the sources add (0.00387)

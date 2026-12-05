@@ -1,0 +1,6 @@
+supply 8.474522e-03 m3/s, uplift brings 1.057540e-03 m3/s, valley area 5.125000e+07 m2
+t      1000 yr: outflow 8.685120009e-03, supply + uplift 9.532061756e-03, relative imbalance -8.885e-02, mean slope 0.005005, substeps 1
+t     11000 yr: outflow 9.044890009e-03, supply + uplift 9.532061756e-03, relative imbalance -5.111e-02, mean slope 0.005084, substeps 1
+t    111000 yr: outflow 9.521561124e-03, supply + uplift 9.532061756e-03, relative imbalance -1.102e-03, mean slope 0.005235, substeps 1
+t   1111000 yr: outflow 9.532061754e-03, supply + uplift 9.532061756e-03, relative imbalance -2.218e-10, mean slope 0.005239, substeps 1
+source_volume_rate 1.057539683e-03 against U (1 - lambda_p) area 1.057539683e-03
