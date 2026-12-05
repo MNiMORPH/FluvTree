@@ -334,6 +334,28 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **THREE AGENTS OUT (2026-12-05, night; AW: "Send all of the Opus agents right now, and wish them
+      luck"; his aim: "solve all the remaining major issues ... so I can go on to sediment transport and
+      morphological evolution").** Each in its own worktree and branch, all from 6b1a714:
+      (1) `~/models/FluvTree-junctions`, `feature/junctions`: ONE section below each node for the flow
+      row and the sediment face; the Froude fade (ideal by default, a width as a constructor argument);
+      the face below a tributary's end; the wet-dry face (Term 3); stretch: a supercritical arrival
+      that sets the trunk. Notes `analysis-section-below/NOTES.md`.
+      (2) `~/models/FluvTree-small-discharge`, `feature/small-discharge`: the stall and many parts at
+      small or sharply changed discharge, the start of a solve, the `exp` overflow in the width
+      relaxation, the alternating depths. Notes `analysis-small-discharge/NOTES.md`.
+      (3) `~/models/FluvTree-floor-mobile`, `feature/floor-mobile`: the floor and the fitted weight on
+      mobile beds: cost, behavior of the mobile-bed suite with them on, Jacobian, runs through critical
+      flow, and a recommendation on the defaults (not to change them). Notes
+      `analysis-floor-mobile-bed/NOTES.md`.
+      WHEN EACH REPORTS: review its diff, rerun its suite in its worktree, merge into
+      `feature/dynamic-width` one after another with a merge commit (never squash), rerun the suite
+      on each merge. Decisions I told AW I would take unless he objects (he did not): keep the BDF2
+      restart; a channel source goes on the single surface where a cell has no channel (NOT YET BUILT:
+      mine to do after the merges); the level junction becomes the default once agent 1's version
+      passes the confluence suite. AFTER THESE: morphodynamics, beginning with the three runs known to
+      stall (gravel fill case; fixed width at twice the supply; a held gravel channel widened past its
+      threshold width).
     - SCALED DEPTH MERGED (2026-12-05, merge commit 383dab1; suite on the merge rerun by me: 643 of
       643; the agents' other numbers are theirs). Stage 1: Newton in eta = h / h_ref (always on).
       Stage 2: `EvolvingChannelSolver(hydraulics_form="plain" | "scaled")`, default "plain" unchanged;
