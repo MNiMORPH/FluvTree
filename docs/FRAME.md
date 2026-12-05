@@ -334,6 +334,19 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **ALL THREE AGENTS MERGED (2026-12-05).** `feature/junctions` merged (74287fc; suite 665 passed,
+      0 failed, my run). BUILT: `fade_width` argument (default 0, the ideal fade) for a level felt
+      from below (base level, and the level junction); wet-dry face weighted by the share of
+      discharge (the agent's: face load 0.9808 of the cell's own at 1e-12 and at 0, against 7,346
+      times before). The agent's: shallow-trunk far error 0.33 -> 0.097 (100 m), 0.023 (10 m); F2
+      tributary 0.55 -> 0.073; F2 trunk node unchanged 0.2955. NOT BUILT / OPEN: sediment face
+      below a tributary's end carrying the section below (built, ran away on the sand Y, reverted;
+      the agent recommends the flow's slope alone); supercritical arrival (three options in NOTES);
+      LEVEL RULE NOT READY AS DEFAULT (7 fail, the switched-off-tributary test hangs, undiagnosed);
+      the 10-m mobile Y does not advance under either rule; the bed 1 km above a junction depends
+      on cell size under both rules (0.26 / 0.29 m from 1 to 0.5 km). The agent's proposals for AW:
+      name `fade_width`, the form of h_s, the local integral, face form C.
+      Notes: `docs/analysis-section-below/NOTES.md`. All numbers the agent's unless marked mine.
     - **START AFTER A CHANGE OF DISCHARGE, BUILT (2026-12-05; AW agreed to hold the prior state).**
       Commit 78e355f: segment field `Q_of_h` (name is my proposal), `_take_state` rescales h by
       (Q/Q_of_h)^(3/5). Mine, rerun: first step after a cut to 1e-9, 31 parts not converged ->
