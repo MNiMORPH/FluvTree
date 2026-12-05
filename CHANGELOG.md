@@ -70,6 +70,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Added
+- The level offered from below is felt by its Froude number
+  (docs/note-froude-fade; docs/analysis-section-below/NOTES.md). Where a
+  reach ends on a water level (a level given at base level; with
+  `junction="level"`, the trunk's water surface below each tributary), the
+  section at its lower end feels the energy head E(h_L) - integral of
+  (w(x) - x) dh over the range of depth above the offered depth h_L in which
+  x = dE/dh < delta, and its friction slope is read at h_L + the integral of
+  (1 - dw/dx) dh: in a rectangular channel at delta = 0, E(max(h_L, h_c)) at
+  max(h_L, h_c), so that a level below critical depth is met by a control at
+  critical depth and no longer drowns the reach (a tributary of 1.6 m2/s
+  above a trunk 0.392 m deep feels 0.959 m, against 1.241 m before). The
+  note's smoothing is the new argument
+  `EvolvingChannelSolver(fade_width=delta)` (default 0, the ideal form;
+  w = (x + delta)**2 / (4 delta) inside the band |x| < delta). Results change
+  only where the offered depth is below the subcritical branch (or in the
+  band).
 - One source and sink of bed material for every long-profile solver, held on
   the network: the segment fields `source` (a rate of rise of the whole valley
   floor [m/s], the field the older solvers already read), `channel_source`
