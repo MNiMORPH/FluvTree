@@ -153,3 +153,22 @@ def test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point(name, dx, f
             under, 0.1 * span - (t["E"][rows, k] - E) - g, 0.0)
         assert np.array_equal(D, ref)
     assert acts
+
+
+def test_at_no_discharge_the_floors_drop_is_zero_and_computes_nothing_undefined():
+    # a node with no discharge has depth zero; the floor acts at the nodes
+    # beside it. The quadrature of the drop must not divide by that depth
+    # (its points there are discarded, but a 0 / 0 is still made)
+    s = _solver("U_Fr1.3", 10.0)
+    Q = np.full(s._n, float(C.Q0))
+    Q[:10] = 0.0                                       # the head dry
+    s.network.set_segment_field(0, "Q", Q)
+    s._take_reach()
+    h = np.where(Q == 0, 0.0, s.h)
+    H = s.z_f - s.z_t
+    with np.errstate(all="raise", under="ignore"):
+        sec = s._section(h, H, s.b)
+        D, under = s._floor_drop(h, s._floor_raw(h, np.maximum(H, 0.0), s.b)[0],
+                                 np.maximum(H, 0.0), s.b, 0.1)
+    assert under[Q > 0].all() and not under[Q == 0].any()       # the floor acts beside them
+    assert np.all(D[Q == 0] == 0.0) and np.all(sec["E"][Q == 0] == 0.0)

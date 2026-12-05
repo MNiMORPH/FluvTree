@@ -1202,7 +1202,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if np.any(under):
             span = np.where(under, top - h, 0.0)
             xg, wg = _GAUSS_16                                    # points and weights on (-1, 1)
-            f = self._floor_parts(h[None] + span[None] * 0.5 * (xg[:, None] + 1.0), Hp, b)[1]
+            # the points of a node where the floor does not act are discarded;
+            # they are taken at 1 m, where none is undefined (a node with no
+            # discharge has depth zero, over which n's difference divides)
+            low = np.where(under, h, 1.0)
+            f = self._floor_parts(low[None] + span[None] * 0.5 * (xg[:, None] + 1.0), Hp, b)[1]
             g = 0
             for q in range(xg.size):                              # in the order of the points
                 g = g + 0.5 * wg[q] * f[q]
