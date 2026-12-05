@@ -70,6 +70,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Added
+- `EvolvingChannelSolver(hydraulics_form="scaled")` (also through
+  `EvolvingChannel`): the analytical form of the evolving channel's
+  hydraulics, an option beside the plain form (`"plain"`, the default, which
+  is unchanged). The section is written in the scaled depth `eta = h / h_ref`
+  and `h_ref = (Q / (K b))**(3/5)`, the normal depth of a wide channel of the
+  section's width at a friction slope of one, so that the discharge cancels
+  out of every ratio before anything is evaluated: the friction slope
+  `eta**(-10/3) / kappa**2`, the velocity `K h_ref**(2/3) / (eta (1 + a_f))`,
+  the velocity head `h_ref Fr_ref**2 c_E / (2 eta**2)` with
+  `Fr_ref**2 = K**2 h_ref**(1/3) / g`, the depth at a face, the critical
+  depth and the fitted friction weight's `h / S`, each with a factor of the
+  section's shape (`kappa`, `a_f`, `c_E`) that is exact over the banks and
+  under Debord's drag. Where there is discharge the two forms are the same
+  hydraulics and agree to rounding; where there is none (`h_ref = 0`) these
+  quantities are finite as they stand, and the limits written in at
+  `Q == 0` for them are not needed. The sediment transport, the exchange
+  and its rate, and the energy row of a node with no discharge keep their
+  limits (docs/analysis-scaled-depth/NOTES-analytical-form.md).
 - A sediment supply of each channel head: the node field `Q_s_0` [m3/s],
   written by `RiverNetwork.set_Q_s_0(Q_s_0, head=None)` (one head segment, or
   every head), which also removes that head's slope `S0`, so that the head
