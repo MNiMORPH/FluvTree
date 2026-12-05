@@ -1,0 +1,19 @@
+== on the code of f479e4f (with the face of efad04b), default junction set to level:
+FAILED tests/test_capacity_partition.py::test_jacobian_matches_differences_of_the_residual
+FAILED tests/test_face_sections.py::test_weak_exchange_under_doubled_supply_fills_no_cell_and_leaves_no_alternation
+FAILED tests/test_face_sections.py::test_energy_slopes_are_drops_of_the_energy_line_at_faces_and_at_centers
+FAILED tests/test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[3-200]
+FAILED tests/test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[31-40]
+FAILED tests/test_scaled_depth.py::test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h
+FAILED tests/test_scaled_hydraulics.py::test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one
+FAILED tests/test_flow_after_edit.py::test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds
+all: 645 passed, 12 failed, 0 skipped or expected to fail, in 2585 s (57 files, 104 jobs, 5 workers)
+== on the final code (after the revert), default junction set to level; tests/test_discharge_each_step.py stopped by hand after 2 h 12 min (it had not finished):
+FAILED tests/test_capacity_partition.py::test_jacobian_matches_differences_of_the_residual
+FAILED tests/test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[3-200]
+FAILED tests/test_face_sections.py::test_weak_exchange_under_doubled_supply_fills_no_cell_and_leaves_no_alternation
+FAILED tests/test_face_sections.py::test_energy_slopes_are_drops_of_the_energy_line_at_faces_and_at_centers
+FAILED tests/test_flow_after_edit.py::test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds
+FAILED tests/test_scaled_depth.py::test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h
+FAILED tests/test_scaled_hydraulics.py::test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one
+all: 624 passed, 7 failed, 0 skipped or expected to fail, in 7928 s (57 files, 104 jobs, 5 workers)

@@ -189,14 +189,17 @@ def test_jacobian_of_the_coupled_system_at_a_junction(monkeypatch):
 def test_identical_tributaries_give_the_energy_rule(dx):
     # read: the depths at every node. Equal tributaries (100 m3/s in 100 m)
     # and a trunk of their sum (200 m3/s in 200 m) have one unit discharge:
-    # the section below each tributary is the trunk's per unit width
+    # the section below each tributary is the trunk's per unit width. The
+    # trunk is subcritical at its first node: where it is supercritical
+    # there, the level rule feels it at the tributary's critical depth
+    # (tests/test_section_below.py) and the energy rule does not
     kw = dict(Q=(100.0, 100.0), b=(100.0, 100.0))
-    out = [_solver("sub", "sub", "sup", dx, j, **kw).solve_flow(store=False)["h"]
+    out = [_solver("sub", "sub", "sub", dx, j, **kw).solve_flow(store=False)["h"]
            for j in ("energy", "level")]
     assert np.max(np.abs(out[0] - out[1])) < 1e-12
     # the same depths are reached by the level rule's own terms: the rows of
     # the energy rule's solution under the level rule hold
-    s = _solver("sub", "sub", "sup", dx, "level", stability_floor=0.1,
+    s = _solver("sub", "sub", "sub", dx, "level", stability_floor=0.1,
                 friction_fit=10.0 / 3.0, **kw)
     assert np.max(np.abs(s._energy_rows(s.z_t, s.z_f, out[0], s.b)[0])) < 1e-9
 
