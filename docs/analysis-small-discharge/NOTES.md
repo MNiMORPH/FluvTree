@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: COMPLETE
 
 # Small discharge and sharp changes of discharge in the evolving channel: working notes
 
@@ -296,3 +296,84 @@ start read from the network alone (depth not a flow) breaks (2). Options:
 
 Without one of them the stall stays: 30 to 33 parts, the last under-converged, at
 f <= 1e-6; and a return from 1e-6 fails at once.
+
+## C. The table: six steps after the cut (`parts_table.py`, outputs `before/`)
+
+Baseline source; columns per step: parts / failed solves / Newton iterations summed /
+every part converged / smallest depth in tributary 1 [m] / wall seconds (the machine
+was shared by three agents, load 25 to 70: compare seconds within a row only).
+Command: `bash run_table.sh <base src> before`.
+
+    plain f=1:     1/0/2/True/0.589/0.1  1/0/2  1/0/2  1/0/2  1/0/2  1/0/1
+    plain f=0.5:   20/14/538/True/0.0969/22.6  14/6/159  2/0/7  1/0/4  1/0/4  15/4/124
+    plain f=1e-3:  18/18/712/True/0.00831/32.0  2/0/8  2/1/58  1/0/7  240/243/5714/False, stopped (a)
+    plain f=1e-6:  30/31/1508/False/1.32e-4/35.8  2/0/8  2/1/58  1/0/10  1162/1147/21980/False, stopped (a)
+    plain f=1e-9:  31/33/1620/False/2.09e-6/41.5  2/0/8  2/1/58  1/0/10  1721/1672/30799/True  15/14/916
+    plain f=1e-12: 33/37/1776/False/3.31e-8/46.7  2/0/8  2/1/58  1/0/10  191/200/4740/False, stopped (a)
+    plain f=0:     not recorded: the run was stopped by hand in its fifth step after
+                   3 h 52 min (it prints only at the end); the first step at plain f = 0 is
+                   in docs/analysis-scaled-depth (18 parts, converged)
+    scaled f=1:    as plain
+    scaled f=0.5:  20/14/542/True/0.0969/32.9  14/6/158  2/0/7  1/0/4  1/0/4  15/4/124
+    scaled f=1e-3: 18/18/708/True/0.00831/28.4  2/0/8  2/1/58  1/0/7  291/243/7637/True  29/26/1388
+    scaled f=1e-6: 30/31/1525/False/1.32e-4/56.6  2/0/8  2/1/56  1/0/10  443/407/10090/True  15/14/1009
+    scaled f=1e-9: 31/33/1630/False/2.09e-6/55.2  2/0/8  2/1/58  1/0/10  268/257/7187/False, stopped (a)
+    scaled f=1e-12: 33/37/1782/False/3.31e-8/59.9  2/0/8  2/1/58  1/0/10  191/200/4622/False, stopped (a)
+    scaled f=0:    18/18/705/True/0/64.1  2/0/8  2/1/58  1/0/6  373/335/10004/True  9/7/485
+    (a) "does not converge at any length of step down to 18.9 to 36.6 s, and the flow
+        is supercritical in 1 to 5 cells": the fifth step, section A ("Found on the way")
+
+Sediment budget over the six steps (or to the failure), relative to the change of
+stored volume: 1.1e-8 (f = 1), 1.1e-6 (0.5), 4e-9 to 1.4e-7 (smaller f).
+
+After: the solver's results are unchanged by this branch (the only change to the
+solver is the overflow, below: equal to the bit), so the table after is this table;
+no start was built (section B and the stop).
+
+## D. The overflow, after (`overflow_check.py`, outputs `overflow_check_{write,compare}_output.txt`)
+
+Baseline written under numpy's default errstate, the change compared under
+errstate(all="raise", under="ignore"), both forms: gravel, sand, Y mobile-bed runs
+(20, 20, 10 steps) and parts_table's network cut to 1e-9, 1e-12, 0 (two steps on,
+three off): 12 of 12 runs with no floating-point event, every thalweg, floodplain,
+width and depth equal to the bit (largest |difference| 0.0e+00). Before, the
+six-step runs of section C counted 14 to 2697 overflow events where there were any
+(plain f = 0 in `overflow_diag_plain_f0_output.txt`; the others in `before/`).
+
+Test: `tests/test_small_discharge.py::test_the_width_relaxation_does_not_overflow_near_a_balance`
+(a state captured on its 5-node network, scaled form, f = 1e-12: cell 3 at its
+balance to 1.7e-16 of its width, arg -7.9e3 in the 15 parts after the first). On the
+baseline export it fails: `FloatingPointError: overflow encountered in exp`.
+Full suite with the change: `all: 644 passed, 0 failed` (643 + 1); the golden
+subset is part of it.
+
+Not touched, not met: the line before, `arg = (dt / m) g / gap`, runs under
+errstate(divide, invalid ignore) but not over; a gap of a denormal could overflow it.
+No event there in any run above.
+
+## E. Proposals and open items (each AW's to decide)
+
+- The start after a change of discharge: options (a) to (d) above. Recommendation:
+  (b), the discharge of the depth on the network beside the depth; measured with the
+  same start as (a): the stall at f <= 1e-6 goes (31 parts under-converged to 19
+  converged) and a return from 1e-6 runs (fails at once to 80 parts in 1-yr steps).
+- Proposal held from (d): the gate "an energy row off by more than the step's tol"
+  (no new number).
+- The return in one 20-yr step from f = 0 and 1e-6 still fails with the rescaled start
+  (153 and 219 failed solves, one supercritical cell in tributary 1); with
+  scaled-then-flow it went through from f = 0 in 770 parts (6640 s) and failed from
+  1e-6 (353 failed solves). The bed's answer to the doubled trunk is a shock that the
+  halving of parts follows slowly; with steps of 1 yr every start runs.
+- The return in one 20-yr step with the stability floor on (`FLOOR=0.1 ... return_table.py`,
+  `candidates/return_floor_own_f0_dt20_output.txt`), from f = 0 with the solver's own start:
+
+      form plain  floor 0.1  f 0  dt 20 yr  start last  converged True  parts 165  fail 105  iters 4234
+
+  (without the floor: fails after 149 failed solves). The same from 1e-6, and both with
+  the rescaled start, were stopped by hand after 1 h 32 min without a result.
+- The fifth step after the cut (section A): a deposit at the junction and cells just
+  over bank in tributary 0; for the stability floor's work.
+- The alternation (A.5): the fitted friction weight (`friction_fit`) removes it; the
+  default weight is AW's.
+- The candidate runs "flow" at 1e-6, 1e-9 and "both" at 1e-3 were stopped after their
+  first four steps (only their first step is used above).
