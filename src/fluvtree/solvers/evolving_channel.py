@@ -1766,6 +1766,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             plain = closed[i] | closed[dn] | closed[upc]
             wa = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 - ka), 0.0))
             wb = np.where(plain, 0.0, np.where(one, 0.5 * (1.0 + ka), 1.0))
+            # The step from the cell above counts by the part of the node's
+            # discharge that the cell above carries, q = Q_u / Q_i, the rest
+            # of its weight going to the step to the cell below: 1 along a
+            # reach of one discharge, and towards 0 where the cell above
+            # dries, the limit in which the face is carried as at a head, from
+            # the cell and the cell below (a ratio to a cell whose depth falls
+            # with its discharge has no finite limit; docs/analysis-section-below)
+            Qi = self._Qn[i]
+            qa = np.where(Qi > 0, np.minimum(self._Qn[upc] / np.where(Qi > 0, Qi, 1.0), 1.0), 1.0)
+            wa, wb = wa * qa, wb + wa * (1.0 - qa)
             # With a fitted friction weight psi (``_friction_fit``) the reach
             # of the two neighbors is scaled by 2 (1 - psi) of the reach below
             # the node: all of it where the reach resolves the backwater
