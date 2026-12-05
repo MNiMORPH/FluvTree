@@ -1,0 +1,7 @@
+records: before 1582, after 1587, matched 1582
+unmatched before: 0, after: 5
+matched records equal to the bit in every field: 1582 of 1582
+largest |after - before| of thalweg    0.000e+00 m   at tests/test_base_level_fields.py::test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would|1
+largest |after - before| of floodplain 0.000e+00 m   at tests/test_base_level_fields.py::test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would|1
+largest |after - before| of width      0.000e+00 m   at tests/test_base_level_fields.py::test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would|1
+largest |after - before| of depth      0.000e+00 m   at tests/test_base_level_fields.py::test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would|1
