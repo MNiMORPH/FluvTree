@@ -1,0 +1,73 @@
+
+The energy row of a node with no discharge in the scaled form, taken along
+normal flow: does it have a root?
+
+With h = h_ref eta and h_ref -> 0 at a fixed eta (depth as Q^(3/5), the path
+of normal flow), the specific energy of a node with no discharge is 0, its
+friction slope S_ref a^2 eta^(-10/3) (a reference slope S_ref, here the
+floodplain's slope over the reach below, as ``_depth_scale``), and the standard
+step from node i to the node below, d, reads
+
+    G_i(eta_i) = z_t,i - (z_t,d + E_d) - L [psi S_ref,i eta_i^(-10/3) + (1 - psi) S_d] .
+
+It has a root eta_i = (psi L S_ref,i / D_i)^(3/10) where
+
+    D_i = z_t,i - (z_t,d + E_d) - (1 - psi) L S_d > 0 ,
+
+and none where D_i <= 0: a pool, where the energy level below stands above
+the node's bed (with psi = 1/2, above it less half the reach's friction).
+
+Minimal example 1 (three nodes, no network): node d at depth 0.5 m with
+friction slope 1e-3 (E_d = 0.5 m, the velocity head left out), L = 1,000 m,
+S_ref 1e-3; the bed of node i above d's by 1.5 m (falls), by 0.3 m (below d's
+energy level: pool), by -0.2 m (rises: pool).
+
+Example 2: the network of small_discharge_check.py after two steps on and one
+step with tributary 1 at Q = 0 (plain form), D_i and the root at every node of
+tributary 1 with junction "energy", for psi = 1/2 (no fitted weight) and
+psi = 1 (the fitted weight's limit at a reach whose upper node is dry);
+and the depth that a small discharge gives there (one step at f = 1e-6 from
+the same state): a pool is ponded water, eta = h / h_ref of the order of
+the pond's depth over h_ref.
+
+Columns (example 2)
+  node      index in tributary 1 (19: its last node, above the junction)
+  dz_t      z_t,i - z_t,d [m]
+  E_d       specific energy of the node below [m] (the trunk's first node for 19)
+  D(1/2), eta(1/2), D(1), eta(1)   as above; "pool" where D <= 0
+  h(1e-6)   depth after one step at f = 1e-6 [m]; h_n the normal depth there
+            at the floodplain's slope (Newton's h_ref unrounded) [m]
+
+    PYTHONPATH=src python docs/analysis-scaled-depth/pool_example.py
+
+Example 1: L 1000 m, S_ref 1e-3, node below at E_d = 0.5 m, S_d 1e-3
+  bed of i above d [m]   psi   D [m]      eta root
+       1.5               0.5   +0.500     1.0000
+       1.5               1.0   +1.000     1.0000
+       0.3               0.5   -0.700     pool (no root)
+       0.3               1.0   -0.200     pool (no root)
+      -0.2               0.5   -1.200     pool (no root)
+      -0.2               1.0   -0.700     pool (no root)
+
+Example 2: tributary 1 at Q = 0 after one step off (junction energy)
+  node    dz_t [m]   E_d [m]    D(1/2) [m]  eta(1/2)    D(1) [m]   eta(1)     h(1e-6) [m]  h_n [m]
+     0     4.9557     0.0000     +4.9557  0.8123        +4.9557  1.0001      1.3274e-04  1.494e-04
+     1     4.9672     0.0000     +4.9672  0.8123        +4.9672  1.0001      1.8182e-04  1.490e-04
+     2     4.9765     0.0000     +4.9765  0.8123        +4.9765  1.0001      1.3220e-04  1.487e-04
+     3     4.9837     0.0000     +4.9837  0.8123        +4.9837  1.0001      1.8096e-04  1.485e-04
+     4     4.9888     0.0000     +4.9888  0.8123        +4.9888  1.0000      1.3186e-04  1.483e-04
+     5     4.9925     0.0000     +4.9925  0.8123        +4.9925  1.0000      1.8050e-04  1.482e-04
+     6     4.9950     0.0000     +4.9950  0.8123        +4.9950  1.0000      1.3170e-04  1.481e-04
+     7     4.9967     0.0000     +4.9967  0.8123        +4.9967  1.0000      1.8027e-04  1.481e-04
+     8     4.9979     0.0000     +4.9979  0.8123        +4.9979  1.0000      1.3162e-04  1.481e-04
+     9     4.9986     0.0000     +4.9986  0.8123        +4.9986  1.0000      1.8018e-04  1.480e-04
+    10     4.9991     0.0000     +4.9991  0.8123        +4.9991  1.0000      1.3158e-04  1.480e-04
+    11     4.9994     0.0000     +4.9994  0.8123        +4.9994  1.0000      1.8014e-04  1.480e-04
+    12     4.9996     0.0000     +4.9996  0.8123        +4.9996  1.0000      1.3157e-04  1.480e-04
+    13     4.9998     0.0000     +4.9998  0.8123        +4.9998  1.0000      1.8012e-04  1.480e-04
+    14     4.9999     0.0000     +4.9999  0.8123        +4.9999  1.0000      1.3156e-04  1.480e-04
+    15     4.9999     0.0000     +4.9999  0.8123        +4.9999  1.0000      1.8012e-04  1.480e-04
+    16     4.9999     0.0000     +4.9999  0.8123        +4.9999  1.0000      1.3155e-04  1.480e-04
+    17     5.0000     0.0000     +5.0000  0.8123        +5.0000  1.0000      1.8012e-04  1.480e-04
+    18     5.0000     0.0000     +5.0000  0.8123        +5.0000  1.0000      1.3155e-04  1.480e-04
+    19     4.4538     0.2873     +1.3009  1.2165        +4.1666  1.0562      1.8012e-04  1.480e-04
