@@ -356,6 +356,25 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the sediment faces are the same under either rule. Where the
         tributaries and the trunk have one unit discharge and one section
         per unit width, the two rules are one.
+    hydraulics_form : "plain" or "scaled", optional
+        How the hydraulics of a section are written (AW, 2026-12-05).
+        ``"plain"`` (default): in the depth ``h`` and the discharge ``Q``,
+        the friction slope ``(Q / K_t)**2`` and the velocity ``Q / A``.
+        ``"scaled"``: in the scaled depth ``eta = h / h_ref`` and the
+        reference depth ``h_ref = (Q / (K b))**(3/5)``, the normal depth of
+        a wide channel of the section's width at a friction slope of one,
+        so that the discharge cancels out of every ratio before anything is
+        evaluated: the friction slope ``eta**(-10/3) / kappa**2``, the
+        velocity ``K h_ref**(2/3) / (eta (1 + a_f))``, the velocity head
+        ``h_ref alpha Fr_ref**2 / (2 eta**2 (1 + a_f)**2)`` with
+        ``Fr_ref**2 = K**2 h_ref**(1/3) / g``, ``kappa`` and ``a_f`` the
+        conveyance and area of the section over those of its channel taken
+        wide (each tending to its wide value, 1 and 0, as the depth falls),
+        and likewise the depth at a face, the critical depth and the
+        weight of the fitted friction (``h / S``). For a discharge above
+        zero the two forms are the same hydraulics and agree to rounding;
+        where there is none, ``h_ref = 0`` and every one of these is finite
+        as it stands (docs/analysis-scaled-depth/NOTES-analytical-form.md).
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -415,7 +434,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  floodplain_interaction=None, bank_taper_exponent=None,
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
-                 friction_fit=None, junction="energy"):
+                 friction_fit=None, junction="energy", hydraulics_form="plain"):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -459,6 +478,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if junction not in ("energy", "level"):
             raise ValueError('junction must be "energy" or "level"')
         self.junction = junction
+        if hydraulics_form not in ("plain", "scaled"):
+            raise ValueError('hydraulics_form must be "plain" or "scaled"')
+        self.hydraulics_form = hydraulics_form
         n = self._n
         self._from_reach()
         self._K = closure._resistance_coefficient()
@@ -854,11 +876,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return W, y, A_c, R_c, K_c, A_f, R_f, K_f
 
     def _hydraulics_plain(self, h, Hp, b, Q, B, dry, full):
-        """The hydraulics of the section in the depth and the discharge: the
-        valley's width beside the channel ``W``, the depth over the floodplain
-        ``y``, the hydraulic radii ``R_c`` and ``R_f``, the friction slope ``S``
-        and the slopes ``S_c``, ``S_p`` of the channel's and the floodplain's
-        boundary stress; with ``full`` the
+        """The hydraulics of the section in the depth and the discharge
+        (``hydraulics_form="plain"``): the valley's width beside the channel
+        ``W``, the depth over the floodplain ``y``, the hydraulic radii ``R_c``
+        and ``R_f``, the friction slope ``S`` and the slopes ``S_c``, ``S_p`` of
+        the channel's and the floodplain's boundary stress; with ``full`` the
         velocity head ``head`` (all of it, with the divided section's
         velocity-distribution coefficient), the floodplain's share of the
         conveyance ``phi`` and the velocity ``u``. ``dry``: the nodes with no
@@ -895,14 +917,104 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             out.update(head=head, phi=K_f / Kt_d, u=u)
         return out
 
+    def _reference_depth(self, Q, b):
+        """The reference depth of the scaled form [m]: the normal depth of a
+        wide channel of width ``b`` carrying ``Q`` at a friction slope of one,
+        h_ref = (Q / (K b))**(3/5), so that Q = K b h_ref**(5/3) exactly (the
+        reference slope S_ref = 1 and width w_ref = b; any other pair cancels
+        out of every quantity of the section). Zero where there is no
+        discharge."""
+        return (Q / (self._K * b)) ** 0.6
+
+    def _conveyance_scaled(self, h, Hp, b, B):
+        """The section's shape in the scaled form, each part over that of its
+        channel taken wide: ``rc = R_c / h``, ``rf = R_f / h``, the
+        floodplain's area ``a_f = A_f / (b h)``, and the conveyances
+        ``k_c = K_c / (K b h**(5/3))``, ``k_f = K_f / (K b h**(5/3))`` (after
+        Debord's drag, which is a function of these ratios alone). As the
+        depth falls to zero below the banks rc -> 1, rf, a_f, k_f -> 0 and
+        k_c -> 1, at depth zero as well."""
+        use_R = self.closure.hydraulic_radius
+        W = B - b
+        y = np.maximum(h - Hp, 0.0)
+        wet = y > 0
+        rc = b / (b + 2.0 * np.minimum(h, Hp)) if use_R else np.ones(np.shape(h))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            yh = np.where(wet, y / np.where(wet, h, 1.0), 0.0)          # y / h
+        rf = yh * W / (W + 2.0 * y) if use_R else yh
+        a_f = (W / b) * yh
+        k_c = rc ** (2 / 3.0)
+        k_f = (self._Kfp / self._K) * a_f * rf ** (2 / 3.0)
+        k_c0, k_f0 = k_c, k_f
+        if self.floodplain_interaction == "debord":
+            k_c, k_f = debord_conveyances(k_c, k_f, np.ones(np.shape(a_f)), a_f, rc, rf,
+                                          self._K, self._Kfp)
+        return dict(W=W, y=y, wet=wet, rc=rc, rf=rf, a_f=a_f, k_c=k_c, k_f=k_f,
+                    k_c0=k_c0, k_f0=k_f0)
+
+    def _hydraulics_scaled(self, h, Hp, b, Q, B, dry, full):
+        """The hydraulics of :meth:`_hydraulics_plain` (the same keys) written
+        in the scaled depth eta = h / h_ref, h_ref = (Q / (K b))**(3/5)
+        (:meth:`_reference_depth`; ``hydraulics_form="scaled"``):
+
+            S   = sigma eta**(-10/3) / kappa**2 ,      kappa = k_c + k_f ,
+            u   = u_ref / (eta (1 + a_f)) ,            u_ref = sigma**(1/2) K h_ref**(2/3) ,
+            head = h_ref Fr_ref**2 c_E / (2 eta**2) ,  Fr_ref**2 = sigma K**2 h_ref**(1/3) / g ,
+            c_E = (k_c**3 + k_f**3 / a_f**2) / kappa**3 ,
+            phi = k_f / kappa ,   lam = h / S = h_ref eta**(13/3) kappa**2 ,
+
+        with the shape ratios of :meth:`_conveyance_scaled` and sigma =
+        S_ref (w_ref / b)**2 = 1. The discharge appears in none of them but
+        through h_ref, and h_ref never divides. Where there is no discharge
+        h_ref = 0: eta is taken as 1 and sigma as 0, and each quantity is its
+        limit as it stands (no friction slope, velocity or velocity head;
+        lam = 0, the fitted weight's limit along the flow). ``dry`` is not
+        used. A floodplain with relief (the trial ``_floodplain_relief``) is
+        not written in this form: its hydraulics are the plain form's."""
+        if self._floodplain_relief > 0:
+            return self._hydraulics_plain(h, Hp, b, Q, B, dry, full)
+        c = self._conveyance_scaled(h, Hp, b, B)
+        h_ref = self._reference_depth(Q, b)
+        on = h_ref > 0                         # there is discharge
+        eta = np.where(on, h / np.where(on, h_ref, 1.0), 1.0)
+        sigma = on.astype(float)
+        kap = c["k_c"] + c["k_f"]
+        S_f = sigma * eta ** (-10 / 3.0) / kap ** 2
+        S_c = S_p = S_f
+        if self.floodplain_interaction == "debord":
+            # each part's own mean velocity: the factors of Debord's drag
+            S_c = S_f * (c["k_c"] / c["k_c0"]) ** 2
+            with np.errstate(divide="ignore", invalid="ignore"):
+                S_p = np.where(c["wet"], S_f * (c["k_f"] / np.where(c["wet"], c["k_f0"], 1.0)) ** 2,
+                               S_f)
+        out = dict(W=c["W"], y=c["y"], R_c=h * c["rc"], R_f=h * c["rf"], S=S_f, S_c=S_c,
+                   S_p=S_p, eta=eta, h_ref=h_ref)
+        if full:
+            wet = c["wet"]
+            with np.errstate(divide="ignore", invalid="ignore"):
+                c_E = (c["k_c"] ** 3 + np.where(wet, c["k_f"] ** 3
+                                                / np.where(wet, c["a_f"], 1.0) ** 2, 0.0)) / kap ** 3
+            Fr2 = sigma * self._K ** 2 * h_ref ** (1 / 3.0) / self.g
+            out.update(head=h_ref * Fr2 * c_E / (2.0 * eta ** 2), phi=c["k_f"] / kap,
+                       u=np.sqrt(sigma) * self._K * h_ref ** (2 / 3.0) / (eta * (1.0 + c["a_f"])),
+                       lam=h_ref * eta ** (13 / 3.0) * kap ** 2)
+        return out
+
     def _critical_depth(self, Q, b):
         """Critical depth [m] of a rectangular channel of width ``b`` carrying
-        ``Q``."""
+        ``Q``; in the scaled form h_ref Fr_ref**(2/3) (:meth:`_hydraulics_scaled`),
+        the same depth."""
+        if self.hydraulics_form == "scaled":
+            h_ref = self._reference_depth(Q, b)
+            return h_ref * (self._K ** 2 * h_ref ** (1 / 3.0) / self.g) ** (1 / 3.0)
         return ((Q / b) ** 2 / self.g) ** (1.0 / 3.0)
 
     def _floor_raw(self, h, Hp, b):
         """Specific energy with all of its velocity head, and friction slope."""
         Q, B = self._Qn, self._Bn
+        if self.hydraulics_form == "scaled":
+            hy = self._hydraulics_scaled(h, Hp, b, Q, B, None, True)
+            return h + hy["head"], hy["S"]
         Wd, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
         Kt, A = K_c + K_f, A_c + A_f
         wet = y > 0
@@ -1031,7 +1143,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             dry = dry if dry.any() else None
         B = self._Bn if B is None else B
         Hp = np.maximum(H, 0.0)
-        hy = self._hydraulics_plain(h, Hp, b, Q, B, dry, not only_width)
+        hy = (self._hydraulics_scaled if self.hydraulics_form == "scaled"
+              else self._hydraulics_plain)(h, Hp, b, Q, B, dry, not only_width)
         W, y, R_c, R_f, S_f, S_c, S_p = (hy[k] for k in ("W", "y", "R_c", "R_f", "S", "S_c", "S_p"))
         wet = y > 0
         # (the transport law at no slope is zero; a hydraulic radius of zero is
@@ -1111,7 +1224,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     relax=relax,
                     y=y, dbdt=dbdt, chi=chi, bank_seen=Hb,
                     widening=widening, narrowing=narrowing, phi=hy["phi"],
-                    top=top, lift=lift, share=share, Rc=R_c, Rf=R_f, W=W)
+                    top=top, lift=lift, share=share, Rc=R_c, Rf=R_f, W=W,
+                    **{k: hy[k] for k in ("lam",) if k in hy})    # scaled: h / S
 
     def _least_width(self, H):
         """The least width of a channel with bank height ``H``: twice that height."""
@@ -1211,6 +1325,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         and valley width ``B`` carries ``Q`` at the friction slope ``S``: Newton's
         method in the logarithm of the depth, from ``guess``, and bisection where
         that does not arrive."""
+        if self.hydraulics_form == "scaled":
+            return self._face_depth_scaled(H, b, B, Q, S, guess)
         Hp = np.maximum(H, 0.0)
         target = np.log(Q / np.sqrt(S))
 
@@ -1237,6 +1353,41 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
             x = np.where(bad, 0.5 * (lo + hi), x)
         return np.exp(x)
+
+    def _face_depth_scaled(self, H, b, B, Q, S, guess):
+        """:meth:`_face_depth` in the scaled form: the section carries Q at the
+        friction slope S where eta**(5/3) kappa(eta) = (sigma / S)**(1/2)
+        (:meth:`_hydraulics_scaled`; sigma = 1), solved in x = ln eta by the
+        same Newton's method and bisection, from ``guess / h_ref``. The depth
+        is h_ref eta: zero where there is no discharge."""
+        Hp = np.maximum(H, 0.0)
+        h_ref = self._reference_depth(Q, b)
+        target = -0.5 * np.log(S)
+
+        def f(x):
+            c = self._conveyance_scaled(h_ref * np.exp(x), Hp, b, B)
+            return (5 / 3.0) * x + np.log(c["k_c"] + c["k_f"]) - target
+
+        x0 = np.log(guess / h_ref)
+        x = x0
+        fx = f(x)
+        for _ in range(60):
+            if np.all(np.abs(fx) < 1e-13):
+                break
+            slope = (f(x + 1e-6) - fx) / 1e-6
+            with np.errstate(divide="ignore", invalid="ignore"):
+                step = np.clip(np.nan_to_num(-fx / slope), -2.0, 2.0)
+            x = x + step
+            fx = f(x)
+        bad = ~(np.abs(fx) < 1e-11)
+        if bad.any():                                      # conveyance rises with depth
+            lo, hi = x0 - 14.0, x0 + 14.0
+            for _ in range(100):
+                mid = 0.5 * (lo + hi)
+                up = f(mid) < 0
+                lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+            x = np.where(bad, 0.5 * (lo + hi), x)
+        return h_ref * np.exp(x)
 
     _face_keys = ("Qc", "Qf", "phi", "top", "lift")
 
@@ -1984,8 +2135,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # limit along the flow, zero: h / S at depth and discharge both zero
         # has none in itself)
         dry = self._Qn == 0
-        S = np.where(dry, 1.0, s["S"])
-        lam = np.where(dry, 0.0, h / S)
+        S = s["S"] if "lam" in s else np.where(dry, 1.0, s["S"])
+        lam = s["lam"] if "lam" in s else np.where(dry, 0.0, h / S)     # "lam": the scaled form
         dn = self._down
         below = np.where(dn >= 0, dn, np.arange(self._n))
         psi, dpsi, c_u, c_d = _fitted_pair(lam, S, lam[below], S[below],
@@ -2006,8 +2157,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         L = self._Ldown[o]
         h_b = float(self.water_level) - (self.z_bl - max(H[o], 0.0))
         dry = self._Qn[o] == 0
-        S_o = np.where(dry, 1.0, s["S"][o])
-        psi, dpsi, c_u, _ = _fitted_pair(np.where(dry, 0.0, h[o] / S_o), S_o, h_b / S_b, S_b,
+        S_o = s["S"][o] if "lam" in s else np.where(dry, 1.0, s["S"][o])
+        lam_o = s["lam"][o] if "lam" in s else np.where(dry, 0.0, h[o] / S_o)   # "lam": scaled
+        psi, dpsi, c_u, _ = _fitted_pair(lam_o, S_o, h_b / S_b, S_b,
                                          self._friction_fit * L * 0.5, dry)
         return (L * (1.0 - psi) * (s["S"][o] - S_b), L * (1.0 - psi),
                 -L * (s["S"][o] - S_b) * dpsi * c_u)
@@ -2031,9 +2183,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if fitted is not None:
             psi, dpsi, c_u, c_d, lam, S = fitted
             dry = self._Qn[t] == 0
-            S_v = np.where(dry, 1.0, sv["S"][t])
+            S_v = sv["S"][t] if "lam" in sv else np.where(dry, 1.0, sv["S"][t])
+            lam_v = sv["lam"][t] if "lam" in sv else h[m] / S_v          # "lam": scaled
             psi[t], dpsi[t], c_u[t], c_d[t] = _fitted_pair(
-                lam[t], S[t], h[m] / S_v, S_v, self._friction_fit * self._Ldown[t] * 0.5, dry)
+                lam[t], S[t], lam_v, S_v, self._friction_fit * self._Ldown[t] * 0.5, dry)
         return hv, sv
 
     def _junction_rows(self, zt, h, H, b, s, hv, sv, fitted=None, dS=None, db=None):
@@ -2328,7 +2481,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 "friction_fit=%r)" % (max_iter, stability_floor, friction_fit))
         W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, H, self.b, self._Qn, self._Bn)
         A = A_c + A_f
-        u = self._Qn / A
+        u = (self._hydraulics_scaled(h, H, self.b, self._Qn, self._Bn, None, True)["u"]
+             if self.hydraulics_form == "scaled" else self._Qn / A)
         E, S_f = self._floor_raw(h, H, self.b)
         top = np.where(y > 0, self._Bn, self.b)
         dh = 1e-6 * h
