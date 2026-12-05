@@ -1,0 +1,1 @@
+wong_parker_tapered; both: 20 yr in 682 s; parts 49; failed solves 24 (5 yr: 6, 10 yr: 17, 20 yr: 24); closings 3; head floodplain 528.2791 m; accepted unconverged 0

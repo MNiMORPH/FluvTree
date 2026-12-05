@@ -1,0 +1,8 @@
+FAILED tests/test_fixed_channel_flow.py::test_flow_over_a_rough_floodplain_and_with_debord[10.0-F_banks_fall-rough]
+FAILED tests/test_fixed_channel_flow.py::test_flow_over_a_rough_floodplain_and_with_debord[10.0-F_banks_fall-debord]
+FAILED tests/test_fixed_channel_flow.py::test_flow_over_a_rough_floodplain_and_with_debord[10.0-F_banks_fall-rough_debord]
+6 failed, 180 passed in 320.77s (0:05:20)
+.........                                                                [100%]
+9 passed in 187.90s (0:03:07)
+........                                                                 [100%]
+8 passed in 12.12s
