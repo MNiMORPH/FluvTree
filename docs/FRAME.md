@@ -334,6 +334,17 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **START AFTER A CHANGE OF DISCHARGE, BUILT (2026-12-05; AW agreed to hold the prior state).**
+      Commit 78e355f: segment field `Q_of_h` (name is my proposal), `_take_state` rescales h by
+      (Q/Q_of_h)^(3/5). Mine, rerun: first step after a cut to 1e-9, 31 parts not converged ->
+      19 converged; 1e-6, 30 -> 19. STILL OPEN: the fifth step after the cut stops with "does not
+      converge at any length of step" at both (tributary 0, deposit at the junction, cells just over
+      bank); record in `docs/analysis-small-discharge/NOTES.md`, last section.
+    - **FLOOR'S OFFSET: AW DECIDED "exact in bank" (2026-12-05).** D anchored at the bank height:
+      in-bank flow has no shift from the range above the banks; over-bank flow above it has. NEXT
+      ACTION (mine): build it in the solver from the agent's trial
+      `docs/analysis-floor-mobile-bed/anchor.py`, then bring AW the six fixed-channel over-bank
+      tests that it changes, with their numbers.
     - **TWO OF THREE AGENTS MERGED (2026-12-05).** `feature/small-discharge` and `feature/floor-mobile`
       merged into `feature/dynamic-width` (merge 10070ad; suite 652 passed, 0 failed, run by me).
       The junction agent (a6e1fbda890c26a1f, `~/models/FluvTree-junctions`) is still out.

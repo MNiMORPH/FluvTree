@@ -377,3 +377,22 @@ No event there in any run above.
   default weight is AW's.
 - The candidate runs "flow" at 1e-6, 1e-9 and "both" at 1e-3 were stopped after their
   first four steps (only their first step is used above).
+
+
+## The start, built (2026-12-05, main session, after AW's decision for option (b))
+
+AW: "I agree to hold the additional prior state". Commit 78e355f on `feature/dynamic-width`: the
+segment field `Q_of_h`, written with the depth; `_take_state` starts a step from
+h (Q / Q_of_h)^(3/5) where the two differ. Rerun of `parts_table.py plain <f>` at that commit
+(outputs in `after/`; the `before/` tables are at 6b1a714):
+
+| f | step 1 before (parts / fail / iters / converged) | step 1 after |
+|---|---|---|
+| 1e-9 | 31 / 33 / 1620 / False | 19 / 19 / 625 / True |
+| 1e-6 | 30 / 31 / 1508 / False | 19 / 19 / 546 / True |
+
+Steps 2 to 4 are as before. Step 5 is NOT cured and is not the start's to cure: at 1e-6 it stops
+with the same error as before (after 458 parts in 356 s, against 1162 parts in 5631 s); at 1e-9 it
+now stops with that error after 315 parts in 370 s, where before it got through in 1721 parts and
+7708 s. This is the step-5 finding above (tributary 0, a deposit at the junction, cells just over
+bank). Open.
