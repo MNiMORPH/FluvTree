@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- `EvolvingChannelSolver`, with `stability_floor`: the floor's offset of the
+  specific energy is zero at each node's depth of the solve before (at the
+  top of its range where that depth lay in a range that the floor acts on),
+  and no longer zero above every range. Flow outside the floor's ranges then
+  has the energy of the solve without the floor: across a step in bank height
+  on 10-m nodes the depth error falls from 0.103 to 0.0055, the error without
+  the floor. A solve of the flow alone is repeated from its own answer until
+  the depths stand.
 - The face rule "law": the step from the cell above counts by the part of the
   node's discharge that the cell above carries, Q_u / Q_i, the rest of its
   weight going to the step to the cell below. Along a reach of one discharge

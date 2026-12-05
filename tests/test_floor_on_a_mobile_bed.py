@@ -200,3 +200,41 @@ def test_a_cell_with_no_banks_has_one_floor_whatever_width_it_carries():
         assert under.all()                                         # the floor acts there
         assert np.allclose(E, out[1][0], rtol=0, atol=1e-13)
         assert np.allclose(D, out[1][1], rtol=0, atol=1e-11)
+
+
+# --- where the floor's offset is zero -----------------------------------------
+
+def _bank_step(rule):
+    """In-bank Froude 0.9 (normal depth 1.073 hc), valley 5000 m, the bank
+    height 1.25 hc above 10 km and 1.15 hc below it, a level of 1.05 hc at base
+    level, 10-m nodes: every depth lies between the two ranges of n < mu, and
+    the D of the range above the banks differs across the step. The depths
+    with the floor and the fitted weight, and with the fitted weight alone."""
+    step = ((0.0, 1.25 * _HC), (10000.0, 1.25 * _HC), (10000.001, 1.15 * _HC),
+            (C.LENGTH, 1.15 * _HC))
+    case = C.Case("H-step", "", ((0.0, C.slope_for_froude(0.9)),), level=1.05 * _HC,
+                  H=step, B=5000.0)
+    out = []
+    for floor in (0.1, None):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            s, _ = C.solver(case, 10.0)
+            s._energy_floor, s._friction_fit, s._outlet_fit = floor, 10.0 / 3.0, True
+            if rule != "default":
+                s._floor_anchor_rule = rule
+            h, ok = s._flow_only(tol=1e-9, max_iter=200)
+        assert ok
+        out.append(h)
+    return out
+
+
+def test_the_floor_leaves_flow_outside_its_ranges_as_it_is_across_a_step_in_bank_height():
+    """The offset is zero at the depth of the solve before: flow that lies in
+    no range of n < mu has the depths of the solve without the floor (measured:
+    7.7e-10 m apart). With the offset zero above every range instead, the D of
+    the range above the banks does not cancel across the step and the depth
+    there moves by 0.052 m, a tenth of it."""
+    floored, plain = _bank_step("default")
+    assert np.max(np.abs(floored - plain)) < 1e-7
+    floored, plain = _bank_step(None)
+    assert np.max(np.abs(floored - plain)) > 0.04
