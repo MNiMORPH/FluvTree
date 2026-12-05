@@ -667,7 +667,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # depth of the channel, which the energy equation then replaces.
         back = (self._Qn > 0) & (self.h == 0)
         if back.any():
-            hc = ((self._Qn / self.b) ** 2 / self.g) ** (1.0 / 3.0)
+            hc = self._critical_depth(self._Qn, self.b)
             self.h = np.where(back, hc, self.h)
         if self.width == "fixed":
             self.b = np.concatenate([np.asarray(
@@ -853,6 +853,53 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                           self._K, self._Kfp)
         return W, y, A_c, R_c, K_c, A_f, R_f, K_f
 
+    def _hydraulics_plain(self, h, Hp, b, Q, B, dry, full):
+        """The hydraulics of the section in the depth and the discharge: the
+        valley's width beside the channel ``W``, the depth over the floodplain
+        ``y``, the hydraulic radii ``R_c`` and ``R_f``, the friction slope ``S``
+        and the slopes ``S_c``, ``S_p`` of the channel's and the floodplain's
+        boundary stress; with ``full`` the
+        velocity head ``head`` (all of it, with the divided section's
+        velocity-distribution coefficient), the floodplain's share of the
+        conveyance ``phi`` and the velocity ``u``. ``dry``: the nodes with no
+        discharge (None where there are none)."""
+        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
+        Kt, A = K_c + K_f, A_c + A_f
+        # Where the discharge is zero, each quantity is its limit as the
+        # discharge falls to zero (the depth with it, as Q to the 3/5 in normal
+        # flow): no velocity, friction slope, transport or exchange. Those
+        # limits are written in directly (``dry``), so that no ratio of two
+        # vanishing quantities is formed; where Q > 0 nothing is changed.
+        Kt_d, A_d = _flowing(dry, Kt, 1.0), _flowing(dry, A, 1.0)
+        S_f = _flowing(dry, (Q / Kt_d) ** 2, 0.0)
+        u = _flowing(dry, Q / A_d, 0.0)
+        wet = y > 0
+        # the slope in each part's boundary stress, rho g R S = rho C_f u**2 with
+        # C_f = g / (K_r**2 R**(1/3)): the friction slope of that part's own mean
+        # velocity. Without drag between the parts it is the section's.
+        S_c = S_p = S_f
+        if self.floodplain_interaction == "debord":
+            with np.errstate(divide="ignore", invalid="ignore"):
+                S_c = _flowing(dry, (Q * K_c / (Kt * A_c * self._K * R_c ** (2 / 3.0))) ** 2,
+                               0.0)
+                S_p = np.where(wet, (Q * K_f / (Kt * np.where(wet, A_f, 1.0) * self._Kfp
+                                                * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
+                               S_f)
+        out = dict(W=W, y=y, R_c=R_c, R_f=R_f, S=S_f, S_c=S_c, S_p=S_p)
+        if full:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                alpha = (K_c ** 3 / A_c ** 2
+                         + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
+                    / (Kt ** 3 / A ** 2)
+                head = _flowing(dry, alpha * u * u / (2.0 * self.g), 0.0)
+            out.update(head=head, phi=K_f / Kt_d, u=u)
+        return out
+
+    def _critical_depth(self, Q, b):
+        """Critical depth [m] of a rectangular channel of width ``b`` carrying
+        ``Q``."""
+        return ((Q / b) ** 2 / self.g) ** (1.0 / 3.0)
+
     def _floor_raw(self, h, Hp, b):
         """Specific energy with all of its velocity head, and friction slope."""
         Q, B = self._Qn, self._Bn
@@ -905,7 +952,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if getattr(self, "_floor_key", None) == key:
             return self._floor_kept
         n_of = lambda h: sum(self._floor_parts(h, Hp, b)) - mu
-        hc = ((self._Qn / b) ** 2 / self.g) ** (1.0 / 3.0)        # critical depth in bank
+        hc = self._critical_depth(self._Qn, b)                    # critical depth in bank
         # with no discharge n = 1 at every depth (E = h, no friction): no range
         # is found on any grid, and the grid of such a node is taken on 1 m
         hc = np.where(self._Qn == 0, 1.0, hc)
@@ -984,28 +1031,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             dry = dry if dry.any() else None
         B = self._Bn if B is None else B
         Hp = np.maximum(H, 0.0)
-        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
-        Kt, A = K_c + K_f, A_c + A_f
-        # Where the discharge is zero, each quantity is its limit as the
-        # discharge falls to zero (the depth with it, as Q to the 3/5 in normal
-        # flow): no velocity, friction slope, transport or exchange. Those
-        # limits are written in directly (``dry``), so that no ratio of two
-        # vanishing quantities is formed; where Q > 0 nothing is changed.
-        Kt_d, A_d = _flowing(dry, Kt, 1.0), _flowing(dry, A, 1.0)
-        S_f = _flowing(dry, (Q / Kt_d) ** 2, 0.0)
-        u = _flowing(dry, Q / A_d, 0.0)
+        hy = self._hydraulics_plain(h, Hp, b, Q, B, dry, not only_width)
+        W, y, R_c, R_f, S_f, S_c, S_p = (hy[k] for k in ("W", "y", "R_c", "R_f", "S", "S_c", "S_p"))
         wet = y > 0
-        # the slope in each part's boundary stress, rho g R S = rho C_f u**2 with
-        # C_f = g / (K_r**2 R**(1/3)): the friction slope of that part's own mean
-        # velocity. Without drag between the parts it is the section's.
-        S_c = S_p = S_f
-        if self.floodplain_interaction == "debord":
-            with np.errstate(divide="ignore", invalid="ignore"):
-                S_c = _flowing(dry, (Q * K_c / (Kt * A_c * self._K * R_c ** (2 / 3.0))) ** 2,
-                               0.0)
-                S_p = np.where(wet, (Q * K_f / (Kt * np.where(wet, A_f, 1.0) * self._Kfp
-                                                * np.where(wet, R_f, 1.0) ** (2 / 3.0))) ** 2,
-                               S_f)
         # (the transport law at no slope is zero; a hydraulic radius of zero is
         # not given to it, which some laws divide by)
         R_q = _flowing(dry, R_c, 1.0)
@@ -1054,12 +1082,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if only_width:
             return dict(dbdt=dbdt, widening=widening, narrowing=narrowing, chi=chi,
                         bank_seen=Hb)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            alpha = (K_c ** 3 / A_c ** 2
-                     + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
-                / (Kt ** 3 / A ** 2)
-            head = _flowing(dry, alpha * u * u / (2.0 * self.g), 0.0)
-        E = h + head
+        E = h + hy["head"]
         if self._energy_floor is not None:
             # trial (2026-12-04): see _floor_table. It replaced the fading of
             # the velocity head by the factor of the local partial inertia
@@ -1087,7 +1110,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return dict(S=S_f, S_channel=S_c, S_floodplain=S_p, E=E, Qc=Qc, Qf=Qf, X=X,
                     relax=relax,
                     y=y, dbdt=dbdt, chi=chi, bank_seen=Hb,
-                    widening=widening, narrowing=narrowing, phi=K_f / Kt_d,
+                    widening=widening, narrowing=narrowing, phi=hy["phi"],
                     top=top, lift=lift, share=share, Rc=R_c, Rf=R_f, W=W)
 
     def _least_width(self, H):
