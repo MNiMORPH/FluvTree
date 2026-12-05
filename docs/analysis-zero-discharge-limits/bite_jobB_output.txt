@@ -1,0 +1,10 @@
+--- Job B tests on the sources of b0bb23a (no restart):
+FAILED test_discharge_each_step.py::test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none[finite-volume]
+FAILED test_discharge_each_step.py::test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none[diffusion]
+FAILED test_discharge_each_step.py::test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run[_inflow-finite-volume]
+FAILED test_discharge_each_step.py::test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run[_inflow-diffusion]
+FAILED test_discharge_each_step.py::test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run[_bed_lowered-finite-volume]
+FAILED test_discharge_each_step.py::test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run[_bed_lowered-diffusion]
+FAILED test_discharge_each_step.py::test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run[_base_level_lowered-finite-volume]
+FAILED test_discharge_each_step.py::test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run[_base_level_lowered-diffusion]
+8 failed, 1 passed, 13 deselected in 14.20s
