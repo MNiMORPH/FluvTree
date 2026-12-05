@@ -1,0 +1,1 @@
+wilcock_crowe; fit: 60 yr in 353 s; parts 71; failed solves 12 (5 yr: 5, 10 yr: 5, 20 yr: 5, 40 yr: 12); closings 2; head floodplain 519.5742 m; accepted unconverged 0

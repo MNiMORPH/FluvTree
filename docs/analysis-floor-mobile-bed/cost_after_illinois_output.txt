@@ -1,0 +1,60 @@
+
+A1. The cost of the stability floor and the fitted friction weight on a
+mobile bed: mobile-bed runs of the evolving-channel solver made under the
+defaults and with the options on, timed and counted.
+
+Runs (each from the same start under every set of options):
+  gravel-dyn   tests/test_evolving_channel.py's gravel river (Q 100 m3/s, S0
+               0.005, D 30 mm, 101 nodes 1 km apart) at twice the supply, width
+               on its own law (Xi 0.1, k_w 4.88e-4), NT steps of 50 yr
+  gravel-held  the same at the held width of the closure (width="fixed",
+               b_engineered = closure width), Xi 0.1
+  sand-dyn     tests/test_dynamic_against_base.py's sand river (Q 12,000 m3/s,
+               S0 1.5e-4, 101 nodes 2 km apart) at twice the supply, width on its
+               law (Xi 0.1, widening time 0.07 yr), NT steps of 5 yr
+  sand-held    the same at the held width of the closure, Xi 0.1
+  Y            tests/test_dynamic_confluence.py's sand Y (two tributaries of
+               6,000 m3/s into a trunk), supply doubled, NT steps of 25 yr
+  steep-held   tests/test_mixed_regime_flow.py's incision at Froude 1.37: gravel,
+               S0 0.04, valley 5 b, supply 0.8, held width, Xi 0.1, NT steps of
+               1 yr, nodes DX m apart (1,000 m: the test; 100 and 10 m: the
+               floor acts)
+  steep-dyn    the same with the width on its law (k_w of a widening time of
+               0.07 yr)
+Options: "none" (defaults), "floor" (stability_floor 0.1), "fit"
+(friction_fit 10/3), "both".
+Columns:
+  wall     wall time of the run [s]
+  table    of which inside _floor_table [s]
+  share    table / wall
+  builds   tables built (calls of _floor_table that did not find their key)
+  calls    calls of _floor_table
+  newton   Newton iterations (sum of last_iterations over all parts)
+  sys      calls of _system (residual and Jacobian)
+  jac      of which with the Jacobian
+  b/jac    builds per call of _system with the Jacobian
+  parts    parts the NT steps were taken in
+  done     steps completed before an exception or the budget (BUDGET s)
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/cost.py [names...]
+Environment: OPTS, the option sets to run (comma-separated; default all four);
+TABLE=old binds `_floor_table` and `_floor_drop` of commit 6b1a714 (the
+table built depth by depth) to each solver, for a comparison of the two in
+one sitting (the column "table" then times the old one).
+
+TABLE=as it stands OPTS=none,floor,both
+run              opt       wall    table  share  builds   calls newton    sys   jac  b/jac  parts  done  note
+gravel-dyn       none      2.11     0.00  0.000       0       0     33     78    43   0.00     10 10/10  
+gravel-dyn       floor     7.12     4.53  0.637     141     194     33     78    43   3.28     10 10/10  
+gravel-dyn       both      5.05     2.66  0.528     139     192     33     76    43   3.23     10 10/10  
+gravel-held      none      0.99     0.00  0.000       0       0     33     77    43   0.00     10 10/10  
+gravel-held      floor     4.64     3.54  0.764      87     193     33     77    43   2.02     10 10/10  
+gravel-held      both      4.11     2.73  0.664      93     203     35     83    45   2.07     10 10/10  
+sand-dyn         none     31.71     0.00  0.000       0       0    185    776   199   0.00     12 10/10  
+sand-dyn         floor    51.61    23.74  0.460     999    1219    185    776   199   5.02     12 10/10  
+sand-dyn         both     48.03    21.25  0.442     987    1167    160    785   176   5.61     13 10/10  
+sand-held        none      1.69     0.00  0.000       0       0     51    124    61   0.00     10 10/10  
+sand-held        floor     6.71     4.97  0.741     134     276     51    124    61   2.20     10 10/10  
+sand-held        both      5.31     3.62  0.682     134     276     51    124    61   2.20     10 10/10  
+Y                none     13.29     0.00  0.000       0       0     91    342   100   0.00      8  5/5   
+Y                floor    33.36    20.95  0.628     456     557     91    342   100   4.56      8  5/5   
+Y                both     15.40     6.83  0.444     231     304     58    158    63   3.67      5  5/5   

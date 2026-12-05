@@ -1,0 +1,18 @@
+
+With the options off (the defaults), the solver as it stands against the
+solver of a given commit (default 6b1a714, before this branch): three
+mobile-bed runs made by each from the same start, and compared to the bit.
+The old solver is the module of `git show <commit>:src/.../evolving_channel.py`
+loaded beside the new one.
+Runs (cost.py's): gravel-dyn 10 steps of 50 yr, sand-dyn 10 of 5 yr, Y 5 of
+25 yr, and the held-width steep reach of steep_cases.py ("held", "jump",
+10-m nodes over 500 m) 5 steps of 1 yr.
+Printed per run: whether thalweg, floodplain, width and depth are equal to
+the bit, and the largest absolute difference of each [m].
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/off_identity.py [commit]
+
+commit 6b1a714
+gravel-dyn z_t True 0.0e+00  z_f True 0.0e+00  b True 0.0e+00  h True 0.0e+00
+sand-dyn   z_t True 0.0e+00  z_f True 0.0e+00  b True 0.0e+00  h True 0.0e+00
+Y          z_t True 0.0e+00  z_f True 0.0e+00  b True 0.0e+00  h True 0.0e+00
+held-jump  z_t True 0.0e+00  z_f True 0.0e+00  b True 0.0e+00  h True 0.0e+00

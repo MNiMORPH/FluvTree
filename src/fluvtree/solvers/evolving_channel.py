@@ -1122,46 +1122,74 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if getattr(self, "_floor_key", None) == key:
             return self._floor_kept
         n_of = lambda h: sum(self._floor_parts(h, Hp, b)) - mu
-        hc = self._critical_depth(self._Qn, b)                    # critical depth in bank
+        # the scan is taken about the critical depth in bank; where the banks
+        # are lower than the critical depth of the valley above them, about
+        # that: bank height plus the critical depth over the whole valley (a
+        # cell with no banks is the valley at one depth, and the width it
+        # carries is a label that the scan must not follow)
+        hc = np.minimum(self._critical_depth(self._Qn, b),
+                        Hp + self._critical_depth(self._Qn, self._Bn))
         # with no discharge n = 1 at every depth (E = h, no friction): no range
         # is found on any grid, and the grid of such a node is taken on 1 m
         hc = np.where(self._Qn == 0, 1.0, hc)
+        # every depth of the scan, every range of the bisection and every
+        # point of the quadrature is taken in one call of the hydraulics
+        # (arrays of (depths, nodes)); the sums keep the order of the points
         grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
-        below = np.array([n_of(row) for row in grid]) < 0.0
+        n_grid = n_of(grid)
+        below = n_grid < 0.0
         change = below[:-1] != below[1:]
         rank = np.cumsum(change[::-1], axis=0)[::-1]              # counted from the greatest depth
         cols = np.arange(self._n)
         found = []
-        for k in range(1, int(rank.max()) + 1):
-            at = change & (rank == k)
-            has = at.any(axis=0)
-            j = np.argmax(at, axis=0)
-            lo, hi, side = grid[j, cols], grid[j + 1, cols], below[j, cols]
+        ranks = int(rank.max())
+        if ranks:                                                 # (ranges, nodes) together
+            at = change[None] & (rank[None] == np.arange(1, ranks + 1)[:, None, None])
+            has = at.any(axis=1)
+            j = np.argmax(at, axis=1)
+            lo, hi = grid[j, cols], grid[j + 1, cols]
+            # each bound by regula falsi in its Illinois form, the bracket
+            # kept, to a bracket of 1e-14 of its upper end (the bisection's
+            # bound to 1e-11 of itself, the noise of n's differences; D, whose
+            # integrand is zero at a bound, to 1e-11 m)
+            f_lo = np.where(has, n_grid[j, cols], -1.0)           # no range: closed at once
+            f_hi = np.where(has, n_grid[j + 1, cols], 1.0)
+            last = np.zeros(lo.shape, int)                        # 1: lo moved last; -1: hi
             for _ in range(60):
-                mid = 0.5 * (lo + hi)
-                same = (n_of(mid) < 0.0) == side
-                lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
-            found.append(np.where(has, 0.5 * (lo + hi), 0.0))
+                open_ = hi - lo > 1e-14 * hi
+                if not open_.any():
+                    break
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    x = hi - f_hi * (hi - lo) / (f_hi - f_lo)
+                x = np.where(np.isfinite(x) & (x > lo) & (x < hi), x, 0.5 * (lo + hi))
+                fx = n_of(np.where(open_, x, lo))
+                to_lo = open_ & (np.sign(fx) == np.sign(f_lo))
+                to_hi = open_ & ~to_lo
+                f_hi = np.where(to_lo & (last == 1), 0.5 * f_hi, f_hi)   # a side kept twice
+                f_lo = np.where(to_hi & (last == -1), 0.5 * f_lo, f_lo)  # has its value halved
+                lo, f_lo = np.where(to_lo, x, lo), np.where(to_lo, fx, f_lo)
+                hi, f_hi = np.where(to_hi, x, hi), np.where(to_hi, fx, f_hi)
+                at_root = open_ & (fx == 0.0)
+                lo, hi = np.where(at_root, x, lo), np.where(at_root, x, hi)
+                last = np.where(to_lo, 1, np.where(to_hi, -1, last))
+            found = list(np.where(has, 0.5 * (lo + hi), 0.0))
         found.append(np.where((Hp > grid[0]) & (Hp < grid[-1]), Hp, 0.0))
         edges = -np.sort(-np.array(found).T, axis=1)              # (nodes, edges), greatest first
-        m = edges.shape[1]
         real = edges > 0
         lower = np.concatenate([edges[:, 1:], np.zeros((self._n, 1))], axis=1)
         lower = np.where(lower > 0, lower, 0.5 * edges)           # under the last: to half of it
-        E = np.zeros_like(edges)
-        unstable = np.zeros(edges.shape, bool)
-        I = np.zeros_like(edges)
         xg, wg = _GAUSS_16                                        # points and weights on (-1, 1)
-        for k in range(m):
-            top = np.where(real[:, k], edges[:, k], hc)
-            bot = np.where(real[:, k], lower[:, k], 0.5 * hc)
-            E[:, k] = self._floor_raw(top, Hp, b)[0]
-            unstable[:, k] = real[:, k] & (n_of(0.5 * (top + bot)) < 0.0)
-            span = top - bot
-            g = sum(0.5 * w * self._floor_parts(bot + span * 0.5 * (xq + 1.0), Hp, b)[1]
-                    for xq, w in zip(xg, wg)) * span
-            I[:, k] = np.where(unstable[:, k],
-                               mu * span - (E[:, k] - self._floor_raw(bot, Hp, b)[0]) - g, 0.0)
+        top = np.where(real, edges, hc[:, None]).T                # (edges, nodes)
+        bot = np.where(real, lower, 0.5 * hc[:, None]).T
+        E = self._floor_raw(top, Hp, b)[0].T
+        unstable = real & (n_of(0.5 * (top + bot)) < 0.0).T
+        span = top - bot
+        f = self._floor_parts(bot[None] + span[None] * 0.5 * (xg[:, None, None] + 1.0), Hp, b)[1]
+        g = 0
+        for q in range(xg.size):
+            g = g + 0.5 * wg[q] * f[q]
+        g = (g * span).T
+        I = np.where(unstable, mu * span.T - (E - self._floor_raw(bot, Hp, b)[0].T) - g, 0.0)
         D = np.concatenate([np.zeros((self._n, 1)), np.cumsum(I, axis=1)[:, :-1]], axis=1)
         self._floor_key = key
         self._floor_kept = dict(edges=edges, E=E, D=D, unstable=unstable)
@@ -1180,8 +1208,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if np.any(under):
             span = np.where(under, top - h, 0.0)
             xg, wg = _GAUSS_16                                    # points and weights on (-1, 1)
-            g = sum(0.5 * w * self._floor_parts(h + span * 0.5 * (xq + 1.0), Hp, b)[1]
-                    for xq, w in zip(xg, wg)) * span
+            # the points of a node where the floor does not act are discarded;
+            # they are taken at 1 m, where none is undefined (a node with no
+            # discharge has depth zero, over which n's difference divides)
+            low = np.where(under, h, 1.0)
+            f = self._floor_parts(low[None] + span[None] * 0.5 * (xg[:, None] + 1.0), Hp, b)[1]
+            g = 0
+            for q in range(xg.size):                              # in the order of the points
+                g = g + 0.5 * wg[q] * f[q]
+            g = g * span
             D = D + np.where(under, mu * span - (t["E"][rows, k] - E) - g, 0.0)
         return D, under
 
