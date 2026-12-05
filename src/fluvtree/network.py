@@ -257,6 +257,81 @@ class RiverNetwork(object):
             self.graph.nodes[node].pop("S0", None)
 
     # ------------------------------------------------------------------ #
+    # Sources and sinks of bed material inside the network
+    # ------------------------------------------------------------------ #
+
+    def _rate_on_segments(self, name, rate, seg):
+        """Write ``rate`` as the segment field ``name`` on segment ``seg``
+        (default: every segment). ``rate``: a scalar; with ``seg`` None, one
+        value or array per segment (in ``segment_ids`` order), else one value
+        or array for ``seg``; or a function of ``x`` [m]."""
+        segs = self.segment_ids if seg is None else [seg]
+        for i, s in enumerate(segs):
+            x = np.asarray(self.get_segment_field(s, "x"), float)
+            if callable(rate):
+                value = rate(x)
+            elif np.isscalar(rate) or seg is not None:
+                value = rate
+            else:
+                value = rate[i]
+            self.set_segment_field(
+                s, name, np.broadcast_to(np.asarray(value, float), x.shape).copy())
+
+    def set_source(self, rate, seg=None, channel_fraction=None):
+        """Rate of change of bed elevation over the whole valley floor of each
+        node [m/s] (positive up; negative, a sink), as the segment field
+        ``source``, on segment ``seg`` (default: every segment). ``rate``: a
+        scalar, one value or array per segment (or for ``seg``), or a
+        function of ``x``. Read by every long-profile solver before every
+        step; it adds to any ``uplift`` or ``source_sink`` of a process.
+
+        Where the channel and its floodplain are two stores (the evolving
+        channel), ``channel_fraction`` [-] is the share of this material that
+        goes to the channel, the rest to the floodplain (the segment field
+        ``source_channel_fraction``, in the same forms as ``rate``). The
+        channel's bed then rises at ``rate f B / b`` and the floodplain at
+        ``rate (1 - f) B / (B - b)`` (``b`` channel width, ``B`` valley
+        width). None (default) removes the field: the material is shared by
+        width, ``f = b / B``, and both rise at ``rate``. The solvers with one
+        store of bed material use ``rate`` alone, which is the mean rise of
+        the valley floor whatever the share.
+
+        From a volume rate of sediment delivered to a node, ``V`` [m3/s] of
+        grains, the rate is ``V / ((1 - lambda_p) A)``, ``A`` [m2] the area it
+        is spread over: here the valley floor of the node, ``B`` times its
+        length (:func:`fluvtree.common.rates.elevation_rate`)."""
+        self._rate_on_segments("source", rate, seg)
+        segs = self.segment_ids if seg is None else [seg]
+        if channel_fraction is None:
+            for s in segs:
+                u, v = self._edge_of[s]
+                self.graph.edges[u, v].pop("source_channel_fraction", None)
+        else:
+            self._rate_on_segments("source_channel_fraction", channel_fraction, seg)
+
+    def set_channel_source(self, rate, seg=None):
+        """Rate of rise of the channel bed from material added to the channel
+        alone [m/s] (negative: taken from it), as the segment field
+        ``channel_source``, on segment ``seg`` (default: every segment), in
+        the forms of :meth:`set_source`. Used by the evolving channel, where a
+        cell with no channel spreads it over the valley floor (it rises at
+        ``rate b / B``). A volume rate of grains ``V`` [m3/s] delivered to the
+        channel of a node is ``V / ((1 - lambda_p) b L)``, ``L`` the node's
+        length."""
+        self._rate_on_segments("channel_source", rate, seg)
+
+    def set_floodplain_source(self, rate, seg=None):
+        """Rate of rise of the floodplain from material added to the
+        floodplain alone [m/s] (negative: taken from it), as the segment field
+        ``floodplain_source``, on segment ``seg`` (default: every segment), in
+        the forms of :meth:`set_source`. Used by the evolving channel, where a
+        cell with no channel spreads it over the valley floor (it rises at
+        ``rate (B - b) / B``). A volume rate of grains ``V`` [m3/s] delivered
+        to the floodplain of a node is ``V / ((1 - lambda_p) (B - b) L)``,
+        ``L`` the node's length."""
+        self._rate_on_segments("floodplain_source", rate, seg)
+
+    # ------------------------------------------------------------------ #
     # Base level: the boundary at the outlet
     # ------------------------------------------------------------------ #
 
