@@ -354,7 +354,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         bank height, valley width and discharge of its last node) on the
         trunk's thalweg, under the trunk's water surface, which it feels as
         the outlet node feels a water level given at base level
-        (``fade_width``): at the trunk node's depth where that is on its
+        (``froude_fade_width``): at the trunk node's depth where that is on its
         subcritical branch, and below it as a control at its critical
         depth. With ``stability_floor`` its specific energy is lowered by the
         tributary node's own floor at its depth, and with ``friction_fit``
@@ -382,7 +382,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         zero the two forms are the same hydraulics and agree to rounding;
         where there is none, ``h_ref = 0`` and every one of these is finite
         as it stands (docs/analysis-scaled-depth/NOTES-analytical-form.md).
-    fade_width : float, optional
+    froude_fade_width : float, optional
         How a water level offered from below is felt by the section at the
         lower end of a reach that ends on it (a water level given at base
         level; with ``junction="level"``, the trunk's water surface below a
@@ -464,7 +464,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
                  friction_fit=None, junction="energy", hydraulics_form="plain",
-                 fade_width=0.0):
+                 froude_fade_width=0.0):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -511,9 +511,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if hydraulics_form not in ("plain", "scaled"):
             raise ValueError('hydraulics_form must be "plain" or "scaled"')
         self.hydraulics_form = hydraulics_form
-        if not 0.0 <= fade_width < 1.0:
-            raise ValueError("fade_width must be zero or more and less than one")
-        self.fade_width = float(fade_width)
+        if not 0.0 <= froude_fade_width < 1.0:
+            raise ValueError("froude_fade_width must be zero or more and less than one")
+        self.froude_fade_width = float(froude_fade_width)
         self._fade_kept = {}
         n = self._n
         self._from_reach()
@@ -1285,8 +1285,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _fade_weight(self, x):
         """The sensitivity w(x) of the energy head felt to a level offered from
-        below, and dw/dx, at x = dE/dh (``fade_width``)."""
-        dl = self.fade_width
+        below, and dw/dx, at x = dE/dh (``froude_fade_width``)."""
+        dl = self.froude_fade_width
         if dl == 0.0:
             return np.maximum(x, 0.0), (x > 0).astype(float)
         inside = np.abs(x) < dl
@@ -1297,7 +1297,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """The ranges of depth over which a level offered from below is not
         felt in full by each of the sections of bank heights ``Hp`` (>= 0),
         channel widths ``b``, discharges ``Q`` and valley widths ``B``
-        (``fade_width`` delta; docs/note-froude-fade). x = dE/dh, E the
+        (``froude_fade_width`` delta; docs/note-froude-fade). x = dE/dh, E the
         specific energy with all of its velocity head, is found on depths
         from 0.05 to 20 critical depths (in bank), and the depths at which
         it crosses delta and -delta (0 at delta = 0) by bisection; the bank
@@ -1307,7 +1307,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         not felt; 2: inside the band), and for each interval what the
         intervals above it add to the drop of the energy head felt [m] and to
         the depth of the section [m]. Kept until the sections change."""
-        dl = self.fade_width
+        dl = self.froude_fade_width
         key = (Hp.tobytes(), b.tobytes(), Q.tobytes(), B.tobytes(), dl, self.hydraulics_form)
         if key in self._fade_kept:
             return self._fade_kept[key]
@@ -1390,7 +1390,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def _felt(self, hL, Hp, b, Q, B):
         """The level offered from below as the sections of bank heights ``Hp``
         (>= 0), channel widths ``b``, discharges ``Q`` and valley widths ``B``
-        feel it (``fade_width``; docs/note-froude-fade), where it gives them
+        feel it (``froude_fade_width``; docs/note-froude-fade), where it gives them
         the depths ``hL``:
 
             E_felt = E(h_L) - integral of (w(x) - x) dh ,

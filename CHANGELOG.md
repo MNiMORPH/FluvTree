@@ -96,7 +96,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   critical depth and no longer drowns the reach (a tributary of 1.6 m2/s
   above a trunk 0.392 m deep feels 0.959 m, against 1.241 m before). The
   note's smoothing is the new argument
-  `EvolvingChannelSolver(fade_width=delta)` (default 0, the ideal form;
+  `EvolvingChannelSolver(froude_fade_width=delta)` (default 0, the ideal form;
   w = (x + delta)**2 / (4 delta) inside the band |x| < delta). Results change
   only where the offered depth is below the subcritical branch (or in the
   band).

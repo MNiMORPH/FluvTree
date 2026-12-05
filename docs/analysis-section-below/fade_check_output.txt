@@ -23,7 +23,7 @@ moves over that step, and the note's example (trunk 0.392 m).
 Run: PYTHONPATH=src:tests python docs/analysis-section-below/fade_check.py
 
 
-form plain, fade_width 0.0, h_c 0.639142 m, E_c 0.958713 m
+form plain, froude_fade_width 0.0, h_c 0.639142 m, E_c 0.958713 m
      h_L    Fr^2     E(h_L)       E_felt       closed       diff    dE/dh_L       w(x)       h_s
  0.25566 15.6250   2.252976  0.958713217  0.958713217   -2.2e-16   0.000000   0.000000  0.639142
  0.39179  4.3413   1.242240  0.958713217  0.958713217   -2.2e-16   0.000000   0.000000  0.639142
@@ -42,7 +42,7 @@ form plain, fade_width 0.0, h_c 0.639142 m, E_c 0.958713 m
 over 0.9 to 1.1 h_c in steps of 1e-4 h_c: largest |change of E_felt| 1.59e-05 m, of its slope 3.00e-04 (slope at most 0.249)
 note's example, trunk at 0.392 m: E(0.392) 1.2416 m, felt 0.9587 m, h_s 0.6391 m
 
-form plain, fade_width 0.1, h_c 0.639142 m, E_c 0.958713 m
+form plain, froude_fade_width 0.1, h_c 0.639142 m, E_c 0.958713 m
      h_L    Fr^2     E(h_L)       E_felt       closed       diff    dE/dh_L       w(x)       h_s
  0.25566 15.6250   2.252976  0.958357584  0.958357584   -2.6e-13   0.000000   0.000000  0.639617
  0.39179  4.3413   1.242240  0.958357584  0.958357584   -2.6e-13   0.000000   0.000000  0.639617
@@ -61,7 +61,7 @@ form plain, fade_width 0.1, h_c 0.639142 m, E_c 0.958713 m
 over 0.9 to 1.1 h_c in steps of 1e-4 h_c: largest |change of E_felt| 1.59e-05 m, of its slope 2.61e-04 (slope at most 0.249)
 note's example, trunk at 0.392 m: E(0.392) 1.2416 m, felt 0.9584 m, h_s 0.6396 m
 
-form plain, fade_width 0.3, h_c 0.639142 m, E_c 0.958713 m
+form plain, froude_fade_width 0.3, h_c 0.639142 m, E_c 0.958713 m
      h_L    Fr^2     E(h_L)       E_felt       closed       diff    dE/dh_L       w(x)       h_s
  0.25566 15.6250   2.252976  0.955471320  0.955471320   -8.0e-13   0.000000   0.000000  0.643560
  0.39179  4.3413   1.242240  0.955471320  0.955471320   -8.0e-13   0.000000   0.000000  0.643560
@@ -80,7 +80,7 @@ form plain, fade_width 0.3, h_c 0.639142 m, E_c 0.958713 m
 over 0.9 to 1.1 h_c in steps of 1e-4 h_c: largest |change of E_felt| 1.60e-05 m, of its slope 1.87e-04 (slope at most 0.251)
 note's example, trunk at 0.392 m: E(0.392) 1.2416 m, felt 0.9555 m, h_s 0.6436 m
 
-form scaled, fade_width 0.0, h_c 0.639142 m, E_c 0.958713 m
+form scaled, froude_fade_width 0.0, h_c 0.639142 m, E_c 0.958713 m
      h_L    Fr^2     E(h_L)       E_felt       closed       diff    dE/dh_L       w(x)       h_s
  0.25566 15.6250   2.252976  0.958713217  0.958713217    0.0e+00   0.000000   0.000000  0.639142
  0.39179  4.3413   1.242240  0.958713217  0.958713217    0.0e+00   0.000000   0.000000  0.639142
@@ -99,7 +99,7 @@ form scaled, fade_width 0.0, h_c 0.639142 m, E_c 0.958713 m
 over 0.9 to 1.1 h_c in steps of 1e-4 h_c: largest |change of E_felt| 1.59e-05 m, of its slope 3.00e-04 (slope at most 0.249)
 note's example, trunk at 0.392 m: E(0.392) 1.2416 m, felt 0.9587 m, h_s 0.6391 m
 
-form scaled, fade_width 0.1, h_c 0.639142 m, E_c 0.958713 m
+form scaled, froude_fade_width 0.1, h_c 0.639142 m, E_c 0.958713 m
      h_L    Fr^2     E(h_L)       E_felt       closed       diff    dE/dh_L       w(x)       h_s
  0.25566 15.6250   2.252976  0.958357584  0.958357584   -2.6e-13   0.000000   0.000000  0.639617
  0.39179  4.3413   1.242240  0.958357584  0.958357584   -2.6e-13   0.000000   0.000000  0.639617
@@ -118,7 +118,7 @@ form scaled, fade_width 0.1, h_c 0.639142 m, E_c 0.958713 m
 over 0.9 to 1.1 h_c in steps of 1e-4 h_c: largest |change of E_felt| 1.59e-05 m, of its slope 2.61e-04 (slope at most 0.249)
 note's example, trunk at 0.392 m: E(0.392) 1.2416 m, felt 0.9584 m, h_s 0.6396 m
 
-form scaled, fade_width 0.3, h_c 0.639142 m, E_c 0.958713 m
+form scaled, froude_fade_width 0.3, h_c 0.639142 m, E_c 0.958713 m
      h_L    Fr^2     E(h_L)       E_felt       closed       diff    dE/dh_L       w(x)       h_s
  0.25566 15.6250   2.252976  0.955471320  0.955471320   -8.0e-13   0.000000   0.000000  0.643560
  0.39179  4.3413   1.242240  0.955471320  0.955471320   -8.0e-13   0.000000   0.000000  0.643560

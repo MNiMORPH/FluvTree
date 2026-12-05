@@ -1,7 +1,7 @@
 """
 Jacobians of the flow rows (``_energy_rows``) and of the coupled system
 (``_system`` through ``_reduced``, widths on their own law) against central
-differences, with junction="level" and the Froude fade (fade_width 0, the
+differences, with junction="level" and the Froude fade (froude_fade_width 0, the
 ideal form, and 0.1), in and near the band, with and without the floor
 (stability_floor 0.1) and the fitted weight (friction_fit 10/3), in both
 hydraulics forms ("plain", "scaled").
@@ -90,7 +90,7 @@ for form in ("plain", "scaled"):
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
                     s = TJ._solver("sub", "sub", "sup", 1000.0, "level", hydraulics_form=form,
-                                   fade_width=delta, **opt)
+                                   froude_fade_width=delta, **opt)
                 n, t = s._n, s._trib_end
                 m = s._down[t[0]]
                 hc = s._critical_depth(s._Qn[t[0]], s.b[t[0]])
@@ -111,7 +111,7 @@ for form in ("plain", "scaled"):
                     warnings.simplefilter("ignore")
                     s = EvolvingChannelSolver(T._network(8000.0, 4000.0), T.SAND, Xi=0.1,
                                               k_w=T._k_w(1e-2), junction="level",
-                                              hydraulics_form=form, fade_width=delta, **opt)
+                                              hydraulics_form=form, froude_fade_width=delta, **opt)
                 n, NT = s._n, T.NT
                 t = s._trib_end
                 m = s._down[t[0]]

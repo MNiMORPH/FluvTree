@@ -7,7 +7,7 @@ the energy-rule reference (confluence_cases.network_reference, 2-m nodes;
 NOT an outside model; the stage rule holds the tributary's section at the
 junction at no less than its critical depth, see ref_checks_fade.py).
 Run once on the solver before this work (a copy of commit 6b1a714, label
-"before") and once on this branch (label "after", fade_width 0, the
+"before") and once on this branch (label "after", froude_fade_width 0, the
 default). Rows go to matrix_<label>.csv as they come (a restart skips runs
 already there). Columns: case, ratio, dx [m], ref, reach (0, 1 tributaries;
 2 trunk), okA/okB (converged from normal depth / 1.3 times it), dAB
