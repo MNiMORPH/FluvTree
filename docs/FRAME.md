@@ -318,6 +318,21 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       `docs/analysis-stage2-benchmark/rivers.py` (absolute path to this worktree's `src`; six tests
       import it). WHEN BOTH REPORT: review each, rerun both suites, then merge `feature/scaled-depth`
       into `feature/dynamic-width` with a merge commit (never squash), rerun the suite on the merge.
+    - AGENT (A) REPORTED (commits b0bb23a, 7c5d221, c13f118; suite rerun by me: 603 of 603; its other
+      numbers are the agent's; `analysis-zero-discharge-limits/NOTES.md`). Fitted weight now formed in
+      rho = 1 / r (psi regular at rho = 0); Rouse layer in Hp / max(h, Hp); four masks removed. Results
+      with discharge everywhere change by at most 2e-12 relative. TERM 3 NOT FIXED: the ratio carried to
+      a face has no finite form (below a wet cell whose upper neighbor dries, the carried hydraulic
+      radius grows as (R_i / R_u)^(1/4): face load 43 to 7,346 times the cell's own at 1e-3 to 1e-12 of
+      the discharge); `term3_check.py`. BDF2 RESTART built (own commit 7c5d221, AW to keep or drop):
+      any change the integrator did not make (Q, B, head supply or slope, base level, water surface
+      there, or a bed written by another) drops the history; dry-branch creep 0.18 m -> 0; consequence:
+      a model in which another process writes z every step is first order throughout.
+    - STAGE 2 OF THE SCALED DEPTH: AW wants it ("Normalizing by the normal flow depth seems clever. I'm
+      in"): the section's formulas written in eta = h / h_ref so that discharge cancels analytically
+      (friction slope S_ref eta^(-10/3); velocity u_ref / eta; E = h_ref [eta + Fr_ref^2 / (2 eta^2)];
+      at Q = 0 the flow equation is normal flow, no special case). To be sent as its own job AFTER
+      agent (B) lands and its branch is merged. AW's preference for h_ref: the normal flow depth.
     - CLEANUP AUDIT (agent, 2026-12-05, `AUDIT-deprecated-paths-2026-12-05.md`; its trial diffs were in
       the session scratchpad): about 260 lines and six tests could go (centered energy form, face
       rules "section" and "centers", `_width_root`, rate-form exchange, dead helpers). AW: "Keep
