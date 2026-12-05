@@ -93,10 +93,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   w = (x + delta)**2 / (4 delta) inside the band |x| < delta). Results change
   only where the offered depth is below the subcritical branch (or in the
   band).
-- With `junction="level"`, the sediment face below each tributary's last node
-  (rule "law") takes the section below that node, the one its flow equation
-  ends on, as the cell below it, and the reach's fitted weight is the flow's;
-  before, it carried ratios to the trunk's first node.
 - One source and sink of bed material for every long-profile solver, held on
   the network: the segment fields `source` (a rate of rise of the whole valley
   floor [m/s], the field the older solvers already read), `channel_source`

@@ -355,12 +355,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         depth. With ``stability_floor`` its specific energy is lowered by the
         tributary node's own floor at its depth, and with ``friction_fit``
         the reach's weight is formed from the tributary node and that
-        section. The trunk's first node keeps its own row. The sediment face
-        below the tributary's last node (rule "law") takes that section as
-        the cell below it, so that the face and the flow equation end on one
-        section. Where the tributaries and the trunk have one unit discharge
-        and one section per unit width, and the trunk is subcritical at its
-        first node, the two rules are one.
+        section. The trunk's first node keeps its own row, and the sediment
+        faces are the same under either rule. Where the tributaries and the
+        trunk have one unit discharge and one section per unit width, and
+        the trunk is subcritical at its first node, the two rules are one.
     hydraulics_form : "plain" or "scaled", optional
         How the hydraulics of a section are written (AW, 2026-12-05).
         ``"plain"`` (default): in the depth ``h`` and the discharge ``Q``,
@@ -1748,18 +1746,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 h_b, sb = ghost
                 i, dn, wq = np.append(i, o), np.append(dn, n), np.append(wq, 1.0)
                 closed = np.append(closed, False)
-            # With junction="level", the section below each tributary's last
-            # node (``_end_cells``) as the cell below it, one more entry each
-            # after base level's: the flow's own section below
-            ends = (self._end_cells(h, H, b, d) if self.junction == "level"
-                    and self._trib_end.size > 0 else None)
-            if ends is not None:
-                tt = self._trib_end
-                at = np.searchsorted(self._inn, tt)            # their faces in i
-                dn, wq = dn.copy(), wq.copy()
-                dn[at] = n + (ghost is not None) + np.arange(tt.size)
-                wq[at] = 1.0
-                closed = np.append(closed, closed[tt])
             up = self._up_one[i]
             one = up >= 0
             upc = np.where(one, up, i)
@@ -1791,10 +1777,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     psi_f[o], dpsi_f[o], cu_f[o], cd_f[o] = _fitted_pair(
                         lam_f[o], S_f[o], h_b / sb["S"][0], sb["S"][0],
                         self._friction_fit * self._Ldown[o] * 0.5, self._Qn[o] == 0)
-                if ends is not None:           # the weight of each tributary's last reach
-                    psi_f[tt], dpsi_f[tt], cu_f[tt], cd_f[tt] = _fitted_pair(
-                        lam_f[tt], S_f[tt], ends["lam"], ends["S_fit"],
-                        self._friction_fit * self._Ldown[tt] * 0.5, self._Qn[tt] == 0)
                 theta = 2.0 * (1.0 - psi_f[i])
                 wa, wb = wa0 * theta, wb0 * theta
 
@@ -1830,9 +1812,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 cells = {key: np.append(v, sb[key][0] if key != "b" else b[o])
                          for key, v in cells.items()}
                 over = np.append(over, h_b - max(H[o], 0.0))
-            if ends is not None:
-                cells = {key: np.append(v, ends["cells"][key]) for key, v in cells.items()}
-                over = np.append(over, ends["cells"]["over"])
             yF = over[i] + 0.5 * (wa * (over[i] - over[upc]) + wb * (over[dn] - over[i]))
             gy = (1.0 + 0.5 * (wa - wb), 0.5 * wb, -0.5 * wa)
             ty = 0.5 * (wa0 * (over[i] - over[upc]) + wb0 * (over[dn] - over[i]))   # d yF / d theta
@@ -1899,16 +1878,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 # its depth follows the bank height and the width
                 dh_cells = {name: np.append(dh_cells[name], (dh_H if name == "H" else 0.0)
                                             + dh_b * d[name]["b"][o]) for name in ("h", "H")}
-            if ends is not None:
-                # the section below a tributary's last node follows node m's
-                # depth here, and node t's state below (``_end_cells``)
-                cell_d = {name: {key: np.append(cell_d[name][key], ends["dm"][name][key])
-                                 for key in ("W", "Rc", "S_channel", "S_floodplain", "S", "b",
-                                             "over")} for name in ("h", "H")}
-                h_cells = np.append(h_cells, ends["cells"]["h"])
-                S_cells = np.append(S_cells, ends["cells"]["S"])
-                dh_cells = {name: np.append(dh_cells[name], ends["dm"][name]["h"])
-                            for name in ("h", "H")}
             zero = {k: np.zeros(self._n) for k in self._face_keys}
             dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
             for name in ("h", "H"):
@@ -1930,13 +1899,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                 side[i] += dQ_theta * c_r * c * (
                                     S_cells[cell] * dh_cells[name][cell]
                                     - h_cells[cell] * cell_d[name]["S"][cell])
-                        if ends is not None:   # the section below t, through t's state
-                            dt = ends["dt"][name]
-                            for key, dQ, g, _ in parts[k]:
-                                own[tt] += np.broadcast_to(dQ * g[1], i.shape)[at] * dt[key]
-                            if fitted:
-                                own[tt] += (dQ_theta * c_r)[at] * cd_f[tt] * (
-                                    ends["cells"]["S"] * dt["h"] - ends["cells"]["h"] * dt["S"])
                         if ghost is not None:  # base level is the outlet node's own
                             own[o] += below[o]
                             below[o] = 0.0
@@ -2595,55 +2557,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             dEv, dSv, dhv = through(*self._ends_below(h, H1, b1), dk)
             der[k] = own - (dEv + L * (1.0 - psi_t) * dSv) + q_v * (Sv * dhv - hv[t] * dSv)
         return t, part, der
-
-    def _end_cells(self, h, H, b, d=None):
-        """With ``junction="level"``: the section below each tributary's last
-        node ``t`` (:meth:`_ends_below`) as the cell below the face below
-        node t (``_faces``, rule "law"), so that the face carries what the
-        flow equation of node t ends on. Returns, over the tributaries' last
-        nodes, ``cells`` (its valley width beside the channel ``W``, hydraulic
-        radius ``Rc``, slopes ``S_channel``, ``S_floodplain`` and ``S``,
-        channel width ``b`` (node t's), depth ``h`` and depth over the
-        floodplain ``over``), and ``lam`` and ``S_fit`` for the fitted weight
-        (as :meth:`_junction_below` forms them). With the partials ``d`` of
-        :meth:`_section_with_partials`: ``dm``, the derivatives of each with
-        respect to node m's state (by "h"; zero by "H"), and ``dt``, with
-        respect to node t's depth and bank height, node t's width following
-        them (forward differences of a 1e-7 part of the depth)."""
-        t = self._trib_end
-        m = self._down[t]
-        keys = ("W", "Rc", "S_channel", "S_floodplain", "S")
-
-        def take(hv, sv, H1, b1):
-            v = {key: sv[key][t] for key in keys}
-            v.update(b=b1[t], h=hv[t], over=hv[t] - np.maximum(H1[t], 0.0))
-            return v
-
-        hv, sv = self._ends_below(h, H, b)
-        v0 = take(hv, sv, H, b)
-        dry = self._Qn[t] == 0
-        S_fit = sv["S"][t] if "lam" in sv else np.where(dry, 1.0, sv["S"][t])
-        out = dict(cells=v0, S_fit=S_fit,
-                   lam=sv["lam"][t] if "lam" in sv else hv[t] / S_fit)   # "lam": scaled
-        if d is None:
-            return out
-        dm = np.where(h[m] > 0, 1e-7 * h[m], 1e-7)
-        h1 = h.copy()
-        h1[m] += dm
-        v1 = take(*self._ends_below(h1, H, b), H, b)
-        out["dm"] = {"h": {key: (v1[key] - v0[key]) / dm for key in v0},
-                     "H": {key: np.zeros(t.size) for key in v0}}
-        dk = np.where(h[t] > 0, 1e-7 * h[t], 1e-7)
-        out["dt"] = {}
-        for name in ("h", "H"):
-            H1, b1 = np.array(H, float), np.array(b, float)
-            if name == "H":
-                H1[t] += dk
-            b1[t] += d[name]["b"][t] * dk
-            v1 = take(*self._ends_below(h, H1, b1), H1, b1)
-            out["dt"][name] = {key: (v1[key] - v0[key]) / dk for key in v0}
-            out["dt"][name]["b"] = d[name]["b"][t]
-        return out
 
     def _energy_rows(self, zt, zf, h, b, partials=False):
         """The energy equation of every node (the third block of :meth:`_system`)
