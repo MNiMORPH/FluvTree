@@ -1,0 +1,25 @@
+source U by width
+   change 3.000609e+06 m3, budget 3.000609e+06 m3 (sources 8.206250e+06), |miss| 9.844e-07, bound 3.283e+01, relative 3.28e-13, parts 1
+   change 2.701185e+06 m3, budget 2.701185e+06 m3 (sources 8.206250e+06), |miss| 1.426e-02, bound 3.283e+01, relative 5.28e-09, parts 1
+   change 2.476558e+06 m3, budget 2.476558e+06 m3 (sources 8.206250e+06), |miss| 4.359e-03, bound 3.283e+01, relative 1.76e-09, parts 1
+   change 2.289778e+06 m3, budget 2.289778e+06 m3 (sources 8.206250e+06), |miss| 2.022e-03, bound 3.283e+01, relative 8.83e-10, parts 1
+source -U (sink) by width
+   change -1.229676e+07 m3, budget -1.229676e+07 m3 (sources -8.206250e+06), |miss| 1.428e-05, bound 3.283e+01, relative 1.16e-12, parts 1
+   change -1.199775e+07 m3, budget -1.199775e+07 m3 (sources -8.206250e+06), |miss| 2.001e-02, bound 3.283e+01, relative 1.67e-09, parts 1
+   change -1.177321e+07 m3, budget -1.177321e+07 m3 (sources -8.206250e+06), |miss| 7.054e-03, bound 3.283e+01, relative 5.99e-10, parts 1
+   change -1.158571e+07 m3, budget -1.158571e+07 m3 (sources -8.206250e+06), |miss| 3.828e-03, bound 3.283e+01, relative 3.30e-10, parts 1
+source U, channel_fraction 0.8
+   change 2.999929e+06 m3, budget 2.999929e+06 m3 (sources 8.206250e+06), |miss| 2.255e-06, bound 3.283e+01, relative 7.52e-13, parts 1
+   change 2.700421e+06 m3, budget 2.700421e+06 m3 (sources 8.206250e+06), |miss| 1.488e-02, bound 3.283e+01, relative 5.51e-09, parts 1
+   change 2.475776e+06 m3, budget 2.475776e+06 m3 (sources 8.206250e+06), |miss| 4.207e-03, bound 3.283e+01, relative 1.70e-09, parts 1
+   change 2.288993e+06 m3, budget 2.288993e+06 m3 (sources 8.206250e+06), |miss| 1.973e-03, bound 3.283e+01, relative 8.62e-10, parts 1
+channel_source U, floodplain_source -U
+   change -9.189958e+06 m3, budget -9.189958e+06 m3 (sources -4.871815e+06), |miss| 8.585e-06, bound 3.283e+01, relative 9.34e-13, parts 1
+   change -9.020979e+06 m3, budget -9.020979e+06 m3 (sources -4.880345e+06), |miss| 8.677e-04, bound 3.283e+01, relative 9.62e-11, parts 1
+   change -8.894088e+06 m3, budget -8.894088e+06 m3 (sources -4.887025e+06), |miss| 7.649e-04, bound 3.283e+01, relative 8.60e-11, parts 1
+   change -8.788011e+06 m3, budget -8.788011e+06 m3 (sources -4.892783e+06), |miss| 1.568e-06, bound 3.283e+01, relative 1.78e-13, parts 1
+uplift U (source_rate)
+   change 3.000609e+06 m3, budget 3.000609e+06 m3 (sources 8.206250e+06), |miss| 9.844e-07, bound 3.283e+01, relative 3.28e-13, parts 1
+   change 2.701185e+06 m3, budget 2.701185e+06 m3 (sources 8.206250e+06), |miss| 1.426e-02, bound 3.283e+01, relative 5.28e-09, parts 1
+   change 2.476558e+06 m3, budget 2.476558e+06 m3 (sources 8.206250e+06), |miss| 4.359e-03, bound 3.283e+01, relative 1.76e-09, parts 1
+   change 2.289778e+06 m3, budget 2.289778e+06 m3 (sources 8.206250e+06), |miss| 2.022e-03, bound 3.283e+01, relative 8.83e-10, parts 1

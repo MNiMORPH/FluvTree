@@ -1,0 +1,4 @@
+channel_source fills the channel         dry=True: parts 2, erased 101, cells with no channel 101 of 101, bank height 0 to 0 m (start 0.5891); store change 7.996050e+06 m3, budget at the end state 7.996054e+06 m3
+floodplain_source -r (sink below thalweg) dry=True: parts 2, erased 101, cells with no channel 101 of 101, bank height 0 to 0 m (start 0.5891); store change -3.068146e+07 m3, budget at the end state -3.068148e+07 m3
+channel_source fills the channel         dry=False: parts 1, erased 0, cells with no channel 0 of 101, bank height 0.5832 to 0.595 m (start 0.5891); store change 7.320080e+06 m3, budget at the end state 7.320080e+06 m3
+floodplain_source -r (sink below thalweg) dry=False: parts 1, erased 0, cells with no channel 0 of 101, bank height 0.5877 to 0.6058 m (start 0.5891); store change -2.983727e+07 m3, budget at the end state -2.983727e+07 m3
