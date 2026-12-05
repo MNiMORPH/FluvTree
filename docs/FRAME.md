@@ -346,6 +346,15 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - ANALYTICAL FORM (STAGE 2) BEING BUILT AS AN OPTION (AW, 2026-12-05, after hearing the
+      assessment: "build the analytical form as an option. This is always good to have, at very least
+      for testing"): an Opus agent in `~/models/FluvTree-scaled-depth`, branch `feature/scaled-depth`.
+      I first merged `feature/dynamic-width` (at 26af585) INTO that branch (merge commit 0e67364; one
+      conflict in `tests/run_tests.py`, both test files kept; 609 of 609 there). Constructor option
+      (name the agent's to propose), default the present path; notes
+      `analysis-scaled-depth/NOTES-analytical-form.md` there. WHEN IT AND THE SOURCE AGENT HAVE BOTH
+      REPORTED: review, merge `feature/scaled-depth` into `feature/dynamic-width` (merge commit, never
+      squash), rerun the suite.
     - SOURCE AGENT RUNNING in this worktree (AW, 2026-12-05: "please do make a common source"): fields
       `source`, `channel_source`, `floodplain_source`, `source_channel_fraction`; setters on the
       network; solved inside the evolving channel's step; uplift raises thalweg and floodplain by the
