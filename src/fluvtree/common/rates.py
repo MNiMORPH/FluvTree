@@ -29,3 +29,12 @@ def broadcast_rate(network, spec):
         else:
             out.append(np.broadcast_to(np.asarray(spec[i], float), x.shape).copy())
     return out
+
+
+def elevation_rate(volume_rate, area, lambda_p):
+    """The rate of rise [m/s] of a surface of ``area`` [m2] that receives
+    ``volume_rate`` [m3/s] of grains, with porosity ``lambda_p`` in the
+    deposit: ``volume_rate / ((1 - lambda_p) area)``. A negative volume rate
+    (grains taken away) gives a rate of lowering."""
+    out = np.asarray(volume_rate, float) / ((1.0 - lambda_p) * np.asarray(area, float))
+    return float(out) if out.ndim == 0 else out
