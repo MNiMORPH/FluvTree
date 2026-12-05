@@ -419,7 +419,7 @@ class DiffusionSolver(LongProfileSolver):
             src_rate.append(r)
         self._name_unused_sources()
         Z = self._pull_z()
-        self._restart_where_changed(Z)
+        self._restart_where_changed(Z, self._flat_rate(src_rate))
         for _ in range(int(nt)):
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             if self._zold2 is not None:                 # BDF2: three-level history
