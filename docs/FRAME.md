@@ -342,9 +342,12 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       bank); record in `docs/analysis-small-discharge/NOTES.md`, last section.
     - **FLOOR'S OFFSET: AW DECIDED "exact in bank" (2026-12-05).** D anchored at the bank height:
       in-bank flow has no shift from the range above the banks; over-bank flow above it has. NEXT
-      ACTION (mine): build it in the solver from the agent's trial
-      `docs/analysis-floor-mobile-bed/anchor.py`, then bring AW the six fixed-channel over-bank
-      tests that it changes, with their numbers.
+      BUILT AND TAKEN OUT AGAIN (diff kept: `docs/analysis-floor-mobile-bed/anchor_at_bank_height.diff`):
+      the anchor at the bank height is wrong where the banks are lower than the top of the
+      channel's critical range (F_banks_fall: D at the bank height 0 -> 0.1878 m, far error 0.085
+      on 10-m nodes); it takes a critical range for a spill range. Record: NOTES.md of that
+      directory, last section. AWAITS AW: the anchor's rule. My candidate: D zero at the node's
+      depth of the last step.
     - **TWO OF THREE AGENTS MERGED (2026-12-05).** `feature/small-discharge` and `feature/floor-mobile`
       merged into `feature/dynamic-width` (merge 10070ad; suite 652 passed, 0 failed, run by me).
       The junction agent (a6e1fbda890c26a1f, `~/models/FluvTree-junctions`) is still out.

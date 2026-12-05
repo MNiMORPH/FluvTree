@@ -452,3 +452,25 @@ scan of 241 depths is now most of a build on fine nodes and remains); the juncti
 and sediment-face findings (another agent's functions: the level rule's hand row, channels formed at
 a junction, `_width_relaxation`'s overflow at no discharge with the fit, the sawtooth below a jump);
 the aggrading-cobble regression with both; the anchor in the solver; the defaults (unchanged).
+
+
+## The offset anchored at the bank height, built in the solver and taken out again (2026-12-05, main session)
+
+AW chose "exact in bank". Built as `_floor_drop` = D from above less D at the bank height
+(`anchor_at_bank_height.diff`, the trial of `anchor.py` in the solver). Full suite with it: 646
+passed, 9 failed. Four of the nine read D itself and would only need restating. The other five are
+flow over banks that fall or a valley that narrows on 10-m nodes: far error 0.069 to 0.085 against
+a limit of 0.001 (F_banks_fall, four forms), 0.0026 (F_valley_narrows, debord).
+
+Diagnosis (`anchor_diag.py`, output `anchor_diag_output.txt`; F_banks_fall, rough, 10 m): this
+section has NO range of n < mu above its banks. Its one range is the channel's own, about critical
+depth (0.238 to 0.476 m). Where the banks are above it (2 m to 0.725 m) D at the bank height is 0.
+Where the banks fall into it (0.3 m), D at the bank height is 0.1878 m, and that is subtracted
+from flow at 0.826 m, which stands above the range and had no offset. The anchor at the bank
+height is therefore wrong where the banks are lower than the top of the channel's critical range:
+it takes a critical range for a spill range.
+
+Not committed in the solver. Open: an anchor that is exact in bank and does not do this. One
+candidate, not built: D zero at the node's depth of the last step (a constant of the node during
+the solve, so the floor's slope and the Jacobian stand), which makes the energy exact at a steady
+state for whatever flow the node has.
