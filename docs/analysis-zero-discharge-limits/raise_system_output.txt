@@ -1,0 +1,4 @@
+friction_fit None, f = 1e-12: no floating-point error; every value finite: True
+friction_fit None, f = 0: no floating-point error; every value finite: True
+friction_fit 3.3333333333333335, f = 1e-12: no floating-point error; every value finite: True
+friction_fit 3.3333333333333335, f = 0: no floating-point error; every value finite: True
