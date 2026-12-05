@@ -116,6 +116,10 @@ class LongProfileSolver(object):
         # the solver has taken its self-starting first step.
         self._zold2 = None      # z^{n-1}
         self._dt_prev = None    # the previous step's dt (for variable-step weights)
+        # what that history was taken under: what was read from the network
+        # before the last step, and the bed written after it
+        self._read_at_step = None
+        self._z_written = None
 
     def _read_reach(self):
         """Discharge ``Q`` [m3/s] and valley width ``B`` [m] of every node, and
@@ -224,6 +228,28 @@ class LongProfileSolver(object):
         """Write the solved elevation back onto the network."""
         for si, s in enumerate(self._segs):
             self.network.set_segment_field(s, "z", Z[si].copy())
+        self._z_written = np.concatenate([np.asarray(z, float) for z in Z])
+
+    def _restart_where_changed(self, Z):
+        """Before a step, after the network has been read: where anything the
+        solver reads from it has changed since its last step (the discharge,
+        the valley width or a head's boundary, base level in x or z, the
+        water surface at base level), or the bed ``Z`` is not the one it last
+        wrote (another process has changed it), the bed of the step before
+        last is not the history of the problem now solved. The history is
+        then dropped, and the next step is the self-starting first-order
+        step, as at the start of a run (a multistep method is restarted at a
+        discontinuity); BDF2 resumes after it."""
+        try:
+            level = self.network.get_node_field(self._outlet_node, "water_surface_bl")
+        except KeyError:
+            level = None
+        read = (self._reach_read, self.x_bl, self.z_bl, level)
+        if self._zold2 is not None and (
+                read != self._read_at_step or self._z_written is None
+                or not np.array_equal(np.concatenate(Z), self._z_written)):
+            self._zold2, self._dt_prev = None, None
+        self._read_at_step = read
 
     def _split(self, flat):
         """A flat node array as a list of per-segment arrays."""
