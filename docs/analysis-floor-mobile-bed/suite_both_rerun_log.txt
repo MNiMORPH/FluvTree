@@ -1,0 +1,25 @@
+220 tests in 26 files; 23 to run under 'both'
+tests/test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[3-200]	failed	271.2	E           assert (2 == 3)
+tests/test_dynamic_against_base.py::test_steady_state_is_the_one_computed_apart_from_the_solver[gravel-0.5-0.001]	passed	694.4	
+tests/test_dynamic_runs.py::test_a_filling_river_runs_on_through_the_loss_of_its_head_channel	failed	463.6	E         Expected: 15.5551 ± 0.155551
+tests/test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[2.0]	failed	55.5	E       assert np.float64(0.011731361094007298) < (0.85 * np.float64(0.012090555547047188))
+tests/test_fixed_width_dynamic.py::test_supercritical_flow_is_told[0.02-True]	failed	7.5	E        +  where 0 = len([])
+tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-10.0-plain]	passed	10.0	
+tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-10.0-scaled]	passed	10.0	
+tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[two-10.0-plain]	passed	8.8	
+tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-10.0-plain]	passed	8.3	
+tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-10.0-scaled]	passed	6.4	
+tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[two-10.0-plain]	passed	6.6	
+tests/test_flow_after_edit.py::test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds	failed	168.9	E       assert (2 == 3)
+tests/test_junction_level.py::test_a_mobile_bed_with_the_level_rule_closes_its_budget_and_holds_the_row	failed	26.1	E        +        and   array([4174.42384483, 3958.99462946, 3751.93495109, 3555.132831  ,\n       3370.39086257, 3198.77110518, 3040.66180379,...78036, 2429.8593012 , 2429.84546471, 2429.83408595,\n       2429.8250363 , 2429.81811947, 2429.81360031, 2429.80990167]) = <fluvtree.solvers.evolving_chan
+tests/test_mixed_regime_flow.py::test_the_fading_lets_the_flow_solve_pass_critical_flow[uniform]	failed	5.0	E        +    where <function all at 0x7808e15a0f30> = np.all
+tests/test_mixed_regime_flow.py::test_the_fading_lets_the_flow_solve_pass_critical_flow[steepens]	failed	6.7	E        +    where <function all at 0x776fbe8a5130> = np.all
+tests/test_scaled_depth.py::test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h	failed	14.5	E             Use -v to get more diff
+tests/test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]	failed	949.0	E       assert np.float64(0.02475418631985349) < (0.85 * np.float64(0.02434349256969881))
+tests/test_state_on_the_network.py::test_a_change_on_the_network_between_steps_is_the_state_of_the_next	failed	25.9	E        +  where np.float64(0.003755440824420475) = abs((np.float64(304.20260449193444) - np.float64(304.20635993275886)))
+tests/test_scaled_hydraulics.py::test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one	failed	738.5	E           FloatingPointError: overflow encountered in exp
+tests/test_discharge_each_step.py::test_water_comes_back_to_a_tributary_that_had_none	passed	2793.2	
+tests/test_discharge_each_step.py::test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on	passed	2859.7	
+tests/test_discharge_each_step.py::test_sediment_is_conserved_with_a_tributary_switched_off	passed	2880.2	
+tests/test_discharge_each_step.py::test_the_result_at_a_very_small_discharge_is_the_result_at_none	passed	2880.9	
+COMPLETE

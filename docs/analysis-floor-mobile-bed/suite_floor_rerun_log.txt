@@ -1,0 +1,10 @@
+221 tests in 26 files; 8 to run under 'floor'
+tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-10.0-plain]	passed	5.4	
+tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-10.0-plain]	passed	7.2	
+tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[two-10.0-plain]	passed	7.2	
+tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-10.0-scaled]	passed	9.2	
+tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-10.0-scaled]	passed	6.0	
+tests/test_floor_on_a_mobile_bed.py::test_at_no_discharge_the_floors_drop_is_zero_and_computes_nothing_undefined	passed	6.3	
+tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[two-10.0-plain]	passed	7.5	
+tests/test_scaled_hydraulics.py::test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one	passed	665.6	
+COMPLETE
