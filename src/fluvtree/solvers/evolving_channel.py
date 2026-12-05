@@ -348,14 +348,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         end of its last reach is then a section at the trunk's first node
         with the tributary's own geometry and discharge (the channel width,
         bank height, valley width and discharge of its last node) on the
-        trunk's thalweg, under the trunk's water surface: its depth is the
-        trunk node's depth. With ``stability_floor`` its specific energy is
-        lowered by the tributary node's own floor at that depth, and with
-        ``friction_fit`` the reach's weight is formed from the tributary
-        node and that section. The trunk's first node keeps its own row, and
-        the sediment faces are the same under either rule. Where the
-        tributaries and the trunk have one unit discharge and one section
-        per unit width, the two rules are one.
+        trunk's thalweg, under the trunk's water surface, which it feels as
+        the outlet node feels a water level given at base level
+        (``fade_width``): at the trunk node's depth where that is on its
+        subcritical branch, and below it as a control at its critical
+        depth. With ``stability_floor`` its specific energy is lowered by the
+        tributary node's own floor at its depth, and with ``friction_fit``
+        the reach's weight is formed from the tributary node and that
+        section. The trunk's first node keeps its own row, and the sediment
+        faces are the same under either rule. Where the tributaries and the
+        trunk have one unit discharge and one section per unit width, and
+        the trunk is subcritical at its first node, the two rules are one.
     hydraulics_form : "plain" or "scaled", optional
         How the hydraulics of a section are written (AW, 2026-12-05).
         ``"plain"`` (default): in the depth ``h`` and the discharge ``Q``,
@@ -375,6 +378,27 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         zero the two forms are the same hydraulics and agree to rounding;
         where there is none, ``h_ref = 0`` and every one of these is finite
         as it stands (docs/analysis-scaled-depth/NOTES-analytical-form.md).
+    fade_width : float, optional
+        How a water level offered from below is felt by the section at the
+        lower end of a reach that ends on it (a water level given at base
+        level; with ``junction="level"``, the trunk's water surface below a
+        tributary): by the Froude number of that section at the level
+        (docs/note-froude-fade). With E the section's specific energy and
+        x = dE/dh (1 - Fr**2 in a rectangular channel), the energy head felt
+        is E(h_L) - integral of (w(x) - x) dh from h_L up through the range
+        of depth that holds it (up to the first depth with x >= delta), h_L
+        the depth that the level gives the section, so that its sensitivity
+        to the level is w(x). ``0`` (default): w = max(x, 0), felt in full on the
+        subcritical branch and not at all below it, where the section is a
+        control at its critical depth (E(h_c) in a rectangular channel). A
+        width ``delta`` in (0, 1): w = (x + delta)**2 / (4 delta) inside the
+        band |x| < delta and as at zero outside it, the mean of the rule at
+        zero over local values of x spread evenly over x +- delta. The
+        section's friction slope is taken at the depth h_L + the integral of
+        (1 - dw/dx) dh over the same range (max(h_L, h_c) in a rectangular
+        channel at zero). A section with a second range above its banks (a
+        floodplain flowing fast and shallow) feels a level offered at the
+        foot of that range with a step (docs/analysis-section-below).
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -434,7 +458,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  floodplain_interaction=None, bank_taper_exponent=None,
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
-                 friction_fit=None, junction="energy", hydraulics_form="plain"):
+                 friction_fit=None, junction="energy", hydraulics_form="plain",
+                 fade_width=0.0):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -481,6 +506,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if hydraulics_form not in ("plain", "scaled"):
             raise ValueError('hydraulics_form must be "plain" or "scaled"')
         self.hydraulics_form = hydraulics_form
+        if not 0.0 <= fade_width < 1.0:
+            raise ValueError("fade_width must be zero or more and less than one")
+        self.fade_width = float(fade_width)
+        self._fade_kept = {}
         n = self._n
         self._from_reach()
         self._sources = self._read_sources()
@@ -1185,6 +1214,161 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             D = D + np.where(under, mu * span - (t["E"][rows, k] - E) - g, 0.0)
         return D, under
 
+    def _energy_raw(self, h, Hp, b, Q, B):
+        """Specific energy [m], with all of its velocity head, of the sections
+        of bank heights ``Hp`` (>= 0), channel widths ``b``, discharges ``Q``
+        and valley widths ``B`` at the depths ``h``: that of ``_section`` with
+        its discharge given, which no floor lowers."""
+        dry = Q == 0
+        hy = (self._hydraulics_scaled if self.hydraulics_form == "scaled"
+              else self._hydraulics_plain)(h, Hp, b, Q, B, dry if dry.any() else None, True)
+        return h + hy["head"]
+
+    def _fade_weight(self, x):
+        """The sensitivity w(x) of the energy head felt to a level offered from
+        below, and dw/dx, at x = dE/dh (``fade_width``)."""
+        dl = self.fade_width
+        if dl == 0.0:
+            return np.maximum(x, 0.0), (x > 0).astype(float)
+        inside = np.abs(x) < dl
+        return (np.where(inside, (x + dl) ** 2 / (4.0 * dl), np.maximum(x, 0.0)),
+                np.where(inside, (x + dl) / (2.0 * dl), (x > 0).astype(float)))
+
+    def _fade_table(self, Hp, b, Q, B):
+        """The ranges of depth over which a level offered from below is not
+        felt in full by each of the sections of bank heights ``Hp`` (>= 0),
+        channel widths ``b``, discharges ``Q`` and valley widths ``B``
+        (``fade_width`` delta; docs/note-froude-fade). x = dE/dh, E the
+        specific energy with all of its velocity head, is found on depths
+        from 0.05 to 20 critical depths (in bank), and the depths at which
+        it crosses delta and -delta (0 at delta = 0) by bisection; the bank
+        height, where x can step, is one more bound. Returns, per section, the
+        bounds from depth zero upwards (the last interval open above), the
+        zone of each interval (1: x >= delta, felt in full; 0: x <= -delta,
+        not felt; 2: inside the band), and for each interval what the
+        intervals above it add to the drop of the energy head felt [m] and to
+        the depth of the section [m]. Kept until the sections change."""
+        dl = self.fade_width
+        key = (Hp.tobytes(), b.tobytes(), Q.tobytes(), B.tobytes(), dl, self.hydraulics_form)
+        if key in self._fade_kept:
+            return self._fade_kept[key]
+        k = Hp.size
+        hc = self._critical_depth(Q, b)
+        hc = np.where((Q > 0) & (hc > 0), hc, 1.0)
+        grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
+
+        def x_of(hh, c):
+            # central differences over 1e-3 and 2e-3 of the depth, extrapolated
+            # (Richardson): error of order 1e-12, and a rounding noise of 1e-13
+            # that leaves the bounds smooth in the section's width and banks
+            def central(f):
+                d = f * hh
+                return (self._energy_raw(hh + d, Hp[c], b[c], Q[c], B[c])
+                        - self._energy_raw(hh - d, Hp[c], b[c], Q[c], B[c])) / (2.0 * d)
+            return (4.0 * central(1e-3) - central(2e-3)) / 3.0
+
+        cols = np.broadcast_to(np.arange(k), grid.shape)
+        xg = x_of(grid.ravel(), cols.ravel()).reshape(grid.shape)
+        lo, hi, side, col, lev = [], [], [], [], []
+        for level in ((dl, -dl) if dl > 0 else (0.0,)):
+            below = xg < level
+            j, c = np.nonzero(below[:-1] != below[1:])
+            lo.append(grid[j, c]); hi.append(grid[j + 1, c]); side.append(below[j, c])
+            col.append(c); lev.append(np.full(c.size, level))
+        lo, hi, side, col, lev = (np.concatenate(v) for v in (lo, hi, side, col, lev))
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            same = (x_of(mid, col) < lev) == side
+            lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+        edge = 0.5 * (lo + hi)
+        xq, wq = _GAUSS_16
+        table = []
+        for c in range(k):
+            e = list(edge[col == c])
+            if grid[0, c] < Hp[c] < grid[-1, c]:
+                e.append(Hp[c])
+            e = np.unique(e)
+            bounds = np.concatenate([[0.0], e, [np.inf]])
+            mids = np.concatenate([[0.5 * bounds[1]] if e.size else [hc[c]],
+                                   np.sqrt(e[:-1] * e[1:]), [2.0 * e[-1]] if e.size else []])
+            xm = x_of(mids, np.full(mids.size, c))
+            zone = np.where(xm >= dl, 1, np.where(xm <= -dl, 0, 2))
+            if zone[-1] != 1:
+                raise ValueError("the specific energy of a section does not rise with "
+                                 "the depth above 20 critical depths")
+            # what each interval adds, in full, to the drop of the energy head
+            # felt and to the depth of the section (the lowest is only ever
+            # entered in part)
+            drop, rise = np.zeros(zone.size), np.zeros(zone.size)
+            for q in range(1, zone.size - 1):
+                a, z = bounds[q], bounds[q + 1]
+                Ea, Ez = (self._energy_raw(np.array([v]), Hp[c:c + 1], b[c:c + 1], Q[c:c + 1],
+                                           B[c:c + 1])[0] for v in (a, z))
+                if zone[q] == 0:
+                    drop[q], rise[q] = Ea - Ez, z - a
+                elif zone[q] == 2:
+                    hh = a + (z - a) * 0.5 * (xq + 1.0)
+                    w, dw = self._fade_weight(x_of(hh, np.full(hh.size, c)))
+                    drop[q] = 0.5 * (z - a) * np.sum(wq * w) - (Ez - Ea)
+                    rise[q] = 0.5 * (z - a) * np.sum(wq * (1.0 - dw))
+            # what the intervals above each add, up to the next interval that
+            # is felt in full: the integral is taken over the range of depth
+            # that holds h_L alone, so that a level on a subcritical branch
+            # is felt as E(h_L) also below a second range (a floodplain just
+            # over its banks; docs/analysis-section-below/NOTES.md)
+            above_drop, above_rise = np.zeros(zone.size), np.zeros(zone.size)
+            for q in range(zone.size - 2, -1, -1):
+                if zone[q] != 1 and zone[q + 1] != 1:
+                    above_drop[q] = drop[q + 1] + above_drop[q + 1]
+                    above_rise[q] = rise[q + 1] + above_rise[q + 1]
+            table.append(dict(bounds=bounds, zone=zone, drop=above_drop, rise=above_rise,
+                              x_of=lambda hh, c=c: x_of(hh, np.full(np.size(hh), c))))
+        if len(self._fade_kept) > 64:
+            self._fade_kept.clear()
+        self._fade_kept[key] = table
+        return table
+
+    def _felt(self, hL, Hp, b, Q, B):
+        """The level offered from below as the sections of bank heights ``Hp``
+        (>= 0), channel widths ``b``, discharges ``Q`` and valley widths ``B``
+        feel it (``fade_width``; docs/note-froude-fade), where it gives them
+        the depths ``hL``:
+
+            E_felt = E(h_L) - integral of (w(x) - x) dh ,
+            h_s    = h_L + integral of (1 - dw/dx) dh ,
+
+        x = dE/dh, each integral from h_L up through the range of depth that
+        holds h_L (to the first depth with x >= delta; ranges above it are
+        not counted): the energy head felt [m] (the specific energy's part of
+        it), whose sensitivity to the level is w(x), and the depth [m] of the
+        section on its subcritical branch, at which its friction slope is
+        taken. At delta = 0 in a rectangular channel these are E(max(h_L,
+        h_c)) and max(h_L, h_c). Where x(h_L) >= delta, E_felt = E(h_L) and
+        h_s = h_L exactly. Returns h_s, E_felt, and E_s,
+        the specific energy at h_s (``_energy_raw``), as arrays."""
+        table = self._fade_table(Hp, b, Q, B)
+        xq, wq = _GAUSS_16
+        h_s, E_f, E_s = np.empty(hL.size), np.empty(hL.size), np.empty(hL.size)
+        for c, tab in enumerate(table):
+            one = lambda v: self._energy_raw(np.array([v]), Hp[c:c + 1], b[c:c + 1], Q[c:c + 1],
+                                             B[c:c + 1])[0]
+            bounds, zone = tab["bounds"], tab["zone"]
+            q = int(np.searchsorted(bounds, hL[c], side="right")) - 1
+            top = bounds[q + 1]
+            if zone[q] == 1:                   # felt in full here
+                E_f[c] = one(hL[c]) - tab["drop"][q]
+                h_s[c] = hL[c] + tab["rise"][q]
+            elif zone[q] == 0:                 # not felt: the top of the range
+                E_f[c] = one(top) - tab["drop"][q]
+                h_s[c] = top + tab["rise"][q]
+            else:                              # in the band, from h_L to its top
+                hh = hL[c] + (top - hL[c]) * 0.5 * (xq + 1.0)
+                w, dw = self._fade_weight(tab["x_of"](hh))
+                E_f[c] = one(top) - 0.5 * (top - hL[c]) * np.sum(wq * w) - tab["drop"][q]
+                h_s[c] = top - 0.5 * (top - hL[c]) * np.sum(wq * dw) + tab["rise"][q]
+            E_s[c] = one(h_s[c])
+        return h_s, E_f, E_s
+
     def _section(self, h, H, b, Q=None, B=None, rouse=True, only_width=False):
         """The section at channel depths ``h``, bank heights ``H`` (negative bank
         heights are taken as zero) and channel widths ``b``: the friction slope,
@@ -1370,13 +1554,29 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if not h_b > 0:
             raise ValueError("the water level at base level is not above the "
                              "thalweg there")
-        sb = self._section(np.array([h_b]), H[o:o + 1], b[o:o + 1],
+        # the level as the outlet node's section feels it (``_felt``): at the
+        # depth h_s on its subcritical branch, its energy head that felt
+        h_s, E_felt, E_s = self._base_level_felt(H, b)
+        sb = self._section(np.array([h_s]), H[o:o + 1], b[o:o + 1],
                            self._Qn[o:o + 1], self._Bn[o:o + 1])
         E_b = sb["E"][0]
         if self._energy_floor is not None:     # the level's energy as the outlet node's
-            E_b -= self._floor_drop(np.full(self._n, h_b), np.full(self._n, E_b),
+            E_b -= self._floor_drop(np.full(self._n, h_s), np.full(self._n, E_b),
                                     np.maximum(H, 0.0), b, self._energy_floor)[0][o]
+        E_b += E_felt - E_s
         return "level", zt_bl + E_b, sb["S"][0]
+
+    def _base_level_felt(self, H, b):
+        """The water level given at base level as the outlet node's section
+        feels it there (:meth:`_felt`), the thalweg one bank height below
+        ``z_bl``: the depth of the section on its subcritical branch [m], the
+        specific energy felt [m], and the specific energy at that depth [m]."""
+        o = self._out
+        Hp = np.maximum(H[o:o + 1], 0.0)
+        h_b = float(self.water_level) - (self.z_bl - Hp[0])
+        h_s, E_f, E_s = self._felt(np.array([h_b]), Hp, np.asarray(b[o:o + 1], float),
+                                   self._Qn[o:o + 1], self._Bn[o:o + 1])
+        return h_s[0], E_f[0], E_s[0]
 
     def _face_depth(self, H, b, B, Q, S, guess):
         """Flow depth at which the section of bank height ``H``, channel width ``b``
@@ -1453,8 +1653,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """The section at base level, where the reach from the outlet node to
         a water level given there is a reach like the others (the fitted
         weight with ``_outlet_fit``): the outlet node's own channel, banks and
-        valley, its thalweg one bank height below ``z_bl``, under the given
-        water surface. Base level is a boundary: nothing of it is solved for.
+        valley, its thalweg one bank height below ``z_bl``, at the depth at
+        which it feels the given water surface (:meth:`_base_level_felt`).
+        Base level is a boundary: nothing of it is solved for.
         Returns its depth [m] and its section (arrays of one), or None where
         that reach is not such a reach (normal flow at the outlet, or no
         fitted weight): the face below the outlet node is then the node's own."""
@@ -1462,7 +1663,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 and self._energy_form == "step") or isinstance(self.water_level, str):
             return None
         o = self._out
-        h_b = float(self.water_level) - (self.z_bl - max(H[o], 0.0))
+        h_b = self._base_level_felt(H, b)[0]           # on its subcritical branch
         return h_b, self._section(np.array([h_b]), H[o:o + 1], b[o:o + 1],
                                   self._Qn[o:o + 1], self._Bn[o:o + 1], rouse=False)
 
@@ -1648,23 +1849,25 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 # the section at base level follows the outlet node's banks
                 # (with them its thalweg, and so its depth) and its width
                 eH, eb = 1e-7 * h_b, 1e-7 * b[o]
-                Q1, B1 = self._Qn[o:o + 1], self._Bn[o:o + 1]
-                sH = self._section(np.array([h_b + eH]), H[o:o + 1] + eH, b[o:o + 1], Q1, B1,
-                                   rouse=False)
-                sw = self._section(np.array([h_b]), H[o:o + 1], b[o:o + 1] + eb, Q1, B1,
-                                   rouse=False)
+                H1, b1 = np.array(H, float), np.array(b, float)
+                H1[o] += eH
+                b1[o] += eb
+                (hH, sH), (hw, sw) = self._base_level_section(H1, b), self._base_level_section(H, b1)
                 keys = ("W", "Rc", "S_channel", "S_floodplain", "S")
                 by_H = {key: (sH[key][0] - sb[key][0]) / eH for key in keys}
                 by_b = {key: (sw[key][0] - sb[key][0]) / eb for key in keys}
                 by_H["b"], by_b["b"] = 0.0, 1.0
-                by_H["over"], by_b["over"] = 1.0 - float(H[o] > 0), 0.0
+                # its depth (the level as the section feels it, ``_felt``)
+                dh_H, dh_b = (hH - h_b) / eH, (hw - h_b) / eb
+                by_H["over"], by_b["over"] = dh_H - float(H[o] > 0), dh_b
                 cell_d = {name: {key: np.append(d[name][key],
                                                 (by_H[key] if name == "H" else 0.0)
                                                 + by_b[key] * d[name]["b"][o])
                                  for key in by_H} for name in ("h", "H")}
                 h_cells, S_cells = np.append(h_cells, h_b), np.append(S_cells, sb["S"][0])
-                # its depth follows the bank height alone
-                dh_cells = {"h": np.append(dh_cells["h"], 0.0), "H": np.append(dh_cells["H"], 1.0)}
+                # its depth follows the bank height and the width
+                dh_cells = {name: np.append(dh_cells[name], (dh_H if name == "H" else 0.0)
+                                            + dh_b * d[name]["b"][o]) for name in ("h", "H")}
             zero = {k: np.zeros(self._n) for k in self._face_keys}
             dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
             for name in ("h", "H"):
@@ -1882,7 +2085,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if kind == "level":
                 G[o] -= e_bc * bc_a
                 if fit and self._outlet_fit and self._energy_form == "step":
-                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b)
+                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, b)
                     G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
@@ -2007,7 +2210,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     a1, S1 = self._boundary(zt, H1, b1)[1:]
                     part = -e_bc * a1
                     if fit and self._outlet_fit and self._energy_form == "step":
-                        part += self._fitted_outlet(s, h, H1, S1)[0]
+                        part += self._fitted_outlet(s, h, H1, S1, b1)[0]
                     return part
                 part0 = below_outlet(H, b)
                 eH, eb = 1e-7 * h[o], 1e-7 * b[o]
@@ -2223,11 +2426,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                            self._friction_fit * self._Ldown * 0.5, dry)
         return psi, dpsi, c_u, c_d, lam, S
 
-    def _fitted_outlet(self, s, h, H, S_b):
+    def _fitted_outlet(self, s, h, H, S_b, b):
         """With a fitted friction weight and a water level given at base level,
         the reach from the outlet node to base level is a reach like the
         others: the mean of the node's friction slope and that of the section
-        at base level (``S_b``, at the given level), by the fitted weight.
+        at base level (``S_b``, at the depth at which it feels the given
+        level, :meth:`_base_level_felt`; ``b`` the channel widths), by the
+        fitted weight.
         (Without it that reach takes the node's own friction slope, which is
         first order in the reach's length.) Returns what this adds to the
         outlet's energy row, and the two factors of its derivative: of the
@@ -2235,7 +2440,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         (:func:`_fitted_pair`)."""
         o = self._out
         L = self._Ldown[o]
-        h_b = float(self.water_level) - (self.z_bl - max(H[o], 0.0))
+        h_b = self._base_level_felt(H, b)[0]           # on its subcritical branch
         dry = self._Qn[o] == 0
         S_o = s["S"][o] if "lam" in s else np.where(dry, 1.0, s["S"][o])
         lam_o = s["lam"][o] if "lam" in s else np.where(dry, 0.0, h[o] / S_o)   # "lam": scaled
@@ -2244,27 +2449,42 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return (L * (1.0 - psi) * (s["S"][o] - S_b), L * (1.0 - psi),
                 -L * (s["S"][o] - S_b) * dpsi * c_u)
 
-    def _junction_below(self, h, H, b, fitted=None):
-        """With ``junction="level"``: the section at the lower end of the last
-        reach of each tributary. It stands at the trunk's first node ``m``
-        under its water surface, on its thalweg, and is the tributary's last
-        node ``t``'s own section (channel width, bank height, valley width,
-        discharge and, with the floor, the floor of node t) at node m's
-        depth. Returns the depths ``hv`` at which it is taken (node m's at
-        each t; the other nodes' own, not used) and ``_section`` there. With
-        ``fitted`` (of :meth:`_fitted_weight`), the weight of each
-        tributary's last reach and the factors of its derivative are formed
-        in place from node t and this section."""
+    def _ends_below(self, h, H, b):
+        """With ``junction="level"``: the section below each tributary's last
+        node ``t``, at the trunk's first node ``m``, as it feels the trunk's
+        water surface there (:meth:`_felt`). It is node t's own section
+        (channel width, bank height, valley width, discharge and, with the
+        floor, the floor of node t) on node m's thalweg; the trunk's water
+        surface gives it node m's depth, at which it feels the energy head
+        E_felt, at the depth h_s on its subcritical branch (h_m and E(h_m)
+        where the trunk's depth is on the subcritical branch of node t's
+        section). Returns the depths ``hv`` at which it is taken (h_s at each
+        t; the other nodes' own, not used) and ``_section`` there, its
+        specific energy raised by E_felt less the specific energy at h_s."""
         t = self._trib_end
         m = self._down[t]
+        h_s, E_felt, E_s = self._felt(h[m], np.maximum(H[t], 0.0), np.asarray(b[t], float),
+                                      self._Qn[t], self._Bn[t])
         hv = h.copy()
-        hv[t] = h[m]
+        hv[t] = h_s
         sv = self._section(hv, H, b, rouse=False)
+        sv["E"][t] += E_felt - E_s
+        return hv, sv
+
+    def _junction_below(self, h, H, b, fitted=None):
+        """With ``junction="level"``: the section at the lower end of the last
+        reach of each tributary (:meth:`_ends_below`). Returns the depths
+        ``hv`` at which it is taken and its section. With ``fitted`` (of
+        :meth:`_fitted_weight`), the weight of each tributary's last reach and
+        the factors of its derivative are formed in place from node t and
+        this section."""
+        t = self._trib_end
+        hv, sv = self._ends_below(h, H, b)
         if fitted is not None:
             psi, dpsi, c_u, c_d, lam, S = fitted
             dry = self._Qn[t] == 0
             S_v = sv["S"][t] if "lam" in sv else np.where(dry, 1.0, sv["S"][t])
-            lam_v = sv["lam"][t] if "lam" in sv else h[m] / S_v          # "lam": scaled
+            lam_v = sv["lam"][t] if "lam" in sv else hv[t] / S_v          # "lam": scaled
             psi[t], dpsi[t], c_u[t], c_d[t] = _fitted_pair(
                 lam[t], S[t], lam_v, S_v, self._friction_fit * self._Ldown[t] * 0.5, dry)
         return hv, sv
@@ -2276,8 +2496,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
             - (z_t[m] + E_v) - L (1 - psi) S_v ,
 
-        ``E_v``, ``S_v`` that section's specific energy and friction slope;
-        :meth:`_energy_atoms` holds the rest, z_t[t] + E_t - L psi S_t.
+        ``E_v``, ``S_v`` that section's specific energy (as it feels the
+        trunk's water surface) and friction slope; :meth:`_energy_atoms`
+        holds the rest, z_t[t] + E_t - L psi S_t.
         Returns the rows ``t``, that part, and with ``dS`` (the derivatives
         of node t's friction slope, a dict by "h", or by "h" and "H") the
         derivatives of the whole row through the section below and through
@@ -2304,16 +2525,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if dS is None:
             return t, part, None
 
-        def through(sv1, dx):
-            return ((sv1["E"][t] - Ev) / dx, (sv1["S"][t] - Sv) / dx)
+        def through(hv1, sv1, dx):
+            return ((sv1["E"][t] - Ev) / dx, (sv1["S"][t] - Sv) / dx, (hv1[t] - hv[t]) / dx)
 
         der = {}
-        dm = 1e-7 * h[m]
-        h1 = hv.copy()
-        h1[t] += dm
-        dEv, dSv = through(self._section(h1, H, b, rouse=False), dm)
-        der["hm"] = -(dEv + L * (1.0 - psi_t) * dSv) + q_v * (Sv - h[m] * dSv)
-        dk = 1e-7 * h[t]
+        dm = np.where(h[m] > 0, 1e-7 * h[m], 1e-7)
+        h1 = h.copy()
+        h1[m] += dm
+        dEv, dSv, dhv = through(*self._ends_below(h1, H, b), dm)
+        der["hm"] = -(dEv + L * (1.0 - psi_t) * dSv) + q_v * (Sv * dhv - hv[t] * dSv)
+        dk = np.where(h[t] > 0, 1e-7 * h[t], 1e-7)
         for k in dS:
             own = q_t * ((s["S"][t] if k == "h" else 0.0) - h[t] * dS[k])
             if db is None:
@@ -2323,8 +2544,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if k == "H":
                 H1[t] += dk
             b1[t] += db[k] * dk
-            dEv, dSv = through(self._section(hv, H1, b1, rouse=False), dk)
-            der[k] = own - (dEv + L * (1.0 - psi_t) * dSv) - q_v * h[m] * dSv
+            dEv, dSv, dhv = through(*self._ends_below(h, H1, b1), dk)
+            der[k] = own - (dEv + L * (1.0 - psi_t) * dSv) + q_v * (Sv * dhv - hv[t] * dSv)
         return t, part, der
 
     def _energy_rows(self, zt, zf, h, b, partials=False):
@@ -2368,7 +2589,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if kind == "level":
                 G[o] -= e_bc * bc_a
                 if fit and self._outlet_fit and self._energy_form == "step":
-                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b)
+                    out_add, out_S, out_g = self._fitted_outlet(s, h, H, bc_b, b)
                     G[o] += out_add
         if kind != "level":
             G[o] = s["S"][o] * L[o] - (zt[o] - bc_a)
