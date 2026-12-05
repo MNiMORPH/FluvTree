@@ -6,7 +6,9 @@ width its own state or held (:class:`~fluvtree.solvers.evolving_channel.Evolving
 The state is the network's: the valley floor ``z``, the ``thalweg``, the
 channel width ``b``, the flow depth ``h``, and which cells have no channel. The
 process reads it before every step and writes it after, so another process may
-change any of it between steps.
+change any of it between steps. So are the sources of bed material, the
+segment fields ``source``, ``channel_source``, ``floodplain_source`` and
+``source_channel_fraction`` (``network.set_source`` and its siblings).
 """
 
 from fluvtree.processes.base import Process
@@ -38,6 +40,21 @@ class EvolvingChannel(Process):
         ``b_engineered``.
     tol : float, optional
         Convergence tolerance of each step [m] (default ``1e-6``).
+    uplift : scalar, per-segment, or callable, optional
+        Vertical motion of the valley floor [m/s], positive up: a scalar, one
+        value or array per segment, or a function of ``x``
+        (:func:`fluvtree.common.rates.broadcast_rate`), as for
+        :class:`~fluvtree.processes.alluvial.GravelBed`. It raises the
+        thalweg and the floodplain alike (the material it brings is shared
+        by width) and is a source of bed material in both balances, solved
+        inside the step. It is the process's and is not written to the
+        network.
+    source_sink : scalar, per-segment, or callable, optional
+        A further rate of the same form and meaning, added to ``uplift``.
+        Material given to the channel or to the floodplain alone, or shared
+        otherwise than by width, is set on the network
+        (``network.set_channel_source``, ``network.set_floodplain_source``,
+        ``network.set_source(rate, channel_fraction=...)``).
     **solver_options
         Every other argument of :class:`EvolvingChannelSolver`
         (``k_n``, ``water_level``, ``intermittency``, ``sinuosity``,
@@ -46,17 +63,20 @@ class EvolvingChannel(Process):
     """
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "Q_s_0",
-             "thalweg", "b", "h", "no_channel", "cut_without_channel", "b_engineered")
+             "thalweg", "b", "h", "no_channel", "cut_without_channel", "b_engineered",
+             "source", "channel_source", "floodplain_source", "source_channel_fraction")
     writes = ("z", "thalweg", "b", "h", "no_channel", "cut_without_channel",
               "bank_height", "water_surface", "overbank", "Q_s_channel")
 
     def __init__(self, network=None, closure=None, Xi=None, k_w=None, width="dynamic",
-                 tol=1e-6, **solver_options):
+                 tol=1e-6, uplift=None, source_sink=None, **solver_options):
         if closure is None or Xi is None:
             raise TypeError("closure and Xi are required")
         self.closure = closure
         self._solver_arguments = dict(Xi=Xi, k_w=k_w, width=width, **solver_options)
         self._tol = tol
+        self._uplift = uplift
+        self._source_sink = source_sink
         self.solver = None
         super().__init__(network)
 
@@ -67,7 +87,19 @@ class EvolvingChannel(Process):
     def step(self, dt, nt=1):
         """Advance ``nt`` steps of ``dt`` [s], in place on the graph."""
         self._require_bound()
-        self.solver.evolve(nt=nt, dt=dt, tol=self._tol)
+        self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=self._source_rate())
+
+    def _source_rate(self):
+        """``uplift`` and ``source_sink`` summed, one array per segment [m/s],
+        or None where neither is given."""
+        from fluvtree.common.rates import broadcast_rate
+        total = None
+        for spec in (self._uplift, self._source_sink):
+            if spec is None:
+                continue
+            rate = broadcast_rate(self.network, spec)
+            total = rate if total is None else [a + c for a, c in zip(total, rate)]
+        return total
 
     def set_supply_from_slope(self, S0, head=None):
         """Give the channel head of head segment ``head`` (default: every

@@ -18,6 +18,7 @@ import warnings
 import numpy as np
 import pytest
 
+import fluvtree as ft
 from fluvtree.common.rates import elevation_rate
 from fluvtree.processes import build_network
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
@@ -148,6 +149,47 @@ def test_the_stored_bed_material_changes_by_what_the_sources_bring(case):
             assert abs(change - budget[0]) <= s.last_substeps * 1e-6 * (
                 1 - s.lambda_p) * np.sum(s._Bn * s._Lcell)
             assert change == pytest.approx(budget[0], rel=1e-6)
+
+
+def test_uplift_through_the_process_is_the_source_field_to_the_bit():
+    beds = []
+    for through in ("process", "field", "none"):
+        net = _net(x=np.linspace(0.0, 100e3, 26))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            if through == "process":
+                p = ft.EvolvingChannel(net, closure=GRAVEL, Xi=0.1, k_w=1e-4, uplift=U)
+            else:
+                p = ft.EvolvingChannel(net, closure=GRAVEL, Xi=0.1, k_w=1e-4)
+                if through == "field":
+                    net.set_source(U)
+            p.step(200 * YR, nt=3)
+        s = p.solver
+        beds.append(np.concatenate([s.z_t, s.z_f, s.b, s.h]))
+    assert np.array_equal(beds[0], beds[1])
+    assert np.min(beds[0][:26] - beds[2][:26]) > 0.05         # it raised the thalweg
+    with pytest.raises(KeyError):                       # the process's is not written
+        net.get_segment_field(0, "uplift")
+
+
+def test_a_steady_state_under_uplift_carries_the_supply_and_the_uplifted_material():
+    """At a steady state the store does not change: the outflow is the supply
+    plus U (1 - lambda_p) times the valley's area. The channel steepens to
+    carry it."""
+    net = _net(x=np.linspace(0.0, 100e3, 26))
+    p = ft.EvolvingChannel(net, closure=GRAVEL, Xi=1.0, k_w=1e-2, uplift=U)
+    s = p.solver
+    area = float(np.sum(s._Bn * s._Lcell))
+    slope0 = (s.z_f[0] - s.z_f[-1]) / 1e5
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for dt in (1e2, 1e3, 1e4, 1e5):
+            p.step(dt * YR, nt=10)
+    supplied, leaving = s.boundary_fluxes()
+    brought = U * (1.0 - s.lambda_p) * area
+    assert s.source_volume_rate() == pytest.approx(brought, rel=1e-14)
+    assert abs(leaving - supplied - brought) < 1e-8 * leaving       # measured 2e-10
+    assert (s.z_f[0] - s.z_f[-1]) / 1e5 > 1.04 * slope0               # steeper
 
 
 # --- the Jacobian ------------------------------------------------------------
