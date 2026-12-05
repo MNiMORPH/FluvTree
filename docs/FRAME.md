@@ -306,18 +306,6 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       solver its conversion to a slope divides by zero discharge. (5) terms with no finite limit as
       Q -> 0: S/h in the fitted weight, Hp/h in the Rouse layer, the face ratio below a dry cell.
       Not done: `set_S0`; the GRLP adapter and `TransportLimitedRate` still need `S0`.
-    - TWO AGENTS RUNNING (2026-12-05, evening), on the same solver file in two worktrees:
-      (A) in THIS worktree: the three terms with no finite limit at zero discharge (AW: "let's fix
-      them"), and a restart of BDF2 in the two older solvers after any change the integrator did not
-      make (my recommendation for the dry-branch creep; its own commit, AW to keep or drop); notes
-      `analysis-zero-discharge-limits/NOTES.md`. (B) in a NEW worktree `~/models/FluvTree-scaled-depth`,
-      branch `feature/scaled-depth` (from 2726f1f): the scaled depth (AW: "Build the scaled depth as
-      its own job"): eta = h / h_ref(Q) as the Newton unknown, Stage 1 only (state unchanged; no
-      switch); Stage 2 (formulas rewritten in eta) is an assessment only; notes
-      `analysis-scaled-depth/NOTES.md` there. That branch also carries a fix of
-      `docs/analysis-stage2-benchmark/rivers.py` (absolute path to this worktree's `src`; six tests
-      import it). WHEN BOTH REPORT: review each, rerun both suites, then merge `feature/scaled-depth`
-      into `feature/dynamic-width` with a merge commit (never squash), rerun the suite on the merge.
     - AGENT (A) REPORTED (commits b0bb23a, 7c5d221, c13f118; suite rerun by me: 603 of 603; its other
       numbers are the agent's; `analysis-zero-discharge-limits/NOTES.md`). Fitted weight now formed in
       rho = 1 / r (psi regular at rho = 0); Rouse layer in Hp / max(h, Hp); four masks removed. Results
@@ -346,15 +334,19 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
-    - ANALYTICAL FORM (STAGE 2) BEING BUILT AS AN OPTION (AW, 2026-12-05, after hearing the
-      assessment: "build the analytical form as an option. This is always good to have, at very least
-      for testing"): an Opus agent in `~/models/FluvTree-scaled-depth`, branch `feature/scaled-depth`.
-      I first merged `feature/dynamic-width` (at 26af585) INTO that branch (merge commit 0e67364; one
-      conflict in `tests/run_tests.py`, both test files kept; 609 of 609 there). Constructor option
-      (name the agent's to propose), default the present path; notes
-      `analysis-scaled-depth/NOTES-analytical-form.md` there. WHEN IT AND THE SOURCE AGENT HAVE BOTH
-      REPORTED: review, merge `feature/scaled-depth` into `feature/dynamic-width` (merge commit, never
-      squash), rerun the suite.
+    - SCALED DEPTH MERGED (2026-12-05, merge commit 383dab1; suite on the merge rerun by me: 643 of
+      643; the agents' other numbers are theirs). Stage 1: Newton in eta = h / h_ref (always on).
+      Stage 2: `EvolvingChannelSolver(hydraulics_form="plain" | "scaled")`, default "plain" unchanged;
+      "scaled" writes the hydraulics in eta and h_ref = (Q / (K b))^(3/5) so that discharge cancels
+      (`_hydraulics_scaled`; derivation in `analysis-scaled-depth/NOTES-analytical-form.md`). The two
+      forms agree to 3e-11 of the depth wherever there is discharge, with the same iterations and parts;
+      the scaled form is about a fifth slower. Twelve zero-discharge limits came out of the scaled path;
+      the transport law at zero radius, the exchange, a reach dry at both ends, and the dry energy row
+      (h = 0; under a pool the normal-flow row has no root) stayed. The stall at very small discharge is
+      unchanged (30, 31, 33 parts in both forms). Not fixed: `exp` overflow in `_width_relaxation` at
+      very small discharge; plain-form depths alternating node to node at 1e-6 of the discharge. The
+      worktree `~/models/FluvTree-scaled-depth` and branch `feature/scaled-depth` still exist (merged;
+      not deleted). Not built: the start value h (Q_new / Q_old)^(3/5) that cut 31 parts to 19.
     - COMMON SOURCE, BUILT (agent; commits b960177, d198fe6, 4101301, 3fe297a, c29b65a, 38cf857,
       7745f95; suite rerun by me: 622 of 622; its other numbers are the agent's;
       `analysis-common-source/NOTES.md`). Segment fields `source`, `channel_source`,
