@@ -1,0 +1,37 @@
+(iters column: counted by this script's Newton; 0 in mode solver)
+mode eta, f = 1 (tributary 1 at 100 m3/s for 4 steps of 20 yr; h_0 = 1 m)
+  step phase Newton parts iters   sec    cond_h     cond_eta   cond_log   cond_eta_rows cond_eta_eq  min h trib [m]  step_diff
+     0 on         2     1     2   0.06
+     1 on         2     1     2   0.07
+     2 off        2     1     2   0.16  6.337e+02  6.337e+02  3.734e+02  6.319e+02     2.501e+02   5.891535e-01   1.49e-15
+     3 off        2     1     2   0.14  6.344e+02  6.344e+02  3.738e+02  6.326e+02     2.504e+02   5.891620e-01   1.02e-15
+     4 off        2     1     2   0.06  6.348e+02  6.349e+02  3.741e+02  6.330e+02     2.505e+02   5.891761e-01   8.81e-16
+     5 off        2     1     2   0.12  6.351e+02  6.352e+02  3.742e+02  6.333e+02     2.504e+02   5.891962e-01   1.78e-15
+  total seconds 0.60; final thalweg of tributary 1, first and last node: 199.126235309 104.409395477
+mode eta, f = 0.001 (tributary 1 at 0.1 m3/s for 4 steps of 20 yr; h_0 = 1 m)
+  step phase Newton parts iters   sec    cond_h     cond_eta   cond_log   cond_eta_rows cond_eta_eq  min h trib [m]  step_diff
+     0 on         2     1     2   0.07
+     1 on         2     1     2   0.05
+     2 off        4    18   719  17.05  4.132e+06  3.598e+05  3.431e+05  6.645e+06     1.438e+03   8.311476e-03   8.16e-15
+     3 off        4     2     8   0.17  4.892e+06  3.206e+05  2.990e+05  7.883e+06     1.310e+03   8.308019e-03   3.96e-15
+     4 off        4     2    58   3.18  6.415e+06  3.838e+05  3.083e+05  1.035e+07     1.616e+03   8.254614e-03   7.80e-15
+     5 off        7     1     7   0.17  1.127e+12  1.139e+12  1.206e+12  1.139e+12     6.843e+05   8.199328e-03   8.74e-13
+  total seconds 20.69; final thalweg of tributary 1, first and last node: 199.582530038 104.410813659
+mode eta, f = 1e-06 (tributary 1 at 0.0001 m3/s for 4 steps of 20 yr; h_0 = 1 m)
+  step phase Newton parts iters   sec    cond_h     cond_eta   cond_log   cond_eta_rows cond_eta_eq  min h trib [m]  step_diff
+     0 on         2     1     2   0.03
+     1 on         2     1     2   0.04
+     2 off        4    30  1508  26.23  2.629e+08  3.636e+05  3.457e+05  4.195e+08     1.461e+03   1.315798e-04   3.22e-15
+     3 off        4     2     8   0.18  3.098e+08  3.205e+05  2.990e+05  4.954e+08     1.310e+03   1.315529e-04   4.49e-15
+     4 off        4     2    58   3.69  4.064e+08  3.830e+05  3.081e+05  6.506e+08     1.612e+03   1.315336e-04   4.50e-15
+     5 off       10     1    10   0.19  3.021e+12  1.132e+12  1.200e+12  4.915e+12     6.792e+05   1.314578e-04   8.19e-14
+  total seconds 30.38; final thalweg of tributary 1, first and last node: 199.261354680 104.410813659
+mode eta, f = 1e-09 (tributary 1 at 1e-07 m3/s for 4 steps of 20 yr; h_0 = 1 m)
+  step phase Newton parts iters   sec    cond_h     cond_eta   cond_log   cond_eta_rows cond_eta_eq  min h trib [m]  step_diff
+     0 on         2     1     2   0.06
+     1 on         2     1     2   0.03
+     2 off        4    31  1620  47.41  1.659e+10  3.636e+05  3.457e+05  2.647e+10     1.461e+03   2.085361e-06   4.74e-15
+     3 off        4     2     8   0.44  1.955e+10  3.205e+05  2.990e+05  3.126e+10     1.310e+03   2.084935e-06   2.41e-15
+     4 off        4     2    58   7.78  2.564e+10  3.830e+05  3.081e+05  4.105e+10     1.612e+03   2.084630e-06   3.84e-15
+     5 off       10     1    10   0.59  1.906e+14  1.132e+12  1.200e+12  3.101e+14     6.792e+05   2.083427e-06   4.26e-13
+  total seconds 56.30; final thalweg of tributary 1, first and last node: 199.261033504 104.410813659
