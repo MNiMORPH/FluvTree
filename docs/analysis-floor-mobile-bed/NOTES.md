@@ -105,7 +105,9 @@ Y                floor   106.62    91.68  0.860     456     557     91    342   
 Y                fit      13.89     0.00  0.000       0       0     58    158    63   0.00      5  5/5
 Y                both     58.04    45.53  0.784     231     304     58    158    63   3.67      5  5/5
 ```
-(the steep rows follow below when the run ends.)
+(no steep row was printed: its first run, steep-held-1000 under the defaults, the incision at Froude
+1.37 that stalls under the defaults (tests/test_mixed_regime_flow.py), did not end one step in 3 h 50
+min and was stopped; the steep cases' cost is measured in `fine_cost.py` and A4 instead.)
 
 Measurement: with the floor, 76 to 93 % of the wall time is spent building its table; 2.0 to 2.2
 tables are built per Jacobian at a held width and 3.2 to 5.6 with the width on its law (one for
