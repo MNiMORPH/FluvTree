@@ -315,7 +315,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     stability_floor : float, optional
         The margin of the floor on the step's stability quantity
         (docs/note-stability-limit; 0.1 in the tests): the flow solve is then
-        well posed through and above critical flow. Default: none.
+        well posed through and above critical flow. A node whose depth lay
+        in none of the floor's ranges at the solve before has its energy
+        untouched (the floor's offset is zero at that depth). Default: none.
     friction_fit : float, optional
         ``kappa`` of the fitted friction weight (10 / 3: Manning's friction in
         a wide channel): the weight of the upper node's friction slope in each
@@ -563,12 +565,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the margin of the floor on the step's stability quantity (see
         # _floor_table); None: no floor
         self._energy_floor = stability_floor
-        # trial (2026-12-05; docs/analysis-floor-mobile-bed/NOTES.md): where the
-        # floor's offset D is zero. None: above every range of n < mu. "last":
-        # at the node's depth of the part before (``_floor_anchor``, a constant
-        # of the node through a solve), so that at a steady state the energy
-        # of every node is the one without the floor, whatever its flow
-        self._floor_anchor_rule = None
+        # Where the floor's offset D is zero (AW, 2026-12-05;
+        # docs/analysis-floor-mobile-bed/NOTES.md). "last": at the node's depth
+        # of the part before (``_floor_anchor``, a constant of the node through
+        # a solve; at the top of its range where that depth lies in a range of
+        # n < mu), so that the energy of a node outside every such range is
+        # the one without the floor, whatever its flow. None: above every
+        # range, the older rule, under which flow below a range carries that
+        # range's D and unlike neighbors do not cancel it.
+        self._floor_anchor_rule = "last"
         self._floor_anchor = None
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
