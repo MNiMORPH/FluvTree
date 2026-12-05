@@ -54,7 +54,7 @@ SUBSETS = {
         "and that the defaults did not move",
         _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_fixed_width_dynamic.py",
                "test_golden_flow.py", "test_golden_sobekre.py", "test_backwater.py",
-               "test_compound_backwater.py")),
+               "test_compound_backwater.py", "test_floor_on_a_mobile_bed.py")),
     "fixed-channel": (
         "steady flow over a fixed bed between fixed banks, across Froude number and geometry",
         _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_solve_flow.py", "test_backwater.py",
@@ -75,7 +75,8 @@ SUBSETS = {
                        "test_state_on_the_network.py", "test_arrival_rule.py", "test_mixed_regime_flow.py",
                        "test_junction_level.py", "test_discharge_each_step.py",
                        "test_zero_discharge_limits.py", "test_common_source.py",
-                       "test_scaled_depth.py", "test_scaled_hydraulics.py")),
+                       "test_scaled_depth.py", "test_scaled_hydraulics.py",
+                       "test_floor_on_a_mobile_bed.py")),
     "golden": ("stored references: GRLP, SRLP, HEC-RAS, MASCARET, D-Flow FM, SOBEK-RE",
                lambda files: [f for f in files if "golden" in os.path.basename(f)
                               or os.sep + "gravel_river" + os.sep in f
