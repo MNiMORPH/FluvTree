@@ -208,8 +208,13 @@ class TransportClosure(object):
 
         total = integral(np.full(eta.shape, a))
         above = integral(lo)
+        # all of the load where the height is at or below the profile's base,
+        # whatever the Rouse number; above it, none where the load lies at the
+        # base (the Rouse number without bound, as where the flow has no
+        # depth: the profile's integral is zero there)
         with np.errstate(divide="ignore", invalid="ignore"):
-            part = np.where(total > 0, above / np.where(total > 0, total, 1.0), 0.0)
+            part = np.where(lo <= a, 1.0,
+                            np.where(total > 0, above / np.where(total > 0, total, 1.0), 0.0))
             layer = 1.0 - np.clip(eta, 0.0, 1.0)           # its share of the water
             ratio = np.where(layer > 0, part / np.where(layer > 0, layer, 1.0), 0.0)
         return part + 0.0, ratio
