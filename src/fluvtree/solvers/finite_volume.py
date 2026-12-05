@@ -359,6 +359,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         re-evaluated on every iterate.
         """
         self._take_reach()
+        self._name_unused_sources()
         static = np.concatenate([np.zeros(L) + r for L, r in zip(
             self._lengths, self._static_source_rate(source_rate))])
 

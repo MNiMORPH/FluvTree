@@ -35,6 +35,17 @@ class DischargeContinuityWarning(UserWarning):
     arrive there."""
 
 
+class UnusedSourceWarning(UserWarning):
+    """The network carries a source of bed material for the channel alone or
+    the floodplain alone (``channel_source``, ``floodplain_source``), and the
+    solver has one store of bed material per cell, with no channel and
+    floodplain to give it to: the field is not used."""
+
+
+#: sources of bed material for one of the two stores of the evolving channel
+TWO_STORE_SOURCES = ("channel_source", "floodplain_source")
+
+
 class LongProfileSolver(object):
     """
     Network access, storage geometry and time-stepping history shared by the
@@ -120,6 +131,8 @@ class LongProfileSolver(object):
         # before the last step, and the bed written after it
         self._read_at_step = None
         self._z_written = None
+        # the two-store sources already named in a warning
+        self._named_unused = set()
 
     def _read_reach(self):
         """Discharge ``Q`` [m3/s] and valley width ``B`` [m] of every node, and
@@ -255,6 +268,29 @@ class LongProfileSolver(object):
         """A flat node array as a list of per-segment arrays."""
         return [flat[self._starts[si]:self._starts[si] + self._lengths[si]]
                 for si in range(len(self._segs))]
+
+    def _name_unused_sources(self):
+        """Warn, once for each, where the network carries ``channel_source``
+        or ``floodplain_source``: this solver has one store of bed material
+        per cell, and they belong to the evolving channel, which has two."""
+        for name in TWO_STORE_SOURCES:
+            if name in self._named_unused:
+                continue
+            for s in self._segs:
+                try:
+                    self.network.get_segment_field(s, name)
+                except KeyError:
+                    continue
+                self._named_unused.add(name)
+                warnings.warn(
+                    "the network carries the field %r (on segment %r), a source of "
+                    "bed material for the %s alone. This solver has one store of "
+                    "bed material per cell, with no channel and floodplain apart, "
+                    "and does not use it; the evolving channel does. A source over "
+                    "the whole valley floor is the field 'source' "
+                    "(network.set_source)." % (name, s, name.split("_")[0]),
+                    UnusedSourceWarning, stacklevel=3)
+                break
 
     def _static_source_rate(self, source_rate=None):
         """Static per-node source [m/s], one array or scalar per segment: the
