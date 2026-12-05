@@ -1,0 +1,1 @@
+wilcock_crowe; floor: 60 yr in 477 s; parts 64; failed solves 5 (5 yr: 4, 10 yr: 4, 20 yr: 5, 40 yr: 5); closings 2; head floodplain 518.0919 m; accepted unconverged 0
