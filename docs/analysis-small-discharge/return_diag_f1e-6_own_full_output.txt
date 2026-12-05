@@ -1,0 +1,24 @@
+
+What holds the residual when tributary 1 comes back in one step. Network of
+parts_table.py; two steps of 20 yr on, two with tributary 1 at f times its
+discharge (the trunk carrying the sum), then tributary 1 back to its whole
+discharge. Newton's iteration (a copy of ``_newton`` with prints, as in
+stall_diag.py) on the first part of the return, of length dt [s] ("full": 20
+yr), from the solver's own start or from the rescaled one (start "scaled":
+h (Q_new / Q_old)^(3/5) where the discharge changed; the solver's start from
+critical depth where it had none).
+
+Printed at the start: for tributaries 0 and 1, the largest Froude number
+(u / sqrt(g h), in bank), the cells that ``_supercritical`` flags, and the
+smallest and largest depth [m]. Per iteration: largest residual [m], its
+block and node, damping accepted, the five largest rows at the end.
+
+    PYTHONPATH=<src>:. python return_diag.py <f> own|scaled full|<seconds>
+
+f = 1e-06, start own, part 6.3e+08 s
+  tributary 0: largest Froude 1.97; supercritical at [np.int64(13), np.int64(14), np.int64(15), np.int64(16), np.int64(17), np.int64(19)]; depth 0.2148 to 1.163 m
+  tributary 1: largest Froude 2.05e+05; supercritical at [np.int64(0), np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(10), np.int64(11), np.int64(12), np.int64(13), np.int64(14), np.int64(15), np.int64(16), np.int64(17), np.int64(18), np.int64(19)]; depth 0.0001316 to 0.0001818 m
+  it   max|res| [m]  block   seg idx  damp
+   0    1.1165e+19  bed       1  19  0.000e+00
+  stopped: no damping lowers the largest residual
+  largest rows at the end: bed (1,19) 1.12e+19, bed (1,18) 7.45e+18, bed (1,16) 7.45e+18, bed (1,17) 7.45e+18, bed (1,14) 7.45e+18

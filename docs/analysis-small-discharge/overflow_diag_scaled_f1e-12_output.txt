@@ -1,0 +1,27 @@
+
+Where the overflow of ``exp`` in ``_width_relaxation`` comes from. Network and
+steps of parts_table.py (two steps of 20 yr on, then six with tributary 1 at f
+times its discharge). Under numpy's errstate(over="call") the callback reads
+the locals of ``_width_relaxation`` at the event (k, the part of the
+relaxation; gap = b_eq - x [m]; g, the rate dbdt at x [m/s]; arg = (dt / m) g /
+gap; and whether the cell's value is kept by the ``np.where`` that follows:
+moving & (gap != 0) & (arg > 0)), for the cells with arg < -700 (exp(-arg)
+overflows double precision above 709.78).
+
+Printed: number of events; for the first five, k, the cells with arg < -700
+(count), and for those cells: the smallest arg, |gap| / b_eq, |g| [m/s],
+whether any is kept, and the sign of g against the sign of g0 (the rate at the
+start of the step); then a summary over every event. The run stops after the first step
+with an event.
+
+    PYTHONPATH=<src>:. python overflow_diag.py <form> <f>
+
+events in step 3 after the change; no further steps run
+form scaled, f = 1e-12: 30 overflow events
+  line 2836 k 1: 1 cells arg < -700, smallest arg -3.57e+03; |gap|/b_eq 3.02e-16 to 3.02e-16; |g| 2.57e-18 to 2.57e-18 m/s; kept False; sign of g against g0 flipped in 1
+  line 2836 k 2: 1 cells arg < -700, smallest arg -3.57e+03; |gap|/b_eq 3.02e-16 to 3.02e-16; |g| 2.57e-18 to 2.57e-18 m/s; kept False; sign of g against g0 flipped in 1
+  line 2836 k 3: 1 cells arg < -700, smallest arg -3.57e+03; |gap|/b_eq 3.02e-16 to 3.02e-16; |g| 2.57e-18 to 2.57e-18 m/s; kept False; sign of g against g0 flipped in 1
+  line 2836 k 4: 1 cells arg < -700, smallest arg -3.57e+03; |gap|/b_eq 3.02e-16 to 3.02e-16; |g| 2.57e-18 to 2.57e-18 m/s; kept False; sign of g against g0 flipped in 1
+  line 2836 k 5: 1 cells arg < -700, smallest arg -3.57e+03; |gap|/b_eq 3.02e-16 to 3.02e-16; |g| 2.57e-18 to 2.57e-18 m/s; kept False; sign of g against g0 flipped in 1
+summary: events at k = 0: 0; any kept: False; cells flipped / cells: 30 / 30; largest |gap|/b_eq 3.02e-16; smallest arg -3.57e+03
+others: []

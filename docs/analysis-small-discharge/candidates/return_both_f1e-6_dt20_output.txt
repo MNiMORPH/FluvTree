@@ -1,0 +1,1 @@
+form plain  f 1e-06  dt   20 yr  start both  FAILED  fail 353  iters  8361  3575.4 s: the evolving-channel solver does not converge at any length of step down to 24.6 s, and the flow is supercritical in 1 cells (first: 33). The energy equation is solved from downstream, for subcritical
