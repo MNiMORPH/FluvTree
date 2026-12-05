@@ -7,8 +7,11 @@ solve meets, at every Newton iterate and in every column of the Jacobian
 What each test reads is what the method sets:
 - the number of calls of the section's hydraulics (``_floor_raw``) that one
   build of the table makes, which is its cost, and the table's values against
-  the same arithmetic taken depth by depth, range by range and point by point
-  (the table as it was built before 2026-12-05), to the bit;
+  the table built depth by depth, range by range and point by point, with
+  each bound by 60 steps of bisection (the table as it was built before
+  2026-12-05): the bounds to 1e-10 of themselves (the bisection finds a sign
+  change of n, whose differences carry a noise of about 1e-11 of n), E and D
+  to 1e-10 m, which ranges have n < mu exactly;
 - the floor's D of ``_floor_drop``, and its calls of the hydraulics,
   against the same arithmetic point by point, to the bit.
 """
@@ -107,13 +110,14 @@ def test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_va
     ref = _table_by_rows(s, Hp, b, 0.1)
     assert t["unstable"].any()                                     # the floor acts here
     assert t["unstable"].sum(axis=1).max() == (2 if name == "two" else 1)
-    for k in ("edges", "E", "D", "unstable"):
-        assert np.array_equal(t[k], ref[k])
+    assert np.array_equal(t["unstable"], ref["unstable"])
+    assert np.all(np.abs(t["edges"] - ref["edges"]) <= 1e-10 * ref["edges"])
+    assert np.max(np.abs(t["E"] - ref["E"])) < 1e-10 and np.max(np.abs(t["D"] - ref["D"])) < 1e-10
     # by rows: 482 calls for the scan, 120 for each range's bisection and 36
     # for each bound's quadrature (measured 830 for one range, 1142 for two);
-    # together, two for the scan and two for each step of one bisection of
-    # every range (measured 104)
-    assert built < 150
+    # together, with every range's bisection at once: 104; with regula falsi
+    # in the place of bisection: 30 to 42
+    assert built < 60
 
 
 @pytest.mark.parametrize("name, dx, form", CASES)

@@ -1130,7 +1130,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # point of the quadrature is taken in one call of the hydraulics
         # (arrays of (depths, nodes)); the sums keep the order of the points
         grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
-        below = n_of(grid) < 0.0
+        n_grid = n_of(grid)
+        below = n_grid < 0.0
         change = below[:-1] != below[1:]
         rank = np.cumsum(change[::-1], axis=0)[::-1]              # counted from the greatest depth
         cols = np.arange(self._n)
@@ -1140,13 +1141,31 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             at = change[None] & (rank[None] == np.arange(1, ranks + 1)[:, None, None])
             has = at.any(axis=1)
             j = np.argmax(at, axis=1)
-            lo, hi, side = grid[j, cols], grid[j + 1, cols], below[j, cols]
+            lo, hi = grid[j, cols], grid[j + 1, cols]
+            # each bound by regula falsi in its Illinois form, the bracket
+            # kept, to a bracket of 1e-14 of its upper end (the bisection's
+            # bound to 1e-11 of itself, the noise of n's differences; D, whose
+            # integrand is zero at a bound, to 1e-11 m)
+            f_lo = np.where(has, n_grid[j, cols], -1.0)           # no range: closed at once
+            f_hi = np.where(has, n_grid[j + 1, cols], 1.0)
+            last = np.zeros(lo.shape, int)                        # 1: lo moved last; -1: hi
             for _ in range(60):
-                mid = 0.5 * (lo + hi)
-                if not np.any((mid > lo) & (mid < hi)):          # no bound can move
+                open_ = hi - lo > 1e-14 * hi
+                if not open_.any():
                     break
-                same = (n_of(mid) < 0.0) == side
-                lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    x = hi - f_hi * (hi - lo) / (f_hi - f_lo)
+                x = np.where(np.isfinite(x) & (x > lo) & (x < hi), x, 0.5 * (lo + hi))
+                fx = n_of(np.where(open_, x, lo))
+                to_lo = open_ & (np.sign(fx) == np.sign(f_lo))
+                to_hi = open_ & ~to_lo
+                f_hi = np.where(to_lo & (last == 1), 0.5 * f_hi, f_hi)   # a side kept twice
+                f_lo = np.where(to_hi & (last == -1), 0.5 * f_lo, f_lo)  # has its value halved
+                lo, f_lo = np.where(to_lo, x, lo), np.where(to_lo, fx, f_lo)
+                hi, f_hi = np.where(to_hi, x, hi), np.where(to_hi, fx, f_hi)
+                at_root = open_ & (fx == 0.0)
+                lo, hi = np.where(at_root, x, lo), np.where(at_root, x, hi)
+                last = np.where(to_lo, 1, np.where(to_hi, -1, last))
             found = list(np.where(has, 0.5 * (lo + hi), 0.0))
         found.append(np.where((Hp > grid[0]) & (Hp < grid[-1]), Hp, 0.0))
         edges = -np.sort(-np.array(found).T, axis=1)              # (nodes, edges), greatest first
