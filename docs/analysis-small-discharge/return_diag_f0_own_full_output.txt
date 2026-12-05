@@ -1,0 +1,44 @@
+
+What holds the residual when tributary 1 comes back in one step. Network of
+parts_table.py; two steps of 20 yr on, two with tributary 1 at f times its
+discharge (the trunk carrying the sum), then tributary 1 back to its whole
+discharge. Newton's iteration (a copy of ``_newton`` with prints, as in
+stall_diag.py) on the first part of the return, of length dt [s] ("full": 20
+yr), from the solver's own start or from the rescaled one (start "scaled":
+h (Q_new / Q_old)^(3/5) where the discharge changed; the solver's start from
+critical depth where it had none).
+
+Printed at the start: for tributaries 0 and 1, the largest Froude number
+(u / sqrt(g h), in bank), the cells that ``_supercritical`` flags, and the
+smallest and largest depth [m]. Per iteration: largest residual [m], its
+block and node, damping accepted, the five largest rows at the end.
+
+    PYTHONPATH=<src>:. python return_diag.py <f> own|scaled full|<seconds>
+
+f = 0, start own, part 6.3e+08 s
+  tributary 0: largest Froude 1.96; supercritical at [np.int64(13), np.int64(14), np.int64(15), np.int64(16), np.int64(17), np.int64(19)]; depth 0.2145 to 1.166 m
+  tributary 1: largest Froude 1; supercritical at [np.int64(1), np.int64(8), np.int64(9), np.int64(10)]; depth 0.457 to 0.4605 m
+  it   max|res| [m]  block   seg idx  damp
+   0    1.6012e+02  bed       2   1  1.250e-01
+   1    1.4120e+02  bed       2   1  1.250e-01
+   2    1.2450e+02  bed       2   1  2.500e-01
+   3    9.6462e+01  bed       2   1  1.250e-01
+   4    8.4969e+01  bed       2   1  2.500e-01
+   5    7.3989e+01  bed       0  12  1.250e-01
+   6    6.2070e+01  bed       0  12  3.125e-02
+   7    6.0771e+01  bed       0  12  1.250e-01
+   8    5.2976e+01  bed       0  12  1.250e-01
+   9    4.6420e+01  bed       0  12  6.250e-02
+  10    4.3570e+01  bed       0  12  3.906e-03
+  11    4.3400e+01  bed       0  12  3.906e-03
+  12    4.3231e+01  bed       0  12  4.883e-04
+  13    4.3210e+01  bed       0  12  3.052e-05
+  14    4.3209e+01  bed       0  12  1.526e-05
+  15    4.3208e+01  bed       0  12  3.815e-06
+  16    4.3208e+01  bed       0  12  9.537e-07
+  17    4.3208e+01  bed       0  12  2.980e-08
+  18    4.3208e+01  bed       0  12  1.490e-08
+  19    4.3208e+01  bed       0  12  1.863e-09
+  20    4.3208e+01  bed       0  12  0.000e+00
+  stopped: no damping lowers the largest residual
+  largest rows at the end: bed (0,12) 43.2, bed (0,13) 42, bed (2,1) 40.3, bed (0,1) 35.2, bed (0,2) 33.2

@@ -1,0 +1,1 @@
+form plain  f 1e-06  dt    1 yr  start both  converged True  parts  88  fail  59  iters  2442  smallest part 3.17e+03 s  1239.1 s
