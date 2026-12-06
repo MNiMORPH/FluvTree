@@ -919,6 +919,10 @@
 "dynamic",
 "fixed"
 ],
+"test_held_channel_fills.py::test_a_step_stops_at_its_limit_of_parts_and_says_how_far_it_came": [
+"dynamic",
+"fixed"
+],
 "test_junction_level.py::test_a_mobile_bed_with_the_level_rule_closes_its_budget_and_holds_the_row": [
 "dynamic"
 ],

@@ -101,3 +101,19 @@ def test_a_solve_that_fails_with_no_channel_filling_keeps_its_own_message():
             s.evolve(1, 20 * YR)
     assert not isinstance(stop.value, ChannelFilledError)
     assert "supercritical" in str(stop.value)
+
+
+def test_a_step_stops_at_its_limit_of_parts_and_says_how_far_it_came():
+    """A solve that never converges and no channel filling: every part is
+    accepted under-converged at the least length. With ``max_parts`` the step
+    stops after that many parts (without it, 2**25 of them would be needed)."""
+    from fluvtree.solvers.evolving_channel import StepStalledError
+    s = _failing(_held())
+    assert s.max_parts == 100                         # the default
+    s.max_parts = 7
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with pytest.raises(StepStalledError) as stop:
+            s.evolve(1, 20 * YR)
+    assert s.last_substeps == 7
+    assert "7 parts" in str(stop.value) and "max_parts" in str(stop.value)
