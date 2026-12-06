@@ -23,3 +23,8 @@ gravity over diffusion, greatest values per section (G 0.25): median 84
 Where the diffusion flux (outward) is at least the gravity flux (inward), cell by cell (the ratio of the two does not
 depend on G): share of the transporting width, median over sections 0.006; those cells lie at h / h_max 0.06 (median);
 their cross slope |dz/dy| is 0.0306 (median) against 0.0452 over the whole transporting width.
+
+Against the threshold of motion: threshold depth h_c = theta_c R D / S = 0.167 mm (1.16 D). The cells where diffusion
+is at least the gravity term (58 cells in all) stand 0.013 mm deeper than that (median; quartiles 0.008, 0.018), which is
+0.5 mm across the bed from the threshold line (median; quartiles 0.2, 0.9); the pixel is 1.0 mm, the smoothing 10 mm,
+the wetted width 137 mm (median).
