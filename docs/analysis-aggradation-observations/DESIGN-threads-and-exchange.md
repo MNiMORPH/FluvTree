@@ -272,3 +272,19 @@ OPEN, for AW:
 4. Stiffness: with Xi_b = 1 the threads' banks are held at the depth, which removes the knife edge
    measured at the head (1 cm of rise against the banks swung the width by tens of km/yr); to be
    checked, not assumed.
+
+## The balance of lateral bed-load fluxes at a bank (2026-12-06; mine; docs/analysis-bank-balance/balance.py)
+
+AW: the Tofelde bed stands at about six times threshold; could lateral transport towards the banks
+hold it? "I intuit that we would expect rapid widening." Lajeunesse, Malverti and Charru 2010 (read
+by me in his library): turbulent, flat bed; transverse grain velocities Gaussian about zero, spread
+0.2 to 1 of the mean streamwise velocity; "identical" to viscous flow.
+Balance on the first rise of a bank: diffusion up it over gravity down it,
+R = m (lambda / h_0) / (1 - theta_c / theta_0), lambda = 0.12 D (Abramian et al. 2019 as read by an
+agent; NOT read by me). R is 0.02 to 0.03 for the Tofelde reference state (h_0 = 8 D, stage 5.7) and
+0.005 to 0.007 for the scanned thread; even at Parker's 1.2 it is 0.09 to 0.14. A bank stands only
+within about 2 % of threshold. So bed-load diffusion cannot hold a bed at six times threshold:
+the net flux is down the bank, and the retreat it gives is fast (4.4 cm/min for a 4.4-mm bank at
+the reference load; 0.4 cm/min for the 44-mm valley wall). AW's intuition holds. The observed
+widen-and-collapse cycles of 15 to 20 cm in tens of minutes are of that order.
+ASSUMED: |dz/dy| / mu = 1 at the bank; stress as the depth; lambda from a laminar flume.
