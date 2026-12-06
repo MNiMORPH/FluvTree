@@ -334,6 +334,22 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **FILLING CHANNEL: DIAGNOSED AND LOOKED UP (2026-12-06).** Mine
+      (`docs/analysis-small-discharge/immobile_diag.py`, held width): an immobile trunk (Shields 0.79
+      of critical, load 0) below a tributary still delivering; banks shrink at the junction, then a
+      channel reaches bank height 0.0000 m and the step takes thousands of parts (2,027 in 60 s).
+      The face rule makes no difference. AW's guess (a positive feedback that fills the channel)
+      fits. LITERATURE (two Opus agents; THEIR readings, not checked by me):
+      `docs/analysis-channel-filling-literature/MODELS.md`, `PHYSICS.md`. HEC-RAS and SOBEK-RE stop
+      with an error when the channel fills; HEC-6, SRH-1D, Parker (e-book Ch. 15) deposit over the
+      floodplain too; MAST-1D re-cuts the channel and moves the sediment to the floodplain; COURLIS
+      holds the bed below a jump. Field: sediment plugs (Middle Rio Grande), avulsion by in-channel
+      aggradation, Pitlick et al. 2013 (gravel flume, channel too wide for its discharge aggrades).
+      Real threshold channels widen, fine, braid, steepen or avulse. Bed equation degenerate (not
+      ill-posed) at threshold: the agent's own derivation. NEXT ACTION: AW's word on what a held
+      channel does as its banks vanish; my recommendation: the surplus goes to the floodplain as
+      the banks vanish, so that channel and floodplain rise together and zero bank height is a
+      state the solve passes through.
     - **STATIC-WIDTH PHASE (2026-12-06). AW: "I have been on a mission to close all of its hydraulics
       and morphodynamics before going beyond."** The aggrading cobble case is DYNAMIC width: recorded,
       not his to decide now. Every case brought to him names its width mode.
