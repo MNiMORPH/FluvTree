@@ -1,0 +1,19 @@
+
+The mobile gravel Y on 10-m nodes that did not advance (mobile_y10_probe.py:
+confluence_cases.py's sub+sub>sup 4:1 with reaches 1 km long, 300 nodes, the
+width held, the harness's supply at each head, floor + fit): the state it
+starts in, and how one step of ``yr`` years ends under a limit of 60 s.
+Printed: the supply at the heads against the load that the head nodes'
+sections carry at the start [m3/s]; per segment at the start the least and
+greatest bank height [m], depth [m], channel load [m3/s] and Froude number
+(mean velocity of the channel over sqrt(g h)); how the step ended; and at the
+end the node of least bank height.
+Run: PYTHONPATH=src:tests python docs/analysis-section-below/mobile_y10_diag.py [yr] [level|energy]
+
+nodes 300, width mode fixed, junction energy, step 0.0005 yr
+supply at the heads (sum) [2.] m3/s; load of the head nodes' own sections: [0.0, 0.0] m3/s
+segment 0: Q 160, b 100.0..100.0, H 30.000..30.000, h 1.015..1.015, Qc 0.000e+00..0.000e+00, Fr(channel, as if all in bank) 0.50..0.50
+segment 1: Q 40, b 100.0..100.0, H 30.000..30.000, h 0.403..0.403, Qc 0.000e+00..0.000e+00, Fr(channel, as if all in bank) 0.50..0.50
+segment 2: Q 200, b 200.0..200.0, H 30.000..30.000, h 0.392..0.392, Qc 6.453e-01..6.453e-01, Fr(channel, as if all in bank) 1.30..1.30
+step: ran; parts 3; 21 s
+least bank height at node 100: H 2.1229 m, depth 0.1437 m
