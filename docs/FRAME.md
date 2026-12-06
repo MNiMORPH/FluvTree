@@ -334,6 +334,15 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **AW IS FINISHING THE STATIC-WIDTH PHASE (2026-12-06): "We had five items. I closed some and
+      now we have seven. No: I am finishing."** DO NOT GROW THE LIST. The five, and where each
+      stands: (1) immobile bed in a held channel: CLOSED (known limit, `ChannelFilledError`);
+      (2) jump on a mobile bed: CLOSED as that limit; (3) confluence on 10-m nodes: CLOSED (runs at
+      equilibrium and under degradation; deposition is the limit); (4) supercritical tributary:
+      OPEN, AW's call, my recommendation to leave it; (5) fixed width at twice the supply: CLOSED,
+      mine: runs five 50-yr steps in one part each
+      (`docs/analysis-small-discharge/held_twice_supply.py`). Verification chores and later-phase
+      items are NOT to be put in front of him as items of this phase.
     - **PARTS LIMIT; PROPER MOBILE CONFLUENCE (2026-12-06; held width).** `max_parts=100` (AW asked
       for a default from cost, user-set) and `StepStalledError` (d38de0e): mine, of the suite's 1,711
       steps 96 % take one part, the most is 18. Opus agent's mobile confluence merged
