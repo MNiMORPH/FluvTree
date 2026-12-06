@@ -212,3 +212,63 @@ AW: some runs reached an equilibrium that is not GRLP's; the cause a mystery. Th
   steps were far too short to reach GRLP's equilibrium (needs 29 to 49 h; so the Q_s exponent is a
   lower bound); (5) the profile responds 25 to 40 times faster than GRLP's diffusion.
 - UNVERIFIED in its file: the critical Shields values it used (from memory). Widths from a figure.
+
+## AW's decision (2026-12-06): three levels
+
+"3-level model: this can work as a better approximation for braiding. In general, it seems a way
+to emulate threads that are not rectangular and fully covering the channel belt. Single-thread
+channel: channel=threads=belt."
+
+## First draft of the three levels (mine; NOT built; for AW to correct)
+
+Surfaces, per node, with their widths and elevations:
+
+| level | width | elevation | what it is |
+|---|---|---|---|
+| threads | b (the width law's, as now) | z_t | the bed that carries the load, near threshold |
+| belt | B_b, with b <= B_b <= B | z_b | bar tops and abandoned threads, reworked by the threads |
+| floodplain | B - B_b | z_f | beyond the belt; changes slowly |
+
+Bank height of the threads against the belt H_b = z_b - z_t; of the belt against the floodplain
+z_f - z_b (either sign: an aggrading belt stands above its floodplain; an incised one below, with
+the old floodplain as a terrace).
+
+Bed-material balances per unit length (lambda the porosity; Q_c, Q_b, Q_f the loads carried over
+each surface; X the exchanges, positive outward):
+
+    (1 - lambda) b           dz_t/dt = - dQ_c/dx - X_tb   (+ the width law's terms, as now)
+    (1 - lambda) (B_b - b)   dz_b/dt = - dQ_b/dx + X_tb - X_bf   (+ terms of dB_b/dt)
+    (1 - lambda) (B - B_b)   dz_f/dt = - dQ_f/dx + X_bf          (+ terms of dB_b/dt)
+
+Their sum is the valley's Exner equation, whatever the exchanges: mass is conserved by form.
+
+Exchanges, both of the present form (a relaxation of a bank height towards the depth above it, at a
+rate of a fraction of the load per channel section):
+
+    X_tb = Xi_b Q_c (h - H_b) / (b h)            threads with belt:   Xi_b near 1 (AW: at most 1)
+    X_bf = Xi   Q_c (h - (z_f - z_t)) / (b h)    belt with floodplain: Xi the field value (0.004 to 0.15)
+
+Xi_b near 1 stands for threads that switch and avulse across the belt (XES02: reworking rises with
+aggradation by avulsion; near-threshold splits are unbalanced and switch); the sweep on the cobble
+river shows that the present model with Xi of 0.3 to 1 aggrades, steepens and widens in one part
+per step. Xi stands for the belt's edge moving into the floodplain, the present term.
+
+Limits to hold, as tests:
+- B_b = b (no belt): the present two-level model exactly. AW's single thread: channel = threads =
+  belt.
+- B_b = B (no floodplain) with Xi_b = 1: the present model at full exchange, which a test already
+  holds against the self-formed (GRLP) solver.
+
+OPEN, for AW:
+1. The belt's width B_b: a state with its own law (it widens where threads erode its edge: the
+   width law's widening against the floodplain's bank; it narrows where its surface is abandoned),
+   or a closure (B_b / b from the pattern: about 1 single thread, 3 or more braided, the agent's
+   reading of Bertoldi et al. 2026)?
+2. Water over the belt: at the threads' stage the belt is under h - H_b of water where that is
+   positive (AW: much of the braidplain is inundated at effective flow). Does it carry load (Q_b),
+   and by what law?
+3. The fast exchange: a constant Xi_b = 1, or a rate that rises with aggradation (avulsion after
+   about one channel depth of aggradation: DB07)?
+4. Stiffness: with Xi_b = 1 the threads' banks are held at the depth, which removes the knife edge
+   measured at the head (1 cm of rise against the banks swung the width by tens of km/yr); to be
+   checked, not assumed.
