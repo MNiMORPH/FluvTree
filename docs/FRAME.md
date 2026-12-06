@@ -35,9 +35,10 @@ and in git; nothing lives only in the conversation.
 - ALSO OUT: Opus agent a5bf37879f03e8146, writing
   `docs/analysis-aggradation-observations/AGGRADATION-EXPERIMENTS.md` (AW: how aggradation rate
   affects braided experiments and fan deltas; topographic signatures; DB03-1, XES02; no downloads).
-- THREADS.md AND THRESHOLD-THREADS.md ARE IN (committed; summarized at the end of the design
-  note). THREE STILL OUT (analysis-tofelde-2019/NOTES.md, BRAIDED-MODELS.md,
-  AGGRADATION-EXPERIMENTS.md). Each report: commit its file, relay to AW as the agent's reading.
+- THREADS.md, THRESHOLD-THREADS.md AND analysis-tofelde-2019/ ARE IN (committed; summarized at
+  the end of the design note). TWO STILL OUT (BRAIDED-MODELS.md, AGGRADATION-EXPERIMENTS.md).
+  ASK AW: whether to fetch the Tofelde laser scans when his internet allows (about 140 MB for six
+  scans of the one run, the agent's estimate; the host was down). Each report: commit its file, relay to AW as the agent's reading.
 - WAITING ON AW: whether to build the exchange that grows with the number of threads,
   Xi_eff = 1 - (1 - Xi)^n, and from what the number of threads is taken.
 - The entries below are the running record, newest first after this section.

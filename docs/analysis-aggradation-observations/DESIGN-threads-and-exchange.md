@@ -112,3 +112,18 @@ AW asked whether each thread of a braided gravel river holds Parker's 1.2 of cri
   depth of a threshold channel is set by slope and grain size and the width by discharge, so at one
   slope n threads have the same total width and depth as one; the two scalings differ in what is
   held, and that needs settling before any of this is built.
+
+
+## The Tofelde et al. 2019 enhanced-supply run (2026-12-06; docs/analysis-tofelde-2019/NOTES.md; the agent's analysis)
+
+144-micron SAND (not gravel), one run, never repeated; supply doubled at 240 min at constant water.
+Before (180 to 240 min) against late (420 to 480 min): slope 0.070 to 0.077 (x1.10, measured);
+inlet bed +3.0 cm (measured), outlet unchanged; wetted width 26.8 to 48.1 cm (x1.80, READ FROM THE
+PAPER'S FIGURE 6e), peak 58.8 cm at 415 min. Slope, inlet bed and width rise together (half of each
+change 35 to 40 min after the switch); width also runs a widen-and-collapse cycle of 15 to 20 cm.
+On restoring the supply, width drops at once, slope and bed take about 50 min. No depth, active
+width, bank height or thread count: those need the laser scans (not on this machine; the deposit
+doi:10.26009/s0ZYPUYN resolves but its host timed out; about 0.6 GB per run by the agent's
+estimate, over the cap). Against GRLP's equilibrium for doubled supply (slope x2, width x2.245):
+the run never reached steady state; width went most of the way, slope a tenth. At its widest the
+flow seems to fill the floor between its own cut walls (read by eye).
