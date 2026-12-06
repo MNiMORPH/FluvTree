@@ -334,6 +334,24 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **STATIC-WIDTH PHASE (2026-12-06). AW: "I have been on a mission to close all of its hydraulics
+      and morphodynamics before going beyond."** The aggrading cobble case is DYNAMIC width: recorded,
+      not his to decide now. Every case brought to him names its width mode.
+      TESTS BY MODE: `python tests/run_tests.py --width fixed` (537 tests, about 90 s) and
+      `--width dynamic` (418); `tests/conftest.py`, `tests/width_modes.json` (754ec13). Of 248
+      static-width tests 185 are fixed-bed flow: discharge each step, zero and small discharge, the
+      common source, mobile confluences and the faces are tested at dynamic width alone.
+      RERUN AT A HELD WIDTH (mine): (a) discharge cut (`docs/analysis-small-discharge/held/`): the
+      run fails in its FIRST step for every cut of tributary 1 below f between 0.46 and 0.48, where
+      the trunk's bed falls below its threshold of motion (predicted 0.476): the known immobile-bed
+      stall. (b) junction refinement (`docs/analysis-section-below/junction_refine_held_*`): runs in
+      one part per step; bed 1 km above the junction first order in cell size (0.087 / 0.067 m from
+      1 to 0.5 km). (c) the 10-m mobile Y was at a held width already: it does not advance.
+      (d) the face below a tributary's end: not rerun (needs the reverted efad04b).
+      STATIC-WIDTH LIST NOW: immobile bed in a held channel (SERIOUS: any fall of discharge below
+      threshold stops the run); jumps on a mobile bed (serious); 10-m mobile Y; supercritical
+      tributary; fixed width at twice the supply. NEXT ACTION: AW's word on which first; my
+      recommendation the immobile bed.
     - **FLOOR'S RULE SET; AGGRADING COBBLE DIAGNOSED (2026-12-05, evening).** AW: "Sure. Make it
       the rule." `_floor_anchor_rule = "last"` is the solver's rule (4649ac5; the floor itself still
       off by default). AGGRADING COBBLE (dyn-up-agg, supply 1.25, defaults, 1,000-m nodes; mine,

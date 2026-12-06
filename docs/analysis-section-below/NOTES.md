@@ -352,3 +352,17 @@ centered form.
 - The switched-off tributary under the level rule (a hang or "does not converge"): not diagnosed.
 - The mobile 10-m Y: it does not advance under either rule (above); not diagnosed.
 - A section with two ranges: the step at the foot of the upper range is reported, not removed.
+
+
+## The refined junction at a held width (2026-12-06, main session; AW is in the static-width phase)
+
+`WIDTH=fixed python junction_refine.py energy|level` (outputs `junction_refine_held_energy_output.txt`,
+`junction_refine_held_level_output.txt`): the width held at the width law's balance at the start,
+all else as in "A tributary building into a deeper trunk, refined". Every run takes its 40 steps in
+40 parts. Rise of tributary 1's thalweg 1 km above the junction, less that on 0.5-km cells, for
+4, 2, 1 km cells: energy 0.3640, 0.1985, 0.0870 m (ratios 1.83, 2.28); level 0.2287, 0.1400,
+0.0674 m (1.63, 2.08). 3 km above, from 1 to 0.5 km: energy 0.0195 m, level 0.0001 m. With the
+width on its law the 1-km differences were 0.2939 and 0.2617 m.
+Measurement: at a held width the bed 1 km above the junction converges at about first order in the
+cell size under both rules, and is a third to a quarter as far from the 0.5-km answer as with the
+width on its law.
