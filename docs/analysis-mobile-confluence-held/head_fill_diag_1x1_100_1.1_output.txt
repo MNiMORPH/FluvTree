@@ -1,0 +1,27 @@
+
+How the head of tributary 1 fills under a raised supply at a held width
+(mobile_confluence.py's case): the run advanced in short steps, and after
+each, at the first three nodes of tributary 1: bank height H = z_f - z_t [m],
+depth h [m], flow depth over the floodplain y [m], channel load Qc and
+floodplain load Qf of the node's section [m3/s], and the Shields number of
+the channel over critical, h S_f / (R D) / tau*_c with S_f the section's
+friction slope. Also the start: h - H at every node (whether the
+initial channel is over bank).
+Run: PYTHONPATH=src python docs/analysis-mobile-confluence-held/head_fill_diag.py RATIO DX FACTOR STEP_YR NSTEPS
+
+case 1:1 dx 100, supply of tributary 1 x 1.1, steps of 0.05 yr
+start: max |h - H| 1.221e-15 m, max (h - H) 1.221e-15 m
+supply of tributary 1: 9.44841e-03 m3/s (its start load 8.58946e-03)
+t  0.0000 yr node 0: H 0.5891 h 0.5891 y 0.0000 Qc 8.5895e-03 Qf 0.0000e+00 S_f 0.00500 Shields/crit 1.202
+t  0.0000 yr node 1: H 0.5891 h 0.5891 y 0.0000 Qc 8.5895e-03 Qf 0.0000e+00 S_f 0.00500 Shields/crit 1.202
+t  0.0000 yr node 2: H 0.5891 h 0.5891 y 0.0000 Qc 8.5895e-03 Qf 0.0000e+00 S_f 0.00500 Shields/crit 1.202
+t  0.0500 yr node 0: H 0.5019 h 0.5531 y 0.0512 Qc 9.1036e-03 Qf 0.0000e+00 S_f 0.00536 Shields/crit 1.210
+t  0.0500 yr node 1: H 0.5590 h 0.5803 y 0.0213 Qc 8.9396e-03 Qf 0.0000e+00 S_f 0.00510 Shields/crit 1.208
+t  0.0500 yr node 2: H 0.5722 h 0.5851 y 0.0128 Qc 8.8315e-03 Qf 0.0000e+00 S_f 0.00505 Shields/crit 1.206
+t  0.1000 yr node 0: H 0.3560 h 0.4622 y 0.1062 Qc 8.1785e-03 Qf 0.0000e+00 S_f 0.00634 Shields/crit 1.196
+t  0.1000 yr node 1: H 0.5781 h 0.5876 y 0.0096 Qc 8.4347e-03 Qf 0.0000e+00 S_f 0.00500 Shields/crit 1.200
+t  0.1000 yr node 2: H 0.5778 h 0.5872 y 0.0094 Qc 8.5711e-03 Qf 0.0000e+00 S_f 0.00502 Shields/crit 1.202
+step 3: ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 20 (segment 1, its node 0), 0.0186 yr into the step: its banks are lower than 0.1 mm, and its load there is 0 m3/s. This is a known 
+t  0.1500 yr node 0: H 0.0000 h 0.1822 y 0.1822 Qc 0.0000e+00 Qf 0.0000e+00 S_f 0.01069 Shields/crit 0.795
+t  0.1500 yr node 1: H 0.7311 h 0.6270 y 0.0000 Qc 7.4839e-04 Qf 0.0000e+00 S_f 0.00406 Shields/crit 1.040
+t  0.1500 yr node 2: H 0.6500 h 0.6039 y 0.0000 Qc 4.6861e-03 Qf 0.0000e+00 S_f 0.00461 Shields/crit 1.135
