@@ -1,6 +1,6 @@
 # Is each thread of a braided gravel river a threshold channel? Shields stress of individual threads
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (2026-12-06)
 
 Question: Parker (1978) gives bankfull bed Shields stress ~ (1 + epsilon) tau*_c, epsilon ~ 0.2,
 for a self-formed single-thread gravel channel. Does each thread of a braided gravel river hold
@@ -338,4 +338,96 @@ However, the threads are wider than predicted by a factor of about 2"; theta_t t
 Interpretation: width scaling only; the Shields ratio of a thread is not tested, and these are
 sand threads with a poorly constrained theta_t. Not a test of 1.2.
 
-## Sources checked
+### T12. Bank-strength version of 1 + epsilon and a braiding criterion (Dunne and Jerolmack 2020): no braided threads in the data
+
+Source: Dunne, K. B. J., and Jerolmack, D. J. (2020), What sets river width?, Sci. Adv. 6,
+eabc1505, doi:10.1126/sciadv.abc1505. Open copy read: https://par.nsf.gov/servlets/purl/10223862
+(Results, "Planform morphology", Eq. 3, Figs. 3-4).
+
+Source says: Parker model "tau_bf = tau_c at the bank toe and tau_bf = 1.2 tau_c in the center";
+"U* ~ 1.1 U*c (equivalent to tau_bf ~ 1.2 tau_c ...)". Braiding criterion (after Parker 1976)
+recast as epsilon = Q_bf S^(5/2) g^2 rho^(5/2) / (C_f^2 (1.2 tau_c)^(5/2)), "braiding for epsilon
+> 1"; "Our global dataset is composed almost exclusively of U.S. Geological Survey gauging
+stations placed in single-threaded channels"; "Almost all of the gravel rivers (392 of 406) plot
+below the epsilon = 1 plane".
+
+Interpretation: no thread measurements. It shows the 1.2 closure being used to predict when a
+river braids, which presumes the braid's threads are not themselves analyzed.
+
+### T13. Single-thread to braided transitions in mountain gravel rivers (Mueller and Pitlick 2014): FULL TEXT NOT READ; two conference abstracts only
+
+Source: Mueller, E. R., and Pitlick, J. (2014), Sediment supply and channel morphology in
+mountain river systems: 2. Single thread to braided transitions, J. Geophys. Res. Earth Surf.
+119, 1516-1541, doi:10.1002/2013JF003045. NOT READ (Wiley). Read instead: Mueller and Pitlick
+AGU abstract (https://civil.colorado.edu/~balajir/waterseminar/Fall-09/erich-agu-abst) and
+Pitlick seminar abstract (https://civil.colorado.edu/~balajir/waterseminar/Fall-11/pitlick-abst).
+
+Abstracts say: Sunlight Creek, Wyoming; braided reaches "appear to behave as pseudo-equilibrium
+conveyors of sediment" between single-thread reaches with bankfull bed load "on the order of 1
+kg/m/s"; "the seemingly large difference in bed load transport capacity of braided and
+single-thread channels is due primarily to differences in transport intensity, driven by lower
+thresholds for transport in braided rivers characterized by a very wide range of grain sizes,
+including sand."
+
+Interpretation (ABSTRACT ONLY): suggests braided gravel reaches sit at a higher tau*/tau*_c
+than adjacent single-thread reaches, largely because tau*_c is lowered by sand and finer
+texture. The thread-level values are in the paper, which I could not open.
+
+## Synthesis (interpretation, built on T1-T13 and THREADS.md, EXPERIMENTS.md)
+
+**Answer.** Each thread of a braided gravel river being a threshold channel at ~1.2 tau*_c is
+SUPPORTED IN THE LABORATORY and UNTESTED (and only loosely consistent) IN THE FIELD.
+
+- Laboratory threads: Reitz et al. 2014 measured channel-center tau* ~ 1.3 tau*_c inside a braid
+  (T9), with tau*_c assumed, not measured. Abramian 2020 and Popović 2021 show a laminar single
+  thread cannot exceed ~1.2-1.3 tau*_c and braids when the load demands more (T10). Ashmore
+  1988's gravel-analog braids average 1.2-2.1 (median ~1.45) times 0.045 over the whole wetted
+  section (my computation, T7), carried by 1.3-2.4 active threads.
+- Field threads: no study found reports a measured Shields ratio per thread at a defined
+  formative flow in a braided gravel river. My computation from Métivier 2016 Bayanbulak tables
+  (July high flow, not bankfull) gives braided-thread tau*_50 median 0.031, ratio to 0.04 of
+  ~0.8 (IQR 0.3-1.8), with the largest threads 1.8-11 (T1): centered near threshold within a
+  factor of two, with an order-of-magnitude spread, and not a tight 1.2. At reach scale, Paola
+  and Mohrig 1996's best fit for braided gravel rivers is 1.4 (e = 0.4) with factor ~1.7
+  scatter (T5); Church 2006 places braided gravel channels at tau* up to 0.15 (T6). Sand-bed
+  thread studies (Gaurav 2015, 2021) test width scaling only (T11).
+- Value in place of 1.2: laboratory threads 1.2-1.3; braided reach average 1.4 (field,
+  Paola-Mohrig) to ~1.45 (lab section mean); field thread population median ~0.8 at the
+  measured stage, with active main threads above 1.
+
+**Formative flow for a thread** is defined nowhere in the field work found: threads are measured
+at whatever stage the campaign met (Métivier: July high flow; Gaurav: monsoon "formative"
+season). In the lab it is the constant run discharge. At any one stage only one or two threads
+are active (Ashmore 1988; Ashmore et al. 2011, T8), so a snapshot of all wetted threads mixes
+active threads above threshold with inactive ones below it.
+
+**Main vs minor threads.** In Bayanbulak the larger-discharge braided threads sit higher (upper
+half median tau* 0.071 vs 0.016 for the lower half; T1). In the lab the active threads are the
+large ones (Ashmore 1988). Interpretation: main threads are at or above threshold; minor threads
+are below it at the same stage.
+
+**High supply or aggradation.** Single-thread gravel: ratio rises from ~1.0 to ~2.4 where supply
+is high (Pfeiffer 2017, T4), by surface fining, with banks held by cohesion. Laboratory: the
+ratio is capped near 1.2 and extra load goes into widening and then braiding (Abramian 2020,
+Popović 2021, Métivier 2017; T10, THREADS.md A3). Braided gravel reaches in the field may sit
+higher because tau*_c drops with sand and finer surfaces (Mueller and Pitlick abstracts, T13)
+and, at reach scale, epsilon ~0.4 fits braided rivers best (T5). Aggradation-specific thread
+values: none found (UNTESTED).
+
+**Consequences for a 1-D reach-averaged model** (my derivation, using the threshold scaling of
+Métivier 2016 Eqs. 2-4: W, H ~ Q^(1/2), S ~ Q^(-1/2) at fixed grain size):
+- If a braid is n equal threads each at the same tau*/tau*_c and carrying Q/n, then total width
+  = n W(Q/n) = n^(1/2) W(Q), mean depth = H(Q)/n^(1/2), and the slope needed to keep each thread
+  at the same ratio is n^(1/2) times that of one thread carrying Q. So "total width = sum of
+  threshold threads" holds (it is the definition), but it implies a wider, shallower and steeper
+  reach than a single thread, by n^(1/2). This matches, in direction, Ashmore 1988 ("the need for
+  increased gradient", EXPERIMENTS.md E4) and Ashmore 2009 (one split at fixed slope drops the
+  stress by ~1.25, THREADS.md A6). A model that holds the reach-averaged tau* at 1.2 tau*_c over
+  the total width would therefore overstate the depth of each thread and misplace the slope.
+- Width-averaging also matters because transport is nonlinear near threshold: Ferguson 2003
+  argues 1-D width-averaged calculations miss the effect of lateral stress variance (NOT READ;
+  search summary only), and Ashmore 1988 recommends calculating "separately for each channel".
+- Usable numbers: lab braid section-mean ratio ~1.45; field braided reach ratio 1.4 (Paola and
+  Mohrig); active fraction of wetted width 10-50% (EXPERIMENTS.md E5).
+
+

@@ -177,6 +177,100 @@ the reworking time; (2) the multiplier alpha_sa >= 1 on transport for a braided 
 (1988; EXPERIMENTS.md E4) contradicts in sign for flume braids at fixed Q and S. That sign conflict
 is unresolved here.
 
+### M6. 1-D basin-filling diffusion: a "braided" river is one held at tau = (1 + epsilon) tau_c, which eliminates width; its diffusivity is (epsilon / (1 + epsilon))^(3/2) of the single-thread value, about 0.15 for epsilon = 0.4 (Paola, Heller and Angevine 1992) [READ, OCR of local scan, pp. 73-76]
+
+Source: Paola, C., Heller, P. L., and Angevine, C. L. (1992), The large-scale dynamics of grain-size
+variation in alluvial basins, 1: Theory, Basin Research 4, 73-90. Local scan, OCR'd in this session
+(pages 1-10) to scratchpad txt/paola1992_ocr.txt; equation layout partly garbled by OCR.
+
+What it says:
+- Section 2.2: water q = B h u per unit basin width with B "the normalized total channel width",
+  momentum tau = g h (-d eta/dx), MPM transport q_s proportional to (tau - tau_c)^(3/2), Exner
+  r = -(1 / C_0) d(B q_s)/dx.
+- Width closure, eq. (8): "there is no general relationship available for stream width.
+  Fortunately, the need for such a relationship can also be met by postulating a relationship
+  between the actual shear stress tau and the critical shear stress tau_c. For gravel-bed rivers
+  with non cohesive banks, a situation that in nature is usually associated with braiding, Parker
+  (1978) has shown that the stress at the channel centre cannot exceed the critical value by more
+  than a fixed, small fraction without causing bank erosion. Thus tau = (1 + epsilon) tau_c".
+  epsilon theoretical ~0.2, measured ~0.4. Eq. (9), "meandering": tau >> tau_c for cohesive or
+  vegetated banks.
+- Result, eq. (10), (16a,b): with time averaging over intermittent channel-forming events (fraction
+  I), d<eta>/dt + sigma = nu d^2<eta>/dx^2 with nu proportional to <q> A / (C_0 (s - 1)) times a
+  drag-coefficient factor (OCR garbled), A = 1 for the meandering case and A = (epsilon /
+  (1 + epsilon))^(3/2) for the braided case. "For a reasonable epsilon of 0.4 the braided-stream
+  value of nu is lower than the meandering value by a factor of about 0.15." "deep single-thread
+  streams transport sediment more effectively than shallow braided streams."
+- Averaging caveat (eq. 13): <B q_s> = <B><q_s> + <B' q_s'>; the intermittent-identical-events
+  assumption sets the covariance to zero; if width correlates with discharge it is positive.
+- "The simplest next step would be to introduce a model for the braided-to-meandering transition
+  ... We have not done this here".
+
+Interpretation (mine): this is the origin of GRLP-type models (Wickert and Schildgen 2019 in
+PHYSICS.md F19). The "braided" case is defined by the threshold-width closure alone: thread
+number is never needed, because at fixed tau / tau_c the total width B absorbs the load. The
+factor 0.15 is a prediction FluvTree can test: a braided (threshold-width) reach needs a slope
+about 1 / 0.15 = 6.6 times steeper than a deep single thread to carry the same load at the same
+discharge (diffusion at fixed flux scales slope inversely with nu). This agrees in sign with
+Ashmore 1988 (EXPERIMENTS.md E4) and Parker et al. 1998 (M5), and contradicts alpha_sa > 1 only
+if alpha_sa is read as a pattern effect at fixed mean stress.
+
+### M7. Cellular avulsion model: the channel's top (levee) and bottom rise TOGETHER at fixed depth h by 1-D diffusion; the floodplain rises at 1/4 to 1/2 of that; avulsion when the levee top is one depth above the neighboring floodplain (Jerolmack and Paola 2007) [READ; adds to PHYSICS.md F25]
+
+Source: Jerolmack, D. J., and Paola, C. (2007), Complexity in a cellular model of river avulsion,
+Geomorphology 91, 259-270. Local PDF. PHYSICS.md F25 covers the abstract; the rules below are from
+sections 2.1-2.2 and Fig. 2.
+
+What it says:
+- A cell is larger than the channel; the occupied cells are "a channel belt"; "Within the channel
+  belt, the channel pattern is not resolved; we assume the dynamics of braiding or meandering are
+  played out on a substantially shorter time scale than the avulsion processes" (p. 261).
+- "In active and abandoned channel cells, the high and low elevations are always separated by one
+  channel depth: ... a uniform-depth channel is imposed by setting the low cell elevation to the
+  high elevation minus the channel depth" (p. 262). Increments by linear diffusion along the path,
+  eq. (1), with nu = (8 c_f)^(1/2) Q_w,in / R, eq. (2) (c_f = 0.01, R = 1.65; nu = 9.7 m^3/s),
+  justified by a constant dimensionless shear stress for a characteristic flood (Parker et al. 1998).
+- Floodplain aggrades at v_fp, 1/4 to 1/2 of the subsidence rate (Table 1); "The primary
+  sensitivity in this model is to the handling of floodplain deposition"; grid, cell size, time
+  step and transport parameters did not strongly affect outcomes (p. 261).
+- Avulsion: "The river aggrades in place until a location along the channel has achieved a
+  channel-top elevation equal to one channel depth above the floodplain" (Mohrig et al. 2000;
+  Jerolmack and Mohrig 2007); a new path is found by steepest descent on the LOW elevations, so
+  abandoned channels are often reoccupied; the new channel is cut to depth h instantly.
+- Abstract: emergent active channel set, short avulsed segments returning to the old path, and
+  "pulsed sediment output even for constant input"; "Larger 'nodal' avulsions are rarer because
+  pre-existing floodplain topography acts to steer flow back".
+
+Interpretation (mine): this is the opposite rule to FluvTree's present one. Here the channel is
+forbidden to fill: its banks are carried up with the bed (depth held), the misfit goes into
+superelevation above a slower floodplain, and the system resolves it by a discrete avulsion. In
+FluvTree terms that is Xi -> large inside the belt (banks track the bed), plus a second, slower
+surface (the floodplain away from the belt) and a switch when their difference reaches h. It is
+the "two belts at two levels" idea in DESIGN-threads-and-exchange.md, with an explicit trigger.
+
+### M8. DeltaRCM: lateral (bank) erosion enters only through a topographic diffuser proportional to local bed-load flux, q_s,diff = alpha |grad eta| q_s,loc, alpha = 0.1 (Liang, Voller and Paola 2015) [READ, sections 3.2.4-3.2.5, Table 1]
+
+Source: Liang, M., Voller, V. R., and Paola, C. (2015), A reduced-complexity model for river delta
+formation - Part 1: Modeling deltas with channel dynamics, Earth Surf. Dynam. 3, 67-86,
+doi:10.5194/esurf-3-67-2015. Local PDF.
+
+What it says: sand and mud parcels random-walk with routing weights skewed to deeper cells by the
+depth exponent theta (2 for sand, 1 for water and mud: "sediment flux tends to concentrate in the
+lower portion of the water column and therefore it is more likely to follow topographically low
+areas"). Sand capacity q_s,cap = q_s0 (U_loc / U_0)^3, eq. (16) (MPM-like). Eq. (24):
+q_s,diff = alpha |grad eta| q_s,loc, alpha = 0.1, "This topographic diffusion also introduces
+lateral erosion by allowing sediment on the bank to be removed and added to the channels. This
+lateral erosion gives channels the mobility to migrate or even to meander." Table 1: alpha
+"controls the cross-slope sediment flux as well as bank erosion. The magnitude of 10^-1 comes from
+the portion of bedload that is steered by bed slope." Cohesion enters through mud: mud erosion and
+deposition thresholds (U_dep = 0.3 U_0; sand U_ero = 1.05 U_0).
+
+Interpretation (mine): third independent model (with M1, M4) in which bank erosion is a
+flux-proportional cross-slope term with an order 0.01-0.1 coefficient, the same structure as
+Xi Q_c (h - H) / (b h) in FluvTree (exchange proportional to the channel's load and to a
+bed-to-bank relief). The proportionality to q_s (not to excess stress or water discharge) matches
+Wickert et al. (2013) mobility scaling (EXPERIMENTS.md E1).
+
 ## Sources checked (log, including dead ends)
 
 - READ (local): Murray and Paola 1997; Murray et al. 2008.
@@ -184,3 +278,6 @@ is unresolved here.
 - Local library: Paola, Heller and Angevine 1992 and Paola et al. 1999 are image-only scans (pdftotext gives nothing).
 - READ (local): Coulthard, Hicks and Van De Wiel 2007; Coulthard et al. 2013. Coulthard, Macklin and Kirkby 2002 opened: catchment and fan model, 3 m cells, frequent fan avulsions, no link of fan response to climate (abstract); nothing further used.
 - READ (local): Parker, Paola, Whipple and Mohrig 1998 (Part I). Part II (companion, tailings basin) NOT READ.
+- READ (local, OCR in this session, pp. 1-10 of 18): Paola, Heller and Angevine 1992.
+- READ (local): Jerolmack and Paola 2007 (sections 2.1-2.2).
+- READ (local): Liang, Voller and Paola 2015 (Part 1). Liang 2013 thesis and Liang et al. 2015 Part 2 present locally, not read.
