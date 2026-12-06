@@ -513,3 +513,26 @@ cost of the second table lookup, and the step-to-step kick when a depth enters a
    solves 47 and 42); 0/5 on 100- and 10-m nodes under both. Measurement: the anchor does not
    change whether the aggrading cobble case runs. The break and the jump were not run (they ran to
    the limit with and without the floor in A4).
+
+## The aggrading cobble case against the exchange fraction Xi (2026-12-06, main session; dynamic width)
+
+`XI=<value> python agg_diag.py 1000 6 [supply]` (outputs `agg_diag_xi*_output.txt`,
+`agg_diag_supply1.5_xi*_output.txt`): the case as before (cobble, width on its law, 1,000-m nodes,
+six steps of 1 yr), the exchange fraction set after the solver is built (k_n stays 0.8).
+
+| supply over the channel's load | Xi | outcome | head after 6 yr |
+|---|---|---|---|
+| 1.25 | 0.1 (the case's) | first year 106 parts, 6 channels erased; load zero at 8 of 10 nodes | channel lost |
+| 1.25 | 0.2 | first year 99 parts, 6 erased; later 2 and 4 more | channel lost; +116.88 m |
+| 1.25 | 0.3 | one part per step, none erased | +18.06 m, width 443.7 m (from 368.0), depth 0.614 m (from 0.739), banks 0.578 m |
+| 1.25 | 0.5 | one part per step, none erased | +16.93 m, 443.1 m, 0.623 m, banks 0.599 m |
+| 1.25 | 0.7 | one part per step, none erased | +16.61 m, 443.1 m, 0.626 m, banks 0.609 m |
+| 1.25 | 1 | one part per step, none erased | +16.43 m, 443.2 m, 0.627 m, banks 0.616 m; load 0.972 of the supply |
+| 1.5 | 0.4 | 8 parts and 1 erased in the second year | channel lost; +64.55 m |
+| 1.5 | 0.6 | one part per step, none erased | +33.74 m, width 518.1 m, depth 0.540 m, banks 0.509 m |
+
+Measurement: the case runs, aggrades, steepens and widens, with its banks at its depth, where Xi
+is above a value between 0.2 and 0.3 at a supply of 1.25, and between 0.4 and 0.6 at 1.5.
+Hypothesis, stated before the runs at 1.5 and met by them: the exchange can pass at most Xi times
+the channel's load to the floodplain, and the channel survives where that is more than the excess
+of the supply over the load, Xi > supply / load - 1.
