@@ -334,6 +334,18 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **JUMP RERUN AND THE "FILLING" ERROR (2026-12-06; held width).** Sonnet agent's rerun merged
+      (`docs/analysis-floor-mobile-bed/JUMP-RERUN.md`; ITS numbers): the jump with 1-m banks ends in
+      `ChannelFilledError` in 4 of 6 runs; with defaults on 100- and 10-m nodes it stopped with "does
+      not converge" at banks of 0.0125 and 0.10 m. AW agreed to my proposal: where no length of step
+      converges and the forecast kept from the last converged part has a held channel's banks gone
+      before the step ends, the error is `ChannelFilledError` in a "filling" form (node, bank height,
+      rate, time left); else the old message. BUILT; mine: the 10-km jump on 100-m nodes, defaults,
+      now stops so at node 40 after 69 parts. Suite 670 passed. SEEN, NOT TOUCHED: a part accepted
+      under-converged at the least length lets the step go on in parts of that length without end.
+      OUT: Opus agent a01fe36e00fd04aeb, worktree `~/models/FluvTree-mobile-y`, branch
+      `analysis/mobile-confluence`: a proper mobile confluence at held width (AW predicts it errors
+      out). WITH AW: the supercritical tributary (how common is steep into steep?).
     - **10-M MOBILE Y, LOOKED AT (2026-12-06; held width; mine).** It does not advance because the
       tributaries' beds are immobile (load 0 at Froude 0.5) and each head is fed 1 m3/s: the head
       cell (30,000 m3 under its banks) fills within the 0.001-yr step; half the step runs in 3 parts.
