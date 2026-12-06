@@ -1,0 +1,46 @@
+
+Why a held channel whose bed stops moving stops the run (static width).
+The gravel confluence of tests/test_small_discharge.py (two tributaries of
+5 km joining a trunk of 5 km, 1-km nodes, slope 0.005, 100 m3/s each, valley
+500 m, Xi 0.1), the width held at the width law's balance at the start. Two
+steps of 20 yr, then tributary 1 at f of its discharge and one step.
+Variants: the solver as it stands; with the face rule "centers" in place of
+"law" (the load at a face from the two cells' own loads, no ratios).
+Printed: whether the step ran (at most 60 s inside it), its parts; before the
+step, per node, the Shields number of the channel over critical and the
+channel's load [m3/s]; and after a few of the accepted parts, the node of
+least bank height with its bank height, depth and thalweg.
+Run: PYTHONPATH=src:tests python docs/analysis-small-discharge/immobile_diag.py [f ...]
+
+   accepted part    1: least bank height at node 10: H 0.4928 m, depth 0.4920 m, thalweg 24.506 m
+   accepted part    2: least bank height at node  4: H 0.4639 m, depth 0.5415 m, thalweg 29.545 m
+   accepted part    3: least bank height at node  4: H 0.3865 m, depth 0.4978 m, thalweg 29.623 m
+   accepted part  709: least bank height at node  0: H 0.0000 m, depth 0.2097 m, thalweg 50.013 m
+   accepted part 1415: least bank height at node  0: H 0.0000 m, depth 0.2097 m, thalweg 50.013 m
+   accepted part 1416: least bank height at node  0: H 0.0000 m, depth 0.2097 m, thalweg 50.013 m
+f 0.5, face rule law    : TimeoutError: over 60 s inside the step; parts 1416; 60.0 s
+   before the step: h S/(R D) over critical  1.20 1.20 1.20 1.20 1.20 0.79 0.79 0.79 0.79 0.79 1.01 1.01 1.01 1.01 1.01
+   channel load Qc [m3/s]                    8.59e-03 8.59e-03 8.59e-03 8.59e-03 8.59e-03 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 2.37e-04 2.37e-04 2.37e-04 2.37e-04 2.37e-04
+   accepted part    1: least bank height at node  4: H 0.4882 m, depth 0.5514 m, thalweg 29.519 m
+   accepted part    2: least bank height at node  4: H 0.4619 m, depth 0.5391 m, thalweg 29.550 m
+   accepted part    3: least bank height at node  4: H 0.4516 m, depth 0.5341 m, thalweg 29.562 m
+   accepted part  945: least bank height at node  0: H 0.0000 m, depth 0.2198 m, thalweg 50.014 m
+   accepted part 1887: least bank height at node  0: H 0.0000 m, depth 0.2198 m, thalweg 50.014 m
+   accepted part 1888: least bank height at node  0: H 0.0000 m, depth 0.2198 m, thalweg 50.014 m
+f 0.5, face rule centers: TimeoutError: over 60 s inside the step; parts 1888; 60.0 s
+   accepted part    1: least bank height at node 10: H 0.4765 m, depth 0.3839 m, thalweg 24.523 m
+   accepted part    2: least bank height at node 10: H 0.4489 m, depth 0.3828 m, thalweg 24.551 m
+   accepted part    3: least bank height at node 10: H 0.4429 m, depth 0.3825 m, thalweg 24.557 m
+   accepted part 1014: least bank height at node  0: H 0.0000 m, depth 0.2094 m, thalweg 50.016 m
+   accepted part 2026: least bank height at node  0: H 0.0000 m, depth 0.2094 m, thalweg 50.016 m
+   accepted part 2027: least bank height at node  0: H 0.0000 m, depth 0.2094 m, thalweg 50.016 m
+f 0.001, face rule law    : TimeoutError: over 60 s inside the step; parts 2027; 60.0 s
+   before the step: h S/(R D) over critical  1.20 1.20 1.20 1.20 1.20 0.02 0.02 0.02 0.02 0.02 0.79 0.79 0.79 0.79 0.79
+   channel load Qc [m3/s]                    8.59e-03 8.59e-03 8.59e-03 8.59e-03 8.59e-03 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00
+   accepted part    1: least bank height at node 10: H 0.4931 m, depth 0.3847 m, thalweg 24.507 m
+   accepted part    2: least bank height at node 10: H 0.4613 m, depth 0.3833 m, thalweg 24.539 m
+   accepted part    3: least bank height at node 10: H 0.4414 m, depth 0.3824 m, thalweg 24.559 m
+   accepted part 1387: least bank height at node  0: H 0.0000 m, depth 0.2199 m, thalweg 50.011 m
+   accepted part 2771: least bank height at node  0: H 0.0000 m, depth 0.2199 m, thalweg 50.011 m
+   accepted part 2772: least bank height at node  0: H 0.0000 m, depth 0.2199 m, thalweg 50.011 m
+f 0.001, face rule centers: TimeoutError: over 60 s inside the step; parts 2772; 60.0 s
