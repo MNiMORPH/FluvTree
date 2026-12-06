@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- `EvolvingChannelSolver(max_parts=100)`: a step that has been taken in that
+  many parts and is not done stops with the new `StepStalledError`
+  (`fluvtree.solvers.evolving_channel`), which says how far it came, the
+  length of part in use and how many solves failed. Before, a step whose
+  solve converged only at very short lengths, or not at all, went on in
+  up to 2**25 parts without an error. Of the 1,711 steps of the test suite
+  96 % take one part and the most is 18. `max_parts=None`: no limit, as
+  before.
 - `EvolvingChannelSolver` with `width="fixed"`: a held channel that fills
   with bed material to the level of its floodplain stops the run with the new
   `ChannelFilledError` (`fluvtree.solvers.evolving_channel`), which names the

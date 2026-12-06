@@ -60,7 +60,7 @@ class EvolvingChannel(Process):
         (``k_n``, ``water_level``, ``intermittency``, ``sinuosity``,
         ``floodplain_manning_n``, ``floodplain_interaction``,
         ``stability_floor``, ``friction_fit``, ``junction``, ``hydraulics_form``,
-        ``resume``, ...).
+        ``resume``, ``max_parts``, ...).
     """
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "Q_s_0",

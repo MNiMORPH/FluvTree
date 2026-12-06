@@ -200,6 +200,11 @@ class ChannelFilledError(RuntimeError):
     part that converged."""
 
 
+class StepStalledError(RuntimeError):
+    """A step has been taken in ``max_parts`` parts and is not done. The state
+    on the network is that of the last part."""
+
+
 def _state_field(name, kind=float, optional=False):
     """A property of the solver that is the segment field ``name`` of its
     network: read as one array over the solver's nodes, written back segment
@@ -413,6 +418,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         channel at zero). A section with a second range above its banks (a
         floodplain flowing fast and shallow) feels a level offered at the
         foot of that range with a step (docs/analysis-section-below).
+    max_parts : int or None, optional
+        The most parts that one step may be taken in (a step is cut into
+        shorter parts where its solve does not converge at its whole length).
+        A step that has taken this many and is not done stops with
+        :class:`StepStalledError`, which says how far it came. Default 100:
+        of the 1,711 steps of the test suite (2026-12-06) 96 % take one part
+        and the most is 18, so a step at the limit costs a hundred of the
+        usual ones. ``None``: no limit; a step may then go on in very many
+        short parts without an error.
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -474,7 +488,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
                  friction_fit=None, junction="energy", hydraulics_form="plain",
-                 froude_fade_width=0.0):
+                 froude_fade_width=0.0, max_parts=100):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -524,6 +538,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if not 0.0 <= froude_fade_width < 1.0:
             raise ValueError("froude_fade_width must be zero or more and less than one")
         self.froude_fade_width = float(froude_fade_width)
+        if max_parts is not None and int(max_parts) < 1:
+            raise ValueError("max_parts must be one or more, or None for no limit")
+        self.max_parts = None if max_parts is None else int(max_parts)
         self._fade_kept = {}
         n = self._n
         self._from_reach()
@@ -3010,7 +3027,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self._cut = np.zeros(self._n)
         left = float(dt)
         part = min(self._part or dt, dt)
+        taken = failed = 0                 # parts of this step, and solves that failed
         while left > 1e-12 * dt:
+            if self.max_parts is not None and taken >= self.max_parts:
+                raise StepStalledError(
+                    "the step of %.4g yr has been taken in %d parts (max_parts) and is "
+                    "not done: it has come %.4g yr (%.3g of it), the part in use is "
+                    "%.3g yr long, and %d solves failed on the way. The state on the "
+                    "network is that of the last part. What changes it: shorter steps; "
+                    "a larger max_parts (None: no limit); or the cause, which the "
+                    "warnings of this step may name (a solve that does not converge, "
+                    "supercritical flow, a channel that fills or forms)."
+                    % (dt / 3.15576e7, taken, (dt - left) / 3.15576e7, (dt - left) / dt,
+                       part / 3.15576e7, failed))
             step = min(part, left)         # the last part of a step may be shorter
             if self._net_accepted is not None and self.width != "fixed":
                 born = np.flatnonzero(self._closed & (self._F_ok < 0)
@@ -3052,6 +3081,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             zf_before = self.z_f
             self._closed_fixed = self._closed.copy()
             zt, zf, h, b, ok, norm = self._newton(step, tol, max_iter)
+            taken += int(ok)
+            failed += int(not ok)
             if not ok:
                 if step > dt * 2.0 ** -24:
                     # to just short of the time forecast for a channel to fill,
@@ -3095,6 +3126,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                               "result may be under-converged." % (tol, norm),
                               RuntimeWarning)
             self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
+            taken += int(not ok)           # a part accepted under-converged is a part
             self.last_substeps += 1
             self.last_substep_lengths.append(step)
             if ok:
