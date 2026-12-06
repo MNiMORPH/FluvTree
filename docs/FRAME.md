@@ -38,9 +38,9 @@ and in git; nothing lives only in the conversation.
 - THREADS.md, THRESHOLD-THREADS.md AND analysis-tofelde-2019/ ARE IN (committed; summarized at
   the end of the design note). AGGRADATION-EXPERIMENTS.md AND BRAIDED-MODELS.md ARE IN TOO. The design note ends with where the
   evidence points (threads, belt, floodplain).
-  ALSO OUT: Opus agent aea8df74f34533464, writing `docs/analysis-tofelde-2019/EQUILIBRIUM.md` (AW:
-  GRLP's core equilibrium relation against the equilibria of the Tofelde runs, and what the
-  mismatch implies about transport mechanics in millimeter-deep sand channels).
+  `docs/analysis-tofelde-2019/EQUILIBRIUM.md` IS IN (GRLP's equilibrium against the Tofelde
+  equilibria). NO AGENTS ARE OUT. WAITING ON AW: whether threads, belt and floodplain is the
+  structure to build towards.
   ASK AW: whether to fetch the Tofelde laser scans when his internet allows (about 140 MB for six
   scans of the one run, the agent's estimate; the host was down). Each report: commit its file, relay to AW as the agent's reading.
 - WAITING ON AW: whether to build the exchange that grows with the number of threads,

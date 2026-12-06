@@ -1,0 +1,204 @@
+====================================================================================================
+1. GRLP CONSTANTS (grlp.py basic_constants, bedload_lumped_constants; W&S 2019 Eqs. 8, 16, 19)
+   rho_s=2650.0, rho=1000.0, g=9.805, R=1.650, eps=0.2, tau_c*=0.0495, phi=3.97, lambda_p=0.35
+   k_qs = 0.0157  (W&S print 0.0157)   k_b = 2.606  (W&S print 2.61)   k_Qs = 0.0410  (W&S print 0.041)
+   Q_s = k_Qs I Q S^(7/6);  S_eq = (Q_s/(k_Qs I Q))^(6/7);  b = k_b Q S^(7/6) D^-1.5;  h = R (1+eps) tau_c* D / S;  I = 1
+   Flume: D = 144 um (paper p. 611); Qs,in is BULK (incl. pores, summary_runs.docx); GRLP uses solids = bulk x (1-lambda_p) = x0.65
+====================================================================================================
+2. PHASE-END STATES. Definitions:
+   window = last 60 min of the phase (t_end-60, t_end]; prev = the 60 min before it.
+   S = authors' slope (inlet-outlet)/4 m, MEASURED; mean (sd, n). Qs,out MEASURED (10-s grab, bulk), mean of window.
+   b = wetted width READ FROM FIG. 6, mean of the 10-min bins in the window. Ctrl_1: no width (no photos).
+   PROPOSED steady-state criterion: |S(window) - S(prev)| <= 0.002 (about 3 % of S, twice the authors' 0.001 rounding).
+   trend = least-squares dS/dt over the window, per 100 min.
+run      phase                          t     Qw Qs,in                    S  S prev      dS    trend steady  Qs,out out/in       b [cm]
+Ctrl_1   ref (whole run)          0-690   94.6  1.29 0.0700 (0.0000, 3) 0.0700 +0.0000 +0.00000    yes    3.02   2.34       -     
+Ctrl_2   ref (whole run)          0-690   94.6  1.29 0.0683 (0.0015, 6) 0.0692 -0.0008 -0.00229    yes    2.80   2.17  26.1 ( 3.4)
+IQw      spin-up ref              0-240   94.6  1.29 0.0735 (0.0008, 8) 0.0754 -0.0019 -0.00268    yes    6.39   4.95  35.9 ( 0.4)
+IQw      Qw x2                  240-540  189.2  1.29 0.0436 (0.0008, 7) 0.0450 -0.0014 +0.00239    yes    5.82   4.51  20.5 ( 1.6)
+DQw_IQw  spin-up ref              0-240   94.6  1.29 0.0727 (0.0010, 6) 0.0740 -0.0013 +0.00057    yes    6.00   4.65  28.2 ( 2.6)
+DQw_IQw  Qw /2                  240-480   47.2  1.29 0.0833 (0.0008, 6) 0.0825 +0.0008 +0.00400    yes    1.33   1.03  45.6 ( 0.9)
+DQw_IQw  back to ref            480-690   94.6  1.29 0.0697 (0.0014, 6) 0.0705 -0.0008 +0.00229    yes    4.23   3.28  29.9 ( 3.5)
+DQs      spin-up ref              0-240   94.6  1.29 0.0789 (0.0004, 7) 0.0785 +0.0004 +0.00084    yes    6.68   5.18  40.3 ( 2.0)
+DQs      Qs,in /5.9             240-600   94.6  0.22 0.0615 (0.0008, 6) 0.0627 -0.0012 -0.00371    yes    3.92  17.80  20.8 ( 2.0)
+IQs_DQs  spin-up ref              0-240   94.6  1.29 0.0698 (0.0008, 6) 0.0712 -0.0013 +0.00143    yes    6.23   4.83  26.8 ( 2.7)
+IQs_DQs  Qs,in x2               240-480   94.6  2.60 0.0772 (0.0010, 6) 0.0770 +0.0002 +0.00086    yes    4.00   1.54  48.1 ( 7.4)
+IQs_DQs  back to ref            480-720   94.6  1.29 0.0698 (0.0010, 6) 0.0693 +0.0005 +0.00143    yes    4.97   3.85  39.6 ( 1.3)
+BLF      high base level          0-240   94.6  1.29 0.0470 (0.0000, 8) 0.0452 +0.0018 -0.00000    yes     nan    nan  58.2 ( 1.6)
+BLF      after base-level fall  240-480   94.6  1.29 0.0740 (0.0006, 6) 0.0750 -0.0010 -0.00229    yes    7.23   5.61  41.7 ( 1.8)
+----------------------------------------------------------------------------------------------------
+   Exponential approach to a new state after each step (fit S(t) = S_inf + A exp(-(t - t_switch)/T),
+   all samples after the switch, unweighted least squares; +- = 1 s.e. from the covariance):
+   IQw      Qw x2       : S_inf = 0.0438 +- 0.0003; T =   57.8 +-    3.4 min; last sample t = 540 min (n = 32)
+   DQw_IQw  Qw /2       : S_inf = 0.0858 +- 0.0013; T =  143.5 +-   37.9 min; last sample t = 480 min (n = 24)
+   DQw_IQw  back to ref : S_inf = 0.0699 +- 0.0003; T =   37.5 +-    9.6 min; last sample t = 690 min (n = 21)
+   DQs      Qs,in /5.9  : S_inf = 0.0573 +- 0.0015; T =  225.0 +-   35.5 min; last sample t = 600 min (n = 40)
+   IQs_DQs  Qs,in x2    : S_inf = 0.0786 +- 0.0016; T =  129.6 +-   74.2 min; last sample t = 480 min (n = 24)
+   IQs_DQs  back to ref : S_inf = 0.0695 +- 0.0004; T =   45.3 +-   20.2 min; last sample t = 720 min (n = 25)
+====================================================================================================
+3a. ABSOLUTE COMPARISON WITH GRLP (D = 144 um, I = 1, Qs solids = bulk x 0.65)
+   S_GRLP = equilibrium slope; b, h at S_GRLP;  b_at_Smeas = GRLP threshold width at the MEASURED slope;
+   mult = k_Qs multiplier that would make the measured S the GRLP equilibrium = Q_s/(k_Qs Q S^(7/6)).
+run      phase                   S meas  S_GRLP  ratio b_GRLP[m] h_GRLP[mm] b@Smeas[m] b meas[m] h@Smeas[mm]   mult
+Ctrl_1   ref (whole run)         0.0700  0.2691  0.260     30.85      0.052       6.41       nan       0.202   4.81
+Ctrl_2   ref (whole run)         0.0683  0.2691  0.254     30.85      0.052       6.23      0.26       0.207   4.95
+IQw      spin-up ref             0.0735  0.2691  0.273     30.85      0.052       6.79      0.36       0.192   4.55
+IQw      Qw x2                   0.0436  0.1486  0.293     30.85      0.095       7.37      0.20       0.324   4.18
+DQw_IQw  spin-up ref             0.0727  0.2691  0.270     30.85      0.052       6.70      0.28       0.194   4.61
+DQw_IQw  Qw /2                   0.0833  0.4884  0.171     30.85      0.029       3.92      0.46       0.169   7.87
+DQw_IQw  back to ref             0.0697  0.2691  0.259     30.85      0.052       6.38      0.30       0.203   4.84
+DQs      spin-up ref             0.0789  0.2691  0.293     30.85      0.052       7.37      0.40       0.179   4.19
+DQs      Qs,in /5.9              0.0615  0.0591  1.041      5.26      0.239       5.51      0.21       0.229   0.95
+IQs_DQs  spin-up ref             0.0698  0.2691  0.259     30.85      0.052       6.39      0.27       0.202   4.83
+IQs_DQs  Qs,in x2                0.0772  0.4908  0.157     62.18      0.029       7.18      0.48       0.183   8.66
+IQs_DQs  back to ref             0.0698  0.2691  0.259     30.85      0.052       6.39      0.40       0.202   4.83
+BLF      high base level         0.0470  0.2691  0.175     30.85      0.052       4.03      0.58       0.300   7.66
+BLF      after base-level fall   0.0740  0.2691  0.275     30.85      0.052       6.84      0.42       0.191   4.51
+====================================================================================================
+3b. RELATIVE COMPARISON (coefficient-free). Steady phases only (criterion above), BLF 'high base level' excluded
+    (different outlet elevation). Model: ln S = c + alpha ln Qs,in + beta ln Qw. GRLP: alpha = +6/7 = 0.857, beta = -6/7.
+   steady phases used (n = 13): Ctrl_1 ref (whole run); Ctrl_2 ref (whole run); IQw spin-up ref; IQw Qw x2; DQw_IQw spin-up ref; DQw_IQw Qw /2; DQw_IQw back to ref; DQs spin-up ref; DQs Qs,in /5.9; IQs_DQs spin-up ref; IQs_DQs Qs,in x2; IQs_DQs back to ref; BLF after base-level fall
+   pooled: alpha = 0.082 +- 0.044, beta = -0.467 +- 0.084 (1 s.e., n = 13, dof = 10)
+   leverage: 2 phase(s) with Qs,in != 1.29 (each from ONE unrepeated run); 2 phase(s) with Qw != 94.6 (each ONE run);
+   the other 9 points are reference-condition replicates that fix the intercept.
+   reference-condition steady slopes: mean 0.0719, sd 0.0033, n = 9: 0.0700, 0.0683, 0.0735, 0.0727, 0.0697, 0.0789, 0.0698, 0.0698, 0.0740
+   Within-run step exponents (each = ln(S_after/S_before)/ln(forcing ratio); S_before = that run's spin-up window):
+   IQw      Qw x2       (Qw x2.000): vs own spin-up -0.754; vs mean ref -0.722; S_inf vs mean ref -0.713 [-0.723, -0.702]  (GRLP -0.857)
+   DQw_IQw  Qw /2       (Qw x0.499): vs own spin-up -0.197; vs mean ref -0.213; S_inf vs mean ref -0.256 [-0.277, -0.234]  (GRLP -0.857)
+   DQs      Qs,in /5.9  (Qs x0.171): vs own spin-up +0.141; vs mean ref +0.088; S_inf vs mean ref +0.128 [+0.114, +0.143]  (GRLP +0.857)
+   IQs_DQs  Qs,in x2    (Qs x2.016): vs own spin-up +0.142; vs mean ref +0.102; S_inf vs mean ref +0.128 [+0.098, +0.157]  (GRLP +0.857)
+   Implied transport law Qs = K Qw^a S^n from the pooled fit: n = 1/alpha = 12.2, a = -beta/alpha = 5.7
+   (GRLP: n = 7/6 = 1.17, a = 1). NB: n is large because alpha is small and poorly constrained.
+----------------------------------------------------------------------------------------------------
+   WIDTH (read from figure) at the phase ends. GRLP at equilibrium: b = Q_s/(k_qs D^1.5), i.e. b ~ Qs^1 Qw^0.
+   Model: ln b = c + a_s ln Qs,in + a_w ln Qw, steady phases with a width (Ctrl_1 has none).
+   a_s = 0.300 +- 0.099, a_w = -0.576 +- 0.190 (n = 12).  GRLP: a_s = 1, a_w = 0.
+   GRLP width-slope link b ~ Q S^(7/6): measured b / (Q S^(7/6)) (should be constant, = k_b/D^1.5 = 1.51e+06 m^-1 x m3/s):
+     Ctrl_2   ref (whole run)        b/(Q S^7/6) =  6.32e+04   b =  26.1 cm
+     IQw      spin-up ref            b/(Q S^7/6) =  7.97e+04   b =  35.9 cm
+     IQw      Qw x2                  b/(Q S^7/6) =  4.19e+04   b =  20.5 cm
+     DQw_IQw  spin-up ref            b/(Q S^7/6) =  6.34e+04   b =  28.2 cm
+     DQw_IQw  Qw /2                  b/(Q S^7/6) =  1.75e+05   b =  45.6 cm
+     DQw_IQw  back to ref            b/(Q S^7/6) =  7.06e+04   b =  29.9 cm
+     DQs      spin-up ref            b/(Q S^7/6) =  8.25e+04   b =  40.3 cm
+     DQs      Qs,in /5.9             b/(Q S^7/6) =   5.7e+04   b =  20.8 cm
+     IQs_DQs  spin-up ref            b/(Q S^7/6) =  6.31e+04   b =  26.8 cm
+     IQs_DQs  Qs,in x2               b/(Q S^7/6) =  1.01e+05   b =  48.1 cm
+     IQs_DQs  back to ref            b/(Q S^7/6) =  9.35e+04   b =  39.6 cm
+     BLF      after base-level fall  b/(Q S^7/6) =   9.2e+04   b =  41.7 cm
+====================================================================================================
+3c. SEDIMENT BUDGET: Qs,out / Qs,in at the phase ends (both bulk mL/s). Mean over all steady phases with Qs,out:
+   Ctrl_1 ref (whole run): 2.34; Ctrl_2 ref (whole run): 2.17; IQw spin-up ref: 4.95; IQw Qw x2: 4.51; DQw_IQw spin-up ref: 4.65; DQw_IQw Qw /2: 1.03; DQw_IQw back to ref: 3.28; DQs spin-up ref: 5.18; DQs Qs,in /5.9: 17.80; IQs_DQs spin-up ref: 4.83; IQs_DQs Qs,in x2: 1.54; IQs_DQs back to ref: 3.85; BLF after base-level fall: 5.61
+   Fit with the OUTPUT flux as the load: ln S = c + alpha' ln Qs,out + beta' ln Qw (steady phases):
+   alpha' = 0.165 +- 0.056, beta' = -0.642 +- 0.093 (n = 13)
+====================================================================================================
+4. GOVERNING NUMBERS at the phase ends (steady or not). Depth is NOT MEASURED; it is estimated two ways from
+   q = Qw/b (b = wetted width read from Fig. 6; Ctrl_1 uses Ctrl_2's) and the measured S:
+   h_lam: laminar sheet flow q = g S h^3/(3 nu);  h_turb: GRLP's own Manning-Strickler, q = 5.9 g^1/2 h^5/3 S^1/2 D^-1/6.
+   Re = q/nu (needs no depth; laminar-turbulent transition ~500 in open channels: Lajeunesse et al. 2010 Sect. 3.2, VERIFIED in local PDF).
+   tau* = h S/(R D); stage = tau*/tau_c*; Fr = u/sqrt(g h); u* = sqrt(g h S); P = w_s/(kappa u*); Re* = u* D/nu; We = rho u^2 h/sigma.
+   Grain: D = 144 um, w_s = 1.40 cm/s (Ferguson & Church 2004, C1 = 18, C2 = 1.0), Re_p = sqrt(RgD) D/nu = 6.95, D* = 3.64
+   tau_c* for this sand: Soulsby-Whitehouse 0.060, Brownlie 0.069 (both formulas FROM MEMORY, UNVERIFIED); GRLP uses 0.0495.
+   GRLP threshold-channel depth at S = 0.07: h = R(1+eps)tau_c* D/S = 0.202 mm = 1.40 D
+run      phase                  q[cm2/s]     Re | h_lam   h/D  tau*   stg    Fr     P   Re*    We | h_trb   h/D  tau*   stg    Fr     P    We
+Ctrl_1   ref (whole run)            3.62    362 |  1.17   8.1  0.34   5.7  2.91  1.20  4.07  1.56 |  1.37   9.5  0.40   6.8  2.27  1.11  1.33
+Ctrl_2   ref (whole run)            3.62    362 |  1.17   8.2  0.34   5.7  2.87  1.21  4.04  1.55 |  1.38   9.6  0.40   6.7  2.25  1.12  1.32
+IQw      spin-up ref                2.64    264 |  1.03   7.2  0.32   5.3  2.54  1.25  3.93  0.94 |  1.12   7.8  0.35   5.8  2.25  1.20  0.86
+IQw      Qw x2                      9.24    924 |  1.86  13.0  0.34   5.7  3.66  1.21  4.06  6.35 |  2.78  19.3  0.51   8.5  2.02  0.99  4.27
+DQw_IQw  spin-up ref                3.36    336 |  1.12   7.8  0.34   5.7  2.85  1.20  4.07  1.40 |  1.30   9.0  0.40   6.6  2.29  1.12  1.21
+DQw_IQw  Qw /2                      1.04    104 |  0.72   5.0  0.25   4.3  1.70  1.40  3.50  0.21 |  0.61   4.3  0.22   3.6  2.17  1.52  0.24
+DQw_IQw  back to ref                3.17    317 |  1.12   7.8  0.33   5.5  2.71  1.23  3.98  1.25 |  1.27   8.8  0.37   6.2  2.24  1.16  1.10
+DQs      spin-up ref                2.35    235 |  0.97   6.7  0.32   5.4  2.48  1.24  3.94  0.79 |  1.02   7.1  0.34   5.7  2.30  1.21  0.75
+DQs      Qs,in /5.9                 4.54    454 |  1.31   9.1  0.34   5.7  3.05  1.21  4.05  2.19 |  1.64  11.4  0.42   7.1  2.19  1.08  1.75
+IQs_DQs  spin-up ref                3.53    353 |  1.16   8.0  0.34   5.7  2.87  1.21  4.05  1.50 |  1.35   9.4  0.40   6.7  2.27  1.12  1.28
+IQs_DQs  Qs,in x2                   1.97    197 |  0.92   6.4  0.30   5.0  2.25  1.29  3.80  0.58 |  0.92   6.4  0.30   5.0  2.23  1.29  0.58
+IQs_DQs  back to ref                2.39    239 |  1.02   7.0  0.30   5.0  2.36  1.29  3.80  0.78 |  1.07   7.4  0.31   5.3  2.18  1.26  0.74
+BLF      high base level            1.63    163 |  1.02   7.1  0.20   3.4  1.60  1.57  3.12  0.36 |  0.96   6.6  0.19   3.2  1.75  1.62  0.38
+BLF      after base-level fall      2.27    227 |  0.98   6.8  0.30   5.1  2.36  1.28  3.84  0.73 |  1.02   7.1  0.32   5.3  2.22  1.25  0.70
+   (h in mm; stage uses the Soulsby-Whitehouse tau_c*; Re* for the turbulent depth is omitted: same order.)
+====================================================================================================
+5. PER-WIDTH TRANSPORT LAW from the steady phases: ln(qs) = c + m ln(q) + n ln(S), q = Qw/b, qs = Qs,in(solid)/b,
+   b = wetted width (figure). Compare: GRLP threshold qs = const (m = n = 0 at fixed D); MPM far above threshold
+   with Manning-Strickler: m = 0.9, n = 1.05; Engelund-Hansen + Manning (FluvTree sand fixed width): m = 1.7, n = 1.65;
+   laminar flow + qs ~ tau*^2 (far above threshold): m = 2/3, n = 4/3.
+   m = 0.14 +- 0.69, n = -0.03 +- 2.19 (n_points = 12, dof = 9)
+     Ctrl_2   ref (whole run)        q =  3.62 cm2/s  qs(solid) =  3.209 mm2/s  S = 0.0683
+     IQw      spin-up ref            q =  2.64 cm2/s  qs(solid) =  2.339 mm2/s  S = 0.0735
+     IQw      Qw x2                  q =  9.24 cm2/s  qs(solid) =  4.094 mm2/s  S = 0.0436
+     DQw_IQw  spin-up ref            q =  3.36 cm2/s  qs(solid) =  2.979 mm2/s  S = 0.0727
+     DQw_IQw  Qw /2                  q =  1.04 cm2/s  qs(solid) =  1.839 mm2/s  S = 0.0833
+     DQw_IQw  back to ref            q =  3.17 cm2/s  qs(solid) =  2.807 mm2/s  S = 0.0697
+     DQs      spin-up ref            q =  2.35 cm2/s  qs(solid) =  2.080 mm2/s  S = 0.0789
+     DQs      Qs,in /5.9             q =  4.54 cm2/s  qs(solid) =  0.687 mm2/s  S = 0.0615
+     IQs_DQs  spin-up ref            q =  3.53 cm2/s  qs(solid) =  3.133 mm2/s  S = 0.0698
+     IQs_DQs  Qs,in x2               q =  1.97 cm2/s  qs(solid) =  3.516 mm2/s  S = 0.0772
+     IQs_DQs  back to ref            q =  2.39 cm2/s  qs(solid) =  2.117 mm2/s  S = 0.0698
+     BLF      after base-level fall  q =  2.27 cm2/s  qs(solid) =  2.009 mm2/s  S = 0.0740
+====================================================================================================
+6. FIXED-WIDTH CONTROL: SmallFlume_JuanLouis_1.ods (sheet 'Run'), b = 1.905 cm, Qw = 12.02 mL/s, slope over 86.04 cm.
+   Final slopes per Qs,in step (last row of each step in the sheet). Grain size NOT RECORDED (sheet: 'guessing ~100 um').
+   Qs,in = 2.31 mL/s  S = 0.1778  steady (equal readings at t = 60-250; t units not stated in the sheet)
+   Qs,in = 1.82 mL/s  S = 0.1662  steady (5 equal readings)
+   Qs,in = 1.33 mL/s  S = 0.1453  steady ('Slope stabilized here: we checked it')
+   Qs,in = 0.85 mL/s  S = 0.1116  near steady (0.1122 -> 0.1116 from t = 780 to 960)
+   Qs,in = 0.20 mL/s  S = 0.0552  still falling slowly (0.0558 -> 0.0552 from t = 1320 to 1500)
+   Qs,in = 0.53 mL/s  S = 0.0761  rising step after 0.20; 0.0761 at 600 and at the next row (t = 7200, as typed); sheet's 'S (final)' cell says 0.0726 (the first reading)
+   ln S vs ln Qs,in (all 6): alpha_fixed = 0.511 +- 0.037  -> Qs ~ S^1.96
+   ln S vs ln Qs,in (4 steady/near-steady (Qs >= 0.85)): alpha_fixed = 0.472 +- 0.047  -> Qs ~ S^2.12
+   q = 6.31 cm2/s, Re = q/nu = 631; at S = 0.145: h_lam = 1.10 mm, h_turb = 1.54 mm (D = 144 um assumed for h_turb only)
+   Expected alpha_fixed at fixed width and Qw: EH + Manning 1/1.65 = 0.61; MPM far above threshold 1/1.05 = 0.95; laminar tau*^2: 0.75;
+   any law with a threshold gives a smaller alpha_fixed near threshold.
+====================================================================================================
+7. WIDTH AGAINST DISCHARGE AND SLOPE (steady phases with a width): ln b = c + r ln Qw + p ln S.
+   GRLP threshold (turbulent, Manning-Strickler): r = 1, p = 7/6. Constant Shields stress in LAMINAR flow
+   (tau* ~ q^(1/3) S^(2/3) = const): r = 1, p = 2.
+   r = 0.23 +- 0.37, p = 1.72 +- 0.66 (n = 12, dof = 9)
+   tau* from the laminar       depth, steady phases: mean 0.319, sd 0.026, CV 0.08, range 0.25-0.34 (n = 12)
+   tau* from the turbulent M-S depth, steady phases: mean 0.361, sd 0.074, CV 0.20, range 0.22-0.51 (n = 12)
+====================================================================================================
+8. RESPONSE TIME: measured e-folding T (section 2 fits) against the slowest mode of linear diffusion on a
+   L = 4 m profile with a flux (Neumann) inlet and fixed (Dirichlet) outlet: T = 4 L^2/(pi^2 kappa),
+   kappa = n Q_s/(S b (1 - lambda_p)) (GRLP's diffusivity, grlp.py l. 1065, written with n). b = 0.30 m
+   (about the reference wetted width), S = 0.072 (mean reference slope). Q_s as SOLID volume flux.
+   GRLP n = 7/6               Qs,in 1.29            : kappa = 6.97e-05 m2/s, T =     1551 min
+   GRLP n = 7/6               Qs,out ~3 (Ctrl late) : kappa = 1.57e-04 m2/s, T =      690 min
+   n = 1/alpha (pooled fit)   Qs,in 1.29            : kappa = 7.31e-04 m2/s, T =      148 min
+   n = 1/alpha (pooled fit)   Qs,out ~3 (Ctrl late) : kappa = 1.64e-03 m2/s, T =       66 min
+   fixed-width flume n = 2    Qs,in 1.29            : kappa = 1.19e-04 m2/s, T =      905 min
+   fixed-width flume n = 2    Qs,out ~3 (Ctrl late) : kappa = 2.69e-04 m2/s, T =      402 min
+   Measured T after steps: 38-58 min (Qw steps up and returns), 130-225 min (Qs steps, Qw/2) (section 2).
+====================================================================================================
+9. MASS NEEDED FOR GRLP'S NEW EQUILIBRIUM AFTER Qs,in x2 (outlet fixed, slope pivots about it):
+   S 0.0698 -> GRLP 0.1274: inlet rise 23.0 cm; wedge volume (bulk) 0.5 dS L^2 b = 138 L for b = 0.3 m; at the excess supply 1.31 mL/s this takes 29 h (the phase lasted 4 h).
+   S 0.0698 -> GRLP 0.1274: inlet rise 23.0 cm; wedge volume (bulk) 0.5 dS L^2 b = 230 L for b = 0.5 m; at the excess supply 1.31 mL/s this takes 49 h (the phase lasted 4 h).
+   Excess delivered in 240 min: 18.9 L (bulk). Measured: inlet +3.0 cm (30.0 -> 33.0, supplement),
+   which as a full-length wedge (0.5 x 0.03 m x 4 m x b) is 18 L (b = 0.30 m) to 30 L (b = 0.50 m).
+====================================================================================================
+10. TRANSPORT LAWS EVALUATED AT THE MEASURED WIDTH AND SLOPE (no width closure, no fitted coefficient):
+    Q_pred = b q_s(tau*), tau* = h S/(R D) with h from the laminar or the turbulent (GRLP Manning-Strickler) estimate.
+    WP-MPM: q_s = 3.97 sqrt(RgD^3) (tau* - 0.0495)^1.5 (Wong & Parker 2006, as in GRLP);
+    EH: q_s = 0.05/C_f sqrt(RgD^3) tau*^2.5, C_f = g h S/u^2 (Engelund-Hansen, as in FluvTree sand.py);
+    LMC: q_s = 10.6 sqrt(RgD^3) (tau* - tc)(sqrt(tau*) - sqrt(tc) + 0.025), Lajeunesse et al. (2010) Eq. 35 (VERIFIED on the
+    page image), turbulent-flow law; tc = 0.060 (Soulsby-Whitehouse, from memory).
+    ratio_in = Q_pred / Qs,in(solid); ratio_out = Q_pred / Qs,out(solid, mean of window). Steady phases with a width.
+    ratio_in:
+    run      phase                    WP-MPM/lam  WP-MPM/turb       EH/lam      EH/turb      LMC/lam     LMC/turb
+    Ctrl_2   ref (whole run)                1.33         1.77         0.87         0.80         2.31         3.19
+    IQw      spin-up ref                    1.65         1.91         0.75         0.72         2.82         3.33
+    IQw      Qw x2                          1.07         2.10         1.79         1.47         1.86         4.00
+    DQw_IQw  spin-up ref                    1.48         1.90         0.90         0.84         2.57         3.43
+    DQw_IQw  Qw /2                          1.39         1.02         0.21         0.23         2.22         1.53
+    DQw_IQw  back to ref                    1.44         1.80         0.80         0.75         2.48         3.20
+    DQs      spin-up ref                    1.88         2.07         0.77         0.75         3.23         3.59
+    DQs      Qs,in /5.9                     6.28         9.18         5.15         4.62        10.91        16.82
+    IQs_DQs  spin-up ref                    1.38         1.81         0.88         0.81         2.40         3.27
+    IQs_DQs  Qs,in x2                       0.98         0.99         0.32         0.32         1.64         1.66
+    IQs_DQs  back to ref                    1.62         1.78         0.64         0.62         2.72         3.03
+    BLF      after base-level fall          1.77         1.91         0.67         0.66         2.99         3.25
+    summary over steady phases: geometric mean ratio (and sd of ln ratio)
+      WP-MPM lam : vs Qs,in   1.62 (sd ln 0.47);  vs Qs,out   0.42 (sd ln 0.47)
+      WP-MPM turb: vs Qs,in   1.94 (sd ln 0.55);  vs Qs,out   0.50 (sd ln 0.33)
+      EH     lam : vs Qs,in   0.81 (sd ln 0.79);  vs Qs,out   0.21 (sd ln 0.38)
+      EH     turb: vs Qs,in   0.77 (sd ln 0.74);  vs Qs,out   0.20 (sd ln 0.34)
+      LMC    lam : vs Qs,in   2.76 (sd ln 0.47);  vs Qs,out   0.71 (sd ln 0.45)
+      LMC    turb: vs Qs,in   3.39 (sd ln 0.59);  vs Qs,out   0.88 (sd ln 0.30)
