@@ -27,6 +27,8 @@ sum over accepted parts of (supply - outflow) times the part's length [m^3]
 over |V_end - V_start|.
 
     PYTHONPATH=<src> python parts_table.py <form> <f> [<out.npz>]
+    WIDTH=fixed: the width held at the width law's balance at the start
+    (the solver built again with width="fixed" on the same state).
 
 <out.npz> (optional): thalweg, floodplain, width, depth after each of the six
 steps, for a comparison of two sources.
@@ -44,6 +46,18 @@ import zero_discharge_check as Z
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 
 STEPS_AFTER = 6
+
+
+def held(s, **kw):
+    """WIDTH=fixed: a solver with the width held at that of solver ``s``'s
+    start (the width law's own balance), on the same network and state."""
+    import os
+    if os.environ.get("WIDTH") != "fixed":
+        return s
+    for si, seg in enumerate(s._segs):
+        sl = slice(s._starts[si], s._starts[si] + s._lengths[si])
+        s.network.set_segment_field(seg, "b_engineered", s.b[sl].copy())
+    return EvolvingChannelSolver(s.network, s.closure, Xi=s.Xi, width="fixed", resume=True, **kw)
 
 
 def counting(s):
@@ -73,6 +87,7 @@ def run(form, f):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         s = EvolvingChannelSolver(net, Z.GRAVEL, Xi=0.1, k_w=Z.K_W, hydraulics_form=form)
+        s = held(s, hydraulics_form=form)
     trib = slice(s._starts[1], s._starts[1] + s._lengths[1])
     events = collections.Counter()
 

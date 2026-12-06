@@ -18,6 +18,7 @@ and for the rise 1 km above the junction the difference from the 0.5-km run
 and the ratio of successive differences (2: first order; 4: second).
 
 Run: PYTHONPATH=src:tests python docs/analysis-section-below/junction_refine.py level|energy [dx ...]
+WIDTH=fixed: the width held at the width law's balance at the start.
 (each spacing may be run in its own process; the differences and ratios are then formed from the
 lines printed, in NOTES.md)
 """
@@ -37,6 +38,18 @@ S, XJ, XB = T.S, 60e3, 200e3
 Q0, Q1 = 11500.0, 500.0
 
 
+def held(s, **kw):
+    """WIDTH=fixed: a solver with the width held at that of solver ``s``'s
+    start (the width law's own balance), on the same network and state."""
+    import os
+    if os.environ.get("WIDTH") != "fixed":
+        return s
+    for si, seg in enumerate(s._segs):
+        sl = slice(s._starts[si], s._starts[si] + s._lengths[si])
+        s.network.set_segment_field(seg, "b_engineered", s.b[sl].copy())
+    return EvolvingChannelSolver(s.network, s.closure, Xi=s.Xi, width="fixed", resume=True, **kw)
+
+
 def run(dx, junction):
     xt = np.arange(0.5 * dx, XJ, dx)
     xm = np.arange(XJ + 0.5 * dx, XB, dx)
@@ -50,6 +63,7 @@ def run(dx, junction):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         s = EvolvingChannelSolver(nw, T.SAND, Xi=0.1, k_w=T._k_w(0.07), junction=junction)
+        s = held(s, junction=junction)
         z0 = s.z_t.copy()
         parts = 0
         for _ in range(40):
