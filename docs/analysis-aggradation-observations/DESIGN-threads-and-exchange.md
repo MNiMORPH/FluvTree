@@ -94,3 +94,21 @@ exchange rises, and the banks keep pace: no switch.
 CONSEQUENCE (mine): the cobble case needs an effective exchange above 0.25 (supply 1.25) and 0.5
 (supply 1.5). With Xi 0.1 and at most 3 active threads, Xi_eff = 1 - 0.9^3 = 0.27: the first barely,
 the second not. The thread count alone does not carry a large oversupply.
+
+
+## What the threshold-threads agent found (2026-12-06; THRESHOLD-THREADS.md; ITS readings)
+
+AW asked whether each thread of a braided gravel river holds Parker's 1.2 of critical locally.
+- Laboratory: supported. Reitz et al. 2014: about 1.3 of critical at thread centers inside a braid
+  (critical assumed 0.05). Laminar single threads stay within 0.2 to 0.3 of threshold whatever the
+  load and braid beyond it. Ashmore 1988 section means 1.23 to 2.11 (median 1.45; all wetted
+  channels, 1.3 to 2.4 of them active).
+- Field: UNTESTED thread by thread. Bayanbulak threads (the agent's computation from tables):
+  median about 0.8 of critical (0.3 to 1.8), larger threads higher; high-flow snapshots, not
+  bankfull. Reach scale: Paola and Mohrig 1996 fit braided gravel rivers best at 1.4, and do not
+  expect it "locally in every channel". Pfeiffer 2017: single threads at high supply 2.35.
+- Its derivation (NOT checked by me): n equal threshold threads by Métivier's scaling give a reach
+  sqrt(n) times wider, shallower and steeper than one thread. NOTE (mine): in GRLP's scaling the
+  depth of a threshold channel is set by slope and grain size and the width by discharge, so at one
+  slope n threads have the same total width and depth as one; the two scalings differ in what is
+  held, and that needs settling before any of this is built.
