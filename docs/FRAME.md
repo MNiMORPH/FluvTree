@@ -21,6 +21,9 @@ and in git; nothing lives only in the conversation.
 - OUT: Opus agent a4cad5a0b4f9c2c3e, writing `docs/analysis-aggradation-observations/THREADS.md`
   (thread count, exchange against braiding, gravel over banks). When it reports: commit the file,
   relay it to AW as the agent's reading, and give him the limiting width-to-depth ratio it found.
+- ALSO OUT: Opus agent a5daf8420f7854bf6, writing
+  `docs/analysis-aggradation-observations/THRESHOLD-THREADS.md` (AW: does each thread of a braided
+  gravel-bed river hold Parker's 1.2 of critical locally?). Same handling when it reports.
 - WAITING ON AW: whether to build the exchange that grows with the number of threads,
   Xi_eff = 1 - (1 - Xi)^n, and from what the number of threads is taken.
 - The entries below are the running record, newest first after this section.
