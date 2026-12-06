@@ -24,6 +24,11 @@ and in git; nothing lives only in the conversation.
 - ALSO OUT: Opus agent a5daf8420f7854bf6, writing
   `docs/analysis-aggradation-observations/THRESHOLD-THREADS.md` (AW: does each thread of a braided
   gravel-bed river hold Parker's 1.2 of critical locally?). Same handling when it reports.
+- ALSO OUT: Opus agent aaabaaf27079bba66, writing `docs/analysis-tofelde-2019/NOTES.md` (AW: how
+  did the hydraulic geometry change in time in the Tofelde et al. 2019 enhanced-supply runs; laser
+  scans if on this machine or small enough; INTERNET LIMITED, at most 100 MB, my cap). My quick
+  search found the paper, `demProcess.py` and QGIS projects in
+  `~/Dropbox/Papers/Completed/TerraceAggradationIncision_Experiments/` but no DEM rasters.
 - WAITING ON AW: whether to build the exchange that grows with the number of threads,
   Xi_eff = 1 - (1 - Xi)^n, and from what the number of threads is taken.
 - The entries below are the running record, newest first after this section.
