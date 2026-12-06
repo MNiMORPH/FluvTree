@@ -965,6 +965,18 @@
 "test_mixed_regime_flow.py::test_the_fading_lets_the_flow_solve_pass_critical_flow[uniform]": [
 "fixed"
 ],
+"test_mobile_confluence_held.py::test_a_held_mobile_confluence_at_its_supply_does_not_move": [
+"dynamic",
+"fixed"
+],
+"test_mobile_confluence_held.py::test_a_lowered_supply_degrades_the_held_confluence_in_one_part_per_step": [
+"dynamic",
+"fixed"
+],
+"test_mobile_confluence_held.py::test_the_lowered_supply_converges_at_first_order_in_the_length_of_the_step": [
+"dynamic",
+"fixed"
+],
 "test_scaled_depth.py::test_coupled_solve_factors_the_depth_columns_times_h_ref": [
 "dynamic"
 ],
