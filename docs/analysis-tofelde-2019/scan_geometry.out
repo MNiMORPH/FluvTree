@@ -1,0 +1,125 @@
+==============================================================================
+INPUT DEM: /home/awickert/Dropbox/151210_T_and_MC_IW_DW_01__DEM__0008.tif
+grid 3400 x 1700, pixel 1.0 mm, x 0.3005-3.6995 m, y 0.4105-2.1095 m, z 0.1137-0.5430 m, NaN cells 0
+Parameters: D = 144 um, R = 1.65, nu = 1.0e-06 m2/s, g = 9.81
+Reach x = 0.45-1.5 m (PROPOSED); y window (0.8, 1.7) m; section spacing 2 cm
+Thread = local minimum of the section (running median 5 mm) inside the valley floor with prominence >= 2 mm (PROPOSED)
+Wall foot = first cell outward from the thalweg from which z rises >= 10 mm over the next 20 mm (mean slope 0.5) (PROPOSED); wall top = z at 50 mm outward of each foot (PROPOSED); a lower bound on the full wall where the wall is taller
+
+==============================================================================
+SCAN-STITCH CHECK: median z of the y window, column to column, jumps > 1 mm in the reach
+  n jumps > 1 mm: 6  at x [m]: 1.312 (+1.1 mm), 1.312 (+1.1 mm), 1.328 (+1.2 mm), 1.330 (+1.3 mm), 1.511 (-1.4 mm), 1.513 (-1.2 mm)
+
+==============================================================================
+LONG PROFILE. thalweg = min of the 5 mm running-median section in each 1 mm column (paper: lowest point per cross section); valley floor = median z between the wall feet. Slopes: least squares on x.
+  mean thalweg slope (vs x)      S_t = 0.0769
+  mean valley-floor slope (vs x) S_f = 0.0772
+SINUOSITY: thalweg sampled every 1 cm; steps with |dy| > 2 cm counted as jumps to another thread and given zero lateral length (PROPOSED)
+  n steps 104, n jumps 7, path 1.137 m, straight 1.040 m, sinuosity 1.093; slope along the thread = S_t / sinuosity = 0.0704
+LOCAL THALWEG SLOPE: linear fit over 5 cm of x, every 1 mm (along x; divide by sinuosity for along-thread)
+  percentiles 5/25/50/75/95: -0.0097 0.0545 0.0811 0.0951 0.1900  fraction < 0.01: 0.10, fraction <= 0: 0.07
+
+==============================================================================
+SECTIONS every 2 cm. Columns:
+  x: section position [m]; y_th: thalweg y [m]; Vw: valley width between wall feet [cm]; Hw: wall height, rise over 5 cm outward of each foot, mean of both sides mean of (top - foot) on both sides [mm];
+  Hv: relief of thalweg below the mean wall top [mm]; Rf: valley-floor median minus thalweg [mm]; R90: floor 90th percentile minus thalweg [mm];
+  n: threads (prominence >= 2 mm); main: deepest thread: relief below the LOWER adjacent bar top (prominence) [mm], width at half relief [cm], width at the lower bar top [cm];
+  others: relief/width-at-half [mm/cm] of the other threads
+     x   y_th     Vw     Hw     Hv    Rf   R90  n  Rmain  Whalf  Wbank  others
+ 0.451  1.122   32.0   17.8   20.2   9.2  11.5  0    nan    nan    nan  
+ 0.471  1.119   62.3   10.6   24.9  11.2  21.7  1   12.5    8.1   26.8  
+ 0.490  1.115   63.0   12.5   27.4  11.6  24.4  2   12.7    8.5   26.9  3.0/1.4
+ 0.510  1.110   63.8   12.8   28.6  11.8  27.6  2   12.6    8.8   26.9  2.0/6.4
+ 0.530  1.099   37.3   21.1   24.6   8.8  12.4  0    nan    nan    nan  
+ 0.550  1.094   38.5   22.5   25.8   8.7  12.4  0    nan    nan    nan  
+ 0.571  1.106   39.2   22.4   25.6   9.0  12.4  0    nan    nan    nan  
+ 0.591  1.102   39.7   22.5   25.2   8.3  11.7  0    nan    nan    nan  
+ 0.611  1.111   40.1   23.3   26.5   8.8  12.3  0    nan    nan    nan  
+ 0.631  1.112   40.1   21.2   25.2  10.0  12.8  2    3.2    1.2    3.7  2.0/1.7
+ 0.651  1.079   40.3   22.1   24.2   8.5  10.8  1    4.9    2.2    4.9  
+ 0.670  1.059   41.4   25.2   26.3   7.7   9.9  1    4.2    0.8    7.2  
+ 0.691  1.046   43.3   26.9   27.1   5.7   7.9  1    2.6    1.4    5.7  
+ 0.711  1.485   44.6   28.4   29.7   4.8   7.2  0    nan    nan    nan  
+ 0.730  1.506   47.7   34.1   35.7   4.6   6.7  0    nan    nan    nan  
+ 0.750  1.502   48.3   33.0   34.3   4.2   6.0  1    2.2    3.1   11.7  
+ 0.770  1.509   49.9   31.0   32.4   3.9   5.4  1    2.7    3.6   13.2  
+ 0.790  1.480   50.6   30.9   32.4   3.2   4.4  1    3.1    4.5   17.3  
+ 0.810  1.479   51.5   32.3   34.3   3.2   4.1  1    3.3    5.3   21.6  
+ 0.831  1.475   52.0   33.1   35.3   3.0   3.9  1    3.3    6.2   24.9  
+ 0.851  1.472   52.5   35.1   37.7   2.8   3.7  2    2.1    1.8   10.2  3.0/7.0
+ 0.871  1.477   53.1   37.3   39.8   2.1   3.3  2    2.0    3.1   12.8  2.6/7.9
+ 0.891  1.480   52.8   38.1   40.8   2.0   3.4  1    2.2    9.8   21.5  
+ 0.911  1.481   52.4   39.4   42.1   1.8   3.5  1    2.1    9.9   20.2  
+ 0.931  1.481   52.2   41.7   44.4   1.6   3.5  0    nan    nan    nan  
+ 0.950  1.179   51.8   40.7   44.0   1.5   3.6  1    2.3   10.0   38.0  
+ 0.970  1.186   51.5   40.9   44.4   1.5   4.0  1    2.4    9.2   37.8  
+ 0.990  1.186   51.5   43.0   47.7   1.6   4.3  1    4.2   35.7   45.5  
+ 1.010  1.188   51.1   43.7   48.8   1.6   4.7  1    4.5   35.0   45.0  
+ 1.030  1.188   50.8   45.6   50.5   1.6   5.2  1    3.6   14.6   39.7  
+ 1.050  1.192   50.6   45.8   50.8   1.8   5.7  1    3.0   10.0   37.5  
+ 1.071  1.194   50.0   45.7   51.0   1.9   6.2  1    2.9    7.3   35.5  
+ 1.091  1.197   49.3   45.7   51.4   2.0   6.8  1    3.2    8.2   35.0  
+ 1.111  1.201   48.8   47.1   53.4   2.1   7.3  1    3.7   10.7   36.2  
+ 1.131  1.202   48.2   48.5   54.9   2.1   7.8  1    3.5    8.7   34.0  
+ 1.151  1.206   48.2   48.5   55.7   2.5   8.9  1    4.5   17.5   36.5  
+ 1.171  1.206   47.7   49.5   57.0   2.8   9.6  1    4.3    9.1   34.7  
+ 1.191  1.206   47.6   48.3   57.1   3.1  10.5  1    5.9   17.6   35.4  
+ 1.210  1.205   46.5   44.2   53.4   3.6  11.4  2    5.5    8.8   33.0  2.3/2.4
+ 1.230  1.209   45.3   42.8   52.8   4.2  12.2  1    6.4   10.7   32.2  
+ 1.250  1.209   44.2   41.2   52.3   5.0  13.1  1    7.3   11.8   31.2  
+ 1.270  1.208   43.6   40.8   53.4   5.6  14.0  1    8.1   12.0   31.1  
+ 1.290  1.217   42.2   39.9   52.3   6.1  14.5  2    8.9    9.0   30.8  2.0/3.9
+ 1.310  1.212   41.0   38.8   54.3   9.3  17.3  2   12.5    7.5   30.7  2.7/3.3
+ 1.331  1.225   39.3   37.7   57.7  14.8  22.4  2   17.0    4.3   29.6  3.7/2.5
+ 1.351  1.224   37.9   36.5   54.8  13.0  20.7  2   15.4    4.8   28.6  3.7/2.6
+ 1.371  1.227   36.0   33.0   45.9   7.8  15.2  3   10.1    4.6   25.5  2.9/1.4 3.8/2.6
+ 1.391  1.289   34.2   31.4   39.8   3.6  10.7  2    6.1    3.7   23.4  4.0/2.6
+ 1.411  1.300   46.4   29.8   64.0   6.1  46.1  3    6.3    3.8   24.2  2.9/2.2 3.8/2.6
+ 1.431  1.337   45.5   29.9   63.7   7.9  45.9  1    6.8    8.5   21.1  
+ 1.451  1.333   44.0   27.7   61.7   9.1  43.2  1    7.2    4.9   16.3  
+ 1.471  1.329   39.0   26.6   55.5  12.0  33.8  1   10.6    2.6   11.6  
+ 1.491  1.329   57.5   19.1   70.2  18.3  86.5  1    7.9    2.1   10.9  
+
+MEDIANS over sections (main-thread stats over sections that have a thread):
+  valley width [cm]                median   47.70  IQR   41.00-  51.50  min   32.00 max   63.80  (n 53)
+  wall height [mm]                 median   34.13  IQR   26.62-  41.74  min   10.63 max   49.51  (n 53)
+  thalweg below wall top [mm]      median   44.40  IQR   29.68-  53.39  min   20.22 max   70.23  (n 53)
+  floor median - thalweg [mm]      median    4.64  IQR    2.14-   8.82  min    1.47 max   18.28  (n 53)
+  floor p90 - thalweg [mm]         median   10.52  IQR    5.41-  13.99  min    3.34 max   86.52  (n 53)
+  n threads                        median    1.00  IQR    1.00-   1.00  min    0.00 max    3.00  (n 53)
+  main relief [mm]                 median    4.36  IQR    3.04-   7.42  min    2.02 max   17.03  (n 44)
+  main width at half relief [cm]   median    8.13  IQR    3.78-   9.92  min    0.77 max   35.69  (n 44)
+  main width at bar top [cm]       median   26.91  IQR   17.08-  34.73  min    3.69 max   45.53  (n 44)
+  sections with no thread >= 2 mm: 9 of 53
+  sections whose main thread has relief >= 5 mm: 19; >= 10 mm: 8
+  sections whose main thread is >= 3 cm wide at half relief: 37; with relief >= 5 mm too: 17; with relief >= 10 mm too: 7
+POOLS? Spearman rank correlation of main-thread relief with local thalweg slope at the section: rho = +0.23, p = 0.14, n = 42
+
+==============================================================================
+STAGE that conveys Q in the section (water OFF in the scan: this is a computed bound, not a measured depth).
+  Water fills the connected part of the section (5 mm median) around the thalweg below stage eta; per-column
+  depth h_i = eta - z_i; Q = sum q_i dy. Laws: MS (Manning-Strickler, GRLP/W&S 2019 Eq. 10):
+  q = 8.1 (h/k_s)^(1/6) sqrt(g h S) h, k_s = 6.8 D or 2.5 D; LAM (laminar sheet): q = g S h^3 / (3 nu).
+  S = local thalweg slope along x over 5 cm divided by the reach sinuosity ("loc"), or the reach-mean
+  thalweg slope along the thread ("mean"); sections with loc S <= 0.005 (PROPOSED) skipped for "loc".
+  Outputs: hmax = eta - thalweg; W = wetted width; hbar = A/W; U = Q/A; Fr = U/sqrt(g hbar); Re = Q/(W nu);
+  tau* = hbar S/(R D); "spill" = 1 if eta is above the main thread's lower bar top (flow leaves the thread).
+  Q  95 mL/s  S loc  MS6.8 n 44: median S 0.0776  hmax  3.57 mm  hbar  1.67 mm  W  15.7 cm  U 0.353 m/s  Fr 2.67  Re   606  tau* 0.467  spill 5/44
+  Q  95 mL/s  S loc  MS2.5 n 44: median S 0.0776  hmax  3.38 mm  hbar  1.60 mm  W  14.9 cm  U 0.400 m/s  Fr 3.13  Re   641  tau* 0.437  spill 5/44
+  Q  95 mL/s  S loc  LAM   n 44: median S 0.0776  hmax  2.55 mm  hbar  1.16 mm  W   8.2 cm  U 0.716 m/s  Fr 6.08  Re  1163  tau* 0.339  spill 4/44
+  Q  95 mL/s  S mean MS6.8 n 53: median S 0.0704  hmax  3.96 mm  hbar  1.80 mm  W  13.2 cm  U 0.398 m/s  Fr 2.85  Re   720  tau* 0.532  spill 8/53
+  Q  95 mL/s  S mean MS2.5 n 53: median S 0.0704  hmax  3.70 mm  hbar  1.68 mm  W  11.7 cm  U 0.451 m/s  Fr 3.29  Re   812  tau* 0.497  spill 8/53
+  Q  95 mL/s  S mean LAM   n 53: median S 0.0704  hmax  2.70 mm  hbar  1.52 mm  W   7.0 cm  U 0.906 m/s  Fr 7.54  Re  1357  tau* 0.449  spill 4/53
+  Q  63 mL/s  S loc  MS6.8 n 44: median S 0.0776  hmax  3.10 mm  hbar  1.52 mm  W  12.6 cm  U 0.317 m/s  Fr 2.64  Re   502  tau* 0.396  spill 5/44
+  Q  63 mL/s  S loc  MS2.5 n 44: median S 0.0776  hmax  2.91 mm  hbar  1.39 mm  W  11.9 cm  U 0.361 m/s  Fr 3.10  Re   528  tau* 0.389  spill 4/44
+  Q  63 mL/s  S loc  LAM   n 44: median S 0.0776  hmax  2.32 mm  hbar  1.18 mm  W   7.2 cm  U 0.616 m/s  Fr 5.35  Re   876  tau* 0.315  spill 3/44
+  Q  63 mL/s  S mean MS6.8 n 53: median S 0.0704  hmax  3.34 mm  hbar  1.65 mm  W  10.6 cm  U 0.347 m/s  Fr 2.77  Re   594  tau* 0.487  spill 8/53
+  Q  63 mL/s  S mean MS2.5 n 53: median S 0.0704  hmax  3.16 mm  hbar  1.59 mm  W  10.5 cm  U 0.402 m/s  Fr 3.22  Re   600  tau* 0.471  spill 6/53
+  Q  63 mL/s  S mean LAM   n 53: median S 0.0704  hmax  2.47 mm  hbar  1.39 mm  W   6.6 cm  U 0.757 m/s  Fr 6.43  Re   955  tau* 0.411  spill 3/53
+
+Per-section stage table: scan_stage.csv; sections: scan_sections.csv
+
+==============================================================================
+CHECK: a rectangular thread 1 cm deep and 3-5 cm wide carrying 95 mL/s: U = Q/(b h); MS 6.8D slope for that U:
+  b 3 cm: U = 0.317 m/s, S needed (MS 6.8D) = 0.0072
+  b 5 cm: U = 0.190 m/s, S needed (MS 6.8D) = 0.0026
