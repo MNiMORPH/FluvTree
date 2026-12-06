@@ -154,3 +154,39 @@ ratios against GRLP's, from the supplement's tables; his own comparison script i
 BEARING ON THE DESIGN (mine): when aggradation is faster, the surface is reworked faster, by
 avulsion and a larger wetted fraction, not by faster migration. That is the direction the model
 needs (exchange rising with aggradation), and it is not in a constant Xi.
+
+
+## Numerical models of braided rivers (2026-12-06; BRAIDED-MODELS.md; the agent's readings; its
+merged sub-searches N and B were not re-checked against sources even by the agent)
+
+- Cellular models braid with a transport law more than linear in flow strength plus local
+  redeposition; a threshold is not needed. Every one carries a TUNED lateral term of about load
+  times cross slope; without it channels narrow to one cell. (The form of our exchange, not its
+  value.)
+- 2-D models braid by default with erodible bare banks; a single thread needs floodplain building
+  or bank strength that keeps pace with bank erosion.
+- 1-D models (Paola et al. 1992, 1999; Parker et al. 1998; Jerolmack and Paola 2007) do not braid:
+  they ASSUME A BELT: transport in an active width set by a constant Shields stress, the deposit
+  spread over a wider belt or fan width.
+- Under oversupply models aggrade, widen, braid and steepen modestly (Delft3D gravel, Paudel et al.
+  2022: slope 0.6 % to about 0.7 %; the active width converges from every starting width, the belt
+  width keeps its history). None keeps a single channel whose banks rise with its bed except by
+  rule.
+- A gravel bifurcation at 1.2 of critical is past its stability limit at any realistic width /
+  depth: unbalanced, and switching under deposition.
+- Its ranked closures: (1) TWO WIDTHS: the width law's active width b, and a belt width B that
+  receives the deposit, B / b setting the pattern (about 1 single thread, 2 to 4 wandering, 3 or
+  more braided); (2) banks follow the bed inside the belt, with a slower outer floodplain and an
+  avulsion trigger at one channel depth of superelevation; (3) keep the exchange as load times
+  relief; (4) a braided transport law smoother in slope; (5) bar mode as a diagnostic only;
+  (6) an explicit network of threads: heavy.
+
+## Where the evidence now points (mine; for AW)
+
+Five reports agree on one structure: an ACTIVE width that carries the load near threshold (what the
+width law already gives), inside a BELT whose surface is bar tops, reworked by avulsion and thread
+switching fast enough that it rises with the bed; and outside the belt a true floodplain that
+changes slowly. In the model's terms the exchange between channel and floodplain has two parts
+with very different rates: fast within the belt, slow beyond it. A constant Xi is the slow one.
+That would replace AW's channel-or-floodplain binary by three surfaces (threads, belt, floodplain)
+of which the middle one is new, and its width B_belt a state or a closure.

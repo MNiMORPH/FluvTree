@@ -36,7 +36,8 @@ and in git; nothing lives only in the conversation.
   `docs/analysis-aggradation-observations/AGGRADATION-EXPERIMENTS.md` (AW: how aggradation rate
   affects braided experiments and fan deltas; topographic signatures; DB03-1, XES02; no downloads).
 - THREADS.md, THRESHOLD-THREADS.md AND analysis-tofelde-2019/ ARE IN (committed; summarized at
-  the end of the design note). AGGRADATION-EXPERIMENTS.md IS IN TOO. ONE STILL OUT (BRAIDED-MODELS.md).
+  the end of the design note). AGGRADATION-EXPERIMENTS.md AND BRAIDED-MODELS.md ARE IN TOO. The design note ends with where the
+  evidence points (threads, belt, floodplain).
   ALSO OUT: Opus agent aea8df74f34533464, writing `docs/analysis-tofelde-2019/EQUILIBRIUM.md` (AW:
   GRLP's core equilibrium relation against the equilibria of the Tofelde runs, and what the
   mismatch implies about transport mechanics in millimeter-deep sand channels).
