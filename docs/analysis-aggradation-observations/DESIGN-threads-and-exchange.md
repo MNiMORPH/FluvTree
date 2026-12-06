@@ -321,3 +321,19 @@ line (pixel 1 mm; wetted width 137 mm); diffusion at least the gravity term over
 transporting width. `docs/analysis-bank-balance/cross_stream.py` and `.out`. Also kept in the
 memory note `margin-diffusion-equals-threshold`. Limits: depths computed from a stage, not
 measured; scan not shown to be at equilibrium; 1-cm smoothing; the decay height an agent's reading.
+
+## Thread-by-thread test of closure (2026-12-07; docs/analysis-bank-balance/THREADS-TEST.md; the agent's analysis)
+
+AW's idea, developed with me: a thread that loses water shallows, its flanks still feed its thalweg
+while its export falls, so it fills and closes. Tested on two dry scans (minor against main thread:
+net lateral input to the thalweg over downstream export, as a filling length).
+RESULT: UNDECIDED, and the reasoning has a hole. DEM 1: the sign depends on the smoothing of the
+section (minor / main filling length 0.69 at 5 mm, 1.05 at 10 mm, 3.7 at 20 mm); threads are 1 to
+3 DEM levels deep. DEM 2: minor threads fill relatively faster (0.20 to 0.37; 16 of 18 pairs), but
+they are narrow, fully driven threads against the wall that persist, not starved ones. Across all
+threads the filling length follows width and depth, not discharge share. The one thread seen to
+end lost water downstream while its filling length GREW to 5 to 10 m; its thalweg rose about 4 mm
+against the other's and the bar between them flattened.
+THE HOLE (the agent's, and I agree): in this flux law both lateral terms are proportional to the
+downstream flux, so a thread that loses export loses lateral input in the same proportion; only
+its shape sets the filling length. A starved thread does not fill faster by this mechanism.

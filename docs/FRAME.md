@@ -39,9 +39,9 @@ and in git; nothing lives only in the conversation.
   the end of the design note). AGGRADATION-EXPERIMENTS.md AND BRAIDED-MODELS.md ARE IN TOO. The design note ends with where the
   evidence points (threads, belt, floodplain).
   `docs/analysis-tofelde-2019/EQUILIBRIUM.md` IS IN (GRLP's equilibrium against the Tofelde
-  equilibria). OUT: Opus agent ab8b42753247b7cc6, writing `docs/analysis-bank-balance/THREADS-TEST.md` (AW's
-  idea: a thread that loses water fills and closes; test on the scan: minor threads against the
-  main one, net lateral input to the thalweg over downstream export). THE TOFELDE SCAN (`docs/analysis-tofelde-2019/SCAN.md`): the deposit
+  equilibria). NO AGENTS ARE OUT. `docs/analysis-bank-balance/THREADS-TEST.md` IS IN: closure of minor threads
+  by lateral filling is UNDECIDED on the scans, and the flux law cannot give it (both lateral terms
+  scale with the downstream flux). THE TOFELDE SCAN (`docs/analysis-tofelde-2019/SCAN.md`): the deposit
   (doi:10.26009/s0ZYPUYN) was unreachable on every host; NOTHING DOWNLOADED; AW's requirement (one
   scan of an EQUILIBRIUM state) is NOT MET. The method (`scan_geometry.py <DEM>`) was run on a local
   DEM of another run, steadiness unverified: main thread about 4 mm below its bars, about 8 cm wide;

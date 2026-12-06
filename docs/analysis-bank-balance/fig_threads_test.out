@@ -1,0 +1,12 @@
+
+Figure: filling length L_fill = Q_x / I against the thread's share of the discharge, every active
+thread in every 2-cm section, case B of threads_test.py (smoothing 10 mm, prominence 1 mm, one
+stage, k_s 6.8 D, G 0.25, zone h >= 0.6 h_max, Wong-Parker). Left: DEM 1 (151210, 95 mL/s);
+right: DEM 2 (151121, 126 mL/s). Black: main thread (largest discharge; share 1 where the
+section holds one thread); gray: minor threads; a gray line joins each minor thread to the
+main thread of its section. Threads with I <= 0 (no L_fill) are not drawn; their number is printed.
+Run: python fig_threads_test.py  ->  fig_threads_test.png, .pdf
+
+DEM 1 (151210): main 53, minor 15 threads drawn; 0 threads with I <= 0 not drawn
+DEM 2 (151121): main 50, minor 18 threads drawn; 0 threads with I <= 0 not drawn
+figcheck: clean (23 texts, 41 lines and spines tested)
