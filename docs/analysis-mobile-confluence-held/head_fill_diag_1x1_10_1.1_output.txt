@@ -1,0 +1,63 @@
+
+How the head of tributary 1 fills under a raised supply at a held width
+(mobile_confluence.py's case): the run advanced in short steps, and after
+each, at the first three nodes of tributary 1: bank height H = z_f - z_t [m],
+depth h [m], flow depth over the floodplain y [m], channel load Qc and
+floodplain load Qf of the node's section [m3/s], and the Shields number of
+the channel over critical, h S_f / (R D) / tau*_c with S_f the section's
+friction slope. Also the start: h - H at every node (whether the
+initial channel is over bank).
+Run: PYTHONPATH=src python docs/analysis-mobile-confluence-held/head_fill_diag.py RATIO DX FACTOR STEP_YR NSTEPS
+
+case 1:1 dx 10, supply of tributary 1 x 1.1, steps of 0.02 yr
+start: max |h - H| 1.332e-15 m, max (h - H) 1.332e-15 m
+supply of tributary 1: 9.44841e-03 m3/s (its start load 8.58946e-03)
+t  0.0000 yr node 0: H 0.5891 h 0.5891 y 0.0000 Qc 8.5895e-03 Qf 0.0000e+00 S_f 0.00500 Shields/crit 1.202
+t  0.0000 yr node 1: H 0.5891 h 0.5891 y 0.0000 Qc 8.5895e-03 Qf 0.0000e+00 S_f 0.00500 Shields/crit 1.202
+t  0.0000 yr node 2: H 0.5891 h 0.5891 y 0.0000 Qc 8.5895e-03 Qf 0.0000e+00 S_f 0.00500 Shields/crit 1.202
+t  0.0200 yr node 0: H 0.5412 h 0.5720 y 0.0308 Qc 9.4192e-03 Qf 0.0000e+00 S_f 0.00520 Shields/crit 1.215
+t  0.0200 yr node 1: H 0.5457 h 0.5741 y 0.0284 Qc 9.3692e-03 Qf 0.0000e+00 S_f 0.00518 Shields/crit 1.214
+t  0.0200 yr node 2: H 0.5496 h 0.5758 y 0.0262 Qc 9.3225e-03 Qf 0.0000e+00 S_f 0.00516 Shields/crit 1.214
+t  0.0400 yr node 0: H 0.4827 h 0.5421 y 0.0594 Qc 9.4070e-03 Qf 0.0000e+00 S_f 0.00549 Shields/crit 1.215
+t  0.0400 yr node 1: H 0.4982 h 0.5508 y 0.0526 Qc 9.3461e-03 Qf 0.0000e+00 S_f 0.00540 Shields/crit 1.214
+t  0.0400 yr node 2: H 0.5098 h 0.5570 y 0.0472 Qc 9.2926e-03 Qf 0.0000e+00 S_f 0.00534 Shields/crit 1.213
+t  0.0600 yr node 0: H 0.3911 h 0.4850 y 0.0939 Qc 9.3727e-03 Qf 0.0000e+00 S_f 0.00614 Shields/crit 1.214
+t  0.0600 yr node 1: H 0.4403 h 0.5170 y 0.0767 Qc 9.2927e-03 Qf 0.0000e+00 S_f 0.00575 Shields/crit 1.213
+t  0.0600 yr node 2: H 0.4680 h 0.5339 y 0.0658 Qc 9.2289e-03 Qf 0.0000e+00 S_f 0.00556 Shields/crit 1.212
+t  0.0800 yr node 0: H 0.2080 h 0.3479 y 0.1399 Qc 9.2519e-03 Qf 0.0000e+00 S_f 0.00854 Shields/crit 1.212
+t  0.0800 yr node 1: H 0.3945 h 0.4875 y 0.0930 Qc 9.1787e-03 Qf 0.0000e+00 S_f 0.00609 Shields/crit 1.211
+t  0.0800 yr node 2: H 0.4394 h 0.5166 y 0.0772 Qc 9.1246e-03 Qf 0.0000e+00 S_f 0.00574 Shields/crit 1.211
+t  0.1000 yr node 0: H 0.1923 h 0.3350 y 0.1428 Qc 9.0928e-03 Qf 0.0000e+00 S_f 0.00885 Shields/crit 1.210
+t  0.1000 yr node 1: H 0.2836 h 0.4080 y 0.1244 Qc 9.1129e-03 Qf 0.0000e+00 S_f 0.00727 Shields/crit 1.210
+t  0.1000 yr node 2: H 0.3985 h 0.4902 y 0.0918 Qc 9.0909e-03 Qf 0.0000e+00 S_f 0.00605 Shields/crit 1.210
+t  0.1200 yr node 0: H 0.0218 h 0.1757 y 0.1539 Qc 9.5803e-03 Qf 6.1996e-03 S_f 0.01698 Shields/crit 1.217
+t  0.1200 yr node 1: H 0.2878 h 0.4111 y 0.1233 Qc 9.2414e-03 Qf 0.0000e+00 S_f 0.00723 Shields/crit 1.212
+t  0.1200 yr node 2: H 0.3857 h 0.4816 y 0.0960 Qc 9.1102e-03 Qf 0.0000e+00 S_f 0.00616 Shields/crit 1.210
+t  0.1400 yr node 0: H 0.0207 h 0.1747 y 0.1540 Qc 9.3511e-03 Qf 6.7545e-03 S_f 0.01703 Shields/crit 1.214
+t  0.1400 yr node 1: H 0.1378 h 0.2880 y 0.1503 Qc 9.0858e-03 Qf 0.0000e+00 S_f 0.01029 Shields/crit 1.210
+t  0.1400 yr node 2: H 0.3839 h 0.4806 y 0.0966 Qc 9.0243e-03 Qf 0.0000e+00 S_f 0.00616 Shields/crit 1.209
+t  0.1600 yr node 0: H 0.0118 h 0.1687 y 0.1569 Qc 5.3960e-03 Qf 6.4443e-03 S_f 0.01668 Shields/crit 1.148
+t  0.1600 yr node 1: H 0.0291 h 0.1848 y 0.1557 Qc 8.0091e-03 Qf 1.2728e-04 S_f 0.01582 Shields/crit 1.193
+t  0.1600 yr node 2: H 0.4082 h 0.4971 y 0.0890 Qc 8.7184e-03 Qf 0.0000e+00 S_f 0.00594 Shields/crit 1.204
+t  0.1800 yr node 0: H 0.0216 h 0.1777 y 0.1561 Qc 7.0704e-03 Qf 2.3036e-03 S_f 0.01624 Shields/crit 1.178
+t  0.1800 yr node 1: H 0.0286 h 0.1836 y 0.1550 Qc 8.7301e-03 Qf 7.8039e-04 S_f 0.01607 Shields/crit 1.204
+t  0.1800 yr node 2: H 0.3348 h 0.4461 y 0.1113 Qc 9.0585e-03 Qf 0.0000e+00 S_f 0.00664 Shields/crit 1.210
+t  0.2000 yr node 0: H 0.0261 h 0.1816 y 0.1555 Qc 8.0214e-03 Qf 1.1449e-03 S_f 0.01610 Shields/crit 1.193
+t  0.2000 yr node 1: H 0.0296 h 0.1845 y 0.1548 Qc 8.9769e-03 Qf 6.0675e-04 S_f 0.01605 Shields/crit 1.208
+t  0.2000 yr node 2: H 0.2553 h 0.3861 y 0.1308 Qc 9.1060e-03 Qf 0.0000e+00 S_f 0.00768 Shields/crit 1.210
+t  0.2200 yr node 0: H 0.0242 h 0.1799 y 0.1558 Qc 7.5624e-03 Qf 1.5657e-03 S_f 0.01615 Shields/crit 1.186
+t  0.2200 yr node 1: H 0.0289 h 0.1838 y 0.1549 Qc 8.8509e-03 Qf 7.7802e-04 S_f 0.01608 Shields/crit 1.206
+t  0.2200 yr node 2: H 0.1896 h 0.3328 y 0.1432 Qc 9.0671e-03 Qf 0.0000e+00 S_f 0.00891 Shields/crit 1.210
+t  0.2400 yr node 0: H 0.0248 h 0.1804 y 0.1557 Qc 7.6973e-03 Qf 1.4308e-03 S_f 0.01613 Shields/crit 1.188
+t  0.2400 yr node 1: H 0.0291 h 0.1840 y 0.1549 Qc 8.8869e-03 Qf 7.3907e-04 S_f 0.01607 Shields/crit 1.207
+t  0.2400 yr node 2: H 0.1444 h 0.2939 y 0.1495 Qc 9.0896e-03 Qf 0.0000e+00 S_f 0.01009 Shields/crit 1.210
+t  0.2600 yr node 0: H 0.0314 h 0.1863 y 0.1549 Qc 9.0148e-03 Qf 1.3389e-04 S_f 0.01590 Shields/crit 1.209
+t  0.2600 yr node 1: H 0.0309 h 0.1856 y 0.1547 Qc 9.2237e-03 Qf 3.8055e-04 S_f 0.01600 Shields/crit 1.212
+t  0.2600 yr node 2: H 0.1144 h 0.2668 y 0.1525 Qc 9.1968e-03 Qf 0.0000e+00 S_f 0.01113 Shields/crit 1.212
+t  0.2800 yr node 0: H 0.0830 h 0.2361 y 0.1532 Qc 1.0840e-02 Qf 0.0000e+00 S_f 0.01283 Shields/crit 1.236
+t  0.2800 yr node 1: H 0.0246 h 0.1799 y 0.1553 Qc 8.1217e-03 Qf 2.0081e-03 S_f 0.01627 Shields/crit 1.195
+t  0.2800 yr node 2: H 0.0822 h 0.2370 y 0.1548 Qc 8.9411e-03 Qf 0.0000e+00 S_f 0.01249 Shields/crit 1.208
+step 15: ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 201 (segment 1, its node 1), 0.00769 yr into the step: its banks are lower than 0.1 mm, and its load there is 5.96e-07 m3/s. This is
+t  0.3000 yr node 0: H 0.1609 h 0.2940 y 0.1332 Qc 3.1781e-02 Qf 0.0000e+00 S_f 0.01236 Shields/crit 1.484
+t  0.3000 yr node 1: H 0.0000 h 0.1651 y 0.1651 Qc 5.9580e-07 Qf 1.0378e-06 S_f 0.01485 Shields/crit 1.000
+t  0.3000 yr node 2: H 0.0323 h 0.1902 y 0.1580 Qc 5.7544e-03 Qf 0.0000e+00 S_f 0.01487 Shields/crit 1.155
