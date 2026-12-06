@@ -1,0 +1,24 @@
+
+The width law's two terms at the head of the aggrading cobble case
+(docs/analysis-floor-mobile-bed/steep_cases.py, dynamic, uniform, supply 1.25,
+1,000-m nodes) at its starting state, for a thalweg raised against its banks
+by delta (the bank height H less delta, the depth and width as they are),
+with the trial `_bank_strip_relief` off and on. Printed for node 0: widening
+and narrowing as the section gives them, k_w times widening and k_n times
+narrowing [m/s], their difference dbdt [m/s] and in m/yr.
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-ray-isovel/width_terms.py
+
+k_w 0.000488, k_n 0.8, intermittency 1; node 0: H 0.7386, h 0.7386, b 368.0
+  delta  strip    k_w widen   k_n narrow   dbdt [m/s]  dbdt [m/yr]     Qc/Qc(0)
+   0.00  False   1.1194e-03   1.1194e-03  -1.6480e-17       -0.000        1.000
+   0.00   True   1.1194e-03   1.1194e-03  -1.6480e-17       -0.000        1.000
+   0.01  False   0.0000e+00   1.0774e-03  -1.0774e-03   -33937.552        0.946
+   0.01   True   2.8322e-03   1.0774e-03   1.7548e-03    55277.036        0.946
+   0.05  False   0.0000e+00   4.2820e-04  -4.2820e-04   -13488.402        0.355
+   0.05   True   0.0000e+00   4.2820e-04  -4.2820e-04   -13488.402        0.355
+   0.10  False   0.0000e+00   0.0000e+00   0.0000e+00        0.000        0.000
+   0.10   True   0.0000e+00   0.0000e+00   0.0000e+00        0.000        0.000
+   0.20  False   0.0000e+00   0.0000e+00   0.0000e+00        0.000        0.000
+   0.20   True   0.0000e+00   0.0000e+00   0.0000e+00        0.000        0.000
+   0.40  False   0.0000e+00   0.0000e+00   0.0000e+00        0.000        0.000
+   0.40   True   0.0000e+00   0.0000e+00   0.0000e+00        0.000        0.000
