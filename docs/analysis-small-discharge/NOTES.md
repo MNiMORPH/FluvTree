@@ -396,3 +396,34 @@ with the same error as before (after 458 parts in 356 s, against 1162 parts in 5
 now stops with that error after 315 parts in 370 s, where before it got through in 1721 parts and
 7708 s. This is the step-5 finding above (tributary 0, a deposit at the junction, cells just over
 bank). Open.
+
+
+## The same table at a held width (2026-12-06, main session; AW is in the static-width phase)
+
+`WIDTH=fixed python parts_table.py plain <f>` (outputs in `held/`): the width held at the width
+law's balance at the start (the solver built again with `width="fixed"` on the same state), all
+else as above. First step after the cut:
+
+| f | parts / fail / iters / converged | |
+|---|---|---|
+| 0.5 | 7 / 7 / 237 / True | all six steps run |
+| 0.48 | 5 / 4 / 186 / True | all six steps run |
+| 0.46 | | did not finish its first step in 605 s (stopped by hand) |
+| 1e-3 | 21 / 29 / 871 / False | stops: "does not converge at any length of step down to 37.6 s" |
+| 1e-6 | 21 / 29 / 854 / False | the same |
+| 0 | 21 / 29 / 865 / False | the same |
+
+(f = 1 changes nothing and the script's relative budget divides by zero.)
+
+Measurement: at a held width the run fails in the FIRST step for every cut below a value between
+0.46 and 0.48, and runs all six steps above it. The fifth-step failure of the dynamic-width table
+is not met, because no cut that deep gets that far.
+
+Hypothesis, tested by one prediction: the trunk keeps the width of 200 m3/s and carries
+(1 + f) / 2 of it; a channel set up at 1.2 of the critical Shields number, at a held width and
+slope, with depth as Q^(3/5), is at the critical Shields number at 0.738 of its discharge, that is
+at f = 0.476 (`held/threshold_arithmetic.txt`). The boundary found, between 0.46 and 0.48, holds
+that value. So the failure is the bed of a held channel falling below its threshold of motion: the
+stall already known for a held gravel channel wider than its threshold width. Not yet looked at:
+what the solve does there (which rows do not close), and a cut that stops only the tributary's
+bed and not the trunk's.
