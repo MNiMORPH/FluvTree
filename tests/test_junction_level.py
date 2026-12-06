@@ -245,3 +245,29 @@ def test_a_mobile_bed_with_the_level_rule_closes_its_budget_and_holds_the_row():
             assert s.last_substeps == 1
     assert s.stored_volume() - v0 == pytest.approx(budget[0], rel=1e-6)
     assert np.max(np.abs(_row_by_hand(s, s.z_t, s.z_f, s.h, s.b))) < 1e-6
+
+
+# --- a known limit, said: supercritical into supercritical ---------------------
+
+def test_a_supercritical_tributary_into_a_supercritical_trunk_is_told_once():
+    """Both tributaries and the trunk at Froude 1.3: the solve gives a
+    SupercriticalJunctionWarning for each tributary, naming its last node and
+    the trunk's first, once for the solver; a subcritical confluence gives
+    none. The depths are those of the solve with the warning silenced."""
+    from fluvtree.solvers.evolving_channel import SupercriticalJunctionWarning
+    s = _solver("sup", "sup", "sup", 100.0, "level")
+    with warnings.catch_warnings(record=True) as told:
+        warnings.simplefilter("always")
+        h = s.solve_flow(store=False)["h"]
+        again = s.solve_flow(store=False)["h"]
+    mine = [w for w in told if issubclass(w.category, SupercriticalJunctionWarning)]
+    assert len(mine) == 2                               # one for each tributary, once
+    m = int(s._down[s._trib_end[0]])
+    for w, t in zip(mine, s._trib_end):
+        assert "(nodes %d and %d)" % (int(t), m) in str(w.message)
+    assert np.array_equal(h, again)
+    quiet = _solver("sub", "sub", "sub", 100.0, "level")
+    with warnings.catch_warnings(record=True) as told:
+        warnings.simplefilter("always")
+        quiet.solve_flow(store=False)
+    assert not [w for w in told if issubclass(w.category, SupercriticalJunctionWarning)]

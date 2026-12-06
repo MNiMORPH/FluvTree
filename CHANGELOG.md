@@ -104,6 +104,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Added
+- `SupercriticalJunctionWarning` (`fluvtree.solvers.evolving_channel`): given
+  once for each junction where a tributary arrives supercritical at a trunk
+  that is supercritical at its first node. The trunk's first node is set by
+  the reach below it and not by the arriving flow: a known limit (one node,
+  30 % off in the case measured), which the warning states. The solve is not
+  changed.
 - `EvolvingChannelSolver`: the segment field `Q_of_h` [m3/s], the discharge
   that the depth `h` belongs to, written with the depth. Where the network's
   discharge is another, a step starts from the depth moved with it as normal

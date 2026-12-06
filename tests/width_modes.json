@@ -926,6 +926,9 @@
 "test_junction_level.py::test_a_mobile_bed_with_the_level_rule_closes_its_budget_and_holds_the_row": [
 "dynamic"
 ],
+"test_junction_level.py::test_a_supercritical_tributary_into_a_supercritical_trunk_is_told_once": [
+"fixed"
+],
 "test_junction_level.py::test_a_tributary_ends_as_an_outlet_does_at_a_water_level_given_there": [
 "fixed"
 ],
