@@ -1,0 +1,55 @@
+diff --git a/docs/analysis-floor-mobile-bed/agg_diag.py b/docs/analysis-floor-mobile-bed/agg_diag.py
+index 74d8255..de31f59 100644
+--- a/docs/analysis-floor-mobile-bed/agg_diag.py
++++ b/docs/analysis-floor-mobile-bed/agg_diag.py
+@@ -8,7 +8,8 @@ start [m], bank height H [m], channel width b [m], depth h [m], whether the
+ cell has no channel, Froude number of the channel flow, Shields number of the
+ channel over the critical one, and the channel's and the floodplain's load
+ over the supply.
+-Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/agg_diag.py [dx] [nt] [supply]
++Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed [STRIP=1] python docs/analysis-floor-mobile-bed/agg_diag.py [dx] [nt] [supply]
++STRIP=1: the trial `_bank_strip_relief` (the bank's stress from a strip of bed that does not rise with the middle).
+ """
+ import sys
+ import warnings
+@@ -20,6 +21,9 @@ dx = float(sys.argv[1]) if len(sys.argv) > 1 else 1000.0
+ nt = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+ supply = float(sys.argv[3]) if len(sys.argv) > 3 else 1.25
+ s, x = SC.make("dynamic", "uniform", dx, 10000.0, supply=supply)
++import os
++if os.environ.get("STRIP") == "1":                  # the trial of docs/analysis-ray-isovel
++    s._bank_strip_relief = True
+ c = s.closure
+ z0 = s.z_t.copy()
+ Qs0 = float(np.sum(s.boundary_fluxes()[0]))
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index acecdcd..d170024 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -608,6 +608,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         # range, the older rule, under which flow below a range carries that
+         # range's D and unlike neighbors do not cancel it.
+         self._floor_anchor_rule = "last"
++        # trial, off: see ``_section`` (the bank's stress from a strip of bed
++        # beside it that does not rise with the middle)
++        self._bank_strip_relief = False
+         self._floor_anchor = None
+         # The exchange between channel and floodplain is taken over the step as
+         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
+@@ -1553,6 +1556,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+                 1.0 - Qf / (self.intermittency * W) / np.where(q_bed > 0, q_bed, 1.0),
+                 0.0, 1.0), 1.0)
+         tau_beta = c.rho * c.g * R_c * S_c / (1.0 + c.epsilon)
++        if self._bank_strip_relief and np.size(h) == self._n and Q is self._Qn:
++            # trial (2026-12-06; docs/analysis-ray-isovel/NOTES.md, AW's "first
++            # form"): the bed beside the banks does not follow the middle of
++            # the bed. Where the thalweg has risen against its banks since the
++            # start of the part, by d = H_old - H, the strip beside each bank
++            # stands deeper by d than the middle, and the bank's stress is
++            # that of the strip's depth. Rate form: the relief of this part
++            # alone, with no memory of it in the next.
++            d = np.maximum(np.maximum(self.z_f - self.z_t, 0.0) - Hp, 0.0)
++            tau_beta = tau_beta * (1.0 + d / np.maximum(R_c, 1e-9))
+         widening = 2.0 * np.minimum(h, Hb) / Hb \
+             * self._bank_excess(tau_beta)                   # per unit k_w
+         narrowing = (q_bed - _flowing(dry, c._unit_sediment_discharge(
