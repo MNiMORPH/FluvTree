@@ -1,0 +1,12 @@
+sections with a main thread: 44 of 53; thread relief [mm] quartiles 3.0 4.4 7.4; width at half relief [cm] quartiles 3.8 8.1 9.9
+Q mL/s law           n | max depth mm (q25 med q75) | fill = depth/relief    | width cm           | velocity m/s     | Froude         | Shields
+    95 MS 6.8 D     44 | 2.98 3.84 4.98         | 0.58 0.76 1.03         | 8.88 15.85 33.82   | 0.26 0.36 0.44   | 2.48 2.81 3.00 | 0.33 0.50 0.73
+       share of sections with fill within 0.5 to 2: 0.80; with fill > 1 (water over the bar top): 0.30
+    95 MS 2.5 D     44 | 2.88 3.62 4.65         | 0.55 0.74 0.99         | 8.55 14.90 32.40   | 0.29 0.41 0.50   | 2.91 3.29 3.51 | 0.32 0.46 0.67
+       share of sections with fill within 0.5 to 2: 0.80; with fill > 1 (water over the bar top): 0.25
+    63 MS 6.8 D     44 | 2.71 3.31 4.24         | 0.50 0.69 0.90         | 7.28 14.20 28.23   | 0.24 0.32 0.41   | 2.49 2.73 2.90 | 0.29 0.41 0.64
+       share of sections with fill within 0.5 to 2: 0.73; with fill > 1 (water over the bar top): 0.23
+    63 MS 2.5 D     44 | 2.60 3.11 3.96         | 0.47 0.66 0.85         | 6.00 13.00 26.15   | 0.27 0.37 0.47   | 2.97 3.19 3.41 | 0.26 0.40 0.61
+       share of sections with fill within 0.5 to 2: 0.68; with fill > 1 (water over the bar top): 0.20
+Sensitivity: Q ~ k_s^(-1/6) at a fixed stage, so a factor of 2.7 in k_s (2.5 D to 6.8 D) changes the discharge a
+section carries by 18 %, and the stage by about 6 % (Q ~ h^(8/3)): the closure hardly depends on the roughness.
