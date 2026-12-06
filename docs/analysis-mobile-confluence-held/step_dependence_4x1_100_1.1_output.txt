@@ -1,0 +1,18 @@
+
+Does the outcome of a raised supply (mobile_confluence.py's case, energy
+junction, defaults) depend on the length of the step? The same 1 yr is taken
+in steps of 1, 0.5, 0.25, 0.1 and 0.05 yr (each under a hard limit of 300 s,
+signal.alarm), and then 10 yr in steps of 1 and of 0.1 yr. Printed per run:
+how it ended, steps done, parts, failed solves, the thalweg change [m] at
+the node nearest x = 0, 100, 1500 m of tributary 1 and 2100 m of the trunk,
+and the least bank height [m] with its segment and x.
+Run: PYTHONPATH=src python docs/analysis-mobile-confluence-held/step_dependence.py RATIO DX FACTOR
+
+case 4:1 dx 100, supply of tributary 1 x 1.1
+ 1 yr in steps of 1.000 yr: 1/1 steps, parts 1, fail 0 | dzt +0.2007 +0.1692 +0.0268 +0.0122 | H min 0.5058 at seg 1 x 0 | ran
+ 1 yr in steps of 0.500 yr: 2/2 steps, parts 2, fail 0 | dzt +0.1992 +0.1848 +0.0262 +0.0109 | H min 0.5241 at seg 1 x 100 | ran
+ 1 yr in steps of 0.250 yr: 4/4 steps, parts 4, fail 0 | dzt +0.2000 +0.1912 +0.0254 +0.0100 | H min 0.5242 at seg 1 x 200 | ran
+ 1 yr in steps of 0.100 yr: 10/10 steps, parts 10, fail 0 | dzt +0.2033 +0.1961 +0.0249 +0.0095 | H min 0.5226 at seg 1 x 300 | ran
+ 1 yr in steps of 0.050 yr: 20/20 steps, parts 20, fail 0 | dzt +0.2050 +0.1982 +0.0247 +0.0094 | H min 0.5214 at seg 1 x 300 | ran
+10 yr in steps of 1.000 yr: 10/10 steps, parts 10, fail 0 | dzt +0.2587 +0.2507 +0.1427 +0.1005 | H min 0.5834 at seg 0 x 1400 | ran
+10 yr in steps of 0.100 yr: 17/100 steps, parts 19, fail 17 | dzt +0.1938 +0.1863 +0.0519 +0.0217 | H min 0.0001 at seg 0 x 0 | ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 0 (segment 0, its node 0), 0.0625 yr into the step: its banks are lower than 0.1 mm, and its
