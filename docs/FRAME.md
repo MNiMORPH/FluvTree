@@ -334,6 +334,19 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **DYNAMIC WIDTH: LOCALIZED BED CHANGE (2026-12-06, design dialogue with AW).** AW's picture of
+      oversupply: bars, threads, a broad shallow steep braided planform that still passes sediment;
+      he asks for "a smooth, mass-conserving, and geomorphically consistent way". His idea: the
+      ray-isovel experiment (stress and capacity across the section; less supply: the middle cuts and
+      the channel narrows; more: a mid-channel bar and threads). He agreed to my proposal: (1) run
+      it, (2) split in-channel bed change into thalweg change and width change by what it shows,
+      (3) let the OTTAR bank law broaden, (4) test on the cobble case. STEP 1 DONE (mine):
+      `docs/analysis-ray-isovel/NOTES.md`: the load is carried evenly over the bed except about 1.5
+      depths at each wall (bed width less effective load width: 2.17, 2.64, 2.82, 2.90, 2.95 m at
+      width/depth 4 to 12, depth 1 m). So the section's stress localizes bed change strongly in
+      narrow channels and hardly in wide ones (extrapolated to wide, not run). NEXT: AW's word on
+      what that means for step 2. The code is in `~/models/ray-isovel` (his; untouched), env
+      `fenicsx-env`.
     - **STATIC-WIDTH PHASE CLOSED; DYNAMIC WIDTH BEGINS (2026-12-06).** Item (4): AW: "It is an
       uncommon case"; no easy cure; he agreed to a warning: `SupercriticalJunctionWarning`, once per
       junction, solve unchanged (suite 675 passed). AW: "Then let's go to dynamic width. What needs
