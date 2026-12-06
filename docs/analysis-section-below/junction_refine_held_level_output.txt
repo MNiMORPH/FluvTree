@@ -1,0 +1,29 @@
+
+A tributary building into a deeper trunk on a mobile bed, refined in cell
+size: the junction's counterpart of docs/analysis-outlet-cell/
+outlet_face_check.py. Sand Y (tests/test_dynamic_confluence.py's closure,
+slope 1.5e-4, valleys 5/3 m wide per m3/s): tributary 0 of 11,500 m3/s and
+tributary 1 of 500 m3/s join at x = 60 km a trunk of 12,000 m3/s to base level
+at 200 km (normal flow there). Cells of dx centered on nodes: tributaries'
+nodes at dx/2 ... 60 km - dx/2, trunk's at 60 km + dx/2 ...; the junction reach
+is dx long. Tributary 0's head at the closure's load of the slope (S0);
+tributary 1's head supplied at 3 times that load for its discharge (it
+aggrades towards the trunk). Xi 0.1, banks of widening time 0.07 yr, width on
+its law; 200 yr in steps of 5 yr; cells of 4, 2, 1 and 0.5 km; with
+junction="level" (this branch: the section below and the face below the
+tributary's end felt and carried) and "energy". Printed: the rise of the
+thalweg of tributary 1 at 1, 3, 10 and 30 km above the junction and of the
+trunk 1 km below it [m] (linear between nodes), the parts the steps took,
+and for the rise 1 km above the junction the difference from the 0.5-km run
+and the ratio of successive differences (2: first order; 4: second).
+
+Run: PYTHONPATH=src:tests python docs/analysis-section-below/junction_refine.py level|energy [dx ...]
+WIDTH=fixed: the width held at the width law's balance at the start.
+(each spacing may be run in its own process; the differences and ratios are then formed from the
+lines printed, in NOTES.md)
+
+level  dx  4000: rise of tributary 1 at 1, 3, 10, 30 km above the junction 1.3223 1.4173 2.2553 4.8789; trunk 1 km below 0.2571; 40 parts
+level  dx  2000: rise of tributary 1 at 1, 3, 10, 30 km above the junction 1.2337 1.3224 2.2618 4.8916; trunk 1 km below 0.2619; 40 parts
+level  dx  1000: rise of tributary 1 at 1, 3, 10, 30 km above the junction 1.1610 1.3660 2.2680 4.8980; trunk 1 km below 0.2615; 40 parts
+level  dx   500: rise of tributary 1 at 1, 3, 10, 30 km above the junction 1.0936 1.3659 2.2713 4.9013; trunk 1 km below 0.2613; 40 parts
+level  rise 1 km above, less that on the finest: 0.2287 0.1400 0.0674; ratios 1.63 2.08
