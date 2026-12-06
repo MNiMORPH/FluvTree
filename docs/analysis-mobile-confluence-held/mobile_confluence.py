@@ -39,7 +39,7 @@ the node nearest x = 1500 and 1900 m on tributary 1 and 2100 m on the trunk.
 
 Run from the worktree root:
   PYTHONPATH=src python docs/analysis-mobile-confluence-held/mobile_confluence.py RATIO DX RULE OPTS
-  RATIO 1:1 | 4:1; DX metres; RULE energy | level; OPTS defaults | floor+fit
+  RATIO 1:1 | 4:1; DX meters; RULE energy | level; OPTS defaults | floor+fit
   (floor+fit: stability_floor=0.1, friction_fit=10/3)
 A line starting "ROW " per run holds the same numbers as JSON.
 """
