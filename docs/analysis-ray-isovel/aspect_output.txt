@@ -1,0 +1,48 @@
+== HALF_WIDTH=4
+half-width 4 m, depth 1 m, slope 0.01; bed nodes 33; bed width 8.00 m
+stress at the center 97.70 Pa (rho g h S = 98.00); D for 1.2 of critical there 0.1017 m
+stress over that at the center, at |y|/half-width 0, .25, .5, .75, .9, .95: 1.000 0.995 0.967 0.829 0.522 0.363
+width of bed where the bed moves (Shields > critical): 5.75 m (0.719 of the bed)
+effective width of the load 5.18 m (0.647 of the bed); least width holding 90 % of it 4.50 m (0.562)
+== HALF_WIDTH=10
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/anaconda3/envs/fenicsx-env/lib/python3.12/site-packages/numpy/_core/shape_base.py", line 365, in hstack
+    return _nx.concatenate(arrs, 1, dtype=dtype, casting=casting)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 41 and the array at index 1 has size 40
+== HALF_WIDTH=25
+    below_bounds, above_bounds = self._check_bounds(x_new)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/anaconda3/envs/fenicsx-env/lib/python3.12/site-packages/scipy/interpolate/_interpolate.py", line 601, in _check_bounds
+    raise ValueError(f"A value ({above_bounds_value}) in x_new is above "
+ValueError: A value (1.0) in x_new is above the interpolation range's maximum value (0.923794520159668).
+== HALF_WIDTH=50
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/anaconda3/envs/fenicsx-env/lib/python3.12/site-packages/numpy/_core/shape_base.py", line 365, in hstack
+    return _nx.concatenate(arrs, 1, dtype=dtype, casting=casting)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 41 and the array at index 1 has size 39
+== HALF_WIDTH=2
+half-width 1.95 m, depth 1 m, slope 0.01; bed nodes 27; bed width 3.90 m
+stress at the center 91.14 Pa (rho g h S = 98.00); D for 1.2 of critical there 0.0949 m
+stress over that at the center, at |y|/half-width 0, .25, .5, .75, .9, .95: 1.000 0.976 0.890 0.682 0.424 0.314
+width of bed where the bed moves (Shields > critical): 2.25 m (0.577 of the bed)
+effective width of the load 1.83 m (0.470 of the bed); least width holding 90 % of it 1.65 m (0.423)
+== HALF_WIDTH=3
+half-width 3 m, depth 1 m, slope 0.01; bed nodes 31; bed width 6.00 m
+stress at the center 96.57 Pa (rho g h S = 98.00); D for 1.2 of critical there 0.1005 m
+stress over that at the center, at |y|/half-width 0, .25, .5, .75, .9, .95: 1.000 0.988 0.934 0.751 0.447 0.313
+width of bed where the bed moves (Shields > critical): 4.20 m (0.700 of the bed)
+effective width of the load 3.36 m (0.559 of the bed); least width holding 90 % of it 3.00 m (0.500)
+== HALF_WIDTH=5
+half-width 4.8 m, depth 1 m, slope 0.01; bed nodes 33; bed width 9.60 m
+stress at the center 97.94 Pa (rho g h S = 98.00); D for 1.2 of critical there 0.1020 m
+stress over that at the center, at |y|/half-width 0, .25, .5, .75, .9, .95: 1.000 0.998 0.987 0.908 0.696 0.552
+width of bed where the bed moves (Shields > critical): 8.10 m (0.844 of the bed)
+effective width of the load 7.10 m (0.740 of the bed); least width holding 90 % of it 6.30 m (0.656)
+== HALF_WIDTH=6
+half-width 5.95 m, depth 1 m, slope 0.01; bed nodes 35; bed width 11.90 m
+stress at the center 97.99 Pa (rho g h S = 98.00); D for 1.2 of critical there 0.1020 m
+stress over that at the center, at |y|/half-width 0, .25, .5, .75, .9, .95: 1.000 0.999 0.993 0.922 0.669 0.487
+width of bed where the bed moves (Shields > critical): 10.15 m (0.853 of the bed)
+effective width of the load 9.05 m (0.761 of the bed); least width holding 90 % of it 8.05 m (0.676)
