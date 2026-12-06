@@ -346,10 +346,14 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       holds the bed below a jump. Field: sediment plugs (Middle Rio Grande), avulsion by in-channel
       aggradation, Pitlick et al. 2013 (gravel flume, channel too wide for its discharge aggrades).
       Real threshold channels widen, fine, braid, steepen or avulse. Bed equation degenerate (not
-      ill-posed) at threshold: the agent's own derivation. NEXT ACTION: AW's word on what a held
-      channel does as its banks vanish; my recommendation: the surplus goes to the floodplain as
-      the banks vanish, so that channel and floodplain rise together and zero bank height is a
-      state the solve passes through.
+      ill-posed) at threshold: the agent's own derivation. AW DECIDED (2026-12-06): gravel does not reach the
+      floodplain; with one grain size a held channel "is simply doomed to fill, and I think should
+      be a cause for a warning, and or just an error and known failure. In order to make this
+      stable, we need to have multiple grain sizes. And or we need to have a laterally mobile
+      channel." BUILT: `ChannelFilledError` (the diagnostic case now stops after 9 parts in 3 s, with
+      the node, the cause and what changes it); tests `tests/test_held_channel_fills.py`. My
+      floodplain-deposition recommendation is WITHDRAWN on his argument. Multiple grain sizes: a
+      later phase, his to call.
     - **STATIC-WIDTH PHASE (2026-12-06). AW: "I have been on a mission to close all of its hydraulics
       and morphodynamics before going beyond."** The aggrading cobble case is DYNAMIC width: recorded,
       not his to decide now. Every case brought to him names its width mode.
