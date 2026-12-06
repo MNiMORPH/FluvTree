@@ -12,8 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `ChannelFilledError` (`fluvtree.solvers.evolving_channel`), which names the
   node, says why (a known limit of a held channel with one grain size: a bed
   below its threshold of motion, or more load than the channel carries) and
-  what changes it. Before, the step went on in thousands of ever shorter
-  parts, or stopped with "does not converge at any length of step".
+  what changes it. Where the solve stops converging while a held channel is
+  still filling (its banks forecast to be gone before the step ends, from
+  the rate at which they fell over the last part that converged), the same
+  error says so, with the bank height, the rate and the time left. Before,
+  the step went on in thousands of ever shorter parts, or stopped with "does
+  not converge at any length of step".
 - `EvolvingChannelSolver`, with `stability_floor`: the floor's offset of the
   specific energy is zero at each node's depth of the solve before (at the
   top of its range where that depth lay in a range that the floor acts on),

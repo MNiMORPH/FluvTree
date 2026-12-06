@@ -911,6 +911,14 @@
 "dynamic",
 "fixed"
 ],
+"test_held_channel_fills.py::test_a_solve_that_fails_while_a_held_channel_fills_is_said_to_be_that": [
+"dynamic",
+"fixed"
+],
+"test_held_channel_fills.py::test_a_solve_that_fails_with_no_channel_filling_keeps_its_own_message": [
+"dynamic",
+"fixed"
+],
 "test_junction_level.py::test_a_mobile_bed_with_the_level_rule_closes_its_budget_and_holds_the_row": [
 "dynamic"
 ],
