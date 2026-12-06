@@ -39,8 +39,11 @@ and in git; nothing lives only in the conversation.
   the end of the design note). AGGRADATION-EXPERIMENTS.md AND BRAIDED-MODELS.md ARE IN TOO. The design note ends with where the
   evidence points (threads, belt, floodplain).
   `docs/analysis-tofelde-2019/EQUILIBRIUM.md` IS IN (GRLP's equilibrium against the Tofelde
-  equilibria). NO AGENTS ARE OUT. WAITING ON AW: whether threads, belt and floodplain is the
-  structure to build towards.
+  equilibria). NO AGENTS ARE OUT. AW DECIDED (2026-12-06): the THREE-LEVEL model (threads, belt,
+  floodplain; single thread: channel = threads = belt). A first draft of its balances, exchanges,
+  limits and four open questions is at the end of the design note. NOT BUILT. WAITING ON AW: his
+  corrections to the draft and the four open questions (belt width as state or closure; load over
+  the belt; constant or aggradation-driven fast exchange; stiffness to be checked).
   ASK AW: whether to fetch the Tofelde laser scans when his internet allows (about 140 MB for six
   scans of the one run, the agent's estimate; the host was down). Each report: commit its file, relay to AW as the agent's reading.
 - WAITING ON AW: whether to build the exchange that grows with the number of threads,
