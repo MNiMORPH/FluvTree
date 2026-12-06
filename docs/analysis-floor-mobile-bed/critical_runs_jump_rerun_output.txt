@@ -1,0 +1,67 @@
+
+A4. Mobile-bed runs through and above critical flow with long steps, on
+1,000-, 100- and 10-m nodes, under the defaults and with both options
+(stability_floor 0.1, friction_fit 10/3).
+
+Cases (steep_cases.py here), each a reach of 10 km, NT steps of 1 yr:
+  held-up-inc    held width, Froude 1.3 throughout, supply 0.8 (incising)
+  held-up-agg    the same, supply 1.25 (aggrading)
+  held-break     held width, Froude 0.7 above 5 km, 1.3 below (mild to steep),
+                 supply 1 (of the head's own load)
+  held-jump      held width, Froude 1.3 above 5 km, 0.7 below (steep to mild:
+                 a jump), supply 1
+  held-jump-deep the jump with banks 30 m high (those of the fixed-channel
+                 suite): with banks of 1 m the held channel below the break fills
+                 within 0.004 to 0.017 yr and the run stops, with and without
+                 the options (a held channel is not erased)
+  dyn-up-inc     cobble, width on its law, S 0.04 (Froude 1.37), supply 0.8
+  dyn-up-agg     the same, supply 1.25
+  dyn-jump       cobble, width on its law, S 0.04 above 5 km, 0.01 below,
+                 supply 1
+Normal flow at base level throughout.
+For the held-width cases, the finite-volume solver (normal flow, the same
+held channel, the same supply, its own step control off, the evolving
+channel's parts) on the same nodes is the comparison: fair on the uniform
+reaches (normal flow is the flow there away from the ends); on the break and
+the jump it is not the flow within a backwater length or so of the change
+(the backwater lengths are 5.7 m and 34 m), and the bed differs there by
+construction.
+Columns:
+  ok       steps done / NT ("budget": stopped at BUDGET s after a step;
+           "TimeoutError": stopped at BUDGET s inside a step; else the exception)
+  parts    parts the steps were taken in
+  fail     Newton solves that did not converge (each makes the part shorter)
+  warn     warnings of supercritical flow
+  wall     [s]
+  dz_head  change of the thalweg at the head [m]
+  dz_mid   the same at x = 5 km (the node at or just below)
+  vs_fv    largest |change of the thalweg - finite volume's change of its
+           bed| over the nodes [m] (held width only; the comparison of
+           tests/test_mixed_regime_flow.py's incision at Froude 1.37)
+  vs_10    largest |change of the thalweg - the 10-m run's| at this run's
+           nodes [m] (same options)
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/critical_runs.py [cases...]
+Environment: FAST=1 installs table_fast.py's table (equal to the solver's,
+table_check_output.txt) to save time; NT (default 10); BUDGET (default 900);
+OPTS (a list of the options to run); ANCHOR=last (`_floor_anchor_rule`).
+
+FAST=False NT=10 BUDGET=120
+case         opt       dx ok        parts  fail  warn     wall   dz_head    dz_mid     vs_fv     vs_10  note
+held-jump    none    1000   0/10        0    13     1      0.7    0.4996    0.9977       nan       nan  ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 5 
+held-jump    none     100   0/10        0    89     1     26.9    0.4052    2.2534       nan       nan  RuntimeError: the evolving-channel solver does not converge at any length of step do
+held-jump    none      10   0/10        0    25     1      9.9    0.1892    0.9481       nan       nan  RuntimeError: the evolving-channel solver does not converge at any length of step do
+held-jump    both    1000   0/10        0    11     0      1.9    0.3971    0.9974       nan       nan  ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 5 
+held-jump    both     100   0/10        0    47     0     55.4    0.4045    1.9270       nan       nan  ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 51
+held-jump    both      10   0/10        0     6     0    120.0    0.0000    0.0000       nan       nan  TimeoutError: over BUDGET inside a step
+held-jump-deep none    1000   0/10        0    21     1      3.4   20.2667   14.9745       nan       nan  ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 0 
+held-jump-deep none     100   0/10        0   139     1     56.3    0.2738    3.3693       nan       nan  RuntimeError: the evolving-channel solver does not converge at any length of step do
+held-jump-deep none      10   4/10      536   116     5    120.0   40.1961   55.7317   24.9142       nan  TimeoutError: over BUDGET inside a step
+held-jump-deep both    1000   0/10        0    44     0     32.4   19.8033   26.5768       nan       nan  ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 8 
+held-jump-deep both     100   0/10        0    40     0    120.0    4.0482   16.7782       nan       nan  TimeoutError: over BUDGET inside a step
+held-jump-deep both      10   0/10        0     4     0    120.0    0.0000    0.0000       nan       nan  TimeoutError: over BUDGET inside a step
+held-break   none    1000  10/10       10     0    10      0.2  -28.5789  -44.8481    0.5225    3.0814  
+held-break   none     100  10/10       10     0    10      0.2  -31.3546  -45.7723    0.5356    0.3057  
+held-break   none      10  10/10       10     0    10      0.8  -31.6603  -45.8728    0.5380    0.0000  
+held-break   both    1000  10/10       10     0     0      0.3  -28.3871  -44.7702    0.5144    3.2731  
+held-break   both     100  10/10       10     0     0      0.7  -31.3508  -45.7706    0.5356    0.3094  
+held-break   both      10  10/10       10     0     0     10.7  -31.6601  -45.8723    0.5380    0.0000  
