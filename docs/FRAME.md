@@ -344,8 +344,15 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       `docs/analysis-ray-isovel/NOTES.md`: the load is carried evenly over the bed except about 1.5
       depths at each wall (bed width less effective load width: 2.17, 2.64, 2.82, 2.90, 2.95 m at
       width/depth 4 to 12, depth 1 m). So the section's stress localizes bed change strongly in
-      narrow channels and hardly in wide ones (extrapolated to wide, not run). NEXT: AW's word on
-      what that means for step 2. The code is in `~/models/ray-isovel` (his; untouched), env
+      narrow channels and hardly in wide ones (extrapolated to wide, not run). AW: unify narrowing and aggradation;
+      "Try the first form first. The second will be important for feedbacks and for developing
+      river terraces." FIRST FORM TRIED, TAKEN OUT (mine; NOTES.md there, last section;
+      `bank_strip_trial.diff`): it does not carry the cobble oversupply. FOUND: at the head a rise of
+      the thalweg against its banks of 5 cm (of 0.74 m) takes the channel's load to 0.355, 10 cm to
+      ZERO (water over the banks lowers the energy slope; the bed stands at 1.2 of critical), and
+      the width's balance is between two rates of about 35 km/yr, so 1 cm swings it by tens of
+      km/yr. NEXT: AW's word; my reading: what matters is keeping the banks at the flow's depth as
+      the bed rises (bar tops building to the water level), not where the deposit lies. The code is in `~/models/ray-isovel` (his; untouched), env
       `fenicsx-env`.
     - **STATIC-WIDTH PHASE CLOSED; DYNAMIC WIDTH BEGINS (2026-12-06).** Item (4): AW: "It is an
       uncommon case"; no easy cure; he agreed to a warning: `SupercriticalJunctionWarning`, once per
