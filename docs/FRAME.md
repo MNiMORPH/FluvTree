@@ -39,7 +39,9 @@ and in git; nothing lives only in the conversation.
   the end of the design note). AGGRADATION-EXPERIMENTS.md AND BRAIDED-MODELS.md ARE IN TOO. The design note ends with where the
   evidence points (threads, belt, floodplain).
   `docs/analysis-tofelde-2019/EQUILIBRIUM.md` IS IN (GRLP's equilibrium against the Tofelde
-  equilibria). NO AGENTS ARE OUT. `docs/analysis-bank-balance/THREADS-TEST.md` IS IN: closure of minor threads
+  equilibria). OUT: Sonnet agent adb84d09a1f60a746, writing
+  `docs/analysis-aggradation-observations/BRAIDED-DATA.md` (AW: open data, photos and 3-D scans,
+  from an existing braided-river experiment; NO downloads). `docs/analysis-bank-balance/THREADS-TEST.md` IS IN: closure of minor threads
   by lateral filling is UNDECIDED on the scans, and the flux law cannot give it (both lateral terms
   scale with the downstream flux). THE TOFELDE SCAN (`docs/analysis-tofelde-2019/SCAN.md`): the deposit
   (doi:10.26009/s0ZYPUYN) was unreachable on every host; NOTHING DOWNLOADED; AW's requirement (one
