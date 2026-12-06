@@ -366,3 +366,20 @@ width on its law the 1-km differences were 0.2939 and 0.2617 m.
 Measurement: at a held width the bed 1 km above the junction converges at about first order in the
 cell size under both rules, and is a third to a quarter as far from the 0.5-km answer as with the
 width on its law.
+
+
+## The mobile Y on 10-m nodes, looked at (2026-12-06, main session; held width)
+
+`mobile_y10_diag.py` (outputs `mobile_y10_diag_0.001_output.txt`, `mobile_y10_diag_0.0005_output.txt`).
+The state it starts in: both tributaries (Froude 0.5; 160 and 40 m3/s in 100-m channels, banks
+30 m) carry NO load at the start (Qc 0 at every node: the bed is below its threshold of motion),
+and each head is supplied 1 m3/s; the trunk (Froude 1.3) carries 0.645 m3/s. The head cell holds
+30 m x 100 m x 10 m = 30,000 m3 below its banks.
+One step of 0.001 yr under a limit of 60 s: 7 parts, not finished; the least bank height is at
+node 100, the head of tributary 1: 0.155 m of its 30 m left. One step of 0.0005 yr: runs, 3 parts,
+20 s; bank height there 2.12 m.
+So the case does not advance because a head cell on an immobile bed is being filled by its supply
+within the step: the filling channel (`ChannelFilledError`, docs/analysis-channel-filling-literature),
+set up by a supply that the harness gives to beds that do not move. It is not a matter of the
+junction or of the 10-m nodes. A mobile confluence on 10-m nodes with beds that move and supplies
+that the channels carry has NOT been run.

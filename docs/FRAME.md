@@ -334,6 +334,14 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **10-M MOBILE Y, LOOKED AT (2026-12-06; held width; mine).** It does not advance because the
+      tributaries' beds are immobile (load 0 at Froude 0.5) and each head is fed 1 m3/s: the head
+      cell (30,000 m3 under its banks) fills within the 0.001-yr step; half the step runs in 3 parts.
+      The filling channel again, set up by the harness's supply; not the junction, not the 10-m
+      nodes (`docs/analysis-section-below/mobile_y10_diag.py`). NOT YET RUN: a mobile confluence on
+      10-m nodes whose beds move and whose supplies the channels carry. A Sonnet agent
+      (a43af013c8b99520c, worktree `~/models/FluvTree-jump-rerun`, branch `analysis/jump-rerun`) is
+      rerunning the mobile-bed jump cases to see whether they end in `ChannelFilledError`.
     - **FILLING CHANNEL: DIAGNOSED AND LOOKED UP (2026-12-06).** Mine
       (`docs/analysis-small-discharge/immobile_diag.py`, held width): an immobile trunk (Shields 0.79
       of critical, load 0) below a tributary still delivering; banks shrink at the junction, then a
