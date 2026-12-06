@@ -61,7 +61,7 @@ def qx_of(h):
 bands = [(0.0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.01)]
 out = {G: {b: [] for b in bands} for G in (0.25, 0.88)}
 zero_at, totals = {0.25: [], 0.88: []}, []
-balance = []
+balance, near, dist = [], [], []
 for xs in np.arange(X0, X1 + 1e-9, DXS):
     j = int(np.argmin(np.abs(x - xs)))
     zs = z[iy, j]
@@ -103,6 +103,10 @@ for xs in np.arange(X0, X1 + 1e-9, DXS):
         if G == 0.25:                               # where diffusion is at least the gravity term
             m = qx > 0
             hold = m & (np.abs(qd) >= np.abs(qg))
+            hc = 0.0495 * R * D / S                # depth at the threshold of motion
+            if hold.any():
+                near += list(h[hold] - hc)          # depth of those cells above the threshold depth
+                dist += list((h[hold] - hc) / np.maximum(np.abs(dz[hold]), 1e-6))   # and their distance from it across the bed
             balance.append((hold.sum() / m.sum(), np.median(rel[hold]) if hold.any() else np.nan,
                             np.median(np.abs(dz[hold])) if hold.any() else np.nan, np.median(np.abs(dz[m]))))
         s = np.sign(net[qx > 0])
@@ -133,3 +137,11 @@ print("depend on G): share of the transporting width, median over sections %.3f;
     np.nanmedian(B[:, 0]), np.nanmedian(B[:, 1])))
 print("their cross slope |dz/dy| is %.4f (median) against %.4f over the whole transporting width." % (
     np.nanmedian(B[:, 2]), np.nanmedian(B[:, 3])))
+
+hc = 0.0495 * R * D / S
+print("\nAgainst the threshold of motion: threshold depth h_c = theta_c R D / S = %.3f mm (%.2f D). The cells where diffusion" % (hc * 1e3, hc / D))
+print("is at least the gravity term (%d cells in all) stand %.3f mm deeper than that (median; quartiles %.3f, %.3f), which is" % (
+    len(near), np.median(near) * 1e3, *(np.percentile(near, [25, 75]) * 1e3)))
+print("%.1f mm across the bed from the threshold line (median; quartiles %.1f, %.1f); the pixel is %.1f mm, the smoothing %.0f mm," % (
+    np.median(dist) * 1e3, *(np.percentile(dist, [25, 75]) * 1e3), dxp * 1e3, SIGMA * 1e3))
+print("the wetted width %.0f mm (median)." % (np.median(T[:, 2]) * 1e3))
