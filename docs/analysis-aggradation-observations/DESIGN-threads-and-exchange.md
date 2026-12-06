@@ -190,3 +190,25 @@ changes slowly. In the model's terms the exchange between channel and floodplain
 with very different rates: fast within the belt, slow beyond it. A constant Xi is the slow one.
 That would replace AW's channel-or-floodplain binary by three surfaces (threads, belt, floodplain)
 of which the middle one is new, and its width B_belt a state or a closure.
+
+
+## GRLP's equilibrium against the Tofelde equilibria (2026-12-06; docs/analysis-tofelde-2019/EQUILIBRIUM.md; the agent's analysis)
+
+AW: some runs reached an equilibrium that is not GRLP's; the cause a mystery. The agent's result:
+- The flume's reference equilibrium is real and repeatable: S = 0.0719 +- 0.0033 (9 phases, 7 runs).
+- GRLP (Q_s = k_Qs I Q S^(7/6)) predicts S = 0.269 there, 3.7 times too steep; its threshold width at
+  the measured slope is 6.2 to 7.4 m against 0.26 to 0.42 m wetted. A multiplier of 4.67 on k_Qs
+  fits the reference slope (AW's 2019 script used 4.64) and neither the perturbed states nor width.
+- Exponents of the equilibrium slope, pooled over 13 phases: +0.082 +- 0.044 on Q_s and
+  -0.467 +- 0.084 on Q_w (GRLP +0.857 and -0.857). The Q_w x2 step alone gives -0.71. Width went
+  the other way from GRLP's (narrower when Q_w doubled).
+- GRLP's own transport law (Wong and Parker) AT THE MEASURED WIDTH AND SLOPE, no fitted
+  coefficient, gives the supplied load within a factor 0.98 to 1.88 in 11 of 12 steady phases. So
+  the mismatch is in the THRESHOLD-WIDTH CLOSURE, not the transport law.
+- Its ranked hypotheses: (1) not a Parker threshold channel: Shields about 0.32, 5 to 6 times
+  critical, nearly constant across phases; (2) laminar to transitional flow (Re 104 to 924), depth
+  7 to 10 grains, Froude 2 to 3, Weber about 1: Manning-Strickler does not apply; (3) Q_s,out is
+  2.2 to 5.6 times Q_s,in at the reference state (wall erosion or sampling bias); (4) the supply
+  steps were far too short to reach GRLP's equilibrium (needs 29 to 49 h; so the Q_s exponent is a
+  lower bound); (5) the profile responds 25 to 40 times faster than GRLP's diffusion.
+- UNVERIFIED in its file: the critical Shields values it used (from memory). Widths from a figure.
