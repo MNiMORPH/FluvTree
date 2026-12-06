@@ -134,3 +134,23 @@ this remains a mystery." (The agent's statement that the enhanced-supply run did
 state is about that one run, IQs,in_DQs,in.) NOT YET DONE: the equilibrium runs' slope and width
 ratios against GRLP's, from the supplement's tables; his own comparison script is
 `~/Dropbox/Papers/Completed/TerraceAggradationIncision_Experiments/GRLP_Qs_Qw_Tofelde_Experiments_2.py`.
+
+
+## Aggradation rate in experiments (2026-12-06; AGGRADATION-EXPERIMENTS.md; the agent's readings)
+
+- XES02 (Wickert et al. 2013, Tables 2 and 3; the one test at fixed water and sediment): stillstand,
+  slow rise, rapid rise: wetted fraction 0.17, 0.23, 0.46; mean depth 5, 8, 4 mm; surface reworking
+  rate 0.65, 1.33, 2.75 per hour; planform migration rate about constant: AVULSION, not migration,
+  did the extra reworking.
+- DB07 (Martin et al. 2009, cohesive; the paper is DB07, not DB03-1): doubling aggradation halved
+  the channel time scale; channels decorrelate after about one channel depth of aggradation.
+- Characteristic relief of a fan-delta surface: one maximum channel depth (compensation time =
+  that depth over the aggradation rate).
+- N = depths of aggradation per reworking time: 0.6 to 4.2 (95 % of the surface visited), about 1
+  (channel decorrelation), rising in XES02 from 1.2 to 1.7 up to 4.2 under rapid rise.
+- DB03-1 "channel depth" differs by a factor of 3 between sources (6 to 20 mm).
+- Local partial copies: ~/Dropbox/Papers/Completed/Channel_mobility/Revising2012/analyses_and_work/
+  (DB03-1 transect topography; five XES02 grid scans). DB03-1: NCED dataset 17.
+BEARING ON THE DESIGN (mine): when aggradation is faster, the surface is reworked faster, by
+avulsion and a larger wetted fraction, not by faster migration. That is the direction the model
+needs (exchange rising with aggradation), and it is not in a constant Xi.

@@ -36,7 +36,9 @@ and in git; nothing lives only in the conversation.
   `docs/analysis-aggradation-observations/AGGRADATION-EXPERIMENTS.md` (AW: how aggradation rate
   affects braided experiments and fan deltas; topographic signatures; DB03-1, XES02; no downloads).
 - THREADS.md, THRESHOLD-THREADS.md AND analysis-tofelde-2019/ ARE IN (committed; summarized at
-  the end of the design note). TWO STILL OUT (BRAIDED-MODELS.md, AGGRADATION-EXPERIMENTS.md).
+  the end of the design note). AGGRADATION-EXPERIMENTS.md IS IN TOO. ONE STILL OUT (BRAIDED-MODELS.md).
+  ASKED AW (no answer yet): tabulate the Tofelde runs that reached equilibrium against GRLP's
+  ratios (he says they reached a different equilibrium; the cause is a mystery).
   ASK AW: whether to fetch the Tofelde laser scans when his internet allows (about 140 MB for six
   scans of the one run, the agent's estimate; the host was down). Each report: commit its file, relay to AW as the agent's reading.
 - WAITING ON AW: whether to build the exchange that grows with the number of threads,
