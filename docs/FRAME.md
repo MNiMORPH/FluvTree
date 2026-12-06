@@ -39,9 +39,12 @@ and in git; nothing lives only in the conversation.
   the end of the design note). AGGRADATION-EXPERIMENTS.md AND BRAIDED-MODELS.md ARE IN TOO. The design note ends with where the
   evidence points (threads, belt, floodplain).
   `docs/analysis-tofelde-2019/EQUILIBRIUM.md` IS IN (GRLP's equilibrium against the Tofelde
-  equilibria). OUT: Opus agent a241c1470aa60cb6a, writing `docs/analysis-tofelde-2019/SCAN.md` (AW authorized
-  downloading ONE laser scan, my cap 200 MB; he remembers the main thread about 1 cm deep and over
-  3 cm wide, against an agent's 1.0 to 1.4 mm mean depth; the scan goes in `scan/`, ignored by git).
+  equilibria). NO AGENTS ARE OUT. THE TOFELDE SCAN (`docs/analysis-tofelde-2019/SCAN.md`): the deposit
+  (doi:10.26009/s0ZYPUYN) was unreachable on every host; NOTHING DOWNLOADED; AW's requirement (one
+  scan of an EQUILIBRIUM state) is NOT MET. The method (`scan_geometry.py <DEM>`) was run on a local
+  DEM of another run, steadiness unverified: main thread about 4 mm below its bars, about 8 cm wide;
+  1 cm of relief only in scour holes; 95 mL/s computes to 2.5 to 4 mm of water at most (the agent's
+  numbers). TO DO when the host is back or AW has the scans: rerun on a Ctrl run at 630 to 690 min.
   AW DECIDED (2026-12-06): the THREE-LEVEL model (threads, belt,
   floodplain; single thread: channel = threads = belt). A first draft of its balances, exchanges,
   limits and four open questions is at the end of the design note. NOT BUILT. WAITING ON AW: his
