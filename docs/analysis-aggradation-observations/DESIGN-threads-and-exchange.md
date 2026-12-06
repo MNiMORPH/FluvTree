@@ -288,3 +288,20 @@ the net flux is down the bank, and the retreat it gives is fast (4.4 cm/min for 
 the reference load; 0.4 cm/min for the 44-mm valley wall). AW's intuition holds. The observed
 widen-and-collapse cycles of 15 to 20 cm in tens of minutes are of that order.
 ASSUMED: |dz/dy| / mu = 1 at the bank; stress as the depth; lambda from a laminar flume.
+
+## Downstream against cross-stream transport across the scanned sections (2026-12-06; mine; docs/analysis-bank-balance/cross_stream.py)
+
+AW asked where the net cross-stream input matches the downstream export. On 53 sections of the
+Savi-type scan (stage for 95 mL/s; stress from the local depth; Wong and Parker downstream; lateral
+flux = diffusion + gravity, lambda 0.12 D, gravity coefficient 0.25 and 0.88):
+- downstream load of a section: median 1.51e-6 m3/s of solids, against a supply of 0.84e-6;
+- gravity is about 84 times diffusion; the net cross-stream input is NEGATIVE on the flanks (every
+  cell shallower than 0.5 of the greatest depth loses) and POSITIVE in the deepest quarter (0.76 of
+  cells gain): bed load moves from the flanks into the thalweg;
+- no net input at h / h_max of about 0.6 (quartiles 0.45 to 0.83);
+- the downstream distance over which the net cross-stream input to a strip equals the downstream
+  flux through it: about 1 m (coefficient 0.25) or 0.3 m (0.88), in every depth band;
+- in the thalweg the input is 2.1e-5 to 7.4e-5 m/s of solids: a thread 3.6 mm deep fills in minutes.
+So the threads are not steady shapes: their flanks cut back and their thalwegs fill, on a length
+of a few channel widths. Smoothing 1 cm across the section (my choice); depths a few times the
+scan's vertical resolution.
