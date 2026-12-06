@@ -334,6 +334,17 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **STATIC-WIDTH PHASE CLOSED; DYNAMIC WIDTH BEGINS (2026-12-06).** Item (4): AW: "It is an
+      uncommon case"; no easy cure; he agreed to a warning: `SupercriticalJunctionWarning`, once per
+      junction, solve unchanged (suite 675 passed). AW: "Then let's go to dynamic width. What needs
+      to be done here, fundamentally, in order to have runs that run." KNOWN AT DYNAMIC WIDTH:
+      (a) aggrading cobble (supply 1.25): channel fills, cell erased, flow over the valley at
+      Shields 0.38 of critical, load zero, head takes the supply
+      (`docs/analysis-floor-mobile-bed/agg_diag.py`); (b) fifth step after a discharge cut (deposit
+      at the junction, cells just over bank); (c) the gravel fill case; (d) the face below a
+      tributary's end (ran away only with a reverted change). My reading put to AW: one family,
+      what a cell does once its channel has filled, and channel loss and formation as events
+      between parts.
     - **AW IS FINISHING THE STATIC-WIDTH PHASE (2026-12-06): "We had five items. I closed some and
       now we have seven. No: I am finishing."** DO NOT GROW THE LIST. The five, and where each
       stands: (1) immobile bed in a held channel: CLOSED (known limit, `ChannelFilledError`);
