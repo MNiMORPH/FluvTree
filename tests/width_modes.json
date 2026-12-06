@@ -903,6 +903,14 @@
 "test_gravel_transport_laws.py::test_the_bank_taper_joins_the_excess_stress_in_value_and_slope": [
 "dynamic"
 ],
+"test_held_channel_fills.py::test_a_held_channel_that_fills_stops_the_run_and_says_so": [
+"dynamic",
+"fixed"
+],
+"test_held_channel_fills.py::test_a_held_channel_whose_bed_moves_runs_on": [
+"dynamic",
+"fixed"
+],
 "test_junction_level.py::test_a_mobile_bed_with_the_level_rule_closes_its_budget_and_holds_the_row": [
 "dynamic"
 ],

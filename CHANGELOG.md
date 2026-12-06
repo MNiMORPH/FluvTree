@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- `EvolvingChannelSolver` with `width="fixed"`: a held channel that fills
+  with bed material to the level of its floodplain stops the run with the new
+  `ChannelFilledError` (`fluvtree.solvers.evolving_channel`), which names the
+  node, says why (a known limit of a held channel with one grain size: a bed
+  below its threshold of motion, or more load than the channel carries) and
+  what changes it. Before, the step went on in thousands of ever shorter
+  parts, or stopped with "does not converge at any length of step".
 - `EvolvingChannelSolver`, with `stability_floor`: the floor's offset of the
   specific energy is zero at each node's depth of the solve before (at the
   top of its range where that depth lay in a range that the floor acts on),

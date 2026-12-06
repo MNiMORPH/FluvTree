@@ -192,6 +192,12 @@ def _flowing(dry, value, limit):
     return value if dry is None else np.where(dry, limit, value)
 
 
+class ChannelFilledError(RuntimeError):
+    """A held channel (``width="fixed"``) has filled with bed material to the
+    level of its floodplain: a known limit of the held-width channel with one
+    grain size. The state on the network is that of the moment it filled."""
+
+
 def _state_field(name, kind=float, optional=False):
     """A property of the solver that is the segment field ``name`` of its
     network: read as one array over the solver's nodes, written back segment
@@ -2938,6 +2944,27 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.h = h
             self.last_flow_solves += 1
 
+    def _channel_filled(self, j, t):
+        """The error for a held channel that has filled at node ``j``, ``t``
+        seconds into the step (AW, 2026-12-06: a known limit, to be said
+        plainly, with what changes it)."""
+        si = int(np.searchsorted(self._starts, j, side="right") - 1)
+        sec = self._section(self.h, np.maximum(self.z_f - self.z_t, 0.0), self.b)
+        return ChannelFilledError(
+            "a held channel (width=\"fixed\") has filled with bed material at node %d "
+            "(segment %s, its node %d), %.3g yr into the step: its banks are lower than "
+            "0.1 mm, and its load there is %.3g m3/s. This is a known limit of the "
+            "held-width channel with one grain size, not a fault of the solve: where the "
+            "bed is below its threshold of motion, or more load arrives than the channel "
+            "carries, the channel fills, the flow leaves it for the floodplain, and it "
+            "carries still less; bed load does not leave with the water, and a held "
+            "channel can neither widen nor move. The state on the network is that of "
+            "the moment it filled. What changes it: a discharge, width or slope at which "
+            "the bed moves along the whole river (Shields number above critical); a "
+            "smaller supply; or the width on its law (width=\"dynamic\")."
+            % (j, self._segs[si], j - int(self._starts[si]), t / 3.15576e7,
+               float(sec["Qc"][j])))
+
     def _march(self, dt, tol, max_iter):
         """One step of length ``dt`` with each cell's state (a channel, or none)
         held through every solve, in parts whose length is managed here: halved
@@ -3054,6 +3081,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 erase = ~self._closed & ((H1 < 1e-4) | (b >= 0.99 * B)
                                          | (b <= 2.0 * H1 * (1.0 + 1e-3)))
                 if self.width == "fixed":  # a held channel is neither erased nor formed
+                    filled = ~self._closed & (H1 < 1e-4)
+                    if filled.any():
+                        raise self._channel_filled(int(np.flatnonzero(filled)[0]),
+                                                   float(dt - left + step))
                     erase[:] = False
                 if self.channel_blend:
                     erase = erase | (~self._closed & (self._section(
