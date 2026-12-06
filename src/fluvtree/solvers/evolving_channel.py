@@ -200,6 +200,15 @@ class ChannelFilledError(RuntimeError):
     part that converged."""
 
 
+class SupercriticalJunctionWarning(UserWarning):
+    """A tributary arrives supercritical at a trunk that is supercritical at
+    its first node. The trunk's first node is set by the reach below it, as
+    every node is; nothing lets the arriving flow set it, as it does in such
+    a junction. A known limit (docs/analysis-section-below/NOTES.md): the
+    depth of that one node may be off (by 30 % in the case measured there),
+    and the trunk recovers within a few tens of meters."""
+
+
 class StepStalledError(RuntimeError):
     """A step has been taken in ``max_parts`` parts and is not done. The state
     on the network is that of the last part."""
@@ -2928,6 +2937,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         finally:
             self._energy_floor, self._friction_fit, self._outlet_fit = saved
             self._floor_key = None
+        if ok:
+            self._tell_supercritical_junctions(h)
         if not ok:
             raise RuntimeError(
                 "the flow solve did not converge in %d iterations (stability_floor=%r, "
@@ -3164,6 +3175,39 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if step == part:               # a part cut by the end of the step does not
                 part = min(2.0 * part, dt) # shorten the next step's
         self._part = part
+        self._tell_supercritical_junctions(self.h)
+
+    def _tell_supercritical_junctions(self, h):
+        """A :class:`SupercriticalJunctionWarning`, once for each junction of
+        this solver, where a tributary's last node and the trunk's first node
+        are both supercritical at the depths ``h`` (the specific energy with
+        all of its velocity head falls as the depth rises). It changes
+        nothing in the solve."""
+        t = self._trib_end
+        if t.size == 0:
+            return
+        H = np.maximum(self.z_f - self.z_t, 0.0)
+        hp = np.where(h > 0, h, 1.0)
+        dh = 1e-6 * hp
+        E = [self._floor_raw(d, H, self.b)[0] for d in (hp - dh, hp + dh)]
+        fast = (h > 0) & (E[1] < E[0])
+        told = self.__dict__.setdefault("_junctions_told", set())
+        for j in t[fast[t] & fast[self._down[t]]]:
+            m = int(self._down[j])
+            if (int(j), m) in told:
+                continue
+            told.add((int(j), m))
+            sj = int(np.searchsorted(self._starts, j, side="right") - 1)
+            sm = int(np.searchsorted(self._starts, m, side="right") - 1)
+            warnings.warn(
+                "segment %s arrives supercritical at segment %s, which is supercritical "
+                "at its first node (nodes %d and %d). The trunk's first node is set by "
+                "the reach below it; the arriving flow does not set it, as it would in "
+                "such a junction. A known limit: the depth of that one node may be off "
+                "(30 %% in the case measured, docs/analysis-section-below/NOTES.md), and "
+                "the trunk recovers within a few tens of meters. Nothing else is changed."
+                % (self._segs[sj], self._segs[sm], int(j), m),
+                SupercriticalJunctionWarning, stacklevel=2)
 
     def _width(self, h, H, b, b_old, dt):
         """The width at the end of the step: held (``width="fixed"``), by the
