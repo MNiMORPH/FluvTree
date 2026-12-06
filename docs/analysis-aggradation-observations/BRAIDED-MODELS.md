@@ -271,6 +271,233 @@ Xi Q_c (h - H) / (b h) in FluvTree (exchange proportional to the channel's load 
 bed-to-bank relief). The proportionality to q_s (not to excess stress or water discharge) matches
 Wickert et al. (2013) mobility scaling (EXPERIMENTS.md E1).
 
+### M9. Murray and Paola (2003), original abstract: "Net aggradation resulting from a high sediment supply ... causes frequent avulsions that destroy vegetation locally, leading to the development of a multiple-channel pattern"; two stability diagrams (bank strength against growth time scale; amplitude and period of a fluctuating load) [ABSTRACT ONLY, via OpenAlex]
+
+Source: Murray, A. B., and Paola, C. (2003), Modelling the effect of vegetation on channel pattern in
+bedload rivers, Earth Surf. Process. Landforms 28, 131-143, doi:10.1002/esp.428. Abstract from the
+OpenAlex API (full text closed).
+
+What it says: "vegetation enhances bank resistance to erosion, causing the development of a single
+channel instead of a rapidly changing, multiple channel (braided) pattern. Net aggradation resulting
+from a high sediment supply, however, causes frequent avulsions that destroy vegetation locally,
+leading to the development of a multiple-channel pattern. A stability diagram representing
+multiple model runs predicts whether a river will exhibit single or multiple channels, based on
+plant-enhanced bank strength, and on the time scale of plant development relative to a time scale
+for change in unvegetated channels. A second stability diagram predicts the way in which the
+amplitude and period of a fluctuating imposed sediment load influence whether a single or
+multiple-channel pattern develops."
+
+Interpretation (mine): the most direct model statement on the question asked: in the cellular
+model a strong-banked single thread under oversupply does not stay single; it avulses and
+becomes multi-thread. The control is a ratio of time scales (bank healing against channel change),
+which in a 1-D model maps onto Xi (reworking) against a bank-strengthening rate. The diagrams
+themselves were not seen.
+
+### M10. Testing the Murray-Paola model against a flume braided river: "little resemblance" to the real evolution; the model "adopt[s] its own intrinsic scale" tied to the grid and to local bed slopes (Doeschl-Wilson and Ashmore 2005) [ABSTRACT ONLY, via OpenAlex]
+
+Source: Doeschl-Wilson, A. B., and Ashmore, P. E. (2005), Assessing a numerical cellular
+braided-stream model with a physical model, Earth Surf. Process. Landforms 30, doi:10.1002/esp.1146.
+
+What it says (abstract): the model "confirms the general inferences of Murray and Paola (1997)
+about model performance. However, the modelled evolution shows little resemblance to the real
+evolution of the small-scale laboratory river, although this depends to some extent on the
+coarseness of the grid used in the model relative to the scale of the topography. The model does
+not reproduce the bar-scale topography and dynamics ... Strong dependence of the modelled processes
+on local bed slopes and the tendency for the model to adopt its own intrinsic scale, rather than
+adapt to the scale of the pre-existing topography, appear to be the main causes". Improvement by
+representing the water surface; "hierarchical modelling promises greater success".
+
+Interpretation (mine): a named numerical artifact: braiding scale set by the grid in cellular
+models. It argues for treating thread number in FluvTree as a closure, not as an emergent count.
+
+### M11. Nicholas (2013) ESPL abstract: one morphodynamic model gives meandering, braided and anabranching channels by co-evolving river and floodplain [ABSTRACT ONLY here; full reading delegated, see M20+]
+
+Source: Nicholas, A. P. (2013), Modelling the continuum of river channel patterns, Earth Surf.
+Process. Landforms 38, 1187-1196, doi:10.1002/esp.3431. Abstract (OpenAlex): "a new morphodynamic
+model developed with the goal of simulating river and floodplain co-evolution within a general
+framework suitable for investigating diverse fluvial styles. Simulations illustrate the potential
+for representing meandering, braided and anabranching channels".
+
+### M12. Sun, Paola, Parker and Meakin (2002) fan-delta model: channels are sub-grid (width, depth, slope not resolved), at most one channel per cell, avulsion by a superelevation limit and a threshold flux to propagate a new channel [SECONDARY: CSDMS model page; paper NOT READ]
+
+Source: Sun, T., Paola, C., Parker, G., and Meakin, P. (2002), Fluvial fan deltas: Linking channel
+processes with large-scale morphodynamics, Water Resour. Res. 38(8), 1151, doi:10.1029/2001WR000284.
+NOT READ (AGU closed; no open copy found). CSDMS page https://csdms.colorado.edu/wiki/Model:Sun_fan-delta_model
+(READ): "Alluvial channel morphology is not explicitly modeled"; "channel width, depth, slope, and
+discharges of water and sediment are represented as sub-grid characteristics"; "Each cell contains
+at most one channel"; parameters include "the allowed channel superelevation above the surrounding
+topography before avulsion" and "the threshold sediment flux to propagate a new channel"; equations
+"fully described in Limaye et al. (2023)" (GRL 50, e2022GL102367; NOT READ). How the channelized
+fraction of the fan width is set in Sun et al. (2002) is NOT CONFIRMED.
+
+### M13. Statistical (Reynolds-averaged) braided-river transport: a gamma distribution of local Shields stress plus a constant mean-stress closure <theta> = 1.8 (sand) gives the transport coefficient; fluctuations raise total flux 2-4 times above mean-value prediction (Paola, Parker, Mohrig and Whipple 1999) [READ, OCR of local scan]
+
+Source: Paola, C., Parker, G., Mohrig, D. C., and Whipple, K. X. (1999), The influence of transport
+fluctuations on spatially averaged topography on a sandy, braided fluvial fan, in Harbaugh et al.
+(eds.), Numerical Experiments in Stratigraphy, SEPM Spec. Publ. 62, 211-218 (volume from the
+running heads, p. 212-216). Local scan, OCR'd in this session to scratchpad txt/paola1999_ocr.txt.
+
+What it says:
+- Problem (p. 212): in freely braiding rivers "The width is not only not known, it is not even
+  clear how it should be defined"; the problem needs mean-field equations and "some constraint that
+  allows specification of the total flow width".
+- Closure (p. 214-215): local Engelund-Hansen flux; local Shields stress tau* follows a gamma
+  distribution with shape parameter alpha ("a nondimensional measure of the inverse width of the
+  stress distribution", after Paola 1996 and Paola and Seal 1995), averaged over the joint PDF with
+  local grain size; total width set by "a constant-stress closure, <theta> = constant ... 1.8"
+  (from Parker et al. 1998, M5). Water: Q_w = W <q_w> = W(<u><h> + <u'h'>) with <u'h'> = gamma
+  <u><h>, a "Reynolds stress" analog; normal-flow momentum recovered for the mean.
+- Result (abstract): "for a highly active braided system ... the effect of the fluctuations in
+  sediment flux can increase total sediment flux by a factor of two to four relative to what would
+  be predicted from mean values alone." The model "predicts the fan topography well".
+- Active width (p. 215-216, Fig. 6): "there is no cutoff that defines a 'dominant' channel ... The
+  total water (and by implication sediment) transport per unit width declines smoothly from the most
+  active areas to zones of standing water." Statistics computed over the points carrying a fraction
+  P of discharge; P = 0.90 is "about 60% of the total wetted width", P = 0.99 "about 84%".
+- Ohau River (Mosley data): alpha = 1.14, gamma = 0.3 (p. 216). Stress variance fell downstream on
+  the fan, possibly because "the stress variance is controlled in part by the total sediment flux.
+  Local increases in sediment flux are known to lead to periods of more active bar formation and
+  channel migration (Ashmore, 1991); this should lead to a higher rate of formation of confluences,
+  which are the main source of positive local stress fluctuations."
+
+Interpretation (mine): this is the formal origin of alpha_sa in M5: for fixed MEAN stress,
+spreading the stress raises the mean flux because transport is convex in stress. It does not
+conflict with M6 (braided rivers less efficient): M6 compares a wide threshold belt with a deep
+channel at the same discharge, while M13 compares a braided belt with a flat bed at the same mean
+stress. For FluvTree, a belt of n threads at 1.2 tau_c each is M6; a belt whose threads have a
+spread of stress about a mean is M13; both multiply the transport coefficient by a factor set by
+braiding statistics. The suggestion that stress variance rises with sediment flux would make a
+belt more efficient under oversupply: a stabilizing feedback on aggradation (hypothesis).
+
+### M14. A 1-D diffusive model for a braided flume under supply change: cross-section-averaged Exner with q_s = F(Q, S, W), braided-equilibrium law q_s proportional to (q S)^1.6; braided transport depends smoothly on stream power so linearization works; aggradation built a flat central bar; degradation first incised one thread, which then widened and re-braided (Redolfi 2014, PhD thesis ch. 5) [READ]
+
+Source: Redolfi, M. (2014), Sediment transport and morphology of braided rivers: steady and unsteady
+regime, PhD thesis, University of Trento, doi:10.15168/11572_314279.1, open PDF
+https://iris.unitn.it/bitstream/11572/369068/1/Thesis_LR.pdf, chapter 5 "A diffusive 1D model for
+the morphological response to varying sediment supply", pp. 149-161.
+
+What it says:
+- p. 150: "a braided river has a supplementary way to adjust the sediment transport through the
+  variation of the network morphology. Indeed the bedload of a braided river is, for given hydraulic
+  conditions, highly dependent on the complexity of the network (Paola, 1996; Ferguson, 2003;
+  Bertoldi et al., 2009a); for this reason different transport rates are possible with the same
+  gradient ... Our hypothesis, based on experimental observations, is that this effect is only
+  temporary and the river eventually reaches the equilibrium conditions."
+- p. 150: "if the flow in a single-thread channel is close to the critical Shields stress condition
+  the bedload depends relatively strongly on slope variation. In the case of a braided river the
+  wide distribution of the Shields stress, as well as the variations of the active width cause a
+  more smooth dependence of the sediment transport with the stream power, which leads to a
+  significant transport even at low-flow conditions".
+- Equations (p. 151-152): q_s = sqrt(g Delta d_s^3) F(Q, S, W) (5.2); Exner d eta/dt - d q_s/dx = 0
+  (5.3, sign as printed); diffusion d eta/dt - k d^2 eta/dx^2 = 0 (5.4) with k = F_0 F_S
+  sqrt(g Delta d_s^3) / (S_0 (1 - p)), F_S = (S_0 / F_0) dF/dS (5.5); time scale T = L^2 / k (5.7).
+  Regression on 27 Trento equilibrium braided runs (Q 1.5-2.5 L/s, W 0.15-1.5 m): q_s proportional
+  to (q S)^gamma, gamma = 1.6, q = Q / W (5.9). Validity of the diffusive approximation
+  (Ribberink and van der Sande): (D / (S L)) (1 - Fr^2) << 1 (5.1).
+- Experiments (tables 5.1, 5.2; p. 157-160): equilibrium active width 39-41 cm of 92 cm wetted width.
+  Exp 1 (supply 2.5 -> 1.0 g/s): degradation "begin[s] with the incision of an approximately 30 cm
+  wide channel near the left bank; this single channel deepens and propagates downstream, leaving the
+  other channels completely dry ... After this initial phase a significant bank erosion causes a
+  widening of the channel, the development of new bifurcations and ultimately a fully braided
+  morphology"; time scale predicted T = 535 h for L = 23 m (5.23); profiles compared with the linear
+  solution in Fig. 5.5. Exp 2 (1.6 -> 2.5 g/s, S 0.85% -> about 1%): "deposition starting from the
+  upstream part of the flume which propagates downstream ... the deposition produces the formation of
+  a central bar with a relatively flat surface", a morphological non-equilibrium, not statistically
+  significant over the short affected area.
+
+Interpretation (mine): the most direct transferable closure for a braided belt in a 1-D model: treat
+the belt as one cross-section with a reach-scale law q_s = f(qS) (exponent 1.6 here, between
+Engelund-Hansen and a threshold law) and let the long profile diffuse. Note the asymmetry in the
+transient: under supply cut the belt first collapses to ONE incising thread (single-thread behavior
+near threshold), then widens and re-braids; under oversupply the aggradation is a front of flat
+central-bar deposition. The smoother dependence of braided transport on slope is the opposite of
+FluvTree's stiff near-threshold single channel, and it is the property that would let an aggrading
+belt carry an increased load with modest steepening (hypothesis).
+
+### M15. Single-thread bankfull-width predictors estimate the ACTIVE width of braided gravel rivers; active width stops growing at about W_bf however much room there is; braiding needs a corridor of about 2.5-3 W_bf (Bertoldi, Ashmore and Barlow 2026) [READ]
+
+Source: Bertoldi, W., Ashmore, P., and Barlow, V. (2026), Predicting the (active) width of gravel-bed
+braided rivers, Earth Surf. Process. Landforms 51(7), doi:10.1002/esp.70364. Open author copy
+https://iris.unitn.it/retrieve/37082551-57ff-4c48-ab5d-4c4972a42c90/Bertoldi2026_ESPL_Predicting-active-width.pdf
+(text extracted in this session).
+
+What it says:
+- Eq. (1), Parker et al. (2007) regime width: W_bf = 4.63 Q^0.4667 / (g^0.2333 d_50^0.1667);
+  "does not depend on channel slope and ... is only weakly dependent on grain size".
+- Sec. 3.1 (Garcia Lugo et al. 2015 flume runs, S = 0.01, d = 1 mm, flume width varied): "the
+  instantaneous bedload active width increased only up to a value approximately corresponding to
+  the single-thread bankfull width, and did not widen further, even when additional space was
+  available (Figure 1d-f)"; normalized active width "remained in the range 0.7-1 for most runs".
+  Wetted width departs from flume width only for normalized flume width above about 3. Fig. 3:
+  wetted/active width "larger than 1.5, with most points larger than 2, up to about 8 for very low
+  values of the dimensionless stream power" omega = Q S / (W_w sqrt(g Delta d_50^3)) (eq. 2).
+  "a minimum normalized flume width of approximately 2.5 is needed to allow for the formation of a
+  braided river."
+- Sec. 3.2 (Canterbury, NZ, >1000 widths): median width / W_bf "approximately 0.8-1.4 for single
+  thread, 2.7-3.8 for wandering and 5.6-7.6 for braiding"; reaches that changed braided to wandering
+  narrowed from 6.4 to 2.7 W_bf, wandering to single thread from 3.5 to 0.8.
+- Conclusions: "the active width does not increase when more lateral space is available ... the
+  corridor space able to sustain a braided morphology has to be at least three times the
+  single-thread bankfull width".
+
+Interpretation (mine): a closure that keeps FluvTree's own width law: the width law sets the ACTIVE
+width b (one threshold-like channel's worth); a separate belt width B is a state; the pattern follows
+from B / b: about 1 single thread, 2-4 wandering, 3 or more (median 6) braided. This matches
+Garcia Lugo et al. 2015 (EXPERIMENTS.md E6) and Ashmore, Bertoldi and Gardner 2011 (E5; T8). It also
+implies that a belt wider than b does not carry more bed load than one active channel: the extra
+width is storage (bars), which is where an exchange term acts.
+
+### M16. Delft3D gravel river (Arc River scale) from different initial widths: supply at or above capacity keeps every run in "aggradation/widening" and braided; supply below capacity gives narrower, incised single threads; active width converges whatever the braid-belt width (Paudel, Singh, Crosato and Franca 2022) [READ]
+
+Source: Paudel, S., Singh, U., Crosato, A., and Franca, M. J. (2022), Effects of initial and
+boundary conditions on gravel-bed river morphology, Adv. Water Resour. 166, 104256,
+doi:10.1016/j.advwatres.2022.104256. Green open access copy, TU Delft repository
+(https://repository.tudelft.nl/record/uuid:c4fa24c1-8fbf-448a-9bc1-d83186d2517c), text extracted.
+
+What it says:
+- Model (Sec. 2.2): Delft3D, cells 5 m x 2.5 m (finer across "to better represent bank erosion"),
+  Wong-Parker transport q_s = 4.93 sqrt(Delta g D_50^3) (theta - theta_cr)^1.6, theta_cr = 0.047
+  (eq. 1); transverse bed-slope effect after Ikeda (1982): q_n = |q_s| A_bn sqrt(theta_cr / theta)
+  dz_b/dn, A_bn "a calibration coefficient" (eq. 2); spiral flow by Struiksma et al. (1985); bank
+  erosion by the dry-cell/wet-cell rule: a fraction (0.8 here) of bed erosion computed in a wet
+  margin cell is assigned to the adjacent dry cell, wet/dry threshold depth 10 cm; Morfac 5.
+- Abstract: "The active width of braided systems and the width of single-thread channels do not
+  depend on the starting condition. They depend on sediment input rather than on discharge
+  variability. Different initial widths result in different final bed levels."
+- Table 3, Sec. 4.2: runs without supply, or with finer supply below capacity, end "single-thread";
+  runs with supply at or above the initial capacity end braided. "If the sediment input is larger than
+  the average transport capacity of the flow (Fig. 9a and 9b), the channels remain always in the
+  aggradation/widening phase, with narrower channels experiencing more relative width and bed level
+  changes. The narrowest initial channel ... presents the highest aggradation. The amount of relative
+  aggradation and widening increases with sediment input". Active width (Fig. 8): "the active widths
+  tend to stabilize and converge to a similar value". The narrowest start (10 m) aggraded until
+  "overbank flow and channel excavation through the alluvial corridor ... producing the widest braid
+  belt"; one such case went to sheet flow and then "concentrated into a single channel (Pitlick et
+  al., 2013)".
+- Sec. 5.1: narrow starts had high capacity and bank erosion, "rapid widening and channel aggradation
+  due to the sediment input from bank erosion"; "Migrating alternate bars appeared after reaching the
+  critical width-to-depth ratio for bar formation ... Further channel widening led to multiple bar
+  formation resulting in a braided system".
+
+Interpretation (mine): the 2-D physics-based version of what GRLP assumes and FluvTree is trying to
+get: oversupply gives monotonic aggradation AND widening, never narrowing, once banks are erodible
+(here by a fixed fraction of near-bank bed erosion, a bank rule of the same kind as the lateral
+coefficients in M1, M4, M8). The narrowing-to-death in FluvTree has no counterpart in these runs.
+Note the two widths: active width converges (set by flow and supply), belt width depends on history.
+
+### M17. Floodplain as storage reservoirs exchanged by migration: equilibrium when overbank deposition balances removal by migration (Lauer and Parker 2008) [ABSTRACT ONLY, via OpenAlex]
+
+Source: Lauer, J. W., and Parker, G. (2008), Modeling framework for sediment deposition, storage,
+and evacuation in the floodplain of a meandering river: Theory, Water Resour. Res. 44, W04425,
+doi:10.1029/2006WR005528. Abstract: "The floodplain is represented as a series of sediment storage
+reservoirs ... Independent models for floodplain sediment deposition and for subsequent removal of
+sediment by lateral channel migration allow the volume of sediment stored in the floodplain (and the
+associated average floodplain elevation) to change over time and down the valley ... The channel bed
+elevation of the system is assumed to be fixed ... the channel evolves toward a state of geomorphic
+equilibrium where the volume of sediment added to the floodplain by overbank deposition just balances
+the volume removed by channel migration." See MODELS.md item 7 (MAST-1D) for its successor with a
+mobile bed and an avulsion rule.
+
 ## Sources checked (log, including dead ends)
 
 - READ (local): Murray and Paola 1997; Murray et al. 2008.
@@ -281,3 +508,9 @@ Wickert et al. (2013) mobility scaling (EXPERIMENTS.md E1).
 - READ (local, OCR in this session, pp. 1-10 of 18): Paola, Heller and Angevine 1992.
 - READ (local): Jerolmack and Paola 2007 (sections 2.1-2.2).
 - READ (local): Liang, Voller and Paola 2015 (Part 1). Liang 2013 thesis and Liang et al. 2015 Part 2 present locally, not read.
+- ABSTRACT ONLY (OpenAlex API): Murray and Paola 2003; Doeschl-Wilson and Ashmore 2005; Nicholas 2013 ESPL. OpenAlex has no abstract and no open copy for Thomas and Nicholas 2002 (doi:10.1016/S0169-555X(01)00128-3), Thomas, Nicholas and Quine 2007 (doi:10.1016/j.geomorph.2006.10.025), Nicholas 2000 (doi:10.1016/S0169-555X(00)00050-7), Murray and Paola 1994 (doi:10.1038/371054a0): NOT READ. Paola 1996 'Incoherent structure' (book chapter): NOT READ.
+- Sun et al. 2002: web search found no open full text; CSDMS model page READ. Langston and Tucker 2018 (ESurf 6, 1-27) found: bedrock lateral erosion, judged off-topic, not read.
+- READ (local, OCR in this session): Paola, Parker, Mohrig and Whipple 1999.
+- READ (web, open PDF): Redolfi 2014 PhD thesis, ch. 5 (pp. 149-161); other chapters not read. Downloads blocked (Wiley pdfdirect returned an HTML page): Redolfi, Tubino, Bertoldi and Brasington 2016 WRR (ABSTRACT ONLY via OpenAlex: reach-scale elevation distribution gives a 'synthetic channel' and estimates of the shear stress distribution and bed-load flux; U-shaped for single-thread, Y-shaped for multithread); Bertoldi, Ashmore and Barlow 2026 ESPL (ABSTRACT ONLY, see M15). Durham repository copy of Ferguson 2003 returned HTML.
+- READ (web, open author copy at iris.unitn.it): Bertoldi, Ashmore and Barlow 2026 ESPL (Wiley full text 403).
+- READ (web, TU Delft green OA): Paudel, Singh, Crosato and Franca 2022. ABSTRACT ONLY (OpenAlex): Lauer and Parker 2008 (Theory).
