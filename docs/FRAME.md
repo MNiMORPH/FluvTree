@@ -344,8 +344,8 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       short (the long step hides it). Its hypothesis, untested: a bankfull held channel has no
       margin; any rise of the bed sends flow over the banks and the disturbance grows. AW's
       prediction ("it will error out") held for deposition. Suite 674 passed; `--width fixed` 545.
-      WITH AW: what the static-width phase should be able to do under ANY aggradation, given
-      this; the supercritical tributary.
+      AW (2026-12-06): "It is acceptable." A held channel at bankfull that cannot aggrade is the
+      accepted limit of the static-width phase. WITH AW: the supercritical tributary.
     - **JUMP RERUN AND THE "FILLING" ERROR (2026-12-06; held width).** Sonnet agent's rerun merged
       (`docs/analysis-floor-mobile-bed/JUMP-RERUN.md`; ITS numbers): the jump with 1-m banks ends in
       `ChannelFilledError` in 4 of 6 runs; with defaults on 100- and 10-m nodes it stopped with "does
