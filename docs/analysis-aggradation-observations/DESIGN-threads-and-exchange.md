@@ -310,3 +310,14 @@ AW (2026-12-06) on the wording of the cross-stream fluxes: what these notes and 
 "gravity" is gravity AND fluid stress: grains set in motion by the fluid stress, deflected down the
 cross slope by gravity (the term - G q_x dz/dy is proportional to the stress-driven flux q_x). Read
 "gravity" so wherever it stands above.
+
+## IMPORTANT (AW, 2026-12-07: "Save this as an important piece of information.")
+
+On the scanned threads the margin by the lateral balance (outward diffusion of bed load at least
+the inward gravity term) and the margin by the threshold of motion are the same place within the
+scan's resolution: threshold depth 0.167 mm (1.2 D); the balance cells 0.013 mm deeper (quartiles
+0.008 to 0.018 mm; about 8 % above threshold in stress), 0.5 mm across the bed from the threshold
+line (pixel 1 mm; wetted width 137 mm); diffusion at least the gravity term over 0.6 % of the
+transporting width. `docs/analysis-bank-balance/cross_stream.py` and `.out`. Also kept in the
+memory note `margin-diffusion-equals-threshold`. Limits: depths computed from a stage, not
+measured; scan not shown to be at equilibrium; 1-cm smoothing; the decay height an agent's reading.
