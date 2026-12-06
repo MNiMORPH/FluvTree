@@ -1,3 +1,30 @@
+# HANDOFF (2026-12-06, evening): READ THIS FIRST
+
+Fable weekly usage is nearly spent; another model (Opus) may carry on. Everything needed is here
+and in git; nothing lives only in the conversation.
+
+- WORKTREE AND BRANCH: `~/models/FluvTree-backwater`, branch `feature/dynamic-width`, local, NOT
+  pushed. `~/models/FluvTree` is FROZEN (branch `feature/valley-wall-width`): never switch or edit.
+  Other worktrees (`FluvTree-junctions`, `-small-discharge`, `-floor-mobile`, `-scaled-depth`,
+  `-jump-rerun`, `-mobile-y`) are merged and can be ignored; not deleted (AW has not said to).
+- TESTS: `/home/awickert/anaconda3/bin/python tests/run_tests.py` (675 passed, about 150 s);
+  `--width fixed` (static width, about 45 s); `--width dynamic`.
+- RULES: `~/.claude/CLAUDE.md` (no push, tag, release or issue closing without AW's word in the
+  current message; granular local commits; American English; never em-dashes; numbers pasted from
+  runs; agents' numbers called the agents'), and the memory notes in
+  `~/.claude/projects/-home-awickert-models-FluvTree/memory/` (brief answers; one step per turn; do
+  not grow a list he is closing; name the width mode of every case).
+- PHASE: static width is CLOSED by AW. Work is on DYNAMIC width: "what needs to be done,
+  fundamentally, in order to have runs that run".
+- THE LIVE THREAD: `docs/analysis-aggradation-observations/DESIGN-threads-and-exchange.md` (the
+  whole state of the design discussion, the measurements behind it, and the next actions).
+- OUT: Opus agent a4cad5a0b4f9c2c3e, writing `docs/analysis-aggradation-observations/THREADS.md`
+  (thread count, exchange against braiding, gravel over banks). When it reports: commit the file,
+  relay it to AW as the agent's reading, and give him the limiting width-to-depth ratio it found.
+- WAITING ON AW: whether to build the exchange that grows with the number of threads,
+  Xi_eff = 1 - (1 - Xi)^n, and from what the number of threads is taken.
+- The entries below are the running record, newest first after this section.
+
 # FRAME: where the FluvTree width, backwater and evolving-channel work stands
 
 Written 2026-11-27 before a context compaction. Read this first, then verify every structural fact below with git
