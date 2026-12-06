@@ -1,0 +1,14 @@
+WIDTHS READ FROM FIGURE 6 (not measured). Definitions in docstring.
+panel e frame centers L R T B: [np.float64(768.5), np.float64(1286.5), np.float64(2104.0), np.float64(2346.5)]
+Ctrl_2   frame L=127.5 R=646.0 T=655.0 B=897.5; 0 min at 127.4 px, 0.6917 px/min; 0 cm at 897.6 px, 3.4640 px/cm
+IQw      frame L=777.5 R=1295.5 T=656.5 B=897.5; 0 min at 777.4 px, 0.6910 px/min; 0 cm at 897.6 px, 3.4426 px/cm
+DQw_IQw  frame L=1428.0 R=1946.5 T=657.0 B=898.5; 0 min at 1427.9 px, 0.6917 px/min; 0 cm at 898.6 px, 3.4497 px/cm
+DQs      frame L=124.0 R=642.5 T=2105.0 B=2347.5; 0 min at 123.9 px, 0.6917 px/min; 0 cm at 2347.6 px, 3.4640 px/cm
+IQs_DQs  frame L=768.5 R=1286.5 T=2104.0 B=2346.5; 0 min at 768.4 px, 0.6910 px/min; 0 cm at 2346.6 px, 3.4640 px/cm
+BLF      frame L=1424.5 R=1942.5 T=2102.5 B=2345.5; 0 min at 1424.4 px, 0.6910 px/min; 0 cm at 2345.6 px, 3.4711 px/cm
+wrote /home/awickert/models/FluvTree-backwater/docs/analysis-tofelde-2019/fig6_widths_10min.csv
+CHECK panel e vs fig6e_width_10min.csv: max |diff| = 0.05 cm, mean |diff| = 0.026 cm over 72 bins
+CHECK against paper text (approximate values in the text):
+  IQw: 'narrowing from ~35 to ~15 cm': 220-240 35.9, 250-270 16.8
+  DQw_IQw: 'widen from about 25 to about 45 cm': 220-240 29.3, 460-480 45.7
+  Ctrl_2: 'varied slowly between ca. 20 and 35 cm' (after 240): min 22.5, max 36.8
