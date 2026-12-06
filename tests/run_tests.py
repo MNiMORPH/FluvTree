@@ -8,6 +8,12 @@ Run the tests, or a named subset of them, in parallel.
     python tests/run_tests.py --list          # the subsets and their files
     python tests/run_tests.py quick -j 4      # four workers (default: 8)
     python tests/run_tests.py tests/test_width.py   # files by path, as well
+    python tests/run_tests.py --width fixed   # one width mode of the evolving channel
+    python tests/run_tests.py flow --width dynamic  # a subset, in one mode
+
+``--width fixed`` leaves out the tests that run the width on its law alone,
+``--width dynamic`` those that run a held width alone; tests that build no
+evolving channel run under either (tests/conftest.py, tests/width_modes.json).
 
 It needs pytest alone. Files run whole, one to a worker, except those named
 in SLOW, whose tests are run one to a worker so that the longest of them, and
@@ -100,16 +106,19 @@ def _env():
     return env
 
 
+WIDTH = []        # ["--width", mode] where one mode is asked for
+
+
 def _tests_of(path):
     """The node ids of the tests of a file."""
-    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", path],
+    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", path] + WIDTH,
                          cwd=ROOT, env=_env(), capture_output=True, text=True).stdout
     return [line.strip() for line in out.splitlines() if "::" in line]
 
 
 def _run(job):
     t0 = time.time()
-    p = subprocess.run([sys.executable, "-m", "pytest", "-q", job], cwd=ROOT, env=_env(),
+    p = subprocess.run([sys.executable, "-m", "pytest", "-q", job] + WIDTH, cwd=ROOT, env=_env(),
                        capture_output=True, text=True)
     return job, p.returncode, time.time() - t0, p.stdout + p.stderr
 
@@ -127,7 +136,11 @@ def main():
     ap.add_argument("what", nargs="*", default=["all"], help="subsets, or test files by path")
     ap.add_argument("-j", type=int, default=8, help="workers (default 8)")
     ap.add_argument("--list", action="store_true", help="print the subsets and their files")
+    ap.add_argument("--width", choices=("fixed", "dynamic"),
+                    help="one width mode of the evolving channel (see above)")
     a = ap.parse_args()
+    if a.width:
+        WIDTH[:] = ["--width", a.width]
     files = _all_files()
     if a.list:
         for name, (why, pick) in SUBSETS.items():
@@ -159,13 +172,13 @@ def main():
             failed += _count(text, "failed") + _count(text, "error") + _count(text, "errors")
             other += _count(text, "skipped") + _count(text, "xfailed")
             slowest.append((dt, job))
-            if code != 0:
+            if code not in (0, 5):                 # 5: every test of the job left out
                 bad.append((job, text))
     for job, text in bad:
         print("=" * 30, job, "\n" + text)
     slowest.sort(reverse=True)
     print("%s: %d passed, %d failed, %d skipped or expected to fail, in %.0f s (%d files, %d jobs, %d workers)"
-          % (" ".join(a.what), passed, failed, other, time.time() - t0, len(chosen), len(jobs), a.j))
+          % (" ".join(a.what) + (" (width %s)" % a.width if a.width else ""), passed, failed, other, time.time() - t0, len(chosen), len(jobs), a.j))
     print("longest: " + "; ".join("%.0f s %s" % (dt, job.split("/")[-1]) for dt, job in slowest[:3]))
     return 1 if bad else 0
 
