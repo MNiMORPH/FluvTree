@@ -1,0 +1,75 @@
+# Design thread: an aggrading channel that widens, with its banks keeping pace
+
+STATUS: IN DISCUSSION with AW (2026-12-06). Nothing here is built. Dynamic width.
+
+## Where it stands, in one place
+
+Measured (docs/analysis-floor-mobile-bed/NOTES.md, last section; docs/analysis-ray-isovel/NOTES.md):
+- The aggrading cobble river (docs/analysis-floor-mobile-bed/steep_cases.py, "dynamic", "uniform";
+  run with agg_diag.py) fills, narrows and loses its channel at the case's Xi = 0.1. A rise of the
+  bed against its banks of 1 cm gives a width rate of -33,900 m/yr; 5 cm takes the channel's load to
+  0.355, 10 cm to zero (water over the banks lowers the energy slope; the bed is at 1.2 of critical).
+- The same case runs in one part per step, aggrades, steepens and widens (368 to 443 m, depth 0.739
+  to 0.627 m, banks at the depth), as GRLP does, where Xi exceeds about the fractional oversupply:
+  supply 1.25: Xi 0.2 fails, 0.3 runs; supply 1.5: Xi 0.4 fails, 0.6 runs.
+- The exchange term is X = Xi Qc (h - H) / (b h) per unit length: a relaxation of the bank height H
+  towards the depth h at the rate Xi Qc / (b h), AW's mobility (Wickert et al. 2013): a channel that
+  moves sideways resets the surface it crosses to its bar tops.
+- Field Xi of single-thread rivers: 0.004 to 0.15 (memory note field-xi-values).
+
+AW's reading and decisions (2026-12-06):
+- GRLP aggrades, steepens and so widens; the dynamic model must do the same. GRLP holds three
+  things at once: width at threshold, banks at the flow's depth, deposit spread over the valley.
+- "channel" and "floodplain" is a binary rule of his own that he would rather not have.
+- For stability the slope must rise faster than the depth falls (stress = depth times slope).
+- Xi has an absolute maximum of 1.
+- Asked for: a physically principled argument for Xi against the number of threads; reasoning on
+  how threads form; whether grains leaving over the banks can be based on bank height over grain
+  size (H / D); where diffusing sediment enters and settles and whether it helps keep channels;
+  avulsion; a floodplain that organizes itself as a braided channel.
+- Multiple grain sizes: not needed for this (fines do raise floodplain aggradation). Several flood
+  stages and the strip relief as a state (terraces): later.
+
+## Xi against the number of threads (my derivation, for AW)
+
+One thread of width b1 carrying the load Q1 exchanges the fraction Xi of it with its banks for every
+width b1 that the load travels: per unit length, Xi Q1 / b1. A belt of total width b in n like
+threads has b1 = b / n and Q1 = Qc / n, so each thread exchanges Xi (Qc / n) / (b / n) = Xi Qc / b per
+unit length and the belt n times that: the belt's load meets a bank n times as often.
+Capped as a fraction must be: over one belt width b of travel the load passes n thread widths, and
+at each the fraction Xi of what has not yet exchanged does, so the fraction left is (1 - Xi)^n:
+
+    Xi_eff = 1 - (1 - Xi)^n      (n Xi for small n Xi; never above 1; n = 1 gives Xi; smooth in n)
+
+Check against the sweep: the cobble case needs Xi_eff > 0.25 at supply 1.25 and > 0.5 at 1.5. With
+Xi = 0.1 that is n > 2.7 and n > 6.6 threads.
+
+## How many threads (candidate; the number is NOT yet sourced)
+
+The width law gives the belt's total width b (threads together) and the depth h of a thread. A
+single thread has a largest width-to-depth ratio A beyond which it splits (bar theory: a critical
+aspect ratio; Métivier et al. 2017: a limit width). Candidate: n = max(1, (b / h) / A), made smooth,
+for example n = (1 + ((b / h) / A)^p)^(1/p). The cobble case has b / h = 500. An Opus agent
+(a4cad5a0b4f9c2c3e) is looking up A, the bar-mode predictors and what is known of exchange against
+braiding intensity: THREADS.md in this directory when it reports.
+
+As the reach aggrades and steepens the belt widens and shallows (b / h rises), n rises, the
+exchange rises, and the banks keep pace: no switch.
+
+## Other ideas on the table, not developed
+
+- Grains over the banks by H / D (AW): the bed-load layer is a few grains thick; the cobble case has
+  H / D = 0.74 / 0.3 = 2.5, the gravel test rivers about 20. A second route for exchange where banks
+  are a few grains high. Needs hop heights near threshold (in the agent's brief).
+- The floodplain as a braided channel (AW; my earlier suggestion of the same kind): water over the
+  floodplain carried in self-formed threads at threshold (GRLP's law, load as discharge times slope)
+  and not as a sheet over its whole width. A filled channel then hands its water to threads on the
+  floodplain: avulsion in the reach's mean, and "channel" and "floodplain" become two belts at two
+  levels.
+- The strip relief as a state (second form): terraces and feedbacks; several flood stages: margin.
+
+## Next actions
+
+1. Bring AW the derivation above (done in conversation 2026-12-06) and the agent's numbers.
+2. On his word: build Xi_eff(n) as an option, try the cobble case at Xi = 0.1, check the survival
+   rule, then compare with Tofelde et al. 2019 (supply x2: width +83 %, slope +11 %, agent's reading).
