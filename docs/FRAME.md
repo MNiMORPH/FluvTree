@@ -334,6 +334,18 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **PARTS LIMIT; PROPER MOBILE CONFLUENCE (2026-12-06; held width).** `max_parts=100` (AW asked
+      for a default from cost, user-set) and `StepStalledError` (d38de0e): mine, of the suite's 1,711
+      steps 96 % take one part, the most is 18. Opus agent's mobile confluence merged
+      (`docs/analysis-mobile-confluence-held/NOTES.md`, `tests/test_mobile_confluence_held.py`; ITS
+      numbers): equilibrium holds (thalweg change 0) and supply x0.9 degrades in one part per step
+      on 1000, 100 and 10 m (100 against 10 m: 0.0006 to 0.0020 m); EVERY perturbation that deposits
+      fills a head: supply x2 and trunk below threshold in all runs, supply x1.1 once the step is
+      short (the long step hides it). Its hypothesis, untested: a bankfull held channel has no
+      margin; any rise of the bed sends flow over the banks and the disturbance grows. AW's
+      prediction ("it will error out") held for deposition. Suite 674 passed; `--width fixed` 545.
+      WITH AW: what the static-width phase should be able to do under ANY aggradation, given
+      this; the supercritical tributary.
     - **JUMP RERUN AND THE "FILLING" ERROR (2026-12-06; held width).** Sonnet agent's rerun merged
       (`docs/analysis-floor-mobile-bed/JUMP-RERUN.md`; ITS numbers): the jump with 1-m banks ends in
       `ChannelFilledError` in 4 of 6 runs; with defaults on 100- and 10-m nodes it stopped with "does
