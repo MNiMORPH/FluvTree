@@ -334,6 +334,21 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **OBSERVATIONS OF AGGRADATION (2026-12-06; two Opus agents; THEIR readings, not checked by
+      me).** `docs/analysis-aggradation-observations/FIELD.md`, `EXPERIMENTS.md`. AW's picture
+      (deposition first and strongly along the banks, narrowing that keeps pace, depth kept, then
+      braiding) put to the record: SUPPORTED: bar tops build to the water surface; the floodplain
+      rises with the bed (gravel by competent overbank flow: Chehalis); the braided end state;
+      mobility as sediment flux over section, inversely with bank height. CONTRADICTED for
+      noncohesive gravel under real excess: the thalweg and whole active bed fill first (Redwood
+      Creek; Madej et al. 2009 flume), banks get lower, the channel WIDENS by bank erosion (Pine
+      Creek 35 to 75 m; Tofelde et al. 2019: supply x2 gave width +83 %, slope +11 %); narrowing
+      with depth kept only with strong (vegetated) banks or suspended load. Slope rises far less
+      than a fixed geometry predicts. TEST DATA: Tofelde 2019 (SEAD doi:10.26009/s0ZYPUYN), Johannot
+      and Recking 2026 (doi:10.57745/QM4ZOO), Eslami and Radice 2025 (Zenodo 14883164: 1-D
+      aggradation at 1.55 to 3.2 of capacity), Redwood Creek sections, Elwha, Chehalis lidar.
+      NOTE: this also bears on the static-width decision (gravel does reach the floodplain by
+      overbank flow); AW accepted that limit, not reopened by me. NEXT: AW's direction.
     - **DYNAMIC WIDTH: LOCALIZED BED CHANGE (2026-12-06, design dialogue with AW).** AW's picture of
       oversupply: bars, threads, a broad shallow steep braided planform that still passes sediment;
       he asks for "a smooth, mass-conserving, and geomorphically consistent way". His idea: the
