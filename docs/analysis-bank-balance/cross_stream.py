@@ -27,7 +27,8 @@ PER SECTION, in this order:
    to a strip equals the downstream flux through it, L = q_x / |dq_y/dy| [m];
    and the places where the net input is zero (dq_y/dy = 0), given as local
    depth over the section's greatest depth.
-Printed: medians over the sections, by band of relative depth h / h_max.
+Printed: medians over the sections, by band of relative depth h / h_max; and
+where, cell by cell, the diffusion flux is at least the gravity flux.
 Run: python cross_stream.py
 """
 import numpy as np
@@ -60,6 +61,7 @@ def qx_of(h):
 bands = [(0.0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.01)]
 out = {G: {b: [] for b in bands} for G in (0.25, 0.88)}
 zero_at, totals = {0.25: [], 0.88: []}, []
+balance = []
 for xs in np.arange(X0, X1 + 1e-9, DXS):
     j = int(np.argmin(np.abs(x - xs)))
     zs = z[iy, j]
@@ -98,6 +100,11 @@ for xs in np.arange(X0, X1 + 1e-9, DXS):
             if m.any():
                 out[G][b].append((np.median(qx[m]), np.median(np.abs(qd[m])), np.median(np.abs(qg[m])),
                                   np.median(net[m]), np.median(L[m]), np.mean(net[m] > 0), np.median(th[m])))
+        if G == 0.25:                               # where diffusion is at least the gravity term
+            m = qx > 0
+            hold = m & (np.abs(qd) >= np.abs(qg))
+            balance.append((hold.sum() / m.sum(), np.median(rel[hold]) if hold.any() else np.nan,
+                            np.median(np.abs(dz[hold])) if hold.any() else np.nan, np.median(np.abs(dz[m]))))
         s = np.sign(net[qx > 0])
         zero_at[G] += list(rel[qx > 0][1:][s[1:] != s[:-1]])
         if G == 0.25:
@@ -119,3 +126,10 @@ for G in (0.25, 0.88):
     print("places of no net cross-stream input: %d over the sections; their h / h_max quartiles %.2f %.2f %.2f" % (
         len(zc), *np.percentile(zc, [25, 50, 75])))
 print("\ngravity over diffusion, greatest values per section (G 0.25): median %.0f" % np.median(T[:, 3] / T[:, 4]))
+
+B = np.array(balance)
+print("\nWhere the diffusion flux (outward) is at least the gravity flux (inward), cell by cell (the ratio of the two does not")
+print("depend on G): share of the transporting width, median over sections %.3f; those cells lie at h / h_max %.2f (median);" % (
+    np.nanmedian(B[:, 0]), np.nanmedian(B[:, 1])))
+print("their cross slope |dz/dy| is %.4f (median) against %.4f over the whole transporting width." % (
+    np.nanmedian(B[:, 2]), np.nanmedian(B[:, 3])))
