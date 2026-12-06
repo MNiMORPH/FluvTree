@@ -194,8 +194,10 @@ def _flowing(dry, value, limit):
 
 class ChannelFilledError(RuntimeError):
     """A held channel (``width="fixed"``) has filled with bed material to the
-    level of its floodplain: a known limit of the held-width channel with one
-    grain size. The state on the network is that of the moment it filled."""
+    level of its floodplain, or is filling where the solve has stopped
+    converging: a known limit of the held-width channel with one grain size.
+    The state on the network is that of the moment it filled, or of the last
+    part that converged."""
 
 
 def _state_field(name, kind=float, optional=False):
@@ -2944,26 +2946,39 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.h = h
             self.last_flow_solves += 1
 
-    def _channel_filled(self, j, t):
+    def _channel_filled(self, j, t, rate=None):
         """The error for a held channel that has filled at node ``j``, ``t``
         seconds into the step (AW, 2026-12-06: a known limit, to be said
-        plainly, with what changes it)."""
+        plainly, with what changes it); with ``rate`` [m/s], for one that is
+        filling at that rate where the solve has stopped converging."""
         si = int(np.searchsorted(self._starts, j, side="right") - 1)
+        H = float(self.z_f[j] - self.z_t[j])
         sec = self._section(self.h, np.maximum(self.z_f - self.z_t, 0.0), self.b)
+        where = "node %d (segment %s, its node %d)" % (j, self._segs[si], j - int(self._starts[si]))
+        yr = 3.15576e7
+        if rate is None:
+            what = ("a held channel (width=\"fixed\") has filled with bed material at %s, "
+                    "%.3g yr into the step: its banks are lower than 0.1 mm, and its load "
+                    "there is %.3g m3/s." % (where, t / yr, float(sec["Qc"][j])))
+            state = "The state on the network is that of the moment it filled."
+        else:
+            what = ("a held channel (width=\"fixed\") is filling with bed material at %s, "
+                    "and the solve no longer converges at any length of step, %.3g yr into "
+                    "the step: its banks are %.3g m high and fell at %.3g m/yr over the "
+                    "last part, at which they are gone in %.3g yr; its load there is "
+                    "%.3g m3/s." % (where, t / yr, H, rate * yr, H / rate / yr,
+                                    float(sec["Qc"][j])))
+            state = "The state on the network is that of the last part that converged."
         return ChannelFilledError(
-            "a held channel (width=\"fixed\") has filled with bed material at node %d "
-            "(segment %s, its node %d), %.3g yr into the step: its banks are lower than "
-            "0.1 mm, and its load there is %.3g m3/s. This is a known limit of the "
+            what + " This is a known limit of the "
             "held-width channel with one grain size, not a fault of the solve: where the "
             "bed is below its threshold of motion, or more load arrives than the channel "
             "carries, the channel fills, the flow leaves it for the floodplain, and it "
             "carries still less; bed load does not leave with the water, and a held "
-            "channel can neither widen nor move. The state on the network is that of "
-            "the moment it filled. What changes it: a discharge, width or slope at which "
+            "channel can neither widen nor move. " + state + " What changes it: a "
+            "discharge, width or slope at which "
             "the bed moves along the whole river (Shields number above critical); a "
-            "smaller supply; or the width on its law (width=\"dynamic\")."
-            % (j, self._segs[si], j - int(self._starts[si]), t / 3.15576e7,
-               float(sec["Qc"][j])))
+            "smaller supply; or the width on its law (width=\"dynamic\").")
 
     def _march(self, dt, tol, max_iter):
         """One step of length ``dt`` with each cell's state (a channel, or none)
@@ -3049,6 +3064,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                 H0[fills] / self._fill_rate[fills])))
                     part = max(short, dt * 2.0 ** -25)
                     continue
+                if self.width == "fixed" and self._fill_rate is not None:
+                    # a held channel on its way to filling (the forecast kept
+                    # from the last part that converged: gone before the step
+                    # ends) is the known limit, and is said so; any other
+                    # failure keeps its own message below
+                    going = ~self._closed & (self._fill_rate > 0)
+                    going &= H0 < self._fill_rate * left
+                    if going.any():
+                        j = int(np.flatnonzero(going)[np.argmin(
+                            (H0 / np.where(going, self._fill_rate, 1.0))[going])])
+                        raise self._channel_filled(j, float(dt - left),
+                                                   rate=float(self._fill_rate[j]))
                 fast = self._supercritical()
                 if fast.any():
                     raise RuntimeError(

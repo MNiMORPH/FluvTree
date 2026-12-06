@@ -59,3 +59,45 @@ def test_a_held_channel_whose_bed_moves_runs_on():
         warnings.simplefilter("ignore")
         s.evolve(1, 20 * YR)
     assert np.all(s.z_f - s.z_t > 0.5)
+
+
+def _failing(s):
+    """Solver ``s`` with a solve that never converges and changes nothing."""
+    def newton(dt, tol, max_iter):
+        return s.z_t.copy(), s.z_f.copy(), s.h.copy(), s.b.copy(), False, 1.0
+    s._newton = newton
+    return s
+
+
+def test_a_solve_that_fails_while_a_held_channel_fills_is_said_to_be_that():
+    """Where no length of step converges and the forecast kept from the last
+    part that converged has a held channel's banks gone before the step
+    ends, the error is the known limit in its "filling" form, and names the
+    node that fills first."""
+    s = _failing(_held())
+    H = s.z_f - s.z_t
+    rate = np.zeros(s._n)
+    rate[3] = H[3] / (5 * YR)                         # gone in 5 yr of a 20-yr step
+    rate[7] = H[7] / (2 * YR)                         # gone in 2 yr: the first
+    s._fill_rate = rate
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with pytest.raises(ChannelFilledError) as stop:
+            s.evolve(1, 20 * YR)
+    assert "is filling" in str(stop.value) and "node 7 " in str(stop.value)
+    assert "gone in 2 yr" in str(stop.value)
+
+
+def test_a_solve_that_fails_with_no_channel_filling_keeps_its_own_message():
+    """The same failure with banks that last beyond the step (gone in 30 yr
+    of a 20-yr step) is not called a filling channel: here the flow is given
+    as supercritical, and the error is that one."""
+    s = _failing(_held())
+    s._fill_rate = (s.z_f - s.z_t) / (30 * YR)
+    s._supercritical = lambda: np.ones(s._n, bool)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with pytest.raises(RuntimeError) as stop:
+            s.evolve(1, 20 * YR)
+    assert not isinstance(stop.value, ChannelFilledError)
+    assert "supercritical" in str(stop.value)
