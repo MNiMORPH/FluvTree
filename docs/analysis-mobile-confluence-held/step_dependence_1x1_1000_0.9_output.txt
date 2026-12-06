@@ -1,0 +1,14 @@
+
+Does the outcome of a raised supply (mobile_confluence.py's case, energy
+junction, defaults) depend on the length of the step? The same 1 yr is taken
+in steps of 1, 0.5, 0.25, 0.1 and 0.05 yr (each under a hard limit of 300 s,
+signal.alarm), and then 10 yr in steps of 1 and of 0.1 yr. Printed per run:
+how it ended, steps done, parts, failed solves, the thalweg change [m] at
+the node nearest x = 0, 100, 1500 m of tributary 1 and 2100 m of the trunk,
+and the least bank height [m] with its segment and x.
+Run: PYTHONPATH=src python docs/analysis-mobile-confluence-held/step_dependence.py RATIO DX FACTOR [TOTAL:DT ...]
+(the optional pairs replace the list of runs above).
+
+case 1:1 dx 1000, supply of tributary 1 x 0.9
+10 yr in steps of 1.000 yr: 10/10 steps, parts 10, fail 0 | dzt -0.1854 -0.1854 -0.1107 -0.0556 | H min 0.5909 at seg 2 x 3000 | ran
+10 yr in steps of 0.100 yr: 100/100 steps, parts 100, fail 0 | dzt -0.1888 -0.1888 -0.1134 -0.0574 | H min 0.5909 at seg 2 x 3000 | ran
