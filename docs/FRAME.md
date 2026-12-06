@@ -334,6 +334,20 @@ morphodynamics.** The plan and its progress are `PLAN-simple-models-and-width-br
       relaxation rate, Rouse layer and the face below a dry cell stay singular (bank height does not
       scale with Q); the Q = 0 energy row has no root under a pool; 150 to 300 lines; it would not cure
       the stall. AW had said he is in on Stage 2 BEFORE this report: put the finding to him.
+    - **THE EXCHANGE FRACTION DECIDES IT (2026-12-06; dynamic width; mine).** AW: GRLP aggrades,
+      steepens and so widens; the dynamic model's channels fill and NARROW; he asks whether that
+      is so, whether GRLP's equilibria can guide the derivation, about floods of several stages,
+      about the experiments' scaling, and for a way forward. MEASURED
+      (`docs/analysis-floor-mobile-bed/NOTES.md`, last section): the aggrading cobble case runs in
+      ONE PART PER STEP, aggrades, steepens and widens (368 to 443 m, depth 0.739 to 0.627 m, banks at
+      the depth) where Xi > about the fractional oversupply: at supply 1.25, Xi 0.2 fails and 0.3
+      runs; at 1.5, 0.4 fails and 0.6 runs (predicted before run). At Xi 0.1 it fills and narrows
+      (a 1-cm rise against the banks: width rate -33,900 m/yr). So his statement holds, and the
+      model already has GRLP's behavior in the limit of full exchange. READING put to AW: GRLP
+      assumes three things at once (width at threshold, banks at the flow's depth, deposit spread
+      over the valley); the dynamic model relaxes each at its own rate, and the one that fails is
+      the banks keeping up, whose rate is Xi. Field Xi is 0.004 to 0.15 (memory note), so a constant
+      Xi from migration at equilibrium is too small under aggradation.
     - **OBSERVATIONS OF AGGRADATION (2026-12-06; two Opus agents; THEIR readings, not checked by
       me).** `docs/analysis-aggradation-observations/FIELD.md`, `EXPERIMENTS.md`. AW's picture
       (deposition first and strongly along the banks, narrowing that keeps pace, depth kept, then
