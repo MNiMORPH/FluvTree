@@ -305,3 +305,8 @@ flux = diffusion + gravity, lambda 0.12 D, gravity coefficient 0.25 and 0.88):
 So the threads are not steady shapes: their flanks cut back and their thalwegs fill, on a length
 of a few channel widths. Smoothing 1 cm across the section (my choice); depths a few times the
 scan's vertical resolution.
+
+AW (2026-12-06) on the wording of the cross-stream fluxes: what these notes and the scripts call
+"gravity" is gravity AND fluid stress: grains set in motion by the fluid stress, deflected down the
+cross slope by gravity (the term - G q_x dz/dy is proportional to the stress-driven flux q_x). Read
+"gravity" so wherever it stands above.
