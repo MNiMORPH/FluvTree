@@ -73,3 +73,24 @@ exchange rises, and the banks keep pace: no switch.
 1. Bring AW the derivation above (done in conversation 2026-12-06) and the agent's numbers.
 2. On his word: build Xi_eff(n) as an option, try the cobble case at Xi = 0.1, check the survival
    rule, then compare with Tofelde et al. 2019 (supply x2: width +83 %, slope +11 %, agent's reading).
+
+
+## What the thread-count agent found (2026-12-06; THREADS.md; ITS readings, not checked by me)
+
+- One gravel thread stays single up to width / depth of about 50 (25 to 100) in the field, 15 to 20
+  in laminar laboratory channels. Crosato and Mosselman 2009 give a bar mode, valid to width / depth
+  100; beyond it the count is far over (Upper Indus, 1300 to 2800: about 9 channels).
+- Only 1 to 3 threads carry bed load in flumes (0.4 to 0.5 of the wetted count).
+- Wickert et al. 2013 define the exchange on the summed wetted width and summed planform change,
+  so n equal threads give n times one thread's value exactly. Measured: braided 1.02 against a
+  vegetated single thread 0.39 (vegetation confounds). Tracers stop at the first bar.
+- AGAINST: Bufe et al. 2019: the reworked volume is set by water discharge and grain size, nearly
+  independent of sediment discharge, so the fraction exchanged FALLS as the load rises.
+- H / D: hop height 0.64 D at 1.2 of critical (Sklar and Dietrich 2004); the bed layer 2 D; gravel
+  leaves over a bank only within 1 to 2 D of its top.
+- Its verdict: exchange growing with n is supported in form, untested directly; use the ACTIVE
+  count (1 to 3), not a count from the belt's width / depth; with field Xi 0.004 to 0.15 and n
+  1 to 3 the effective exchange stays at or below 0.45.
+CONSEQUENCE (mine): the cobble case needs an effective exchange above 0.25 (supply 1.25) and 0.5
+(supply 1.5). With Xi 0.1 and at most 3 active threads, Xi_eff = 1 - 0.9^3 = 0.27: the first barely,
+the second not. The thread count alone does not carry a large oversupply.

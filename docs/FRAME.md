@@ -35,8 +35,9 @@ and in git; nothing lives only in the conversation.
 - ALSO OUT: Opus agent a5bf37879f03e8146, writing
   `docs/analysis-aggradation-observations/AGGRADATION-EXPERIMENTS.md` (AW: how aggradation rate
   affects braided experiments and fan deltas; topographic signatures; DB03-1, XES02; no downloads).
-- FIVE AGENTS OUT IN ALL (THREADS.md, THRESHOLD-THREADS.md, analysis-tofelde-2019/NOTES.md,
-  BRAIDED-MODELS.md, AGGRADATION-EXPERIMENTS.md). Each report: commit its file, relay to AW as the agent's reading.
+- THREADS.md IS IN (committed; summarized at the end of the design note). FOUR STILL OUT
+  (THRESHOLD-THREADS.md, analysis-tofelde-2019/NOTES.md, BRAIDED-MODELS.md,
+  AGGRADATION-EXPERIMENTS.md). Each report: commit its file, relay to AW as the agent's reading.
 - WAITING ON AW: whether to build the exchange that grows with the number of threads,
   Xi_eff = 1 - (1 - Xi)^n, and from what the number of threads is taken.
 - The entries below are the running record, newest first after this section.
