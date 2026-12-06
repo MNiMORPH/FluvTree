@@ -1,6 +1,6 @@
 # Aggradation rate in braided and fan-delta experiments: channels, relief, mobility, topography
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (2026-12-06)
 
 Read-only literature and data search for AW. Scope: what aggradation RATE does to braided
 or distributary experimental systems; fan deltas at different aggradation rates; topographic
@@ -433,6 +433,131 @@ Interpretation [INTERPRETATION]: NOT a clean aggradation-rate series: sediment, 
 Qw/Qs all changed with the rate. Listed because it is the widest range of aggradation rate
 (20x) in one lab with the same measurement scheme.
 
+### X11. Abstract-level results on fans and braided rivers under aggradation (ABSTRACT ONLY unless stated)
+
+- Whipple, K. X., Parker, G., Paola, C., and Mohrig, D. (1998), Channel dynamics, sediment
+  transport, and the slope of alluvial fans: experimental study, J. Geol. 106,
+  doi:10.1086/516053 (OpenAlex abstract; full text 403 at core.ac.uk; NOT READ). "Steady
+  conditions were achieved by imposing a steadily rising base level, just in balance with the
+  average sediment aggradation rate"; results fit "an expanding-flow channel model"; "a strong,
+  inverse relationship between Qw and fan slope"; "a strong, but secondary, relationship
+  between Qso and fan slope"; slope nearly independent of D at high transport stage; "no
+  confident conclusions regarding the debate over the relative importance of 'sheet-floods'
+  and braided channel flows can be drawn". No wetted-fraction numbers in the abstract.
+- Cazanacli, Paola and Parker (2002), J. Hydraul. Eng. 128(3), 322-330,
+  doi:10.1061/(ASCE)0733-9429(2002)128:3(322): "the average flow occupancy was 21% of the
+  surface"; "The percentage of the surface remaining dry was found to decay harmonically with
+  time"; reworking time (half of the initially dry surface visited) "is proportional to the
+  average cross sectional area of flow and inversely proportional to the sediment supply."
+- Sheets, Hickson and Paola (2002), Basin Research, doi:10.1046/j.1365-2117.2002.00185.x:
+  "channelized flows serve mainly as conduits for sediment, while most deposition occurs via
+  short-lived unchannelized flow events"; the averaging time "can be scaled in terms of the time
+  required for a single channel-depth of aggradation, and in this form is constant through a
+  four-fold variation of experimental subsidence rate" (see X3 for the "seven depths").
+- Reitz, M. D., Jerolmack, D. J., and Swenson, J. B. (2010), Flooding and flow path selection on
+  alluvial fans and deltas, GRL, doi:10.1029/2009GL041985: "The avulsion cycle occurs with a
+  period that is predictable from conservation of mass"; "once a network of 4-5 channels is
+  established, flow oscillates among these channels indefinitely".
+- Clarke, L., Quine, T. A., and Nicholas, A. (2010), An experimental investigation of autogenic
+  behaviour during alluvial fan evolution, Geomorphology 115, 278-285,
+  doi:10.1016/j.geomorph.2009.06.033 (repository and search summaries only): "In the absence of
+  any change in the extrinsic variables there is an autogenic transition from sheetflow to
+  channelised flow as the experimental fans evolve"; an EGU 2011 abstract by the same group
+  (as summarized by search, NOT OPENED) attributes it to declining aggradation as the fan area
+  grows. Nicholas, A. P., Clarke, L. E., and Quine, T. A. (2009), A numerical modelling and
+  experimental study of flow width dynamics on alluvial fans, ESPL 34(15), 1985-1993,
+  doi:10.1002/esp.1839 (repository record; PDF restricted): "flow width is a function of fan
+  aggradation rate", so equilibrium width models may be of limited use when aggrading. No
+  numbers seen.
+- van Dijk, M., Kleinhans, M. G., Postma, G., and Kraal, E. (2012), Contrasting morphodynamics
+  in alluvial fans and fan deltas: effect of the downstream boundary, Sedimentology 59(7),
+  2125-2145, doi:10.1111/j.1365-3091.2012.01337.x (search summary of the repository record
+  only): "alluvial fans build up by sheet flow, whilst quasi-regular periods of incision cause
+  temporary channelized flow"; backfilling weaker on fans than fan deltas.
+- Piliouras, A., Kim, W., and Carlson, B. (2018 in OpenAlex; the brief's "2017"), Delta size and
+  plant patchiness as controls on channel network organization in experimental deltas, ESPL,
+  doi:10.1002/esp.4492 (OA copy https://www.osti.gov/servlets/purl/1469528, NOT READ): small
+  deltas: "floods could completely fill the incised channel network"; large deltas: channel
+  volume "could remain underfilled to keep channel memory"; plant patches increase channel
+  number; large patches "enhance topset deposition and channel filling".
+
+Interpretation [INTERPRETATION]: the abstract-level record is consistent: fan aggradation is
+carried by unconfined or sheet flow, channels are erosional or bypass conduits, and flow width
+grows with aggradation rate (Nicholas et al. 2009; Clarke et al. 2010, sheet flow giving way
+to channels as aggradation slows). Reworking time ~ flow cross-section / supply (Cazanacli et
+al. 2002) is the same law as v_c = q_s / h.
+
+### X12. Braided bed-elevation distributions (no aggradation forcing): braided runs have the largest bed-elevation spread when scaled by mean flow depth; median elevation ~0.25 depths above the mean bed; standard deviation 6-9 mm in 1 mm sand (Garcia Lugo et al. 2015); a stage-independent width-depth indicator, wetted width ~ D^alpha, Y-shaped for braided reaches (Redolfi et al. 2016, ABSTRACT/summary only)
+
+Sources: Garcia Lugo, G. A., Bertoldi, W., Henshaw, A. J., and Gurnell, A. M. (2015), The effect
+of lateral confinement on gravel bed river morphology, Water Resour. Res. 51,
+doi:10.1002/2015WR017081. READ in part, local PDF (methods; bed-elevation statistics section
+around Figs. 6-8 and 10). Redolfi, M., Tubino, M., Bertoldi, W., and Brasington, J. (2016),
+Analysis of reach-scale elevation distribution in braided rivers: definition of a new
+morphologic indicator and estimation of mean quantities, WRR 52(8), 5951-5970,
+doi:10.1002/2015WR017918. Full text NOT READ (QMRO and PMC returned a CAPTCHA); search summary
+and Eos research spotlight read.
+
+Source says:
+- Garcia Lugo et al.: 27 runs, 1 mm sand, Q = 1.5-2.5 L/s, flume width 0.15-1.5 m, feed equal
+  to transport (no net aggradation); detrended DEMs. Confined runs: near-Gaussian, low
+  standard deviation. Alternate bars: median 3.5 mm, standard deviation up to ~10 mm.
+  "Planform configurations characterized by wandering or braiding patterns ... show less
+  pronounced changes, with a slowly decreasing median (from 3.5 to 1 mm) and standard
+  deviation (from 9 to 6 mm)"; negatively skewed, fat-tailed (deep scours). Normalized by
+  average flow depth, the median rises "to a value of around 0.25 for all the runs
+  characterized by a wandering and a braided configuration", and the depth-scaled standard
+  deviation shows "continuously increasing values for decreasing values of the stream power":
+  "braided channels have the largest bed elevation variability, if it is scaled using the
+  flow depth." (The Fig. 10 values themselves were not extracted.)
+- Redolfi et al. (summaries): an indicator alpha from the bed-elevation frequency distribution,
+  "a statistical width-depth curve averaged longitudinally"; total wetted width ~ D^alpha;
+  "Larger alpha values correspond to Y-shaped riverbeds, while lower ones produce U-shaped";
+  tested on 58 flume experiments and three braided gravel rivers; stage independent; no
+  aggradation or supply analysis mentioned in the summaries.
+
+Interpretation [INTERPRETATION]: for question 3, the measured "characteristic relief in flow
+depths" for steady braided beds is: median bed ~0.25 mean depths above the mean bed (i.e. the
+bulk of the bed is bar), with a fat lower tail of scours; in the fan deltas (X3, X7, X9),
+maximum relief ~ one maximum channel depth ~ 1.5-3 mean depths. No study read here measured
+how either changes with imposed aggradation rate; Madej et al. 2009 (EXPERIMENTS.md E26) is
+the closest: oversupply between fixed walls lowered bar-to-thalweg relief from 4.0 to 2.8 cm
+(moderate) and 2.1 cm (high). This is a gap.
+
+## Synthesis by question (interpretation, built on X1-X12 and EXPERIMENTS.md)
+
+1. Aggradation rate as the control. At fixed supply (XES02), faster accommodation gave a
+   wider, shallower, more fully wetted network (wetted fraction 0.17 -> 0.23 -> 0.46; mean
+   depth 5-9 mm -> 4 mm) and faster surface reworking (R 0.65 -> 1.33 -> 2.75 /hr), with local
+   migration rate unchanged; avulsion, not migration, carried the extra reworking (X1). In a
+   cohesive delta, doubling aggradation halved the channel time scale exactly (h* ~ 1, X4);
+   in noncohesive deltas, doubling Qs, Qw and rise together made channels revisit each spot
+   fewer times per channel depth (X9). Avulsion frequency rises with supply and sedimentation
+   rate (Bryant et al. 1995; Ashworth et al. 2004, 2007; EXPERIMENTS.md E2, E16). Deposit
+   partition: channel deposit ~95% where channels revisit a spot many times per depth (DB03-2)
+   and ~60% where they do not (DB03-1) (X2, vague numbers); unchannelized flow does most
+   deposition in XES99 (Sheets et al. 2002). Fan flow width grows with aggradation rate
+   (Nicholas et al. 2009, abstract).
+2. Fan deltas at different rates of aggradation: no series varies ONLY the aggradation rate
+   at fixed Qs, Qw and sediment except within-run phases (XES02 slow vs rapid rise, X1/X2;
+   DB07 progradation vs rise, X4; cohesive 2007 delta, X2). Between-run comparisons confound
+   the rate with Qs, Qw (DB03-1 vs DB03-2; TDB-10-1 vs 10-2; XES99 stages) or with sediment
+   (TDB-10-1 vs TDB-12).
+3. Topographic signatures: the fan-delta surfaces carry one characteristic vertical scale, the
+   (maximum) channel depth: it sets the compensation time T_C = H_c / r, the cap on single
+   erosion/deposition events, and the stratigraphic collapse across six basins (X3, X7, X9,
+   X10). Steady braided beds: median bed ~0.25 mean depths above the mean bed, spread largest
+   in depth units for braiding (X12). No study read measured the elevation distribution
+   against aggradation rate; this is a gap. The fixed-wall oversupply flume (Madej et al. 2009)
+   lowered bar-to-thalweg relief by 30-48%.
+4. Data: see Datasets. DB03-1 is in the NCED repository (dataset 17) and partly on this
+   machine; XES02 scans partly on this machine (5 of 101), base-level curve on SERC.
+5. Ratio for the model: see the table above. N (depths of aggradation per reworking) is
+   O(0.2-4) in every aggrading laboratory fan delta, depending on the depth and reworking
+   definitions; the experiments do not reach N << 1 because nearly all supply is deposited.
+   Straub and Esposito's Eq. 7 makes this explicit; the through-going river version is
+   N = f_w (1 - f_w) B^2 sigma / Q_s (X9, my algebra).
+
 ## Reworking against aggradation ratio
 
 Definition used here: N = (time for channels to rework the surface) x (aggradation rate) /
@@ -481,5 +606,52 @@ Interpretation [INTERPRETATION]:
 
 | Experiment | Forcing | Measured | Where | Size / format | Local copy |
 |---|---|---|---|---|---|
+| DB03-1 (Sheets et al. 2007; SAFL Delta Basin 2003) | Qw 0.4 L/s, Qs 0.01 L/s, base-level rise matched to supply, 5.0 mm/hr; shoreline fixed at 2.5 m; 30 h | Overhead images every 15 s (Nikon NEF, corrected JPG "Ryyyy-mm-dd-hhmmss.jpg"); laser topography every 2 min on 3 strike transects at 1.50, 1.75, 2.00 m (0.8 mm horizontal, 0.9 mm vertical); deposit-face images | NCED Data Repository dataset 17, https://nced.umn.edu/node/181 ; folder Repository/long_term_dynamics/data/delta_basin; archive nfs.umn.edu:/ifs/umn/s/nfs/safl/nceddatarepo/archive/delta_basin.zip; Globus collection (link truncated on page); contact C. Paola | Sizes not stated; elevations in Excel ("pixels-above-bottom-of-image", one workbook per run day, 3 sheets = 3 lines); no license stated | PARTIAL: ~/Dropbox/Papers/Completed/Channel_mobility/Revising2012/analyses_and_work/DB03-1_depths/topo_02_04.txt (1.3 MB) and topo_02_04_clipped.txt (5.8 MB; 7015 rows x 77 columns; readme "Clip to between 530 and 3545"); units and layout not documented |
+| DB03-2 (Martin 2007) | Qw 0.4 L/s, Qs ~4e-5 L/s, rise 0.023-0.030 mm/hr | Overhead images; final deposit composite images | Same NCED dataset 17 | Not stated | None found |
+| XES02 / XES 02-1 (Kim et al. 2006a, b) | Qw 1.5 m3/hr, Qs 0.0182 m3/hr; hinge subsidence 0-3.7 mm/hr; slow (108 h), rapid (18 h) and superimposed base-level cycles, amplitude 0.11-0.21 m, max 22.3 mm/hr; 310 h | 101 topographic scans (laser 0.1 mm on land, sonar 1 mm under water; 0.05 m dip x 0.01 m strike grid); subsidence every 4 min; overhead images | Base-level curve: SERC file 12180, base_level_data_xes.xls (646 kB, CC BY-NC-SA), sourced from the NCED repository; movie in the JSR (SEPM) data archive http://www.sepm.org/archive/index.html; full image/scan set: NCED repository presumed, dataset page NOT FOUND (NCED site returned Cloudflare checks) | Scans ASCII x y z (mm), CR line endings, 261 x 111 grid (~470 kB each) | PARTIAL: ~/Dropbox/Papers/Completed/Channel_mobility/Revising2012/analyses_and_work/XES02/topo/gridscan002/008/018/025/030.dat (5 scans); image stacks were on a USB drive "/mnt/usb/Decorrelation/FILES/XES02/{baselevel_constant,baselevel_fall,baselevel_rise}" (only 2008 file-manager metadata survives in ~/Dropbox/MIT_ClassesItook/Summer 08/.../OldFiles 1/.nautilus) ; NOT FOUND on this machine |
+| Wickert et al. 2013 analysis files | - | Measured parameters, decay fits, scripts (Matlab, Python), parameter tables (.ods, .txt) | Local only | small | ~/Dropbox/Papers/Completed/Channel_mobility/ (1.9 GB total incl. drafts); measured_parameters_20FEB2012.txt has depths differing from published Table 2 (see X7) |
+| DB07 cohesive delta (Martin et al. 2009; Hoyal and Sheets 2009) | Qw 0.167 L/s, Qs 1.7e-4 L/s, rise 0.28 mm/hr after 100 h progradation | Laser scans (0.1 mm), overhead images | ExxonMobil/SAFL; no repository found | - | None found |
+| TDB-10-1, TDB-10-2, TDB-11-1 (Straub and Esposito 2013; Wang et al. 2011) | Tulane Delta Basin; Qs, Qw, rise rate in X9 | Images every 1 min; topography every 2 min on 3 transects; sectioned deposits | GSA Data Repository item 2011239 (movie, methods) for TDB-10-1; Tulane data via SEAD (prefix 10.26009) per EXPERIMENTS.md, not checked here | Not stated | None |
+| TDB-12 (Li et al. 2016; Straub et al. 2015) | cohesive, 0.25 mm/hr rise | Hourly laser DEMs, 5 mm grid | Not checked | - | None |
+| XES02 cross-stream relief, exploratory (my computation, not a result) | - | From the 5 local scans: detrended cross-stream standard deviation 5-17 mm at 1.5-2.5 m from the inlet (5-95% range 9-41 mm); conical fan shape not removed, no fluvial/wet mask, phases not identified | - | - | Script inline in this session's log; NOT a finding |
 
 ## Sources checked
+
+Local PDFs (~/Dropbox/references), READ in part or full: Wickert et al. 2013; Wickert 2007 (MS
+thesis); Straub et al. 2009; Wang, Straub and Hajek 2011; Straub, Paola, Kim and Sheets 2013 (file
+labeled 2014); Kim et al. 2006a, 2006b; Martin et al. 2009 (full text; EXPERIMENTS.md had the
+abstract); Parker et al. 1998; Ganti et al. 2011; Paola et al. 1999 (scanned, OCR'd);
+Sapozhnikov and Foufoula-Georgiou 1997; Lindsay and Ashmore 2002; Garcia Lugo et al. 2015.
+Extracted but not used: Paola et al. 2001 (GSA Today; XES design, no rate series); Powell, Kim and
+Muto 2012 (Qs and Qw matrix, progradation without base-level rise: autogenic storage-release
+time scale falls with Qs, rises with Qw; abstract read, numbers not extracted); Kim, Sheets and
+Paola 2010 (tilting; abstract); Straub and Pyles 2012 (submarine); Brasington, Vericat and Rychkov
+2012 (grain-scale roughness, not relief); Hsu et al. 2015 (data management; not read); Paola et
+al. 2009 (review; not read).
+
+Web, READ: Straub and Esposito 2013, Li, Yu and Straub 2016, Hajek and Straub 2017 (PDFs from
+www2.tulane.edu/~kmstraub/Publications/); NCED Delta Basin page https://nced.umn.edu/node/181;
+SERC file page 12180.
+
+ABSTRACT ONLY (OpenAlex API or repository records): Whipple et al. 1998; Cazanacli et al. 2002;
+Sheets et al. 2002; Reitz, Jerolmack and Swenson 2010; Ashworth, Best and Jones 2004 (OpenAlex
+lists it as 2003) and 2007 (listed 2006); Piliouras, Kim and Carlson 2018; Clarke, Quine and
+Nicholas 2010 and Nicholas, Clarke and Quine 2009 (repository records); van Dijk et al. 2012
+(search summary); Redolfi et al. 2016 (search summary and Eos spotlight).
+
+Dead ends: core.ac.uk PDF of Whipple et al. 1998 (403); QMRO and PMC for Redolfi et al. 2016
+(CAPTCHA; the PMC id PMC5042110 is Williams, Measures, Hicks and Brasington 2016, Rees River
+Delft3D DoD study, not Redolfi); Utrecht repository for van Dijk 2012 (no response); Straub lab
+"Straub_Wang_2013.pdf" (404; the paper may not exist under that name; Hajek and Straub 2017 cite
+"Straub & Wang 2013" for TDB-10-1); NCED node pages near 181 (Cloudflare "Just a moment" or 404);
+Gloucestershire PDF of Nicholas et al. 2009 (restricted). No XES02 image/scan dataset page found.
+NOT READ (not attempted for time, or no access): Hickson et al. 2005; Kim and Paola 2007; Kim et al.
+2006 JGR full shoreline analysis; Heller and Paola 1996; Hoyal and Sheets 2009 full text; Bufe et
+al. 2016 and 2019 (covered in EXPERIMENTS.md E13 and THREADS.md B3); Limaye 2020 (EXPERIMENTS.md
+E18); Sapozhnikov and Foufoula-Georgiou 1996; Foufoula-Georgiou and Sapozhnikov 2001; Bertoldi et
+al. 2009, 2011 topography; Ashmore 2013; Leduc et al. 2019 and Peirce et al. 2018 (EXPERIMENTS.md
+E17); Brasington et al. 2012 relief; Lane et al. 2003; Kasprak et al. 2019 (not found by search);
+Singh et al. flume topography; Williams et al. Rees River DoDs (only the PMC model paper seen).
+Local search for data: find over ~/Dropbox, ~/data, /data, /media, /mnt, ~ (depth 8) for DB03,
+DB-03, XES0*, "Delta Basin", Decorrelation, channel*mobility: hits listed in Datasets; /data and
+~/data do not exist; /media/awickert and /mnt returned nothing (no mounted drives).

@@ -127,3 +127,10 @@ doi:10.26009/s0ZYPUYN resolves but its host timed out; about 0.6 GB per run by t
 estimate, over the cap). Against GRLP's equilibrium for doubled supply (slope x2, width x2.245):
 the run never reached steady state; width went most of the way, slope a tenth. At its widest the
 flow seems to fill the floor between its own cut walls (read by eye).
+
+AW on the comparison with GRLP (2026-12-06): "I believe that some Tofelde runs did reach
+equilibrium, but that this was a different equilibrium from what GRLP would predict. The cause of
+this remains a mystery." (The agent's statement that the enhanced-supply run did not reach steady
+state is about that one run, IQs,in_DQs,in.) NOT YET DONE: the equilibrium runs' slope and width
+ratios against GRLP's, from the supplement's tables; his own comparison script is
+`~/Dropbox/Papers/Completed/TerraceAggradationIncision_Experiments/GRLP_Qs_Qw_Tofelde_Experiments_2.py`.
