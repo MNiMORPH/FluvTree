@@ -1,0 +1,4 @@
+L 1 m  kink 0.46722  range top 0.48313  split True   D - quad at 0.25, 0.35, 0.45 m: -5.32e-11 +2.61e-11 +5.92e-11
+L 1 m  kink 0.46722  range top 0.48313  split False  D - quad at 0.25, 0.35, 0.45 m: -6.06e-05 -3.36e-05 +1.07e-06
+L 2 m  kink 0.46722  range top 0.48009  split True   D - quad at 0.25, 0.35, 0.45 m: -1.19e-10 -3.95e-11 -6.48e-12
+L 2 m  kink 0.46722  range top 0.48009  split False  D - quad at 0.25, 0.35, 0.45 m: +7.74e-07 +1.23e-05 +6.19e-07
