@@ -57,6 +57,13 @@ from fluvtree.closures.base import TransportClosure
 from fluvtree.solvers.base import LongProfileSolver
 from fluvtree.valley import RectangularValley
 
+#: Largest step ratio dt_n / dt_(n-1) taken by BDF2: variable-step BDF2 is zero-stable
+#: for ratios up to 1 + sqrt(2) (Soderlind, Fekete and Farago, 2018, arXiv:1804.04553,
+#: Sect. 4: the extraneous root r**2 / (1 + 2 r) stays <= 1; they give it as the
+#: classical bound of Hairer, Norsett and Wanner, 1993, pp. 405-406). A longer step
+#: is taken as backward Euler, which restarts BDF2.
+MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
+
 
 class DiffusionSolver(LongProfileSolver):
     """
@@ -109,6 +116,7 @@ class DiffusionSolver(LongProfileSolver):
         # it, an active set holds nodes on the floor with explicit bypass.
         self.floor_scale = None if floor_scale is None else float(floor_scale)
         self._floor_info = None
+        self._step_weights = None    # per-node time weights of the last step taken
         super().__init__(network, closure, intermittency, sinuosity, geometry)
         self.p = float(closure.p)
         self.p_conductance = float(closure.conductance_exponent)
@@ -809,6 +817,28 @@ class DiffusionSolver(LongProfileSolver):
                 return Z, True, change
         return Z, False, change
 
+    @property
+    def step_weights(self):
+        """Per-node time weights ``(a, b, c)`` of the last step taken (read-only).
+
+        A dict of arrays, one value per node in the solver's flat node order
+        (segments in network order, as ``np.concatenate`` of the segment fields),
+        ``None`` before the first step. The step solved
+
+            a V^{n+1} - b V^n + c V^{n-1} = dt (flux in - flux out + source)
+
+        node by node, with ``V`` the stored sediment volume: variable-step BDF2,
+        ``a = (1 + 2 w) / (1 + w)``, ``b = 1 + w``, ``c = w**2 / (1 + w)`` with
+        ``w = dt / dt_prev``, or backward Euler, ``(1, 1, 0)``, on a self-starting
+        or restarted step and at nodes held to a tapered floor that step. Because
+        ``a`` and ``c`` differ from one and zero under BDF2, a sediment budget closes
+        with these weights, not as ``V^{n+1} - V^n = dt F`` (over a run the two
+        differ by ``sum [(1 - a) D_k + c D_{k-1}]``, ``D_k`` each step's change in
+        ``V``). The arrays are copies: changing them does not change the solver."""
+        if self._step_weights is None:
+            return None
+        return {k: np.array(v, dtype=float) for k, v in self._step_weights.items()}
+
     # ------------------------------------------------------------------ #
     # Time stepping
     # ------------------------------------------------------------------ #
@@ -823,7 +853,9 @@ class DiffusionSolver(LongProfileSolver):
         has no prior state to reach back to. The two-level history persists across
         ``evolve`` calls, so BDF2 engages from the second step onward even when the
         scheduler advances one step at a time; variable steps are exact (the weights
-        use ``omega = dt / dt_prev``).
+        use ``omega = dt / dt_prev``). A step more than ``1 + sqrt(2)`` times the one
+        before it (``MAX_BDF2_STEP_RATIO``, the zero-stability limit of variable-step
+        BDF2) is taken as backward Euler, and BDF2 resumes after it.
 
         BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
         whose outflow has shut off still moves by the extrapolated history term. A
@@ -831,8 +863,9 @@ class DiffusionSolver(LongProfileSolver):
         below its floor is stepped as backward Euler for the rest of that step
         (inflow >= 0, outflow 0 at zero cover, so the bound holds at convergence);
         every other node stays BDF2. The step then
-        conserves ``sum A (a z^{n+1} - b z^n + c z^{n-1}) = dt F`` with per-node
-        weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``.
+        conserves ``a V^{n+1} - b V^n + c V^{n-1} = dt F`` at every node with per-node
+        weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``; the weights of the last
+        step are :attr:`step_weights`, with which a budget kept from outside closes.
 
         Picard iteration relinearizes the nonlinear conductance on the current
         iterate while the RHS history is frozen at the step's start. With
@@ -889,6 +922,10 @@ class DiffusionSolver(LongProfileSolver):
                              "floor or the tapered floor (floor_scale)")
         newton_only = iteration == "newton"
         for _ in range(int(nt)):
+            if self._zold2 is not None and dt / self._dt_prev > MAX_BDF2_STEP_RATIO:
+                # variable-step BDF2 is zero-stable only for step ratios up to
+                # 1 + sqrt(2); a longer jump restarts it with a backward-Euler step
+                self._zold2, self._dt_prev = None, None
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             zn_flat = np.concatenate(zold)
             Vn = self.geometry.storage_volume(zn_flat)
@@ -1005,8 +1042,9 @@ class DiffusionSolver(LongProfileSolver):
                     "%s did not converge to tol=%g in %d iterations "
                     "(last change %g m); result may be under-converged."
                     % (method, tol, max_iter, change), RuntimeWarning)
-            # Per-node time weights of this step (private; a budget with BDF2 closes
-            # as sum A (a z^{n+1} - b z^n + c z^{n-1}) = dt F, not V^{n+1} - V^n).
+            # Per-node time weights of this step (read through ``step_weights``; a
+            # budget with BDF2 closes as sum (a V^{n+1} - b V^n + c V^{n-1}) = dt F,
+            # not V^{n+1} - V^n = dt F).
             wa, wb, wc = self._bdf2_weights(dt)
             self._step_weights = dict(a=np.where(euler, 1.0, wa),
                                       b=np.where(euler, 1.0, wb),
