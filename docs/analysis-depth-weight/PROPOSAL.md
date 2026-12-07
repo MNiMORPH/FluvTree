@@ -1,18 +1,194 @@
 # The fitted depth weight in two flows (flow_parts="two"): a proposal
 
-STATUS: IN PROGRESS
+STATUS: IN PROGRESS (steps 1-3 measured; step 4, evolve, running)
 
 Branch design/depth-weight-two-flow (worktree ~/models/FluvTree-depth-weight), from feature/dynamic-width at 068913d.
 AW's request (2026-12-07): "Send an agent to propose how to manage the fitted depth weight."
+Nothing in src/ is changed on this branch. The trials are instance patches in this folder
+(trial_modal.py for the flow solve, trial_evolve.py for evolve).
+
+## The proposal in brief
+
+1. r_h = L / lam_h with lam_h the DEPTH EIGENVALUE of the two-row system at the node's state (a closed
+   form: the positive root of a quadratic in the node's own derivatives, below). In bank it is the
+   divided channel's exact linearized backwater length, (1 - Fr^2) h_K / (kappa S); over the banks it falls
+   steeply where the valley is wide against the channel (Beaver Creek: 42.84 m at 1 mm below the bank top,
+   20.91 m at 1 mm above, 3.92 m at 1 cm above), which neither h / (kappa S) nor any mean depth of the
+   parts follows.
+2. The two weights combine through the MODAL projector: each reach's friction term, in slope space
+   S = (S_c, S_f), is Psi S(up) + (I - Psi) S(down) with Psi = (1 - psi_s) I + (psi_h + psi_s - 1) P_h,
+   P_h the projector onto the depth mode's slopes along the split mode's. The split-weight build is this
+   with P_h = e w' (e = (1, 1), w the discharge shares: S_bar). The modal P_h, with psi_s from the split
+   eigenvalue too, makes the cell's decay exact for both modes (linearized); S_bar is close on the gravel
+   section and not near the bank top of a narrow channel in a wide valley.
+3. The weights LAGGED: formed from the state at the start of a solve (in evolve: of each part; in the flow
+   solve: passes, each Newton solve holding the weights of the last pass's state) and held. The exact
+   lengths have a kink at the bank top, and Newton with state-dependent exact weights stalls on a node that
+   sits there (every bankfull start does). Held weights make the rows smooth and the Jacobian free of
+   weight terms. Any weight gives a consistent row, so lagging changes the truncation error only.
+4. The mirrored floodplain weight (decision 3 of the two-flow notes) goes: the split's weight replaces it
+   (measured: without the mirror L_Fr0.5_high fails at every dx; with the split's weight it is the divided
+   channel to 2e-12 m).
+
+## Step 1: the two modes (modes.py, .out; inbank.py, .out; reach_check.py, .out)
+
+### Derivation
+On a uniform bed the code's rows d(z_t + l_p)/dx = -S_p (p = c, f), linearized about the state (h, sigma),
+are M y' = -N y with
+    M = [[dl_c/dh, dl_c/dsigma], [dl_f/dh, dl_f/dsigma]],  N = [[dS_c/dh, dS_c/dsigma], [0, dS_f/dsigma]]
+(`_parts_two`'s exact derivatives; dS_f/dh = 0 at sigma held). A mode y ~ exp(x / l) has det(l N + M) = 0:
+    c0 l^2 + c1 l + c2 = 0,
+    c0 = det N = (dS_c/dh)(dS_f/dsigma),
+    c1 = (dl_c/dh)(dS_f/dsigma) + (dl_f/dsigma)(dS_c/dh) - (dl_f/dh)(dS_c/dsigma),
+    c2 = det M = (dl_c/dh)(dl_f/dsigma) - (dl_c/dsigma)(dl_f/dh).
+At uniform flow (sigma = S^(1/2), K = K_c + K_f, primes d/dh):
+    dS_c/dh = -2 S K' / K_c,   dS_c/dsigma = -2 S^(1/2) K_f / K_c,   dS_f/dsigma = 2 S^(1/2),
+    dl_c/dh = 1 - Fr_c^2 - u_c S^(1/2) K_f' / (g A_c),   dl_c/dsigma = -u_c K_f / (g A_c),
+    dl_f/dh = 1 + (g2)' S / (2 g),   dl_f/dsigma = u_f^2 / (g S^(1/2)).
+c0 < 0; with both parts subcritical c2 > 0, so one root is positive and one negative:
+    lam_h = the positive root (the depth mode, decays UPSTREAM over lam_h),
+    lam_s = minus the negative root (the split mode, decays DOWNSTREAM over lam_s).
+Roots by q = -(c1 + sign(c1) sqrt(c1^2 - 4 c0 c2)) / 2, l = q / c0 and c2 / q (no cancellation, and
+regular at c2 = 0). The slopes of each mode are N v, v the null vector of l N + M; P_h = e_h w_h' with
+e_h the depth mode's slopes and w_h the row vector that is zero on the split mode's slopes and one on e_h.
+IN BANK the floodplain is dry: dl_f/dsigma = dl_c/dsigma = dS_c/dsigma = 0, so c2 = 0, lam_s = 0 (psi_s = 1,
+as the split-weight build has) and
+    lam_h = -c1 / c0 = (dl_c/dh) / (-dS_c/dh) = (1 - Fr^2) h_K / (kappa S),  h_K = (5/3) K_c / K_c',
+the divided channel's own linearized backwater length. h / (kappa S), what the code uses, is this with the
+Froude number dropped and a wide channel's conveyance (h_K = h). With lam_s = 0, P_h = [[1, 0], [x, 0]]:
+the channel row is the divided channel's for any psi_h, as now.
+
+### Measured: the lengths (pasted from modes.out, inbank.out)
+Gravel section (channel 100 m, banks 0.5 m, valley 300 m, S of in-bank Froude 0.3), Debord off:
+
+      y [m]   lam_h   h/(kappa S)  lam_K   lam_s     lam_F     depth slopes c, f  S_bar of split / its S_c
+     -0.010   171.5     184.4        -     0         0         (in bank)
+      0.001   169.2     188.6      182.8   0.007091  0.00697   1.0000 1.0865      1.16e-01
+      0.010   153.4     192        168.1   0.1911    0.1841    0.9997 1.1089      1.28e-01
+      0.100   136.8     225.8      154.8   5.264     4.931     0.9857 1.1418      1.41e-01
+      1.000   404.8     564.6      450.9   76.57     75.82     0.9622 1.0372      3.96e-02
+
+Beaver Creek's section (sand; channel 15.04 m, banks 0.4274 m, valley 500 m, S 0.00238):
+
+      y [m]   lam_h   h/(kappa S)  lam_K   lam_s     lam_F     depth slopes c, f  S_bar of split / its S_c
+     -0.010   42.01     52.61        -     0         0         (in bank)
+     -0.001   42.84     53.75        -     0         0         (in bank)
+      0.001   20.91     54         34.49   0.0463    0.02987   0.9991 1.6791      4.66e-01
+      0.003   10.47     54.25      25.13   0.3919    0.1741    0.9881 2.4561      6.31e-01
+      0.010    3.92     55.13      16.23   4.493     1.17      0.8116 4.1718      7.76e-01
+      0.030    5.226    57.65      12.41   11.86     5.504     0.5607 2.2769      5.74e-01
+      0.100   12.56     66.48      17.23   20.31     17.02     0.5377 1.2291      1.94e-01
+      1.000   93.08    179.9      128.1    89.53     89.23     0.8364 1.0092      9.93e-03
+
+(y the depth over the banks, negative in bank; lam_K = h_K / (kappa S) with K = K_c + K_f, the divided
+conveyance; lam_F the split's closed form of the split-weight build; "depth slopes" the depth mode's
+change of (S_c, S_f) scaled to a discharge-weighted mean of 1, which S_bar takes as (1, 1); the last
+column the S_bar of the split mode's slopes, which S_bar takes as 0.)
+
+Measurement: (1) over the banks lam_h is shorter than h / (kappa S) by 1.1 to 1.65 times on the gravel
+section and by 1.9 to 14 times on Beaver Creek, and it falls from its in-bank value within millimeters of
+the bank top (Beaver: 42.84 m at 1 mm below, 20.91 m at 1 mm above; above the bank top 1/lam_h rises
+about linearly with the depth over the banks, (1/lam_h - 1/42.9281 m) / y = 24.54, 24.07, 23.18 per m^2
+at y 1, 3, 10 mm: a kink, not a cusp). (2) In bank
+lam_h is (1 - Fr^2) h_K / (kappa S) to 4 digits; h / (kappa S) is 5 to 26 % longer. (3) The split's closed
+form lam_F is 1 to 6 % short of lam_s on the gravel section and up to 3.8 times short on Beaver Creek
+near the bank top. (4) The S_bar decomposition's two assumptions hold within 15 % on the gravel section;
+on Beaver Creek near the bank top the depth mode moves the floodplain's slope up to 4.2 times the
+channel's, and the split mode moves S_bar by up to 0.78 of its channel slope.
+Interpretation (hypothesis): a valley 33 times the channel's width puts a great deal of conveyance on the
+floodplain per millimeter of rise (K_f' grows as y^(2/3) times the floodplain's width), which shortens the
+backwater and couples the modes. This is what the creek of the light Y is.
+
+### Measured: the factor per cell (modes.py, linearized; reach_check.py, in solves)
+Depth mode, factor per cell UPSTREAM (exact: exp(-L / lam_h)); Beaver Creek's section, pasted from
+reach_check.out (solves on a 60-node uniform reach, normal flow y over the banks, base level 1 mm up; the
+ratio d_j / d_j+1 settled above the outlet), modes.py's linearized prediction in brackets:
+
+      y [m]  L [m]  exact      two-split (1/2)   two-fit-split (build)  S_bar, exact lengths   modal, exact lengths
+      0.003   20    0.148      0.018 [0.018]     0.047 [0.0466]         0.144 [0.144]          0.148 [0.148]
+      0.003  100    7.12e-05  -0.746 [-0.659]   -0.337 [-0.336]        -0.002 [-0.00188]       7.115e-05 [7.12e-05]
+      0.010   20    0.00608   -0.644 [-0.666]   -0.602 [-0.594]        -0.115 [-0.115]         0.006 [0.00608]
+      0.030  100    4.89e-09  -0.613 [-0.991]   -0.542 [-0.569]        -0.059 [-0.0591]        5.2e-09 (3rd node) [4.89e-09]
+      0.100  100    0.000349  -0.601 [-0.643]   -0.373 [-0.376]        -0.023 [-0.0229]        0 [0.000349]
+
+Measurement: the solves follow the linearized prediction to 2-3 digits wherever the ratio settles. With
+the build's psi_h (h / (kappa S)) a depth departure over the banks of Beaver Creek ALTERNATES node to
+node on 20- to 100-m cells, losing only 40 to 66 % per cell; the divided channel with friction_fit 10/3
+alternates too (-0.17 to -0.72) and does not converge without its floor at y 1 and 3 cm on 20-m cells.
+With the S_bar decomposition and the exact lengths it still alternates, weakly (-0.002 to -0.115). The
+modal projector with the exact lengths gives the exact factor. On the gravel section every fitted form is
+monotone on cells up to 200 m (modes.out); on 1000-m cells the build's alternates (-0.015 to -0.09) and
+the modal is exact.
+
+## Step 2: the light Y, flow alone (y_trial.py, .out)
+
+The Beaver Y of y_test.py (cells 100 m), solve_flow, base level at normal flow and +0.1, +0.5, +1.0 m.
+Methods as in y_trial.py's header; "lag modal" is the proposal (modal projector, eigenvalue lengths,
+weights lagged, passes from the build's two-fit-split solution).
+Pasted (y_trial.out):
+- psi_h 1/2 ALTERNATES in the creek, nodes 5-8, divided and two flows alike. At +0.1 m, depth over the
+  banks: div-1/2 +6.3e-05, -8.2e-04, +1.7e-03, -1.5e-02 m, phi 1.3e-05, 0, 3.3e-03, 0; two-split-1/2
+  +3.7e-05, -4.8e-04, +1.3e-03, -1.3e-02 m. At +1.0 m: div-1/2 +0.0055, -0.0339, +0.0298, +0.2299 m.
+- Every fitted method (div, two-fit, two-fit-split, the trials) is monotone at nodes 5-8 at normal flow,
+  +0.1 and +0.5 m (one exception, the state-dependent S_bar trial at +0.5 m, 1.4e-05 m); at +1.0 m all of
+  them, the divided channel included, have one dip at node 6 (div: -0.0009, -0.0233, +0.0311, +0.2297 m),
+  the backwater's drawdown, not an odd-even mode.
+- The creek's water surface at node 8 less the divided channel's (div): two-fit-split 1.7, 2.6, 12.9,
+  4.1 mm; lag modal 4.0, 7.1, 19.9, 2.9 mm (normal, +0.1, +0.5, +1.0 m). phi at node 9, +1.0 m: div 0.916,
+  two-fit (mirror) 2.71, two-fit-split 0.836, lag modal 0.847.
+- Convergence. Lag modal: 17, 18, 10, 17 passes. The same rows with state-dependent weights (T modal)
+  do NOT converge at normal flow, +0.1 or +1.0 m (200 iterations); T sbar.K and T sbar not at normal
+  flow. Where both converge the lagged and the state-dependent solutions are the same (T sbar.K and
+  lag sbar.K at +0.1, +0.5, +1.0 m; T modal and lag modal at +0.5 m, to the printed digits).
+  Diagnosis (diag in this session, Y at normal flow): the Y starts with every node at its bank top
+  (depth over the banks 0 to 2e-16 m); the first Newton step does not move it (|G| 2.6e-02 to 2.9e-02 at
+  the tributaries' last nodes). Started from the build's solution, T modal converges in 3 iterations. On
+  the 1-cm, 100-m reach of reach_check.py the state-dependent trial drives the node above the outlet's to
+  2.8e-06 m below its bank top and stops there with |G| 1.2e-02 (sbar) and 5.7e-02 (modal).
+Measurement: on the light Y the creek's alternation is the depth weight's 1/2, and every fitted depth
+weight removes it in the flow solve, the build's included; the Y does not separate the fitted forms (its
+creek is in bank above node 9 at every level but +1.0 m). The state-dependent exact lengths fail to
+converge from bankfull; lagged, they converge everywhere.
+
+## Step 3: the fixed-channel cases; the mirror (fixed_cases.py, .out)
+
+F_backwater (plain; rough_debord), F_banks_fall (plain), L_Fr0.5_high (in bank: the case the two-flow
+notes name as failing without the mirror), dx 100, 200, 1000 m. "two-nomirror" is the build's fitted
+psi_h on both rows (decision 3 undone). Pasted (fixed_cases.out); alternation as "sign changes (largest)"
+of phi along the reach:
+
+      case, dx            div (fit)      two-fit (mirror)  two-nomirror     two-fit-split   lag modal
+      F_backwater 100     0              0                 0                0               0
+      F_backwater 1000    4 (1.9e-03)    5 (4.9e-03)       3 (1.6e-03)      4 (1.8e-03)     0
+      F_bw rough 1000     2 (2.9e-04)    4 (1.9e-03)       2 (2.2e-04)      2 (2.4e-04)     0
+      F_banks_fall 100    0              7 (2.2e-03)       8 (3.2e-03)      0               0
+      F_banks_fall 200    0              14 (1.6e-03)      31 (7.5e-03)     0               0
+      F_banks_fall 1000   0              7 (3.6e-02)       FAILED           0               0
+      L_Fr0.5_high, all   in bank        = div to 3e-10 m  FAILED (all dx)  = div to 2e-12 m  differs 8e-05 to 2.1e-03 m
+
+- max |h - h(div)| at dx 100 and 200 m (F_backwater plain): two-fit 6.4e-04, 2.0e-04; two-fit-split
+  9.0e-04, 9.3e-04; lag modal 1.01e-03, 1.46e-03 m. F_banks_fall: all two-flow methods 2.0e-03 to 2.4e-03 m
+  at dx 100, 200.
+- lag modal converges on every case and dx, in 3 to 10 passes; lag sbar.K likewise (1 to 9).
+- In bank (L_Fr0.5_high) lag modal is NOT the divided channel with friction_fit 10/3: its lam_h there is
+  the exact (1 - Fr^2) h_K / (kappa S), not h / (kappa S). Its depth does not
+  alternate at dx 1000 m (0 sign changes against div's 2, 8.3e-05 m).
+Measurement: the mirror is needed WITHOUT the split's weight (no mirror: L_Fr0.5_high fails at every dx,
+F_banks_fall at 1000 m, and alternates 8 to 31 times at 100 and 200 m), and NOT with it (two-fit-split
+converges everywhere, in bank equal to the divided channel). F_backwater itself converges without the mirror
+at every dx tried. On 1000-m cells the build's fitted forms alternate along F_backwater as the divided
+channel does; the modal lagged form does not.
+
+## Step 4: evolve (trial_evolve.py; y_evolve_trial.py, y_evolve_check.out, y_evolve_trial.out)
+
+TODO
 
 ## Log (newest at the end)
 
-- 2026-12-07: started. Read the two-flow and split-weight notes.
-- Step 1 run (modes.py, modes.out): the two modes of the two-flow rows linearized about uniform flow
-  on the gravel section (Debord off, on) and on Beaver Creek's section; per-cell factors of each
-  weighting. Pasted in "Step 1" below.
-- Step 1b (reach_check.py, .out): the depth mode's factor per cell measured in solves on a uniform reach of
-  Beaver Creek's section agrees with modes.py's prediction to 2-3 digits for every weighting.
-- Trial rows (trial_modal.py): reproduce the build's split_weight="fitted" rows to 5.6e-17 (rows_check.py,
-  .out). The exact-length rows do not converge from a bankfull start (a kink at the bank top); lagged
-  weights converge (y_trial.py, .out).
+- 2026-12-07: started. Read the two-flow and split-weight notes and the solver's two-flow rows.
+- modes.py: the two modes and the per-cell factors of each weighting (step 1). inbank.py: the in-bank limit.
+- reach_check.py: the depth mode's factor measured in solves agrees with modes.py to 2-3 digits.
+- trial_modal.py: trial rows; reproduce the build's split_weight="fitted" rows to 5.6e-17 (rows_check.py,
+  .out). State-dependent exact lengths stall at the bank top; lagged weights converge (y_trial.py).
+- fixed_cases.py: the four fixed-channel cases at dx 100, 200, 1000 m.
+- trial_evolve.py: the lagged weights in evolve; checks in y_evolve_check.out.

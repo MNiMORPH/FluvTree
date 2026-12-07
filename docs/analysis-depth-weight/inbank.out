@@ -1,0 +1,21 @@
+
+The depth mode's length IN BANK (depth y below the bank top), from the two-row system (trial_modal.node_modes:
+with the floodplain dry, c2 = det M = 0 and lam_h = -c1 / c0 = dl_c/dh / (-dS_c/dh), the divided channel's own
+linearized backwater length), against the build's h / (kappa S) and the closed form (1 - Fr^2) h_K / (kappa S),
+h_K = (5/3) K_c / K_c'. Uniform flow at depth H - y; sections of modes.py.
+Run: PYTHONPATH=../../src:../../tests:../analysis-two-flow:. python inbank.py
+
+gravel:
+  0.300 m below the banks: lam_h 71.37 m, h/(kappa S) 75.28 m, (1 - Fr^2) h_K/(kappa S) 71.37 m, Fr 0.228
+  0.100 m below the banks: lam_h 140.7 m, h/(kappa S) 150.6 m, (1 - Fr^2) h_K/(kappa S) 140.7 m, Fr 0.256
+  0.010 m below the banks: lam_h 171.5 m, h/(kappa S) 184.4 m, (1 - Fr^2) h_K/(kappa S) 171.5 m, Fr 0.265
+  0.001 m below the banks: lam_h 174.6 m, h/(kappa S) 187.8 m, (1 - Fr^2) h_K/(kappa S) 174.6 m, Fr 0.265
+Beaver Creek:
+  0.300 m below the banks: lam_h 13.88 m, h/(kappa S) 16.06 m, (1 - Fr^2) h_K/(kappa S) 13.88 m, Fr 0.368
+  0.100 m below the banks: lam_h 33.6 m, h/(kappa S) 41.27 m, (1 - Fr^2) h_K/(kappa S) 33.6 m, Fr 0.431
+  0.010 m below the banks: lam_h 42.01 m, h/(kappa S) 52.61 m, (1 - Fr^2) h_K/(kappa S) 42.01 m, Fr 0.449
+  0.001 m below the banks: lam_h 42.84 m, h/(kappa S) 53.75 m, (1 - Fr^2) h_K/(kappa S) 42.84 m, Fr 0.451
+Beaver Creek: lam_h at 1e-9 m below the bank top 42.9281 m
+  y 0.001 m: (1/lam_h - 1/lam_h(bank top)) / y = 24.54 per m^2
+  y 0.003 m: (1/lam_h - 1/lam_h(bank top)) / y = 24.07 per m^2
+  y 0.010 m: (1/lam_h - 1/lam_h(bank top)) / y = 23.18 per m^2
