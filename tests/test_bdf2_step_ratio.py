@@ -48,4 +48,4 @@ def test_the_time_weight_on_either_side_of_the_limit(ratio, a):
     assert 2.4 < MAX_BDF2_STEP_RATIO < 2.5
     rn, sv = _eroding()
     sv.evolve(nt=1, dt=ratio * DT0, tol=1e-9, max_iter=500)
-    assert np.all(sv._step_weights["a"] == a)
+    assert np.all(sv.step_weights["a"] == a)

@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `DiffusionSolver.step_weights` (read-only): the per-node time weights
+  `(a, b, c)` of the last step, BDF2 or backward Euler node by node. BDF2
+  conserves `a V^{n+1} - b V^n + c V^{n-1} = dt F`, not `V^{n+1} - V^n = dt F`,
+  so a sediment budget kept from outside a run closes with them (on a test run
+  with a restart and a tapered floor, to 1.2e-13 of the supply, where
+  `V^N - V^0 = sum dt F` misses by 0.40 of it).
 - `StreamPower(K=...)` and the n = 1 sweep (`fluvtree.solvers.advection`) take
   erodibility per node: a scalar, one value or node array per segment, or a
   function of `x`, the forms `uplift` takes. `StreamPower.K` may be reset
