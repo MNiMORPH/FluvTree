@@ -102,6 +102,33 @@
 "test_debord.py::test_under_debord_each_part_is_stressed_by_its_own_velocity": [
 "dynamic"
 ],
+"test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_depth_projector_is_a_projector_onto_the_depth_mode[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_depth_projector_is_a_projector_onto_the_depth_mode[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_depth_projector_is_a_projector_onto_the_depth_mode[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[gravel_debord]": [
+"fixed"
+],
 "test_discharge_each_step.py::test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on": [
 "dynamic"
 ],
