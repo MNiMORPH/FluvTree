@@ -42,7 +42,9 @@ and in git; nothing lives only in the conversation.
   section to the design note, and relay to AW as the agent's analysis, briefly.
 - IN: `docs/analysis-bar-field-fieldscale/` (field-scale ANUGA bar fields; committed; summarized at
   the end of the design note). ALSO IN: `docs/analysis-bar-field/` (laboratory scale; committed;
-  summarized). STILL OUT: the thread-lifecycle agent.
+  summarized). ALSO IN: `docs/analysis-thread-lifecycle/` (thread life cycle,
+  Trento and Savi NC2; committed; summarized; raw data 3.4 GB in its data/, git-ignored; the 767 MB
+  zip there could go once AW agrees: the disk is 98 % full). NO AGENTS ARE OUT.
 - IN: `docs/analysis-aggradation-observations/FIELD-REPEAT-TOPOGRAPHY.md` (field repeat
   topography; summarized at the end of the design note). TWO BAR-FIELD AGENTS STILL OUT.
 - MODEL SWITCHED TO OPUS 5.5 (2026-12-07); commit lines now end `Co-Authored-By: Claude Opus 5.5`.

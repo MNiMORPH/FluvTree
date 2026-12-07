@@ -1,0 +1,179 @@
+==============================================================================
+Thread life cycle in the Trento DEM series (Pandrin and Bertoldi, Zenodo 8014454), section by section.
+
+Run:  /home/awickert/anaconda3/bin/python -I trento_tracks.py > trento_tracks.out
+
+Grid 50 mm along x 5 mm across; z in mm, detrended. SMOOTH 3 cells, PROM 3.0 mm, MATCH 0.5, ALONG 1.0, NSLOPE 4 (all PROPOSED).
+Section-by-section thread tracking through a stack of DEMs (used for Trento and Savi NC2 alike).
+
+A THREAD AT A SECTION (the unit tracked here) is a local minimum of a cross-section, after a running
+median of SMOOTH cells across, with prominence >= PROM (depth below the LOWER of its two adjacent bar
+tops, as in docs/analysis-tofelde-2019/scan_geometry.py). Width = width at half relief (scipy
+peak_widths, rel_height 0.5). These are the same rules as scan_geometry.py; what is new is the
+linking in time and along the stream.
+
+LINK IN TIME: a thread at section j in DEM k continues in DEM k+1 if DEM k+1 has a thread at the same
+section whose thalweg lies within MATCH x (its DEM-k width); one-to-one, nearest first.
+
+LINK ALONG THE STREAM (for the local thalweg slope only): from a thread at section j, step to the
+nearest thread at j+-1 within ALONG x its width, up to NSLOPE sections each way; the slope is a least
+squares fit of thalweg z on x over the chain (at least 3 sections).
+
+Every parameter is a PROPOSAL; the caller prints them.
+
+Life cycle statistics of section-tracked threads in a DEM stack. Imported by trento_tracks.py and savi_tracks.py.
+
+Definitions (printed by the caller via describe()):
+- complete track: born after the first DEM and gone before the last (both ends observed).
+- lifetime: number of DEMs in which the thread is present times the interval (true lifetime lies
+  between (n - 1) and (n + 1) intervals).
+- birth: z_prev = bed (same smoothing) at the new thalweg position in the DEM before birth.
+  cut = z_prev - z_thalweg at birth; 'cut' birth if cut >= 0.5 x relief at birth (PROPOSED), else 'built'
+  (relief made mostly by deposition beside it). 'on bar' if z_prev was above the section median then.
+  'reoccupied' if a thread dead before k0 - 1 had its last thalweg within MATCH x its width.
+- death: fill = z (DEM after the last) at the last thalweg position minus the last thalweg z; reported
+  in units of the track's maximum relief; also from the deepest thalweg z of the life.
+- jump: distance from the dead thread to the nearest thread born in the next DEM at the same section,
+  in units of the dead thread's mean width; only where such a thread exists.
+- age-normalized geometry: complete tracks with n >= 3; age = (k - k0) / (k1 - k0).
+- elevation: thalweg z minus the median of the smoothed section (the mean bed at that section); slope: local thalweg slope (lifecycle.local_slopes)
+  minus the reach slope of the DEM (least squares of section-mean z on x).
+
+Keep only threads that belong to a downstream chain of at least lmin sections.
+    Chain: thread at section j joins the nearest thread at j+1 whose thalweg lies within along x its width
+    (each thread is used once in each direction; components found with union-find). Adds 'chain' (length in
+    sections) and 'cid' (chain id) to every thread; returns the filtered T.
+
+==============================================================================
+CHAIN FILTER: keep threads in downstream chains >= 1 sections (5 cm)
+
+--- Trento Q=0.7 L/s: 10 DEMs, interval 47 min; threads per DEM 1028 1018 1004 1023 998 1013 1026 987 985 1004
+  reach slope of the given z per DEM (detrended data: add the removed trend): -0.0001 -0.0001 -0.0001 -0.0001 -0.0001 -0.0001 -0.0000 -0.0000 -0.0000 -0.0000
+  tracks 4349; complete 2459; present in first DEM 1028; present in last 1004
+  LIFETIME of complete tracks [DEMs present]: 1: 1763, 2: 380, 3: 160, 4: 84, 5: 31, 6: 25, 7: 12, 8: 4  (x 47 min)
+  lifetime [min] median 47.00 (IQR 47.00-94.00; n 2459)
+  BIRTHS (all tracks born after DEM 0, n 3321): incision at birth / relief at birth median 0.47 (IQR 0.18-0.84; n 3321); "cut" (>= 0.5) 0.49; previous bed above section median 0.43; reoccupied 0.38
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 316):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    55.84 (n  316)     6.30 (n  316)     7.83 (n  316)    -5.10 (n  316)  +0.0004 (n  246)
+    0.01-0.50    58.40 (n  201)     6.70 (n  201)     7.28 (n  201)    -4.80 (n  201)  -0.0005 (n  165)
+    0.50-0.99    48.67 (n  404)     6.70 (n  404)     6.99 (n  404)    -4.65 (n  404)  +0.0015 (n  315)
+    0.99-1.01    38.42 (n  316)     5.45 (n  316)     6.21 (n  316)    -4.65 (n  316)  +0.0042 (n  231)
+  DEATHS (all tracks gone before the last DEM, n 3345): fill at the last thalweg position, in units of max relief: median 0.42 (IQR 0.17-0.75; n 3344); fraction >= 0.5: 0.43; >= 1: 0.14
+    fill from the deepest thalweg of the life / max relief: median 0.51 (IQR 0.25-0.82; n 3344)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 1.95 (IQR 0.77-6.49; n 2796)
+
+--- Trento Q=1.0 L/s: 10 DEMs, interval 25 min; threads per DEM 807 811 806 802 843 871 828 859 800 800
+  reach slope of the given z per DEM (detrended data: add the removed trend): 0.0001 0.0001 0.0001 0.0001 0.0001 0.0001 0.0002 0.0002 0.0002 0.0002
+  tracks 4166; complete 2627; present in first DEM 807; present in last 800
+  LIFETIME of complete tracks [DEMs present]: 1: 1881, 2: 454, 3: 145, 4: 87, 5: 41, 6: 12, 7: 3, 8: 4  (x 25 min)
+  lifetime [min] median 25.00 (IQR 25.00-50.00; n 2627)
+  BIRTHS (all tracks born after DEM 0, n 3359): incision at birth / relief at birth median 0.53 (IQR 0.21-0.94; n 3359); "cut" (>= 0.5) 0.53; previous bed above section median 0.38; reoccupied 0.40
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 292):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    54.45 (n  292)     6.65 (n  292)     7.41 (n  292)    -5.72 (n  292)  -0.0010 (n  242)
+    0.01-0.50    52.89 (n  170)     7.30 (n  170)     7.98 (n  170)    -5.55 (n  170)  +0.0001 (n  142)
+    0.50-0.99    52.45 (n  359)     6.90 (n  359)     7.20 (n  359)    -5.65 (n  359)  +0.0025 (n  287)
+    0.99-1.01    38.29 (n  292)     5.05 (n  292)     6.47 (n  292)    -5.05 (n  292)  +0.0040 (n  198)
+  DEATHS (all tracks gone before the last DEM, n 3366): fill at the last thalweg position, in units of max relief: median 0.46 (IQR 0.17-0.82; n 3366); fraction >= 0.5: 0.47; >= 1: 0.17
+    fill from the deepest thalweg of the life / max relief: median 0.53 (IQR 0.23-0.90; n 3366)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 1.93 (IQR 0.85-5.49; n 2832)
+
+--- Trento Q=1.5 L/s: 10 DEMs, interval 19 min; threads per DEM 727 738 750 780 768 755 760 737 732 726
+  reach slope of the given z per DEM (detrended data: add the removed trend): 0.0002 0.0001 0.0001 0.0001 0.0001 0.0001 0.0001 0.0002 0.0002 0.0002
+  tracks 4266; complete 2841; present in first DEM 727; present in last 726
+  LIFETIME of complete tracks [DEMs present]: 1: 2111, 2: 457, 3: 155, 4: 66, 5: 36, 6: 11, 7: 4, 8: 1  (x 19 min)
+  lifetime [min] median 19.00 (IQR 19.00-38.00; n 2841)
+  BIRTHS (all tracks born after DEM 0, n 3539): incision at birth / relief at birth median 0.58 (IQR 0.25-1.00; n 3534); "cut" (>= 0.5) 0.57; previous bed above section median 0.47; reoccupied 0.39
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 273):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    69.76 (n  273)     7.40 (n  273)     9.23 (n  273)    -7.15 (n  273)  -0.0038 (n  230)
+    0.01-0.50    61.77 (n  135)     9.40 (n  135)     6.88 (n  135)    -7.30 (n  135)  -0.0004 (n  123)
+    0.50-0.99    60.99 (n  330)     9.65 (n  330)     6.73 (n  330)    -8.18 (n  330)  -0.0007 (n  288)
+    0.99-1.01    41.68 (n  273)     7.00 (n  273)     5.06 (n  273)    -7.40 (n  273)  +0.0072 (n  204)
+  DEATHS (all tracks gone before the last DEM, n 3540): fill at the last thalweg position, in units of max relief: median 0.53 (IQR 0.18-0.94; n 3538); fraction >= 0.5: 0.52; >= 1: 0.23
+    fill from the deepest thalweg of the life / max relief: median 0.60 (IQR 0.26-1.00; n 3538)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 2.15 (IQR 0.86-6.09; n 2998)
+
+--- Trento Q=2.0 L/s: 10 DEMs, interval 15 min; threads per DEM 675 695 666 711 661 673 702 663 700 653
+  reach slope of the given z per DEM (detrended data: add the removed trend): 0.0004 0.0004 0.0004 0.0004 0.0004 0.0004 0.0004 0.0005 0.0005 0.0004
+  tracks 4174; complete 2880; present in first DEM 675; present in last 653
+  LIFETIME of complete tracks [DEMs present]: 1: 2232, 2: 405, 3: 137, 4: 62, 5: 22, 6: 14, 7: 3, 8: 5  (x 15 min)
+  lifetime [min] median 15.00 (IQR 15.00-15.00; n 2880)
+  BIRTHS (all tracks born after DEM 0, n 3499): incision at birth / relief at birth median 0.55 (IQR 0.19-1.00; n 3499); "cut" (>= 0.5) 0.54; previous bed above section median 0.42; reoccupied 0.41
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 243):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    73.42 (n  243)     7.30 (n  243)     9.24 (n  243)    -5.20 (n  243)  -0.0056 (n  191)
+    0.01-0.50    62.90 (n  133)     8.00 (n  133)     8.64 (n  133)    -5.95 (n  133)  -0.0032 (n  110)
+    0.50-0.99    68.16 (n  295)     7.40 (n  295)     9.17 (n  295)    -4.30 (n  295)  -0.0035 (n  234)
+    0.99-1.01    40.71 (n  243)     5.60 (n  243)     6.82 (n  243)    -3.80 (n  243)  -0.0015 (n  164)
+  DEATHS (all tracks gone before the last DEM, n 3521): fill at the last thalweg position, in units of max relief: median 0.56 (IQR 0.22-0.95; n 3520); fraction >= 0.5: 0.54; >= 1: 0.23
+    fill from the deepest thalweg of the life / max relief: median 0.61 (IQR 0.30-1.00; n 3520)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 2.43 (IQR 0.97-5.93; n 2944)
+
+==============================================================================
+CHAIN FILTER: keep threads in downstream chains >= 6 sections (30 cm)
+
+--- Trento Q=0.7 L/s: 10 DEMs, interval 47 min; threads per DEM 655 651 623 620 605 583 602 573 584 544
+  reach slope of the given z per DEM (detrended data: add the removed trend): -0.0001 -0.0001 -0.0001 -0.0001 -0.0001 -0.0001 -0.0000 -0.0000 -0.0000 -0.0000
+  tracks 2491; complete 1366; present in first DEM 655; present in last 544
+  LIFETIME of complete tracks [DEMs present]: 1: 924, 2: 244, 3: 95, 4: 53, 5: 23, 6: 17, 7: 6, 8: 4  (x 47 min)
+  lifetime [min] median 47.00 (IQR 47.00-94.00; n 1366)
+  BIRTHS (all tracks born after DEM 0, n 1836): incision at birth / relief at birth median 0.41 (IQR 0.11-0.81; n 1836); "cut" (>= 0.5) 0.44; previous bed above section median 0.29; reoccupied 0.40
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 198):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    64.14 (n  198)     8.65 (n  198)     6.71 (n  198)    -6.60 (n  198)  +0.0025 (n  197)
+    0.01-0.50    60.97 (n  134)    10.75 (n  134)     6.04 (n  134)    -8.20 (n  134)  +0.0050 (n  134)
+    0.50-0.99    53.05 (n  258)     8.50 (n  258)     6.46 (n  258)    -7.55 (n  258)  +0.0033 (n  257)
+    0.99-1.01    53.07 (n  198)     8.25 (n  198)     6.35 (n  198)    -6.40 (n  198)  +0.0063 (n  192)
+  DEATHS (all tracks gone before the last DEM, n 1947): fill at the last thalweg position, in units of max relief: median 0.35 (IQR 0.12-0.68; n 1947); fraction >= 0.5: 0.38; >= 1: 0.11
+    fill from the deepest thalweg of the life / max relief: median 0.44 (IQR 0.18-0.75; n 1947)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 1.52 (IQR 0.70-4.40; n 1354)
+
+--- Trento Q=1.0 L/s: 10 DEMs, interval 25 min; threads per DEM 426 381 455 437 452 429 462 469 406 423
+  reach slope of the given z per DEM (detrended data: add the removed trend): 0.0001 0.0001 0.0001 0.0001 0.0001 0.0001 0.0002 0.0002 0.0002 0.0002
+  tracks 2065; complete 1257; present in first DEM 426; present in last 423
+  LIFETIME of complete tracks [DEMs present]: 1: 887, 2: 218, 3: 86, 4: 33, 5: 17, 6: 9, 7: 5, 8: 2  (x 25 min)
+  lifetime [min] median 25.00 (IQR 25.00-50.00; n 1257)
+  BIRTHS (all tracks born after DEM 0, n 1639): incision at birth / relief at birth median 0.54 (IQR 0.20-0.96; n 1639); "cut" (>= 0.5) 0.53; previous bed above section median 0.27; reoccupied 0.35
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 152):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    63.83 (n  152)     8.65 (n  152)     7.64 (n  152)    -5.78 (n  152)  -0.0023 (n  149)
+    0.01-0.50    68.42 (n   84)     9.50 (n   84)     6.70 (n   84)    -6.73 (n   84)  +0.0027 (n   83)
+    0.50-0.99    63.63 (n  192)     8.70 (n  192)     7.35 (n  192)    -5.57 (n  192)  +0.0022 (n  191)
+    0.99-1.01    52.75 (n  152)     7.65 (n  152)     6.79 (n  152)    -6.00 (n  152)  +0.0041 (n  151)
+  DEATHS (all tracks gone before the last DEM, n 1642): fill at the last thalweg position, in units of max relief: median 0.42 (IQR 0.14-0.75; n 1642); fraction >= 0.5: 0.43; >= 1: 0.13
+    fill from the deepest thalweg of the life / max relief: median 0.49 (IQR 0.20-0.84; n 1642)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 1.37 (IQR 0.69-4.03; n 966)
+
+--- Trento Q=1.5 L/s: 10 DEMs, interval 19 min; threads per DEM 397 375 396 456 396 408 455 389 385 351
+  reach slope of the given z per DEM (detrended data: add the removed trend): 0.0002 0.0001 0.0001 0.0001 0.0001 0.0001 0.0001 0.0002 0.0002 0.0002
+  tracks 2110; complete 1376; present in first DEM 397; present in last 351
+  LIFETIME of complete tracks [DEMs present]: 1: 926, 2: 288, 3: 96, 4: 41, 5: 16, 6: 3, 7: 4, 8: 2  (x 19 min)
+  lifetime [min] median 19.00 (IQR 19.00-38.00; n 1376)
+  BIRTHS (all tracks born after DEM 0, n 1713): incision at birth / relief at birth median 0.60 (IQR 0.26-0.98; n 1710); "cut" (>= 0.5) 0.57; previous bed above section median 0.32; reoccupied 0.35
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 162):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    76.93 (n  162)     9.70 (n  162)     8.71 (n  162)    -8.50 (n  162)  -0.0074 (n  158)
+    0.01-0.50    61.63 (n   77)    11.10 (n   77)     5.48 (n   77)    -9.50 (n   77)  -0.0023 (n   77)
+    0.50-0.99    64.78 (n  193)    12.30 (n  193)     5.34 (n  193)   -11.50 (n  193)  -0.0006 (n  192)
+    0.99-1.01    51.96 (n  162)    11.25 (n  162)     4.58 (n  162)   -11.28 (n  162)  +0.0092 (n  160)
+  DEATHS (all tracks gone before the last DEM, n 1759): fill at the last thalweg position, in units of max relief: median 0.50 (IQR 0.19-0.85; n 1759); fraction >= 0.5: 0.50; >= 1: 0.18
+    fill from the deepest thalweg of the life / max relief: median 0.58 (IQR 0.28-0.91; n 1759)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 1.38 (IQR 0.74-4.08; n 1186)
+
+--- Trento Q=2.0 L/s: 10 DEMs, interval 15 min; threads per DEM 251 274 283 291 294 300 337 305 297 246
+  reach slope of the given z per DEM (detrended data: add the removed trend): 0.0004 0.0004 0.0004 0.0004 0.0004 0.0004 0.0004 0.0005 0.0005 0.0004
+  tracks 1757; complete 1267; present in first DEM 251; present in last 246
+  LIFETIME of complete tracks [DEMs present]: 1: 976, 2: 156, 3: 65, 4: 26, 5: 17, 6: 14, 7: 5, 8: 8  (x 15 min)
+  lifetime [min] median 15.00 (IQR 15.00-15.00; n 1267)
+  BIRTHS (all tracks born after DEM 0, n 1506): incision at birth / relief at birth median 0.57 (IQR 0.24-0.93; n 1506); "cut" (>= 0.5) 0.54; previous bed above section median 0.31; reoccupied 0.38
+  GEOMETRY vs normalized age (complete tracks with n >= 3: 135):
+    age bin   width [mm]          relief [mm]         w/d                  z - mean bed [mm]    S - S_reach
+    0.00-0.01    87.04 (n  135)     9.70 (n  135)     8.61 (n  135)    -5.95 (n  135)  -0.0054 (n  134)
+    0.01-0.50    62.90 (n  105)    15.00 (n  105)     5.29 (n  105)   -14.65 (n  105)  -0.0035 (n  104)
+    0.50-0.99    90.97 (n  192)    10.90 (n  192)     7.48 (n  192)    -6.73 (n  192)  -0.0029 (n  191)
+    0.99-1.01    52.50 (n  135)     8.00 (n  135)     7.25 (n  135)    -5.40 (n  135)  -0.0025 (n  133)
+  DEATHS (all tracks gone before the last DEM, n 1511): fill at the last thalweg position, in units of max relief: median 0.49 (IQR 0.22-0.85; n 1511); fraction >= 0.5: 0.50; >= 1: 0.18
+    fill from the deepest thalweg of the life / max relief: median 0.55 (IQR 0.28-0.88; n 1511)
+    nearest thread born in the next DEM at the same section, distance / mean width: median 1.87 (IQR 0.87-4.74; n 885)
