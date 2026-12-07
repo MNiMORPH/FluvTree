@@ -3122,6 +3122,34 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                          + A_f * (2 / 3.0) * R_f ** (-1 / 3.0) * dR_f), 0.0)
             g2 = np.where(wet, Kr_f ** 2 * R_f ** (4 / 3.0), 0.0)
             dg2 = np.where(wet, Kr_f ** 2 * (4 / 3.0) * R_f ** (1 / 3.0) * dR_f, 0.0)
+            dA_f = W
+            s = self._floodplain_relief
+            if s > 0:
+                # a floodplain with relief (``_flow``): bands spread evenly
+                # over the bank top plus and minus s, each a wide flow at its
+                # own depth, wet from h = H - s up. With the mean depth y and
+                # m = mean of the bands' depths to the 5/3: K_f = K_fp W m,
+                # A_f = W y, R_f = (m / y)**(3/2), g2 = K_fp**2 (m / y)**2;
+                # dm/dh is the mean of the depths to the 2/3, dy/dh the
+                # flooded share of the bands. They go to zero with up = h -
+                # H + s (K_f as up**(8/3), g2 as up**(4/3)).
+                x = h - Hp
+                up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+                y = (up ** 2 - dn ** 2) / (4.0 * s)
+                dy = (up - dn) / (2.0 * s)
+                m = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
+                dm = (up ** (5 / 3.0) - dn ** (5 / 3.0)) / (2.0 * s)
+                wet = y > 0
+                ys = np.where(wet, y, 1.0)
+                A_f, dA_f = W * ys, W * dy
+                ratio = np.where(wet, m / ys, 0.0)
+                dratio = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
+                R_f = np.where(wet, ratio, 1.0) ** 1.5
+                dR_f = 1.5 * ratio ** 0.5 * dratio
+                K_f = np.where(wet, Kr_f * W * m, 0.0)
+                dK_f = np.where(wet, Kr_f * W * dm, 0.0)
+                g2 = np.where(wet, Kr_f ** 2 * ratio ** 2, 0.0)
+                dg2 = np.where(wet, 2.0 * Kr_f ** 2 * ratio * dratio, 0.0)
             if self.floodplain_interaction == "debord":
                 A0 = 0.9 * (Kr_f / K) ** (1 / 6.0)
                 r = np.where(wet, R_f / Rs, 0.0)
@@ -3132,7 +3160,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                              + 0.5 * (1.0 + A0), A0)
                 dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
                 Gd = np.where(wet, A_c / A_f * (1.0 - A * A), 0.0)
-                dGd = np.where(wet, (b / A_f - A_c * W / A_f ** 2) * (1.0 - A * A)
+                dGd = np.where(wet, (b / A_f - A_c * dA_f / A_f ** 2) * (1.0 - A * A)
                                - A_c / A_f * 2.0 * A * dA, 0.0)
                 gain = np.sqrt(1.0 + Gd)
                 dK_c, K_c = dA * K_c + A * dK_c, A * K_c
@@ -3184,8 +3212,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if self._energy_form != "step":
             raise ValueError('flow_parts="two" is written for the standard step '
                              '(_energy_form "step")')
-        if self._floodplain_relief > 0:
-            raise ValueError('flow_parts="two" is not written for a floodplain with relief')
         if self._energy_floor is not None:
             raise ValueError('flow_parts="two" has no stability floor: pass '
                              'stability_floor=None')
