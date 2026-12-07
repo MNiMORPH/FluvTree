@@ -1,6 +1,6 @@
 # The fitted depth weight in two flows (flow_parts="two"): a proposal
 
-STATUS: IN PROGRESS (steps 1-3 measured; step 4, evolve, running)
+STATUS: COMPLETE (a proposal; trials only, nothing in src changed)
 
 Branch design/depth-weight-two-flow (worktree ~/models/FluvTree-depth-weight), from feature/dynamic-width at 068913d.
 AW's request (2026-12-07): "Send an agent to propose how to manage the fitted depth weight."
@@ -226,7 +226,32 @@ The coupled bed rows are untouched in both: the weights enter the energy rows al
 
 ### Measured: the light Y evolve (y_evolve_trial.out, y_evolve_state.out)
 
-TODO
+3 steps of 1 yr, width mode "dynamic", no floor. Pasted (parts per step; failed solves per step; wall):
+
+      base level  method                      parts        failed       wall      creek over banks at 3 yr, nodes 5-9 [m]
+      normal      div-fit (fit 10/3)          10, 7, 59    10, 6, 57    131.7 s   0.0372 0.0469 0.0346 -0.4686 -0.3183
+      normal      div (fit None)              28, 2, 2     25, 0, 0      47.5 s   0.0302 0.0294 -0.2219 -0.2208 -0.2246
+      normal      two-split (build, psi_h 1/2) 7, 8, 3     7, 8, 0       98.3 s   0.0269 -0.1363 -0.1287 -0.1111 -0.1122
+      normal      lag modal                   28, 3, 8     28, 1, 8     152.6 s   0.0254 -0.9942 -0.7916 -0.5835 -0.3838
+      normal      lag sbar.K                  10, 3, 5     8, 1, 5       63.6 s   0.0282 -0.5015 -0.2872 -0.0803 0.04
+      normal      state fit (build form)      17, 35, 32   16, 35, 33  1087.3 s   0.0262 -0.9788 -0.7717 -0.58 -0.3635
+      +0.5 m      div-fit                     1, 5, 2      0, 1, 0        4.9 s
+      +0.5 m      div                         1, 1, 1      0, 0, 0        3.6 s
+      +0.5 m      two-split                   14, then step 2 STALLED (100 parts)       180.6 s
+      +0.5 m      lag modal                   5, then step 2 STALLED                     44.2 s
+      +0.5 m      lag sbar.K                  12, then step 2 STALLED                    60.4 s
+      +0.5 m      state fit                   13, then step 2 STALLED                    81.9 s
+
+No channel was born or erased in any two-flow run (div: one erased in year 3). phi along the creek's nodes
+5-8 does not alternate at 3 yr in any run from normal flow. (state fit ran alongside y_evolve_trial.py's
+last runs, so its wall time is inflated by an unknown part; its part counts are not.)
+Measurement: every fitted depth weight runs the 3 years from normal flow; the state-dependent build form
+needs 84 parts against 39 lagged modal and 18 lagged sbar.K (18 for the build at psi_h 1/2). From +0.5 m
+every two-flow form stalls in step 2, the build at 1/2 included: the stall is not the depth weight's
+(the open item of the two-flow and split-weight notes). The lagged modal and the state-dependent build
+form end with nearly the same creek (node 6: -0.9942 and -0.9788 m below its banks); the runs part ways
+within the creek by up to 0.86 m in depth below the banks at node 6, so 3 years from bankfull do not rank the
+forms by accuracy.
 
 ## Decisions for AW (each a proposal, stated once)
 
