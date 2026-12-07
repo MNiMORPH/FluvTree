@@ -1,6 +1,6 @@
 # The stability floor per part under two flows (flow_parts="two")
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (built, tested, measured; Beaver Y in evolve not run; see Proposals)
 
 Branch feature/floor-per-part (worktree ~/models/FluvTree-floor-parts), from feature/dynamic-width
 at dc8a5ab. AW's request (2026-12-07): "Try splitting the stability floor." The two-flow agent's
@@ -140,3 +140,74 @@ normal depth is a solution under any offset of the level; the S cases bite), and
 the in-bank Jacobian case (in bank Q_c does not move with h or sigma; dD/dh = 0 bites it).
 
 ## Default unchanged
+- Default-run hash (hash_default.py, .out): divided defaults (solve_flow with the default floor and
+  fit on four fixed-channel cases at 50 m; 3 evolve steps of the Beaver Y; 2 steps with floor 0.1,
+  which stall the same way in both) f5f6f037...; two flows without the floor (two solve_flow cases,
+  3 evolve steps of the Beaver Y) 13dbc16d...: EQUAL at dc8a5ab and on this branch.
+- Full suite (`python tests/run_tests.py -j 4`, on the checkpoint b37ff99's code): "all: 735 passed,
+  0 failed, 0 skipped or expected to fail, in 726 s" (708 at dc8a5ab plus the 27 new cases).
+- width_modes.json: the full-suite record came back with 12 tests only (not understood; not used);
+  the 27 new cases were recorded from their own file (all "fixed") and merged into the file as it was.
+
+## Measurements
+
+### Fixed channel (fixed_channel.py, .tsv, fixed_channel_summary.py, .out; width mode "fixed")
+36 cases x 1,000, 100, 10 m; two starts (1.0 and 1.3 x), converged = both converge and agree to
+1e-6 m; errors relative to the reference (HEC-RAS's method with the DIVIDED section, 2-m nodes: over
+the banks it is the divided channel's answer, not a truth for two flows). Pasted:
+- fit (kappa 10/3): divided with floor converged 108 of 108; two flows without floor 88 of 108 (lost:
+  every case through or above critical flow on 10-m cells, and F_jump@1000); two flows with the floor
+  per part 107 of 108 (lost F_jump@1000, also lost without the floor). On the 88 converged by all
+  three: far max 0.0331 / 0.0322 / 0.0984, median 3.01e-05 / 7.40e-05 / 8.84e-05.
+- no fit (weight 1/2): 108 / 76 / 107 of 108 (two with floor lost F_break@1000, also lost without).
+- In bank, through and above critical (U_Fr1.05 to 2, S, W_Fr1.5, W_waves_Fr1.3, L_Fr1.3_drowned,
+  Q_rises_Fr1.3), fit: the floor per part gives the divided floor's errors to the printed digits at
+  every spacing (e.g. S_Fr2_to_1.2 at 10 m: far 0.003686, all 0.4057 both).
+- Over the banks, fit: F_break 10 m far 9.376e-06 (divided) / not converged (two) / 1.007e-05 (two
+  with floor); F_jump 10 m 3.477e-04 / not converged / 1.035e-03; F_break 100 m 1.25e-05 / 3.08e-06 /
+  7.20e-03; F_jump 100 m 8.3e-07 / 5.9e-05 / 1.76e-03.
+- The far max 0.0984 is F_banks_fall at 1,000 m with the fit, where NO part is floored (0 / 0
+  nodes): two flows without the floor 0.01148. The difference is the floodplain row's weight, 1/2
+  under the floor against mirrored without it, on 1,000-m cells (the reason the two-flow agent
+  mirrored it). A cost of the weight-1/2 choice on long cells, measured on this one case.
+
+### In evolve (evolve_cases.py; evolve_step5.out, evolve_cobble.out; width mode "dynamic", no fit)
+The floor per part does NOT carry either case; it stalls or fails as two flows without it do.
+- Fifth step after the cut (f 1e-3): parts per step after the cut 18, 2, 2, 1 then FAILED (divided
+  with floor: 40 failed solves in step 5, "does not converge ... supercritical in 1 cells (first:
+  19)"); two flows without floor 31, 4, 2, 2 then StepStalledError at 0.0204 of step 5 (186 failed
+  solves); two flows with floor 31, 4, 2, 2 then StepStalledError at 0.0204 of step 5 (187 failed
+  solves, part 1.71e-06 yr). Steps 1 to 4 identical in parts with and without the floor.
+- Aggrading cobble (1-yr steps): all three fail the first step. Divided with floor: "does not
+  converge ... supercritical in 10 cells", 25 failed solves, 16.7 s. Two without floor: "does not
+  converge ... supercritical in 6 cells", 92 failed solves, 239.9 s. Two with floor: StepStalledError
+  at 0.048 of the step (100 parts, 70 failed solves, 535.1 s).
+- Beaver Y: NOT run (the coordinator asked for modest runs; two flows alone took 1024.7 s to its
+  step-6 stall in the two-flow agent's run).
+Interpretation (hypothesis, not tested): in both cases the divided channel with its floor fails too,
+so the stalls are not the lack of a floor in two flows; where and why the coupled solve stalls is
+not diagnosed here.
+
+## Sits with the approved depth-weight build (AW: no mirrored floodplain weight when the split
+weight is on; fitted weights lagged per solve)
+The weight 1/2 for the floodplain row under the floor was chosen because the floor's n_f is derived
+for that weight and a mirrored fitted weight below 1/2 makes the row amplify a stiff departure.
+A build that drops the mirror when the split weight is on removes the reason for this special case
+there: if that build gives the floodplain row a weight >= 1/2 (its own fitted weight, or 1/2), the
+floor's n_f should then carry that row's own weight, (w_f - 1/2) L s_f, which is stabilizing and
+vanishes at the onset as well (n_f -> +infinity, not -infinity, as y -> 0 at Q_f held) - not yet
+checked. A weight lagged per solve is a constant within the solve, independent of Q_p, so
+n_p = 1 - Q_p^2 c_p(h) and the exact dD/dQ hold unchanged; the fitted path would then take c_p with
+the lagged w (no psi(h) inside), and the closed form applies wherever the lagged w = 1/2. Proposal:
+when the two builds meet, `_floor_floodplain_half` goes, and the floodplain floor takes its row's
+weight wherever that weight is >= 1/2.
+
+## Proposals for AW
+1. The floor per part as built: each part's own n with its discharge held; D through Q_p exact.
+2. The floodplain's floor at w = 1/2 (the mirrored fitted weight makes D_f jump at the onset).
+3. The floodplain row's weight 1/2 under the floor (stability of the coupled step), to be replaced
+   per the section above when the depth-weight build lands.
+4. Open: the sheet with a slope break (S 0.002 above, 0.006 below the middle, 10-m cells) converges
+   from the normal-depth start in 4 iterations but not from 1.3 x: Newton dries the lower floodplain
+   (y = 0 at node 200 by iteration 2), floors the in-bank channel there, and its step grows to 1e7
+   (Jacobian near singular) after 8 iterations. Not diagnosed further.
