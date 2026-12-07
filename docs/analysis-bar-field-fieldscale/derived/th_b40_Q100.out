@@ -1,0 +1,114 @@
+Stress, flow angle, bed-load vectors, Exner tendency and THREAD-MARGIN flux budgets from a field run.
+Built on the laboratory agent's docs/analysis-bar-field/analyze.py (version 2026-12-07 01:27:36; copy kept
+as analyze_lab_copy.py): the gridding, the stress, Shields stress, bed-load magnitude and vector, the
+cross-valley terms and the Exner tendency are its definitions. NEW here: the threads and their margins.
+
+Run: /home/awickert/anaconda3/bin/python -I analyze_field.py runs/NAME.npz [--save]
+Writes derived/NAME.out (this printout), derived/NAME_threads.csv (one row per thread per section) and,
+with --save, derived/NAME_fields.npz (float32 grids for figures).
+
+INPUT: centroid fields; the MEAN OF THE LAST TWO OUTPUTS (their difference printed as convergence).
+GRID: mean of the 4 triangles of each square cell of side dx (no interpolation), as the lab script.
+DEFINITIONS (x down-valley, y across; rho 1000, g 9.81, R 1.65, D 0.045 m, theta_c 0.0495):
+  wet: h > H_WET = 0.01 m (PROPOSED; 10 x ANUGA's minimum height). u = (uh, vh) / h on wet cells, else 0.
+  bed slopes: central differences of the bed after a Gaussian of sigma = 1 cell (as the lab script).
+  flow angle phi = atan2(v, u) against down-valley.
+  tau = rho g n^2 |u| u / h^(1/3) (ANUGA's friction law); theta = |tau| / (rho R g D).
+  tau_DS = rho g h S_V, S_V = 0.005 the valley slope; ratio tau / tau_DS.
+  q = 3.97 sqrt(R g D^3) (theta - theta_c)^1.5 (Wong and Parker 2006), 0 below theta_c or dry.
+  bed-load vector q_vec = q s - G q (dz/dn) n - l_d (dq/dn) n, s = u/|u|, n = (-sin phi, cos phi).
+  Gravity coefficient, two forms: G = 0.25; G = r / sqrt(theta), r = 0.5 (theta floored at theta_c).
+  Diffusion length l_d = lambda G, lambda = 0.12 D (laminar flume work, Abramian et al. 2019 as read by an
+    earlier agent; ASSUMED at field scale), and l_d = 0.
+  Cross-valley (y) components: A = q sin phi (advection by turning flow), Gy = -G q dz/dn cos phi (gravity
+    acting on stress-driven load), Dy = -l_d dq/dn cos phi (diffusion); qy = A + Gy + Dy.
+  Exner tendency E = -div(q_vec) [m/s of solids]; positive = deposition.
+WINDOW: x from L to nL L - 0.25 L (one wavelength below the inlet; 0.25 L above the start of the fade-out),
+  PROPOSED. Periodicity check: depth at x against x + L where both lie in the bar field (x <= nL L - 0.1 L).
+THREADS (PROPOSED), per grid column (cross-section) in the window:
+  transporting cells: wet and theta > theta_c. A thread section is a contiguous run of transporting cells,
+  split at any bar crest inside it (a local maximum of the bed along y on a cell of the construction class
+  'bar top'), so a thread is the transporting zone around one thalweg, bounded by threshold lines or bar
+  tops. Sections of fewer than 3 cells are dropped.
+  Per thread section: width b (cells x dx), mean depth h_mean, greatest depth h_max, b / h_mean, water
+  discharge Q_th = sum(uh) dx, section-mean theta / theta_c and thalweg (deepest cell) theta / theta_c,
+  downstream load Q_s = sum(q_x) dx.
+  Edge type: 'thr' (bounded by a cell below threshold), 'bar' (split at a bar crest), 'wall' (the domain side).
+  MARGIN LINE: on each side, the first cell from the edge inward with h >= 0.5 h_max (PROPOSED).
+  Margin strip: the cells from the edge to the margin line (inclusive).
+  INWARD flux at the margin line: F = s qy, s = +1 on the left (low-y) margin, -1 on the right, i.e.
+  positive towards the thread's interior. With zero flux at a threshold edge, F > 0 means the strip loses
+  load to the interior (the margin is cut, the thread widens); F < 0 means the strip gains (it accretes,
+  the thread narrows). Each term (A, Gy, Dy) is reported with the same sign convention.
+  Also: E_strip, the mean Exner tendency over the strip (which also holds the downstream divergence).
+  dthds: section mean of the along-stream derivative of theta / theta_c (s . grad theta, theta smoothed by
+  one cell) [1/m]: > 0 where the thread accelerates (flow converging onto it), < 0 where it decelerates.
+  Normalized: F / q_line (q at the margin line): the net deflection of the load towards the interior,
+  = sin(phi) s - G (dz/dn) cos(phi) s - ...: zero is balance.
+
+RUN runs/th_b40_Q100.npz; dx 4 m; D 0.045 m; n 0.0324; Q 100.0 m3/s; bar parameters {'kind': 'thread', 'b': 40.0, 'H': 1.323, 'HS': 0.0, 'S_MARGIN': 0.04, 'L': 400.0, 'A': 30.0, 'W': 200.0, 'm': 1, 'S_V': 0.005, 'z0': 0.0}
+plane-bed normal depth for Q / W: -0.017 m; threshold depth h_t 0.882 m
+CONVERGENCE: outputs at t = 1250 1500 1750 2000 s
+  discharge through sections x = 301 601 901 1429 m at the last output: 99.82 100.2 99.82 100 m3/s; inflow 100; relative change since the output before: -1.2e-05 +6.2e-05 -2.5e-05 +1.3e-03
+  water volume last two outputs: 92946.56, 92960.03 m3 (relative change 1.4e-04)
+  depth change between the last two outputs over wet cells: max 7.63e-03 m, mean 8.01e-05 m
+WINDOW x 400 to 1100 m (175 columns)
+PERIODICITY: depth at x against x + L over 90 columns: mean |dh| 0.000 m, mean h 0.320 m, corr 1.0000
+
+FLOW in the window (p10/25/50/75/90 over wet cells; wet = 1.000 of the window)
+  depth h [m]:           0.0533 0.0783 0.0988 0.506 1.02
+  speed |u| [m/s]:       0.363 0.413 0.471 1.37 2.12
+  Froude:                0.452 0.474 0.498 0.619 0.673
+  flow angle phi [deg]:  -23.6 -11.3 0.284 11.1 24.1 ; |phi|: 1.13 3.73 11.2 22 25.9
+  theta / theta_c:       0.0978 0.116 0.138 0.673 1.27 ; share of WINDOW transporting: 0.174
+STAGE AGAINST BAR TOPS (construction class 'bar top', 5243 cells): depth p10/50/90 0.046 0.086 0.114 m; share wet 1.000; share with h > 0.1 m 0.168; share transporting 0.000; median depth / H 0.065
+  by construction class: share of window, median h [m], median theta/theta_c, share transporting, median |phi| [deg]
+    thalweg            0.020  1.185  1.399  1.000  18.77
+    bar top            0.599  0.086  0.123  0.000  6.82
+    margin (flank)     0.381  0.656  0.841  0.403  18.68
+
+STRESS AGAINST THE DEPTH-SLOPE PRODUCT tau / (rho g h S_V), S_V = 0.0050, wet cells:
+  ratio p10/25/50/75/90: 0.821 0.903 1.02 1.11 1.31 ; transporting cells: 0.822 0.855 0.913 0.968 1.05
+  depth 0.01 to  0.10 m: n   4458, ratio median 1.059 (IQR 1.012 to 1.186)
+  depth 0.10 to  0.30 m: n   1542, ratio median 1.010 (IQR 0.872 to 1.084)
+  depth 0.30 to  0.60 m: n    787, ratio median 0.987 (IQR 0.838 to 1.100)
+  depth 0.60 to  1.00 m: n   1030, ratio median 0.939 (IQR 0.834 to 1.015)
+  depth 1.00 to  1.50 m: n    933, ratio median 0.890 (IQR 0.846 to 0.926)
+  load-weighted: sum q(tau) / sum q(tau_DS) over the window = 0.579
+
+CASES: G0.25 / Gr = 0.5/sqrt(theta); ld = lambda G, ld0 = no diffusion; hel = near-bed direction phi + atan(7 h kappa) (Engelund-type helical deflection, A = 7 PROPOSED as the lab agent's; kappa the streamline curvature).
+  helical deflection on transporting cells [deg] p10/50/90: -2.82 -2.04 -0.45 1.46 2.58
+  G0.25_ld      Exner over the window: mean |E| 3.32e-07 m/s; mean |E| L / mean(q) = 2.897; window net E -0.00477 m3/s (inflow of load across x=L: 0.00654 m3/s)
+  G0.25_ld0     Exner over the window: mean |E| 3.32e-07 m/s; mean |E| L / mean(q) = 2.896; window net E -0.00477 m3/s (inflow of load across x=L: 0.00654 m3/s)
+  Gr_ld         Exner over the window: mean |E| 4.06e-07 m/s; mean |E| L / mean(q) = 3.542; window net E -0.0048 m3/s (inflow of load across x=L: 0.00651 m3/s)
+  Gr_ld0        Exner over the window: mean |E| 4.09e-07 m/s; mean |E| L / mean(q) = 3.565; window net E -0.0048 m3/s (inflow of load across x=L: 0.00651 m3/s)
+  G0.25_ld_hel  Exner over the window: mean |E| 3.93e-07 m/s; mean |E| L / mean(q) = 3.429; window net E -0.0048 m3/s (inflow of load across x=L: 0.00653 m3/s)
+
+THREAD SECTIONS: 175 over 175 columns (derived/th_b40_Q100_threads.csv)
+  threads per section (mean): 1.00
+  b           p10/25/50/75/90: 32 32 36 36 36
+  b_perp      p10/25/50/75/90: 29.4 31.8 33 34.8 35.6
+  phi_Q       p10/25/50/75/90: -24.8 -20.2 -5.36 17 24.4
+  h_mean      p10/25/50/75/90: 0.998 1.01 1.03 1.04 1.05
+  h_max       p10/25/50/75/90: 1.17 1.18 1.18 1.19 1.19
+  Q_th        p10/25/50/75/90: 66 70.1 71.7 75 76.2
+  th_mean     p10/25/50/75/90: 1.23 1.25 1.27 1.3 1.32
+  th_thalweg  p10/25/50/75/90: 1.33 1.35 1.4 1.44 1.46
+  Qs_Gr_ld    p10/25/50/75/90: 0.00647 0.00693 0.00857 0.0105 0.0113
+  b/h_mean    p10/25/50/75/90: 30.4 31.2 35 35.8 36.1
+  edges: threshold 350, bar crest 0, wall 0
+
+MARGIN FLUXES at the margin line (h = 0.5 h_max), threshold-bounded margins only; inward positive [m2/s]:
+  G0.25_ld      n 350: A median 1.08e-08 (mean 7.53e-07), G median 3.09e-07 (mean 3.69e-07), D median -3.06e-08; net F median -2.94e-09 mean 1.09e-06; share F > 0 (margin cut) 0.500; sum F / sum q_line 0.023; E_strip median -3.89e-07, share E_strip < 0 (strip eroding) 0.571
+  G0.25_ld0     n 350: A median 1.08e-08 (mean 7.53e-07), G median 3.09e-07 (mean 3.69e-07), D median 0; net F median 1.47e-08 mean 1.12e-06; share F > 0 (margin cut) 0.509; sum F / sum q_line 0.024; E_strip median -3.95e-07, share E_strip < 0 (strip eroding) 0.571
+  Gr_ld         n 350: A median 1.08e-08 (mean 7.53e-07), G median 2.66e-06 (mean 3.13e-06), D median -2.63e-07; net F median 1.37e-07 mean 3.61e-06; share F > 0 (margin cut) 0.511; sum F / sum q_line 0.077; E_strip median -1.59e-06, share E_strip < 0 (strip eroding) 0.909
+  Gr_ld0        n 350: A median 1.08e-08 (mean 7.53e-07), G median 2.66e-06 (mean 3.13e-06), D median 0; net F median 2.81e-07 mean 3.88e-06; share F > 0 (margin cut) 0.546; sum F / sum q_line 0.083; E_strip median -1.64e-06, share E_strip < 0 (strip eroding) 0.926
+  G0.25_ld_hel  n 350: A median 1.32e-08 (mean 5.51e-07), G median 3.09e-07 (mean 3.7e-07), D median -3.05e-08; net F median 1.34e-10 mean 8.89e-07; share F > 0 (margin cut) 0.500; sum F / sum q_line 0.019; E_strip median -8.97e-08, share E_strip < 0 (strip eroding) 0.534
+
+MARGIN FLUXES in the MARGIN FRAME (normal = gradient of smoothed theta, inward), threshold-bounded margins [m2/s]:
+  G0.25_ld      n 350: flow angle into thread phim median 0.60 deg (IQR -0.73 to 1.50); A median 6.33e-08, G median 3.19e-07, D median -3.21e-08; net F median 2.48e-07; share F > 0 (margin cut) 0.637; sum F / sum q_line 0.014; sum G / sum q_line 0.0082
+  G0.25_ld0     n 350: flow angle into thread phim median 0.60 deg (IQR -0.73 to 1.50); A median 6.33e-08, G median 3.19e-07, D median 0; net F median 2.73e-07; share F > 0 (margin cut) 0.694; sum F / sum q_line 0.015; sum G / sum q_line 0.0082
+  Gr_ld         n 350: flow angle into thread phim median 0.60 deg (IQR -0.73 to 1.50); A median 6.33e-08, G median 2.77e-06, D median -2.77e-07; net F median 2e-06; share F > 0 (margin cut) 0.831; sum F / sum q_line 0.070; sum G / sum q_line 0.0697
+  Gr_ld0        n 350: flow angle into thread phim median 0.60 deg (IQR -0.73 to 1.50); A median 6.33e-08, G median 2.77e-06, D median 0; net F median 2.26e-06; share F > 0 (margin cut) 0.957; sum F / sum q_line 0.076; sum G / sum q_line 0.0697
+  G0.25_ld_hel  n 350: flow angle into thread phim median 1.55 deg (IQR -0.18 to 2.88); A median 3.71e-07, G median 3.2e-07, D median -3.21e-08; net F median 6.04e-07; share F > 0 (margin cut) 0.723; sum F / sum q_line 0.010; sum G / sum q_line 0.0082
+saved derived/th_b40_Q100_fields.npz

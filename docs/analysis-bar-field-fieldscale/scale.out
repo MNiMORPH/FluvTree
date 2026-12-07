@@ -1,0 +1,24 @@
+Field scale of the bar-field experiment, and the threshold thread (Parker / Wickert and Schildgen 2019).
+
+Run: /home/awickert/anaconda3/bin/python scale.py > scale.out
+
+PROPOSALS (each chosen here, none given by AW):
+  valley slope S = 0.005; D50 = D = 0.045 m (gravel); R = 1.65; rho = 1000 kg/m3; g = 9.81 m/s2.
+  critical Shields stress theta_c = 0.0495 (Wong and Parker 2006, as in GRLP and the laboratory agent's analyze.py).
+  threshold thread: bed Shields stress (1 + eps) theta_c with 1 + eps = 1.2 (Parker 1978; Wickert and Schildgen 2019),
+    wide-channel depth-slope product: h_t = 1.2 theta_c R D / S.
+  friction: Manning-Strickler, u = 8.1 (h / k_s)^(1/6) sqrt(g h S), k_s = 6.8 D; identical to Manning with
+    n = k_s^(1/6) / (8.1 sqrt(g)) at every depth (the laboratory agent's run_anuga.py states the same identity).
+  thread discharge Q_t = 100 m3/s (tens of meters wide, about 1 m deep): b_t = Q_t / (h_t u_t).
+Bed load, Wong and Parker 2006: q = 3.97 sqrt(R g D^3) (theta - theta_c)^1.5 [m2/s of solids].
+
+k_s = 0.3060 m; Manning n = 0.0324 s m^-1/3
+THRESHOLD THREAD: theta = 0.0594 (1.2 theta_c); depth h_t = 0.882 m (= 19.6 D); velocity 2.010 m/s; unit discharge 1.773 m2/s; Froude 0.683
+  for Q_t = 100 m3/s: width b_t = 56.4 m; b_t / h_t = 63.9; bed load per unit width 0.00015 m2/s, thread load 0.00847 m3/s
+  Wickert and Schildgen 2019 form b = k_b Q S^(7/6) / D^(3/2): implied k_b = 2.604
+  tau / (rho g h S) = 1 by construction (wide channel).
+  plane-bed depth 0.25 m: u 0.87 m/s, q_w 0.22 m2/s, Froude 0.55, theta/theta_c 0.34
+  plane-bed depth 0.50 m: u 1.38 m/s, q_w 0.69 m2/s, Froude 0.62, theta/theta_c 0.68
+  plane-bed depth 0.88 m: u 2.01 m/s, q_w 1.77 m2/s, Froude 0.68, theta/theta_c 1.20
+  plane-bed depth 1.50 m: u 2.86 m/s, q_w 4.30 m2/s, Froude 0.75, theta/theta_c 2.04
+  plane-bed depth 2.00 m: u 3.47 m/s, q_w 6.94 m2/s, Froude 0.78, theta/theta_c 2.72

@@ -1,0 +1,46 @@
+WARNING: Could not import mpi4py - defining sequential interface
+Steady shallow-water flow over a FIELD-SCALE bar field with ANUGA. Adapted from the laboratory agent's
+docs/analysis-bar-field/run_anuga.py (version 2026-12-07 01:23:29; copy kept as run_anuga_lab_copy.py):
+same mesh type, flow algorithm, inlet operator, friction conversion, convergence printout and output
+format. CHANGED for the field (field flow is SUBCRITICAL, Froude about 0.7, so the lab's free outlet
+does not apply): a plane-bed run-out and a set-stage outlet; a wet initial condition; hmin.
+
+Run: /home/awickert/anaconda3/envs/anuga/bin/python -I run_field.py --tag NAME --Q 200 [--m 2 --L 400
+        --Hr 1.0 --Sm 0.04 --dx 4 --tend 4000 --nL 3]
+Output: runs/NAME.npz (centroid fields of the last four outputs; small) and runs/NAME.log.
+
+GEOMETRY: fieldbars.field_bed (bars over x 0 to nL L, faded out beyond, plane bed to the outlet at
+  x = nL L + RUN, RUN = 0.6 L); y 0 to W = m W_ROW. Reflective walls at y = 0, W and at x = 0.
+MESH: anuga.rectangular_cross_domain, square cells of side dx, 4 triangles each.
+INFLOW: anuga.Inlet_operator, discharge Q, on a line across the whole belt at x = 2 dx.
+OUTFLOW: Transmissive_n_momentum_zero_t_momentum_set_stage_boundary at x = Lx with stage = plane bed +
+  h_n, h_n the Manning-Strickler normal depth of a plane bed of width W carrying Q (exact on the plane
+  run-out; PROPOSED).
+FRICTION: Manning n = k_s^(1/6) / (8.1 sqrt(g)), k_s = 6.8 D, D = 0.045 m (scale.py).
+WET/DRY: minimum allowed height hmin = 1e-3 m (ANUGA's default; 0.02 D, 0.1 % of the threshold depth).
+INITIAL: stage = max(bed, plane + h_n): every low cell under the normal depth of the plane.
+ALGORITHM: 'DE0', as the laboratory agent's.
+CONVERGENCE printed at each output (as the lab script): water volume; discharge through sections at
+  1/4, 1/2, 3/4 of the bar field and 3 dx above the outlet; depth change between outputs; ANUGA's mass
+  balance (inlet rate, boundary rate, imbalance).
+
+anuga version 4.1.0
+ARGS {'tag': 'bw0.85_Q200', 'Q': 200.0, 'm': 2, 'L': 400.0, 'Hr': 1.0, 'Sm': 0.04, 'bf': 0.85, 'bed': 'bars', 'bt': 56.0, 'dx': 4.0, 'tend': 3000.0, 'yield_': 250.0, 'nL': 3.0, 'hmin': 0.001}
+bar parameters: {'W': 200.0, 'm': 2, 'L': 400.0, 'H': 0.882, 'HS': 0.5292, 'b': 85.0, 'taper': 0.75, 'a_s': 120.0, 'a_l': 100.0, 'S_MARGIN': 0.04, 'S_STOSS': 0.01, 'S_LEE': 0.1, 'FRONT_RECESS': 48.0, 'crown': 0.15, 'sx_s': 40.0, 'sy_s': 20.8, 'S_V': 0.005, 'z0': 0.0}
+D 0.045 m, k_s 0.306 m, n 0.0324; Q 200.0 m3/s; W 200 m; outlet normal stage above the plane: 0.626 m (q_w over W 1.000 m2/s)
+mesh: 360 x 50 cells of 4 m, 72000 triangles; domain 1440.0 x 200.0 m; run-out from x = 1200.0 m
+inlet line x = 8.0 m; outlet stage -6.5744 m (plane bed -7.2000 + h_n)
+t       0 s (wall    0.2 s) vol 70711.6 m3  Q(x=1/4,1/2,3/4,out) 0 0 0 0 / Q_in 200  inlet rate 0 boundary rate 0 imbalance 0 m3  wet 0.468  
+t     250 s (wall   62.2 s) vol 99849.5 m3  Q(x=1/4,1/2,3/4,out) 187.3 22.89 17.99 22.37 / Q_in 200  inlet rate 200 boundary rate -83.45 imbalance -2.18e-11 m3  wet 0.882  dh max 0.826 mean 0.291 m
+t     500 s (wall  127.8 s) vol 145186 m3  Q(x=1/4,1/2,3/4,out) 200.4 195.2 145.1 18.42 / Q_in 200  inlet rate 200 boundary rate -18.65 imbalance 2.91e-11 m3  wet 0.996  dh max 0.874 mean 0.161 m
+t     750 s (wall  187.6 s) vol 184333 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 199.4 151.3 / Q_in 200  inlet rate 200 boundary rate -43.41 imbalance -4.07e-10 m3  wet 1.000  dh max 0.965 mean 0.136 m
+t    1000 s (wall  289.4 s) vol 187707 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 198.3 / Q_in 200  inlet rate 200 boundary rate -186.5 imbalance 2.18e-10 m3  wet 1.000  dh max 0.117 mean 0.0117 m
+t    1250 s (wall  406.5 s) vol 187784 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.4 / Q_in 200  inlet rate 200 boundary rate -199.7 imbalance -5.82e-11 m3  wet 1.000  dh max 0.0023 mean 0.000267 m
+t    1500 s (wall  518.9 s) vol 187785 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.5 / Q_in 200  inlet rate 200 boundary rate -200 imbalance -8.15e-10 m3  wet 1.000  dh max 0.000603 mean 5.27e-06 m
+t    1750 s (wall  714.3 s) vol 187785 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.5 / Q_in 200  inlet rate 200 boundary rate -200 imbalance -5.53e-10 m3  wet 1.000  dh max 0.000427 mean 2.93e-07 m
+t    2000 s (wall  954.3 s) vol 187785 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.5 / Q_in 200  inlet rate 200 boundary rate -200 imbalance -3.49e-10 m3  wet 1.000  dh max 0.000694 mean 3.33e-07 m
+t    2250 s (wall 1190.9 s) vol 187785 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.5 / Q_in 200  inlet rate 200 boundary rate -200 imbalance 9.9e-10 m3  wet 1.000  dh max 0.000419 mean 2.79e-07 m
+t    2500 s (wall 1403.7 s) vol 187785 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.5 / Q_in 200  inlet rate 200 boundary rate -200 imbalance 1.34e-09 m3  wet 1.000  dh max 0.00057 mean 3.23e-07 m
+t    2750 s (wall 1609.2 s) vol 187785 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.5 / Q_in 200  inlet rate 200 boundary rate -200 imbalance 3.09e-09 m3  wet 1.000  dh max 0.000629 mean 3.5e-07 m
+t    3000 s (wall 1734.4 s) vol 187785 m3  Q(x=1/4,1/2,3/4,out) 200.5 199.7 200.5 199.5 / Q_in 200  inlet rate 200 boundary rate -200 imbalance 1.05e-09 m3  wet 1.000  dh max 0.000368 mean 2.57e-07 m
+saved runs/bw0.85_Q200.npz; wall time 1734.6 s

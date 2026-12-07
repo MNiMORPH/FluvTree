@@ -40,12 +40,8 @@ and in git; nothing lives only in the conversation.
   suggestion also the real scanned bed; then whether flow steering supplies the missing flux).
   WHEN IT REPORTS: check the folder's size, commit it (raw .sww files ignored), add a short
   section to the design note, and relay to AW as the agent's analysis, briefly.
-- ALSO OUT: Opus agent ac279164b8c9af7dd, writing `docs/analysis-bar-field-fieldscale/NOTES.md`
-  (AW: ANUGA at FIELD scale; several bed configurations and flow stages; where the margin fluxes
-  equalize; "the inspiration to find the width closure for threads"). It copies the laboratory
-  agent's bar function. WHEN EACH REPORTS: check the folder's size, commit (raw .sww ignored), add
-  a short section to the design note, relay to AW briefly as the agent's analysis. AW's aim: a
-  WIDTH CLOSURE FOR THREADS from where the fluxes balance.
+- IN: `docs/analysis-bar-field-fieldscale/` (field-scale ANUGA bar fields; committed; summarized at
+  the end of the design note). STILL OUT: the laboratory bar-field agent and the thread-lifecycle agent.
 - IN: `docs/analysis-aggradation-observations/FIELD-REPEAT-TOPOGRAPHY.md` (field repeat
   topography; summarized at the end of the design note). TWO BAR-FIELD AGENTS STILL OUT.
 - MODEL SWITCHED TO OPUS 5.5 (2026-12-07); commit lines now end `Co-Authored-By: Claude Opus 5.5`.
