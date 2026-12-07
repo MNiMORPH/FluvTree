@@ -74,3 +74,24 @@ Measured (split_weight None, fit None, +1.0 m), each converged to 1e-9 m unless 
   0.9404 the larger tributary). Each term alone at the reversed root: the creek's floodplain row across
   9-10 is off by -0.0960 m, balanced by +0.00608 m in the larger tributary's. With the split weight the
   creek's term is off by +0.0064 m (larger tributary -0.00040).
+
+## 4. Not a junction effect: Beaver Creek ALONE on a raised level (outlet_alone.py -> outlet_alone.out)
+
+The creek alone (nodes 0-4; its outlet's channel row ends on the level, as the level junction's does;
+the outlet node's floodplain has only the row of the reach above). friction_fit None, no floor.
+Measured, solver's start, phi at the outlet node 4 and Q_c4 [m3/s]:
+- split None: +0.20 m 0.667 (+1.975); +0.25 m 1.537 (-3.186); +0.50 m 2.865 (-11.060), ws4 0.1730 m
+  BELOW the level given, floodplain energy at 4 0.1724 m below it; +0.55 to +1.00 m every solve fails.
+- split fitted: from the solver's start phi4 2.830 (+0.75 m; Q_c4 -10.854, ws4 0.0527 m below the
+  level), 4.579 (+0.90 m), -0.112 (+0.95 m); continued from the level before (each from the last),
+  phi4 rises smoothly to 0.924 at +1.00 m and the outlet's water surface sits on the level (to 1e-4 m).
+- fit 10/3 (the split weight carried): continued 0.924 at +1.00 m; from the solver's start 1.558
+  (+0.75), 1.234 (+0.90), 1.187 (+1.00).
+- fit 10/3, depth_weight modal: no root with phi4 > 1 seen (0.207 to 0.926); 6 of 21 levels fail both
+  ways (+0.35, +0.60, +0.80, +0.85 continued; +0.35, +0.55, +0.60, +0.80, +0.85 from the start).
+For comparison (rows.out): at the Y's node 9 under the split weight, K_f / (K_c + K_f) = 4441.2 /
+(411.2 + 4441.2) = 0.915 and phi9 0.833; under the reversed root K_f / (K_c + K_f) = 0.912 and phi9 1.955.
+So: the reversal is a property of the LAST NODE ABOVE A WATER LEVEL (outlet or level junction), not of
+the junction; the split weight and the fitted weight change which root a start finds, but roots with
+phi > 1 remain under both; the good root (continuation) has phi near the conveyance split and its
+water surface on the level.
