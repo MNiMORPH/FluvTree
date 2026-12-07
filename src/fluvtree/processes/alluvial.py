@@ -114,8 +114,18 @@ class DiffusionProcess(Process):
     gravel_attrition : float, optional
         Turn on Sternberg downstream fining of the gravel load: the fractional load
         loss per km (``fluvtree.common.gravel_attrition``). Off by default. The
-        fining sink relinearizes each Picard iterate. Unconfined only: the sink is
-        written for the self-formed channel's flux.
+        fining sink relinearizes each Picard iterate. Unconfined, or with a
+        ``width_mode``: the sink is written for the diffusion solver.
+    width_mode : {None, "valley", "capped"}, optional
+        The valley-wall width modes of the :class:`DiffusionSolver` (its
+        conservative face-flux assembly, with the optional bedrock floor), in place
+        of the :class:`FiniteVolumeSolver`. ``None`` (default): the solver chosen
+        by ``valley_confined``. ``"valley"``: the flow fills the valley (``B``)
+        wall to wall. ``"capped"``: the channel self-forms until its width reaches
+        the valley walls, then is wall-bound, so the regime follows discharge and
+        slope node by node. Needs a closure with a fixed-width law and
+        ``valley_confined=True``; normal flow only (no ``backwater``). Picard
+        iteration as unconfined: ``tol`` default ``1e-4``, ``niter`` allowed.
     """
 
     reads = ("x", "z", "Q", "B", "S0", "Q_s_0", "x_bl", "z_bl", "b_engineered")
@@ -127,11 +137,21 @@ class DiffusionProcess(Process):
                  gravel_attrition=None, uplift=None, source_sink=None,
                  valley_confined=True, backwater=False, water_level=None,
                  floodplain=False, floodplain_manning_n=None,
-                 floodplain_interaction=None):
+                 floodplain_interaction=None, width_mode=None):
         self.closure = closure
         self.valley_confined = bool(valley_confined)
         self.backwater = bool(backwater)
         self._hydraulics = None
+        self._width_mode = width_mode
+        if width_mode is not None:
+            if not self.valley_confined:
+                raise ValueError(
+                    "width_mode sets how the channel meets its valley walls and "
+                    "needs valley_confined=True")
+            if self.backwater or floodplain:
+                raise NotImplementedError(
+                    "width_mode is written for normal flow: no backwater or "
+                    "floodplain")
         if getattr(closure, "hydraulic_radius", False):
             if not self.valley_confined:
                 raise ValueError(
@@ -156,7 +176,11 @@ class DiffusionProcess(Process):
         elif water_level is not None:
             warnings.warn("water_level is ignored without backwater=True: the flow "
                           "is taken as normal flow", BackwaterWarning, stacklevel=3)
-        if self.valley_confined:
+        if width_mode is not None:
+            # Picard on the diffusion solver's face-flux assembly
+            self._tol = None if niter is not None else (1.0e-4 if tol is None
+                                                        else tol)
+        elif self.valley_confined:
             if niter is not None:
                 raise ValueError(
                     "niter (a fixed number of Picard iterations) applies only with "
@@ -187,7 +211,10 @@ class DiffusionProcess(Process):
         super().__init__(network)
 
     def _on_bind(self):
-        if self.valley_confined:
+        if self._width_mode is not None:
+            self.solver = DiffusionSolver(self.network, self.closure,
+                                          width_mode=self._width_mode)
+        elif self.valley_confined:
             self.solver = FiniteVolumeSolver(self.network, self.closure,
                                              hydraulics=self._hydraulics)
         else:
@@ -228,7 +255,7 @@ class DiffusionProcess(Process):
         """Advance the long profile ``nt`` steps of ``dt`` [s], in place on the graph."""
         self._require_bound()
         source_rate = self._static_source_rate()
-        if self.valley_confined:
+        if self.valley_confined and self._width_mode is None:
             self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=source_rate)
             return
         dyn = None
@@ -274,16 +301,20 @@ class SandBed(DiffusionProcess):
     Thin preset over :class:`DiffusionProcess` with a :class:`SandClosure`. Requires
     grain size ``D``, Manning's ``n``, and the critical bank stress
     ``tau_crit_bank``. Use a sloped initial ``z`` (sand is singular at ``S=0``).
-    ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing."""
+    ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing.
+    ``width_mode`` ("valley" or "capped") lets the flow fill the valley ``B``
+    wall to wall, always or once the self-formed width reaches the walls."""
 
     def __init__(self, network=None, D=None, n=None, tau_crit_bank=None,
                  tol=None, niter=None, uplift=None, source_sink=None,
                  valley_confined=True, backwater=False, water_level=None,
                  hydraulic_radius=None, floodplain=False,
                  floodplain_manning_n=None, floodplain_interaction=None,
-                 **closure_kwargs):
+                 width_mode=None, **closure_kwargs):
         if hydraulic_radius is None:
-            hydraulic_radius = bool(valley_confined) and (not backwater or floodplain)
+            # the width modes were built and tested on the depth (wide channel)
+            hydraulic_radius = (bool(valley_confined) and (not backwater or floodplain)
+                                and width_mode is None)
         super().__init__(
             network,
             SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank,
@@ -292,4 +323,5 @@ class SandBed(DiffusionProcess):
             valley_confined=valley_confined, backwater=backwater,
             water_level=water_level, floodplain=floodplain,
             floodplain_manning_n=floodplain_manning_n,
-            floodplain_interaction=floodplain_interaction)
+            floodplain_interaction=floodplain_interaction,
+            width_mode=width_mode)
