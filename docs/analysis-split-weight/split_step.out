@@ -1,0 +1,24 @@
+Debord off, y 0.03 m: lam_E 0.952 m, r 104.99; trapezoid ratio -0.9626, exp(-r) 2.539e-46
+   split_weight None    iterations  2  d[20:27] [-1.453e-04  6.283e-05 -1.375e-04  5.537e-05 -1.302e-04  4.846e-05 -1.235e-04]  d21/d20 -0.4325
+   split_weight fitted  iterations  2  d[20:27] [-4.398e-05 -1.638e-08 -6.074e-12 -2.207e-15 -7.286e-17  6.592e-17 -7.286e-17]  d21/d20 0.0004
+Debord off, y 0.10 m: lam_E 5.264 m, r 19.00; trapezoid ratio -0.8095, exp(-r) 5.618e-09
+   split_weight None    iterations  3  d[20:27] [-0.004  0.003 -0.002  0.002 -0.002  0.001 -0.001]  d21/d20 -0.7740
+   split_weight fitted  iterations  3  d[20:27] [-1.525e-03 -3.934e-06 -9.910e-09 -2.497e-11 -6.302e-14 -1.388e-17 -1.110e-16]  d21/d20 0.0026
+Debord off, y 0.30 m: lam_E 20.457 m, r 4.89; trapezoid ratio -0.4193, exp(-r) 7.535e-03
+   split_weight None    iterations  4  d[20:27] [-0.03   0.012 -0.005  0.002 -0.001  0.    -0.   ]  d21/d20 -0.4050
+   split_weight fitted  iterations  4  d[20:27] [-1.702e-02 -2.452e-04 -3.206e-06 -4.187e-08 -5.467e-10 -7.139e-12 -9.287e-14]  d21/d20 0.0144
+Debord off, y 1.00 m: lam_E 76.566 m, r 1.31; trapezoid ratio 0.2099, exp(-r) 2.709e-01
+   split_weight None    iterations  5  d[20:27] [-6.511e-02 -1.428e-02 -3.028e-03 -6.368e-04 -1.337e-04 -2.807e-05 -5.892e-06]  d21/d20 0.2193
+   split_weight fitted  iterations  5  d[20:27] [-5.734e-02 -1.601e-02 -4.378e-03 -1.190e-03 -3.232e-04 -8.770e-05 -2.380e-05]  d21/d20 0.2791
+Debord on, y 0.03 m: lam_E 1.059 m, r 94.47; trapezoid ratio -0.9585, exp(-r) 9.389e-42
+   split_weight None    iterations  2  d[20:27] [-9.699e-05  4.739e-05 -9.099e-05  4.166e-05 -8.548e-05  3.640e-05 -8.041e-05]  d21/d20 -0.4886
+   split_weight fitted  iterations  2  d[20:27] [-2.454e-05 -1.049e-08 -4.473e-12 -1.721e-15 -1.041e-16  0.000e+00 -2.151e-16]  d21/d20 0.0004
+Debord on, y 0.10 m: lam_E 6.192 m, r 16.15; trapezoid ratio -0.7796, exp(-r) 9.677e-08
+   split_weight None    iterations  3  d[20:27] [-0.001  0.001 -0.001  0.    -0.     0.    -0.   ]  d21/d20 -0.7688
+   split_weight fitted  iterations  3  d[20:27] [6.694e-05 1.814e-07 4.915e-10 1.332e-12 3.428e-15 8.327e-17 0.000e+00]  d21/d20 0.0027
+Debord on, y 0.30 m: lam_E 20.794 m, r 4.81; trapezoid ratio -0.4126, exp(-r) 8.155e-03
+   split_weight None    iterations  4  d[20:27] [ 1.336e-03 -5.518e-04  2.275e-04 -9.389e-05  3.873e-05 -1.598e-05  6.592e-06]  d21/d20 -0.4130
+   split_weight fitted  iterations  4  d[20:27] [2.545e-03 2.755e-05 3.013e-07 3.296e-09 3.606e-11 3.941e-13 4.330e-15]  d21/d20 0.0108
+Debord on, y 1.00 m: lam_E 71.314 m, r 1.40; trapezoid ratio 0.1757, exp(-r) 2.460e-01
+   split_weight None    iterations  5  d[20:27] [4.077e-02 7.030e-03 1.231e-03 2.162e-04 3.798e-05 6.672e-06 1.172e-06]  d21/d20 0.1724
+   split_weight fitted  iterations  5  d[20:27] [3.771e-02 9.163e-03 2.248e-03 5.530e-04 1.361e-04 3.349e-05 8.244e-06]  d21/d20 0.2430
