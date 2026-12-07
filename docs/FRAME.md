@@ -238,6 +238,17 @@ and in git; nothing lives only in the conversation.
   a287743d48bb869bf, worktree ~/models/FluvTree-two-flow-level, branch feature/two-flow-level-scaled
   (per-part Froude fade at the level junction and base level; docs/analysis-two-flow-level-scaled/).
   THREE AGENTS OUT on evolving_channel.py: floor per part, depth weight (proposal), level+scaled.
+- THE MISSISSIPPI SESSION'S WORK NOT YET HERE (read 2026-12-07; AW: "much of that work may be
+  performed in parallel ... since it touches different parts of the code"): feature/valley-wall-width
+  (frozen ~/models/FluvTree; 19 commits; DiffusionSolver width modes "valley"/"capped", the
+  valley-wall Engelund-Hansen flux, a non-erodible floor z_floor with an active set, the tapered floor
+  floor_scale with cover g = 1 - exp(-h/H), no transport up an adverse slope, tests; 11 files, 1,143
+  lines; its HANDOFF-valley-network-floor-backwater.md) and feature/erodible-floor (the same plus the
+  stream-power and Gabel commits already here). Its open asks: vectorize DiffusionSolver's face
+  assembly (70 s per 1,000 yr on 1,600 faces); one floor mechanism (the taper) and its H; per-head
+  supply (DONE here: set_Q_s_0(head=)); backwater in the diffusion solver (the evolving channel has it);
+  Picard divergence at a hanging junction; BDF2 not bound-preserving at the floor; BDF2 budget error
+  1.1e-3 against Euler 7e-13. These touch diffusion.py and closures, NOT evolving_channel.py.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
