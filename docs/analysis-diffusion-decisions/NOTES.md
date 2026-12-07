@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS (round 2: the fold on the width rule, and an error for the gravel NaN)
+STATUS: COMPLETE (round 2: fold built, NaN raises; one bit-reference test fails at round-off, question below)
 
 # Diffusion-side decisions: notes
 
@@ -222,3 +222,17 @@ The strict xfail is now `test_valley_gravel_below_the_threshold_of_motion_raises
 the network's bed unchanged). Bite, the raise replaced by `pass`: "DID NOT RAISE", 1 failed; restored (`cmp`): 3 passed.
 `step_hash.py`: identical to 369fc2b. Physical fixes stay proposals (above: no tangent on a zero-flux face; and the
 Picard swing below threshold is not addressed).
+
+### Round 2 full suite: one bit-reference test fails at round-off (question)
+
+`python tests/run_tests.py` at b290127: "all: 1040 passed, 1 failed, 0 skipped or expected to fail, in 615 s".
+Failed: `tests/test_scaled_depth.py::test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h`, which
+compares the EvolvingChannelSolver (a FiniteVolumeSolver) to the bit against hex values from 2726f1f. It passes at
+388dba3 (checked on an archive) and fails after the fold: z_t at index 0 199.21923821421998 against ...993.
+Measured over its 6 nodes: z_t max abs 2.558e-13 m (rel 3.6e-15), z_f 2.558e-13 m, b 1.705e-12 m (rel 2.3e-14),
+h 1.188e-14 m. Cause: the head supply at S0 (`_head_supply` -> `_width_and_flux`) of a self-formed head is now the
+self-formed law k_Qs I Q S^p, not the fixed-width law at b_thr; equal algebraically, 2e-15 apart.
+Not changed by me (another area's frozen reference). Options: (A) regenerate that test's hex reference with the fold
+(its "equal to 2726f1f" provenance then reads "equal to 2726f1f up to the fold's rounding"); (B) take the self-formed
+regime's flux as the fixed-width law at b_thr in the one rule: the finite-volume and evolving-channel results stay
+bit-identical, and the Mississippi (diffusion) width-mode hashes move at rounding instead.
