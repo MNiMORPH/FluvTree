@@ -197,9 +197,99 @@ bank top. Interpretation (hypothesis): the weight jumps across the bank top on 1
 3.92 m over 100 m), so a node
 can satisfy its row in bank with one weight and over the banks with the other.
 
-## Step 4: evolve (trial_evolve.py; y_evolve_trial.py, y_evolve_check.out, y_evolve_trial.out)
+## Step 4: evolve (trial_evolve.py, trial_evolve_state.py; y_evolve_trial.py, y_evolve_state.py; checks)
+
+### What evolve needs, and what the divided channel does there now
+The divided channel in evolve (`_system`, friction_fit set on the solver; evolve's default is None) forms
+psi per reach from the trial state (`_fitted_weight(s, h)`: h and the section's friction slope S of both
+ends) and enters it in the Jacobian through the weight: q = -L (S(up) - S(down)) d psi / d rho times
+c_u (S dh - h dS) of each end, with dS the section's partials BY "h" AND "H" WITH THE WIDTH FOLLOWING
+(`_section_with_partials`). So the weight couples the energy rows to z_t and z_f through the bank height
+and the width; the bed-material rows do not see it.
+Two ways for two flows:
+(a) STATE-DEPENDENT (the smallest step; the build's form: S_bar, psi_h of h / (kappa S), psi_s of
+    lambda's closed form). Trial trial_evolve_state.py. Its terms: the split-weight build's
+    `_jacobian_two_split` with psi_h per reach in kb, plus through psi_h
+        q_h = -w L (S_bar(up) - S_bar(down)) d psi_h / d rho,  times c_u (S d_h - h dS/dk)(up), c_d (...)(down),
+    k in h, H, sigma (S, the divided section's slope, does not depend on sigma: its partial is zero), the
+    width following, exactly as the divided channel writes them. Checks (evolve_state_check.out, pasted):
+    its reach rows equal the flow solve's (split_weight "fitted", friction_fit 10/3) at the same state, max
+    difference 0.000e+00; coupled Jacobian against central differences 6.151e-07 of its largest entry;
+    with psi_h's derivative left out 9.756e-03 (the check bites).
+(b) LAGGED (the proposal; any weights: modal, S_bar): Psi per reach formed ONCE per Newton solve, from the
+    state at its start, and held. The rows' Jacobian is the constant-weight one with a 2x2 Psi per reach
+    in place of the scalar 1/2: no terms through the weights, nothing through H or the width. Trial
+    trial_evolve.py. Checks (y_evolve_check.out, pasted): with Psi = I/2 the coupled residual is the
+    build's to 5.551e-17; the modal trial's coupled Jacobian against central differences 8.751e-07 of its
+    largest entry (the build's own: 7.5e-07 in the split-weight notes).
+The coupled bed rows are untouched in both: the weights enter the energy rows alone.
+
+### Measured: the light Y evolve (y_evolve_trial.out, y_evolve_state.out)
 
 TODO
+
+## Decisions for AW (each a proposal, stated once)
+
+1. THE DEPTH LENGTH. (A) the depth eigenvalue lam_h of the two-row system (proposed): exact in bank and
+   over the banks, linearized; cost: a kink at the bank top (it needs decision 3's lagging), and on the
+   light Y at +0.5 m two discrete solutions (step 3b). (B) h / (kappa S), the build: smooth, cheap,
+   state-dependent with an exact Jacobian; cost: 1.9 to 14 times too long over the banks of a narrow
+   channel in a wide valley, so over-bank departures alternate on long cells (Beaver: -0.34 to -0.60 per
+   cell). (C) h_K / (kappa S) with the divided conveyance: between the two (-0.07 to -0.45 on Beaver), the
+   same kink as (A), the same solution from both starts in all 12 cases tried (step 3b). kappa has no role in (A).
+2. HOW THE WEIGHTS COMBINE. (A) the modal projector P_h (proposed with 1A; exact for both modes); (B) the
+   split-weight build's S_bar (e w'): exact only where the depth mode moves both parts' slopes alike and
+   the split leaves S_bar alone (within 15 % on the gravel section; Beaver near the bank top up to 4.2
+   times and 0.78 off); with exact lengths it still alternates, -0.002 to -0.115 per cell. psi_s from the
+   split eigenvalue goes with (A); the closed form lambda (up to 3.8 times short on Beaver) can stay with (B).
+3. STATE-DEPENDENT OR LAGGED. Lagged weights (proposed with 1A, 1C): smooth rows, no Jacobian terms, any
+   weight; the flow solve becomes passes (4 to 27 Newton solves from the solver's start; 1 for the build);
+   in evolve one Psi per part, from its start. State-dependent: what the divided channel and the build do;
+   needed for (B) only if exactness of the converged state at its own weights is wanted in evolve.
+4. THE MIRROR goes with the split's weight on (measured: needed without it, not with it). Proposed: with
+   two flows a fitted depth weight always carries the split's weight (friction_fit with flow_parts="two"
+   implies split_weight="fitted"; the mirrored path is removed), since two-fit (mirror) alternates on
+   F_banks_fall (7 to 14 sign changes) and puts 2.71 times the creek's discharge on its floodplain at +1.0 m.
+5. IN BANK the depth eigenvalue is (1 - Fr^2) h_K / (kappa S), not h / (kappa S): with (A), two flows in
+   bank are no longer the divided channel with friction_fit 10/3 (L_Fr0.5_high: 8e-05 to 2.1e-03 m apart),
+   and the test "in bank, the divided channel's depths to 1e-10 m" holds only against a divided channel
+   given the same length. Options: accept and change that test's reference; or give the divided channel
+   the exact in-bank length too (a change to its fitted weight, which is solve_flow's default: not
+   bit-identical); or keep h / (kappa S) in bank and the eigenvalue over the banks (a jump in psi_h at the
+   bank top: 53.75 against 20.91 m on Beaver).
+6. The option as a class attribute for now (the split-weight build's choice): e.g. s.depth_weight =
+   "modal" (or friction_fit="modal"), a keyword at the merge.
+
+## Build plan (with tests), for the proposed form (1A, 2A, 3 lagged, 4)
+
+Each step one commit; defaults bit-identical (the split-weight notes' default_hash.py, hash 95bc634e...);
+the suite passing.
+1. `_modes_two(p)`: lam_h, lam_s, P_h per node, vectorized (trial_modal.node_modes). Tests: against
+   numpy's eigen-decomposition of -M^-1 N at uniform states (gravel plain and Debord, Beaver) to 1e-10;
+   in bank lam_h = (1 - Fr^2) h_K / (kappa S) and lam_s = 0 to 1e-10; P_h a projector (P^2 = P, P e_h =
+   e_h, P d = 0) to 1e-12.
+2. The weights of a reach from a held state: psi_h, psi_s by `_split_pair`'s harmonic form, Psi =
+   (1 - psi_s) I + (psi_h + psi_s - 1) (P_h(up) + P_h(down)) / 2. Test: rows at Psi = I/2 are the build's
+   rows at 1/2 to the bit (flow solve and coupled system; measured 5.6e-17 for the trials).
+3. Flow solve (`_energy_rows_two`, `_flow_once_two`, `_flow_only`, solve_flow): the rows with Psi, and
+   passes (weights from the last pass's state; at most N passes, N a proposal for AW; converged when the
+   depths move less than tol). Tests, each shown to bite: (a) the depth mode on a uniform reach of Beaver's
+   section, y 1 cm, L 20 m: factor per cell upstream within 5 % of exp(-L / lam_h) = 0.00608 (bites with
+   psi_h of h / (kappa S): -0.60); (b) the split mode below a valley step (test_split_weight's reach):
+   0 < ratio < 1e-2 (bites with psi_s 1/2); (c) the Jacobian of the rows at held Psi against central
+   differences, 1e-6; (d) in bank: the channel row's depths equal a divided solve given the same length
+   (decision 5), 1e-10 m; (e) the light Y at four levels and the fixed cases converge from the solver's
+   start; (f) the light Y at +0.5 m: a test that pins which solution is returned, or decision 1 revisited.
+4. Evolve (`_newton`, `_rows_two_system`, `_jacobian_two_system`): Psi formed in `_newton` from the
+   accepted state, held; the refusal of friction_fit with two flows lifted for the option. Tests: rows at
+   Psi = I/2 the build's to the bit; coupled Jacobian against central differences 1e-5 (measured 8.75e-07);
+   the light Y evolve 3 steps from normal flow runs (numbers in step 4).
+5. Decision 4: friction_fit with two flows carries the split's weight; the mirrored path out; the two-flow
+   notes' decision 3 reframed; the stability note gains the two-row modes (the derivation above).
+
+For the smallest step instead (1B, 2B, state-dependent): trial_evolve_state.py as it stands is the build
+(rows equal to the flow solve's, Jacobian 6.2e-07, a bite test 9.8e-03); its tests as the split-weight
+build's, plus the light Y evolve.
 
 ## Log (newest at the end)
 
