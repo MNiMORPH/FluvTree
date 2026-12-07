@@ -198,7 +198,7 @@ def test_on_a_uniform_reach_each_mode_takes_its_own_weight(name, y):
 
 # ---------------------------------------------------------------------------------------------------
 # Decision 5: the divided channel's fitted length, X / (kappa S), X = (1 - Fr_c**2) h_K in bank
-# (``_fit_length = "exact"``; not the default yet: BUILD.md)
+# (``_fit_length = "exact"``; the default since 2026-12-08: docs/analysis-floor-exact/NOTES.md)
 
 
 @pytest.mark.parametrize("name", list(SECTIONS))
@@ -210,7 +210,7 @@ def test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes(name):
     s._fit_length = "exact"
     X = s._fit_depth(h, H * one, b * one, Q, Bv * one)[0]
     assert np.all(np.abs(X / ((10.0 / 3.0) * p["S"]) / lam_h - 1.0) < 1e-10)
-    # the length as it was, h / (kappa S), the default for now
+    # the length as it was, h / (kappa S)
     s._fit_length = "depth"
     assert np.array_equal(s._fit_depth(h, H * one, b * one, Q, Bv * one)[0], h)
 
