@@ -314,3 +314,94 @@ def test_coupled_jacobian_with_the_floor_acting_against_differences():
     J, Jn, uc, uf = _coupled_pair(s, 1.0)
     assert uc == s._n and uf == 0
     assert np.max(np.abs(J - Jn)) < 1e-5 * np.max(np.abs(Jn))
+
+
+# With the options that two flows took on since (the level junction and the level at
+# base level, the scaled form, relief, the split weight)
+
+import test_junction_level as TL                       # noqa: E402  the harness Y
+import test_two_flow_level_scaled as LS                # noqa: E402
+
+
+@pytest.mark.parametrize("fit", [None, FIT])
+@pytest.mark.parametrize("case", [("sup", "sub", "sup"), ("sub", "sub", "sup")])
+def test_level_junction_in_bank_the_floor_per_part_is_the_divided_channels(case, fit):
+    # each tributary's last reach ends on the trunk's water surface, the channel
+    # feeling it with its own floor (``_felt_two``), as the divided channel's
+    # level is lowered by the node's own floor
+    out = []
+    for parts in ("divided", "two"):
+        s = LS._quiet(TL._solver, *case, 1000.0, "level")
+        s.flow_parts = parts
+        out.append(LS._quiet(s.solve_flow, stability_floor=MU, friction_fit=fit, store=False))
+    if fit is None:
+        assert out[1]["floored"].any()                 # the floor acts here
+    assert np.all(out[1]["floodplain_share"] == 0.0)
+    assert np.max(np.abs(out[0]["h"] - out[1]["h"])) < 1e-9
+
+
+@pytest.mark.parametrize("form", ["plain", "scaled"])
+@pytest.mark.parametrize("fit", [None, FIT])
+@pytest.mark.parametrize("delta", [0.0, 0.3])
+@pytest.mark.parametrize("case", ["harness_band", "overbank_band", "light_y_raised"])
+def test_level_jacobian_with_the_floor_against_differences(case, delta, fit, form):
+    if case == "harness_band":
+        s = LS._quiet(TL._solver, "sup", "sub", "sup", 1000.0, "level")
+        s.flow_parts = "two"
+    elif case == "overbank_band":
+        s = LS._overbank_y(1000.0, "level", bank=0.3)
+    else:
+        s = LS._light_y("level", 0.5)
+    s.hydraulics_form, s.froude_fade_width = form, delta
+    s._energy_floor, s._friction_fit, s._outlet_fit = MU, fit, fit is not None
+    h, sig = LS._band_state(s) if case.endswith("band") else LS._state(s)
+    s._floor_anchor = h * 1.02
+    if case.endswith("band") and fit is None:          # the floor acts in the felt section
+        t, m = s._trib_end, s._down[s._trib_end]
+        H = np.maximum(s.z_f - s.z_t, 0.0)
+        v = s._felt_two(h[m], H[t], s.b[t], s._Qn[t], s._Bn[t], s._floor_two(t))
+        assert v["under_c"].any()
+    J, Jn = LS._rows_jacobian(s, h, sig)
+    t = s._trib_end
+    assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
+    assert np.max(np.abs(J[t] - Jn[t])) < 1e-6 * np.max(np.abs(J[t]))
+
+
+@pytest.mark.parametrize("fit", [None, FIT])
+@pytest.mark.parametrize("name", ["F_break", "F_backwater"])
+def test_scaled_the_floor_per_part_is_the_plain_ones(name, fit):
+    out = {}
+    for form in ("plain", "scaled"):
+        s, x = _case(name, 100.0)
+        s.flow_parts, s.hydraulics_form = "two", form
+        (ha, oka), (hb, okb) = _two_starts(s, MU, fit)
+        assert oka and okb and np.max(np.abs(ha - hb)) < 1e-6
+        out[form] = ha
+    assert np.max(np.abs(out["plain"] - out["scaled"])) < 1e-10
+
+
+@pytest.mark.parametrize("which", ["break_1000", "sheet_10_fit"])
+def test_scaled_jacobian_with_the_floor_against_differences(which):
+    if which == "break_1000":
+        s, x = _case("F_break", 1000.0)
+        fit = None
+    else:
+        s, x = _sheet(10.0, 400.0)
+        fit = FIT
+    s.hydraulics_form = "scaled"
+    J, Jn, uc, uf = _jacobian_pair(s, fit, 3)
+    assert uf > 0
+    assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
+
+
+def test_relief_and_the_split_weight_are_refused_with_the_floor():
+    s, x = _sheet(100.0, 1000.0)
+    s.flow_parts = "two"
+    s._floodplain_relief = 0.2
+    with pytest.raises(ValueError, match="relief"):
+        s.solve_flow(stability_floor=MU, friction_fit=None, store=False)
+    s._floodplain_relief = 0.0
+    s.split_weight = "fitted"
+    with pytest.raises(ValueError, match="split_weight"):
+        s.solve_flow(stability_floor=MU, friction_fit=None, store=False)
+    s.solve_flow(stability_floor=None, friction_fit=None, store=False)    # without the floor: as it was
