@@ -152,6 +152,11 @@ def test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point(name, dx, f
         rows, k = np.arange(s._n), np.maximum(above - 1, 0)
         top = t["edges"][rows, k]
         span = np.where(under, top - h, 0.0)
+        # with the corrected fitted length the rule is split at the corner of n
+        # where it lies inside (t["kink"], ``_floor_kink``): here it does not
+        kink = t["kink"]
+        inside = np.zeros(s._n, bool) if kink is None else (kink > h) & (kink < h + span)
+        assert not inside[under].any()
         g = sum(0.5 * w * s._floor_parts(h + span * 0.5 * (xq + 1.0), Hp, b)[1]
                 for xq, w in zip(xg, wg)) * span
         ref = np.where(above > 0, t["D"][rows, k], 0.0) + np.where(
