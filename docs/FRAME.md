@@ -32,6 +32,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   bank and up to 14x over banks; modal projector or S_bar; lagged or state-dependent weights; mirror
   removed when the split weight is on; in bank two flows then differ from the divided channel at
   friction_fit by up to 2.1e-3 m; class attribute now). Risk: a double solution at +0.5 m on the Y.
+  AW approved ALL six (2026-12-07: "I agree with all of your decisions. I note the risk of the two
+  discrete flow solutions."): BUILD agent a57a338f2a3293ad2 out, worktree ~/models/FluvTree-depth-build,
+  branch feature/depth-weight-two-flow (from f3af61f), notes docs/analysis-depth-weight/BUILD.md.
+  Floor-per-part agent stopped unfinished: its tree committed as checkpoint b37ff99, agent resumed to
+  finish (defaults, suite, notes). Its runs: the flow solve converges where it did not (sheet, F_break,
+  F_jump at 10 m); the step-5 and cobble evolve cases still stall or fail.
   a287743d48bb869bf two
   flows with junction="level" and the scaled form (~/models/FluvTree-two-flow-level). All three edit
   src/fluvtree/solvers/evolving_channel.py.
