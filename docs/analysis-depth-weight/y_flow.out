@@ -1,0 +1,51 @@
+
+The light Y (the Beaver Y of tests/test_two_flow.py, cells 100 m), flow alone, with the built modal weight
+against the divided channel and the build's form, each with the divided channel's fitted length as built
+(decision 5, "exact") and as it was (h / (kappa S), "depth"). Base level at normal flow and raised 0.1,
+0.5, 1.0 m; no floor; fit 10/3.
+Methods:
+  div          divided channel
+  two-split    two flows, the build's S_bar form with the split's weight (split_weight="fitted")
+  modal        two flows, depth_weight="modal" (lagged), from the solver's start
+  modal/div    the same, started from the divided channel's solution (the other discrete solution at
+               +0.5 m)
+Printed: the depth over the banks at the creek's nodes 5-9, its water surface at node 8 less the divided
+channel's (same length), phi at node 9, and the passes of the modal solve.
+Run: cd tests && PYTHONPATH=../src:. python ../docs/analysis-depth-weight/y_flow.py
+
+base level normal flow
+  exact div        over banks 5-9 [-5.2507e-06 -5.3969e-05 -5.5772e-04 -6.1227e-03  1.0136e-02]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  exact two-split  over banks 5-9 [-3.9007e-06 -4.0087e-05 -4.1362e-04 -4.4586e-03  9.4974e-03]  ws8 - div +1.66 mm  phi9 0.0509  passes 0
+  exact modal      over banks 5-9 [-2.2121e-06 -2.2730e-05 -2.3408e-04 -2.4692e-03  1.2430e-02]  ws8 - div +3.65 mm  phi9 0.0674  passes 17
+  exact modal/div  over banks 5-9 [-2.2121e-06 -2.2730e-05 -2.3408e-04 -2.4692e-03  1.2430e-02]  ws8 - div +3.65 mm  phi9 0.0674  passes 16
+  depth div        over banks 5-9 [-1.9380e-06 -2.7536e-05 -3.9417e-04 -6.4367e-03  9.6843e-03]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  depth two-split  over banks 5-9 [-1.4979e-06 -2.1280e-05 -3.0405e-04 -4.7802e-03  9.0582e-03]  ws8 - div +1.66 mm  phi9 0.0473  passes 0
+  depth modal      over banks 5-9 [-2.2121e-06 -2.2730e-05 -2.3408e-04 -2.4692e-03  1.2430e-02]  ws8 - div +3.97 mm  phi9 0.0674  passes 17
+  depth modal/div  over banks 5-9 [-2.2121e-06 -2.2730e-05 -2.3408e-04 -2.4692e-03  1.2430e-02]  ws8 - div +3.97 mm  phi9 0.0674  passes 17
+base level +0.1 m
+  exact div        over banks 5-9 [-8.6545e-06 -8.8988e-05 -9.2321e-04 -1.0660e-02  1.5215e-02]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  exact two-split  over banks 5-9 [-6.7930e-06 -6.9833e-05 -7.2293e-04 -8.1131e-03  1.4727e-02]  ws8 - div +2.55 mm  phi9 0.0968  passes 0
+  exact modal      over banks 5-9 [-3.8567e-06 -3.9635e-05 -4.0893e-04 -4.4055e-03  1.6844e-02]  ws8 - div +6.25 mm  phi9 0.1002  passes 18
+  exact modal/div  over banks 5-9 [-3.8567e-06 -3.9635e-05 -4.0893e-04 -4.4055e-03  1.6844e-02]  ws8 - div +6.25 mm  phi9 0.1002  passes 18
+  depth div        over banks 5-9 [-3.0439e-06 -4.3262e-05 -6.2215e-04 -1.1540e-02  1.4923e-02]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  depth two-split  over banks 5-9 [-2.5281e-06 -3.5926e-05 -5.1553e-04 -8.9435e-03  1.4442e-02]  ws8 - div +2.60 mm  phi9 0.0941  passes 0
+  depth modal      over banks 5-9 [-3.8565e-06 -3.9633e-05 -4.0892e-04 -4.4054e-03  1.6843e-02]  ws8 - div +7.14 mm  phi9 0.1002  passes 18
+  depth modal/div  over banks 5-9 [-3.8565e-06 -3.9633e-05 -4.0892e-04 -4.4054e-03  1.6843e-02]  ws8 - div +7.14 mm  phi9 0.1002  passes 18
+base level +0.5 m
+  exact div        over banks 5-9 [-1.5589e-05 -1.6042e-04 -1.6778e-03 -2.2038e-02  7.2607e-02]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  exact two-split  over banks 5-9 [-8.1241e-06 -8.3529e-05 -8.6604e-04 -9.9166e-03  7.8509e-02]  ws8 - div +12.12 mm  phi9 0.4155  passes 0
+  exact modal      over banks 5-9 [-1.5496e-05 -1.5946e-04 -1.6676e-03  1.0455e-02  8.0865e-02]  ws8 - div +32.49 mm  phi9 0.1941  passes 27
+  exact modal/div  over banks 5-9 [-4.3963e-06 -4.5183e-05 -4.6646e-04 -5.0615e-03  7.9342e-02]  ws8 - div +16.98 mm  phi9 0.3486  passes 11
+  depth div        over banks 5-9 [-4.1958e-06 -5.9654e-05 -8.6212e-04 -2.4945e-02  7.2608e-02]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  depth two-split  over banks 5-9 [-3.1367e-06 -4.4583e-05 -6.4141e-04 -1.2067e-02  7.8551e-02]  ws8 - div +12.88 mm  phi9 0.4137  passes 0
+  depth modal      over banks 5-9 [-1.5496e-05 -1.5946e-04 -1.6676e-03  1.0455e-02  8.0865e-02]  ws8 - div +35.40 mm  phi9 0.1941  passes 27
+  depth modal/div  over banks 5-9 [-4.3963e-06 -4.5183e-05 -4.6646e-04 -5.0615e-03  7.9342e-02]  ws8 - div +19.88 mm  phi9 0.3486  passes 11
+base level +1.0 m
+  exact div        over banks 5-9 [-0.0016 -0.0212  0.0313  0.2297  0.4671]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  exact two-split  over banks 5-9 [-0.0013 -0.0167  0.0363  0.2338  0.4702]  ws8 - div +4.08 mm  phi9 0.8361  passes 0
+  exact modal      over banks 5-9 [-0.0009 -0.0108  0.0342  0.2326  0.4703]  ws8 - div +2.94 mm  phi9 0.8474  passes 20
+  exact modal/div  over banks 5-9 [-0.0009 -0.0108  0.0342  0.2326  0.4703]  ws8 - div +2.94 mm  phi9 0.8474  passes 19
+  depth div        over banks 5-9 [-0.0009 -0.0233  0.0311  0.2297  0.4671]  ws8 - div +0.00 mm  phi9 nan  passes 0
+  depth two-split  over banks 5-9 [-0.0008 -0.0187  0.0363  0.2338  0.4702]  ws8 - div +4.08 mm  phi9 0.8360  passes 0
+  depth modal      over banks 5-9 [-0.0009 -0.0108  0.0342  0.2326  0.4703]  ws8 - div +2.94 mm  phi9 0.8474  passes 20
+  depth modal/div  over banks 5-9 [-0.0009 -0.0108  0.0342  0.2326  0.4703]  ws8 - div +2.94 mm  phi9 0.8474  passes 19

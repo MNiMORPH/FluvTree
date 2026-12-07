@@ -36,7 +36,8 @@ ROOT = os.path.dirname(HERE)
 
 # files whose tests are long runs (each over 20 s as a file, 2026-12-03)
 SLOW = ("test_dynamic_confluence.py", "test_evolving_channel.py", "test_dynamic_against_base.py",
-        "test_dynamic_runs.py", "test_golden_sobekre.py", "test_flow_after_edit.py")
+        "test_dynamic_runs.py", "test_golden_sobekre.py", "test_flow_after_edit.py",
+        "test_depth_weight.py")
 
 
 def _all_files():
@@ -70,7 +71,8 @@ SUBSETS = {
                     "test_golden_flow.py", "test_mixed_regime_flow.py", "test_fixed_channel_flow.py",
                     "test_flow_after_edit.py", "test_junction_level.py", "test_section_below.py",
                     "test_subsection_criticality.py", "test_two_flow.py", "test_floodplain_relief.py",
-                    "test_split_weight.py", "test_two_flow_level_scaled.py", "test_floor_per_part.py")),
+                    "test_split_weight.py", "test_two_flow_level_scaled.py", "test_floor_per_part.py",
+                    "test_depth_weight.py")),
     "fixed-width": ("bed change at a held width, with and without a floodplain",
                     _named("test_fixed_width_dynamic.py", "test_held_channel_fills.py", "test_mobile_confluence_held.py",
                            "test_golden_sobekre.py",

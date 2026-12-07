@@ -398,10 +398,10 @@ def test_level_jacobian_against_differences(case, delta, fit, form):
 
 
 def test_level_options_not_written_are_refused():
+    # (split_weight="fitted" with the level junction is no longer refused: since
+    # the depth-weight build's decision 4 a fitted weight always carries the
+    # split's weight, which acts on the reaches other than each tributary's
+    # last, whose row is the channel's alone; tests/test_depth_weight.py)
     s = _light_y("level", None)
-    s.split_weight = "fitted"
-    with pytest.raises(ValueError):
-        s.solve_flow(stability_floor=None)
-    s.split_weight = None
     with pytest.raises(ValueError):
         _quiet(s.evolve, 1, BY.YR)

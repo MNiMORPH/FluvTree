@@ -274,6 +274,39 @@ A factor $\sigma$ shaped to hold $\mathrm{d}E/\mathrm{d}h$ at a floor for a fixe
 because the limit moves with the depth through $r$. The lower envelope of $E - (\psi - \tfrac{1}{2})\,L\,S$
 carries a term in $\mathrm{d}\psi/\mathrm{d}h$ that the step does not have.
 
+\section{Two flows: the modes of two rows}
+\label{sec:two}
+
+Added 7 December 2026 (docs/analysis-depth-weight/PROPOSAL.md and BUILD.md). With \texttt{flow\_parts="two"} the
+channel ($c$) and the floodplain ($f$) each have an energy row, $\mathrm{d}(z + l_p)/\mathrm{d}x = -S_p$, $l_p$ the
+depth plus the part's own velocity head, in the state $y = (h, \sigma)$, $\sigma = Q_f/K_f$. Linearized on a uniform
+bed they are $M y' = -N y$, $M = \partial(l_c, l_f)/\partial(h,\sigma)$, $N = \partial(S_c, S_f)/\partial(h,\sigma)$. A
+mode $y \propto e^{x/\ell}$ has $\det(\ell N + M) = 0$,
+\begin{equation}
+  c_0 \ell^2 + c_1 \ell + c_2 = 0, \qquad c_0 = \det N, \quad c_2 = \det M ,
+\end{equation}
+with $c_0 < 0$ and, both parts subcritical, $c_2 \ge 0$: one positive root, the depth mode's length $\lambda_h$
+(a departure of the depth decays upstream over it), and one negative, minus the split mode's length $\lambda_s$
+(a departure of the split decays downstream). In bank $c_2 = 0$, $\lambda_s = 0$ and
+\begin{equation}
+  \lambda_h = \frac{e}{s} = \frac{(1 - \mathrm{Fr}^2)\,h_K}{\kappa S}, \qquad h_K = \frac{5}{3}\frac{K_c}{K_c'} ,
+\end{equation}
+$h_K = h$ for a wide channel: the backwater length of Equation~\eqref{eq:r} with the factor $e = 1 - \mathrm{Fr}^2$
+that Section~\ref{sec:floor} keeps apart. With $r' = L/\lambda_h = L s/e$ in place of $r$, the fitted weight
+$\psi(r')$ makes Equation~\eqref{eq:A} exact, $A = 1 - r'/(1 + \psi r') = e^{-r'}$, for $e > 0$. Over the banks of a
+narrow channel in a wide valley $\lambda_h$ falls steeply above the bank top (Beaver Creek's section: 42.84~m at
+1~mm below it, 20.91~m at 1~mm above, 3.92~m at 1~cm above) and the two modes move both parts' slopes.
+
+The solver weights each reach of the two rows in slope space,
+\begin{equation}
+  \Psi\, S(u) + (I - \Psi)\, S(d), \qquad \Psi = (1 - \psi_s)\, I + (\psi_h + \psi_s - 1)\, P_h ,
+\end{equation}
+$S = (S_c, S_f)$, $P_h$ the projector onto the depth mode's slopes along the split mode's, $\psi_h = \psi(L/\lambda_h)$
+on the upper node and $\psi_s = \psi(L/\lambda_s)$ on the lower (\texttt{depth\_weight="modal"}). On a uniform reach
+each mode then decays by $e^{-L/\lambda}$ per cell, linearized. The weights are formed from the state at the start
+of each solve and held (lagged): $\lambda_h$ has a kink at the bank top, and Newton's iteration with weights that
+follow the trial state stalls on a node that sits there.
+
 \section{Limits of the derivation}
 
 \begin{enumerate}
