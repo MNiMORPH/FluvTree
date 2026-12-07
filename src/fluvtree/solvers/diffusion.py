@@ -704,11 +704,116 @@ class DiffusionSolver(LongProfileSolver):
                                  time_diag, z_hist, Vhist)
 
     # ------------------------------------------------------------------ #
+    # Newton on the face-flux residual (retakes a step Picard cannot converge)
+    # ------------------------------------------------------------------ #
+    #
+    # Picard lags the conductance K(S) g(h_u) / S, which switches off on an adverse face
+    # (K = 0) and on a node cut to the floor (g = 0). Where a face's capacity is far
+    # above its neighbors' (a hanging tributary junction, 1e4 times on the Moose
+    # Lake-Kettle), each linear solve then sees that face either shut or wide open and
+    # the iterates swing by hundreds of meters. Newton solves the same equations, R(z) =
+    # A(z) z - b(z) from the face assembly (whose cover terms cancel at the
+    # linearization point), with the face derivatives in the Jacobian, a backtracking
+    # line search, and iterates kept above the bound the step itself obeys.
+
+    def _newton_applies(self, floor):
+        """Newton needs the face assembly and no active set (the bypass is explicit)."""
+        return self.width_mode is not None and (floor is None or self.floor_scale is not None)
+
+    def _newton_jacobian(self, LHS, Z_flat, cond, kgp, w, floor):
+        """The Picard matrix plus the slope and cover derivatives it lags.
+
+        A face carries F = K(S) g(h_u); Picard puts c = K g / (S dx) on its stencil and,
+        for the cover, K g'(h_u) on z_u. The exact slope derivative is p_eff c, with
+        p_eff = d ln K / d ln S of the regime the face is in (5/6 self-formed and 33/20
+        wall-bound for sand; taken from the closure's own law by a log-ratio central
+        difference, exact on a power-law branch). The tangent is added only where
+        p_eff > 1: there the lag oscillates (contraction -(p - 1)); where p_eff <= 1 the
+        lagged conductance is a secant that stays finite as S -> 0, where the tangent of
+        S**(5/6) is infinite. On a node below the floor g = 0 is flat, so the cover term
+        (g' from above in the assembly) is taken out of the Jacobian there."""
+        S, Bv = self._face_slope_width(Z_flat)
+        live = (self._fu >= 0) & (S > 0)
+        pe = np.zeros(len(S))
+        eps = 1e-6
+        hi = self._face_flux_law(self._fQ[live], S[live] * (1 + eps), Bv[live])
+        lo = self._face_flux_law(self._fQ[live], S[live] * (1 - eps), Bv[live])
+        pe[live] = np.log(hi / lo) / np.log((1 + eps) / (1 - eps))
+        e = np.where(live, np.maximum(pe - 1.0, 0.0) * cond, 0.0)
+        u, d = np.maximum(self._fu, 0), np.maximum(self._fd, 0)
+        has_d = self._fd >= 0
+        kill = np.zeros(len(S))
+        if floor is not None and self.floor_scale is not None:
+            below = (self._fu >= 0) & (Z_flat[u] < floor[u])
+            kill[below] = kgp[below]
+        wu, wd = w[u], w[d]
+        # (row, col, value) on each face's stencil: slope tangent on (u,u) (u,d) (d,u)
+        # (d,d); the cover term out of (u,u) and (d,u)
+        t = np.stack([e != 0, (e != 0) & has_d, (e != 0) & has_d, (e != 0) & has_d,
+                      kill != 0, (kill != 0) & has_d], axis=1)
+        rows = np.stack([u, u, d, d, u, d], axis=1)[t]
+        cols = np.stack([u, d, u, d, u, u], axis=1)[t]
+        vals = np.stack([wu * e, -wu * e, -wd * e, wd * e, -wu * kill, wd * kill],
+                        axis=1)[t]
+        if rows.size == 0:
+            return LHS
+        Jstore = self.geometry.storage_jacobian(Z_flat)
+        return LHS + sparse.csr_matrix((vals * Jstore[rows], (rows, cols)),
+                                       shape=LHS.shape)
+
+    def _newton_step(self, zold, dt, source, time_diag, z_hist, Vhist, floor, tol,
+                     max_iter):
+        """Solve one step by Newton from ``zold``; returns (Z, converged, change).
+
+        ``source(Z)`` gives the per-segment right-hand side (history + sources) on an
+        iterate. Converged when a full Newton step changes no node by ``tol`` or more.
+        Iterates are kept at or above min(floor, src / time_diag): below the floor a
+        node's outflow is zero and its inflow is not negative, so the step's own
+        solution is there (for backward Euler, above the floor itself)."""
+        Z = [zi.copy() for zi in zold]
+        Jfun = self.geometry.storage_jacobian
+
+        def resid(Zl):
+            src = source(Zl)
+            LHS, RHS = self._assemble_faces(Zl, dt, src, time_diag, z_hist, Vhist,
+                                            floor, None)
+            zf = np.concatenate(Zl)
+            return (LHS @ zf - RHS) / Jfun(zf), LHS, src
+
+        def split(zf):
+            return [zf[a:a + m].copy() for a, m in zip(self._starts, self._lengths)]
+
+        change = np.inf
+        for _k in range(int(max_iter)):
+            R, LHS, src = resid(Z)
+            zf = np.concatenate(Z)
+            lo = (np.minimum(floor, np.concatenate(src) / time_diag)
+                  if floor is not None else None)
+            _, cond, kgp, _, w, _, _, _, _ = self._face_terms(Z, dt, src, time_diag,
+                                                              floor, None)
+            J = self._newton_jacobian(LHS, zf, cond, kgp, w, floor)
+            dz = -spsolve(J.tocsc(), R * Jfun(zf))
+            r0, a = np.linalg.norm(R), 1.0
+            while True:
+                zt = zf + a * dz
+                if lo is not None:
+                    zt = np.maximum(zt, lo)
+                if (np.linalg.norm(resid(split(zt))[0]) <= (1 - 1e-4 * a) * r0
+                        or a < 2.0 ** -14):
+                    break
+                a *= 0.5
+            change = float(np.max(np.abs(zt - zf)))
+            Z = split(zt)
+            if a == 1.0 and change < tol:
+                return Z, True, change
+        return Z, False, change
+
+    # ------------------------------------------------------------------ #
     # Time stepping
     # ------------------------------------------------------------------ #
 
     def evolve(self, nt, dt, niter=3, tol=None, max_iter=100,
-               source_rate=None, dynamic_source=None):
+               source_rate=None, dynamic_source=None, iteration="auto"):
         """
         Advance ``nt`` BDF2 steps of ``dt`` [s], writing ``z`` back to the network.
 
@@ -736,7 +841,17 @@ class DiffusionSolver(LongProfileSolver):
         Picard iterate with the current per-segment elevation and returns a list of
         per-segment rates [m/s] added to the source term (as in GRLP's
         ``update_gravel_loss``). Both default ``None`` -- off, the common-module opt-in.
+
+        ``iteration`` chooses the nonlinear iteration of a valley-width mode with no
+        floor or the tapered floor (``floor_scale``); it needs ``tol``. ``"auto"``
+        (default): Picard, and a step Picard does not converge in ``max_iter`` is
+        retaken from its start by Newton (see :meth:`_newton_step`), so every step
+        Picard converges is unchanged. ``"picard"``: Picard alone. ``"newton"``: Newton
+        alone. Elsewhere (the self-formed stencil, the active-set floor, ``tol=None``)
+        it is Picard as before.
         """
+        if iteration not in ("auto", "picard", "newton"):
+            raise ValueError("iteration must be 'auto', 'picard' or 'newton'")
         self._take_reach()
         nseg = len(self._segs)
         C0 = self._C0_per_dt * dt
@@ -758,6 +873,11 @@ class DiffusionSolver(LongProfileSolver):
         floor = self._read_floor()
         if floor is not None and self._active is None and self.floor_scale is None:
             self._active = np.concatenate(Z) <= floor
+        newton_ok = tol is not None and self._newton_applies(floor)
+        if iteration == "newton" and not newton_ok:
+            raise ValueError("iteration='newton' needs tol and a valley-width mode with no "
+                             "floor or the tapered floor (floor_scale)")
+        newton_only = iteration == "newton"
         for _ in range(int(nt)):
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             if self._zold2 is not None:                 # BDF2: three-level history
@@ -781,6 +901,8 @@ class DiffusionSolver(LongProfileSolver):
             static_src = [z_rhs[si] + src_rate[si] * dt for si in range(nseg)]
             converged = tol is None
             cap = int(niter) if tol is None else int(max_iter)
+            if newton_only:
+                cap = 0
             change = 0.0
             for _k in range(cap):
                 if dynamic_source is not None:
@@ -815,11 +937,21 @@ class DiffusionSolver(LongProfileSolver):
                 if tol is not None and change < tol and not set_changed:
                     converged = True
                     break
+            method = "Picard"
+            if not converged and newton_ok and iteration != "picard":
+                def source(Zl, _s=static_src):
+                    if dynamic_source is None:
+                        return _s
+                    dyn = dynamic_source(Zl)
+                    return [_s[si] + dyn[si] * dt for si in range(nseg)]
+                Z, converged, change = self._newton_step(
+                    zold, dt, source, time_diag, z_hist, Vhist, floor, tol, max_iter)
+                method = "Newton"
             if not converged:
                 warnings.warn(
-                    "Picard did not converge to tol=%g in %d iterations "
+                    "%s did not converge to tol=%g in %d iterations "
                     "(last change %g m); result may be under-converged."
-                    % (tol, max_iter, change), RuntimeWarning)
+                    % (method, tol, max_iter, change), RuntimeWarning)
             self._zold2 = zold                          # z^{n-1} for the next step
             self._dt_prev = dt
         self._push_z(Z)
