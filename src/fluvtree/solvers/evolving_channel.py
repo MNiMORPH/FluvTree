@@ -925,6 +925,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     "segment field %r, positive, on every segment"
                     % IMPOSED_WIDTH_FIELD)
             h = c.flow_depth_fixed_width(self._Qn, S, b)
+            if self._floodplain_relief > 0:
+                # the depth at which the section with relief carries the
+                # discharge at the bed's slope: bankfull, or under the given bed
+                h = self._normal_depth_relief(S, b, np.where(given, zf - zt, np.nan), h)
             zt = np.where(given, zt, zf - h)
             if np.any(zf - zt <= 0):
                 raise ValueError(
@@ -932,7 +936,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     "must lie below the floodplain everywhere")
             self.z_f, self.z_t, self.b = zf, zt, b
             h = np.maximum(h, 1e-6)
-            if np.any(h > zf - zt):
+            if self._floodplain_relief == 0 and np.any(h > zf - zt):
                 # banks lower than that depth: the flow is over the floodplain,
                 # and the depth is that of normal flow in the whole section
                 # (its friction slope falls as the depth rises), by bisection
@@ -955,6 +959,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         def section(b):
             h = c.flow_depth_fixed_width(self._Qn, S, b)
+            if self._floodplain_relief > 0:
+                # a floodplain with relief carries water below the bank top:
+                # the depth is that at which the whole section carries the
+                # discharge at the bed's slope, bankfull or under the given bed
+                h = self._normal_depth_relief(S, b, np.where(given, zf - zt, np.nan), h)
             return self._section(h, np.where(given, zf - zt, h), b), h
 
         def rate(b):
@@ -1017,6 +1026,32 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self.z_f, self.z_t, self.b = zf, zt, b
         self.h = np.maximum(h, 1e-6)
         self._check_width(self.b)
+
+    def _normal_depth_relief(self, S, b, H, h_rect):
+        """The depth at which the section with floodplain relief carries the
+        discharge of every node at the friction slope ``S`` (normal flow), for
+        channel widths ``b``: under the bank height ``H`` where it is given,
+        and bankfull (the bank height equal to the depth, the water surface at
+        the floodplain's mean elevation) where ``H`` is NaN. ``h_rect`` is the
+        depth of the rectangular channel alone, which bounds it from above
+        (the floodplain only adds conveyance). Bisection in the logarithm of
+        the depth."""
+        target = self._Qn / np.sqrt(S)
+        bank = np.isfinite(H)
+        Hg = np.where(bank, H, 0.0)
+
+        def conveyance(h):
+            fl = self._flow(h, np.maximum(np.where(bank, Hg, h), 0.0), b, self._Qn, self._Bn)
+            return fl[4] + fl[7]
+
+        lo, hi = np.log(1e-6 * h_rect), np.log(h_rect)
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            short = conveyance(np.exp(mid)) < target
+            lo, hi = np.where(short, mid, lo), np.where(short, hi, mid)
+            if np.all(hi - lo <= 1e-13):
+                break
+        return np.exp(hi)
 
     def _check_width(self, b):
         if np.any(b >= 0.99 * self._Bn):
