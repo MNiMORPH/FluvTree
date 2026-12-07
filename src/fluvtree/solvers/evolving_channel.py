@@ -412,6 +412,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         faces are the same under either rule. Where the tributaries and the
         trunk have one unit discharge and one section per unit width, and
         the trunk is subcritical at its first node, the two rules are one.
+        With ``flow_parts="two"`` the tributary's last reach has the
+        channel's row alone, that section's discharge split as the divided
+        channel splits it, the channel feeling the level with its own
+        discharge, and the trunk's first node is a head of the split (one
+        friction slope in both parts): the two rules are then one on such
+        tributaries in normal flow (docs/analysis-two-flow-level-scaled).
     hydraulics_form : "plain" or "scaled", optional
         How the hydraulics of a section are written (AW, 2026-12-05).
         ``"plain"`` (default): in the depth ``h`` and the discharge ``Q``,
@@ -586,8 +592,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if flow_parts not in ("divided", "two"):
             raise ValueError('flow_parts must be "divided" or "two"')
         if flow_parts == "two":
-            if junction != "energy":
-                raise ValueError('flow_parts="two" is written for junction="energy"')
             if stability_floor is not None:
                 raise ValueError('flow_parts="two" has no stability floor: leave '
                                  'stability_floor out')
@@ -3362,6 +3366,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                              'stability_floor=None')
         if self.split_weight not in (None, "fitted"):
             raise ValueError('split_weight must be None or "fitted"')
+        if self.split_weight == "fitted" and self.junction == "level":
+            raise ValueError('split_weight="fitted" is not written for junction="level"')
 
     def _sigma_dcm(self, h, H, b):
         """sigma of the divided-channel split at the depths ``h``: the root of
@@ -3388,7 +3394,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         l_p the depth plus the part's own velocity head. Below the last node
         of a tributary, the node below is the trunk's first, with its own
-        split (``junction="energy"``). At the outlet: with normal flow, each
+        split (``junction="energy"``); with ``junction="level"`` that reach
+        ends as the outlet's does on a water level, on a section of the
+        tributary's own on the trunk's thalweg under the trunk's water
+        surface (the channel's row alone), and the trunk's first node is a
+        head of the split. At the outlet: with normal flow, each
         part's friction slope is the slope of the thalweg to base level;
         with a water level, the lower end is the section at base level at
         the depth of that level, its discharge split as the divided channel
@@ -3405,9 +3415,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Lc, Lf = zt + p["lc"], zt + p["lf"]
         fit = self._friction_fit is not None
         if fit:
-            psi, dpsi, c_u, c_d, _, _ = self._fitted_weight({"S": p["S"]}, h)
+            psi, dpsi, c_u, c_d, lam_n, S_n = self._fitted_weight({"S": p["S"]}, h)
         else:
             psi = np.full(n, float(self._friction_weight))
+        level = self.junction == "level" and self._trib_end.size > 0
+        if level:
+            # the reach below each tributary's last node t ends on a section of
+            # t's own (channel, banks, valley, discharge) on the trunk's thalweg
+            # under the trunk's water surface, as the outlet's ends on a water
+            # level given at base level: the channel's row alone, the channel
+            # feeling that level on its own (``_felt_two``); with the fitted
+            # weight, the reach's weight is formed from node t and that section
+            t = self._trib_end
+            m = self._down[t]
+            v = self._felt_two(h[m], Hp[t], b[t], Q[t], B[t])
+            if fit:
+                dry_t = Q[t] == 0
+                S_v = np.where(dry_t, 1.0, v["S"])
+                lam_v = np.where(dry_t, 0.0, v["hv"] / S_v)
+                psi[t], dpsi[t], c_u[t], c_d[t] = _fitted_pair(
+                    lam_n[t], S_n[t], lam_v, S_v, self._friction_fit * L[t] * 0.5, dry_t)
+            i = i[~np.isin(i, t)]              # the other reaches
+            dn = self._down[i]
         Gc, Gf = np.zeros(n), np.zeros(n)
         Gc[i] = Lc[i] - Lc[dn] - L[i] * (psi[i] * p["Sc"][i] + (1.0 - psi[i]) * p["Sc"][dn])
         # the floodplain's row of each reach is the row of the node below it
@@ -3429,11 +3458,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             Gc, Gf = np.zeros(n), np.zeros(n)
             Gc[i] = Lc[i] - Lc[dn] - L[i] * fr(p["Sc"])
             np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * fr(p["Sf"])))
+        if level:      # the channel's row of each tributary's last reach
+            Lt, pt = L[t], psi[t]
+            Gc[t] = Lc[t] - (zt[m] + v["lc"]) - Lt * (pt * p["Sc"][t] + (1.0 - pt) * v["Sc"])
         # where no water arrives from above (a head), the parts have one
-        # friction slope: the divided channel's split
+        # friction slope: the divided channel's split; so too at the trunk's
+        # first node under the level junction, which no floodplain row reaches
         Q_above = np.zeros(n)
-        np.add.at(Q_above, dn, Q[i])
+        np.add.at(Q_above, self._down[self._inn], Q[self._inn])
         top = np.flatnonzero((Q_above == 0) & (Q > 0))
+        if level:
+            top = np.union1d(top, m[Q[m] > 0])
         Gf[top] = L[top] * (p["Sf"][top] - p["Sc"][top])
         zt_bl = self.z_bl - Hp[o]
         normal = isinstance(self.water_level, str)
@@ -3501,6 +3536,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     q = -wr * L[i] * (Sb[i] - Sb[dn]) * dpsi[i]
                     add(r, i, q * c_u[i] * (p["S"][i] - h[i] * p["dS"][i]))
                     add(r, dn, q * c_d[i] * (p["S"][dn] - h[dn] * p["dS"][dn]))
+        if level:      # each tributary's last reach: node t, and the section below in h_m
+            add(t, t, p["dlc_dh"][t] - Lt * pt * p["dSc_dh"][t])
+            add(t, n + t, p["dlc_ds"][t] - Lt * pt * p["dSc_ds"][t])
+            add(t, m, -(v["lc_h"] + Lt * (1.0 - pt) * v["Sc_h"]))
+            if fit:                            # through the weight, of node t and the section below
+                q = -Lt * (p["Sc"][t] - v["Sc"]) * dpsi[t]
+                add(t, t, q * c_u[t] * (p["S"][t] - h[t] * p["dS"][t]))
+                add(t, m, q * c_d[t] * (S_v * v["hv_h"] - v["hv"] * v["S_h"]))
         add(n + top, top, -L[top] * p["dSc_dh"][top])
         add(n + top, n + top, L[top] * (p["dSf_ds"][top] - p["dSc_ds"][top]))
         if normal:

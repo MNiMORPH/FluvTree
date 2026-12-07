@@ -96,7 +96,7 @@ SUBSETS = {
     "network": ("networks, confluences, the scheduler and the model object",
                 _named("test_network_solver.py", "test_network_substrate.py", "test_dynamic_confluence.py",
                        "test_scheduler.py", "test_model.py", "test_generate.py", "test_junction_level.py",
-                       "test_discharge_each_step.py")),
+                       "test_discharge_each_step.py", "test_two_flow_level_scaled.py")),
     "closures": ("transport laws, widths and other closures, with no solver run",
                  _named("test_closures.py", "test_gravel_transport_laws.py", "test_rouse_profile.py",
                         "test_gravel_attrition.py", "test_width.py", "test_valley.py", "test_debord.py")),
