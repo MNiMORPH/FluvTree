@@ -60,6 +60,10 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  NEWTON FLOOR MERGED on valley-wall-merge (1191926; agent's numbers: Moose Lake-Kettle 60 x 10 yr,
+  newton -18.700 -> -0.000 m, auto 0 unconverged / -0.001 m; the -18.7 m under auto was before the BDF2
+  fix; St. Croix onset 156 s -> 14 s, no unconverged step). Valley suite before it 816 passed; after it
+  running. FLOOR PER PART MERGED into dynamic-width (main line), suite running.
   PICARD FIX BUILT (feature/picard-junction; Newton on the face equations, evolve(iteration="auto")
   default = Picard then Newton on a failed step (agent's proposal); Moose Lake-Kettle 60 x 10 yr:
   24 unconverged steps under Picard -> 0, lowest bed vs floor -421 m -> -18.7 m; suite 813 passed).
