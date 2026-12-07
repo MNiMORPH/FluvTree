@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  DIFFUSION DECISIONS MERGED (bce11aa; suite 1035 passed, 1 xfail): BDF2 restart above step ratio
+  1 + sqrt(2), DiffusionSolver.step_weights read-only, gravel width-mode tests. Wall-cap fold: the two
+  rules differ only with hydraulic_radius=True (capped mode takes the larger flux = wider than the
+  valley); agent resumed to fold onto the WIDTH rule (AW: "the widest the channel can be") and to make
+  the gravel-valley-below-threshold NaN a clear error.
   2026-12-08 AW ANSWERS: 1 b (re-derive floor for the exact length, then default: agent a460eb73d5a60eee0,
   ~/models/FluvTree-floor-exact); 2 relief in meters, public: DONE 384a7e0 (floodplain_relief=);
   3 fold the wall caps ("the widest the channel can be") + BDF2 restart + read-only step weights +
