@@ -7,7 +7,7 @@ and in git; nothing lives only in the conversation.
   pushed. `~/models/FluvTree` is FROZEN (branch `feature/valley-wall-width`): never switch or edit.
   Other worktrees (`FluvTree-junctions`, `-small-discharge`, `-floor-mobile`, `-scaled-depth`,
   `-jump-rerun`, `-mobile-y`) are merged and can be ignored; not deleted (AW has not said to).
-- TESTS: `/home/awickert/anaconda3/bin/python tests/run_tests.py` (675 passed, about 150 s);
+- TESTS: `/home/awickert/anaconda3/bin/python tests/run_tests.py` (678 passed, about 150 s);
   `--width fixed` (static width, about 45 s); `--width dynamic`. No solver code has changed since
   8858d18 (2026-12-06); everything after is analysis and notes under `docs/`.
 - RULES: `~/.claude/CLAUDE.md` (no push, tag, release or issue closing without AW's word in the
@@ -67,7 +67,8 @@ and in git; nothing lives only in the conversation.
   `notes/whitewater-fines` (44eb2e4), `feature/bedrock-stream-power` (6959046: StreamPower with K
   per node, banded solve; SOURCE CODE, tests, CHANGELOG). Clone: ~/models/FluvTree-bedrock.
   NOTES BRANCHES REVIEWED AND MERGED (2026-12-07, AW's word): f99113a, c9a45b8; the report's logs
-  added (84aeb8b). STILL ASK AW: review then merge the code branch `feature/bedrock-stream-power`.
+  added (84aeb8b). `feature/bedrock-stream-power` REVIEWED AND MERGED (ea12428, AW's word):
+  suite 678 passed; my independent check: banded solve equals the old loop to 2e-14 m on 665 nodes.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
