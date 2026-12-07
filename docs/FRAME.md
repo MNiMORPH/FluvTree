@@ -135,6 +135,16 @@ and in git; nothing lives only in the conversation.
 - ALSO OUT: Opus agent aa07860b147dc6bba, `docs/analysis-flume-regime/NOTES.md` (AW authorized: the
   Johannot and Recking gravel flume, about 0.6 GB to the external drive: transport stage and Froude
   of its threads, and whether they migrate or fill and avulse).
+- BANKFULL START IN (agent; branch feature/bankfull-start, c600667, NOT merged; its NOTES in
+  ~/models/FluvTree-bankfull-start/docs/analysis-bankfull-start/): initial_channel="bankfull" works
+  as defined (water at bank top everywhere, |h - H| <= 2.2e-16 m; default bit-identical; 693 passed),
+  BUT bank heights ALTERNATE node to node (inherent to the standard step at psi = 1/2: amplification
+  factor never below one; Beaver-like creek 0.357, 0.571, 0.327, 0.719, 0.285 m) and the Whitewater
+  reruns got WORSE (Elba up and down fail at 20 yr; held 200 yr with the normal start). Its options
+  for AW: psi = 1 for the start; the centered energy form for the start only; the fitted weight; and
+  what to do at a drowned outlet. NOT merged pending AW.
+- AVULSION-RESET TEST (AW: "run your test"; ba6168c): the reset as a lagged rate does NOT carry the
+  cobble case at Xi 0.1 (stalls at 0.07 yr against 0.76 yr without it); Xi 0.3 alone does.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
