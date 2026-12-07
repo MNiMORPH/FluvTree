@@ -436,6 +436,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         and the most is 18, so a step at the limit costs a hundred of the
         usual ones. ``None``: no limit; a step may then go on in very many
         short parts without an error.
+    _floodplain_relief : float, optional
+        A trial, private until AW chooses its shape and size (2026-12-07;
+        docs/analysis-floodplain-relief/NOTES.md): the floodplain's
+        elevations spread evenly over this height [m] above and below the
+        bank top, each band flowing and carrying load at its own depth.
+        Default 0: a flat floodplain. Given here, the initial channel sees
+        it; set as the attribute after the solver is built, it does not.
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -497,7 +504,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
                  friction_fit=None, junction="energy", hydraulics_form="plain",
-                 froude_fade_width=0.0, max_parts=100, flow_parts="divided"):
+                 froude_fade_width=0.0, max_parts=100, flow_parts="divided",
+                 _floodplain_relief=0.0):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -573,7 +581,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # A trial (docs/analysis-doublemanning-irregularity): relief of the
         # floodplain, its elevations spread evenly over this height [m] above and
         # below the bank top (0: a flat floodplain).
-        self._floodplain_relief = 0.0
+        if not _floodplain_relief >= 0:
+            raise ValueError("_floodplain_relief must be zero or positive")
+        self._floodplain_relief = float(_floodplain_relief)
         # Which cells are closed (no channel: one surface, bank height zero) is decided
         # between steps and held through each solve (``_march``; AW, 2026-11-29),
         # and a step that meets a closing ends at the time forecast for it.
