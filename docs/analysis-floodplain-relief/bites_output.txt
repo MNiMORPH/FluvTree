@@ -7,3 +7,7 @@ scaled ratios without relief                            test_scaled_and_plain_hy
 two-flow dg2 halved                                     test_the_two_flow_rows_with_relief_match_differences                             -> 4 failed in 0.71s | E       AssertionError: assert np.float64(0.025547447922486866) < (1e-06 * np.float64(29.85287963062427))
 two-flow geometry without relief                        test_two_flows_in_normal_flow_over_banks_with_relief_split_by_conveyance         -> 1 failed in 0.46s | E       AssertionError: assert np.float64(0.0073477339687569865) < 1e-12
 face refuses relief (before 70a23fa)                    test_a_run_with_relief_takes_its_steps_and_conserves_bed_material                -> 1 failed in 1.14s | E               NotImplementedError: _face_rule 'law' with floodplain relief
+(added by hand, the same procedure, for the test added after the table above:)
+face's partial in the depth dropped    test_the_coupled_two_flow_jacobian_with_relief_matches_differences -> 1 failed
+face's partial in the slope dropped    test_the_coupled_two_flow_jacobian_with_relief_matches_differences -> 1 failed
+dK_f of the bands halved; dg2 halved   test_the_coupled_two_flow_jacobian_with_relief_matches_differences -> 1 passed each (not what it reads)

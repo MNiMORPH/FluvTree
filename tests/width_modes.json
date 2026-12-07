@@ -880,6 +880,9 @@
 "test_floodplain_relief.py::test_scaled_and_plain_hydraulics_agree_with_relief[debord]": [
 "dynamic"
 ],
+"test_floodplain_relief.py::test_the_coupled_two_flow_jacobian_with_relief_matches_differences": [
+"dynamic"
+],
 "test_floodplain_relief.py::test_the_jacobian_with_relief_matches_differences": [
 "dynamic"
 ],
