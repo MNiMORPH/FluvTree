@@ -60,3 +60,40 @@ or the flux rule (the larger flux: the diffusion solver's capped mode)? My readi
 fixed-width flux falls with width; I have not chosen. If the width rule: the fold is one closure method
 (width from `select_channel_width`, flux from `sediment_discharge_fixed_width` at it), FiniteVolumeSolver bit-identical,
 diffusion capped changed by round-off without R_h (2e-15 relative per face) and by the table above with R_h.
+
+### Item 2 (BDF2 restart on a step ratio above 1 + sqrt(2)): built
+
+Source, read: Soderlind, Fekete and Farago (2018), "On the zero-stability of multistep methods on smooth nonuniform
+grids", arXiv:1804.04553, Sect. 4, eqs. (4.1)-(4.4): for variable-step BDF2 on y' = 0 the extraneous recursion is
+stable when r^2 / (1 + 2 r) <= 1, "which holds for 0 < r_n <= 1 + sqrt 2", "the same as the classical bound found in
+[9, p. 405-406]" (Hairer, Norsett and Wanner 1993; not read by me). r^2 / (1 + 2 r) is c / a of the solver's own
+weights (`_bdf2_weights`), the multiplier of the history term.
+
+Misbehavior without the restart (`ratio_jump.py`, at 369fc2b): sand reach, Q 1000 m3/s, no supply, start at 4e-4
+(twice the head slope), base level 0 m; five steps of 20 yr, then one step w times longer. Lowest bed after it:
+
+    w     no width mode: as is / history dropped / 400 Euler steps    capped: as is / dropped / reference
+    2.0   +2.1098e-01 / +2.1655e-01 / +2.1005e-01                     +2.1466e-01 / +2.2001e-01 / +2.1366e-01
+    2.5   +1.9604e-01 / +2.0454e-01 / +1.9525e-01                     +1.9979e-01 / +2.0799e-01 / +1.9890e-01
+    5.0   +1.3194e-01 / +1.5853e-01 / +1.3375e-01                     +1.3580e-01 / +1.6180e-01 / +1.3734e-01
+    20.0  -1.2507e+00 / +6.1170e-02 / +6.8827e-03                     -3.6633e+00 / +6.2958e-02 / +7.6750e-03
+    100.0 -6.4744e+00 / +1.1355e-02 / nan                             -5.4060e+01 / +1.1743e-02 / -3.7804e-09
+
+(The nan of the default-mode reference at w = 100, 400 Euler steps of 5 yr, is a breakdown of those fine steps on a
+bed near zero slope, not examined here; it is the reference, not the solver under test.)
+
+Built: `MAX_BDF2_STEP_RATIO = 1 + sqrt(2)` in `solvers/diffusion.py`; in `evolve`, before each step, a ratio
+dt / dt_prev above it drops the history (as `_restart_where_changed` does), so the step is the self-starting
+backward-Euler step and BDF2 resumes after it. After the change, `ratio_jump.py` "as is" equals "history dropped"
+(w 20: +6.1170e-02; w 100: +1.1355e-02).
+
+Test `tests/test_bdf2_step_ratio.py` (reads the bed against base level after a 20x step, and the step's time weight
+a at ratios 2.4 and 2.5). Bite, the solver change stashed: 3 failed, 1 passed
+(bed -1.2507237652440406 m no width mode, -3.663283586195483 m capped; ratio 2.5 weight not 1; ratio 2.4 passes, as
+it should); with the change: 4 passed.
+
+Defaults: `step_hash.py` (10 runs: sand/gravel no width mode, capped, valley, capped on a reached tapered floor;
+uniform steps and steps doubling and halving) and `../analysis-valley-merge/width_hash.py` (12 runs), at 369fc2b
+(`step_hash_369fc2b.txt`, `width_hash_369fc2b.txt`) and after: identical, all 22 (`diff` empty).
+Not changed: FiniteVolumeSolver, whose step control already limits growth to 10 % a step (with step_control=False
+it has no such guard; not in this item).
