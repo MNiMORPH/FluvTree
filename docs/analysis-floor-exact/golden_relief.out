@@ -1,0 +1,7 @@
+gravel2yr_z_f  max |now - golden| 0.000e+00 m
+gravel2yr_z_t  max |now - golden| 0.000e+00 m
+gravel2yr_b  max |now - golden| 0.000e+00 m
+gravel2yr_h  max |now - golden| 0.000e+00 m
+flow_F_backwater_plain  max |now - golden| 1.007e-03 m at node 18 of 20 (golden 0.881403, now 0.882410)
+flow_F_backwater_rough_debord  max |now - golden| 7.181e-04 m at node 18 of 20 (golden 1.001309, now 1.002027)
+two_F_backwater  max |now - golden| 9.838e-04 m at node 18 of 20 (golden 0.882513, now 0.883497)

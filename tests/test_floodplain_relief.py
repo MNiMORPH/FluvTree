@@ -70,19 +70,30 @@ def test_relief_zero_is_bit_identical_to_4143c3c():
         s.evolve(nt=2, dt=YR)
     for k in ("z_f", "z_t", "b", "h"):
         np.testing.assert_array_equal(getattr(s, k), ref["gravel2yr_" + k])
-    for fp in ("plain", "rough_debord"):
-        s, x = M.solver(M.CASES["F_backwater"], 1000.0, fp)
-        np.testing.assert_array_equal(s.solve_flow(store=False)["h"], ref["flow_F_backwater_" + fp])
-    # two flows with the fitted weight: since the depth-weight build's decision 4
-    # (2026-12-07, docs/analysis-depth-weight/BUILD.md) a fitted weight carries
-    # the split's weight and the floodplain's mirrored weight is gone, which
-    # moved this solve from ref["two_F_backwater"] by up to 2.236e-02 m (the
-    # last node). Its reference since then: golden/two_F_backwater_split_weight.npz
-    # (written by that build at its step 5, from the split's weight's rows).
-    s, x = M.solver(M.CASES["F_backwater"], 1000.0, "plain")
-    s.flow_parts = "two"
-    now = np.load(os.path.join(HERE, "golden", "two_F_backwater_split_weight.npz"))["two_F_backwater"]
-    np.testing.assert_array_equal(s.solve_flow(stability_floor=None, store=False)["h"], now)
+    # The solves with a fitted weight (solve_flow's default 10/3) are taken with
+    # the fitted length of 4143c3c, h / (kappa S) (``_fit_length = "depth"``), and
+    # with the corrected length, the default since 2026-12-08, against
+    # golden/relief_zero_exact_length.npz (written on this branch by
+    # docs/analysis-floor-exact/golden_relief.py; the move, at node 18 of 20:
+    # 1.007e-03 m plain, 7.181e-04 m rough with Debord, 9.838e-04 m two flows).
+    exact = np.load(os.path.join(HERE, "golden", "relief_zero_exact_length.npz"))
+    for length in ("depth", "exact"):
+        for fp in ("plain", "rough_debord"):
+            s, x = M.solver(M.CASES["F_backwater"], 1000.0, fp)
+            s._fit_length = length
+            np.testing.assert_array_equal(s.solve_flow(store=False)["h"],
+                                          (ref if length == "depth" else exact)["flow_F_backwater_" + fp])
+        # two flows with the fitted weight: since the depth-weight build's decision 4
+        # (2026-12-07, docs/analysis-depth-weight/BUILD.md) a fitted weight carries
+        # the split's weight and the floodplain's mirrored weight is gone, which
+        # moved this solve from ref["two_F_backwater"] by up to 2.236e-02 m (the
+        # last node). Its reference since then: golden/two_F_backwater_split_weight.npz
+        # (written by that build at its step 5, from the split's weight's rows).
+        s, x = M.solver(M.CASES["F_backwater"], 1000.0, "plain")
+        s.flow_parts, s._fit_length = "two", length
+        now = (np.load(os.path.join(HERE, "golden", "two_F_backwater_split_weight.npz"))["two_F_backwater"]
+               if length == "depth" else exact["two_F_backwater"])
+        np.testing.assert_array_equal(s.solve_flow(stability_floor=None, store=False)["h"], now)
 
 
 def test_conveyance_and_load_rise_from_the_lowest_band_as_a_direct_mean_over_the_bands():
