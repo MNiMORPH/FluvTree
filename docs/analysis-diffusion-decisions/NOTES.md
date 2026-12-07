@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: COMPLETE (items 2, 3, 4 built; item 1 stopped as a question; item 4 found one failure, kept as a strict xfail)
 
 # Diffusion-side decisions: notes
 
@@ -165,3 +165,11 @@ capped with B/b_thr 3.0 -> 0.3 and valley with 1.0 -> 0.3; and the failure above
 Result: 2 passed, 1 xfailed (13 s alone). Bites (mutation, run, restored, `cmp`):
 - head supply applied as 0.999 x Q_s_0 in `_face_terms`: 2 failed, 1 xfailed;
 - "capped" evaluating the valley law (`_face_flux_law` always fixed-width): capped test failed, valley passed.
+
+## Full suite and commits
+
+`python tests/run_tests.py` at 4cc0f30: "all: 1035 passed, 0 failed, 1 skipped or expected to fail, in 348 s (78 files,
+195 jobs, 8 workers)" (1027 before; +4 step ratio, +2 step weights, +2 gravel; the 1 is the gravel strict xfail).
+pyflakes on the touched files: only the pre-existing unused `p` in `_assemble`.
+Commits: 022bd10 (item 1 notes), 2bf35e0 + c9008dc (item 2 and its CHANGELOG), d1e341d (item 3), 436efd2 + 4cc0f30
+(item 4 and the runner subset). Not pushed.
