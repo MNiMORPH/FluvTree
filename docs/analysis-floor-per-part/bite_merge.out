@@ -1,0 +1,23 @@
+
+Faults put into the floor per part where it meets the options merged from
+feature/dynamic-width (level junction and base level, scaled form, refusals),
+each with the tests of tests/test_floor_per_part.py that should catch it.
+FAILS: the test bites. Run: PYTHONPATH=../../src:../../tests python bite_merge.py
+
+Fault: the felt level without the node's floor (_floor_felt_two a no-op)
+  FAILS    level in bank ('sup', 'sub', 'sup') fit None
+  FAILS    level in bank ('sub', 'sub', 'sup') fit None
+Fault: the felt floor's derivative in hL left out
+  passes   level Jacobian harness_band delta 0 fit None plain
+  passes   level Jacobian harness_band delta 0 fit None scaled
+  FAILS    level Jacobian harness_band delta 0.3 fit None plain
+  FAILS    level Jacobian harness_band delta 0.3 fit None scaled
+  FAILS    level Jacobian overbank_band delta 0 fit None plain
+  FAILS    level Jacobian overbank_band delta 0 fit None scaled
+  FAILS    level Jacobian overbank_band delta 0.3 fit None plain
+  FAILS    level Jacobian overbank_band delta 0.3 fit None scaled
+Fault: the scaled form's floodplain discharge taken as fixed in h and sigma (dQf = 0)
+  FAILS    scaled Jacobian break_1000
+  FAILS    scaled Jacobian sheet_10_fit
+Fault: no refusal of relief or the split weight with the floor
+  FAILS    relief and split weight refused (Failed)

@@ -1,0 +1,11 @@
+====================================================================================================
+In evolve (width mode "dynamic"; no fitted weight, evolve's default and what two (cobble; 2026-12-07 15:08)
+divided_floor: flow_parts='divided', stability_floor=0.1
+  t 1 yr           failed solves 25 in it, 16.7 s; FAILED at t 1 yr: RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.88 s, and the flow is supercritical in 10 cells (first: 0). The energy equation is solved from downstream, for subcritical flow.
+  divided_floor: FAILED at t 1 yr: RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.88 s, and the flow is supercritical in 10 cells (first: 0). The energy equation is solved from downstream, for subcritical flow.; total 16.7 s
+two_nofloor: flow_parts='two', stability_floor=None
+  t 1 yr           failed solves 92 in it, 239.9 s; FAILED at t 1 yr: RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.75 s, and the flow is supercritical in 6 cells (first: 0). The energy equation is solved from downstream, for subcritical flow.
+  two_nofloor: FAILED at t 1 yr: RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.75 s, and the flow is supercritical in 6 cells (first: 0). The energy equation is solved from downstream, for subcritical flow.; total 239.9 s
+two_floor: flow_parts='two', stability_floor=0.1
+  t 1 yr           failed solves 70 in it, 535.1 s; FAILED at t 1 yr: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.04799 yr (0.048 of it), the part in use is 0.0277 yr long, and 70 solves failed on the way. The state on the network is that of the 
+  two_floor: FAILED at t 1 yr: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.04799 yr (0.048 of it), the part in use is 0.0277 yr long, and 70 solves failed on the way. The state on the network is that of the ; total 535.1 s

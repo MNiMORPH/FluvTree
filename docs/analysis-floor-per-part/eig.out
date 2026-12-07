@@ -1,0 +1,22 @@
+
+The marching matrix of one reach of the two-flow rows (flow_parts="two") at the
+solver's start (normal depth at the local slope, the divided split) of a fixed-channel
+case: rows j (the channel's, reach below node j) and n + j + 1 (the floodplain's of
+the same reach), their coefficients on nodes j and j + 1; eigenvalues of
+T = -M_up^-1 M_down, the amplification per node marching upstream. Variants: fit None
+and 10/3; no floor, floor per part, and floor per part with the floodplain row's
+weight mirrored (``_floor_floodplain_half = False``, the first build).
+Run: PYTHONPATH=../../src:../../tests python eig.py F_break 10 500,1500
+
+fit None   floor None  floodplain row 1/2       node  500 x    5000 m: eigenvalues [0.8257 1.751 ]
+fit None   floor None  floodplain row 1/2       node 1500 x   15000 m: eigenvalues [ 4.7633 -1.1545]
+fit None   floor 0.1   floodplain row 1/2       node  500 x    5000 m: eigenvalues [0.8257 1.751 ]
+fit None   floor 0.1   floodplain row 1/2       node 1500 x   15000 m: eigenvalues [-3.5419 -0.9593]
+fit None   floor 0.1   floodplain row 1/2       node  500 x    5000 m: eigenvalues [0.8257 1.751 ]
+fit None   floor 0.1   floodplain row 1/2       node 1500 x   15000 m: eigenvalues [-3.5419 -0.9593]
+fit 10/3   floor None  floodplain row mirrored  node  500 x    5000 m: eigenvalues [0.8257 1.7509]
+fit 10/3   floor None  floodplain row mirrored  node 1500 x   15000 m: eigenvalues [12.4829 -2.5025]
+fit 10/3   floor 0.1   floodplain row 1/2       node  500 x    5000 m: eigenvalues [0.8258 1.7535]
+fit 10/3   floor 0.1   floodplain row 1/2       node 1500 x   15000 m: eigenvalues [-2.8801 -0.956 ]
+fit 10/3   floor 0.1   floodplain row mirrored  node  500 x    5000 m: eigenvalues [0.8257 1.7509]
+fit 10/3   floor 0.1   floodplain row mirrored  node 1500 x   15000 m: eigenvalues [-1.5364 -4.9105]
