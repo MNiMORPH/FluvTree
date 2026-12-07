@@ -1,0 +1,31 @@
+elba_graded_beds: Q 18.64+36.5=55.14 m3/s; S 0.00321 0.00258 trunk 0.00279 (graded); junction beds; N 5 M 5; start: arriving 4.3517e-03, trunk top capacity 4.3503e-03 m3/s (ratio 1.00); h trib ends 0.32 0.40, trunk top 0.37 m; b 66.0 101.3 167.1 m
+t    1 yr: ok; wall 0.4 s; parts 1; births 0 erased 0; max |dz_t|/dt 1.92 cm/yr (sign +1) at node 5; total change max 0.019 m; H min 0.332 m
+t    2 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.88 cm/yr (sign +1) at node 5; total change max 0.028 m; H min 0.333 m
+t    3 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.48 cm/yr (sign +1) at node 5; total change max 0.033 m; H min 0.332 m
+t    4 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.33 cm/yr (sign +1) at node 5; total change max 0.036 m; H min 0.330 m
+t    5 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.20 cm/yr (sign +1) at node 5; total change max 0.038 m; H min 0.329 m
+t    6 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.08 cm/yr (sign +1) at node 4; total change max 0.038 m; H min 0.328 m
+t    7 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.17 cm/yr (sign -1) at node 5; total change max 0.037 m; H min 0.327 m
+t    8 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.35 cm/yr (sign -1) at node 5; total change max 0.033 m; H min 0.326 m
+t    9 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.47 cm/yr (sign -1) at node 5; total change max 0.028 m; H min 0.325 m
+t   10 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.51 cm/yr (sign -1) at node 5; total change max 0.023 m; H min 0.325 m
+t   20 yr: ok; wall 0.5 s; parts 4; births 0 erased 0; max |dz_t|/dt 0.15 cm/yr (sign -1) at node 5; total change max 0.012 m; H min 0.319 m
+t   30 yr: ok; wall 0.4 s; parts 2; births 0 erased 0; max |dz_t|/dt 0.03 cm/yr (sign +1) at node 4; total change max 0.012 m; H min 0.315 m
+t   40 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.02 cm/yr (sign +1) at node 4; total change max 0.011 m; H min 0.312 m
+t   50 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.01 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.311 m
+t   60 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.310 m
+t   70 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.310 m
+t   80 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.309 m
+t   90 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.309 m
+t  100 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.309 m
+t  110 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.309 m
+t  120 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.309 m
+t  130 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign -1) at node 9; total change max 0.011 m; H min 0.309 m
+t  140 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign +1) at node 8; total change max 0.011 m; H min 0.309 m
+t  150 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign +1) at node 8; total change max 0.011 m; H min 0.309 m
+t  160 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign +1) at node 8; total change max 0.011 m; H min 0.309 m
+t  170 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign +1) at node 8; total change max 0.011 m; H min 0.309 m
+t  180 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign +1) at node 8; total change max 0.011 m; H min 0.309 m
+t  190 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign +1) at node 8; total change max 0.011 m; H min 0.309 m
+t  200 yr: ok; wall 0.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 0.00 cm/yr (sign +1) at node 8; total change max 0.011 m; H min 0.309 m
+DONE
