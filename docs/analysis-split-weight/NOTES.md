@@ -140,3 +140,10 @@ two-fit, two-fit-split: 0 at every level). So the alternation at this Y is the d
 -6.4e-3 m at nodes 5-8, a ratio of 14 per cell: the creek's drawdown toward the junction decays upstream
 over about 38 m against 100-m cells, where the trapezoid's ratio is negative), carried into phi as a node going over and under its banks; the split's weight does
 not touch it and is not meant to. The trunk and the larger tributary do not alternate under any method.
+
+## Defaults unchanged (default_hash.py)
+Suite with the build in (commit 3adb92f): 708 passed, 0 failed (639 s, 4 workers). A hash of default runs
+(solve_flow on F_banks_fall and L_Fr0.95_high at dx 50 m, default floor and fit; 3 one-year evolve steps of
+the Beaver Y, divided; two-flow solve_flow on F_backwater rough+Debord, fit None and 10/3; 2 one-year
+two-flow evolve steps of the Beaver Y) is the same at b5ca285 and on this branch:
+95bc634e74c07fff326eec1e2d5bf388932e69485ba092fe84bb34e323bb7375.
