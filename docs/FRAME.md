@@ -1,6 +1,6 @@
-# HANDOFF (2026-12-06, evening): READ THIS FIRST
+# HANDOFF (2026-12-07): READ THIS FIRST
 
-Fable weekly usage is nearly spent; another model (Opus) may carry on. Everything needed is here
+The session's model is changing (Fable usage spent; Opus carries on). Everything needed is here
 and in git; nothing lives only in the conversation.
 
 - WORKTREE AND BRANCH: `~/models/FluvTree-backwater`, branch `feature/dynamic-width`, local, NOT
@@ -8,59 +8,44 @@ and in git; nothing lives only in the conversation.
   Other worktrees (`FluvTree-junctions`, `-small-discharge`, `-floor-mobile`, `-scaled-depth`,
   `-jump-rerun`, `-mobile-y`) are merged and can be ignored; not deleted (AW has not said to).
 - TESTS: `/home/awickert/anaconda3/bin/python tests/run_tests.py` (675 passed, about 150 s);
-  `--width fixed` (static width, about 45 s); `--width dynamic`.
+  `--width fixed` (static width, about 45 s); `--width dynamic`. No solver code has changed since
+  8858d18 (2026-12-06); everything after is analysis and notes under `docs/`.
 - RULES: `~/.claude/CLAUDE.md` (no push, tag, release or issue closing without AW's word in the
-  current message; granular local commits; American English; never em-dashes; numbers pasted from
-  runs; agents' numbers called the agents'), and the memory notes in
-  `~/.claude/projects/-home-awickert-models-FluvTree/memory/` (brief answers; one step per turn; do
-  not grow a list he is closing; name the width mode of every case).
-- PHASE: static width is CLOSED by AW. Work is on DYNAMIC width: "what needs to be done,
-  fundamentally, in order to have runs that run".
-- THE LIVE THREAD: `docs/analysis-aggradation-observations/DESIGN-threads-and-exchange.md` (the
-  whole state of the design discussion, the measurements behind it, and the next actions).
-- OUT: Opus agent a4cad5a0b4f9c2c3e, writing `docs/analysis-aggradation-observations/THREADS.md`
-  (thread count, exchange against braiding, gravel over banks). When it reports: commit the file,
-  relay it to AW as the agent's reading, and give him the limiting width-to-depth ratio it found.
-- ALSO OUT: Opus agent a5daf8420f7854bf6, writing
-  `docs/analysis-aggradation-observations/THRESHOLD-THREADS.md` (AW: does each thread of a braided
-  gravel-bed river hold Parker's 1.2 of critical locally?). Same handling when it reports.
-- ALSO OUT: Opus agent aaabaaf27079bba66, writing `docs/analysis-tofelde-2019/NOTES.md` (AW: how
-  did the hydraulic geometry change in time in the Tofelde et al. 2019 enhanced-supply runs; laser
-  scans if on this machine or small enough; INTERNET LIMITED, at most 100 MB, my cap). My quick
-  search found the paper, `demProcess.py` and QGIS projects in
-  `~/Dropbox/Papers/Completed/TerraceAggradationIncision_Experiments/` but no DEM rasters.
-- ALSO OUT: Opus agent a398d80be6c97030a, writing
-  `docs/analysis-aggradation-observations/BRAIDED-MODELS.md` (AW: numerical modeling of braided
-  rivers; single-thread against braided; stability and aggradation; closures for a 1-D model).
-- ALSO OUT: Opus agent a5bf37879f03e8146, writing
-  `docs/analysis-aggradation-observations/AGGRADATION-EXPERIMENTS.md` (AW: how aggradation rate
-  affects braided experiments and fan deltas; topographic signatures; DB03-1, XES02; no downloads).
-- THREADS.md, THRESHOLD-THREADS.md AND analysis-tofelde-2019/ ARE IN (committed; summarized at
-  the end of the design note). AGGRADATION-EXPERIMENTS.md AND BRAIDED-MODELS.md ARE IN TOO. The design note ends with where the
-  evidence points (threads, belt, floodplain).
-  `docs/analysis-tofelde-2019/EQUILIBRIUM.md` IS IN (GRLP's equilibrium against the Tofelde
-  equilibria). NO AGENTS ARE OUT. `docs/analysis-aggradation-observations/BRAIDED-DATA.md` IS IN (open braided
-  experiment data, the agent's listing, NOTHING DOWNLOADED): best: Johannot and Recking 2026,
-  doi:10.57745/QM4ZOO (115 DEMs, orthomosaics, time-lapse; 66.6 GB; first look 0.57 GB); Savi et al.
-  2020 run NC2, Zenodo 7080126 (767 MB; scans and 489 overhead frames); Pandrin and Bertoldi, Zenodo
-  8014454 (2.6 MB; 40 coarse DEMs, no photos). ANY DOWNLOAD NEEDS AW'S WORD (internet limited).
-  `docs/analysis-bank-balance/THREADS-TEST.md` IS IN: closure of minor threads
-  by lateral filling is UNDECIDED on the scans, and the flux law cannot give it (both lateral terms
-  scale with the downstream flux). THE TOFELDE SCAN (`docs/analysis-tofelde-2019/SCAN.md`): the deposit
-  (doi:10.26009/s0ZYPUYN) was unreachable on every host; NOTHING DOWNLOADED; AW's requirement (one
-  scan of an EQUILIBRIUM state) is NOT MET. The method (`scan_geometry.py <DEM>`) was run on a local
-  DEM of another run, steadiness unverified: main thread about 4 mm below its bars, about 8 cm wide;
-  1 cm of relief only in scour holes; 95 mL/s computes to 2.5 to 4 mm of water at most (the agent's
-  numbers). TO DO when the host is back or AW has the scans: rerun on a Ctrl run at 630 to 690 min.
-  AW DECIDED (2026-12-06): the THREE-LEVEL model (threads, belt,
-  floodplain; single thread: channel = threads = belt). A first draft of its balances, exchanges,
-  limits and four open questions is at the end of the design note. NOT BUILT. WAITING ON AW: his
-  corrections to the draft and the four open questions (belt width as state or closure; load over
-  the belt; constant or aggradation-driven fast exchange; stiffness to be checked).
-  ASK AW: whether to fetch the Tofelde laser scans when his internet allows (about 140 MB for six
-  scans of the one run, the agent's estimate; the host was down). Each report: commit its file, relay to AW as the agent's reading.
-- WAITING ON AW: whether to build the exchange that grows with the number of threads,
-  Xi_eff = 1 - (1 - Xi)^n, and from what the number of threads is taken.
+  current message; granular local commits ending with the Co-Authored-By and Claude-Session
+  lines; American English; never em-dashes; numbers pasted from runs; agents' numbers called the
+  agents'; every substantial reply ends with `---` and a `**Summary.**` paragraph), and the memory
+  notes in `~/.claude/projects/-home-awickert-models-FluvTree/memory/` (BRIEF answers, expand only
+  when asked; one step per turn; do not grow a list he is closing; name the width mode of every
+  case; do not download without his word: his internet is limited).
+- PHASE: static width CLOSED by AW (2026-12-06). Work is on DYNAMIC width: how a channel that
+  aggrades should widen and keep transporting. It has become a design-and-evidence dialogue; no
+  model code is being written yet.
+- THE LIVE THREAD, in one file, newest at the end:
+  `docs/analysis-aggradation-observations/DESIGN-threads-and-exchange.md`. In order: the cobble
+  river fills and narrows at Xi 0.1 and runs like GRLP where Xi exceeds the fractional oversupply;
+  AW's THREE-LEVEL decision (threads, belt, floodplain; single thread: all three one) with a first
+  draft of balances and four open questions (NOT built, not yet answered by AW); eight literature
+  and data reports by agents (THEIR readings); the Tofelde and Savi flume analyses; the lateral
+  flux balance at a margin; the finding AW asked to keep (margin by diffusion = margin by
+  threshold; also a memory note); the thread-closure test (undecided; my reasoning had a hole);
+  the open-data listing.
+- WHERE THE DIALOGUE STANDS (AW, 2026-12-07, thinking aloud): Parker's 1.2 follows from a bank at
+  threshold everywhere; a bar-edged channel has only a threshold LINE, so its margin must be a
+  FLUX balance (dynamic stability). My suggestion, which he took up: the missing flux is bed load
+  carried sideways by flow that turns over and around bars (a degree or two would hold the
+  measured margins); this needs a map-view flow field to test, and would enter FluvTree only as a
+  reach-averaged closure.
+- OUT: Opus agent adbe9464b0df55095, writing `docs/analysis-bar-field/NOTES.md` (AW's request: a
+  schematic staggered field of realistic bars, ANUGA over it for the shear-stress field; at my
+  suggestion also the real scanned bed; then whether flow steering supplies the missing flux).
+  WHEN IT REPORTS: check the folder's size, commit it (raw .sww files ignored), add a short
+  section to the design note, and relay to AW as the agent's analysis, briefly.
+- WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
+  download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
+  NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
+  EQUILIBRIUM state (deposit host down; `docs/analysis-tofelde-2019/scan_geometry.py <DEM>` is ready).
+- NOT TO BE REOPENED WITHOUT HIM: the static-width limits (a held channel that fills is an error;
+  the supercritical-tributary warning).
 - The entries below are the running record, newest first after this section.
 
 # FRAME: where the FluvTree width, backwater and evolving-channel work stands
