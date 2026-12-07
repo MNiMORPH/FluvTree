@@ -1,0 +1,37 @@
+
+Step 3: the light Y test at a tributary junction. The Beaver Y of docs/analysis-two-flow/beaver_y.py
+(sand, D 0.3 mm; larger tributary 93.63 m3/s at S 0.00088, nodes 0-4; Beaver Creek 5.93 m3/s at S 0.00238,
+6 % of the trunk, nodes 5-9; trunk nodes 10-14; cells 100 m; valley 500 m; width mode "dynamic", held by
+solve_flow). Water level at base level: normal flow, and raised 0.1, 0.5 and 1.0 m above the outlet
+node's normal water surface, so that the trunk's backwater reaches the junction and the flow goes over the
+banks there.
+
+Methods (flow alone, solve_flow):
+  div-floor   divided channel, stability floor 0.1, friction_fit 10/3 (the defaults)
+  div         divided channel, no floor, friction_fit 10/3
+  two-1/2     two flows, friction_fit None (psi 1/2 on both rows: the build as it is)
+  two-split   two flows, friction_fit None, split_weight "fitted" (psi_h 1/2, psi_s of lambda)
+  two-fit     two flows, friction_fit 10/3 (the fitted depth weight, floodplain row mirrored)
+  two-fit-split  two flows, friction_fit 10/3, split_weight "fitted"
+Printed per method: converged, Newton iterations; phi along each branch (wet nodes); the ALTERNATION of
+phi along each branch, max over interior nodes j of min(|d_j|, |d_j+1|) where d_j = phi_j - phi_j-1 and
+d_j, d_j+1 have opposite signs (0 if phi is monotone); the creek's water surface (nodes 5-9) and its
+rise against normal flow at base level.
+Then evolve: 3 steps of 1 yr from normal flow and from the level raised 0.5 m (div-floor, div,
+two-1/2, two-split): parts per step, failed solves, channels born and erased.
+Run: PYTHONPATH=../../src:../analysis-two-flow python y_test.py [flow|evolve]
+
+
+evolve, water level at base level: normal flow
+  div-floor  parts [] failed solves [] born/erased [] 595.7 s step 1 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has
+  div        parts [28, 2, 2] failed solves [25, 0, 0] born/erased [(0, 0), (0, 0), (0, 1)] 75.1 s 
+  two-1/2    parts [6, 8, 3] failed solves [6, 8, 0] born/erased [(0, 0), (0, 0), (0, 0)] 66.9 s 
+             phi at 3 yr [0.     0.     0.     0.     0.     0.9001 0.     0.     0.     0.     0.     0.     0.     0.     0.    ]; alternation trib 0.00e+00  creek 0.00e+00  trunk 0.00e+00
+  two-split  parts [7, 8, 3] failed solves [7, 8, 0] born/erased [(0, 0), (0, 0), (0, 0)] 118.7 s 
+             phi at 3 yr [0.     0.     0.     0.     0.     0.9012 0.     0.     0.     0.     0.     0.     0.     0.     0.    ]; alternation trib 0.00e+00  creek 0.00e+00  trunk 0.00e+00
+
+evolve, water level at base level: +0.5 m
+  div-floor  parts [1, 1, 1] failed solves [0, 0, 0] born/erased [(0, 0), (0, 0), (0, 0)] 4.7 s 
+  div        parts [1, 1, 1] failed solves [0, 0, 0] born/erased [(0, 0), (0, 0), (0, 0)] 3.0 s 
+  two-1/2    parts [] failed solves [] born/erased [] 19.5 s step 1 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has
+  two-split  parts [14] failed solves [12] born/erased [(0, 1)] 119.1 s step 2 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has

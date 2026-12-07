@@ -1,0 +1,35 @@
+
+The lagged weights from the solver's own start (the state the build's solve_flow starts from: the depths
+as they stand, sigma of `_sigma_start`), not from the build's solution: the light Y at the four levels and
+the fixed-channel cases at dx 200 and 1000 m, trial "modal" and "sbar.K". Printed: converged, passes,
+max |h - h(start from the build's solution)| [m].
+Run: PYTHONPATH=../../src:../../tests:../analysis-two-flow:../analysis-split-weight:. python lag_from_start.py
+
+
+trial modal
+  light Y normal from start: True in 17 passes | from the build's solution: True in 17 | max diff 3.21e-10 m
+  light Y +0.1   from start: True in 18 passes | from the build's solution: True in 18 | max diff 3.57e-10 m
+  light Y +0.5   from start: True in 27 passes | from the build's solution: True in 10 | max diff 1.55e-02 m
+  light Y +1.0   from start: True in 20 passes | from the build's solution: True in 17 | max diff 3.46e-10 m
+  F_backwater (plain) dx 200 from start: True in 6 passes | from the build's solution: True in 4 | max diff 7.59e-11 m
+  F_backwater (plain) dx 1000 from start: True in 12 passes | from the build's solution: True in 10 | max diff 1.90e-10 m
+  F_backwater (rough_debord) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 7.68e-10 m
+  F_backwater (rough_debord) dx 1000 from start: True in 10 passes | from the build's solution: True in 8 | max diff 2.47e-10 m
+  F_banks_fall (plain) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 1.90e-11 m
+  F_banks_fall (plain) dx 1000 from start: True in 6 passes | from the build's solution: True in 6 | max diff 5.13e-11 m
+  L_Fr0.5_high (plain) dx 200 from start: True in 7 passes | from the build's solution: True in 6 | max diff 2.54e-11 m
+  L_Fr0.5_high (plain) dx 1000 from start: True in 4 passes | from the build's solution: True in 3 | max diff 2.29e-12 m
+
+trial sbar.K
+  light Y normal from start: True in 6 passes | from the build's solution: True in 5 | max diff 1.50e-10 m
+  light Y +0.1   from start: True in 8 passes | from the build's solution: True in 7 | max diff 3.34e-11 m
+  light Y +0.5   from start: True in 9 passes | from the build's solution: True in 7 | max diff 1.93e-10 m
+  light Y +1.0   from start: True in 11 passes | from the build's solution: True in 9 | max diff 2.03e-10 m
+  F_backwater (plain) dx 200 from start: True in 6 passes | from the build's solution: True in 4 | max diff 1.64e-10 m
+  F_backwater (plain) dx 1000 from start: True in 11 passes | from the build's solution: True in 9 | max diff 1.76e-10 m
+  F_backwater (rough_debord) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 3.60e-10 m
+  F_backwater (rough_debord) dx 1000 from start: True in 9 passes | from the build's solution: True in 8 | max diff 1.20e-10 m
+  F_banks_fall (plain) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 3.45e-10 m
+  F_banks_fall (plain) dx 1000 from start: True in 6 passes | from the build's solution: True in 5 | max diff 1.54e-10 m
+  L_Fr0.5_high (plain) dx 200 from start: True in 7 passes | from the build's solution: True in 1 | max diff 5.40e-11 m
+  L_Fr0.5_high (plain) dx 1000 from start: True in 4 passes | from the build's solution: True in 1 | max diff 3.32e-12 m

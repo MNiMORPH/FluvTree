@@ -1,0 +1,51 @@
+
+The lagged weights from the solver's own start (the state the build's solve_flow starts from: the depths
+as they stand, sigma of `_sigma_start`), not from the build's solution: the light Y at the four levels and
+the fixed-channel cases at dx 200 and 1000 m, trial "modal" and "sbar.K". Printed: converged, passes,
+max |h - h(start from the build's solution)| [m].
+Run: PYTHONPATH=../../src:../../tests:../analysis-two-flow:../analysis-split-weight:. python lag_from_start.py
+
+
+trial modal
+  light Y normal from start: True in 17 passes | from the build's solution: True in 17 | max diff 3.21e-10 m
+  light Y +0.1   from start: True in 18 passes | from the build's solution: True in 18 | max diff 3.57e-10 m
+  light Y +0.5   from start: True in 27 passes | from the build's solution: True in 10 | max diff 1.55e-02 m
+  light Y +1.0   from start: True in 20 passes | from the build's solution: True in 17 | max diff 3.46e-10 m
+  F_backwater (plain) dx 200 from start: True in 6 passes | from the build's solution: True in 4 | max diff 7.59e-11 m
+  F_backwater (plain) dx 1000 from start: True in 12 passes | from the build's solution: True in 10 | max diff 1.90e-10 m
+  F_backwater (rough_debord) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 7.68e-10 m
+  F_backwater (rough_debord) dx 1000 from start: True in 10 passes | from the build's solution: True in 8 | max diff 2.47e-10 m
+  F_banks_fall (plain) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 1.90e-11 m
+  F_banks_fall (plain) dx 1000 from start: True in 6 passes | from the build's solution: True in 6 | max diff 5.13e-11 m
+  L_Fr0.5_high (plain) dx 200 from start: True in 7 passes | from the build's solution: True in 6 | max diff 2.54e-11 m
+  L_Fr0.5_high (plain) dx 1000 from start: True in 4 passes | from the build's solution: True in 3 | max diff 2.29e-12 m
+
+trial sbar.K
+  light Y normal from start: True in 6 passes | from the build's solution: True in 5 | max diff 1.50e-10 m
+  light Y +0.1   from start: True in 8 passes | from the build's solution: True in 7 | max diff 3.34e-11 m
+  light Y +0.5   from start: True in 9 passes | from the build's solution: True in 7 | max diff 1.93e-10 m
+  light Y +1.0   from start: True in 11 passes | from the build's solution: True in 9 | max diff 2.03e-10 m
+  F_backwater (plain) dx 200 from start: True in 6 passes | from the build's solution: True in 4 | max diff 1.64e-10 m
+  F_backwater (plain) dx 1000 from start: True in 11 passes | from the build's solution: True in 9 | max diff 1.76e-10 m
+  F_backwater (rough_debord) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 3.60e-10 m
+  F_backwater (rough_debord) dx 1000 from start: True in 9 passes | from the build's solution: True in 8 | max diff 1.20e-10 m
+  F_banks_fall (plain) dx 200 from start: True in 5 passes | from the build's solution: True in 4 | max diff 3.45e-10 m
+  F_banks_fall (plain) dx 1000 from start: True in 6 passes | from the build's solution: True in 5 | max diff 1.54e-10 m
+  L_Fr0.5_high (plain) dx 200 from start: True in 7 passes | from the build's solution: True in 1 | max diff 5.40e-11 m
+  L_Fr0.5_high (plain) dx 1000 from start: True in 4 passes | from the build's solution: True in 1 | max diff 3.32e-12 m
+
+The light Y at +0.5 m with the modal weights lagged has two fixed points (lag_from_start.out): from the
+solver's start and from the build's solution. Printed: the depth over the banks and phi at the creek (5-9)
+for each, and the residual of the STATE-DEPENDENT modal rows at each (a fixed point of the lagged passes
+holds the rows with the weights of its own state).
+Run: PYTHONPATH=../../src:../../tests:../analysis-two-flow:../analysis-split-weight:. python two_roots.py
+
+from the solver's start: converged True, 27 passes
+  over banks 5-9 [-1.5496e-05 -1.5946e-04 -1.6676e-03  1.0455e-02  8.0865e-02]
+  phi 5-9        [0.     0.     0.     0.0531 0.1941]
+  max |G| of the state-dependent modal rows there: 4.23e-09
+from the build's solution: converged True, 10 passes
+  over banks 5-9 [-4.3963e-06 -4.5183e-05 -4.6646e-04 -5.0615e-03  7.9342e-02]
+  phi 5-9        [0.     0.     0.     0.     0.3486]
+  max |G| of the state-dependent modal rows there: 3.45e-10
+max |h1 - h2| 1.552e-02 m at node 8

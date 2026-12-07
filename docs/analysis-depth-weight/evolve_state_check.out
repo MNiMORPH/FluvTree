@@ -1,0 +1,15 @@
+
+Checks of trial_evolve_state.py (the build's fitted depth weight, state-dependent, in evolve with two flows)
+on the Beaver Y at the perturbed state of test_two_flow.py's coupled-Jacobian test, normal flow and the level
+0.3 m up: (1) its reach rows against the flow solve's rows (`_energy_rows_two`, split_weight "fitted",
+friction_fit 10/3) at the same state, rows of the reaches only (the outlet's differs by design: evolve's has
+no fitted outlet); (2) its coupled Jacobian against central differences; (3) the same with the terms
+through psi_h left out (does the check bite).
+Run: PYTHONPATH=../../src:../analysis-two-flow:. python evolve_state_check.py
+
+rise None: reach rows, evolve trial less flow solve: max 0.000e+00 (max |row| 5.928e-02)
+rise None: coupled Jacobian against central differences: max |J - Jn| / max |Jn| 6.151e-07
+rise None (psi_h's derivative left out): coupled Jacobian against central differences: max |J - Jn| / max |Jn| 9.756e-03
+rise 0.3: reach rows, evolve trial less flow solve: max 0.000e+00 (max |row| 5.928e-02)
+rise 0.3: coupled Jacobian against central differences: max |J - Jn| / max |Jn| 6.151e-07
+rise 0.3 (psi_h's derivative left out): coupled Jacobian against central differences: max |J - Jn| / max |Jn| 9.756e-03

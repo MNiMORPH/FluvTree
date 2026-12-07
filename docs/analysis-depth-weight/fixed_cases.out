@@ -1,0 +1,140 @@
+
+Step 3: the fixed-channel cases (tests/mixed_regime_cases.py) with the depth weight managed in each way:
+F_backwater (plain; rough_debord), F_banks_fall (plain), and L_Fr0.5_high (in bank, the case the build's
+notes name as failing without the mirror). Cells dx 100, 200 and 1000 m. Methods (solve_flow, the flow
+alone):
+  div-floor     divided channel, friction_fit 10/3, floor 0.1 (the defaults)
+  div           divided channel, friction_fit 10/3, no floor (the reference)
+  two-1/2       two flows, friction_fit None
+  two-fit       two flows, friction_fit 10/3, floodplain row mirrored (the build)
+  two-nomirror  two flows, the build's psi_h on BOTH rows (trial rows "nomirror": decision 3 undone)
+  two-fit-split two flows, friction_fit 10/3, split_weight "fitted" (S_bar; psi_h of h / (kappa S))
+  lag sbar.K    trial, lagged: S_bar, psi_h of h_K / (kappa S), psi_s of lambda's closed form
+  lag modal     trial, lagged: the modal projector, psi_h and psi_s of the two-row eigenvalues
+The trial methods start from two-fit-split's solution (or two-fit's where that failed) and pass until the
+depths move by less than 1e-9 m. Printed: converged (iterations, or passes "p"), max |h - h(div)| [m] over
+all nodes, the depth over the banks at the last node, and the ALTERNATION of phi and of the depth along
+the reach (the number of interior sign changes of successive differences with both differences larger
+than 1e-6, and the largest min(|d_j|, |d_j+1|) among them).
+Run: PYTHONPATH=../../src:../../tests:. python fixed_cases.py
+
+
+F_backwater (plain), dx 100 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 1.4220 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.1 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 1.4220 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-1/2        it    7 | max|h - div| 6.354e-04 | over banks at the last node 1.4221 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-fit        it    7 | max|h - div| 6.444e-04 | over banks at the last node 1.4219 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-nomirror   it    7 | max|h - div| 8.625e-04 | over banks at the last node 1.4219 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 3.7 s
+  two-fit-split  it    8 | max|h - div| 9.009e-04 | over banks at the last node 1.4219 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  lag sbar.K     it   3p | max|h - div| 9.926e-04 | over banks at the last node 1.4219 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 3.6 s
+  lag modal      it   4p | max|h - div| 1.014e-03 | over banks at the last node 1.4219 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 4.6 s
+
+F_backwater (plain), dx 200 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 1.3444 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 1.3444 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-1/2        it    7 | max|h - div| 6.493e-04 | over banks at the last node 1.3451 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-fit        it    7 | max|h - div| 2.025e-04 | over banks at the last node 1.3443 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-nomirror   it    7 | max|h - div| 8.324e-04 | over banks at the last node 1.3443 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 1.6 s
+  two-fit-split  it    9 | max|h - div| 9.291e-04 | over banks at the last node 1.3443 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  lag sbar.K     it   4p | max|h - div| 1.370e-03 | over banks at the last node 1.3443 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 2.1 s
+  lag modal      it   4p | max|h - div| 1.460e-03 | over banks at the last node 1.3443 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 2.3 s
+
+F_backwater (plain), dx 1000 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 0.7680 | alternation: phi 4 (1.91e-03), depth 4 (3.04e-03) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 0.7680 | alternation: phi 4 (1.91e-03), depth 4 (3.04e-03) | 0.0 s
+  two-1/2        it    6 | max|h - div| 3.980e-02 | over banks at the last node 0.8078 | alternation: phi 12 (9.96e-03), depth 12 (1.80e-02) | 0.0 s
+  two-fit        it    6 | max|h - div| 2.113e-02 | over banks at the last node 0.7469 | alternation: phi 5 (4.86e-03), depth 5 (4.12e-03) | 0.0 s
+  two-nomirror   it    6 | max|h - div| 3.565e-04 | over banks at the last node 0.7682 | alternation: phi 3 (1.55e-03), depth 4 (2.82e-03) | 0.3 s
+  two-fit-split  it    5 | max|h - div| 1.226e-03 | over banks at the last node 0.7693 | alternation: phi 4 (1.76e-03), depth 4 (2.89e-03) | 0.0 s
+  lag sbar.K     it   9p | max|h - div| 6.819e-03 | over banks at the last node 0.7692 | alternation: phi 1 (6.10e-06), depth 1 (1.00e-05) | 1.1 s
+  lag modal      it  10p | max|h - div| 8.775e-03 | over banks at the last node 0.7717 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 1.2 s
+
+F_backwater (rough_debord), dx 100 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 1.4244 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.1 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 1.4244 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-1/2        it    6 | max|h - div| 5.359e-04 | over banks at the last node 1.4246 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-fit        it    6 | max|h - div| 4.202e-04 | over banks at the last node 1.4243 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-nomirror   it    6 | max|h - div| 5.878e-04 | over banks at the last node 1.4243 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 3.9 s
+  two-fit-split  it    6 | max|h - div| 6.104e-04 | over banks at the last node 1.4242 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  lag sbar.K     it   3p | max|h - div| 6.573e-04 | over banks at the last node 1.4242 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 4.8 s
+  lag modal      it   3p | max|h - div| 6.641e-04 | over banks at the last node 1.4242 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 4.4 s
+
+F_backwater (rough_debord), dx 200 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 1.3496 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 1.3496 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-1/2        it    6 | max|h - div| 1.343e-03 | over banks at the last node 1.3509 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-fit        it    6 | max|h - div| 2.497e-04 | over banks at the last node 1.3494 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-nomirror   it    6 | max|h - div| 5.557e-04 | over banks at the last node 1.3494 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 1.8 s
+  two-fit-split  it    6 | max|h - div| 6.208e-04 | over banks at the last node 1.3494 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  lag sbar.K     it   4p | max|h - div| 8.357e-04 | over banks at the last node 1.3494 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 2.9 s
+  lag modal      it   4p | max|h - div| 8.809e-04 | over banks at the last node 1.3494 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 2.5 s
+
+F_backwater (rough_debord), dx 1000 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 0.8247 | alternation: phi 2 (2.85e-04), depth 3 (7.77e-04) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 0.8247 | alternation: phi 2 (2.85e-04), depth 3 (7.77e-04) | 0.0 s
+  two-1/2        it    6 | max|h - div| 5.301e-02 | over banks at the last node 0.8777 | alternation: phi 8 (4.03e-03), depth 9 (1.21e-02) | 0.0 s
+  two-fit        it    5 | max|h - div| 1.885e-02 | over banks at the last node 0.8059 | alternation: phi 4 (1.87e-03), depth 4 (2.54e-03) | 0.0 s
+  two-nomirror   it    5 | max|h - div| 4.719e-04 | over banks at the last node 0.8251 | alternation: phi 2 (2.18e-04), depth 2 (6.59e-04) | 0.3 s
+  two-fit-split  it    5 | max|h - div| 5.321e-04 | over banks at the last node 0.8248 | alternation: phi 2 (2.39e-04), depth 2 (6.72e-04) | 0.0 s
+  lag sbar.K     it   8p | max|h - div| 4.680e-03 | over banks at the last node 0.8247 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 1.3 s
+  lag modal      it   8p | max|h - div| 5.885e-03 | over banks at the last node 0.8262 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 1.2 s
+
+F_banks_fall (plain), dx 100 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (1.20e-05) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (1.20e-05) | 0.0 s
+  two-1/2        it    4 | max|h - div| 2.205e-03 | over banks at the last node 0.4270 | alternation: phi 7 (2.65e-03), depth 5 (7.43e-05) | 0.0 s
+  two-fit        it    4 | max|h - div| 2.159e-03 | over banks at the last node 0.4270 | alternation: phi 7 (2.15e-03), depth 5 (4.07e-05) | 0.0 s
+  two-nomirror   it    6 | max|h - div| 2.154e-03 | over banks at the last node 0.4270 | alternation: phi 8 (3.22e-03), depth 6 (9.07e-05) | 2.3 s
+  two-fit-split  it    4 | max|h - div| 2.182e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (1.16e-05) | 0.0 s
+  lag sbar.K     it   3p | max|h - div| 2.121e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (1.16e-05) | 2.9 s
+  lag modal      it   4p | max|h - div| 2.115e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (1.16e-05) | 3.6 s
+
+F_banks_fall (plain), dx 200 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (2.11e-05) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (2.11e-05) | 0.0 s
+  two-1/2        it    4 | max|h - div| 2.425e-03 | over banks at the last node 0.4270 | alternation: phi 17 (6.27e-03), depth 11 (1.78e-04) | 0.0 s
+  two-fit        it    4 | max|h - div| 2.214e-03 | over banks at the last node 0.4270 | alternation: phi 14 (1.57e-03), depth 7 (2.43e-05) | 0.0 s
+  two-nomirror   it    6 | max|h - div| 2.247e-03 | over banks at the last node 0.4270 | alternation: phi 31 (7.52e-03), depth 20 (2.13e-04) | 1.0 s
+  two-fit-split  it    4 | max|h - div| 2.241e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (2.04e-05) | 0.0 s
+  lag sbar.K     it   4p | max|h - div| 2.065e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (2.05e-05) | 1.7 s
+  lag modal      it   4p | max|h - div| 2.035e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (2.08e-05) | 1.7 s
+
+F_banks_fall (plain), dx 1000 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (4.81e-05) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (4.81e-05) | 0.0 s
+  two-1/2        it    4 | max|h - div| 3.279e-02 | over banks at the last node 0.4240 | alternation: phi 6 (1.75e-02), depth 7 (1.74e-03) | 0.0 s
+  two-fit        it    4 | max|h - div| 1.135e-02 | over banks at the last node 0.4270 | alternation: phi 7 (3.61e-02), depth 7 (7.82e-03) | 0.0 s
+  two-nomirror   FAILED: the flow solve did not converge in 200 iterations (stability_floor=None, friction_fit=3.33
+  two-fit-split  it    4 | max|h - div| 2.847e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 2 (4.65e-05) | 0.0 s
+  lag sbar.K     it   5p | max|h - div| 4.427e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (4.94e-05) | 0.5 s
+  lag modal      it   6p | max|h - div| 6.395e-03 | over banks at the last node 0.4270 | alternation: phi 0 (0.00e+00), depth 1 (9.23e-05) | 0.5 s
+
+L_Fr0.5_high (plain), dx 100 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node -29.0623 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node -29.0623 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-1/2        it    5 | max|h - div| 1.849e-02 | over banks at the last node -29.0438 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-fit        it    5 | max|h - div| 3.021e-10 | over banks at the last node -29.0623 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-nomirror   FAILED: the flow solve did not converge in 200 iterations (stability_floor=None, friction_fit=3.33
+  two-fit-split  it    4 | max|h - div| 2.093e-12 | over banks at the last node -29.0623 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  lag sbar.K     it   1p | max|h - div| 2.093e-12 | over banks at the last node -29.0623 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.6 s
+  lag modal      it   5p | max|h - div| 7.918e-04 | over banks at the last node -29.0623 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 7.2 s
+
+L_Fr0.5_high (plain), dx 200 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node -29.1678 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node -29.1678 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-1/2        it    4 | max|h - div| 4.382e-02 | over banks at the last node -29.1240 | alternation: phi 0 (0.00e+00), depth 4 (3.05e-04) | 0.0 s
+  two-fit        it    4 | max|h - div| 3.009e-14 | over banks at the last node -29.1678 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  two-nomirror   FAILED: the flow solve did not converge in 200 iterations (stability_floor=None, friction_fit=3.33
+  two-fit-split  it    4 | max|h - div| 3.009e-14 | over banks at the last node -29.1678 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.0 s
+  lag sbar.K     it   1p | max|h - div| 3.009e-14 | over banks at the last node -29.1678 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.3 s
+  lag modal      it   6p | max|h - div| 2.129e-03 | over banks at the last node -29.1678 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 4.0 s
+
+L_Fr0.5_high (plain), dx 1000 m
+  div-floor      it    - | max|h - div| nan | over banks at the last node -29.2548 | alternation: phi 0 (0.00e+00), depth 2 (8.31e-05) | 0.0 s
+  div            it    - | max|h - div| 0.000e+00 | over banks at the last node -29.2548 | alternation: phi 0 (0.00e+00), depth 2 (8.31e-05) | 0.0 s
+  two-1/2        it    4 | max|h - div| 2.538e-02 | over banks at the last node -29.2294 | alternation: phi 0 (0.00e+00), depth 18 (3.52e-02) | 0.0 s
+  two-fit        it    3 | max|h - div| 8.882e-16 | over banks at the last node -29.2548 | alternation: phi 0 (0.00e+00), depth 2 (8.31e-05) | 0.0 s
+  two-nomirror   FAILED: the flow solve did not converge in 200 iterations (stability_floor=None, friction_fit=3.33
+  two-fit-split  it    3 | max|h - div| 8.882e-16 | over banks at the last node -29.2548 | alternation: phi 0 (0.00e+00), depth 2 (8.31e-05) | 0.0 s
+  lag sbar.K     it   1p | max|h - div| 8.882e-16 | over banks at the last node -29.2548 | alternation: phi 0 (0.00e+00), depth 2 (8.31e-05) | 0.0 s
+  lag modal      it   3p | max|h - div| 8.129e-05 | over banks at the last node -29.2548 | alternation: phi 0 (0.00e+00), depth 0 (0.00e+00) | 0.3 s

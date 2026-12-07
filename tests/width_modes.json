@@ -864,6 +864,57 @@
 "test_fixed_width_dynamic.py::test_the_starting_flow_over_low_banks_is_normal_flow_in_the_whole_section": [
 "fixed"
 ],
+"test_floodplain_relief.py::test_a_run_with_relief_takes_its_steps_and_conserves_bed_material": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_conveyance_and_load_rise_from_the_lowest_band_as_a_direct_mean_over_the_bands": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_relief_zero_is_bit_identical_to_4143c3c": [
+"dynamic",
+"fixed"
+],
+"test_floodplain_relief.py::test_scaled_and_plain_hydraulics_agree_with_relief[None]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_scaled_and_plain_hydraulics_agree_with_relief[debord]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_coupled_two_flow_jacobian_with_relief_matches_differences": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_jacobian_with_relief_matches_differences": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_law_face_carries_the_cells_loads_in_a_uniform_reach[0.1]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_law_face_carries_the_cells_loads_in_a_uniform_reach[0.5]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_start_with_relief_is_at_the_width_laws_balance_in_normal_flow[0.1]": [
+"dynamic",
+"fixed"
+],
+"test_floodplain_relief.py::test_the_start_with_relief_is_at_the_width_laws_balance_in_normal_flow[0.3]": [
+"dynamic",
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_backwater-rough_debord-3.3333333333333335]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_backwater-rough_debord-None]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_banks_fall-plain-3.3333333333333335]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_banks_fall-plain-None]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_two_flows_in_normal_flow_over_banks_with_relief_split_by_conveyance": [
+"fixed"
+],
 "test_floor_on_a_mobile_bed.py::test_a_cell_with_no_banks_has_one_floor_whatever_width_it_carries": [
 "fixed"
 ],
@@ -1199,6 +1250,42 @@
 "test_solve_flow.py::test_what_it_returns_at_normal_flow_above_critical": [
 "fixed"
 ],
+"test_split_weight.py::test_at_one_half_the_rows_are_the_rows_as_built": [
+"dynamic"
+],
+"test_split_weight.py::test_coupled_jacobian_against_differences": [
+"dynamic"
+],
+"test_split_weight.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_high]": [
+"fixed"
+],
+"test_split_weight.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_low]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_backwater-rough_debord-3.3333333333333335]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_backwater-rough_debord-None]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_banks_fall-plain-3.3333333333333335]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_banks_fall-plain-None]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences_at_a_junction": [
+"dynamic"
+],
+"test_split_weight.py::test_split_weight_is_checked": [
+"fixed"
+],
+"test_split_weight.py::test_the_creek_keeps_its_split_at_the_junction": [
+"dynamic"
+],
+"test_split_weight.py::test_the_split_does_not_alternate_below_a_step_of_the_valley": [
+"fixed"
+],
 "test_state_on_the_network.py::test_a_change_on_the_network_between_steps_is_the_state_of_the_next": [
 "dynamic"
 ],
@@ -1325,6 +1412,237 @@
 "test_two_flow.py::test_options_it_is_not_written_for_are_refused": [
 "dynamic",
 "fixed"
+],
+"test_two_flow_level_scaled.py::test_level_a_supercritical_tributary_does_not_feel_the_trunk_level": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.2-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.2-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case1-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case1-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case2-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case2-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-None-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-None-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-None-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-None-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.002]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.01]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.02]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[100.0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[100.0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[1000.0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[1000.0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_options_not_written_are_refused": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_creek_ends_as_an_outlet_does_on_the_trunk_water_surface[0.1]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_creek_ends_as_an_outlet_does_on_the_trunk_water_surface[0.5]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_creek_ends_as_an_outlet_does_on_the_trunk_water_surface[1.0]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_light_y_converges_and_the_creek_rises_with_the_trunk": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_coupled_jacobian_against_differences": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater_relief-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater_relief-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[beaver_y-3.3333333333333335]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[beaver_y-None]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.0]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.2]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.0]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.2]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.0]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.2]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[0.0]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[1e-06]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[1e-12]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-3.3333333333333335]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-None]": [
+"dynamic"
 ],
 "test_width_relaxation.py::test_over_a_short_time_the_width_moves_at_the_laws_rate": [
 "dynamic"
