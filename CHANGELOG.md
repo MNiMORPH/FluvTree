@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `StreamPower(K=...)` and the n = 1 sweep (`fluvtree.solvers.advection`) take
+  erodibility per node: a scalar, one value or node array per segment, or a
+  function of `x`, the forms `uplift` takes. `StreamPower.K` may be reset
+  between steps, so that K can follow the rock at each node's elevation.
+
 ### Changed
 - `EvolvingChannelSolver(max_parts=100)`: a step that has been taken in that
   many parts and is not done stops with the new `StepStalledError`

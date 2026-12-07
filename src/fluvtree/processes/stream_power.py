@@ -33,8 +33,11 @@ class StreamPower(Process):
         Canonical network carrying ``x, z, Q`` (edges) and base level ``x_bl``,
         ``z_bl`` (outlet node). Omit to bind later via a :class:`FluvTree` model or
         :class:`Scheduler`.
-    K : float
-        Erodibility.
+    K : scalar, per-segment, or callable
+        Erodibility: one value, one value or node array per segment (in
+        ``segment_ids`` order), or a function of ``x``, as ``uplift`` takes.
+        The attribute may be reset between steps, so that erodibility can
+        follow the rock at each node's current elevation.
     m : float, optional
         Discharge exponent (default 0.5).
     U : float, optional
