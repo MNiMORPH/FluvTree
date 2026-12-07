@@ -1,0 +1,60 @@
+
+The light Y (docs/analysis-split-weight/y_test.py: the Beaver Y of docs/analysis-two-flow/beaver_y.py,
+Beaver Creek 5.93 m3/s, nodes 5-9, into the trunk at node 10; width mode "dynamic", held by solve_flow)
+with the water level at base level at normal flow and raised 0.1, 0.5 and 1.0 m above the outlet
+node's normal water surface. Flow alone (solve_flow, store=False), no floor except where named:
+  div-level-floor  divided, junction "level", stability floor 0.1, fit 10/3 (the divided defaults)
+  div-level        divided, junction "level", no floor, fit 10/3
+  div-energy       divided, junction "energy", no floor, fit 10/3
+  two-level        two flows, junction "level", fit 10/3
+  two-level-1/2    two flows, junction "level", fit None
+  two-energy       two flows, junction "energy", fit 10/3
+Printed: converged and Newton iterations (two flows); the creek's water surface at nodes 5-9 and its
+rise against the same method at normal flow; the depth over the banks at node 9 and the trunk's first
+node 10; phi at node 9.
+Run: PYTHONPATH=../../src:../../tests:../analysis-two-flow python light_y_level.py
+
+
+water level at base level: normal flow
+  div-level-floor it  - | creek ws [2.6389 2.4009 2.1629 1.9241 1.6553] | over banks n9 -0.0316 n10 0.0000 | phi9 nan
+  div-level       it  - | creek ws [2.6389 2.4009 2.1629 1.9241 1.6553] | over banks n9 -0.0316 n10 0.0000 | phi9 nan
+  div-energy      it  - | creek ws [2.6389 2.4009 2.1625 1.9185 1.6966] | over banks n9 0.0097 n10 0.0000 | phi9 nan
+  two-level       it  4 | creek ws [2.6389 2.4009 2.1629 1.9241 1.6553] | over banks n9 -0.0316 n10 0.0000 | phi9 0.0000
+  two-level-1/2   it  4 | creek ws [2.6387 2.4016 2.1551 1.9336 1.6402] | over banks n9 -0.0467 n10 0.0000 | phi9 0.0000
+  two-energy      it  6 | creek ws [2.6389 2.4009 2.1626 1.9198 1.6959] | over banks n9 0.0090 n10 0.0000 | phi9 0.0490
+
+water level at base level: +0.1 m
+  div-level-floor it  - | creek ws [2.6389 2.4009 2.1628 1.924  1.6642] rise [-2.3580e-08 -3.3490e-07 -4.7668e-06 -7.0018e-05  8.9053e-03] | over banks n9 -0.0227 n10 0.0226 | phi9 nan
+  div-level       it  - | creek ws [2.6389 2.4009 2.1628 1.924  1.6642] rise [-2.3580e-08 -3.3490e-07 -4.7668e-06 -7.0018e-05  8.9053e-03] | over banks n9 -0.0227 n10 0.0226 | phi9 nan
+  div-energy      it  - | creek ws [2.6389 2.4009 2.1623 1.9134 1.7018] rise [-1.1058e-06 -1.5726e-05 -2.2799e-04 -5.1038e-03  5.2386e-03] | over banks n9 0.0149 n10 0.0226 | phi9 nan
+  two-level       it  4 | creek ws [2.6389 2.4009 2.1628 1.9241 1.6651] rise [-2.1609e-08 -3.0690e-07 -4.3682e-06 -6.4156e-05  9.8139e-03] | over banks n9 -0.0218 n10 0.0248 | phi9 0.0000
+  two-level-1/2   it  4 | creek ws [2.6388 2.4012 2.1589 1.9303 1.6522] rise [ 0.0001 -0.0004  0.0038 -0.0033  0.012 ] | over banks n9 -0.0347 n10 0.0259 | phi9 0.0000
+  two-energy      it  6 | creek ws [2.6389 2.4009 2.1624 1.915  1.7012] rise [-1.1532e-06 -1.6396e-05 -2.3703e-04 -4.8374e-03  5.2580e-03] | over banks n9 0.0143 n10 0.0248 | phi9 0.1001
+
+water level at base level: +0.5 m
+  div-level-floor it  - | creek ws [2.6389 2.4008 2.1621 1.8979 1.7307] rise [-3.8820e-06 -5.5197e-05 -7.9845e-04 -2.6201e-02  7.5367e-02] | over banks n9 0.0437 n10 0.1852 | phi9 nan
+  div-level       it  - | creek ws [2.6389 2.4008 2.1621 1.8979 1.7307] rise [-3.8820e-06 -5.5197e-05 -7.9845e-04 -2.6201e-02  7.5367e-02] | over banks n9 0.0437 n10 0.1852 | phi9 nan
+  div-energy      it  - | creek ws [2.6389 2.4008 2.162  1.9    1.7595] rise [-2.2577e-06 -3.2117e-05 -4.6795e-04 -1.8509e-02  6.2923e-02] | over banks n9 0.0726 n10 0.1852 | phi9 nan
+  two-level       it  7 | creek ws [2.6389 2.4008 2.1621 1.8972 1.7276] rise [-3.8550e-06 -5.4812e-05 -7.9280e-04 -2.6878e-02  7.2275e-02] | over banks n9 0.0407 n10 0.1890 | phi9 0.4194
+  two-level-1/2   it  6 | creek ws [2.6391 2.399  2.1662 1.9002 1.7372] rise [ 0.0003 -0.0026  0.011  -0.0334  0.097 ] | over banks n9 0.0503 n10 0.1903 | phi9 0.2437
+  two-energy      it  7 | creek ws [2.6389 2.4008 2.1621 1.8971 1.7598] rise [-2.5414e-06 -3.6149e-05 -5.2571e-04 -2.2757e-02  6.3828e-02] | over banks n9 0.0728 n10 0.1880 | phi9 0.7382
+
+water level at base level: +1.0 m
+  div-level-floor it  - | creek ws [2.6381 2.3791 2.1912 2.1478 2.1471] rise [-0.0009 -0.0218  0.0283  0.2237  0.4918] | over banks n9 0.4602 n10 0.6273 | phi9 nan
+  div-level       it  - | creek ws [2.6381 2.3791 2.1912 2.1478 2.1471] rise [-0.0009 -0.0218  0.0283  0.2237  0.4918] | over banks n9 0.4602 n10 0.6273 | phi9 nan
+  div-energy      it  - | creek ws [2.638  2.3776 2.1941 2.1546 2.154 ] rise [-0.0009 -0.0233  0.0315  0.2361  0.4574] | over banks n9 0.4671 n10 0.6273 | phi9 nan
+  two-level       it 13 | creek ws [2.6385 2.3937 2.1743 2.0848 2.083 ] rise [-0.0004 -0.0072  0.0114  0.1607  0.4277] | over banks n9 0.3961 n10 0.6274 | phi9 2.6009
+  two-level-1/2   it  8 | creek ws [2.6412 2.3814 2.1829 2.1287 2.1277] rise [ 0.0025 -0.0203  0.0277  0.1951  0.4875] | over banks n9 0.4408 n10 0.6277 | phi9 1.9547
+  two-energy      it 13 | creek ws [2.6384 2.3923 2.1758 2.0885 2.0867] rise [-0.0005 -0.0086  0.0132  0.1687  0.3908] | over banks n9 0.3998 n10 0.6264 | phi9 2.7128
+
+two-level minus div-level, creek water surface (nodes 5-9) and trunk (10-14) [m]:
+  None   creek [-4.4218e-11 -6.2802e-10 -8.9379e-09 -1.3110e-07  6.3717e-06]  trunk [0. 0. 0. 0. 0.]
+  0.1    creek [1.9273e-09 2.7373e-08 3.8964e-07 5.7310e-06 9.1500e-04]  trunk [0.0022 0.0028 0.0032 0.0024 0.0006]
+  0.5    creek [ 2.6946e-08  3.8356e-07  5.6404e-06 -6.7697e-04 -3.0856e-03]  trunk [ 0.0038  0.0009  0.0002 -0.0007 -0.0011]
+  1.0    creek [ 0.0004  0.0146 -0.0169 -0.063  -0.0642]  trunk [ 0.0001 -0.0002 -0.0003 -0.0004 -0.0004]
+
+two-level minus two-energy, creek water surface (nodes 5-9) [m]:
+  None   creek [ 1.3064e-06  1.8562e-05  2.6559e-04  4.2788e-03 -4.0633e-02]
+  0.1    creek [ 2.4380e-06  3.4651e-05  4.9825e-04  9.0520e-03 -3.6077e-02]
+  0.5    creek [-7.1506e-09 -1.0194e-07 -1.4988e-06  1.5731e-04 -3.2185e-02]
+  1.0    creek [ 6.7629e-05  1.4146e-03 -1.5161e-03 -3.7556e-03 -3.7693e-03]

@@ -412,6 +412,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         faces are the same under either rule. Where the tributaries and the
         trunk have one unit discharge and one section per unit width, and
         the trunk is subcritical at its first node, the two rules are one.
+        With ``flow_parts="two"`` the tributary's last reach has the
+        channel's row alone, that section's discharge split as the divided
+        channel splits it, the channel feeling the level with its own
+        discharge, and the trunk's first node is a head of the split (one
+        friction slope in both parts): the two rules are then one on such
+        tributaries in normal flow (docs/analysis-two-flow-level-scaled).
     hydraulics_form : "plain" or "scaled", optional
         How the hydraulics of a section are written (AW, 2026-12-05).
         ``"plain"`` (default): in the depth ``h`` and the discharge ``Q``,
@@ -586,10 +592,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if flow_parts not in ("divided", "two"):
             raise ValueError('flow_parts must be "divided" or "two"')
         if flow_parts == "two":
-            if junction != "energy":
-                raise ValueError('flow_parts="two" is written for junction="energy"')
-            if hydraulics_form != "plain":
-                raise ValueError('flow_parts="two" is written for hydraulics_form="plain"')
             if stability_floor is not None:
                 raise ValueError('flow_parts="two" has no stability floor: leave '
                                  'stability_floor out')
@@ -2613,7 +2615,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """With ``flow_parts="two"`` and a water level at base level: the
         channel's energy level at base level, z_t,bl + l_c of the section there
         (the outlet node's channel, banks and valley at the level's depth, its
-        split the divided channel's: base level has no state)."""
+        split the divided channel's: base level has no state), l_c the level
+        that the channel feels (:meth:`_felt_two`)."""
         o = self._out
         Hp = np.maximum(H[o:o + 1], 0.0)
         zt_bl = self.z_bl - Hp[0]
@@ -2621,8 +2624,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if not hb[0] > 0:
             raise ValueError("the water level at base level is not above the thalweg there")
         bo = np.asarray(b[o:o + 1], float)
-        sb = self._sigma_dcm_one(hb, Hp, bo, o)
-        pb = self._parts_two(hb, sb, Hp, bo, self._Qn[o:o + 1], self._Bn[o:o + 1])
+        pb = self._felt_two(hb, Hp, bo, self._Qn[o:o + 1], self._Bn[o:o + 1])
         return zt_bl + pb["lc"][0]
 
     def _rows_two_system(self, zt, H, b, s, kind):
@@ -3230,7 +3232,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         drag where it is asked for (:func:`debord_conveyances`, the same
         factors). The floodplain's terms and their derivatives go to zero as
         its depth does (K_f as y**(5/3), g2 as y**(4/3)): they are continuous
-        with their derivatives at the bank top."""
+        with their derivatives at the bank top. With ``hydraulics_form="scaled"``
+        they are formed from the scaled section (:meth:`_geometry_two_scaled`)."""
+        if self.hydraulics_form == "scaled":
+            return self._geometry_two_scaled(h, Hp, b, B)
         use_R = self.closure.hydraulic_radius
         K, Kr_f = self._K, self._Kfp
         W = B - b
@@ -3317,7 +3322,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         ``Qf``; and the divided section's friction slope ``S`` and its
         derivative in h (for the fitted friction weight, which is formed as
         without the split). Where the channel has no area (no discharge,
-        depth zero) its terms are zero: those nodes' rows hold h = 0."""
+        depth zero) its terms are zero: those nodes' rows hold h = 0. With
+        ``hydraulics_form="scaled"``: :meth:`_parts_two_scaled`."""
+        if self.hydraulics_form == "scaled":
+            return self._parts_two_scaled(h, sig, Hp, b, Q, B)
         g = self.g
         p = self._geometry_two(h, Hp, b, B)
         A_c, K_c, dK_c, K_f, dK_f, g2, dg2 = (p[k] for k in ("A_c", "K_c", "dK_c", "K_f", "dK_f",
@@ -3358,6 +3366,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                              'stability_floor=None')
         if self.split_weight not in (None, "fitted"):
             raise ValueError('split_weight must be None or "fitted"')
+        if self.split_weight == "fitted" and self.junction == "level":
+            raise ValueError('split_weight="fitted" is not written for junction="level"')
 
     def _sigma_dcm(self, h, H, b):
         """sigma of the divided-channel split at the depths ``h``: the root of
@@ -3384,12 +3394,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         l_p the depth plus the part's own velocity head. Below the last node
         of a tributary, the node below is the trunk's first, with its own
-        split (``junction="energy"``). At the outlet: with normal flow, each
+        split (``junction="energy"``); with ``junction="level"`` that reach
+        ends as the outlet's does on a water level, on a section of the
+        tributary's own on the trunk's thalweg under the trunk's water
+        surface (the channel's row alone), and the trunk's first node is a
+        head of the split. At the outlet: with normal flow, each
         part's friction slope is the slope of the thalweg to base level;
         with a water level, the lower end is the section at base level at
         the depth of that level, its discharge split as the divided channel
-        splits it (base level has no state). A node with no discharge holds
-        h = 0 and sigma = 0."""
+        splits it (base level has no state), its channel feeling the level on
+        its own (:meth:`_felt_two`). A node with no discharge holds h = 0 and
+        sigma = 0."""
         n = self._n
         H = zf - zt
         Hp = np.maximum(H, 0.0)
@@ -3400,9 +3415,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Lc, Lf = zt + p["lc"], zt + p["lf"]
         fit = self._friction_fit is not None
         if fit:
-            psi, dpsi, c_u, c_d, _, _ = self._fitted_weight({"S": p["S"]}, h)
+            psi, dpsi, c_u, c_d, lam_n, S_n = self._fitted_weight({"S": p["S"]}, h)
         else:
             psi = np.full(n, float(self._friction_weight))
+        level = self.junction == "level" and self._trib_end.size > 0
+        if level:
+            # the reach below each tributary's last node t ends on a section of
+            # t's own (channel, banks, valley, discharge) on the trunk's thalweg
+            # under the trunk's water surface, as the outlet's ends on a water
+            # level given at base level: the channel's row alone, the channel
+            # feeling that level on its own (``_felt_two``); with the fitted
+            # weight, the reach's weight is formed from node t and that section
+            t = self._trib_end
+            m = self._down[t]
+            v = self._felt_two(h[m], Hp[t], b[t], Q[t], B[t])
+            if fit:
+                dry_t = Q[t] == 0
+                S_v = np.where(dry_t, 1.0, v["S"])
+                lam_v = np.where(dry_t, 0.0, v["hv"] / S_v)
+                psi[t], dpsi[t], c_u[t], c_d[t] = _fitted_pair(
+                    lam_n[t], S_n[t], lam_v, S_v, self._friction_fit * L[t] * 0.5, dry_t)
+            i = i[~np.isin(i, t)]              # the other reaches
+            dn = self._down[i]
         Gc, Gf = np.zeros(n), np.zeros(n)
         Gc[i] = Lc[i] - Lc[dn] - L[i] * (psi[i] * p["Sc"][i] + (1.0 - psi[i]) * p["Sc"][dn])
         # the floodplain's row of each reach is the row of the node below it
@@ -3424,11 +3458,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             Gc, Gf = np.zeros(n), np.zeros(n)
             Gc[i] = Lc[i] - Lc[dn] - L[i] * fr(p["Sc"])
             np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * fr(p["Sf"])))
+        if level:      # the channel's row of each tributary's last reach
+            Lt, pt = L[t], psi[t]
+            Gc[t] = Lc[t] - (zt[m] + v["lc"]) - Lt * (pt * p["Sc"][t] + (1.0 - pt) * v["Sc"])
         # where no water arrives from above (a head), the parts have one
-        # friction slope: the divided channel's split
+        # friction slope: the divided channel's split; so too at the trunk's
+        # first node under the level junction, which no floodplain row reaches
         Q_above = np.zeros(n)
-        np.add.at(Q_above, dn, Q[i])
+        np.add.at(Q_above, self._down[self._inn], Q[self._inn])
         top = np.flatnonzero((Q_above == 0) & (Q > 0))
+        if level:
+            top = np.union1d(top, m[Q[m] > 0])
         Gf[top] = L[top] * (p["Sf"][top] - p["Sc"][top])
         zt_bl = self.z_bl - Hp[o]
         normal = isinstance(self.water_level, str)
@@ -3440,15 +3480,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 raise ValueError("the water level at base level is not above the thalweg there")
             one = slice(o, o + 1)
             hb = np.array([h_b])
-            s_b = self._sigma_dcm_one(hb, Hp[one], b[one], o)
-            pb = self._parts_two(hb, s_b, Hp[one], b[one], Q[one], B[one])
+            # the channel's level as it feels the level given (``_felt_two``)
+            pb = self._felt_two(hb, Hp[one], b[one], Q[one], B[one])
             psi_o, out_g = 1.0, None
             if fit and self._outlet_fit:
                 dry_o = Q[o] == 0
                 S_o = p["S"][o] if not dry_o else 1.0
                 lam_o = h[o] / S_o if not dry_o else 0.0
                 ps, dps, cu, _ = _fitted_pair(np.array(lam_o), np.array(S_o),
-                                              np.array(h_b / pb["S"][0]), np.array(pb["S"][0]),
+                                              np.array(pb["hv"][0] / pb["S"][0]), np.array(pb["S"][0]),
                                               self._friction_fit * L[o] * 0.5, np.array(dry_o))
                 psi_o, out_g = float(ps), (float(dps), float(cu))
             Gc[o] = Lc[o] - (zt_bl + pb["lc"][0]) - L[o] * (psi_o * p["Sc"][o]
@@ -3496,6 +3536,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     q = -wr * L[i] * (Sb[i] - Sb[dn]) * dpsi[i]
                     add(r, i, q * c_u[i] * (p["S"][i] - h[i] * p["dS"][i]))
                     add(r, dn, q * c_d[i] * (p["S"][dn] - h[dn] * p["dS"][dn]))
+        if level:      # each tributary's last reach: node t, and the section below in h_m
+            add(t, t, p["dlc_dh"][t] - Lt * pt * p["dSc_dh"][t])
+            add(t, n + t, p["dlc_ds"][t] - Lt * pt * p["dSc_ds"][t])
+            add(t, m, -(v["lc_h"] + Lt * (1.0 - pt) * v["Sc_h"]))
+            if fit:                            # through the weight, of node t and the section below
+                q = -Lt * (p["Sc"][t] - v["Sc"]) * dpsi[t]
+                add(t, t, q * c_u[t] * (p["S"][t] - h[t] * p["dS"][t]))
+                add(t, m, q * c_d[t] * (S_v * v["hv_h"] - v["hv"] * v["S_h"]))
         add(n + top, top, -L[top] * p["dSc_dh"][top])
         add(n + top, n + top, L[top] * (p["dSf_ds"][top] - p["dSc_ds"][top]))
         if normal:
@@ -3524,6 +3572,268 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Kt = p["K_c"] + p["K_f"]
         Q = self._Qn[j]
         return np.where((Q > 0) & (Kt > 0), Q / np.where(Kt > 0, Kt, 1.0), 0.0)
+
+    # The two flows in the scaled form (``flow_parts="two"`` with
+    # ``hydraulics_form="scaled"``; docs/analysis-two-flow-level-scaled/NOTES.md).
+    # The section's shape is that of :meth:`_conveyance_scaled` (each part over
+    # its channel taken wide: k_c, k_f, a_f, and k_f / a_f), with its exact
+    # derivatives in the depth; the parts' terms are written in eta = h / h_ref,
+    # h_ref = (Q / (K b))**(3/5) (:meth:`_reference_depth`), and the
+    # floodplain's share phi = eta**(5/3) k_f sigma, so that the discharge
+    # enters through h_ref alone and never divides. Newton's unknowns are those
+    # of the plain form (eta of :meth:`_depth_scale` and sigma / sigma_ref).
+
+    def _shape_two_scaled(self, h, Hp, b, B):
+        """The scaled section's shape ratios (:meth:`_conveyance_scaled`) and
+        their exact derivatives in the depth: ``kc`` = K_c / (K b h**(5/3)),
+        ``kf`` = K_f / (K b h**(5/3)), ``kfa`` = k_f / a_f (the floodplain's
+        velocity per unit of sigma over K h**(2/3)), each with ``d`` before
+        its name for d/dh, after Debord's drag where it is asked for; ``y``
+        the mean depth over the floodplain. Zero where the depth is zero (the
+        floodplain's ratios), the flat floodplain's limit with relief."""
+        use_R = self.closure.hydraulic_radius
+        K, Kr_f = self._K, self._Kfp
+        W = B - b
+        inb = (h < Hp).astype(float)
+        on = h > 0
+        hs = np.where(on, h, 1.0)
+        one = np.ones(np.shape(h))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            if use_R:
+                P = b + 2.0 * np.minimum(h, Hp)
+                rc, drc = b / P, -2.0 * b * inb / P ** 2
+            else:
+                rc, drc = one, 0.0 * one
+            kc0, dkc0 = rc ** (2 / 3.0), (2 / 3.0) * rc ** (-1 / 3.0) * drc
+            s = self._floodplain_relief
+            if s > 0:
+                # a floodplain with relief (``_conveyance_scaled``): with the
+                # bands' mean depth y and m = mean of their depths to the 5/3,
+                # a_f = (W / b) y / h, k_f / a_f = (K_fp / K) m / (y h**(2/3))
+                x = h - Hp
+                up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+                y = (up ** 2 - dn ** 2) / (4.0 * s)
+                dy = (up - dn) / (2.0 * s)
+                m = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
+                dm = (up ** (5 / 3.0) - dn ** (5 / 3.0)) / (2.0 * s)
+                wet = on & (y > 0)
+                ys = np.where(wet, y, 1.0)
+                h23 = hs ** (2 / 3.0)
+                a_f = np.where(wet, (W / b) * ys / hs, 0.0)
+                da_f = np.where(wet, (W / b) * (dy * hs - ys) / hs ** 2, 0.0)
+                ratio = np.where(wet, m / ys, 0.0)
+                drat = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
+                rf = np.where(wet, ratio ** 1.5 / hs, 0.0)
+                drf = np.where(wet, 1.5 * ratio ** 0.5 * drat / hs - rf / hs, 0.0)
+                kfa0 = np.where(wet, (Kr_f / K) * m / (ys * h23), 0.0)
+                dkfa0 = np.where(wet, (Kr_f / K) * (dm / (ys * h23) - m * dy / (ys ** 2 * h23)
+                                                    - (2 / 3.0) * m / (ys * h23 * hs)), 0.0)
+            else:
+                y = np.maximum(h - Hp, 0.0)
+                wet = on & (y > 0)
+                ys = np.where(wet, y, 1.0)
+                yh = np.where(wet, ys / hs, 0.0)                    # y / h
+                dyh = np.where(wet, Hp / hs ** 2, 0.0)
+                if use_R:
+                    D = W + 2.0 * ys
+                    rf, drf = yh * W / D, dyh * W / D - 2.0 * yh * W / D ** 2
+                else:
+                    rf, drf = yh, dyh
+                a_f, da_f = (W / b) * yh, (W / b) * dyh
+                rs = np.where(wet, rf, 1.0)
+                kfa0 = np.where(wet, (Kr_f / K) * rs ** (2 / 3.0), 0.0)
+                dkfa0 = np.where(wet, (Kr_f / K) * (2 / 3.0) * rs ** (-1 / 3.0) * drf, 0.0)
+            kf0, dkf0 = a_f * kfa0, da_f * kfa0 + a_f * dkfa0
+            kc, dkc, kf, dkf, kfa, dkfa = kc0, dkc0, kf0, dkf0, kfa0, dkfa0
+            if self.floodplain_interaction == "debord":
+                # Debord's factors (``_geometry_two``) in the ratios: r = rf / rc,
+                # A_c / A_f = 1 / a_f
+                A0 = 0.9 * (Kr_f / K) ** (1 / 6.0)
+                r = np.where(wet, rf / rc, 0.0)
+                dr = np.where(wet, (drf * rc - rf * drc) / rc ** 2, 0.0)
+                low = r < 0.3
+                a = np.pi / 0.3
+                A = np.where(low, 0.5 * (1.0 - A0) * np.cos(a * np.minimum(r, 0.3))
+                             + 0.5 * (1.0 + A0), A0)
+                dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
+                afs = np.where(wet, a_f, 1.0)
+                Gd = np.where(wet, (1.0 - A * A) / afs, 0.0)
+                dGd = np.where(wet, -da_f / afs ** 2 * (1.0 - A * A) - 2.0 * A * dA / afs, 0.0)
+                gain = np.sqrt(1.0 + Gd)
+                kc, dkc = A * kc0, dA * kc0 + A * dkc0
+                kf, dkf = gain * kf0, dGd / (2.0 * gain) * kf0 + gain * dkf0
+                kfa, dkfa = gain * kfa0, dGd / (2.0 * gain) * kfa0 + gain * dkfa0
+        return dict(kc=kc, dkc=dkc, kf=kf, dkf=dkf, kfa=kfa, dkfa=dkfa, y=y)
+
+    def _geometry_two_scaled(self, h, Hp, b, B):
+        """:meth:`_geometry_two` from the scaled section (:meth:`_shape_two_scaled`):
+        K_c = K b h**(5/3) k_c, K_f = K b h**(5/3) k_f, g2 = K**2 h**(4/3)
+        (k_f / a_f)**2, each with its derivative in the depth."""
+        c = self._shape_two_scaled(h, Hp, b, B)
+        K = self._K
+        on = h > 0
+        hs = np.where(on, h, 1.0)
+        h53, h23 = hs ** (5 / 3.0), hs ** (2 / 3.0)
+        Kb = K * b
+        K_c = np.where(on, Kb * h53 * c["kc"], 0.0)
+        dK_c = np.where(on, Kb * ((5 / 3.0) * h23 * c["kc"] + h53 * c["dkc"]), 0.0)
+        K_f = np.where(on, Kb * h53 * c["kf"], 0.0)
+        dK_f = np.where(on, Kb * ((5 / 3.0) * h23 * c["kf"] + h53 * c["dkf"]), 0.0)
+        g2 = np.where(on, K * K * hs ** (4 / 3.0) * c["kfa"] ** 2, 0.0)
+        dg2 = np.where(on, K * K * ((4 / 3.0) * hs ** (1 / 3.0) * c["kfa"] ** 2
+                                    + 2.0 * hs ** (4 / 3.0) * c["kfa"] * c["dkfa"]), 0.0)
+        return dict(A_c=b * h, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=c["y"])
+
+    def _parts_two_scaled(self, h, sig, Hp, b, Q, B):
+        """:meth:`_parts_two` in the scaled form, the same keys. With eta =
+        h / h_ref, the floodplain's share phi = eta**(5/3) k_f sigma and
+        Fr_ref**2 = K**2 h_ref**(1/3) / g:
+
+            l_c = h + h_ref Fr_ref**2 (1 - phi)**2 / (2 eta**2) ,
+            S_c = v |v| ,   v = Q_c / K_c = (1 - phi) eta**(-5/3) / k_c ,
+            l_f = h + K**2 h**(4/3) (k_f / a_f)**2 sigma**2 / (2 g) ,
+            S_f = sigma |sigma| ,
+            S   = eta**(-10/3) / (k_c + k_f)**2   (the divided section's) ,
+
+        Q_c = Q (1 - phi), Q_f = Q phi. Where there is no discharge (h_ref =
+        0) or no depth, phi = 0 and the channel's terms are zero, as in the
+        plain form."""
+        g, K = self.g, self._K
+        c = self._shape_two_scaled(h, Hp, b, B)
+        kc, dkc, kf, dkf, kfa, dkfa = (c[k] for k in ("kc", "dkc", "kf", "dkf", "kfa", "dkfa"))
+        h_ref = self._reference_depth(Q, b)
+        on = (h_ref > 0) & (h > 0)
+        hs, hr = np.where(on, h, 1.0), np.where(on, h_ref, 1.0)
+        eta = hs / hr
+        e53 = eta ** (-5 / 3.0)
+        de53 = -(5 / 3.0) * e53 / hs
+        eta53 = 1.0 / e53
+        kcs = np.where(on, kc, 1.0)
+        phi = np.where(on, eta53 * kf * sig, 0.0)
+        dphi_h = np.where(on, (5 / 3.0) * phi / hs + eta53 * dkf * sig, 0.0)
+        dphi_s = np.where(on, eta53 * kf, 0.0)
+        v = np.where(on, (1.0 - phi) * e53 / kcs, 0.0)
+        dv_h = np.where(on, (-dphi_h * e53 + (1.0 - phi) * de53) / kcs - v * dkc / kcs, 0.0)
+        dv_s = np.where(on, -dphi_s * e53 / kcs, 0.0)
+        av = np.abs(v)
+        Sc, dSc_dh, dSc_ds = v * av, 2.0 * av * dv_h, 2.0 * av * dv_s
+        Cc = np.where(on, K * K * hr ** (4 / 3.0) / (2.0 * g), 0.0)     # h_ref Fr_ref**2 / 2
+        q = 1.0 - phi
+        lc = h + Cc * q * q / eta ** 2
+        dlc_dh = 1.0 + Cc * (-2.0 * q * dphi_h / eta ** 2 - 2.0 * q * q / (eta ** 3 * hr))
+        dlc_ds = -2.0 * Cc * q * dphi_s / eta ** 2
+        Cf = K * K / (2.0 * g)
+        h43 = np.where(h > 0, h, 0.0) ** (4 / 3.0)
+        lf = h + Cf * h43 * kfa * kfa * sig * sig
+        dlf_dh = 1.0 + Cf * sig * sig * np.where(
+            h > 0, (4 / 3.0) * np.where(h > 0, h, 1.0) ** (1 / 3.0) * kfa * kfa
+            + 2.0 * h43 * kfa * dkfa, 0.0)
+        dlf_ds = 2.0 * Cf * h43 * kfa * kfa * sig
+        Sf, dSf_ds = sig * np.abs(sig), 2.0 * np.abs(sig)
+        kap = np.where(on, kc + kf, 1.0)
+        S = np.where(on, e53 * e53 / kap ** 2, 0.0)
+        dS = np.where(on, 2.0 * e53 * de53 / kap ** 2 - 2.0 * e53 * e53 * (dkc + dkf) / kap ** 3, 0.0)
+        hs53 = np.where(h > 0, h, 0.0) ** (5 / 3.0)
+        return dict(Qc=Q * q, Qf=Q * phi, lc=lc, lf=lf, Sc=Sc, Sf=Sf, dlc_dh=dlc_dh, dlc_ds=dlc_ds,
+                    dSc_dh=dSc_dh, dSc_ds=dSc_ds, dlf_dh=dlf_dh, dlf_ds=dlf_ds, dSf_ds=dSf_ds,
+                    S=S, dS=dS, K_c=K * b * hs53 * kc, K_f=K * b * hs53 * kf, A_c=b * h, y=c["y"])
+
+    # The level junction and the level at base level under two flows (AW,
+    # 2026-12-07; docs/analysis-two-flow-level-scaled/NOTES.md). A reach that
+    # ends on a level (the outlet's, on a water level given at base level; with
+    # ``junction="level"`` each tributary's last reach, on the trunk's water
+    # surface) has the channel's row alone: the section at its lower end has no
+    # state, its discharge split as the divided channel splits it at the
+    # level's depth, and the split, which relaxes downstream, has nothing there
+    # to set. So the trunk's first node is a head of the split (one friction
+    # slope in both parts), as a node with no water arriving is. The channel
+    # feels the level on its own (``_froude_parts``): its specific energy with
+    # its discharge held, E_c(h) = h + (Q_c / (b h))**2 / 2g, whose slope
+    # x_c = 1 - Fr_c**2 sets the fade (:meth:`_felt`, ``froude_fade_width``).
+    # The channel is a rectangle, so the level felt and the depth on its
+    # subcritical branch are closed forms in u = h / h_c, h_c the critical
+    # depth of its discharge (:meth:`_felt_rectangle`).
+
+    @staticmethod
+    def _felt_rectangle(u, dl):
+        """The level felt by a rectangle at a depth u critical depths over its
+        floor, offered from below, in units of the critical depth: the energy
+        head felt F(u) (at u >= u_2, where x = 1 - u**-3 >= delta, the
+        specific energy u + 1 / (2 u**2) itself), the depth on its subcritical
+        branch G(u), and dF/du = w(x), dG/du = dw/dx (:meth:`_fade_weight`).
+        delta = ``dl``. Below the band (x <= -delta) neither depends on u. In
+        the band, with w = ((1 + delta) - v**-3)**2 / (4 delta) and dw/dx =
+        ((1 + delta) - v**-3) / (2 delta), F(u) = e(u_2) - int_u^u_2 w dv and
+        G(u) = u_2 - int_u^u_2 dw/dx dv, integrated in closed form."""
+        e = lambda v: v + 0.5 / (v * v)
+        us = np.where(np.isfinite(u), u, 1.0)
+        if dl == 0.0:
+            full = u >= 1.0
+            return (np.where(full, e(us), 1.5), np.where(full, 1.0 - us ** -3.0, 0.0),
+                    np.where(full, us, 1.0), np.where(full, 1.0, 0.0))
+        a = 1.0 + dl
+        u2, u1 = (1.0 - dl) ** (-1 / 3.0), a ** (-1 / 3.0)
+        P = lambda v: (a * a * v + a / (v * v) - v ** -5.0 / 5.0) / (4.0 * dl)
+        R = lambda v: (a * v + 0.5 / (v * v)) / (2.0 * dl)
+        ub = np.clip(us, u1, u2)
+        F = e(u2) - (P(u2) - P(ub))
+        G = u2 - (R(u2) - R(ub))
+        band = (u > u1) & (u < u2)
+        dF = np.where(band, (a - ub ** -3.0) ** 2 / (4.0 * dl), 0.0)
+        dG = np.where(band, (a - ub ** -3.0) / (2.0 * dl), 0.0)
+        full = u >= u2
+        return (np.where(full, e(us), F), np.where(full, 1.0 - us ** -3.0, dF),
+                np.where(full, us, G), np.where(full, 1.0, dG))
+
+    def _felt_two(self, hL, Hp, b, Q, B):
+        """The sections of bank heights ``Hp`` (>= 0), channel widths ``b``,
+        discharges ``Q`` and valley widths ``B`` under a level offered from
+        below at the depths ``hL`` (``flow_parts="two"``): the discharge split
+        as the divided channel splits it at ``hL`` (sigma = Q / (K_c + K_f)),
+        and the channel's energy level the one that it feels with its
+        discharge Q_c held (:meth:`_felt_rectangle`), its friction slope taken
+        at its depth on its subcritical branch, Q_c |Q_c| / K_c**2 there.
+        Where the channel feels the level in full (x_c >= delta) these are the
+        terms of :meth:`_parts_two` at ``hL`` exactly. Returns the channel's
+        level ``lc`` and friction slope ``Sc``, the divided section's friction
+        slope ``S`` and the depth ``hv`` at which it is taken, and each one's
+        derivative in hL (``_h``), the split following it."""
+        g, dl = self.g, self.froude_fade_width
+        G = self._geometry_two(hL, Hp, b, B)
+        Kt, dKt = G["K_c"] + G["K_f"], G["dK_c"] + G["dK_f"]
+        on = (Q > 0) & (Kt > 0)
+        Kts = np.where(on, Kt, 1.0)
+        sig = np.where(on, Q / Kts, 0.0)
+        dsig = np.where(on, -Q * dKt / Kts ** 2, 0.0)          # d sigma / d hL
+        p = self._parts_two(hL, sig, Hp, b, Q, B)
+        out = dict(lc=p["lc"].copy(), lc_h=p["dlc_dh"] + p["dlc_ds"] * dsig,
+                   Sc=p["Sc"].copy(), Sc_h=p["dSc_dh"] + p["dSc_ds"] * dsig,
+                   S=p["S"].copy(), S_h=p["dS"].copy(),
+                   hv=np.array(hL, float), hv_h=np.ones(np.shape(hL)))
+        Qc = p["Qc"]
+        dQc = -(G["dK_f"] * sig + G["K_f"] * dsig)               # d Q_c / d hL
+        with np.errstate(divide="ignore", invalid="ignore"):
+            hc = (Qc * Qc / (g * b * b)) ** (1 / 3.0)
+            u = np.where((hc > 0) & (hL > 0), hL / np.where(hc > 0, hc, 1.0), np.inf)
+        k = np.flatnonzero(u < (1.0 - dl) ** (-1 / 3.0))
+        if k.size == 0:
+            return out
+        F, dF, Gu, dG = self._felt_rectangle(u[k], dl)
+        cq = (2 / 3.0) * hc[k] / Qc[k] * dQc[k]                  # d h_c / d hL
+        out["lc"][k] = hc[k] * F
+        out["lc_h"][k] = dF + (F - u[k] * dF) * cq
+        hs = hc[k] * Gu
+        hs_h = dG + (Gu - u[k] * dG) * cq
+        Gs = self._geometry_two(hs, Hp[k], b[k], B[k])
+        Kc, dKc = Gs["K_c"], Gs["dK_c"]
+        aQ = np.abs(Qc[k])
+        out["Sc"][k] = Qc[k] * aQ / Kc ** 2
+        out["Sc_h"][k] = 2.0 * aQ * dQc[k] / Kc ** 2 - 2.0 * Qc[k] * aQ * dKc * hs_h / Kc ** 3
+        Ks, dKs = Gs["K_c"] + Gs["K_f"], Gs["dK_c"] + Gs["dK_f"]
+        out["S"][k] = (Q[k] / Ks) ** 2
+        out["S_h"][k] = -2.0 * Q[k] ** 2 * dKs * hs_h / Ks ** 3
+        out["hv"][k], out["hv_h"][k] = hs, hs_h
+        return out
 
     def _flow_once_two(self, h, sig, tol=1e-9, max_iter=40):
         """Newton's iteration on the depths and sigma together

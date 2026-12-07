@@ -1,0 +1,51 @@
+(0) nothing broken
+22 passed in 2.95s
+(1) Debord's factors left out of the scaled shape (_shape_two_scaled)
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-3.3333333333333335]
+8 failed, 14 passed in 2.89s
+(2) the derivative of k_f in the depth set to zero (_shape_two_scaled)
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater_relief-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater_relief-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[beaver_y-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[beaver_y-3.3333333333333335]
+18 failed, 4 passed in 2.96s
+(3) the floodplain's velocity head left out of the scaled parts (_parts_two_scaled)
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.0]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.2]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-None]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-3.3333333333333335]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[1e-12]
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[1e-06]
+14 failed, 8 passed in 2.91s
+(4) at no discharge, the plain form's parts in place of the scaled limit
+FAILED tests/test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[0.0]
+1 failed, 21 passed in 2.95s
