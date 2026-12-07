@@ -152,6 +152,18 @@ and in git; nothing lives only in the conversation.
   each hour, shift 0.07 widths per hour) and partly fill before ending (median 0.38 of relief): more
   like the field than the sand flume. Turbulence and stage change together, so it cannot separate
   them. Caveat: DEMs tilted against each other by up to 10 mm.
+- TWO-FLOW MERGED (agent's build, flow_parts="two", off by default; merge after 1af1903; suite 708
+  passed on the merge; backup ref backup/before-two-flow-merge). Unknowns per node h and sigma =
+  Q_f / K_f (signed root of the floodplain's friction slope; phi had a double root when dry: the
+  agent's proposal); split condition at the heads, relaxes downstream; floodplain friction weight
+  mirrored (1 - psi); no-channel cells two parts at one depth. Flow alone: removes the false control
+  at bank top (falling banks: 18 of 18 converge without the floor; divided method fails 3 of 18);
+  depths equal the divided method's to round-off away from the onset. In evolve: not yet better
+  (fifth step and cobble: REAL supercritical sheet flow, both methods stall; Elba matches then slower;
+  Beaver 5 clean years then a stall in step 6, undiagnosed); 2 to 7 times slower on hard steps. NOT
+  supported with it: the floor, junction="level", scaled hydraulics, the fitted weight in evolve.
+  Its proposals for AW: a floor per part for real supercritical flow; diagnose the Beaver stall; a
+  friction weight fitted to the split's relaxation length.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
