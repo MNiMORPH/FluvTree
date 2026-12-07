@@ -1,0 +1,23 @@
+case           rows solves converged  phi > 1 ws < level  clean
+alone +0.25    old      24        24        6          6     18
+alone +0.25    new      28        20        7          0     13
+alone +0.50    old      24        22        6          2     16
+alone +0.50    new      28        13        0          0     13
+alone +0.75    old      24        20        8          6     12
+alone +0.75    new      27        14        4          1     10
+alone +1.00    old      24        16        4          3     12
+alone +1.00    new      27        19        6          3     13
+energy +0.50   old      24        23        0          0     23
+energy +0.50   new      28        27        0          0     27
+energy +0.75   old      24        23        6          0     17
+energy +0.75   new      28        28        7          0     21
+energy +1.00   old      24        22        6          4     16
+energy +1.00   new      28        27        7          5     20
+level +0.50    old      24        24        0          0     24
+level +0.50    new      28         0        0          0      0
+level +0.75    old      24        23        6          6     17
+level +0.75    new      28         7        7          0      0
+level +1.00    old      24        23        6          4     17
+level +1.00    new      28        14        0          0     14
+all            old     240       220       48         31    172
+all            new     278       169       38          9    131

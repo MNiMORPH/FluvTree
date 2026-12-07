@@ -1,0 +1,15 @@
+(1) the condensed chain through s_v left out (the channel row's terms in h_t, sigma_t, h_m)
+    28 failed, 75 passed in 73.53s (0:01:13)
+    failing tests: test_jacobian_condensed_against_differences, test_jacobian_with_the_floor_per_part_and_the_modal_weight
+(2) the explicit column of s_v in the channel's row left out
+    29 failed, 74 passed in 57.53s
+    failing tests: test_at_three_quarters_of_a_meter_the_new_root_keeps_the_level_and_phi_above_one, test_jacobian_with_the_floor_per_part_and_the_modal_weight, test_jacobian_with_the_sections_splits_against_differences
+(3) the row not acting: the level section's split at the divided channel's (no floodplain row)
+    2 failed, 101 passed in 38.10s
+    failing tests: test_at_three_quarters_of_a_meter_the_new_root_keeps_the_level_and_phi_above_one, test_the_old_root_with_the_water_surface_below_the_level_is_not_a_root_of_the_new_rows
+(4) _felt_two's derivative of the felt level in the split left out (the fade's band)
+    62 failed, 41 passed in 30.78s
+    failing tests: test_felt_two_at_a_given_split, test_jacobian_condensed_against_differences, test_jacobian_with_the_floor_per_part_and_the_modal_weight, test_jacobian_with_the_sections_splits_against_differences
+(5) the derivative of the section row through the split weight (the upper node's lam) left out
+    54 failed, 49 passed in 27.57s
+    failing tests: test_jacobian_condensed_against_differences, test_jacobian_with_the_floor_per_part_and_the_modal_weight, test_jacobian_with_the_sections_splits_against_differences
