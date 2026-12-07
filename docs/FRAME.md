@@ -127,6 +127,14 @@ and in git; nothing lives only in the conversation.
   energy rows per reach sharing one water surface, each part's own velocity head and friction slope;
   DISSIPATIVE transfer (no exchange term); floodplain row in conveyance form so it vanishes smoothly
   when dry; stage 1 flow alone, stage 2 the coupled bed system; docs/analysis-two-flow/NOTES.md).
+- PUSHED again (2026-12-07, AW: "push all"): feature/dynamic-width to origin at b2e6562. Not pushed:
+  the agents' in-progress branches (feature/bankfull-start, feature/two-flow), local backup branches.
+- AW's answers to the three-level questions are at the end of the design note (belt width a closure
+  from discharge, stress and transport; load on the belt where it can carry it; fast exchange:
+  constant with the depth term, or rising with aggradation: open; stiffness: to be measured).
+- ALSO OUT: Opus agent aa07860b147dc6bba, `docs/analysis-flume-regime/NOTES.md` (AW authorized: the
+  Johannot and Recking gravel flume, about 0.6 GB to the external drive: transport stage and Froude
+  of its threads, and whether they migrate or fill and avulse).
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
