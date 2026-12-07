@@ -1172,6 +1172,12 @@
 "test_two_flow.py::test_beaver_y_solves_with_the_creek_over_its_banks[None]": [
 "dynamic"
 ],
+"test_two_flow.py::test_coupled_jacobian_against_differences[0.3]": [
+"dynamic"
+],
+"test_two_flow.py::test_coupled_jacobian_against_differences[None]": [
+"dynamic"
+],
 "test_two_flow.py::test_each_part_rises_with_depth_at_the_beaver_bank_top[0.002]": [
 "dynamic"
 ],
@@ -1182,6 +1188,9 @@
 "dynamic"
 ],
 "test_two_flow.py::test_each_part_rises_with_depth_at_the_beaver_bank_top[0.02]": [
+"dynamic"
+],
+"test_two_flow.py::test_evolve_in_bank_is_the_divided_channel": [
 "dynamic"
 ],
 "test_two_flow.py::test_falling_banks_converge_without_the_floor": [
