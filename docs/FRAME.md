@@ -60,6 +60,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  PICARD FIX BUILT (feature/picard-junction; Newton on the face equations, evolve(iteration="auto")
+  default = Picard then Newton on a failed step (agent's proposal); Moose Lake-Kettle 60 x 10 yr:
+  24 unconverged steps under Picard -> 0, lowest bed vs floor -421 m -> -18.7 m; suite 813 passed).
+  BOTH MERGED on feature/valley-wall-merge (225ab78 bdf2, c5f57b8 picard); suite run started. GAP: Newton
+  does not apply the floor fallback (the -18.7 m); Picard agent resumed on feature/newton-floor from
+  c5f57b8. FOR AW: iteration="auto" default; a critical-flow cap (physics).
   BDF2 FIX BUILT (feature/bdf2-bounds from c5c0bce, ~/models/FluvTree-bdf2-build; 24c5b87 fix,
   3f28db1, 384a921 tests, 1b5e1d1 docs; suite 811 passed; undershoot -1.3253 m -> -1.5e-11 m; defaults
   hash-identical in 10 cases; agent's numbers). Merge into valley-wall-merge after the Picard fix.
