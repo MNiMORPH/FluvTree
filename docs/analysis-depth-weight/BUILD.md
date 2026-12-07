@@ -125,3 +125,55 @@ Defaults (default_hash.py, item by item; base f3af61f against this state): "asis
 items as they were) 95bc634e74c07fff326eec1e2d5bf388932e69485ba092fe84bb34e323bb7375 on both, the notes'
 own hash; "nofit" (every run with no fitted weight) 0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcdb59bbaf42a547176da82
 on both. Suite on this state: 769 passed, 0 failed (430 s, 4 workers); at the base 736 passed, 0 failed.
+
+## Step 3: the flow solve with the modal weight, lagged (commit below)
+
+`_flow_two_lagged`: passes of `_flow_once_two`, each with Psi formed from the state the pass starts from
+and held, until a pass moves the depths by less than tol (`last_modal_passes`). `_flow_only` takes it for
+two flows when `_modal_on()`. `_modal_jacobian`: the reaches' Jacobian entries at held Psi (no terms through
+the weights). PROPOSAL (one sentence): at most 50 passes (`_modal_passes`; the trials took 4 to 27 from the
+solver's start).
+Tests (15 cases):
+- (a) Beaver Creek's section, uniform reach, 1 cm over the banks, 20-m cells, base level 1 mm up, solved to
+  1e-12: the departure's factor per cell upstream (2nd and 3rd cells above the outlet) within 5 % of
+  exp(-L / lam_h) = 0.00608. Bites with the depth length h / (kappa S) in `_modal_weights`.
+- (b) the split below a valley step (test_split_weight's reach, y 0.1 m, lam_s 5.3 m, cells 100 m): the
+  first cell's ratio |d1 / d0| < 1e-2 (exp(-19) takes the next cells to the solve's tolerance). Bites with
+  psi_s = 1/2.
+- (c) the Jacobian at held Psi against central differences, 1e-6 of max |J| (F_banks_fall plain,
+  F_backwater rough+Debord, F_uniform_steeper Debord, dx 500 m; the light Y's junction). Bites with the
+  cross terms of Psi left out of `_modal_jacobian` (4 of 4).
+- (d) in bank (L_Fr0.5_high, L_Fr0.5_low, dx 100 m): share 0 and the depths of the divided channel (same
+  fitted length, decision 5) to 1e-10 m, both solved to 1e-12 (at tol 1e-9 two solves along different
+  paths differed by 4.9e-10 m). Bites with the divided channel's old length h / (kappa S).
+- (e) the light Y at normal flow, +0.1, +0.5, +1.0 m and the fixed cases (F_backwater, F_banks_fall,
+  L_Fr0.5_high at dx 200, 1000 m) converge from the solver's start in at most 30 passes; at the Y the
+  creek's depth over its banks at nodes 5-8 changes the sign of its steps at most once. Bites: psi_h = 1/2
+  (the Y at normal, +0.1, +0.5 m; at +1.0 m it does not bite, the weight 1/2 has one change there too);
+  the weights state-dependent in one Newton solve (no passes; Jacobian without terms through them): 11 of
+  11 fail to converge.
+- (f) the double solution (below).
+  (d) is against the divided channel given `_fit_length = "exact"`; against the default "depth" the two
+  differ (decision 5 above).
+
+### The double solution at +0.5 m (test (f); pasted from this session's runs and y_flow.out)
+The light Y with base level 0.5 m above normal flow. From the solver's own start (the depths as they
+stand, sigma of `_sigma_start`): 27 passes, node 8 OVER its banks by +1.0455e-02 m, phi 0.0531 at node 8,
+0.1941 at node 9. Started from the divided channel's solution (or the build's two-flow solution): 11
+passes, node 8 IN BANK by -5.0615e-03 m, phi 0 at node 8, 0.3486 at node 9. Each holds the rows at its
+own weights (max |G| 4.23e-09 and 1.81e-10; the build's start 2.13e-10). The test pins both: solve_flow
+returns the first from its own start; the second is what a solve started in bank reaches. Not chosen
+between: both are solutions of the discrete rows.
+
+### The light Y against the old length (y_flow.py, .out; flow alone, no floor, fit 10/3)
+Water surface at node 8 less the divided channel's (same length), mm, at normal, +0.1, +0.5, +1.0 m:
+      length "exact":  two-split +1.66, +2.55, +12.12, +4.08   modal +3.65, +6.25, +32.49 (other solution
+                       +16.98), +2.94
+      length "depth":  two-split +1.66, +2.60, +12.88, +4.08   modal +3.97, +7.14, +35.40 (+19.88), +2.94
+phi at node 9: modal 0.0674, 0.1002, 0.1941 (0.3486), 0.8474 with either length (the modal form does not
+use the divided length but at the outlet's fitted reach); passes 17, 18, 27 (11 from the divided start),
+20. The divided channel's own creek moves with the length: node 8 below its banks by 6.12, 10.66, 22.04 mm
+("exact") against 6.44, 11.54, 24.95 mm ("depth") at normal, +0.1, +0.5 m.
+Measurement: the modal form sits 3 to 32 mm above the divided channel at node 8 below +1.0 m (the proposal
+measured 4.0, 7.1, 19.9, 2.9 mm from the build's solution, i.e. the in-bank solution at +0.5 m, with the
+old length); with the corrected length the gap is 0.3 to 2.9 mm smaller.

@@ -187,3 +187,91 @@ for args in (("F_banks_fall", "plain"), ("F_backwater", "rough_debord")):
     run_attr("nodXtwo", "_fit_depth", fit_depth_nodX, W.test_jacobian_of_the_two_flow_rows_with_the_exact_length,
              args)
 
+
+
+# step 3: the flow solve with the modal weight, lagged
+#   lamhS      the depth mode's length h / (kappa S) in `_modal_weights` (the build's length)
+#   psis_half  psi_s forced to 1/2 in `_modal_weights`
+#   diagJ      `_modal_jacobian` without the cross terms Psi_cf, Psi_fc
+#   depthlen   the divided channel's length h / (kappa S) (decision 5 undone)
+#   psih_half  psi_h forced to 1/2 in `_modal_weights`
+#   state      the weights formed from the trial state at every evaluation of the rows (not lagged; the
+#              Jacobian still without terms through them), in one Newton solve (`_modal_passes = 1`)
+def weights_with(lam_of=None, ps=None, ph=None):
+    def w(self, h, sig, H, b):
+        Q, B = self._Qn, self._Bn
+        p = self._parts_two(h, sig, np.maximum(H, 0.0), b, Q, B)
+        lam_h, lam_s, P = self._modes_two(p)
+        lam_h = lam_h * (10.0 / 3.0) / self._friction_fit
+        if lam_of is not None:
+            lam_h = lam_of(self, h, p)
+        i, L = self._inn, self._Ldown
+        dn = self._down[i]
+        psi_h = self._split_pair(lam_h[i], lam_h[dn], L[i])[0]
+        psi_s = self._split_pair(lam_s[i], lam_s[dn], L[i])[0]
+        if ps is not None:
+            psi_s = np.full_like(psi_s, ps)
+        if ph is not None:
+            psi_h = np.full_like(psi_h, ph)
+        Psi = (psi_h + psi_s - 1.0)[:, None, None] * 0.5 * (P[i] + P[dn])
+        Psi[:, 0, 0] += 1.0 - psi_s
+        Psi[:, 1, 1] += 1.0 - psi_s
+        return psi_h, psi_s, Psi
+    return w
+
+
+lamhS = weights_with(lam_of=lambda self, h, p: np.where(p["S"] > 0, h / (self._friction_fit * np.where(
+    p["S"] > 0, p["S"], 1.0)), 0.0))
+modal_jac = E._modal_jacobian
+
+
+def diag_jacobian(self, add, p, Psi, i, dn, L, w):
+    D = Psi.copy()
+    D[:, 0, 1] = 0.0
+    D[:, 1, 0] = 0.0
+    return modal_jac(self, add, p, D, i, dn, L, w)
+
+
+rows_two = E._energy_rows_two
+
+
+def rows_state(self, zt, zf, h, sig, b, partials=False):
+    if self._modal_on():
+        self._Psi_held = self._modal_weights(h, sig, zf - zt, b)[2]
+    return rows_two(self, zt, zf, h, sig, b, partials)
+
+
+print("step 3: the flow solve with the modal weight, lagged")
+run_attr("lamhS", "_modal_weights", lamhS,
+         W.test_a_depth_departure_over_the_banks_decays_upstream_at_the_depth_modes_rate, ())
+run_attr("psis_half", "_modal_weights", weights_with(ps=0.5),
+         W.test_the_split_does_not_alternate_below_a_step_of_the_valley_with_the_modal_weight, ())
+for args in (("F_banks_fall", "plain"), ("F_backwater", "rough_debord"), ("F_uniform_steeper", "debord")):
+    run_attr("diagJ", "_modal_jacobian", diag_jacobian, W.test_jacobian_of_the_rows_with_the_weights_held, args)
+run_attr("diagJ", "_modal_jacobian", diag_jacobian,
+         W.test_jacobian_of_the_rows_with_the_weights_held_at_a_junction, ())
+for name in ("L_Fr0.5_high", "L_Fr0.5_low"):
+    run_attr("depthlen", "_fit_exact", lambda self: False, W.test_in_bank_it_is_the_divided_channel_with_the_same_length,
+             (name,))
+for rise in (None, 0.1, 0.5, 1.0):
+    run_attr("psih_half", "_modal_weights", weights_with(ph=0.5),
+             W.test_the_light_y_converges_from_the_solvers_start, (rise,))
+
+
+def run_state(fn, args):
+    """``fn(*args)`` with the weights state-dependent and one Newton solve (no passes): `state` with
+    `_modal_passes = 1` and Newton's iterations as solve_flow allows them (200)."""
+    saved = E._modal_passes
+    E._modal_passes = 1
+    try:
+        run_attr("state", "_energy_rows_two", rows_state, fn, args)
+    finally:
+        E._modal_passes = saved
+
+
+for rise in (None, 0.1, 0.5, 1.0):
+    run_state(W.test_the_light_y_converges_from_the_solvers_start, (rise,))
+for args in (("F_backwater", 200.0), ("F_backwater", 1000.0), ("F_banks_fall", 200.0), ("F_banks_fall", 1000.0),
+             ("L_Fr0.5_high", 200.0), ("L_Fr0.5_high", 1000.0)):
+    run_state(W.test_the_fixed_cases_converge_from_the_solvers_start, args)
+run_state(W.test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start, ())
