@@ -199,10 +199,11 @@ constructor. Six runs together on a shared machine, so the times are indicative 
 | 0.30 m | 300 yr | 208 s | 343 | 39 | 0, 0 | 0 (head 59.26 m wide, bank 0.3763 m) | 39.8 to 73.3 m | 0.376 to 0.766 m |
 
 No run failed. The failed solves cluster in the first 20 yr in every run (e.g. 0: 34 of 37 by 20 yr; 0.3 m:
-36 of 39), when the head channel fills (it is erased in the first year at every relief but 0.2 and 0.3 m).
+36 of 39), when the head channel fills (it is erased in the first year at 0 to 0.1 m, by 5 yr at 0.2 m, and
+never at 0.3 m).
 The recorded failures of 2026-11-29 do not recur under the present defaults: 0.03 m no longer stalls near
-100 yr (300 yr reached, 4 failed solves after 10 yr), and 0.3 m no longer fails within 20 yr (its banks
-reach 1.57 m in the first year, as recorded, and come back to 0.77 m by 300 yr).
+100 yr (300 yr reached, 1 failed solve after 20 yr), and 0.3 m no longer fails within 20 yr (its highest
+bank is 1.57 m at 1 yr, against about 5 m recorded, and 0.77 m at 300 yr).
 
 Reading (hypothesis): relief of 0.05 to 0.1 m (0.08 to 0.16 of the starting bank) is again the cheapest
 range, as on 2026-11-29, but now nothing fails without it. The channel the model builds still depends on the
@@ -228,7 +229,8 @@ one answer from two starts (1.0 and 1.3 times the start's depths):
 | rough, Debord | 0.3 m | 7 / 7 / 7 | 7 / 7 / **7** | **6** / 7 / 5 |
 
 Far from changes and jumps the floored divided method matches the reference with relief as without it (largest
-far error at 10 m: 0.0003 plain at 0, 0.1 and 0.3 m; 0.0001 rough with Debord). The two flows differ from the
+far error at 10 m, plain: 0.0003 at 0 and 0.1 m, 0.0000 at 0.3 m over the six that converge; rough with
+Debord: 0.0001 at each). The two flows differ from the
 divided reference by 0.0018 to 0.0033 of the depth far from changes at 10 m (they are not the same model). Relief
 moves the depths by up to 0.0163 m in uniform flow at 0.3 m (F_uniform_mild), 0.0282 m where the banks fall,
 and 0.1178 m at F_break's break (100 m nodes).
