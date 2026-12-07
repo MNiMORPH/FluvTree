@@ -1,0 +1,148 @@
+Summary of fixed_channel.tsv: per method and fit, cases converged (of 108 =
+36 cases x 3 spacings), and among the cases that converge under all three methods
+of that fit, the largest and median far and all-node errors; then the cases
+through and above critical flow (Froude >= 0.95 anywhere in the case's name, the
+S, W ..._Fr1.x and F_break / F_jump cases) row by row.
+Run: python fixed_channel_summary.py
+== fit (kappa 10/3)
+  divided_floor  converged 108 of 108; on the 88 converged by all three: far max 0.0331 median 3.01e-05; all max 0.4057 median 3.41e-03
+  two_nofloor    converged  88 of 108; on the 88 converged by all three: far max 0.0322 median 7.40e-05; all max 0.4057 median 3.41e-03
+  two_floor      converged 107 of 108; on the 88 converged by all three: far max 0.0984 median 8.84e-05; all max 0.4057 median 3.41e-03
+  divided_floor  not converged: none
+  two_nofloor    not converged: F_break@10, F_jump@10, F_jump@1000, L_Fr1.3_drowned@10, Q_rises_Fr1.3@10, S_Fr0.3_to_0.7@10, S_Fr0.45_to_1.28@10, S_Fr0.8_to_1.1@10, S_Fr1.1_to_0.8@10, S_Fr1.28_to_0.45@10, S_Fr1.2_to_2@10, S_Fr2_to_1.2@10, S_mild_step@10, S_steep_step@10, U_Fr1.05@10, U_Fr1.3@10, U_Fr2@10, W_narrows_Fr1.5@10, W_waves_Fr1.3@10, W_widens_Fr1.5@10
+  two_floor      not converged: F_jump@1000
+  through and above critical flow (case, dx: converged / err_far / err_all for divided_floor, two_nofloor, two_floor)
+   F_break               10 | ok  9.376e-06 0.2429       | NO  nan nan                | ok  1.007e-05 0.2108      
+   F_break              100 | ok  1.25e-05 0.2826        | ok  3.082e-06 0.3515       | ok  0.007204 0.3361       
+   F_break             1000 | ok  0.02874 0.2429         | ok  0.02276 0.225          | ok  0.02339 0.2257        
+   F_jump                10 | ok  0.0003477 0.06603      | NO  nan nan                | ok  0.001035 0.08815      
+   F_jump               100 | ok  8.336e-07 0.01929      | ok  5.927e-05 0.3529       | ok  0.001761 0.3329       
+   F_jump              1000 | ok  0.001875 0.001875      | NO  nan nan                | NO  nan nan               
+   L_Fr0.95_high         10 | ok  0.01091 0.01091        | ok  0.01091 0.01091        | ok  0.01091 0.01091       
+   L_Fr0.95_high        100 | ok  0.01528 0.01528        | ok  0.01528 0.01528        | ok  0.01528 0.01528       
+   L_Fr0.95_high       1000 | ok  0.001823 0.001823      | ok  0.001823 0.001823      | ok  0.001823 0.001823     
+   L_Fr1.3_drowned       10 | ok  1.173e-06 0.1533       | NO  nan nan                | ok  1.173e-06 0.1533      
+   L_Fr1.3_drowned      100 | ok  5.267e-07 0.04188      | ok  5.267e-07 0.04188      | ok  5.267e-07 0.04188     
+   L_Fr1.3_drowned     1000 | ok  0.003834 0.003834      | ok  0.003834 0.003834      | ok  0.003834 0.003834     
+   Q_rises_Fr1.3         10 | ok  9.393e-07 0.1829       | NO  nan nan                | ok  9.393e-07 0.1829      
+   Q_rises_Fr1.3        100 | ok  5.228e-07 0.1829       | ok  5.228e-07 0.1829       | ok  5.228e-07 0.1829      
+   Q_rises_Fr1.3       1000 | ok  0.003462 0.1829        | ok  0.003462 0.1829        | ok  0.003462 0.1829       
+   S_Fr0.3_to_0.7        10 | ok  7.563e-05 0.001936     | NO  nan nan                | ok  7.563e-05 0.001936    
+   S_Fr0.3_to_0.7       100 | ok  0.00437 0.04428        | ok  0.00437 0.04428        | ok  0.00437 0.04428       
+   S_Fr0.3_to_0.7      1000 | ok  0.01134 0.01134        | ok  0.01134 0.01134        | ok  0.01134 0.01134       
+   S_Fr0.45_to_1.28      10 | ok  0.0001379 0.1517       | NO  nan nan                | ok  0.0001379 0.1517      
+   S_Fr0.45_to_1.28     100 | ok  0.000542 0.1517        | ok  0.000542 0.1517        | ok  0.000542 0.1517       
+   S_Fr0.45_to_1.28    1000 | ok  0.007084 0.1517        | ok  0.007084 0.1517        | ok  0.007084 0.1517       
+   S_Fr0.8_to_1.1        10 | ok  5.353e-13 0.06423      | NO  nan nan                | ok  5.282e-13 0.06423     
+   S_Fr0.8_to_1.1       100 | ok  3.426e-06 0.06156      | ok  3.426e-06 0.06156      | ok  3.426e-06 0.06156     
+   S_Fr0.8_to_1.1      1000 | ok  0.003617 0.06156       | ok  0.003617 0.06156       | ok  0.003617 0.06156      
+   S_Fr1.1_to_0.8        10 | ok  4.733e-10 0.051        | NO  nan nan                | ok  4.733e-10 0.051       
+   S_Fr1.1_to_0.8       100 | ok  5.809e-07 0.01836      | ok  5.809e-07 0.01836      | ok  5.809e-07 0.01836     
+   S_Fr1.1_to_0.8      1000 | ok  0.00176 0.00176        | ok  0.00176 0.00176        | ok  0.00176 0.00176       
+   S_Fr1.28_to_0.45      10 | ok  8.101e-07 0.3948       | NO  nan nan                | ok  8.101e-07 0.3948      
+   S_Fr1.28_to_0.45     100 | ok  1.09e-07 0.007422      | ok  1.09e-07 0.007422      | ok  1.09e-07 0.007422     
+   S_Fr1.28_to_0.45    1000 | ok  0.0007392 0.0007392    | ok  0.0007392 0.0007392    | ok  0.0007392 0.0007392   
+   S_Fr1.2_to_2          10 | ok  3.642e-08 0.5953       | NO  nan nan                | ok  3.642e-08 0.5953      
+   S_Fr1.2_to_2         100 | ok  1.021e-06 0.2886       | ok  1.021e-06 0.2886       | ok  1.021e-06 0.2886      
+   S_Fr1.2_to_2        1000 | ok  0.00473 0.2886         | ok  0.00473 0.2886         | ok  0.00473 0.2886        
+   S_Fr2_to_1.2          10 | ok  0.003686 0.4057        | NO  nan nan                | ok  0.003686 0.4057       
+   S_Fr2_to_1.2         100 | ok  2.631e-08 0.4057       | ok  2.631e-08 0.4057       | ok  2.631e-08 0.4057      
+   S_Fr2_to_1.2        1000 | ok  0.001497 0.4057        | ok  0.001497 0.4057        | ok  0.001497 0.4057       
+   S_mild_step           10 | ok  4.421e-05 0.2369       | NO  nan nan                | ok  4.421e-05 0.2369      
+   S_mild_step          100 | ok  7.398e-05 0.2369       | ok  7.398e-05 0.2369       | ok  7.398e-05 0.2369      
+   S_mild_step         1000 | ok  0.01302 0.2369         | ok  0.01302 0.2369         | ok  0.01302 0.2369        
+   S_steep_step          10 | ok  4.421e-05 0.2369       | NO  nan nan                | ok  4.421e-05 0.2369      
+   S_steep_step         100 | ok  7.398e-05 0.2369       | ok  7.398e-05 0.2369       | ok  7.398e-05 0.2369      
+   S_steep_step        1000 | ok  0.01302 0.2368         | ok  0.01302 0.2368         | ok  0.01302 0.2368        
+   U_Fr0.95              10 | ok  2.446e-13 2.446e-13    | ok  2.446e-13 2.446e-13    | ok  2.446e-13 2.446e-13   
+   U_Fr0.95             100 | ok  2.694e-13 2.694e-13    | ok  2.694e-13 2.694e-13    | ok  2.694e-13 2.694e-13   
+   U_Fr0.95            1000 | ok  2.726e-13 2.726e-13    | ok  2.726e-13 2.726e-13    | ok  2.726e-13 2.726e-13   
+   U_Fr1.05              10 | ok  8.691e-13 8.691e-13    | NO  nan nan                | ok  8.691e-13 8.691e-13   
+   U_Fr1.05             100 | ok  5.658e-13 5.658e-13    | ok  5.658e-13 5.658e-13    | ok  5.658e-13 5.658e-13   
+   U_Fr1.05            1000 | ok  2.49e-13 2.49e-13      | ok  2.49e-13 2.49e-13      | ok  2.49e-13 2.49e-13     
+   U_Fr1.3               10 | ok  2.6e-13 2.6e-13        | NO  nan nan                | ok  2.6e-13 2.6e-13       
+   U_Fr1.3              100 | ok  2.434e-13 2.434e-13    | ok  2.434e-13 2.434e-13    | ok  2.434e-13 2.434e-13   
+   U_Fr1.3             1000 | ok  1.826e-13 1.826e-13    | ok  1.826e-13 1.826e-13    | ok  1.826e-13 1.826e-13   
+   U_Fr2                 10 | ok  3.333e-13 3.333e-13    | NO  nan nan                | ok  3.333e-13 3.333e-13   
+   U_Fr2                100 | ok  3.268e-13 3.268e-13    | ok  3.268e-13 3.268e-13    | ok  3.268e-13 3.268e-13   
+   U_Fr2               1000 | ok  2.75e-13 2.75e-13      | ok  2.75e-13 2.75e-13      | ok  2.75e-13 2.75e-13     
+   W_narrows_Fr1.5       10 | ok  0.0005489 0.004619     | NO  nan nan                | ok  0.0005489 0.004619    
+   W_narrows_Fr1.5      100 | ok  8.927e-05 0.004619     | ok  8.927e-05 0.004619     | ok  8.927e-05 0.004619    
+   W_narrows_Fr1.5     1000 | ok  0.001015 0.004619      | ok  0.001015 0.004619      | ok  0.001015 0.004619     
+   W_waves_Fr1.3         10 | ok  2.761e-08 0.003414     | NO  nan nan                | ok  2.761e-08 0.003414    
+   W_waves_Fr1.3        100 | ok  4.704e-09 0.003414     | ok  4.704e-09 0.003414     | ok  4.704e-09 0.003414    
+   W_waves_Fr1.3       1000 | ok  1.707e-05 0.003414     | ok  1.707e-05 0.003414     | ok  1.707e-05 0.003414    
+   W_widens_Fr1.5        10 | ok  0.0005911 0.00373      | NO  nan nan                | ok  0.0005911 0.00373     
+   W_widens_Fr1.5       100 | ok  8.752e-05 0.004482     | ok  8.752e-05 0.004482     | ok  8.752e-05 0.004482    
+   W_widens_Fr1.5      1000 | ok  0.0005006 0.003268     | ok  0.0005006 0.003268     | ok  0.0005006 0.003268    
+== nofit (weight 1/2)
+  divided_floor  converged 108 of 108; on the 76 converged by all three: far max 23.9600 median 3.86e-04; all max 23.9600 median 4.07e-03
+  two_nofloor    converged  76 of 108; on the 76 converged by all three: far max 24.4500 median 2.28e-03; all max 24.4500 median 4.33e-03
+  two_floor      converged 107 of 108; on the 76 converged by all three: far max 23.9600 median 2.28e-03; all max 23.9600 median 4.07e-03
+  divided_floor  not converged: none
+  two_nofloor    not converged: F_break@10, F_break@1000, F_jump@10, L_Fr1.3_drowned@10, L_Fr1.3_drowned@100, Q_rises_Fr1.3@10, Q_rises_Fr1.3@100, S_Fr0.3_to_0.7@10, S_Fr0.45_to_1.28@10, S_Fr0.8_to_1.1@10, S_Fr1.1_to_0.8@10, S_Fr1.1_to_0.8@100, S_Fr1.28_to_0.45@10, S_Fr1.28_to_0.45@100, S_Fr1.2_to_2@10, S_Fr1.2_to_2@100, S_Fr2_to_1.2@10, S_Fr2_to_1.2@100, S_mild_step@10, S_mild_step@100, S_steep_step@10, U_Fr1.05@10, U_Fr1.3@10, U_Fr1.3@100, U_Fr2@10, U_Fr2@100, W_narrows_Fr1.5@10, W_narrows_Fr1.5@100, W_waves_Fr1.3@10, W_waves_Fr1.3@100, W_widens_Fr1.5@10, W_widens_Fr1.5@100
+  two_floor      not converged: F_break@1000
+  through and above critical flow (case, dx: converged / err_far / err_all for divided_floor, two_nofloor, two_floor)
+   F_break               10 | ok  1.004e-05 0.2429       | NO  nan nan                | ok  9.323e-06 0.2043      
+   F_break              100 | ok  0.4263 2.032           | ok  0.3537 1.94            | ok  0.4251 2.03           
+   F_break             1000 | ok  20.57 20.57            | NO  nan nan                | NO  nan nan               
+   F_jump                10 | ok  0.0004263 0.07996      | NO  nan nan                | ok  0.001192 0.08985      
+   F_jump               100 | ok  1.737 1.9              | ok  0.2653 0.2653          | ok  0.05984 0.2054        
+   F_jump              1000 | ok  1.478 1.478            | ok  0.7861 0.7861          | ok  0.5455 0.5455         
+   L_Fr0.95_high         10 | ok  0.02449 0.02449        | ok  0.02449 0.02449        | ok  0.02449 0.02449       
+   L_Fr0.95_high        100 | ok  0.03705 0.03705        | ok  0.03705 0.03705        | ok  0.03705 0.03705       
+   L_Fr0.95_high       1000 | ok  0.003523 0.003523      | ok  0.003523 0.003523      | ok  0.003523 0.003523     
+   L_Fr1.3_drowned       10 | ok  1.187e-06 0.149        | NO  nan nan                | ok  1.187e-06 0.149       
+   L_Fr1.3_drowned      100 | ok  0.07614 0.08997        | NO  nan nan                | ok  0.07614 0.08997       
+   L_Fr1.3_drowned     1000 | ok  0.007661 0.007661      | ok  0.009631 0.009631      | ok  0.007661 0.007661     
+   Q_rises_Fr1.3         10 | ok  9.373e-07 0.1829       | NO  nan nan                | ok  9.373e-07 0.1829      
+   Q_rises_Fr1.3        100 | ok  0.06018 0.1829         | NO  nan nan                | ok  0.06018 0.1829        
+   Q_rises_Fr1.3       1000 | ok  0.006258 0.1829        | ok  0.007904 0.1829        | ok  0.006258 0.1829       
+   S_Fr0.3_to_0.7        10 | ok  0.0001148 0.002567     | NO  nan nan                | ok  0.0001148 0.002567    
+   S_Fr0.3_to_0.7       100 | ok  0.01098 0.1014         | ok  0.01098 0.1014         | ok  0.01098 0.1014        
+   S_Fr0.3_to_0.7      1000 | ok  1.492 1.492            | ok  1.492 1.492            | ok  1.492 1.492           
+   S_Fr0.45_to_1.28      10 | ok  0.0001535 0.1517       | NO  nan nan                | ok  0.0001535 0.1517      
+   S_Fr0.45_to_1.28     100 | ok  0.06916 0.9821         | ok  0.07931 1.02           | ok  0.06916 0.9821        
+   S_Fr0.45_to_1.28    1000 | ok  9.991 9.991            | ok  10.03 10.03            | ok  9.991 9.991           
+   S_Fr0.8_to_1.1        10 | ok  5.288e-13 0.07069      | NO  nan nan                | ok  5.377e-13 0.07069     
+   S_Fr0.8_to_1.1       100 | ok  0.02027 0.3639         | ok  0.02011 0.3732         | ok  0.02027 0.3639        
+   S_Fr0.8_to_1.1      1000 | ok  1.021 1.021            | ok  1.027 1.027            | ok  1.021 1.021           
+   S_Fr1.1_to_0.8        10 | ok  5.311e-10 0.05645      | NO  nan nan                | ok  5.31e-10 0.05645      
+   S_Fr1.1_to_0.8       100 | ok  0.1492 0.1964          | NO  nan nan                | ok  0.1492 0.1964         
+   S_Fr1.1_to_0.8      1000 | ok  0.2317 0.2317          | ok  0.2482 0.2482          | ok  0.2317 0.2317         
+   S_Fr1.28_to_0.45      10 | ok  9.033e-07 0.3908       | NO  nan nan                | ok  9.033e-07 0.3908      
+   S_Fr1.28_to_0.45     100 | ok  0.2952 0.4059          | NO  nan nan                | ok  0.2952 0.4059         
+   S_Fr1.28_to_0.45    1000 | ok  0.8406 0.8406          | ok  0.9375 0.9375          | ok  0.8406 0.8406         
+   S_Fr1.2_to_2          10 | ok  6.248e-08 0.6609       | NO  nan nan                | ok  6.248e-08 0.6609      
+   S_Fr1.2_to_2         100 | ok  0.03345 2.957          | NO  nan nan                | ok  0.03345 2.957         
+   S_Fr1.2_to_2        1000 | ok  23.96 23.96            | ok  24.45 24.45            | ok  23.96 23.96           
+   S_Fr2_to_1.2          10 | ok  0.006299 0.4057        | NO  nan nan                | ok  0.006299 0.4057       
+   S_Fr2_to_1.2         100 | ok  0.3635 0.4057          | NO  nan nan                | ok  0.3635 0.4057         
+   S_Fr2_to_1.2        1000 | ok  0.4042 0.4057          | ok  0.6578 0.6578          | ok  0.4042 0.4057         
+   S_mild_step           10 | ok  4.905e-05 0.2369       | NO  nan nan                | ok  4.905e-05 0.2369      
+   S_mild_step          100 | ok  0.4301 1.583           | NO  nan nan                | ok  0.4301 1.583          
+   S_mild_step         1000 | ok  15.79 15.79            | ok  15.89 15.89            | ok  15.79 15.79           
+   S_steep_step          10 | ok  4.905e-05 0.2369       | NO  nan nan                | ok  4.905e-05 0.2369      
+   S_steep_step         100 | ok  0.4301 0.5726          | ok  1.288 1.34             | ok  0.4301 0.5726         
+   S_steep_step        1000 | ok  0.1755 0.4957          | ok  0.1773 0.6238          | ok  0.1755 0.4957         
+   U_Fr0.95              10 | ok  2.446e-13 2.446e-13    | ok  2.446e-13 2.446e-13    | ok  2.446e-13 2.446e-13   
+   U_Fr0.95             100 | ok  2.694e-13 2.694e-13    | ok  2.694e-13 2.694e-13    | ok  2.694e-13 2.694e-13   
+   U_Fr0.95            1000 | ok  2.726e-13 2.726e-13    | ok  2.726e-13 2.726e-13    | ok  2.726e-13 2.726e-13   
+   U_Fr1.05              10 | ok  8.691e-13 8.691e-13    | NO  nan nan                | ok  8.691e-13 8.691e-13   
+   U_Fr1.05             100 | ok  5.658e-13 5.658e-13    | ok  5.658e-13 5.658e-13    | ok  5.658e-13 5.658e-13   
+   U_Fr1.05            1000 | ok  2.49e-13 2.49e-13      | ok  2.49e-13 2.49e-13      | ok  2.49e-13 2.49e-13     
+   U_Fr1.3               10 | ok  2.6e-13 2.6e-13        | NO  nan nan                | ok  2.6e-13 2.6e-13       
+   U_Fr1.3              100 | ok  2.434e-13 2.434e-13    | NO  nan nan                | ok  2.434e-13 2.434e-13   
+   U_Fr1.3             1000 | ok  1.826e-13 1.826e-13    | ok  1.826e-13 1.826e-13    | ok  1.826e-13 1.826e-13   
+   U_Fr2                 10 | ok  3.333e-13 3.333e-13    | NO  nan nan                | ok  3.333e-13 3.333e-13   
+   U_Fr2                100 | ok  3.268e-13 3.268e-13    | NO  nan nan                | ok  3.268e-13 3.268e-13   
+   U_Fr2               1000 | ok  2.75e-13 2.75e-13      | ok  2.75e-13 2.75e-13      | ok  2.75e-13 2.75e-13     
+   W_narrows_Fr1.5       10 | ok  0.0005095 0.004619     | NO  nan nan                | ok  0.0005095 0.004619    
+   W_narrows_Fr1.5      100 | ok  0.003831 0.004619      | NO  nan nan                | ok  0.003831 0.004619     
+   W_narrows_Fr1.5     1000 | ok  0.003161 0.004619      | ok  0.00439 0.004619       | ok  0.003161 0.004619     
+   W_waves_Fr1.3         10 | ok  2.786e-08 0.003414     | NO  nan nan                | ok  2.786e-08 0.003414    
+   W_waves_Fr1.3        100 | ok  0.002652 0.003414      | NO  nan nan                | ok  0.002652 0.003414     
+   W_waves_Fr1.3       1000 | ok  0.01726 0.02094        | ok  0.02545 0.02812        | ok  0.01726 0.02094       
+   W_widens_Fr1.5        10 | ok  0.0005506 0.003777     | NO  nan nan                | ok  0.0005506 0.003777    
+   W_widens_Fr1.5       100 | ok  0.002573 0.002947      | NO  nan nan                | ok  0.002573 0.002947     
+   W_widens_Fr1.5      1000 | ok  0.002378 0.002378      | ok  0.004038 0.004038      | ok  0.002378 0.002378     

@@ -32,6 +32,56 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   bank and up to 14x over banks; modal projector or S_bar; lagged or state-dependent weights; mirror
   removed when the split weight is on; in bank two flows then differ from the divided channel at
   friction_fit by up to 2.1e-3 m; class attribute now). Risk: a double solution at +0.5 m on the Y.
+  AW approved ALL six (2026-12-07: "I agree with all of your decisions. I note the risk of the two
+  discrete flow solutions."): BUILD agent a57a338f2a3293ad2 out, worktree ~/models/FluvTree-depth-build,
+  branch feature/depth-weight-two-flow (from f3af61f), notes docs/analysis-depth-weight/BUILD.md.
+  FLOOR PER PART REPORTED COMPLETE (feature/floor-per-part, 8cf1d52; agent's numbers: fixed-channel
+  with fit 107/108 converge, against 88 for two flows unfloored and 108 for the divided floor; evolve
+  fifth step and cobble still stall). Merge into dd0ab8a CONFLICTS (6 hunks: relief, split weight,
+  level, scaled landed since its base); merge aborted here; agent resumed to merge dynamic-width INTO
+  its branch and resolve every combination (works with a test, or refused with a test).
+  Floor-per-part agent first stopped unfinished: its tree committed as checkpoint b37ff99, agent resumed to
+  finish (defaults, suite, notes). Its runs: the flow solve converges where it did not (sheet, F_break,
+  F_jump at 10 m); the step-5 and cobble evolve cases still stall or fail.
+  LEVEL+SCALED MERGED (152731d): two flows with junction="level" (only the channel row ends on the
+  junction section; trunk's first node a head of the split: AW to accept) and hydraulics_form="scaled"
+  (2.4e-13 m of plain). Open: evolve with level under two flows refused; split_weight fitted with level
+  refused; phi > 1 at the creek's last node at +1 m.
+- DIFFUSION SOLVER IN PARALLEL (AW: "do the handoff + BDF2 + coupling in the new branch"): agents
+  ac36f1c923c32cdbe merge of feature/valley-wall-width into feature/valley-wall-merge
+  (~/models/FluvTree-valley-merge, from cf6789e) then face vectorization; ae894bf1c3d3bc905 BDF2
+  (diagnose in ~/models/FluvTree-bdf2, build on feature/bdf2-bounds from the merge);
+  a49d8e7207b998764 Picard at the hanging junction (~/models/FluvTree-picard, build on
+  feature/picard-junction). Notes: docs/analysis-valley-merge, analysis-bdf2, analysis-picard-junction.
+  VALLEY-WALL MERGE IN (feature/valley-wall-merge: merge c0d21a7, numpy face assembly e409da9
+  (bit-for-bit with the loop, 48 cases; assembly 14.50 -> 1.75 ms, run 7.41 -> 1.77 s on the 1,917-node
+  network; agent's numbers), notes c5c0bce; suite 760 passed; defaults hash-identical to dynamic-width;
+  width modes hash-identical to their branch). FOR AW: delete the loop; gravel in width modes (untested);
+  process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
+  two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
+  dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  ALL DIFFUSION WORK ON THE MAIN LINE: feature/valley-wall-merge merged into feature/dynamic-width
+  (01e3841; suite 956 passed). The frozen ~/models/FluvTree branch's content is now all here.
+  NEWTON FLOOR MERGED on valley-wall-merge (1191926; agent's numbers: Moose Lake-Kettle 60 x 10 yr,
+  newton -18.700 -> -0.000 m, auto 0 unconverged / -0.001 m; the -18.7 m under auto was before the BDF2
+  fix; St. Croix onset 156 s -> 14 s, no unconverged step). Valley suite before it 816 passed; after it
+  running. FLOOR PER PART MERGED into dynamic-width (main line), suite running.
+  PICARD FIX BUILT (feature/picard-junction; Newton on the face equations, evolve(iteration="auto")
+  default = Picard then Newton on a failed step (agent's proposal); Moose Lake-Kettle 60 x 10 yr:
+  24 unconverged steps under Picard -> 0, lowest bed vs floor -421 m -> -18.7 m; suite 813 passed).
+  BOTH MERGED on feature/valley-wall-merge (225ab78 bdf2, c5f57b8 picard); suite run started. GAP: Newton
+  does not apply the floor fallback (the -18.7 m); Picard agent resumed on feature/newton-floor from
+  c5f57b8. FOR AW: iteration="auto" default; a critical-flow cap (physics).
+  BDF2 FIX BUILT (feature/bdf2-bounds from c5c0bce, ~/models/FluvTree-bdf2-build; 24c5b87 fix,
+  3f28db1, 384a921 tests, 1b5e1d1 docs; suite 811 passed; undershoot -1.3253 m -> -1.5e-11 m; defaults
+  hash-identical in 10 cases; agent's numbers). Merge into valley-wall-merge after the Picard fix.
+  Note: on the merged line a source_rate changing between steps restarts BDF2 as Euler.
+  BDF2 PHASE 1 IN (analysis/bdf2, ~/models/FluvTree-bdf2, 2ef4487; agent's numbers): undershoot = the
+  history term moving a node after its outflow shuts off (-1.33 m in a small case); the 1.1e-3 budget gap
+  = BDF2 (2nd order) against a 1st-order flux sum, not lost sediment. Prototype 079fe5f: backward Euler
+  only at nodes BDF2 leaves below the floor; bound holds at convergence, budget 1.2e-12, defaults
+  byte-identical. FOR AW: the fix; Euler restart at a step ratio > 1 + sqrt(2); expose per-node time
+  weights. Citation Bolley and Crouzeix (1978) unverified. Phase 2 waits on the merge commit.
   a287743d48bb869bf two
   flows with junction="level" and the scaled form (~/models/FluvTree-two-flow-level). All three edit
   src/fluvtree/solvers/evolving_channel.py.
