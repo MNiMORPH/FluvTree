@@ -1,6 +1,6 @@
 # Two flows sharing one water surface (flow_parts="two")
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (stage 1 built and tested; stage 2 built and tested, its four cases measured, not yet better than the divided channel there; see the end)
 
 Branch feature/two-flow (worktree ~/models/FluvTree-two-flow), from feature/dynamic-width at d5bc8c8.
 Build authorized by AW (2026-12-07, "Then move forward"); design in the brief: the split of the
@@ -127,3 +127,90 @@ creek's water onto the floodplain at node 9 lowers the channel's velocity head t
 water surface rises). Only at 0.6 m does the two-flow pass an order of magnitude more of the rise to
 node 8. So the Beaver Y is not a strong test of a false control blocking the backwater; the falling-banks
 variants are where the divided channel fails.
+
+## Stage 2: the coupled bed-flow system (BUILT, commit 005db26; measurements below)
+
+### As built
+- sigma is a fourth unknown of `_newton`: (z_t, z_f, eta, s = sigma / sigma_ref), columns scaled as in
+  stage 1. The rows: the two bed-material balances as today, then the channel's energy rows and the
+  floodplain's (`_rows_two_system`, the same rows as stage 1 with the constant friction weight; outlet:
+  normal flow, or the channel's energy level at base level, its derivatives in the outlet node's bank
+  height and width by forward differences as `below_outlet` does today).
+- `_section` at the nodes' own sections reads sigma of the trial state (`_sig_now`) and takes each part's
+  boundary stress from its own discharge: S_c = (Q_c / (A_c K R_c^(2/3)))^2, S_p from u_f = (K_f / A_f)
+  sigma (with Debord's factors, the slope of rho C_f u^2 as today; without Debord the parts' friction
+  slopes). So transport, the exchange (through the channel's load), and the width law see the split.
+  PROPOSAL: a trial state can carry water upstream in a part (Q_c < 0 or sigma < 0); the laws are then
+  given a slope of zero (np.maximum(S, 0)), never a negative one. A converged state has had none.
+- Partials in sigma: forward differences of 1e-7 of |sigma| (at least 1e-13), the width re-solved, as for
+  h and H today; the face rule "law" carries them (`names` now h, H and sigma).
+- sigma is accepted with the state at the end of each part (`_sig`), restored after a failed part, and
+  kept between steps; a flow-only solve after a channel is cut or erased (`_settle_flow`) solves it too.
+- Written for no fitted friction weight, the face rule "law" and junction="energy" (evolve's defaults);
+  refused otherwise.
+
+### Checks
+- Default run unchanged: suite 705 passed; the default-run hash equals d5bc8c8's (86393e1d...).
+  (A first version broke 4 suite tests: my matrix size `m` was overwritten by a mask named `m` in the
+  centered branch of `_system`, and `_supercritical` was called with an argument a test's stand-in
+  does not take. Both fixed before the commit.)
+- Coupled Jacobian (4n x 4n) against central differences of the residual with the width re-solved,
+  Beaver Y, normal flow and a level 0.3 m up: within 7.0e-7 of its largest entry (test
+  test_coupled_jacobian_against_differences; BITES: the sections' sigma columns left out, 2 of 2 fail).
+- In bank, evolve (sand reach of the Beaver creek, width mode "dynamic", 2 steps of 1 yr): two-flow
+  equals the divided channel to 1e-9 m (measured 5.7e-13 m on 3 steps) (test
+  test_evolve_in_bank_is_the_divided_channel; BITES: a 1 mm film on every floodplain, fails).
+
+### Measurements (stage 2; scripts and outputs in this folder)
+- FIFTH STEP AFTER THE CUT (step5.py, f = 1e-3; step5_f1e-3.out; gravel, width mode "dynamic"). Both
+  fail the fifth step with StepStalledError (100 parts): divided after 0.079 of the step (90 failed
+  solves), two-flow after 0.020 of it (186 failed solves). Steps 1 to 4: parts 20, 2,
+  2, 1 (divided) against 31, 4, 2, 2 (two); wall 18.2 s against 86.9 s for the first. The cause is not
+  the bank-top reading (step5_state.py, .out): before the fifth step one cell is supercritical by each
+  part's own Froude number, node 19 (segment 0's last node, above the junction), a cell with NO channel,
+  sheet flow 0.152 m deep over 495 m, Fr_c 1.082 and Fr_f 1.071. Real supercritical flow, which neither
+  method solves without the floor; two flows do not cure this case.
+- ELBA Y (whitewater_y.py elba 10; .out; width mode "dynamic"): the two runs agree to the printed
+  millimeter for 7 yr (1 part per step, then 2). Then a channel at the head of the smaller tributary fills
+  in both (H min 0.024, 0.005 m at 8 and 9 yr) and they part: at 10 yr 31 parts (44.5 s) against 52
+  parts (327.4 s, one channel erased); thalwegs differ by up to 1.045 m at node 0, widths by 6.2 m.
+- COBBLE AGGRADING (cobble.py; .out; width mode "dynamic"): both fail the first 1-yr step, divided with
+  StepStalledError (0.77 of the step), two-flow with "does not converge ... supercritical in 6 cells".
+  At S 0.04 the cobble flow is supercritical; no floor in either run. (The state differences printed at
+  the end of cobble.out are between two failed states and mean nothing.)
+- BEAVER Y (whitewater_y.py beaver 10; .out; width mode "dynamic"). Divided: 10 yr in 59.6 s; parts
+  28, 2, 2, 1, 7, 5, 10, 2, 1, 1; 3 channels born, 4 erased; at 10 yr the larger tributary's thalweg up
+  to 1.7 m higher than at the start (node 0: 2.572 m against 0.83 m), banks 0.017 to 0.056 m, Beaver
+  Creek's channels filled (H 0 to 0.003 m), trunk banks 0.10 to 0.34 m. Two flows: steps 1 to 5 go
+  (parts 6, 8, 3, 3, 5; no channel born or erased; banks of the larger tributary and the trunk 1.19 and
+  1.08 to 1.11 m at the end), and step 6 STALLS (StepStalledError: 100 parts, 0.567 of the step, part
+  5.6e-5 yr, 113 failed solves; 1024.7 s in all). At the stall the thalwegs differ from the divided
+  run's at 10 yr by up to 1.81 m (node 0), widths by 16 m (node 6).
+  Interpretation (hypothesis, not tested): under the divided channel the large tributary and the trunk
+  fill within the 10 yr, under two flows they keep their banks through 5 yr; the difference is in the
+  boundary stresses near bankfull (the split carried as a state rather than recomputed from the
+  depth), and the Beaver creek's channels fill under both. Why the two-flow step 6 stalls is not found.
+
+### Where stage 2 stands
+Built, tested where the mechanism acts (Jacobian, in-bank identity), default unchanged. On the four
+cases asked for it does NOT yet run more cleanly than the divided channel: the fifth step and the cobble
+case fail under both (real supercritical flow, no floor in either); Elba matches for 7 yr then needs more
+parts; Beaver runs 5 yr with fewer parts and no channel events, then stalls in step 6. Cost: the sigma
+partials re-solve the width once more per Newton iteration; steps that need many parts cost 2 to 7
+times the divided channel's (Elba 10 yr: 327 against 44.5 s; fifth-step case, first step: 86.9
+against 18.2 s).
+
+## Proposals and open items (for AW)
+1. State sigma = Q_f / K_f in place of phi (decision 1 above); phi is reported.
+2. Split condition at the heads and the floodplain row owned by the node below (decision 2): the split is
+   a downstream-relaxing state, measured; a split at the outlet is ill posed (condition 1.2e21).
+3. The floodplain row's friction weight mirrored (decision 3). A weight fitted to the split's own
+   relaxation length (about 24 m on F_backwater against 200-m reaches) is a later option.
+4. Cells with no channel solved as two parts at one depth, nothing held (decision 4).
+5. No exchange term (AW's choice); the EDM turbulent exchange stays a later option.
+6. Supercritical flow: two flows have no floor. The fifth step and the cobble case need one (a per-part
+   floor, or the existing floor written per part) before two flows can be judged there.
+7. Not found: the cause of the Beaver step-6 stall under two flows. Next look: which rows carry the
+   residual in the failed parts (a copy of `_newton` with prints, as step5_diag.py does).
+8. The base level's Froude fade is not applied under two flows (the level at its depth); the fitted
+   friction weight is not written for evolve with two flows.

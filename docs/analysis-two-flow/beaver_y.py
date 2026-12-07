@@ -19,8 +19,9 @@ KW = dict(Xi=0.00404, k_w=3.1491e-07, k_n=1e-3, intermittency=I)
 CL = SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0)
 
 
-def build(flow_parts="divided"):
-    """The Y of ybw_flow_diag.py (GRADE "up"), its state handed to the solver."""
+def build(flow_parts="divided", Q1=Q1, S1=S1, Q2=Q2, S2=S2):
+    """The Y of ybw_flow_diag.py (GRADE "up"; by default Beaver's arguments), its state handed to
+    the solver."""
     Qt = Q1 + Q2
     cap = lambda Q, S: CL.k_Qs * I * Q * S ** CL.p
     slope = lambda Q, Qs: (Qs / (CL.k_Qs * I * Q)) ** (1.0 / CL.p)
