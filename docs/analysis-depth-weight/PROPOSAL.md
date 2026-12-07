@@ -179,6 +179,24 @@ converges everywhere, in bank equal to the divided channel). F_backwater itself 
 at every dx tried. On 1000-m cells the build's fitted forms alternate along F_backwater as the divided
 channel does; the modal lagged form does not.
 
+## Step 3b: the lagged weights from the solver's own start (lag_from_start.py, .out; two_roots.py, .out)
+
+The lagged trials above started from the build's two-fit-split solution. From the start the build's
+solve_flow uses (the depths as they stand, sigma of `_sigma_start`), pasted:
+- lag modal converges on all 12 (the light Y at four levels; the four fixed cases at dx 200, 1000 m), in 4
+  to 27 passes (from the build's solution: 3 to 18), to the same depths within 7.7e-10 m, EXCEPT the light
+  Y at +0.5 m: 1.55e-02 m apart at node 8.
+- lag sbar.K converges on all 12 in 4 to 11 passes, to the same depths within 5.4e-10 m everywhere.
+The two modal answers at +0.5 m (two_roots.out) both hold the state-dependent modal rows (max |G| 4.2e-09
+and 3.5e-10): node 8 over its banks by +1.0455e-02 m with phi 0.0531 (from the solver's start), or in bank
+by -5.0615e-03 m with phi 0 (from the build's solution). The divided channel and the build put node 8 in
+bank (-2.49e-02 and -1.21e-02 m).
+Measurement: with the exact lengths the discrete rows have two solutions here, one on each side of node 8's
+bank top. Interpretation (hypothesis): the weight jumps across the bank top on 100-m cells (r_h from 2.3 to
+25.5 within a centimeter at Beaver's section: psi_h from 0.679 to 0.961 by `_fitted_psi`, lam_h 42.93 and
+3.92 m over 100 m), so a node
+can satisfy its row in bank with one weight and over the banks with the other.
+
 ## Step 4: evolve (trial_evolve.py; y_evolve_trial.py, y_evolve_check.out, y_evolve_trial.out)
 
 TODO
