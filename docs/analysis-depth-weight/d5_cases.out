@@ -1,0 +1,36 @@
+U_Fr1.3            dx    10 depth rel. error far from marks 2.6e-13, floored 2000 of 2000, Fr max 1.300
+U_Fr1.3            dx    10 exact rel. error far from marks 2.6e-13, floored 0 of 2000, Fr max 1.300
+U_Fr1.3            dx    10 max |h(exact) - h(depth)| 0.000e+00 m
+S_Fr0.45_to_1.28   dx   100 depth rel. error far from marks 0.000542, floored 0 of 200, Fr max 1.280
+S_Fr0.45_to_1.28   dx   100 exact rel. error far from marks 0.0001484, floored 0 of 200, Fr max 1.280
+S_Fr0.45_to_1.28   dx   100 max |h(exact) - h(depth)| 1.197e-01 m
+F_backwater        dx   100 depth rel. error far from marks 0.0006633, floored 0 of 200, Fr max 0.289
+F_backwater        dx   100 exact rel. error far from marks 0.0006743, floored 0 of 200, Fr max 0.289
+F_backwater        dx   100 max |h(exact) - h(depth)| 2.055e-05 m
+L_Fr0.95_high      dx    10 depth rel. error far from marks 0.01091, floored 0 of 2000, Fr max 0.963
+L_Fr0.95_high      dx    10 exact rel. error far from marks 0.0157, floored 0 of 2000, Fr max 0.950
+L_Fr0.95_high      dx    10 max |h(exact) - h(depth)| 1.019e-02 m
+L_Fr0.95_high      dx    50 depth rel. error far from marks 0.006132, floored 0 of 400, Fr max 0.959
+L_Fr0.95_high      dx    50 exact rel. error far from marks 0.04763, floored 0 of 400, Fr max 0.950
+L_Fr0.95_high      dx    50 max |h(exact) - h(depth)| 2.599e-02 m
+L_Fr0.5_high       dx   100 depth rel. error far from marks 0.005165, floored 0 of 200, Fr max 0.500
+L_Fr0.5_high       dx   100 exact rel. error far from marks 0.005831, floored 0 of 200, Fr max 0.500
+L_Fr0.5_high       dx   100 max |h(exact) - h(depth)| 8.202e-04 m
+F_banks_fall       dx    50 depth rel. error far from marks 5.869e-05, floored 0 of 400, Fr max 0.329
+F_banks_fall       dx    50 exact rel. error far from marks 6.219e-05, floored 0 of 400, Fr max 0.329
+F_banks_fall       dx    50 max |h(exact) - h(depth)| 8.850e-06 m
+
+L_Fr0.95_high dx 50: error against the reference at the last nodes [m]
+  x   19700  h_ref 0.4835  depth +6.072e-06  exact +1.227e-13
+  x   19750  h_ref 0.4835  depth -2.100e-05  exact -3.164e-14
+  x   19800  h_ref 0.4835  depth +7.268e-05  exact -8.549e-15
+  x   19850  h_ref 0.4835  depth -2.510e-04  exact +1.729e-10
+  x   19900  h_ref 0.4835  depth +8.731e-04  exact +1.850e-04
+  x   19950  h_ref 0.4835  depth -2.965e-03  exact +2.303e-02
+
+without the floor (stability_floor=None): depth against exact
+  L_Fr0.95_high  dx   10  depth rel. error 0.01091, exact rel. error 0.0157
+  L_Fr0.95_high  dx   50  depth rel. error 0.006132, exact rel. error 0.04763
+  L_Fr0.5_high   dx  100  depth rel. error 0.005165, exact rel. error 0.005831
+  F_backwater    dx  100  depth rel. error 0.0006633, exact rel. error 0.0006743
+  F_banks_fall   dx   50  depth rel. error 5.869e-05, exact rel. error 6.219e-05

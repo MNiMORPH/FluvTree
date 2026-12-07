@@ -194,3 +194,85 @@ def test_on_a_uniform_reach_each_mode_takes_its_own_weight(name, y):
     from fluvtree.solvers.evolving_channel import _fitted_psi
     assert np.allclose(psi_h, _fitted_psi(lam_h[0] / 50.0)[0], rtol=0, atol=1e-14)
     assert np.allclose(psi_s, _fitted_psi(lam_s[0] / 50.0)[0], rtol=0, atol=1e-14)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Decision 5: the divided channel's fitted length, X / (kappa S), X = (1 - Fr_c**2) h_K in bank
+# (``_fit_length = "exact"``; not the default yet: BUILD.md)
+
+
+@pytest.mark.parametrize("name", list(SECTIONS))
+def test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes(name):
+    s, H, b, Bv, S0 = SECTIONS[name]()
+    p, h, Q, g = _uniform(s, H, b, Bv, S0, (-0.3, -0.1, -0.01, -0.001))
+    one = np.ones_like(h)
+    lam_h = s._modes_two(p)[0]
+    s._fit_length = "exact"
+    X = s._fit_depth(h, H * one, b * one, Q, Bv * one)[0]
+    assert np.all(np.abs(X / ((10.0 / 3.0) * p["S"]) / lam_h - 1.0) < 1e-10)
+    # the length as it was, h / (kappa S), the default for now
+    s._fit_length = "depth"
+    assert np.array_equal(s._fit_depth(h, H * one, b * one, Q, Bv * one)[0], h)
+
+
+@pytest.mark.parametrize("name, dx", [("L_Fr0.95_high", 50.0), ("F_banks_fall", 500.0),
+                                      ("F_backwater", 500.0)])
+def test_jacobian_of_the_divided_flow_rows_with_the_fitted_length(name, dx):
+    s, x = C.solver(C.CASES[name], dx)
+    s._friction_fit, s._fit_length = 10.0 / 3.0, "exact"
+    n, k = s._n, np.arange(s._n)
+    h = s.h * (1.0 + 0.05 * np.sin(k + 0.5))
+    J = s._energy_rows(s.z_t, s.z_f, h, s.b, True)[1].toarray()
+    Jn = np.zeros_like(J)
+    for c in range(n):
+        d = 1e-6 * h[c]
+        hp, hm = h.copy(), h.copy()
+        hp[c] += d
+        hm[c] -= d
+        Jn[:, c] = (s._energy_rows(s.z_t, s.z_f, hp, s.b)[0] - s._energy_rows(s.z_t, s.z_f, hm, s.b)[0]) / (2 * d)
+    assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
+
+
+
+def test_coupled_jacobian_with_the_exact_length():
+    import test_mixed_regime_flow as MR
+    r = MR.RIVERS["gravel"]
+    s = EvolvingChannelSolver(MR.net(r, 1.5), r["c"], Xi=0.1, k_w=MR.k_w_for_widening_time(r, 0.07))
+    s._energy_floor, s._friction_fit, s._fit_length = None, MR.FIT, "exact"
+    assert MR._jacobian_miss(s) < 2e-5
+
+
+def test_coupled_jacobian_with_the_exact_length_and_a_level_at_base_level():
+    import test_base_level_fields as BL
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = BL._sand_backwater(True)
+        s._fit_length = "exact"
+        miss, at_outlet = BL._jacobian_miss(s)
+    assert miss < 8e-6 and at_outlet < 1e-8
+
+
+@pytest.mark.parametrize("case", [("sub", "sub", "sub"), ("sup", "sub", "sub"), ("sub", "sub", "sup")])
+def test_jacobian_of_the_flow_rows_at_a_level_junction_with_the_exact_length(case):
+    import test_junction_level as JL
+    s = JL._solver(*case, 1000.0, "level", stability_floor=None, friction_fit=10.0 / 3.0)
+    s._friction_fit, s._fit_length = 10.0 / 3.0, "exact"
+    n = s._n
+    h = s.h * (1.0 + 0.05 * np.random.default_rng(0).standard_normal(n))
+    J = s._energy_rows(s.z_t, s.z_f, h, s.b, True)[1].toarray()
+    F = np.zeros_like(J)
+    for k in range(n):
+        e = 1e-6 * h[k]
+        hp, hm = h.copy(), h.copy()
+        hp[k] += e
+        hm[k] -= e
+        F[:, k] = (s._energy_rows(s.z_t, s.z_f, hp, s.b)[0] - s._energy_rows(s.z_t, s.z_f, hm, s.b)[0]) / (2 * e)
+    assert np.max(np.abs(J - F)) < 1e-5 * np.max(np.abs(J))
+
+
+@pytest.mark.parametrize("name, floodplain", [("F_banks_fall", "plain"), ("F_backwater", "rough_debord")])
+def test_jacobian_of_the_two_flow_rows_with_the_exact_length(name, floodplain):
+    s, x = T._case(name, 500.0, floodplain)
+    s._fit_length = "exact"
+    J, Jn = T._jacobian_pair(s, 10.0 / 3.0)
+    assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))

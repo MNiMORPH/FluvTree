@@ -107,3 +107,83 @@ run_attr("modaloff", "_modal_on", lambda self: False, W.test_at_one_half_the_cou
 for name in W.SECTIONS:
     run_attr("psisplit", "_modal_weights", weights_psisplit,
              W.test_on_a_uniform_reach_each_mode_takes_its_own_weight, (name, 0.03))
+
+
+# decision 5: the divided channel's fitted length X / (kappa S)
+#   depthlen   the length before, h / (kappa S) (`_fit_exact` False whatever `_fit_length` says)
+#   staleX     the flow rows' Jacobian without dX: X of the section at h + dh taken as X at h
+#   nodX       the coupled system's partials of X set to zero (`_section_with_partials`)
+#   nodXtwo    the two-flow rows' dX/dh replaced by X / h (`_fit_depth`; the derivative of X / h left out)
+import test_mixed_regime_flow as MR
+import test_two_flow as TF
+import pytest
+
+print("decision 5: the divided channel's fitted length")
+for name in W.SECTIONS:
+    run_attr("depthlen", "_fit_exact", lambda self: False,
+             W.test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes, (name,))
+
+section, rows_ = E._section, E._energy_rows
+STATE = {}
+
+
+def section_stale(self, h, H, b, *a, **k):
+    out = section(self, h, H, b, *a, **k)
+    if "hfit" in out and np.shape(h) == (self._n,) and not a and not k:
+        if STATE.get("X") is None:
+            STATE["X"] = out["hfit"]
+        else:
+            out["hfit"] = STATE["X"]
+    return out
+
+
+def rows_stale(self, *a, **k):
+    STATE["X"] = None
+    return rows_(self, *a, **k)
+
+
+E._section, E._energy_rows = section_stale, rows_stale
+for name, dx in (("L_Fr0.95_high", 50.0), ("F_banks_fall", 500.0), ("F_backwater", 500.0)):
+    try:
+        W.test_jacobian_of_the_divided_flow_rows_with_the_fitted_length(name, dx)
+        res = "PASSED (does not bite)"
+    except AssertionError:
+        res = "FAILED (bites)"
+    print("staleX    test_jacobian_of_the_divided_flow_rows_with_the_fitted_length(%r, %g): %s" % (name, dx, res))
+E._section, E._energy_rows = section, rows_
+
+partials = E._section_with_partials
+
+
+def partials_nodX(self, *a, **k):
+    s0, d = partials(self, *a, **k)
+    for name in d:
+        if "hfit" in d[name]:
+            d[name]["hfit"] = 0.0 * d[name]["hfit"]
+    return s0, d
+
+
+mp = pytest.MonkeyPatch()
+mp.setattr(E, "_section_with_partials", partials_nodX)
+try:
+    r = MR.RIVERS["gravel"]
+    s = E(MR.net(r, 1.5), r["c"], Xi=0.1, k_w=MR.k_w_for_widening_time(r, 0.07))
+    s._energy_floor, s._friction_fit, s._fit_length = None, MR.FIT, "exact"
+    miss = MR._jacobian_miss(s)
+    print("nodX      test_coupled_jacobian_with_the_exact_length: miss %.3e (%s 2e-5)" % (
+        miss, "FAILED (bites), >" if miss >= 2e-5 else "PASSED (does not bite), <"))
+finally:
+    mp.undo()
+
+fit_depth = E._fit_depth
+
+
+def fit_depth_nodX(self, h, Hp, b, Q, B):
+    X, dX = fit_depth(self, h, Hp, b, Q, B)
+    return X, np.where(np.asarray(h) > 0, X / np.where(np.asarray(h) > 0, h, 1.0), 1.0)
+
+
+for args in (("F_banks_fall", "plain"), ("F_backwater", "rough_debord")):
+    run_attr("nodXtwo", "_fit_depth", fit_depth_nodX, W.test_jacobian_of_the_two_flow_rows_with_the_exact_length,
+             args)
+

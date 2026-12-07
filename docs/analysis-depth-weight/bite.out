@@ -14,3 +14,13 @@ modaloff  test_at_one_half_the_coupled_rows_are_the_rows_as_built(): FAILED (bit
 psisplit  test_on_a_uniform_reach_each_mode_takes_its_own_weight('gravel', 0.03): FAILED (bites): AssertionError
 psisplit  test_on_a_uniform_reach_each_mode_takes_its_own_weight('gravel_debord', 0.03): FAILED (bites): AssertionError
 psisplit  test_on_a_uniform_reach_each_mode_takes_its_own_weight('beaver', 0.03): FAILED (bites): AssertionError
+decision 5: the divided channel's fitted length
+depthlen  test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes('gravel',): FAILED (bites): AssertionError
+depthlen  test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes('gravel_debord',): FAILED (bites): AssertionError
+depthlen  test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes('beaver',): FAILED (bites): AssertionError
+staleX    test_jacobian_of_the_divided_flow_rows_with_the_fitted_length('L_Fr0.95_high', 50): FAILED (bites)
+staleX    test_jacobian_of_the_divided_flow_rows_with_the_fitted_length('F_banks_fall', 500): FAILED (bites)
+staleX    test_jacobian_of_the_divided_flow_rows_with_the_fitted_length('F_backwater', 500): FAILED (bites)
+nodX      test_coupled_jacobian_with_the_exact_length: miss 7.426e-04 (FAILED (bites), > 2e-5)
+nodXtwo   test_jacobian_of_the_two_flow_rows_with_the_exact_length('F_banks_fall', 'plain'): FAILED (bites): AssertionError
+nodXtwo   test_jacobian_of_the_two_flow_rows_with_the_exact_length('F_backwater', 'rough_debord'): FAILED (bites): AssertionError
