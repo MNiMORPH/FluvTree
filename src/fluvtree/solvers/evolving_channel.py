@@ -1309,6 +1309,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                          * np.where(S2 > 0, S2, 1.0)), np.inf)
         return (Ea - Eb) / (2.0 * d), (_fitted_psi(rho)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
 
+    def _floor_scan(self):
+        """The depths, as multiples of the critical depth, on which the floor's
+        ranges of n < mu are sought (``_floor_table``, ``_floor_part_fitted``):
+        241 from 0.05 to 20, a step of 2.5 %. With the corrected fitted length
+        (``_fit_length = "exact"``) and a fitted weight, 40 more between 1 and
+        1.1: there X = 0 below the depth at which the channel's Froude number
+        is 1 (psi = 1), n has a corner at that depth (n = L s / 2 there, wide
+        and in bank) and falls just above it before it rises, a dip that can
+        lie under mu over less than one step of the coarser scan
+        (docs/analysis-floor-exact/NOTES.md)."""
+        f = np.logspace(np.log10(0.05), np.log10(20.0), 241)
+        if self._friction_fit is not None and self._fit_exact():
+            f = np.unique(np.concatenate([f, np.linspace(1.0, 1.1, 41)[1:]]))
+        return f
+
     def _floor_table(self, Hp, b, mu):
         """Trial (2026-12-04; docs/note-stability-limit). The step from the node
         below to a node damps a departure of the depth where
@@ -1345,7 +1360,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # every depth of the scan, every range of the bisection and every
         # point of the quadrature is taken in one call of the hydraulics
         # (arrays of (depths, nodes)); the sums keep the order of the points
-        grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
+        grid = hc[None, :] * self._floor_scan()[:, None]
         n_grid = n_of(grid)
         below = n_grid < 0.0
         change = below[:-1] != below[1:]
@@ -3815,7 +3830,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         c_of = lambda hh: sum(self._floor_c_channel(hh, Hp, b, B, Q, L, fitted))
         n_of = lambda hh: (1.0 - mu) - q2 * c_of(hh)              # n - mu
         hc = np.where(q2 > 0, (np.where(q2 > 0, q2, 1.0) / (g * b * b)) ** (1.0 / 3.0), 1.0)
-        grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
+        grid = hc[None, :] * self._floor_scan()[:, None]
         n_grid = n_of(grid)
         below = n_grid < 0.0
         change = below[:-1] != below[1:]
