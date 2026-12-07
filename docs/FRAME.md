@@ -234,6 +234,10 @@ and in git; nothing lives only in the conversation.
   the fitted depth weight in two flows (agent out, proposal); the bankfull start's alternation (waits
   on the depth weight); two flows with junction="level" and with the scaled form (not supported); the
   F_jump case's floor-anchor iteration; relief's shape and size (AW).
+  AW: "Agreed. Go." on two flows with junction="level" and the scaled form: OUT Opus agent
+  a287743d48bb869bf, worktree ~/models/FluvTree-two-flow-level, branch feature/two-flow-level-scaled
+  (per-part Froude fade at the level junction and base level; docs/analysis-two-flow-level-scaled/).
+  THREE AGENTS OUT on evolving_channel.py: floor per part, depth weight (proposal), level+scaled.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
