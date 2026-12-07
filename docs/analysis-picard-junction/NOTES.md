@@ -1,6 +1,6 @@
 # Picard divergence at a hanging tributary junction: analysis notes
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (Phase 1 analysis; Phase 2 build on feature/picard-junction, section 11)
 
 Branch analysis/picard-junction (worktree ~/models/FluvTree-picard), from 534a4f0.
 Task: reproduce the divergence reported in docs/HANDOFF-valley-network-floor-backwater.md (issue log 2026-11-27),
@@ -165,3 +165,32 @@ Newton on the face-flux residual, inside `evolve` for width modes with no floor 
 Regression test: the synthetic junction (drop 40, relief 30, rough 15, dt 1 yr, `synthetic.py`), which Picard fails.
 Open: the runner's clear-water St. Croix onset (selftest check 5) not rerun here; the evaluation maximum (60-81 of a
 100 cap) on the real case says the default `max_iter` for the Newton retake should be stated, not borrowed.
+
+### 11. Phase 2: the build (feature/picard-junction, from c5c0bce, the valley-wall merge with the numpy assembly)
+- 7413704 `DiffusionSolver`: `_newton_applies`, `_newton_jacobian`, `_newton_step` (vectorized; the Jacobian of
+  section 10), and in `evolve` a keyword `iteration="auto"|"picard"|"newton"` (default "auto": Picard first, a
+  step it does not converge retaken from z^n by Newton). The default and `max_iter` for the retake (the same
+  `max_iter`) are my choices: proposals.
+- 6cd309d `tests/test_hanging_junction.py` (synthetic of section 5, drop 40, relief 30, rough 15). Before the fix
+  (c5c0bce) the step tests fail: "Picard did not converge ... last change 163.504 m" (dt 1 yr), "1036.29 m"
+  (dt 10 yr); dV -564,941,765 against -3,843,049,526 m3 expected. After: 5 pass. The agreement test (Newton alone
+  against Picard where Picard converges, 3 steps, < 1e-6 m) passes.
+- Unchanged where Picard converged (`hash_converged.py`; 7 configurations, 5 steps each, Euler then BDF2):
+  SHA-256 of the final bed identical before and after for all 7 (self-formed stencil niter and tol, capped tol and
+  niter, valley tol, tapered floor tol, active-set floor tol), with 0 RuntimeWarnings.
+- Full suite `python tests/run_tests.py`: 813 passed, 0 failed, 282 s.
+- Real case through `evolve` (`real_case_evolve.py 10 60 <mode>`; 60 steps of 10 yr, Euler then BDF2, tol 1e-6):
+  | mode | unconverged steps | wall (s) | min(z - floor) (m) |
+  |---|---|---|---|
+  | picard | 24 | 19 | -355.297 (worst -421.102, step 17) |
+  | auto (default) | 0 | 28 | -18.700 |
+  The -18.700 m under auto is the BDF2 discrete solution (section 9), owned by the BDF2 bound work.
+- Note on provenance: the skills' runner (`run_network.py`, line 53) inserts the frozen ~/models/FluvTree/src at
+  the front of sys.path. Phase 1 scripts therefore ran the frozen tree, which is at 534a4f0, the same commit as the
+  unmodified analysis worktree, so those numbers stand. `real_case_evolve.py` imports fluvtree first and asserts
+  the build tree.
+
+### Open
+- The runner's other report (clear-water St. Croix onset, 23 of 120 steps unconverged; selftest check 5) not rerun.
+- BDF2 below the floor (18.7 m here, after a 38 m first-step cut) for the BDF2 bound work.
+- Critical-flow cap (option C) is a physics question for AW, independent of this fix.
