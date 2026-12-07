@@ -60,6 +60,21 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  2026-12-08: ISSUE #2 opened (double solution, left ambiguous by AW). CREEK BACKFLOW (phi > 1 at the
+  last node above a water level) = SPURIOUS ROOT (docs/analysis-creek-backflow/NOTES.md): rows hold,
+  roots not unique, water surface below the level it drains to; on 17e5ab0 the default fitted/modal
+  weights land on phi 0.83; still reachable with fit None and on a lone creek. Cause: that node's
+  floodplain has no row ending on the level. Proposals A (close by divided split; moves good root
+  0.833 -> 0.915), B (floodplain row ends on the level), C, D (phi bound: fails), E, F. FOR AW.
+  DECISION 5 TRIAL (2026-12-08, mine): exact as default -> 33 failures in the affected files (floor
+  with fit 26, references near/above critical 5, bookkeeping 2); reverted; question to AW: (a) only
+  without floor, (b) re-derive floor first (recommended), (c) leave off. Decided by me as obvious (AW
+  allowed): accept the level junction's two choices and split weight with level; keep auto
+  iteration; build BDF2 restart at ratio > 1+sqrt(2); expose step weights read-only; keep the old loop
+  private; gravel in width modes allowed + add a test; keep width-mode process defaults and the head
+  face's law; keep 50 passes and faces' weight; rerun F_jump and bankfull start with today's code.
+  OPEN QUESTIONS TO AW: decision 5 / floor; relief units and public; which wall cap; critical-flow cap;
+  creek-mouth fix A or B.
   DEPTH WEIGHT MERGED on the main line (suite 1027 passed): modal weight works with level junction,
   scaled, relief; refused with the floor per part (and with decision 5's length); split weight with
   the level junction now ALLOWED (changed refusal test; AW to confirm). ALL AGENTS IN; none out.
