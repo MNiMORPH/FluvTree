@@ -91,6 +91,21 @@ and in git; nothing lives only in the conversation.
   (c) the Beaver junction (1 cm over, channel Froude 0.44). PROPOSED: criticality and the velocity
   head of the energy row by subsection (channel and floodplain each), and a start whose bank height
   is the depth of ONE bankfull discharge solved with backwater through the network. Awaiting AW.
+- AW AUTHORIZED (2026-12-07) both builds, autonomously, with unit tests: (1) criticality split by
+  channel and floodplain; (2) a network bankfull start (bankfull discharge solved with backwater;
+  bank heights set from it). FOUND before building (1) (mine;
+  docs/analysis-subsection-criticality/): the false critical reading comes from the divided-channel
+  method's INSTANTANEOUS REDISTRIBUTION of discharge to the floodplain with stage; EVERY
+  single-equation velocity head inherits it (energy-flux weighted: -0.12 at the Beaver node; the
+  channel's own head also goes negative for valleys over about 5 channel widths at Froude 0.9, over
+  33 at 0.6, over 300 at 0.3); only the derivative with each part's discharge HELD stays positive
+  (= 1 - Fr_bf^2). So the principled form carries the channel-floodplain split as a STATE (two
+  flows sharing a water surface, each with its own energy equation, plus a lateral exchange): an
+  extra unknown per node. Put to AW as a choice with its cost before building.
+  OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
+  branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
+  docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
+  criticality literature (docs/analysis-subsection-criticality/LITERATURE.md in this tree).
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
