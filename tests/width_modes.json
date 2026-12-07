@@ -1166,6 +1166,76 @@
 "test_three_cell_face.py::test_the_standard_step_is_well_conditioned_with_the_three_cell_face": [
 "dynamic"
 ],
+"test_two_flow.py::test_beaver_y_solves_with_the_creek_over_its_banks[0.3]": [
+"dynamic"
+],
+"test_two_flow.py::test_beaver_y_solves_with_the_creek_over_its_banks[None]": [
+"dynamic"
+],
+"test_two_flow.py::test_each_part_rises_with_depth_at_the_beaver_bank_top[0.002]": [
+"dynamic"
+],
+"test_two_flow.py::test_each_part_rises_with_depth_at_the_beaver_bank_top[0.005]": [
+"dynamic"
+],
+"test_two_flow.py::test_each_part_rises_with_depth_at_the_beaver_bank_top[0.01]": [
+"dynamic"
+],
+"test_two_flow.py::test_each_part_rises_with_depth_at_the_beaver_bank_top[0.02]": [
+"dynamic"
+],
+"test_two_flow.py::test_falling_banks_converge_without_the_floor": [
+"fixed"
+],
+"test_two_flow.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_high-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_high-None]": [
+"fixed"
+],
+"test_two_flow.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_low-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_low-None]": [
+"fixed"
+],
+"test_two_flow.py::test_in_bank_it_is_the_divided_channel[U_Fr0.5-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow.py::test_in_bank_it_is_the_divided_channel[U_Fr0.5-None]": [
+"fixed"
+],
+"test_two_flow.py::test_jacobian_against_differences[F_backwater-rough_debord-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow.py::test_jacobian_against_differences[F_backwater-rough_debord-None]": [
+"fixed"
+],
+"test_two_flow.py::test_jacobian_against_differences[F_banks_fall-plain-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow.py::test_jacobian_against_differences[F_banks_fall-plain-None]": [
+"fixed"
+],
+"test_two_flow.py::test_jacobian_against_differences[F_uniform_steeper-debord-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow.py::test_jacobian_against_differences[F_uniform_steeper-debord-None]": [
+"fixed"
+],
+"test_two_flow.py::test_jacobian_against_differences_at_a_junction": [
+"dynamic"
+],
+"test_two_flow.py::test_normal_flow_over_the_banks_splits_by_conveyance[plain]": [
+"fixed"
+],
+"test_two_flow.py::test_normal_flow_over_the_banks_splits_by_conveyance[rough_debord]": [
+"fixed"
+],
+"test_two_flow.py::test_options_it_is_not_written_for_are_refused": [
+"dynamic",
+"fixed"
+],
 "test_width_relaxation.py::test_over_a_short_time_the_width_moves_at_the_laws_rate": [
 "dynamic"
 ],
