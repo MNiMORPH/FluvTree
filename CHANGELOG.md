@@ -126,6 +126,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Fixed
+- `DiffusionSolver.evolve`: a step more than 1 + sqrt(2) times the one before it
+  (`MAX_BDF2_STEP_RATIO`, the zero-stability limit of variable-step BDF2) is now
+  taken as backward Euler, restarting BDF2. A single step 20 times the last had
+  extrapolated the history term past base level (a reach eroding with no supply
+  ended 1.25 m below it, 3.66 m with `width_mode="capped"`). Runs whose step ratios
+  stay within the limit are unchanged bit for bit.
 - `DiffusionSolver` on a tapered bedrock floor (`floor_scale`): BDF2 carried a
   node whose outflow had shut off below the floor by its history term (a starved
   reach ended 1.33 m below bedrock). A node that a BDF2 iterate leaves below its
