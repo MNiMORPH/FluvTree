@@ -337,3 +337,20 @@ against the other's and the bar between them flattened.
 THE HOLE (the agent's, and I agree): in this flux law both lateral terms are proportional to the
 downstream flux, so a thread that loses export loses lateral input in the same proportion; only
 its shape sets the filling length. A starved thread does not fill faster by this mechanism.
+
+## Repeat topography of field braided rivers (2026-12-07; FIELD-REPEAT-TOPOGRAPHY.md; the agent's readings)
+
+- Thread bottoms fill while flanks and bar tops erode (Bakker et al. 2019, nearly every period);
+  threads are abandoned after filling by about one thread depth (Waimakariri, Rees, Bès), and new
+  channels cut through bars.
+- The filling is fed by bed load routed from a nearby ERODING MARGIN, not from the thread's own
+  flanks: the downstream-routing route that the thread-closure test (THREADS-TEST.md) lacked.
+- Feshie (Wheaton et al. 2013, read in full): braiding mechanisms 61 % of change, net
+  depositional; bank erosion 17 %, the largest local source. Tagliamento: margins retreat up to
+  half a thread width per flood; avulsive shifts 2 to 3 thread widths.
+- Active fraction of the wetted width or braidplain: under 30 % (Sunwapta) to 75 % (Borgne),
+  rising with stage. Rees 2-D model: 40 % of the active area at Shields 0.038 to 0.05 at peak flow.
+- No repeat-topography paper tabulates thread width / depth (a negative result).
+- Smallest open first downloads: Rees example, Zenodo 10.5281/zenodo.7261536 (28.3 MB, two 0.5 m
+  DEMs with wetted channels); Feshie example, 10.5281/zenodo.7261352 (33.1 MB, five DEMs).
+  NOT DOWNLOADED; AW's word needed.
