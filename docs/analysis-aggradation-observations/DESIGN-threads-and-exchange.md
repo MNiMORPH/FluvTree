@@ -382,3 +382,24 @@ on flow, 25 % on net margin flux.
   balance (imbalance index 13 against 41 to 50 below).
 - Not done: a laterally periodic domain (mode had no effect with walls on the outer rows); other
   slopes or grain sizes; unsteady flow; morphodynamic evolution.
+
+## Bar fields at laboratory scale in ANUGA (2026-12-07; docs/analysis-bar-field/NOTES.md; the agent's analysis)
+
+AW's staggered field (Fourier mode 2, lobate unit bars; defaults from the scan: belt 0.48 m, slope
+0.077, relief 5 mm, wavelength 1 m) and the REAL scanned bed, 9 runs (three discharges, two
+roughnesses), ANUGA 4.1.0, converged (sections within 1 % of the inflow; mesh 10 against 5 mm
+within 0.5 degree on flow).
+- The water does not stay in the threads: a supercritical sheet (median depth 0.8 to 0.9 mm,
+  Froude about 2.2) covers most of the floor, bar tops included.
+- Stress against the depth-slope product: 1.2 to 1.6 in sheets under 1 mm, 0.6 in threads 2 to
+  4 mm deep, 0.06 in the deepest pools.
+- On bar margins the flow runs 16 to 25 degrees DOWN the flanks into the threads; holding a margin
+  would need 0.6 to 2.8 degrees UP them. The turning flow carries bed load downslope about 100
+  times as much as the gravity term, in the same direction. Bars lose sediment and threads gain it
+  on every run: the bars decay.
+- ANSWER: at laboratory scale flow steering does NOT supply the missing flux; it adds to the
+  gravity term. Hypothesis: at Froude 2 and millimeter depths the water follows the steepest
+  descent of the bed.
+- Contrast with the field scale (subcritical, previous section), where the flow crosses bar heads
+  and saddles and moves margins sideways: the two scales behave differently.
+- Not done: field scale by this agent (the other agent did it); a 2.5 mm mesh; a minimum-depth check.
