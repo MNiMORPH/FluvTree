@@ -1,0 +1,22 @@
+J_elba: cats [6, 14, 16], 88 nodes; tau_c 8.0 Xi 0.00404 k_w 3.1491e-07 k_n 0.001; start b 65.9-101.5 m
+step 1 (1 yr, t 1 yr): ok; wall 14.4 s; parts 7; births 0; erased 0; supercritical 0; max |dz_t| 1.057 m (sign +1) at cat 6 node 0; max |db| 27.44 m at cat 6 node 0; H min 0.003 m; warnings {"the discharge below the junction ('jcn', 2) (Q = 55.1526083476 m3/s, first node of segment": 1}
+step 2 (1 yr, t 2 yr): ok; wall 10.7 s; parts 5; births 1; erased 1; supercritical 0; max |dz_t| 0.982 m (sign +1) at cat 6 node 1; max |db| 84.01 m at cat 6 node 0; H min 0.001 m; warnings -
+step 3 (1 yr, t 3 yr): ok; wall 0.6 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.273 m (sign +1) at cat 6 node 1; max |db| 12.48 m at cat 6 node 0; H min 0.001 m; warnings -
+step 4 (1 yr, t 4 yr): ok; wall 0.6 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.229 m (sign +1) at cat 6 node 0; max |db| 15.68 m at cat 6 node 0; H min 0.001 m; warnings -
+step 5 (1 yr, t 5 yr): ok; wall 1.4 s; parts 1; births 0; erased 1; supercritical 0; max |dz_t| 0.208 m (sign +1) at cat 6 node 0; max |db| 47.49 m at cat 6 node 2; H min 0.000 m; warnings -
+step 6 (1 yr, t 6 yr): ok; wall 13.6 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.172 m (sign +1) at cat 6 node 0; max |db| 10.73 m at cat 6 node 0; H min 0.000 m; warnings -
+step 7 (1 yr, t 7 yr): ok; wall 0.4 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.162 m (sign +1) at cat 6 node 0; max |db| 8.50 m at cat 6 node 0; H min 0.000 m; warnings -
+step 8 (1 yr, t 8 yr): ok; wall 0.4 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.155 m (sign +1) at cat 6 node 0; max |db| 7.32 m at cat 6 node 0; H min 0.000 m; warnings -
+step 9 (1 yr, t 9 yr): ok; wall 0.3 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.147 m (sign +1) at cat 6 node 0; max |db| 6.32 m at cat 6 node 0; H min 0.000 m; warnings -
+step 10 (1 yr, t 10 yr): ok; wall 0.4 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.139 m (sign +1) at cat 6 node 0; max |db| 5.46 m at cat 6 node 0; H min 0.000 m; warnings -
+step 11 (10 yr, t 20 yr): ok; wall 15.6 s; parts 5; births 0; erased 6; supercritical 0; max |dz_t| 1.016 m (sign +1) at cat 6 node 1; max |db| 56.18 m at cat 6 node 8; H min 0.000 m; warnings -
+step 12 (10 yr, t 30 yr): ok; wall 13.1 s; parts 2; births 0; erased 2; supercritical 0; max |dz_t| 0.653 m (sign +1) at cat 14 node 9; max |db| 46.02 m at cat 6 node 9; H min 0.000 m; warnings -
+step 13 (10 yr, t 40 yr): ok; wall 2.8 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.547 m (sign +1) at cat 14 node 12; max |db| 10.37 m at cat 14 node 7; H min 0.000 m; warnings -
+step 14 (10 yr, t 50 yr): ok; wall 14.7 s; parts 2; births 0; erased 1; supercritical 0; max |dz_t| 0.480 m (sign +1) at cat 14 node 18; max |db| 11.06 m at cat 6 node 7; H min 0.000 m; warnings -
+step 15 (10 yr, t 60 yr): ok; wall 10.5 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.443 m (sign +1) at cat 16 node 7; max |db| 10.34 m at cat 16 node 4; H min 0.000 m; warnings -
+step 16 (10 yr, t 70 yr): ok; wall 13.1 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.425 m (sign +1) at cat 16 node 8; max |db| 10.57 m at cat 16 node 6; H min 0.000 m; warnings -
+step 17 (10 yr, t 80 yr): ok; wall 18.0 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.449 m (sign +1) at cat 16 node 10; max |db| 10.83 m at cat 16 node 7; H min 0.000 m; warnings -
+step 18 (10 yr, t 90 yr): ok; wall 3.4 s; parts 3; births 0; erased 0; supercritical 0; max |dz_t| 0.502 m (sign +1) at cat 16 node 12; max |db| 10.99 m at cat 16 node 9; H min 0.000 m; warnings -
+step 19 (10 yr, t 100 yr): ok; wall 8.3 s; parts 3; births 0; erased 0; supercritical 0; max |dz_t| 0.450 m (sign +1) at cat 16 node 14; max |db| 10.97 m at cat 16 node 11; H min 0.000 m; warnings -
+step 20 (10 yr, t 110 yr): ok; wall 12.9 s; parts 3; births 0; erased 0; supercritical 0; max |dz_t| 0.440 m (sign +1) at cat 16 node 15; max |db| 10.72 m at cat 16 node 13; H min 0.000 m; warnings -
+DONE

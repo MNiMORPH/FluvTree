@@ -1,0 +1,16 @@
+J_elba_fp1: cats [6, 14, 16], 88 nodes; tau_c 8.0 Xi 0.00404 k_w 3.1491e-07 k_n 0.001; floodplain_source 1.0 cm/yr; start b 65.9-101.5 m
+step 1 (1 yr, t 1 yr): ok; wall 3.7 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.785 m (sign +1) at cat 6 node 0; max |db| 1.26 m at cat 6 node 0; H min 0.015 m; warnings {"the discharge below the junction ('jcn', 2) (Q = 55.1526083476 m3/s, first node of segment": 1}
+step 2 (1 yr, t 2 yr): ok; wall 8.3 s; parts 5; births 0; erased 0; supercritical 0; max |dz_t| 0.388 m (sign +1) at cat 6 node 0; max |db| 7.82 m at cat 6 node 0; H min 0.002 m; warnings -
+step 3 (1 yr, t 3 yr): ok; wall 0.6 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.278 m (sign +1) at cat 6 node 0; max |db| 7.01 m at cat 6 node 0; H min 0.002 m; warnings -
+step 4 (1 yr, t 4 yr): ok; wall 1.4 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.233 m (sign +1) at cat 6 node 0; max |db| 5.53 m at cat 6 node 0; H min 0.003 m; warnings -
+step 5 (1 yr, t 5 yr): ok; wall 0.6 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.205 m (sign +1) at cat 6 node 0; max |db| 4.67 m at cat 6 node 0; H min 0.003 m; warnings -
+step 6 (1 yr, t 6 yr): ok; wall 0.8 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.185 m (sign +1) at cat 6 node 0; max |db| 4.03 m at cat 6 node 0; H min 0.004 m; warnings -
+step 7 (1 yr, t 7 yr): ok; wall 0.5 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.170 m (sign +1) at cat 6 node 0; max |db| 3.54 m at cat 6 node 1; H min 0.004 m; warnings -
+step 8 (1 yr, t 8 yr): ok; wall 0.3 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.159 m (sign +1) at cat 6 node 0; max |db| 3.21 m at cat 6 node 1; H min 0.004 m; warnings -
+step 9 (1 yr, t 9 yr): ok; wall 1.0 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.148 m (sign +1) at cat 6 node 0; max |db| 2.92 m at cat 6 node 1; H min 0.005 m; warnings -
+step 10 (1 yr, t 10 yr): ok; wall 0.3 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.139 m (sign +1) at cat 6 node 0; max |db| 2.70 m at cat 6 node 2; H min 0.005 m; warnings -
+step 11 (10 yr, t 20 yr): ok; wall 10.1 s; parts 5; births 0; erased 0; supercritical 0; max |dz_t| 1.055 m (sign +1) at cat 6 node 1; max |db| 19.08 m at cat 6 node 3; H min 0.011 m; warnings -
+step 12 (10 yr, t 30 yr): ok; wall 12.8 s; parts 3; births 0; erased 2; supercritical 0; max |dz_t| 0.861 m (sign +1) at cat 14 node 0; max |db| 12.33 m at cat 6 node 5; H min 0.000 m; warnings -
+step 13 (10 yr, t 40 yr): ok; wall 11.9 s; parts 3; births 0; erased 0; supercritical 0; max |dz_t| 0.580 m (sign +1) at cat 14 node 5; max |db| 10.84 m at cat 6 node 6; H min 0.000 m; warnings -
+step 14 (10 yr, t 50 yr): FAILED RuntimeError: the evolving-channel solver does not converge at any length of step down to 10.3 s, and the flow is supercritical in 2 cells (first: 4). The energy equation is solved from downstream, for subcritical flow.; wall 683.9 s; parts 96; births 2; erased 0; supercritical 0; max |dz_t| 0.477 m (sign -1) at cat 6 node 0; max |db| 152.31 m at cat 6 node 1; H min 0.007 m; warnings -
+DONE

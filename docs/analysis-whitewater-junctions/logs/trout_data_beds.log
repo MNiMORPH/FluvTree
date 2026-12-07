@@ -1,0 +1,13 @@
+trout_data_beds: Q 103.31+6.13=109.44 m3/s; S 0.00053 0.00251 trunk 0.00036 (data); junction beds; N 5 M 5; start: arriving 2.4149e-03, trunk top capacity 1.5092e-03 m3/s (ratio 1.60); h trib ends 1.87 0.41, trunk top 2.75 m; b 47.3 16.5 32.1 m
+t    1 yr: ok; wall 4.3 s; parts 1; births 0 erased 1; max |dz_t|/dt 139.84 cm/yr (sign +1) at node 0; total change max 1.398 m; H min 0.000 m
+t    2 yr: ok; wall 1.0 s; parts 1; births 0 erased 0; max |dz_t|/dt 70.87 cm/yr (sign +1) at node 2; total change max 1.971 m; H min 0.000 m
+t    3 yr: ok; wall 2.6 s; parts 1; births 1 erased 2; max |dz_t|/dt 78.65 cm/yr (sign +1) at node 10; total change max 2.255 m; H min 0.000 m
+t    4 yr: ok; wall 1.5 s; parts 1; births 0 erased 0; max |dz_t|/dt 72.32 cm/yr (sign +1) at node 7; total change max 2.647 m; H min 0.000 m
+t    5 yr: ok; wall 0.7 s; parts 1; births 0 erased 0; max |dz_t|/dt 36.16 cm/yr (sign +1) at node 13; total change max 2.841 m; H min 0.000 m
+t    6 yr: ok; wall 0.4 s; parts 1; births 0 erased 0; max |dz_t|/dt 17.51 cm/yr (sign +1) at node 14; total change max 2.945 m; H min 0.000 m
+t    7 yr: ok; wall 1.4 s; parts 1; births 0 erased 1; max |dz_t|/dt 11.67 cm/yr (sign +1) at node 7; total change max 2.997 m; H min 0.000 m
+t    8 yr: ok; wall 6.8 s; parts 3; births 0 erased 0; max |dz_t|/dt 13.14 cm/yr (sign -1) at node 14; total change max 3.010 m; H min 0.000 m
+t    9 yr: ok; wall 119.4 s; parts 12; births 1 erased 0; max |dz_t|/dt 197.94 cm/yr (sign -1) at node 0; total change max 1.908 m; H min 0.000 m
+t   10 yr: ok; wall 779.4 s; parts 66; births 5 erased 3; max |dz_t|/dt 294.97 cm/yr (sign -1) at node 3; total change max 1.770 m; H min 0.103 m
+t   20 yr: FAILED StepStalledError: the step of 10 yr has been taken in 100 parts (max_parts) and is not done: it has come 9.143 yr (0.914 of it), the part in use is 0.3 yr long, and 88 solves failed on the way. The state on the network; wall 524.8 s; parts 100; births 10 erased 11; max |dz_t|/dt 10.90 cm/yr (sign -1) at node 8; total change max 2.661 m; H min 0.000 m
+DONE
