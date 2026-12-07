@@ -23,8 +23,9 @@ junction="level" (a) and hydraulics_form="scaled" (b).
   l_c = h + h_ref Fr_ref^2 (1 - phi)^2 / (2 eta^2); S_c = v|v|, v = (1 - phi) eta^(-5/3) / k_c;
   l_f = h + K^2 h^(4/3) (k_f / a_f)^2 sigma^2 / 2g; S_f = sigma|sigma|; the divided slope
   S = eta^(-10/3) / (k_c + k_f)^2; Q_c = Q (1 - phi), Q_f = Q phi. The discharge enters through h_ref
-  alone and never divides. Per part, (1 - phi)^2 and (phi / a_f)^2 / eta^(-4/3)... are the parts of the
-  divided form's c_E (its energy-flux-weighted sum at the equal-slope split).
+  alone and never divides. The floodplain's velocity head is also h_ref Fr_ref^2 (phi / a_f)^2 /
+  (2 eta^2); at the equal-slope split (phi = k_f / kappa) the divided form's c_E is the
+  discharge-weighted sum of the two, (1 - phi) (1 - phi)^2 + phi (phi / a_f)^2.
 - `_geometry_two` dispatches to the scaled conveyances (K_c = K b h^(5/3) k_c, ...), so the split
   length, the mean slope, the divided split at base level and the coupled system's sections take
   the scaled section too; `_parts_two` dispatches to `_parts_two_scaled`.
