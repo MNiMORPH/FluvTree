@@ -60,6 +60,10 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  BDF2 FIX BUILT (feature/bdf2-bounds from c5c0bce, ~/models/FluvTree-bdf2-build; 24c5b87 fix,
+  3f28db1, 384a921 tests, 1b5e1d1 docs; suite 811 passed; undershoot -1.3253 m -> -1.5e-11 m; defaults
+  hash-identical in 10 cases; agent's numbers). Merge into valley-wall-merge after the Picard fix.
+  Note: on the merged line a source_rate changing between steps restarts BDF2 as Euler.
   BDF2 PHASE 1 IN (analysis/bdf2, ~/models/FluvTree-bdf2, 2ef4487; agent's numbers): undershoot = the
   history term moving a node after its outflow shuts off (-1.33 m in a small case); the 1.1e-3 budget gap
   = BDF2 (2nd order) against a 1st-order flux sum, not lost sediment. Prototype 079fe5f: backward Euler
