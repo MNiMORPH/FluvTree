@@ -1118,6 +1118,42 @@
 "test_solve_flow.py::test_what_it_returns_at_normal_flow_above_critical": [
 "fixed"
 ],
+"test_split_weight.py::test_at_one_half_the_rows_are_the_rows_as_built": [
+"dynamic"
+],
+"test_split_weight.py::test_coupled_jacobian_against_differences": [
+"dynamic"
+],
+"test_split_weight.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_high]": [
+"fixed"
+],
+"test_split_weight.py::test_in_bank_it_is_the_divided_channel[L_Fr0.5_low]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_backwater-rough_debord-3.3333333333333335]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_backwater-rough_debord-None]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_banks_fall-plain-3.3333333333333335]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences[F_banks_fall-plain-None]": [
+"fixed"
+],
+"test_split_weight.py::test_jacobian_against_differences_at_a_junction": [
+"dynamic"
+],
+"test_split_weight.py::test_split_weight_is_checked": [
+"fixed"
+],
+"test_split_weight.py::test_the_creek_keeps_its_split_at_the_junction": [
+"dynamic"
+],
+"test_split_weight.py::test_the_split_does_not_alternate_below_a_step_of_the_valley": [
+"fixed"
+],
 "test_state_on_the_network.py::test_a_change_on_the_network_between_steps_is_the_state_of_the_next": [
 "dynamic"
 ],
