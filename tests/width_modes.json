@@ -118,6 +118,12 @@
 "test_depth_weight.py::test_coupled_jacobian_with_the_exact_length_and_a_level_at_base_level": [
 "fixed"
 ],
+"test_depth_weight.py::test_coupled_jacobian_with_the_weights_held[0.3]": [
+"dynamic"
+],
+"test_depth_weight.py::test_coupled_jacobian_with_the_weights_held[None]": [
+"dynamic"
+],
 "test_depth_weight.py::test_in_bank_it_is_the_divided_channel_with_the_same_length[L_Fr0.5_high]": [
 "fixed"
 ],
@@ -257,6 +263,9 @@
 "dynamic"
 ],
 "test_depth_weight.py::test_the_light_y_converges_from_the_solvers_start[None]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_light_y_evolves_three_years_from_normal_flow": [
 "dynamic"
 ],
 "test_depth_weight.py::test_the_split_does_not_alternate_below_a_step_of_the_valley_with_the_modal_weight": [

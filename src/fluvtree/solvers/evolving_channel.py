@@ -2713,7 +2713,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         w = self._q_share[i]
         top, out = low
         oa = np.array([o])
-        if self.split_weight == "fitted":
+        if self._modal_on():
+            self._jacobian_two_modal(add, add_section, s, d)
+        elif self.split_weight == "fitted":
             self._jacobian_two_split(add, add_section, s, d)
         else:
             add(2 * n + i, i, 1.0)
@@ -2734,6 +2736,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         else:            # S_c L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["Sc2"] * L)[oa])
+
+    def _jacobian_two_modal(self, add, add_section, s, d):
+        """The reaches' part of :meth:`_jacobian_two_system` with the modal
+        depth weight held (``_Psi_held``; :meth:`_modal_on`): the rows of
+        :meth:`_rows_two_system`, l_a(up) - l_a(down) - L sum_b (Psi_ab S_b(up)
+        + (I - Psi)_ab S_b(down)), a, b in (c, f), in the columns (z_t, z_f, h,
+        sigma), the width following (the partials ``d``); no terms through
+        the weights."""
+        n = self._n
+        i, L = self._inn, self._Ldown
+        dn = self._down[i]
+        Psi = self._held_Psi()
+        w = self._q_share[i]
+        for a, r, wr, l_a in ((0, 2 * n + i, 1.0, "lc"), (1, 3 * n + dn, w, "lf")):
+            P0, P1 = Psi[:, a, 0], Psi[:, a, 1]
+            Q0, Q1 = (1.0 if a == 0 else 0.0) - P0, (1.0 if a == 1 else 0.0) - P1
+            add(r, i, wr)
+            add(r, dn, -wr)
+            add_section(r, i, lambda k, wr=wr, l_a=l_a, P0=P0, P1=P1: wr * (
+                d[k][l_a][i] - L[i] * (P0 * d[k]["Sc2"][i] + P1 * d[k]["Sf2"][i])))
+            add_section(r, dn, lambda k, wr=wr, l_a=l_a, Q0=Q0, Q1=Q1: wr * (
+                -d[k][l_a][dn] - L[i] * (Q0 * d[k]["Sc2"][dn] + Q1 * d[k]["Sf2"][dn])))
 
     def _jacobian_two_split(self, add, add_section, s, d):
         """The reaches' part of :meth:`_jacobian_two_system` with the split's
@@ -4540,11 +4564,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if two:
             # sigma a fourth unknown, in s = sigma / sigma_ref (``_flow_once_two``)
             self._check_two()
-            if self._friction_fit is not None or self._face_rule != "law" \
-                    or self.junction != "energy":
+            if (self._friction_fit is not None and not self._modal_on()) \
+                    or self._face_rule != "law" or self.junction != "energy":
                 raise ValueError('flow_parts="two" in evolve is written for no fitted '
-                                 'friction weight, the face rule "law" and junction="energy"')
+                                 'friction weight (or the modal depth weight, depth_weight="modal"), '
+                                 'the face rule "law" and junction="energy"')
             sig = self._sigma_start(h)
+            if self._modal_on():
+                # the modal weights of the part, from the state it starts from, held
+                # through its Newton's iteration (lagged: no terms in the Jacobian)
+                self._Psi_held = self._modal_weights(h, sig, zf - zt, self.b)[2]
             s_ref = self._sigma_scale()
             sv = sig / s_ref
             self._sig_now = sig

@@ -275,3 +275,40 @@ for args in (("F_backwater", 200.0), ("F_backwater", 1000.0), ("F_banks_fall", 2
              ("L_Fr0.5_high", 200.0), ("L_Fr0.5_high", 1000.0)):
     run_state(W.test_the_fixed_cases_converge_from_the_solvers_start, args)
 run_state(W.test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start, ())
+
+
+# step 4: evolve with the modal weight held through each part
+#   diagJ4    `_jacobian_two_modal` with the cross terms of Psi left out (the rows keep them)
+#   refused   evolve refuses the fitted weight with two flows, as before the step
+jac_modal = E._jacobian_two_modal
+
+
+def jac_modal_diag(self, add, add_section, s, d):
+    saved = self._Psi_held
+    D = saved.copy()
+    D[:, 0, 1] = 0.0
+    D[:, 1, 0] = 0.0
+    self._Psi_held = D
+    try:
+        return jac_modal(self, add, add_section, s, d)
+    finally:
+        self._Psi_held = saved
+
+
+newton = E._newton
+
+
+def newton_refused(self, dt, tol, max_iter):
+    if self.flow_parts == "two" and self._friction_fit is not None:
+        raise ValueError('flow_parts="two" in evolve is written for no fitted friction weight')
+    return newton(self, dt, tol, max_iter)
+
+
+print("step 4: evolve with the modal weight")
+for rise in (None, 0.3):
+    run_attr("diagJ4", "_jacobian_two_modal", jac_modal_diag, W.test_coupled_jacobian_with_the_weights_held,
+             (rise,))
+try:
+    run_attr("refused", "_newton", newton_refused, W.test_the_light_y_evolves_three_years_from_normal_flow, ())
+except ValueError:
+    print("refused   test_the_light_y_evolves_three_years_from_normal_flow(): FAILED (bites): ValueError")
