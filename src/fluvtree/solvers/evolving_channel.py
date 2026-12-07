@@ -121,10 +121,13 @@ parts, channels are erased and formed (first bullet above); the smallest channel
 own share of the water is by conveyance at the cell's present friction slope.
 Confluences are taken as any other faces, with the share described above
 (tests/test_dynamic_confluence.py). Set aside for later (AW,
-2026-11-29), in the code and off: relief of the floodplain
-(``_floodplain_relief``) and the blend of a channel into its floodplain
-(``channel_blend``). Trials that failed were removed on 2026-12-04; their
-record is docs/analysis-gravel-threshold/DIAGNOSIS.md and
+2026-11-29), in the code and off: the blend of a channel into its floodplain
+(``channel_blend``). Relief of the floodplain (``_floodplain_relief``, its
+ground spread evenly over the bank top plus and minus a height) is a private
+trial, off, carried through the start, the faces, the scaled form and the two
+flows since 2026-12-07 (docs/analysis-floodplain-relief/NOTES.md); its shape
+and size are AW's to choose. Trials that failed were removed on 2026-12-04;
+their record is docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
 
@@ -184,6 +187,28 @@ def _fitted_pair(lam_u, S_u, lam_d, S_d, half, dry_u):
     c_u = np.where(dry_u, 0.0, (a_u / np.where(dry_u, 1.0, S_u)) ** 2 / half)
     c_d = np.where(dry_u, 0.0, (a_d / np.where(dry_u, 1.0, S_d)) ** 2 / half)
     return psi, dpsi, c_u, c_d
+
+
+def _wet_bands(over, rel):
+    """The floodplain's bands for the mean of a function of their depths: with
+    the ground spread evenly over the bank top plus and minus ``rel`` and the
+    water ``over`` above the bank top (an array), the band at x in [-1, 1]
+    lies ``rel x`` above the bank top and is ``over - rel x`` deep, and the
+    wet ones are those with x < over / rel. Returns the depths ``d`` and the
+    weights ``w`` of 16 Gauss points over the wet part alone (arrays of
+    (16, nodes)), so that the mean over all the bands of f(depth), the dry
+    ones counting zero, is ``sum(w f(d))`` for any f with f(0) = 0. Where no
+    band is wet the weights are zero and the depths one (a placeholder).
+    Taken over the wet part, the integrand has no corner inside the interval:
+    16 points over the whole range missed the mean by up to a third in the
+    first centimeter of water (docs/analysis-floodplain-relief/NOTES.md)."""
+    xg, wg = _GAUSS_16
+    xw = np.clip(over / rel, -1.0, 1.0)                 # the edge of the water
+    half = 0.5 * (xw + 1.0)
+    x = -1.0 + half[None, :] * (xg[:, None] + 1.0)
+    d = over[None, :] - rel * x
+    wet = (half > 0)[None, :] & (d > 0)
+    return np.where(wet, d, 1.0), np.where(wet, 0.5 * half[None, :] * wg[:, None], 0.0)
 
 
 def _flowing(dry, value, limit):
@@ -436,6 +461,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         and the most is 18, so a step at the limit costs a hundred of the
         usual ones. ``None``: no limit; a step may then go on in very many
         short parts without an error.
+    _floodplain_relief : float, optional
+        A trial, private until AW chooses its shape and size (2026-12-07;
+        docs/analysis-floodplain-relief/NOTES.md): the floodplain's
+        elevations spread evenly over this height [m] above and below the
+        bank top, each band flowing and carrying load at its own depth.
+        Default 0: a flat floodplain. Given here, the initial channel sees
+        it; set as the attribute after the solver is built, it does not.
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -497,7 +529,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
                  friction_fit=None, junction="energy", hydraulics_form="plain",
-                 froude_fade_width=0.0, max_parts=100, flow_parts="divided"):
+                 froude_fade_width=0.0, max_parts=100, flow_parts="divided",
+                 _floodplain_relief=0.0):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -573,7 +606,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # A trial (docs/analysis-doublemanning-irregularity): relief of the
         # floodplain, its elevations spread evenly over this height [m] above and
         # below the bank top (0: a flat floodplain).
-        self._floodplain_relief = 0.0
+        if not _floodplain_relief >= 0:
+            raise ValueError("_floodplain_relief must be zero or positive")
+        self._floodplain_relief = float(_floodplain_relief)
         # Which cells are closed (no channel: one surface, bank height zero) is decided
         # between steps and held through each solve (``_march``; AW, 2026-11-29),
         # and a step that meets a closing ends at the time forecast for it.
@@ -915,6 +950,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     "segment field %r, positive, on every segment"
                     % IMPOSED_WIDTH_FIELD)
             h = c.flow_depth_fixed_width(self._Qn, S, b)
+            if self._floodplain_relief > 0:
+                # the depth at which the section with relief carries the
+                # discharge at the bed's slope: bankfull, or under the given bed
+                h = self._normal_depth_relief(S, b, np.where(given, zf - zt, np.nan), h)
             zt = np.where(given, zt, zf - h)
             if np.any(zf - zt <= 0):
                 raise ValueError(
@@ -922,7 +961,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     "must lie below the floodplain everywhere")
             self.z_f, self.z_t, self.b = zf, zt, b
             h = np.maximum(h, 1e-6)
-            if np.any(h > zf - zt):
+            if self._floodplain_relief == 0 and np.any(h > zf - zt):
                 # banks lower than that depth: the flow is over the floodplain,
                 # and the depth is that of normal flow in the whole section
                 # (its friction slope falls as the depth rises), by bisection
@@ -945,6 +984,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         def section(b):
             h = c.flow_depth_fixed_width(self._Qn, S, b)
+            if self._floodplain_relief > 0:
+                # a floodplain with relief carries water below the bank top:
+                # the depth is that at which the whole section carries the
+                # discharge at the bed's slope, bankfull or under the given bed
+                h = self._normal_depth_relief(S, b, np.where(given, zf - zt, np.nan), h)
             return self._section(h, np.where(given, zf - zt, h), b), h
 
         def rate(b):
@@ -1007,6 +1051,32 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self.z_f, self.z_t, self.b = zf, zt, b
         self.h = np.maximum(h, 1e-6)
         self._check_width(self.b)
+
+    def _normal_depth_relief(self, S, b, H, h_rect):
+        """The depth at which the section with floodplain relief carries the
+        discharge of every node at the friction slope ``S`` (normal flow), for
+        channel widths ``b``: under the bank height ``H`` where it is given,
+        and bankfull (the bank height equal to the depth, the water surface at
+        the floodplain's mean elevation) where ``H`` is NaN. ``h_rect`` is the
+        depth of the rectangular channel alone, which bounds it from above
+        (the floodplain only adds conveyance). Bisection in the logarithm of
+        the depth."""
+        target = self._Qn / np.sqrt(S)
+        bank = np.isfinite(H)
+        Hg = np.where(bank, H, 0.0)
+
+        def conveyance(h):
+            fl = self._flow(h, np.maximum(np.where(bank, Hg, h), 0.0), b, self._Qn, self._Bn)
+            return fl[4] + fl[7]
+
+        lo, hi = np.log(1e-6 * h_rect), np.log(h_rect)
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            short = conveyance(np.exp(mid)) < target
+            lo, hi = np.where(short, mid, lo), np.where(short, hi, mid)
+            if np.all(hi - lo <= 1e-13):
+                break
+        return np.exp(hi)
 
     def _check_width(self, b):
         if np.any(b >= 0.99 * self._Bn):
@@ -1118,6 +1188,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         a_f = (W / b) * yh
         k_c = rc ** (2 / 3.0)
         k_f = (self._Kfp / self._K) * a_f * rf ** (2 / 3.0)
+        s = self._floodplain_relief
+        if s > 0:
+            # a floodplain with relief (``_flow``): the bands' mean depth and
+            # conveyance over the channel's depth, each a ratio of lengths. At
+            # a depth of zero (no discharge) the floodplain's ratios are taken
+            # as zero, the flat floodplain's limit; a bank lower than the
+            # relief would otherwise leave water on the floodplain there.
+            x = h - Hp
+            up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+            y = (up ** 2 - dn ** 2) / (4.0 * s)
+            m53 = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
+            on = h > 0
+            hs = np.where(on, h, 1.0)
+            wet = on & (y > 0)
+            ys = np.where(wet, y, 1.0)
+            a_f = np.where(wet, (W / b) * ys / hs, 0.0)
+            rf = np.where(wet, (m53 / ys) ** 1.5 / hs, 0.0)
+            k_f = np.where(wet, (self._Kfp / self._K) * (W / b) * m53 / hs ** (5 / 3.0), 0.0)
         k_c0, k_f0 = k_c, k_f
         if self.floodplain_interaction == "debord":
             k_c, k_f = debord_conveyances(k_c, k_f, np.ones(np.shape(a_f)), a_f, rc, rf,
@@ -1142,10 +1230,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         h_ref = 0: eta is taken as 1 and sigma as 0, and each quantity is its
         limit as it stands (no friction slope, velocity or velocity head;
         lam = 0, the fitted weight's limit along the flow). ``dry`` is not
-        used. A floodplain with relief (the trial ``_floodplain_relief``) is
-        not written in this form: its hydraulics are the plain form's."""
-        if self._floodplain_relief > 0:
-            return self._hydraulics_plain(h, Hp, b, Q, B, dry, full)
+        used. A floodplain with relief (the trial ``_floodplain_relief``)
+        enters through the shape ratios alone (:meth:`_conveyance_scaled`)."""
         c = self._conveyance_scaled(h, Hp, b, B)
         h_ref = self._reference_depth(Q, b)
         on = h_ref > 0                         # there is discharge
@@ -1569,11 +1655,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
                     np.where(wet, R_f, 1.0), S_p), 0.0)
         if rel > 0 and not lean:           # each band carries the load of its own depth
-            xg, wg = _GAUSS_16
-            dk = np.maximum((h - Hp)[None, :] - rel * xg[:, None], 0.0)
-            qk = np.where(dk > 0, c._unit_sediment_discharge(
-                np.where(dk > 0, dk, 1.0), np.broadcast_to(S_p, dk.shape)), 0.0)
-            Qf = self.intermittency * W * (0.5 * wg[:, None] * qk).sum(axis=0)
+            dk, wk = _wet_bands(np.asarray(h - Hp, float).reshape(-1), rel)
+            qk = np.where(wk > 0, c._unit_sediment_discharge(
+                dk, np.broadcast_to(np.asarray(S_p, float).reshape(-1), dk.shape)), 0.0)
+            Qf = self.intermittency * W * (wk * qk).sum(axis=0).reshape(np.shape(h))
         # width: widening by the bank stress in excess of its threshold, narrowing
         # by the bed load that the bank zone does not carry. With ``channel_blend``
         # a channel blends into its floodplain (AW, 2026-11-29), in two ways. The bank that these laws
@@ -1924,9 +2009,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # ratios, by ``_face_kappa``, so that none can be negative; the
             # floor ``_face_log_floor`` keeps the ratios finite where one is
             # zero.
-            if self._floodplain_relief > 0:
-                raise NotImplementedError("_face_rule 'law' with floodplain relief")
             c, e, ka = self.closure, self._face_log_floor, self._face_kappa
+            rel = self._floodplain_relief
             # Base level as the cell below the outlet node (AW, 2026-12-04): a
             # fixed boundary, whose section stands in the place of a cell's
             # (``_base_level_section``). It is held here as one more entry
@@ -2016,6 +2100,33 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 if k == "Qc":
                     RF, gR, tR = carried(cells[kR], 1.0)
                     R_w = 0.0
+                elif rel > 0:
+                    # a floodplain with relief: the law at the face as at a
+                    # cell (``_section``), the mean over the bands, each a wide
+                    # flow at its own depth, the depth over the bank top
+                    # carried to the face less the band's height above it
+                    ds, wk = _wet_bands(yF, rel)
+                    on_k = wk > 0
+                    Sk = np.broadcast_to(SF, ds.shape)
+                    qk = np.where(on_k, c._unit_sediment_discharge(ds, Sk), 0.0)
+                    q = (wk * qk).sum(axis=0)
+                    wet = yF > -rel
+                    sf[k][i] = self.intermittency * wF * q
+                    if d is not None:
+                        on = wet & (self._Qn[i] > 0)
+                        with np.errstate(divide="ignore", invalid="ignore"):
+                            qRk = np.where(on_k, (c._unit_sediment_discharge(ds * (1 + 1e-7), Sk) - qk)
+                                           / (1e-7 * ds), 0.0)
+                            qSk = np.where(on_k, (c._unit_sediment_discharge(ds, Sk * (1 + 1e-7)) - qk)
+                                           / (1e-7 * Sk), 0.0)
+                        # (the wet part's edge moves with the depth, where the
+                        # band's load is zero: it adds nothing to the derivative)
+                        qR = np.where(on, (wk * qRk).sum(axis=0), 0.0)
+                        qS = np.where(on, (wk * qSk).sum(axis=0), 0.0)
+                        parts[k] = ((kw, self.intermittency * q, gw, tw),
+                                    (kR, self.intermittency * wF * qR, gy, ty),
+                                    (kS, self.intermittency * wF * qS, gS, tS))
+                    continue
                 else:
                     yp = np.maximum(yF, 0.0)
                     if c.hydraulic_radius:
@@ -3035,6 +3146,34 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                          + A_f * (2 / 3.0) * R_f ** (-1 / 3.0) * dR_f), 0.0)
             g2 = np.where(wet, Kr_f ** 2 * R_f ** (4 / 3.0), 0.0)
             dg2 = np.where(wet, Kr_f ** 2 * (4 / 3.0) * R_f ** (1 / 3.0) * dR_f, 0.0)
+            dA_f = W
+            s = self._floodplain_relief
+            if s > 0:
+                # a floodplain with relief (``_flow``): bands spread evenly
+                # over the bank top plus and minus s, each a wide flow at its
+                # own depth, wet from h = H - s up. With the mean depth y and
+                # m = mean of the bands' depths to the 5/3: K_f = K_fp W m,
+                # A_f = W y, R_f = (m / y)**(3/2), g2 = K_fp**2 (m / y)**2;
+                # dm/dh is the mean of the depths to the 2/3, dy/dh the
+                # flooded share of the bands. They go to zero with up = h -
+                # H + s (K_f as up**(8/3), g2 as up**(4/3)).
+                x = h - Hp
+                up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+                y = (up ** 2 - dn ** 2) / (4.0 * s)
+                dy = (up - dn) / (2.0 * s)
+                m = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
+                dm = (up ** (5 / 3.0) - dn ** (5 / 3.0)) / (2.0 * s)
+                wet = y > 0
+                ys = np.where(wet, y, 1.0)
+                A_f, dA_f = W * ys, W * dy
+                ratio = np.where(wet, m / ys, 0.0)
+                dratio = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
+                R_f = np.where(wet, ratio, 1.0) ** 1.5
+                dR_f = 1.5 * ratio ** 0.5 * dratio
+                K_f = np.where(wet, Kr_f * W * m, 0.0)
+                dK_f = np.where(wet, Kr_f * W * dm, 0.0)
+                g2 = np.where(wet, Kr_f ** 2 * ratio ** 2, 0.0)
+                dg2 = np.where(wet, 2.0 * Kr_f ** 2 * ratio * dratio, 0.0)
             if self.floodplain_interaction == "debord":
                 A0 = 0.9 * (Kr_f / K) ** (1 / 6.0)
                 r = np.where(wet, R_f / Rs, 0.0)
@@ -3045,7 +3184,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                              + 0.5 * (1.0 + A0), A0)
                 dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
                 Gd = np.where(wet, A_c / A_f * (1.0 - A * A), 0.0)
-                dGd = np.where(wet, (b / A_f - A_c * W / A_f ** 2) * (1.0 - A * A)
+                dGd = np.where(wet, (b / A_f - A_c * dA_f / A_f ** 2) * (1.0 - A * A)
                                - A_c / A_f * 2.0 * A * dA, 0.0)
                 gain = np.sqrt(1.0 + Gd)
                 dK_c, K_c = dA * K_c + A * dK_c, A * K_c
@@ -3097,8 +3236,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if self._energy_form != "step":
             raise ValueError('flow_parts="two" is written for the standard step '
                              '(_energy_form "step")')
-        if self._floodplain_relief > 0:
-            raise ValueError('flow_parts="two" is not written for a floodplain with relief')
         if self._energy_floor is not None:
             raise ValueError('flow_parts="two" has no stability floor: pass '
                              'stability_floor=None')
