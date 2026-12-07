@@ -827,9 +827,10 @@ class DiffusionSolver(LongProfileSolver):
 
         BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
         whose outflow has shut off still moves by the extrapolated history term. A
-        node that a BDF2 iterate leaves below its floor is stepped as backward Euler
-        for the rest of that step (inflow >= 0, outflow 0 at zero cover, so the
-        bound holds at convergence); every other node stays BDF2. The step then
+        node that a BDF2 iterate (Picard) or a converged BDF2 solve (Newton) leaves
+        below its floor is stepped as backward Euler for the rest of that step
+        (inflow >= 0, outflow 0 at zero cover, so the bound holds at convergence);
+        every other node stays BDF2. The step then
         conserves ``sum A (a z^{n+1} - b z^n + c z^{n-1}) = dt F`` with per-node
         weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``.
 
@@ -973,14 +974,32 @@ class DiffusionSolver(LongProfileSolver):
                     break
             method = "Picard"
             if not converged and newton_ok and iteration != "picard":
-                def source(Zl, _s=static_src):
-                    if dynamic_source is None:
-                        return _s
-                    dyn = dynamic_source(Zl)
-                    return [_s[si] + dyn[si] * dt for si in range(nseg)]
-                Z, converged, change = self._newton_step(
-                    zold, dt, source, time_diag, z_hist, Vhist, floor, tol, max_iter)
                 method = "Newton"
+                start = zold
+                while True:
+                    def source(Zl, _s=static_src):
+                        if dynamic_source is None:
+                            return _s
+                        dyn = dynamic_source(Zl)
+                        return [_s[si] + dyn[si] * dt for si in range(nseg)]
+                    Z, converged, change = self._newton_step(
+                        start, dt, source, time_diag, z_hist, Vhist, floor, tol,
+                        max_iter)
+                    if not (converged and floor is not None
+                            and self.floor_scale is not None
+                            and self._zold2 is not None):
+                        break
+                    # the same fallback as in the Picard loop: a node that BDF2 leaves
+                    # below the tapered floor is stepped as backward Euler, and Newton
+                    # re-solves from its last bed. The set (Picard's, if Picard ran)
+                    # only grows within a step.
+                    under = ~euler & (np.concatenate(Z) < floor)
+                    if not under.any():
+                        break
+                    euler = euler | under
+                    time_diag, z_hist, Vhist = history(euler)
+                    static_src = static(z_hist)
+                    start = Z
             if not converged:
                 warnings.warn(
                     "%s did not converge to tol=%g in %d iterations "
