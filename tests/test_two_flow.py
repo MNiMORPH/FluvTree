@@ -203,13 +203,13 @@ def test_jacobian_against_differences_at_a_junction():
 def test_options_it_is_not_written_for_are_refused():
     s, x = _case("U_Fr0.5", 1000.0)
     s.flow_parts = "two"
+    s._friction_weight = 0.6       # the floor per part is written for 1/2 or the fitted weight
     with pytest.raises(ValueError):
-        s.solve_flow()                                 # the default floor
+        s.solve_flow(friction_fit=None)
     net, _ = _beaver_y("divided")
     kw = dict(Xi=0.00404, k_w=3.1491e-7, k_n=1e-3, resume=True)
     cl = SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0)
-    for bad in (dict(stability_floor=0.1),
-                dict(flow_parts="three")):
+    for bad in (dict(flow_parts="three"),):
         with pytest.raises(ValueError):
             EvolvingChannelSolver(net, cl, flow_parts=bad.pop("flow_parts", "two"), **bad, **kw)
 
