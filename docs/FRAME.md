@@ -69,6 +69,17 @@ and in git; nothing lives only in the conversation.
   NOTES BRANCHES REVIEWED AND MERGED (2026-12-07, AW's word): f99113a, c9a45b8; the report's logs
   added (84aeb8b). `feature/bedrock-stream-power` REVIEWED AND MERGED (ea12428, AW's word):
   suite 678 passed; my independent check: banded solve equals the old loop to 2e-14 m on 665 nodes.
+- SAND-BED NETWORK: BACKWATER AND FROUDE (2026-12-07; AW: "It looks like you understand."). The
+  problem for sand-bed evolution on a network is nodes AT BANKFULL: just over the banks the
+  divided-channel specific energy falls with depth (floodplain 30 x the channel), so a node 1 cm over
+  its banks is flagged critical while its channel Froude is 0.44 (Beaver, verified:
+  docs/analysis-whitewater-junctions/ybw_flow_diag_beaver_up.out). Affected: the reported Froude and
+  the supercritical warning, the stability floor, and the Froude fade at a level junction (could cut
+  the backwater off; NOT checked for the Whitewater runs, which use the energy junction). PROPOSED
+  NEXT (not started; AW's word needed): measure on the Beaver and Elba starts the compound Froude
+  number (Blalock and Sturm) and where the divided-channel energy falls just over the banks; then
+  consider judging criticality by the compound criterion; start whole networks by AW's backwater
+  march; small creeks in deep backwater as point inflows or fans.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
