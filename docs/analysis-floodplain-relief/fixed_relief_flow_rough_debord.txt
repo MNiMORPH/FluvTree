@@ -1,0 +1,239 @@
+The seven over-bank cases (F_) of tests/mixed_regime_cases.py with a floodplain
+relief, plain and rough with Debord, on nodes 1,000, 100 and 10 m apart, by three
+flow methods: "floor", the divided channel with the stability floor 0.1 and the
+fitted weight 10/3 (solve_flow's defaults); "nofloor", the same without the floor;
+"two", the two flows (no floor, fitted weight 10/3).
+
+Reference: the method of HEC-RAS for mixed flow on 2-m nodes
+(``mixed_regime_cases.reference``) with the divided section with relief
+(``relief_cases.ReliefSection``, equal to the solver's own section to 2e-15); not an
+outside model, and the divided channel's: the two flows are compared with it too.
+
+Columns
+  conv   whether solve_flow converged from the start's depths and from 1.3 times them
+  a-b    largest difference of depth between the two answers [m]
+  max    largest |h - h_ref| / h_ref over all nodes
+  far    the same over nodes more than 500 m from every change of the case and
+         every jump of the reference (- where none is that far)
+  d0     largest |h - h_0| [m], h_0 the same method and node spacing with no relief
+Arguments: floodplain form, reliefs (comma-separated). Run from the worktree root.
+
+form rough_debord
+relief 0.00 floor    F_uniform_mild     dx  1000 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_uniform_mild     dx   100 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_uniform_mild     dx    10 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_uniform_steeper  dx  1000 conv yy  a-b 2.5e-14  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_uniform_steeper  dx   100 conv yy  a-b 4.8e-10  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_uniform_steeper  dx    10 conv yy  a-b 4.8e-10  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_valley_narrows   dx  1000 conv yy  a-b 3.3e-11  max 0.0037  far 0.0037  d0 0.0000
+relief 0.00 floor    F_valley_narrows   dx   100 conv yy  a-b 3.3e-11  max 0.0001  far 0.0001  d0 0.0000
+relief 0.00 floor    F_valley_narrows   dx    10 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_banks_fall       dx  1000 conv yy  a-b 8.2e-11  max 0.0066  far 0.0066  d0 0.0000
+relief 0.00 floor    F_banks_fall       dx   100 conv yy  a-b 9.3e-11  max 0.0003  far 0.0003  d0 0.0000
+relief 0.00 floor    F_banks_fall       dx    10 conv yy  a-b 9.4e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_backwater        dx  1000 conv yy  a-b 1.1e-12  max 0.0209  far 0.0209  d0 0.0000
+relief 0.00 floor    F_backwater        dx   100 conv yy  a-b 3.0e-12  max 0.0004  far 0.0004  d0 0.0000
+relief 0.00 floor    F_backwater        dx    10 conv yy  a-b 1.0e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 floor    F_break            dx  1000 conv yy  a-b 1.6e-11  max 0.1918  far 0.0156  d0 0.0000
+relief 0.00 floor    F_break            dx   100 conv yy  a-b 1.7e-12  max 0.1918  far 0.0002  d0 0.0000
+relief 0.00 floor    F_break            dx    10 conv yy  a-b 1.3e-11  max 0.1918  far 0.0001  d0 0.0000
+relief 0.00 floor    F_jump             dx  1000 conv yy  a-b 3.0e-13  max 0.0016  far 0.0016  d0 0.0000
+relief 0.00 floor    F_jump             dx   100 conv yy  a-b 3.1e-13  max 0.0168  far 0.0000  d0 0.0000
+relief 0.00 floor    F_jump             dx    10 conv yy  a-b 1.2e-10  max 0.0552  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_uniform_mild     dx  1000 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_uniform_mild     dx   100 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_uniform_mild     dx    10 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_uniform_steeper  dx  1000 conv yy  a-b 2.5e-14  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_uniform_steeper  dx   100 conv yy  a-b 4.8e-10  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_uniform_steeper  dx    10 conv yy  a-b 4.8e-10  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_valley_narrows   dx  1000 conv yy  a-b 3.3e-11  max 0.0037  far 0.0037  d0 0.0000
+relief 0.00 nofloor  F_valley_narrows   dx   100 conv yy  a-b 3.3e-11  max 0.0001  far 0.0001  d0 0.0000
+relief 0.00 nofloor  F_valley_narrows   dx    10 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_banks_fall       dx  1000 conv yy  a-b 8.2e-11  max 0.0066  far 0.0066  d0 0.0000
+relief 0.00 nofloor  F_banks_fall       dx   100 conv yy  a-b 9.3e-11  max 0.0003  far 0.0003  d0 0.0000
+relief 0.00 nofloor  F_banks_fall       dx    10 conv yy  a-b 9.4e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_backwater        dx  1000 conv yy  a-b 1.1e-12  max 0.0209  far 0.0209  d0 0.0000
+relief 0.00 nofloor  F_backwater        dx   100 conv yy  a-b 3.0e-12  max 0.0004  far 0.0004  d0 0.0000
+relief 0.00 nofloor  F_backwater        dx    10 conv yy  a-b 1.0e-11  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_break            dx  1000 conv yy  a-b 1.6e-11  max 0.1918  far 0.0156  d0 0.0000
+relief 0.00 nofloor  F_break            dx   100 conv yy  a-b 1.7e-12  max 0.1918  far 0.0002  d0 0.0000
+relief 0.00 nofloor  F_break            dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.00 nofloor  F_jump             dx  1000 conv yy  a-b 3.0e-13  max 0.0016  far 0.0016  d0 0.0000
+relief 0.00 nofloor  F_jump             dx   100 conv yy  a-b 3.1e-13  max 0.0168  far 0.0000  d0 0.0000
+relief 0.00 nofloor  F_jump             dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.00 two      F_uniform_mild     dx  1000 conv yy  a-b 6.6e-15  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 two      F_uniform_mild     dx   100 conv yy  a-b 1.3e-14  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 two      F_uniform_mild     dx    10 conv yy  a-b 2.8e-09  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 two      F_uniform_steeper  dx  1000 conv yy  a-b 2.5e-14  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 two      F_uniform_steeper  dx   100 conv yy  a-b 3.0e-14  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 two      F_uniform_steeper  dx    10 conv yy  a-b 1.9e-09  max 0.0000  far 0.0000  d0 0.0000
+relief 0.00 two      F_valley_narrows   dx  1000 conv yy  a-b 8.8e-11  max 0.0048  far 0.0048  d0 0.0000
+relief 0.00 two      F_valley_narrows   dx   100 conv yy  a-b 1.2e-11  max 0.0007  far 0.0005  d0 0.0000
+relief 0.00 two      F_valley_narrows   dx    10 conv yy  a-b 2.9e-09  max 0.0007  far 0.0006  d0 0.0000
+relief 0.00 two      F_banks_fall       dx  1000 conv yy  a-b 9.1e-11  max 0.0134  far 0.0080  d0 0.0000
+relief 0.00 two      F_banks_fall       dx   100 conv yy  a-b 1.0e-10  max 0.0032  far 0.0032  d0 0.0000
+relief 0.00 two      F_banks_fall       dx    10 conv yy  a-b 1.0e-10  max 0.0033  far 0.0033  d0 0.0000
+relief 0.00 two      F_backwater        dx  1000 conv yy  a-b 1.4e-11  max 0.0043  far 0.0043  d0 0.0000
+relief 0.00 two      F_backwater        dx   100 conv yy  a-b 1.1e-10  max 0.0008  far 0.0008  d0 0.0000
+relief 0.00 two      F_backwater        dx    10 conv yy  a-b 2.5e-09  max 0.0006  far 0.0006  d0 0.0000
+relief 0.00 two      F_break            dx  1000 conv yy  a-b 3.1e-15  max 0.1452  far 0.0176  d0 0.0000
+relief 0.00 two      F_break            dx   100 conv yy  a-b 2.7e-14  max 0.2130  far 0.0002  d0 0.0000
+relief 0.00 two      F_break            dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.00 two      F_jump             dx  1000 conv yy  a-b 7.9e-12  max 0.2243  far 0.0979  d0 0.0000
+relief 0.00 two      F_jump             dx   100 conv yy  a-b 1.1e-11  max 0.5559  far 0.0030  d0 0.0000
+relief 0.00 two      F_jump             dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.10 floor    F_uniform_mild     dx  1000 conv yy  a-b 2.3e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 floor    F_uniform_mild     dx   100 conv yy  a-b 2.3e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 floor    F_uniform_mild     dx    10 conv yy  a-b 2.4e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 floor    F_uniform_steeper  dx  1000 conv yy  a-b 1.6e-14  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 floor    F_uniform_steeper  dx   100 conv yy  a-b 2.7e-10  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 floor    F_uniform_steeper  dx    10 conv yy  a-b 2.7e-10  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 floor    F_valley_narrows   dx  1000 conv yy  a-b 2.9e-11  max 0.0038  far 0.0038  d0 0.0012
+relief 0.10 floor    F_valley_narrows   dx   100 conv yy  a-b 2.3e-11  max 0.0001  far 0.0001  d0 0.0012
+relief 0.10 floor    F_valley_narrows   dx    10 conv yy  a-b 2.3e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 floor    F_banks_fall       dx  1000 conv yy  a-b 8.2e-11  max 0.0073  far 0.0073  d0 0.0010
+relief 0.10 floor    F_banks_fall       dx   100 conv yy  a-b 1.3e-10  max 0.0003  far 0.0003  d0 0.0093
+relief 0.10 floor    F_banks_fall       dx    10 conv yy  a-b 1.3e-10  max 0.0000  far 0.0000  d0 0.0096
+relief 0.10 floor    F_backwater        dx  1000 conv yy  a-b 1.1e-12  max 0.0210  far 0.0210  d0 0.0012
+relief 0.10 floor    F_backwater        dx   100 conv yy  a-b 8.3e-12  max 0.0004  far 0.0004  d0 0.0012
+relief 0.10 floor    F_backwater        dx    10 conv yy  a-b 9.8e-12  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 floor    F_break            dx  1000 conv yy  a-b 9.0e-15  max 0.1686  far 0.0109  d0 0.0046
+relief 0.10 floor    F_break            dx   100 conv yy  a-b 6.7e-12  max 0.1686  far 0.0001  d0 0.0259
+relief 0.10 floor    F_break            dx    10 conv yy  a-b 1.4e-11  max 0.1748  far 0.0001  d0 0.0041
+relief 0.10 floor    F_jump             dx  1000 conv yy  a-b 3.9e-16  max 0.0008  far 0.0008  d0 0.0042
+relief 0.10 floor    F_jump             dx   100 conv yy  a-b 2.8e-15  max 0.0077  far 0.0000  d0 0.0072
+relief 0.10 floor    F_jump             dx    10 conv yy  a-b 1.9e-11  max 0.0475  far 0.0001  d0 0.0072
+relief 0.10 nofloor  F_uniform_mild     dx  1000 conv yy  a-b 2.3e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 nofloor  F_uniform_mild     dx   100 conv yy  a-b 2.3e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 nofloor  F_uniform_mild     dx    10 conv yy  a-b 2.4e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 nofloor  F_uniform_steeper  dx  1000 conv yy  a-b 1.6e-14  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 nofloor  F_uniform_steeper  dx   100 conv yy  a-b 2.7e-10  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 nofloor  F_uniform_steeper  dx    10 conv yy  a-b 2.7e-10  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 nofloor  F_valley_narrows   dx  1000 conv yy  a-b 2.9e-11  max 0.0038  far 0.0038  d0 0.0012
+relief 0.10 nofloor  F_valley_narrows   dx   100 conv yy  a-b 2.3e-11  max 0.0001  far 0.0001  d0 0.0012
+relief 0.10 nofloor  F_valley_narrows   dx    10 conv yy  a-b 2.3e-11  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 nofloor  F_banks_fall       dx  1000 conv yy  a-b 8.2e-11  max 0.0073  far 0.0073  d0 0.0010
+relief 0.10 nofloor  F_banks_fall       dx   100 conv yy  a-b 1.3e-10  max 0.0003  far 0.0003  d0 0.0093
+relief 0.10 nofloor  F_banks_fall       dx    10 conv yy  a-b 1.3e-10  max 0.0000  far 0.0000  d0 0.0096
+relief 0.10 nofloor  F_backwater        dx  1000 conv yy  a-b 1.1e-12  max 0.0210  far 0.0210  d0 0.0012
+relief 0.10 nofloor  F_backwater        dx   100 conv yy  a-b 8.3e-12  max 0.0004  far 0.0004  d0 0.0012
+relief 0.10 nofloor  F_backwater        dx    10 conv yy  a-b 9.8e-12  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 nofloor  F_break            dx  1000 conv yy  a-b 9.0e-15  max 0.1686  far 0.0109  d0 0.0046
+relief 0.10 nofloor  F_break            dx   100 conv yy  a-b 6.7e-12  max 0.1686  far 0.0001  d0 0.0259
+relief 0.10 nofloor  F_break            dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.10 nofloor  F_jump             dx  1000 conv yy  a-b 3.9e-16  max 0.0008  far 0.0008  d0 0.0042
+relief 0.10 nofloor  F_jump             dx   100 conv yy  a-b 2.8e-15  max 0.0077  far 0.0000  d0 0.0072
+relief 0.10 nofloor  F_jump             dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.10 two      F_uniform_mild     dx  1000 conv yy  a-b 7.0e-14  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 two      F_uniform_mild     dx   100 conv yy  a-b 7.5e-14  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 two      F_uniform_mild     dx    10 conv yy  a-b 2.7e-09  max 0.0000  far 0.0000  d0 0.0012
+relief 0.10 two      F_uniform_steeper  dx  1000 conv yy  a-b 1.6e-14  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 two      F_uniform_steeper  dx   100 conv yy  a-b 1.9e-14  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 two      F_uniform_steeper  dx    10 conv yy  a-b 1.6e-09  max 0.0000  far 0.0000  d0 0.0018
+relief 0.10 two      F_valley_narrows   dx  1000 conv yy  a-b 8.8e-11  max 0.0049  far 0.0049  d0 0.0012
+relief 0.10 two      F_valley_narrows   dx   100 conv yy  a-b 1.3e-11  max 0.0007  far 0.0005  d0 0.0012
+relief 0.10 two      F_valley_narrows   dx    10 conv yy  a-b 2.8e-09  max 0.0007  far 0.0006  d0 0.0012
+relief 0.10 two      F_banks_fall       dx  1000 conv yy  a-b 9.1e-11  max 0.0135  far 0.0080  d0 0.0011
+relief 0.10 two      F_banks_fall       dx   100 conv yy  a-b 1.5e-10  max 0.0027  far 0.0027  d0 0.0091
+relief 0.10 two      F_banks_fall       dx    10 conv yy  a-b 3.4e-13  max 0.0028  far 0.0028  d0 0.0094
+relief 0.10 two      F_backwater        dx  1000 conv yy  a-b 1.4e-11  max 0.0044  far 0.0044  d0 0.0012
+relief 0.10 two      F_backwater        dx   100 conv yy  a-b 1.1e-10  max 0.0008  far 0.0008  d0 0.0012
+relief 0.10 two      F_backwater        dx    10 conv yy  a-b 2.7e-13  max 0.0006  far 0.0006  d0 0.0012
+relief 0.10 two      F_break            dx  1000 conv yy  a-b 3.7e-15  max 0.1212  far 0.0184  d0 0.0039
+relief 0.10 two      F_break            dx   100 conv yy  a-b 2.9e-14  max 0.2132  far 0.0002  d0 0.0040
+relief 0.10 two      F_break            dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.10 two      F_jump             dx  1000 conv yy  a-b 3.2e-12  max 0.2283  far 0.0953  d0 0.0044
+relief 0.10 two      F_jump             dx   100 conv yy  a-b 1.8e-11  max 0.5615  far 0.0030  d0 0.0050
+relief 0.10 two      F_jump             dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.30 floor    F_uniform_mild     dx  1000 conv yy  a-b 8.1e-13  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 floor    F_uniform_mild     dx   100 conv yy  a-b 8.2e-13  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 floor    F_uniform_mild     dx    10 conv yy  a-b 8.1e-13  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 floor    F_uniform_steeper  dx  1000 conv yy  a-b 1.5e-13  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 floor    F_uniform_steeper  dx   100 conv yy  a-b 1.6e-13  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 floor    F_uniform_steeper  dx    10 conv yy  a-b 2.6e-13  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 floor    F_valley_narrows   dx  1000 conv yy  a-b 3.1e-11  max 0.0038  far 0.0038  d0 0.0108
+relief 0.30 floor    F_valley_narrows   dx   100 conv yy  a-b 1.9e-11  max 0.0001  far 0.0001  d0 0.0108
+relief 0.30 floor    F_valley_narrows   dx    10 conv yy  a-b 1.9e-11  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 floor    F_banks_fall       dx  1000 conv yy  a-b 2.2e-10  max 0.0236  far 0.0236  d0 0.0218
+relief 0.30 floor    F_banks_fall       dx   100 conv yy  a-b 1.2e-09  max 0.0002  far 0.0002  d0 0.0460
+relief 0.30 floor    F_banks_fall       dx    10 conv yy  a-b 1.3e-09  max 0.0000  far 0.0000  d0 0.0465
+relief 0.30 floor    F_backwater        dx  1000 conv yy  a-b 1.2e-12  max 0.0222  far 0.0222  d0 0.0108
+relief 0.30 floor    F_backwater        dx   100 conv yy  a-b 1.8e-12  max 0.0004  far 0.0004  d0 0.0108
+relief 0.30 floor    F_backwater        dx    10 conv yy  a-b 6.2e-12  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 floor    F_break            dx  1000 conv yy  a-b 2.7e-13  max 0.1178  far 0.0020  d0 0.0281
+relief 0.30 floor    F_break            dx   100 conv yy  a-b 1.1e-12  max 0.1178  far 0.0001  d0 0.0818
+relief 0.30 floor    F_break            dx    10 conv yy  a-b 1.4e-12  max 0.1519  far 0.0001  d0 0.0560
+relief 0.30 floor    F_jump             dx  1000 conv yy  a-b 2.3e-14  max 0.0002  far 0.0002  d0 0.0281
+relief 0.30 floor    F_jump             dx   100 conv yy  a-b 2.4e-11  max 0.0016  far 0.0000  d0 0.0290
+relief 0.30 floor    F_jump             dx    10 conv yy  a-b 4.2e-10  max 0.1414  far 0.0001  d0 0.0357
+relief 0.30 nofloor  F_uniform_mild     dx  1000 conv yy  a-b 8.1e-13  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 nofloor  F_uniform_mild     dx   100 conv yy  a-b 8.2e-13  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 nofloor  F_uniform_mild     dx    10 conv yy  a-b 8.1e-13  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 nofloor  F_uniform_steeper  dx  1000 conv yy  a-b 1.5e-13  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 nofloor  F_uniform_steeper  dx   100 conv yy  a-b 1.6e-13  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 nofloor  F_uniform_steeper  dx    10 conv yy  a-b 2.6e-13  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 nofloor  F_valley_narrows   dx  1000 conv yy  a-b 3.1e-11  max 0.0038  far 0.0038  d0 0.0108
+relief 0.30 nofloor  F_valley_narrows   dx   100 conv yy  a-b 1.9e-11  max 0.0001  far 0.0001  d0 0.0108
+relief 0.30 nofloor  F_valley_narrows   dx    10 conv yy  a-b 1.9e-11  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 nofloor  F_banks_fall       dx  1000 conv yy  a-b 2.2e-10  max 0.0236  far 0.0236  d0 0.0218
+relief 0.30 nofloor  F_banks_fall       dx   100 conv yy  a-b 1.2e-09  max 0.0002  far 0.0002  d0 0.0460
+relief 0.30 nofloor  F_banks_fall       dx    10 conv yy  a-b 1.3e-09  max 0.0000  far 0.0000  d0 0.0465
+relief 0.30 nofloor  F_backwater        dx  1000 conv yy  a-b 1.2e-12  max 0.0222  far 0.0222  d0 0.0108
+relief 0.30 nofloor  F_backwater        dx   100 conv yy  a-b 1.8e-12  max 0.0004  far 0.0004  d0 0.0108
+relief 0.30 nofloor  F_backwater        dx    10 conv yy  a-b 6.2e-12  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 nofloor  F_break            dx  1000 conv yy  a-b 2.7e-13  max 0.1178  far 0.0020  d0 0.0281
+relief 0.30 nofloor  F_break            dx   100 conv yy  a-b 1.1e-12  max 0.1178  far 0.0001  d0 0.0818
+relief 0.30 nofloor  F_break            dx    10 conv yy  a-b 1.4e-12  max 0.1519  far 0.0001  d0 nan
+relief 0.30 nofloor  F_jump             dx  1000 conv yy  a-b 2.3e-14  max 0.0002  far 0.0002  d0 0.0281
+relief 0.30 nofloor  F_jump             dx   100 conv yy  a-b 2.4e-11  max 0.0016  far 0.0000  d0 0.0290
+relief 0.30 nofloor  F_jump             dx    10 conv yy  a-b 4.2e-10  max 0.1414  far 0.0001  d0 nan
+relief 0.30 two      F_uniform_mild     dx  1000 conv yy  a-b 9.2e-14  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 two      F_uniform_mild     dx   100 conv yy  a-b 1.7e-09  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 two      F_uniform_mild     dx    10 conv yy  a-b 1.7e-09  max 0.0000  far 0.0000  d0 0.0108
+relief 0.30 two      F_uniform_steeper  dx  1000 conv yy  a-b 2.5e-14  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 two      F_uniform_steeper  dx   100 conv yy  a-b 5.5e-10  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 two      F_uniform_steeper  dx    10 conv yy  a-b 5.5e-10  max 0.0000  far 0.0000  d0 0.0172
+relief 0.30 two      F_valley_narrows   dx  1000 conv yy  a-b 9.2e-11  max 0.0052  far 0.0052  d0 0.0109
+relief 0.30 two      F_valley_narrows   dx   100 conv yy  a-b 1.9e-09  max 0.0007  far 0.0005  d0 0.0108
+relief 0.30 two      F_valley_narrows   dx    10 conv yy  a-b 1.9e-09  max 0.0007  far 0.0006  d0 0.0108
+relief 0.30 two      F_banks_fall       dx  1000 conv yy  a-b 2.5e-10  max 0.0191  far 0.0191  d0 0.0216
+relief 0.30 two      F_banks_fall       dx   100 conv yy  a-b 6.2e-13  max 0.0016  far 0.0016  d0 0.0465
+relief 0.30 two      F_banks_fall       dx    10 conv yy  a-b 5.0e-14  max 0.0018  far 0.0018  d0 0.0469
+relief 0.30 two      F_backwater        dx  1000 conv yy  a-b 2.0e-11  max 0.0047  far 0.0047  d0 0.0109
+relief 0.30 two      F_backwater        dx   100 conv yy  a-b 8.3e-11  max 0.0008  far 0.0008  d0 0.0108
+relief 0.30 two      F_backwater        dx    10 conv yy  a-b 1.8e-13  max 0.0005  far 0.0005  d0 0.0108
+relief 0.30 two      F_break            dx  1000 conv yy  a-b 3.7e-15  max 0.0220  far 0.0220  d0 0.0281
+relief 0.30 two      F_break            dx   100 conv yy  a-b 3.5e-14  max 0.2255  far 0.0003  d0 0.0281
+relief 0.30 two      F_break            dx    10 conv NN  a-b nan  max -  far -  d0 nan
+relief 0.30 two      F_jump             dx  1000 conv yy  a-b 1.1e+00  max 0.2672  far 0.0758  d0 0.0395
+relief 0.30 two      F_jump             dx   100 conv yy  a-b 5.4e-11  max 0.5882  far 0.0023  d0 0.0297
+relief 0.30 two      F_jump             dx    10 conv NN  a-b nan  max -  far -  d0 nan
+
+Summary (rough_debord): of 7 cases, those with one answer from both starts; largest far (or max) error; largest max error
+  relief 0.00 floor    dx  1000  one answer 7   far 0.0209   max 0.1918
+  relief 0.00 floor    dx   100  one answer 7   far 0.0004   max 0.1918
+  relief 0.00 floor    dx    10  one answer 7   far 0.0001   max 0.1918
+  relief 0.00 nofloor  dx  1000  one answer 7   far 0.0209   max 0.1918
+  relief 0.00 nofloor  dx   100  one answer 7   far 0.0004   max 0.1918
+  relief 0.00 nofloor  dx    10  one answer 5   far 0.0000   max 0.0000
+  relief 0.00 two      dx  1000  one answer 7   far 0.0979   max 0.2243
+  relief 0.00 two      dx   100  one answer 7   far 0.0032   max 0.5559
+  relief 0.00 two      dx    10  one answer 5   far 0.0033   max 0.0033
+  relief 0.10 floor    dx  1000  one answer 7   far 0.0210   max 0.1686
+  relief 0.10 floor    dx   100  one answer 7   far 0.0004   max 0.1686
+  relief 0.10 floor    dx    10  one answer 7   far 0.0001   max 0.1748
+  relief 0.10 nofloor  dx  1000  one answer 7   far 0.0210   max 0.1686
+  relief 0.10 nofloor  dx   100  one answer 7   far 0.0004   max 0.1686
+  relief 0.10 nofloor  dx    10  one answer 5   far 0.0000   max 0.0000
+  relief 0.10 two      dx  1000  one answer 7   far 0.0953   max 0.2283
+  relief 0.10 two      dx   100  one answer 7   far 0.0030   max 0.5615
+  relief 0.10 two      dx    10  one answer 5   far 0.0028   max 0.0028
+  relief 0.30 floor    dx  1000  one answer 7   far 0.0236   max 0.1178
+  relief 0.30 floor    dx   100  one answer 7   far 0.0004   max 0.1178
+  relief 0.30 floor    dx    10  one answer 7   far 0.0001   max 0.1519
+  relief 0.30 nofloor  dx  1000  one answer 7   far 0.0236   max 0.1178
+  relief 0.30 nofloor  dx   100  one answer 7   far 0.0004   max 0.1178
+  relief 0.30 nofloor  dx    10  one answer 7   far 0.0001   max 0.1519
+  relief 0.30 two      dx  1000  one answer 6   far 0.0758   max 0.2672
+  relief 0.30 two      dx   100  one answer 7   far 0.0023   max 0.5882
+  relief 0.30 two      dx    10  one answer 5   far 0.0018   max 0.0018
