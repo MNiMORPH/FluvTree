@@ -212,3 +212,54 @@ def test_options_it_is_not_written_for_are_refused():
                 dict(flow_parts="three")):
         with pytest.raises(ValueError):
             EvolvingChannelSolver(net, cl, flow_parts=bad.pop("flow_parts", "two"), **bad, **kw)
+
+
+# Stage 2: the coupled bed-flow system of evolve
+
+
+@pytest.mark.parametrize("rise", [None, 0.3])
+def test_coupled_jacobian_against_differences(rise):
+    net, s = _beaver_y("two")
+    if rise is not None:
+        net.set_water_surface_bl(float(s.z_t[s._out] + s.h[s._out] + rise))
+    s._closed = (s.z_f - s.z_t) <= 0
+    s._closed_fixed = s._closed.copy()
+    n, dt = s._n, 3.15576e5
+    k = np.arange(n)
+    zt, zf, h = s.z_t.copy(), s.z_f.copy(), s.h * (1.0 + 0.03 * np.sin(k + 0.5))
+    sig = s._sigma_dcm(h, zf - zt, s.b) * (1.0 + 0.05 * np.cos(k))
+    old = (s.z_t, s.z_f, s.b)
+
+    def residual(v):
+        s._sig_now = v[3 * n:]
+        return s._reduced(v[:n], v[n:2 * n], v[2 * n:3 * n], s.b.copy(), old, dt, False)[0]
+    s._sig_now = sig
+    _, _, J = s._reduced(zt, zf, h, s.b.copy(), old, dt, True)
+    assert J.shape == (4 * n, 4 * n)
+    J = J.toarray()
+    v = np.concatenate([zt, zf, h, sig])
+    Jn = np.zeros_like(J)
+    for c in range(4 * n):
+        d = 1e-6 * max(abs(v[c]), 1e-3)
+        vp, vm = v.copy(), v.copy()
+        vp[c] += d
+        vm[c] -= d
+        Jn[:, c] = (residual(vp) - residual(vm)) / (2 * d)
+    assert np.max(np.abs(J - Jn)) < 1e-5 * np.max(np.abs(Jn))
+
+
+def test_evolve_in_bank_is_the_divided_channel():
+    out = {}
+    for parts in ("divided", "two"):
+        x = np.arange(10) * 100.0
+        net = build_network([[]], [[]], x=[x], z=[0.00238 * (1000.0 - x)], Q=[np.full(10, Q_BEAVER)],
+                            B=[np.full(10, B_VAL)], S0=0.00238, x_bl=1000.0, z_bl=0.0,
+                            water_surface_bl="normal", Q_s_0=1e-4)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            s = EvolvingChannelSolver(net, SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0), Xi=0.00404,
+                                      k_w=3.1491e-7, k_n=1e-3, intermittency=0.0502, flow_parts=parts)
+            s.evolve(2, 3.15576e7)
+        assert np.all(s.h < s.z_f - s.z_t)             # in bank
+        out[parts] = np.concatenate([s.z_t, s.z_f, s.h, s.b])
+    assert np.max(np.abs(out["two"] - out["divided"])) < 1e-9

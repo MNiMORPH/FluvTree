@@ -38,6 +38,14 @@ CASES = [
     ("(e) the derivative of the floodplain's velocity head in the depth left out of the Jacobian",
      [('dlf_dh = 1.0 + dg2 * sig * sig / (2.0 * g)', 'dlf_dh = 1.0 + 0.0 * dg2 * sig * sig / (2.0 * g)')],
      "test_jacobian_against_differences"),
+    ("(f) stage 2: the coupled Jacobian's sigma columns of the sections left out",
+     [('            if two:\n                add(r, 3 * n + cell, f("sig"))',
+       '            if False:\n                add(r, 3 * n + cell, f("sig"))')],
+     "test_coupled_jacobian_against_differences"),
+    ("(g) stage 2: a wet film on every floodplain, in evolve",
+     [('y = np.maximum(h - Hp, 0.0)\n            wet = y > 0\n            ys',
+       'y = np.maximum(h - Hp, 0.0) + 1e-3\n            wet = y > 0\n            ys')],
+     "test_evolve_in_bank_is_the_divided_channel"),
 ]
 
 for what, subs, tests in CASES:
