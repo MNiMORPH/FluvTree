@@ -243,3 +243,40 @@ def test_a_run_with_relief_takes_its_steps_and_conserves_bed_material():
             if s.last_substeps == 1:
                 assert abs(s.stored_volume() - before - dt * (supplied - leaving)) \
                     <= 1e-6 * (1 - s.lambda_p) * np.sum(s._Bn * s._Lcell)
+
+
+def test_the_coupled_two_flow_jacobian_with_relief_matches_differences():
+    """The Beaver Y with two flows (test_two_flow.py's coupled test), relief 0.3 m
+    set on the state as handed over: the Jacobian of the whole system in the
+    beds, depths and sigma against central differences, to 1e-5 of the largest
+    entry (that test's bound). The coupled system differences the two flows'
+    section terms itself, so what this reads with relief is the three-cell
+    face's partials under the two flows (it fails with the face's partial in
+    the depth or in the slope dropped); the exact derivatives of
+    ``_geometry_two`` are read by the flow rows' test above."""
+    import test_two_flow as T
+    net, s = T._beaver_y("two")
+    s._floodplain_relief = 0.3
+    s._closed = (s.z_f - s.z_t) <= 0
+    s._closed_fixed = s._closed.copy()
+    n, dt = s._n, 3.15576e5
+    k = np.arange(n)
+    zt, zf, h = s.z_t.copy(), s.z_f.copy(), s.h * (1.0 + 0.03 * np.sin(k + 0.5))
+    sig = s._sigma_dcm(h, zf - zt, s.b) * (1.0 + 0.05 * np.cos(k))
+    old = (s.z_t, s.z_f, s.b)
+
+    def residual(v):
+        s._sig_now = v[3 * n:]
+        return s._reduced(v[:n], v[n:2 * n], v[2 * n:3 * n], s.b.copy(), old, dt, False)[0]
+    s._sig_now = sig
+    _, _, J = s._reduced(zt, zf, h, s.b.copy(), old, dt, True)
+    J = J.toarray()
+    v = np.concatenate([zt, zf, h, sig])
+    Jn = np.zeros_like(J)
+    for c in range(4 * n):
+        d = 1e-6 * max(abs(v[c]), 1e-3)
+        vp, vm = v.copy(), v.copy()
+        vp[c] += d
+        vm[c] -= d
+        Jn[:, c] = (residual(vp) - residual(vm)) / (2 * d)
+    assert np.max(np.abs(J - Jn)) < 1e-5 * np.max(np.abs(Jn))
