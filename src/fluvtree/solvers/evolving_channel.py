@@ -588,8 +588,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if flow_parts == "two":
             if junction != "energy":
                 raise ValueError('flow_parts="two" is written for junction="energy"')
-            if hydraulics_form != "plain":
-                raise ValueError('flow_parts="two" is written for hydraulics_form="plain"')
             if stability_floor is not None:
                 raise ValueError('flow_parts="two" has no stability floor: leave '
                                  'stability_floor out')
@@ -3230,7 +3228,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         drag where it is asked for (:func:`debord_conveyances`, the same
         factors). The floodplain's terms and their derivatives go to zero as
         its depth does (K_f as y**(5/3), g2 as y**(4/3)): they are continuous
-        with their derivatives at the bank top."""
+        with their derivatives at the bank top. With ``hydraulics_form="scaled"``
+        they are formed from the scaled section (:meth:`_geometry_two_scaled`)."""
+        if self.hydraulics_form == "scaled":
+            return self._geometry_two_scaled(h, Hp, b, B)
         use_R = self.closure.hydraulic_radius
         K, Kr_f = self._K, self._Kfp
         W = B - b
@@ -3317,7 +3318,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         ``Qf``; and the divided section's friction slope ``S`` and its
         derivative in h (for the fitted friction weight, which is formed as
         without the split). Where the channel has no area (no discharge,
-        depth zero) its terms are zero: those nodes' rows hold h = 0."""
+        depth zero) its terms are zero: those nodes' rows hold h = 0. With
+        ``hydraulics_form="scaled"``: :meth:`_parts_two_scaled`."""
+        if self.hydraulics_form == "scaled":
+            return self._parts_two_scaled(h, sig, Hp, b, Q, B)
         g = self.g
         p = self._geometry_two(h, Hp, b, B)
         A_c, K_c, dK_c, K_f, dK_f, g2, dg2 = (p[k] for k in ("A_c", "K_c", "dK_c", "K_f", "dK_f",
@@ -3524,6 +3528,171 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Kt = p["K_c"] + p["K_f"]
         Q = self._Qn[j]
         return np.where((Q > 0) & (Kt > 0), Q / np.where(Kt > 0, Kt, 1.0), 0.0)
+
+    # The two flows in the scaled form (``flow_parts="two"`` with
+    # ``hydraulics_form="scaled"``; docs/analysis-two-flow-level-scaled/NOTES.md).
+    # The section's shape is that of :meth:`_conveyance_scaled` (each part over
+    # its channel taken wide: k_c, k_f, a_f, and k_f / a_f), with its exact
+    # derivatives in the depth; the parts' terms are written in eta = h / h_ref,
+    # h_ref = (Q / (K b))**(3/5) (:meth:`_reference_depth`), and the
+    # floodplain's share phi = eta**(5/3) k_f sigma, so that the discharge
+    # enters through h_ref alone and never divides. Newton's unknowns are those
+    # of the plain form (eta of :meth:`_depth_scale` and sigma / sigma_ref).
+
+    def _shape_two_scaled(self, h, Hp, b, B):
+        """The scaled section's shape ratios (:meth:`_conveyance_scaled`) and
+        their exact derivatives in the depth: ``kc`` = K_c / (K b h**(5/3)),
+        ``kf`` = K_f / (K b h**(5/3)), ``kfa`` = k_f / a_f (the floodplain's
+        velocity per unit of sigma over K h**(2/3)), each with ``d`` before
+        its name for d/dh, after Debord's drag where it is asked for; ``y``
+        the mean depth over the floodplain. Zero where the depth is zero (the
+        floodplain's ratios), the flat floodplain's limit with relief."""
+        use_R = self.closure.hydraulic_radius
+        K, Kr_f = self._K, self._Kfp
+        W = B - b
+        inb = (h < Hp).astype(float)
+        on = h > 0
+        hs = np.where(on, h, 1.0)
+        one = np.ones(np.shape(h))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            if use_R:
+                P = b + 2.0 * np.minimum(h, Hp)
+                rc, drc = b / P, -2.0 * b * inb / P ** 2
+            else:
+                rc, drc = one, 0.0 * one
+            kc0, dkc0 = rc ** (2 / 3.0), (2 / 3.0) * rc ** (-1 / 3.0) * drc
+            s = self._floodplain_relief
+            if s > 0:
+                # a floodplain with relief (``_conveyance_scaled``): with the
+                # bands' mean depth y and m = mean of their depths to the 5/3,
+                # a_f = (W / b) y / h, k_f / a_f = (K_fp / K) m / (y h**(2/3))
+                x = h - Hp
+                up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+                y = (up ** 2 - dn ** 2) / (4.0 * s)
+                dy = (up - dn) / (2.0 * s)
+                m = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
+                dm = (up ** (5 / 3.0) - dn ** (5 / 3.0)) / (2.0 * s)
+                wet = on & (y > 0)
+                ys = np.where(wet, y, 1.0)
+                h23 = hs ** (2 / 3.0)
+                a_f = np.where(wet, (W / b) * ys / hs, 0.0)
+                da_f = np.where(wet, (W / b) * (dy * hs - ys) / hs ** 2, 0.0)
+                ratio = np.where(wet, m / ys, 0.0)
+                drat = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
+                rf = np.where(wet, ratio ** 1.5 / hs, 0.0)
+                drf = np.where(wet, 1.5 * ratio ** 0.5 * drat / hs - rf / hs, 0.0)
+                kfa0 = np.where(wet, (Kr_f / K) * m / (ys * h23), 0.0)
+                dkfa0 = np.where(wet, (Kr_f / K) * (dm / (ys * h23) - m * dy / (ys ** 2 * h23)
+                                                    - (2 / 3.0) * m / (ys * h23 * hs)), 0.0)
+            else:
+                y = np.maximum(h - Hp, 0.0)
+                wet = on & (y > 0)
+                ys = np.where(wet, y, 1.0)
+                yh = np.where(wet, ys / hs, 0.0)                    # y / h
+                dyh = np.where(wet, Hp / hs ** 2, 0.0)
+                if use_R:
+                    D = W + 2.0 * ys
+                    rf, drf = yh * W / D, dyh * W / D - 2.0 * yh * W / D ** 2
+                else:
+                    rf, drf = yh, dyh
+                a_f, da_f = (W / b) * yh, (W / b) * dyh
+                rs = np.where(wet, rf, 1.0)
+                kfa0 = np.where(wet, (Kr_f / K) * rs ** (2 / 3.0), 0.0)
+                dkfa0 = np.where(wet, (Kr_f / K) * (2 / 3.0) * rs ** (-1 / 3.0) * drf, 0.0)
+            kf0, dkf0 = a_f * kfa0, da_f * kfa0 + a_f * dkfa0
+            kc, dkc, kf, dkf, kfa, dkfa = kc0, dkc0, kf0, dkf0, kfa0, dkfa0
+            if self.floodplain_interaction == "debord":
+                # Debord's factors (``_geometry_two``) in the ratios: r = rf / rc,
+                # A_c / A_f = 1 / a_f
+                A0 = 0.9 * (Kr_f / K) ** (1 / 6.0)
+                r = np.where(wet, rf / rc, 0.0)
+                dr = np.where(wet, (drf * rc - rf * drc) / rc ** 2, 0.0)
+                low = r < 0.3
+                a = np.pi / 0.3
+                A = np.where(low, 0.5 * (1.0 - A0) * np.cos(a * np.minimum(r, 0.3))
+                             + 0.5 * (1.0 + A0), A0)
+                dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
+                afs = np.where(wet, a_f, 1.0)
+                Gd = np.where(wet, (1.0 - A * A) / afs, 0.0)
+                dGd = np.where(wet, -da_f / afs ** 2 * (1.0 - A * A) - 2.0 * A * dA / afs, 0.0)
+                gain = np.sqrt(1.0 + Gd)
+                kc, dkc = A * kc0, dA * kc0 + A * dkc0
+                kf, dkf = gain * kf0, dGd / (2.0 * gain) * kf0 + gain * dkf0
+                kfa, dkfa = gain * kfa0, dGd / (2.0 * gain) * kfa0 + gain * dkfa0
+        return dict(kc=kc, dkc=dkc, kf=kf, dkf=dkf, kfa=kfa, dkfa=dkfa, y=y)
+
+    def _geometry_two_scaled(self, h, Hp, b, B):
+        """:meth:`_geometry_two` from the scaled section (:meth:`_shape_two_scaled`):
+        K_c = K b h**(5/3) k_c, K_f = K b h**(5/3) k_f, g2 = K**2 h**(4/3)
+        (k_f / a_f)**2, each with its derivative in the depth."""
+        c = self._shape_two_scaled(h, Hp, b, B)
+        K = self._K
+        on = h > 0
+        hs = np.where(on, h, 1.0)
+        h53, h23 = hs ** (5 / 3.0), hs ** (2 / 3.0)
+        Kb = K * b
+        K_c = np.where(on, Kb * h53 * c["kc"], 0.0)
+        dK_c = np.where(on, Kb * ((5 / 3.0) * h23 * c["kc"] + h53 * c["dkc"]), 0.0)
+        K_f = np.where(on, Kb * h53 * c["kf"], 0.0)
+        dK_f = np.where(on, Kb * ((5 / 3.0) * h23 * c["kf"] + h53 * c["dkf"]), 0.0)
+        g2 = np.where(on, K * K * hs ** (4 / 3.0) * c["kfa"] ** 2, 0.0)
+        dg2 = np.where(on, K * K * ((4 / 3.0) * hs ** (1 / 3.0) * c["kfa"] ** 2
+                                    + 2.0 * hs ** (4 / 3.0) * c["kfa"] * c["dkfa"]), 0.0)
+        return dict(A_c=b * h, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=c["y"])
+
+    def _parts_two_scaled(self, h, sig, Hp, b, Q, B):
+        """:meth:`_parts_two` in the scaled form, the same keys. With eta =
+        h / h_ref, the floodplain's share phi = eta**(5/3) k_f sigma and
+        Fr_ref**2 = K**2 h_ref**(1/3) / g:
+
+            l_c = h + h_ref Fr_ref**2 (1 - phi)**2 / (2 eta**2) ,
+            S_c = v |v| ,   v = Q_c / K_c = (1 - phi) eta**(-5/3) / k_c ,
+            l_f = h + K**2 h**(4/3) (k_f / a_f)**2 sigma**2 / (2 g) ,
+            S_f = sigma |sigma| ,
+            S   = eta**(-10/3) / (k_c + k_f)**2   (the divided section's) ,
+
+        Q_c = Q (1 - phi), Q_f = Q phi. Where there is no discharge (h_ref =
+        0) or no depth, phi = 0 and the channel's terms are zero, as in the
+        plain form."""
+        g, K = self.g, self._K
+        c = self._shape_two_scaled(h, Hp, b, B)
+        kc, dkc, kf, dkf, kfa, dkfa = (c[k] for k in ("kc", "dkc", "kf", "dkf", "kfa", "dkfa"))
+        h_ref = self._reference_depth(Q, b)
+        on = (h_ref > 0) & (h > 0)
+        hs, hr = np.where(on, h, 1.0), np.where(on, h_ref, 1.0)
+        eta = hs / hr
+        e53 = eta ** (-5 / 3.0)
+        de53 = -(5 / 3.0) * e53 / hs
+        eta53 = 1.0 / e53
+        kcs = np.where(on, kc, 1.0)
+        phi = np.where(on, eta53 * kf * sig, 0.0)
+        dphi_h = np.where(on, (5 / 3.0) * phi / hs + eta53 * dkf * sig, 0.0)
+        dphi_s = np.where(on, eta53 * kf, 0.0)
+        v = np.where(on, (1.0 - phi) * e53 / kcs, 0.0)
+        dv_h = np.where(on, (-dphi_h * e53 + (1.0 - phi) * de53) / kcs - v * dkc / kcs, 0.0)
+        dv_s = np.where(on, -dphi_s * e53 / kcs, 0.0)
+        av = np.abs(v)
+        Sc, dSc_dh, dSc_ds = v * av, 2.0 * av * dv_h, 2.0 * av * dv_s
+        Cc = np.where(on, K * K * hr ** (4 / 3.0) / (2.0 * g), 0.0)     # h_ref Fr_ref**2 / 2
+        q = 1.0 - phi
+        lc = h + Cc * q * q / eta ** 2
+        dlc_dh = 1.0 + Cc * (-2.0 * q * dphi_h / eta ** 2 - 2.0 * q * q / (eta ** 3 * hr))
+        dlc_ds = -2.0 * Cc * q * dphi_s / eta ** 2
+        Cf = K * K / (2.0 * g)
+        h43 = np.where(h > 0, h, 0.0) ** (4 / 3.0)
+        lf = h + Cf * h43 * kfa * kfa * sig * sig
+        dlf_dh = 1.0 + Cf * sig * sig * np.where(
+            h > 0, (4 / 3.0) * np.where(h > 0, h, 1.0) ** (1 / 3.0) * kfa * kfa
+            + 2.0 * h43 * kfa * dkfa, 0.0)
+        dlf_ds = 2.0 * Cf * h43 * kfa * kfa * sig
+        Sf, dSf_ds = sig * np.abs(sig), 2.0 * np.abs(sig)
+        kap = np.where(on, kc + kf, 1.0)
+        S = np.where(on, e53 * e53 / kap ** 2, 0.0)
+        dS = np.where(on, 2.0 * e53 * de53 / kap ** 2 - 2.0 * e53 * e53 * (dkc + dkf) / kap ** 3, 0.0)
+        hs53 = np.where(h > 0, h, 0.0) ** (5 / 3.0)
+        return dict(Qc=Q * q, Qf=Q * phi, lc=lc, lf=lf, Sc=Sc, Sf=Sf, dlc_dh=dlc_dh, dlc_ds=dlc_ds,
+                    dSc_dh=dSc_dh, dSc_ds=dSc_ds, dlf_dh=dlf_dh, dlf_ds=dlf_ds, dSf_ds=dSf_ds,
+                    S=S, dS=dS, K_c=K * b * hs53 * kc, K_f=K * b * hs53 * kf, A_c=b * h, y=c["y"])
 
     def _flow_once_two(self, h, sig, tol=1e-9, max_iter=40):
         """Newton's iteration on the depths and sigma together

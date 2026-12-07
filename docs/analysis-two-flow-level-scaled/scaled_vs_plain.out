@@ -1,0 +1,46 @@
+
+Two flows in the scaled form against the plain form (flow_parts="two"; hydraulics_form "scaled" and
+"plain"), solve_flow without the floor, fit None and 10/3: the fixed-channel overbank cases
+(tests/mixed_regime_cases.py F_*, plain floodplain and rough+Debord, dx 200 m) and the light Y
+(docs/analysis-split-weight/y_test.py: the Beaver Y, base level at normal flow and raised 0.1, 0.5,
+1.0 m). Printed: whether each converged, the largest |h_scaled - h_plain| [m] and |phi_s - phi_p|.
+Run: PYTHONPATH=../../src:../../tests:../analysis-two-flow python scaled_vs_plain.py
+
+friction_fit None
+  F_uniform_mild     plain         |dh| 0.00e+00  |dphi| 1.11e-16
+  F_uniform_mild     rough_debord  |dh| 0.00e+00  |dphi| 1.11e-16
+  F_uniform_steeper  plain         |dh| 0.00e+00  |dphi| 2.78e-17
+  F_uniform_steeper  rough_debord  |dh| 0.00e+00  |dphi| 1.11e-16
+  F_valley_narrows   plain         |dh| 9.99e-16  |dphi| 6.22e-15
+  F_valley_narrows   rough_debord  |dh| 1.44e-15  |dphi| 6.77e-15
+  F_banks_fall       plain         |dh| 1.33e-15  |dphi| 4.72e-15
+  F_banks_fall       rough_debord  |dh| 1.78e-15  |dphi| 1.14e-14
+  F_backwater        plain         |dh| 2.33e-15  |dphi| 5.88e-15
+  F_backwater        rough_debord  |dh| 1.55e-15  |dphi| 7.27e-15
+  F_break            plain         |dh| 2.38e-13  |dphi| 2.08e-12
+  F_break            rough_debord  |dh| 1.10e-13  |dphi| 1.42e-12
+  F_jump             plain         |dh| 2.72e-15  |dphi| 5.33e-15
+  F_jump             rough_debord  |dh| 2.22e-15  |dphi| 1.60e-14
+  light Y rise None  |dh| 4.44e-16  |dphi| 2.29e-16
+  light Y rise 0.1   |dh| 4.44e-16  |dphi| 4.72e-16
+  light Y rise 0.5   |dh| 2.78e-16  |dphi| 3.11e-15
+  light Y rise 1.0   |dh| 4.22e-15  |dphi| 2.49e-14
+friction_fit 3.3333333333333335
+  F_uniform_mild     plain         |dh| 0.00e+00  |dphi| 1.11e-16
+  F_uniform_mild     rough_debord  |dh| 0.00e+00  |dphi| 1.11e-16
+  F_uniform_steeper  plain         |dh| 0.00e+00  |dphi| 2.78e-17
+  F_uniform_steeper  rough_debord  |dh| 0.00e+00  |dphi| 1.11e-16
+  F_valley_narrows   plain         |dh| 7.77e-16  |dphi| 2.89e-15
+  F_valley_narrows   rough_debord  |dh| 8.88e-16  |dphi| 3.50e-15
+  F_banks_fall       plain         |dh| 1.22e-15  |dphi| 1.55e-15
+  F_banks_fall       rough_debord  |dh| 1.11e-15  |dphi| 2.11e-15
+  F_backwater        plain         |dh| 1.22e-15  |dphi| 1.30e-14
+  F_backwater        rough_debord  |dh| 1.44e-15  |dphi| 1.89e-14
+  F_break            plain         |dh| 1.11e-16  |dphi| 2.78e-16
+  F_break            rough_debord  |dh| 2.22e-16  |dphi| 3.33e-16
+  F_jump             plain         plain False scaled False
+  F_jump             rough_debord  plain False scaled False
+  light Y rise None  |dh| 2.22e-16  |dphi| 4.65e-16
+  light Y rise 0.1   |dh| 2.22e-16  |dphi| 8.47e-16
+  light Y rise 0.5   |dh| 3.33e-16  |dphi| 1.61e-15
+  light Y rise 1.0   |dh| 8.55e-15  |dphi| 7.86e-14

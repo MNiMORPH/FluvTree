@@ -1332,6 +1332,72 @@
 "dynamic",
 "fixed"
 ],
+"test_two_flow_level_scaled.py::test_scaled_coupled_jacobian_against_differences": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater_relief-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[F_backwater_relief-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[beaver_y-3.3333333333333335]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_jacobian_against_differences[beaver_y-None]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.0]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_backwater-rough_debord-0.2]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.0]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_banks_fall-plain-0.2]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.0]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_are_the_plain_parts[F_uniform_steeper-debord-0.2]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[0.0]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[1e-06]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_parts_at_no_and_little_discharge[1e-12]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_backwater-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[F_valley_narrows-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-3.3333333333333335]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_scaled_solve_is_the_plain_solve[beaver_y-None]": [
+"dynamic"
+],
 "test_width_relaxation.py::test_over_a_short_time_the_width_moves_at_the_laws_rate": [
 "dynamic"
 ],
