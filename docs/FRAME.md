@@ -38,6 +38,16 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   Floor-per-part agent stopped unfinished: its tree committed as checkpoint b37ff99, agent resumed to
   finish (defaults, suite, notes). Its runs: the flow solve converges where it did not (sheet, F_break,
   F_jump at 10 m); the step-5 and cobble evolve cases still stall or fail.
+  LEVEL+SCALED MERGED (152731d): two flows with junction="level" (only the channel row ends on the
+  junction section; trunk's first node a head of the split: AW to accept) and hydraulics_form="scaled"
+  (2.4e-13 m of plain). Open: evolve with level under two flows refused; split_weight fitted with level
+  refused; phi > 1 at the creek's last node at +1 m.
+- DIFFUSION SOLVER IN PARALLEL (AW: "do the handoff + BDF2 + coupling in the new branch"): agents
+  ac36f1c923c32cdbe merge of feature/valley-wall-width into feature/valley-wall-merge
+  (~/models/FluvTree-valley-merge, from cf6789e) then face vectorization; ae894bf1c3d3bc905 BDF2
+  (diagnose in ~/models/FluvTree-bdf2, build on feature/bdf2-bounds from the merge);
+  a49d8e7207b998764 Picard at the hanging junction (~/models/FluvTree-picard, build on
+  feature/picard-junction). Notes: docs/analysis-valley-merge, analysis-bdf2, analysis-picard-junction.
   a287743d48bb869bf two
   flows with junction="level" and the scaled form (~/models/FluvTree-two-flow-level). All three edit
   src/fluvtree/solvers/evolving_channel.py.
