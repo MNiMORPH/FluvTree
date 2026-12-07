@@ -185,6 +185,18 @@ and in git; nothing lives only in the conversation.
   feature/split-weight (verify lambda; split friction weight psi(L / lambda); light Y test;
   docs/analysis-split-weight/NOTES.md). THREE AGENTS NOW EDIT evolving_channel.py (relief, floor per
   part, split weight): merge one at a time, suite after each.
+- RELIEF MERGED (4edc9bc; suite 724 passed on the merge; agent's build, private, off by default,
+  relief 0 bit-identical). It runs again through the default face, the start (now at the width law's
+  balance), the scaled form and the two flows; a quadrature over the wet bands only. Gravel run 300 yr
+  at every relief 0 to 0.3 m. Beaver junction: relief 0.02 to 0.1 m REMOVES the bank-top false control
+  in the divided method. Still failing: F_jump, 10-m nodes, floor on, relief 0.25 to 0.3 m (the floor's
+  anchor passes carry a disturbance upstream). "This caused errors" (2026-12-04): most likely the
+  2026-11-29 runs; certain since 2026-12-03 (face rule "law" refused relief). DECISIONS FOR AW: shape
+  (even spread built); size in meters or as a fraction of bank height (a fraction keeps the bands
+  above the bed); make it public as floodplain_relief; the F_jump anchor iteration.
+- FROM THE BEDROCK SESSION (AW's word): docs/DESIGN-coupled-implicit-engine.md merged (e199707; a
+  PROPOSAL, nothing built; seven decisions for AW) and docs/NOTE-gabel2024-bedrock-incision.md
+  cherry-picked (7f9d8b7).
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
