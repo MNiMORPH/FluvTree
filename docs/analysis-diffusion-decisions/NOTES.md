@@ -119,3 +119,49 @@ Bites (each a mutation of a copy, run, file restored and checked with `cmp`):
   5.2155e10 m3 against a tolerance of 57.7 m3); read-only test passes.
 - all per-node Euler weights dropped: fails at the test's own check that the run mixed Euler and BDF2 nodes.
 Defaults: `step_hash.py` identical to 369fc2b (the property reads; it computes nothing new).
+
+### Item 4 (gravel in the width modes): tested; one failure found and kept visible (question)
+
+Verified: `GravelClosure` has a fixed-width law (`sediment_discharge_fixed_width`, Wickert and Schildgen 2019,
+Sect. 2.2, Wong-Parker on the bed stress of flow Q in width b; equal to the self-formed flux at b_thr), so the
+DiffusionSolver accepts it in both width modes.
+
+`gravel_modes.py` (20-km reach, 41 nodes, Q 100 m3/s, D 0.03 m, supply = self-formed load at S 2e-3, b_thr 35.6 m,
+start at 1.5 S, valley narrowing linearly; 200 steps of 50 yr, tol 1e-10):
+
+    valley B/b_thr 1.0->0.3: budget error max 1.247e-11 of supply; wall-bound 41 of 41; export/supply 1.0000000000;
+                             max |S/S_inv - 1| 3.142e-10 (7 x "Newton did not converge to tol=1e-10")
+    valley B/b_thr 3.0->0.3: NaN after step 1 ("invalid value encountered in divide", "Matrix is exactly singular",
+                             Newton not converged, last change nan)
+    capped B/b_thr 1.0->0.3: budget 1.217e-11; wall-bound 41 of 41; export/supply 1.0000000000; 4.828e-10
+    capped B/b_thr 3.0->0.3: budget 3.628e-11; wall-bound 11 of 41 (first face 30); export/supply 1.0000000000;
+                             4.843e-10; wall_bound == (b_thr >= B) on every face; b_thr/B either side of the
+                             switch 0.9913, 1.0115 (14 x Newton not converged at tol 1e-10)
+
+The failure (`gravel_below_threshold.py`): in "valley", 12 of 41 faces start below the threshold of motion
+(tau*/tau*_c 0.83 to 0.88 on the first faces), where the Wong-Parker flux is exactly zero.
+- Picard alone: does not converge, last change 68.3739 m after 500 iterations (tol 1e-10 and 1e-6 alike).
+- default (auto): Newton retakes the step; `_newton_jacobian` takes p_eff = log(hi / lo) / log((1 + eps)/(1 - eps))
+  on every face with S > 0, and on a zero-flux face that is 0/0 = NaN; the Jacobian is singular and the bed NaN.
+  The run continues with a RuntimeWarning only.
+"capped" is not affected: a self-formed channel sits at (1 + eps) tau*_c, so its flux is never zero for S > 0.
+Proposals for AW (not built): (a) in `_newton_jacobian`, no tangent (p_eff 0) on a face whose flux is zero at
+S (1 - eps), so a below-threshold face is treated as Picard treats it; (b) a NaN guard after a Newton retake that
+raises rather than warns. Whether (a) converges here is not tested.
+
+Convergence of the steps that work (`gravel_iterations.py`, the test runs, 40 steps of 500 yr, tol 1e-8): capped,
+22 of 40 steps retaken by Newton, 2 ending with "Newton did not converge ... (last change 0 m)"; valley 18 and 2.
+p_eff on the final faces: self-formed 1.1667, wall-bound 3.403 to 6.092 (capped) and 3.403 to 6.269 (valley).
+Measurement: wall-bound gravel near threshold has p_eff well above 2, so the lagged conductance's contraction
+-(p_eff - 1) exceeds one in magnitude and Picard cannot converge there (the mechanism of picard-junction NOTES
+section 3); Newton converges those steps. The "last change 0 m" endings are a line search that stops at a <
+2^-14 with no change; the budget closes to 1e-9 and the slopes to 1e-6 regardless (hypothesis: the rounding floor
+at tol 1e-8).
+
+Test `tests/test_gravel_width_modes.py` (added to the `valley-walls` subset): per-step budget with `step_weights`
+(abs 1e-9 of dt x supply); regime of every face and steady slope against a prediction from the closure alone
+(self-formed at S where B > b_thr, else the slope at which the fixed-width law on B passes the supply; rtol 1e-6),
+capped with B/b_thr 3.0 -> 0.3 and valley with 1.0 -> 0.3; and the failure above as `xfail(strict=True)`.
+Result: 2 passed, 1 xfailed (13 s alone). Bites (mutation, run, restored, `cmp`):
+- head supply applied as 0.999 x Q_s_0 in `_face_terms`: 2 failed, 1 xfailed;
+- "capped" evaluating the valley law (`_face_flux_law` always fixed-width): capped test failed, valley passed.
