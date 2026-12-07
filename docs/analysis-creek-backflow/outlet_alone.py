@@ -83,4 +83,5 @@ def continuation():
             print("    +%.2f m: continued %s | solver's start %s" % (rise, cont, fresh), flush=True)
 
 
-continuation()
+if __name__ == "__main__":
+    continuation()
