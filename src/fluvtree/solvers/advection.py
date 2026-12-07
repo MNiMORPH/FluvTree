@@ -76,11 +76,28 @@ def _source_per_segment(network, order, source_rate, U):
     return out
 
 
+def _K_per_segment(network, order, K):
+    """Erodibility on every node, as a dict of arrays keyed by segment id.
+
+    ``K`` is a scalar (uniform), one value or array per segment (in
+    ``segment_ids`` order), or a callable ``K(x)``: the forms that
+    :func:`fluvtree.common.rates.broadcast_rate` takes. Per-node values let
+    erodibility follow the rock at each node, and may be changed between steps.
+    """
+    if np.isscalar(K):
+        return {s: float(K) for s in order}
+    from fluvtree.common.rates import broadcast_rate
+    per = broadcast_rate(network, K)
+    seg_index = {s: i for i, s in enumerate(network.segment_ids)}
+    return {s: per[seg_index[s]] for s in order}
+
+
 def incise_n1_step(network, order, K, m, U, dt, source_rate=None):
     """
     One implicit ``n = 1`` stream-power step over the network, in place on ``z``.
 
-    ``K`` erodibility, ``m`` discharge exponent, ``dt`` time step, ``order`` from
+    ``K`` erodibility (scalar, per segment, or callable of ``x``; see
+    :func:`_K_per_segment`), ``m`` discharge exponent, ``dt`` time step, ``order`` from
     :func:`sweep_order`. ``U`` is a scalar uplift rate and ``source_rate`` the
     general per-segment vertical source [m/s]; both are optional and they sum,
     together with an optional graph ``"source"`` field. See the module docstring.
@@ -92,6 +109,7 @@ def incise_n1_step(network, order, K, m, U, dt, source_rate=None):
     # start-of-step elevations (the time term), snapshot before any node moves
     z_old = {s: network.get_segment_field(s, "z").copy() for s in order}
     src = _source_per_segment(network, order, source_rate, U)
+    Kseg = _K_per_segment(network, order, K)
 
     for s in order:
         x = network.get_segment_field(s, "x")
@@ -113,7 +131,7 @@ def incise_n1_step(network, order, K, m, U, dt, source_rate=None):
         # z_end carried to the right of the last row; solved by back substitution
         # in compiled code (the node-by-node loop in Python was the whole cost)
         dxr = np.append(x[1:], x_end) - x
-        c = dt * K * Q ** m / dxr
+        c = dt * Kseg[s] * Q ** m / dxr
         rhs = z_old[s] + dt * src[s]
         rhs[-1] += c[-1] * z_end
         ab = np.empty((2, L))
@@ -138,8 +156,8 @@ class AdvectionSolver(object):
     Implements the ``n = 1`` linear rung of ``dz/dt = U - K Q**m S**n`` via the
     implicit outlet->upstream sweep (celerity ``~ S**(n-1)`` is slope-independent at
     ``n = 1``, so the sweep is exact in one pass). ``n != 1`` (a Newton step per
-    node) is a later addition. ``K`` erodibility, ``m`` discharge exponent, ``U``
-    uplift rate (scalar). Topology is fixed, so the sweep order is cached once.
+    node) is a later addition. ``K`` erodibility (scalar, per segment, or callable of
+    ``x``), ``m`` discharge exponent, ``U`` uplift rate (scalar). Topology is fixed, so the sweep order is cached once.
     """
 
     def __init__(self, network, K, m=0.5, U=0.0):
