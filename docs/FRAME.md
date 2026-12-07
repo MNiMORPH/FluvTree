@@ -27,7 +27,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   the depth weight).
 - AGENTS OUT (when each reports: check, merge ONE AT A TIME with --no-ff, run the full suite, record):
   a64d9ca79a5f1bd48 floor per part (~/models/FluvTree-floor-parts, feature/floor-per-part);
-  a7f5809723b1bb5fa depth-weight PROPOSAL (~/models/FluvTree-depth-weight); a287743d48bb869bf two
+  depth-weight PROPOSAL IN (docs/analysis-depth-weight/PROPOSAL.md, merged; nothing in src): 6 decisions
+  for AW (which length for r_h: the system's eigenvalue lam_h, or h/(kappa S) which is 5-26 % long in
+  bank and up to 14x over banks; modal projector or S_bar; lagged or state-dependent weights; mirror
+  removed when the split weight is on; in bank two flows then differ from the divided channel at
+  friction_fit by up to 2.1e-3 m; class attribute now). Risk: a double solution at +0.5 m on the Y.
+  a287743d48bb869bf two
   flows with junction="level" and the scaled form (~/models/FluvTree-two-flow-level). All three edit
   src/fluvtree/solvers/evolving_channel.py.
 - WAITING ON AW: (1) relief: shape, size (meters or fraction of bank height), make public;
