@@ -259,7 +259,7 @@
 "test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[L_Fr0.5_high-200.0]": [
 "fixed"
 ],
-"test_depth_weight.py::test_the_floor_per_part_is_refused_with_the_modal_weight_and_with_the_exact_length": [
+"test_depth_weight.py::test_the_floor_per_part_is_refused_with_the_modal_weight_and_taken_with_either_length": [
 "dynamic"
 ],
 "test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[beaver]": [
@@ -1132,6 +1132,54 @@
 "test_floodplain_relief.py::test_two_flows_in_normal_flow_over_banks_with_relief_split_by_conveyance": [
 "fixed"
 ],
+"test_floor_exact_length.py::test_a_departure_across_the_lowest_ranges_lower_edge_reaches_one_answer": [
+"fixed"
+],
+"test_floor_exact_length.py::test_an_anchor_below_the_lowest_range_gives_the_floored_energy_of_one_inside_it": [
+"fixed"
+],
+"test_floor_exact_length.py::test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[1.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[10.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[100.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[1000.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_jacobian_of_the_divided_rows_with_the_floor_acting[plain]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_jacobian_of_the_divided_rows_with_the_floor_acting[scaled]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_the_floor_holds_n_at_mu_in_the_dip_just_above_critical_depth": [
+"fixed"
+],
+"test_floor_exact_length.py::test_the_floors_offset_where_its_range_spans_the_corner_at_critical_depth": [
+"fixed"
+],
+"test_floor_exact_length.py::test_without_the_floor_one_answer_where_the_condition_says[U_Fr1.05-10.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_without_the_floor_one_answer_where_the_condition_says[U_Fr1.05-5.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_without_the_floor_one_answer_where_the_condition_says[U_Fr1.3-10.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_without_the_floor_one_answer_where_the_condition_says[U_Fr1.3-5.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_without_the_floor_one_answer_where_the_condition_says[U_Fr2-10.0]": [
+"fixed"
+],
+"test_floor_exact_length.py::test_without_the_floor_one_answer_where_the_condition_says[U_Fr2-5.0]": [
+"fixed"
+],
 "test_floor_on_a_mobile_bed.py::test_a_cell_with_no_banks_has_one_floor_whatever_width_it_carries": [
 "fixed"
 ],
@@ -1231,7 +1279,7 @@
 "test_floor_per_part.py::test_jacobian_with_the_floor_acting_against_differences[sheet_10_fit]": [
 "fixed"
 ],
-"test_floor_per_part.py::test_jacobian_with_the_floor_acting_against_differences[steep_in_bank_10_fit]": [
+"test_floor_per_part.py::test_jacobian_with_the_floor_acting_against_differences[steep_in_bank_5_fit]": [
 "fixed"
 ],
 "test_floor_per_part.py::test_the_floodplains_floor_vanishes_with_its_conveyance": [
