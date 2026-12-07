@@ -8,7 +8,8 @@ import numpy as np
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import fluvtree.solvers.diffusion as _D   # import first: the runner puts the frozen ~/models/FluvTree/src on sys.path
 from real_case import build
-assert 'FluvTree-picard-build' in _D.__file__, _D.__file__
+import os
+assert _D.__file__.startswith(os.path.abspath(__file__).rsplit('/docs/', 1)[0] + '/src/'), _D.__file__   # this worktree's tree
 dt_yr, nst, mode = float(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 tol = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-6
 sv, rn, S, names, idx = build(); fl = sv._read_floor()
