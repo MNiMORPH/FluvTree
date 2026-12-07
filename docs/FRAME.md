@@ -66,7 +66,8 @@ and in git; nothing lives only in the conversation.
   trunk, Froude 1.12 at the creek's last node against about 0.44 from its own section),
   `notes/whitewater-fines` (44eb2e4), `feature/bedrock-stream-power` (6959046: StreamPower with K
   per node, banded solve; SOURCE CODE, tests, CHANGELOG). Clone: ~/models/FluvTree-bedrock.
-  ASK AW: merge the two notes branches; review then merge the code branch.
+  NOTES BRANCHES REVIEWED AND MERGED (2026-12-07, AW's word): f99113a, c9a45b8; the report's logs
+  added (84aeb8b). STILL ASK AW: review then merge the code branch `feature/bedrock-stream-power`.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
