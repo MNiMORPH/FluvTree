@@ -194,3 +194,28 @@ Open: the runner's clear-water St. Croix onset (selftest check 5) not rerun here
 - The runner's other report (clear-water St. Croix onset, 23 of 120 steps unconverged; selftest check 5) not rerun.
 - BDF2 below the floor (18.7 m here, after a 38 m first-step cut) for the BDF2 bound work.
 - Critical-flow cap (option C) is a physics question for AW, independent of this fix.
+
+### 12. Newton takes the node-local Euler fallback at the floor (feature/newton-floor, from c5f57b8)
+c5f57b8 merges feature/bdf2-bounds (node-local backward Euler where a BDF2 iterate leaves a node below a tapered
+floor) and feature/picard-junction. The Newton path took the Euler set as Picard left it and never added to it.
+- Fix (aedb5ac): after a converged Newton solve on a BDF2 step, nodes below the floor join the Euler set (Picard's,
+  if Picard ran; the set only grows), the history is rebuilt, and Newton re-solves from its last bed. Keeping
+  Picard's set rather than resetting it for the retake is my choice (proposal): it keeps auto's retakes bit-identical.
+- Measurement before the fix: auto never undershot on the synthetic scan (drop 40/80, rough 15/25, dt 0.3-10 yr,
+  6 steps; every Newton retake on a BDF2 step ended >= floor, because Picard's set covered the nodes). Newton alone
+  (`iteration="newton"`, dt 1 yr) did: -10.826 m at step 2, 2 steps unconverged, -2.026 m after 4 steps.
+- Test (c9de9fb, `test_newton_bdf2_steps_keep_the_bed_on_the_floor_and_conserve`): fails without the fix
+  (-10.826 m below the floor at step 2), passes with it; the budget closes with the per-node weights.
+- Hashes (`hash_converged.py`, 11 runs): 10 identical before and after (the 7 Picard runs; the junction under auto at
+  dt 1 and 10 yr; newton at dt 10 yr); the one that changed is newton at dt 1 yr: 2 RuntimeWarnings and -2.026 m
+  before, 0 and +0.002 m after.
+- Real case (`real_case_evolve.py 10 60 <mode>`), lowest bed against the floor over the run:
+  | mode | before: unconverged / lowest (m) | after: unconverged / lowest (m) |
+  |---|---|---|
+  | auto | 0 / -0.001 | 0 / -0.001 |
+  | newton | 0 / -18.700 | 0 / -0.000 |
+- Full suite: 817 passed, 0 failed (401 s).
+- St. Croix clear-water onset (selftest check 5 setup, `stcroix_check5.py`, runner with adaptive halving): frozen tree
+  (534a4f0) 35 halvings, 31 Euler retries, 156 s; this branch 24 halvings, 27 Euler retries, 14 s; 0 accepted
+  unconverged and min(z - floor) -0.0000 m in both. On this branch no step raised a non-convergence warning; all 51
+  failed attempts were the runner's own bound check (undershoot > 1e-6 m), with undershoots 1.02e-6 to 2.86e-3 m.
