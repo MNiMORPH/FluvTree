@@ -1,0 +1,12 @@
+
+The light Y evolve (as y_evolve_trial.py run) with the build's fitted depth weight STATE-DEPENDENT in evolve
+(trial_evolve_state.py: S_bar, psi_h of h / (kappa S), psi_s of lambda; the smallest step).
+Run: PYTHONPATH=../../src:../analysis-two-flow:../analysis-split-weight:. python y_evolve_state.py
+
+
+evolve, water level at base level: normal flow
+  state fit   parts [17, 35, 32] failed solves [16, 35, 33] born/erased [(0, 0), (0, 0), (0, 0)] 1087.3 s 
+              at 3 yr: creek over banks [ 0.0262 -0.9788 -0.7717 -0.58   -0.3635]; phi [0.994 0.    0.    0.    0.   ]; alternation of phi (creek 5-8) 0.00e+00
+
+evolve, water level at base level: +0.5 m
+  state fit   parts [13] failed solves [12] born/erased [(0, 0)] 81.9 s step 2 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has

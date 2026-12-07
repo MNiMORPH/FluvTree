@@ -1,0 +1,33 @@
+
+Step 4: the lagged weights in evolve (trial_evolve.py) on the light Y.
+(a) CHECKS. The trial "half" (Psi = I/2) gives the build's coupled residual to the bit at a perturbed state
+    of the Beaver Y; the trial "modal" coupled Jacobian against central differences of its residual (Psi
+    held, as in the solve), the perturbed state of test_two_flow.py::test_coupled_jacobian_against_differences.
+(b) The light Y evolve, 3 steps of 1 yr, width mode "dynamic", from normal flow and from the level raised
+    0.5 m (y_test.py's setup): div-fit (divided channel, friction_fit 10/3 given to the solver, no floor),
+    div (friction_fit None: evolve's default), two-split (the build: split_weight "fitted", psi_h 1/2),
+    lag modal, lag sbar.K. Printed: parts per step, failed solves per step, channels born/erased, wall
+    time; at the end phi along the creek and its alternation (y_test.py's measure).
+Run: PYTHONPATH=../../src:../analysis-two-flow:../analysis-split-weight:. python y_evolve_trial.py [check|run]
+
+
+evolve, water level at base level: normal flow
+  div-fit     parts [10, 7, 59] failed solves [10, 6, 57] born/erased [(0, 0), (0, 0), (0, 0)] 131.7 s 
+              at 3 yr: creek over banks [ 0.0372  0.0469  0.0346 -0.4686 -0.3183]; phi [0.9875 0.9713 0.8857 0.     0.    ]; alternation of phi (creek 5-8) 0.00e+00
+  div         parts [28, 2, 2] failed solves [25, 0, 0] born/erased [(0, 0), (0, 0), (0, 1)] 47.5 s 
+              at 3 yr: creek over banks [ 0.0302  0.0294 -0.2219 -0.2208 -0.2246]; phi [1.     0.6301 0.     0.     0.    ]; alternation of phi (creek 5-8) 0.00e+00
+  two-split   parts [7, 8, 3] failed solves [7, 8, 0] born/erased [(0, 0), (0, 0), (0, 0)] 98.3 s 
+              at 3 yr: creek over banks [ 0.0269 -0.1363 -0.1287 -0.1111 -0.1122]; phi [0.9012 0.     0.     0.     0.    ]; alternation of phi (creek 5-8) 0.00e+00
+  lag modal   parts [28, 3, 8] failed solves [28, 1, 8] born/erased [(0, 0), (0, 0), (0, 0)] 152.6 s 
+              at 3 yr: creek over banks [ 0.0254 -0.9942 -0.7916 -0.5835 -0.3838]; phi [ 0.9928 -0.      0.      0.      0.    ]; alternation of phi (creek 5-8) 0.00e+00
+  lag sbar.K  parts [10, 3, 5] failed solves [8, 1, 5] born/erased [(0, 0), (0, 0), (0, 0)] 63.6 s 
+              at 3 yr: creek over banks [ 0.0282 -0.5015 -0.2872 -0.0803  0.04  ]; phi [0.9937 0.     0.     0.     0.9611]; alternation of phi (creek 5-8) 0.00e+00
+
+evolve, water level at base level: +0.5 m
+  div-fit     parts [1, 5, 2] failed solves [0, 1, 0] born/erased [(0, 0), (0, 0), (0, 0)] 4.9 s 
+              at 3 yr: creek over banks [0.0379 0.0448 0.0781 0.2776 0.5807]; phi [0.9819 0.9733 0.9564 0.9668 0.9382]; alternation of phi (creek 5-8) 1.03e-02
+  div         parts [1, 1, 1] failed solves [0, 0, 0] born/erased [(0, 0), (0, 0), (0, 0)] 3.6 s 
+              at 3 yr: creek over banks [0.0365 0.0399 0.0632 0.2707 0.5714]; phi [0.9795 0.9707 0.9582 0.9621 0.9342]; alternation of phi (creek 5-8) 3.84e-03
+  two-split   parts [14] failed solves [12] born/erased [(0, 1)] 180.6 s step 2 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has
+  lag modal   parts [5] failed solves [4] born/erased [(0, 0)] 44.2 s step 2 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has
+  lag sbar.K  parts [12] failed solves [11] born/erased [(0, 0)] 60.4 s step 2 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has
