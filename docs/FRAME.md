@@ -60,6 +60,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  2026-12-08 AW ANSWERS: 1 b (re-derive floor for the exact length, then default: agent a460eb73d5a60eee0,
+  ~/models/FluvTree-floor-exact); 2 relief in meters, public: DONE 384a7e0 (floodplain_relief=);
+  3 fold the wall caps ("the widest the channel can be") + BDF2 restart + read-only step weights +
+  gravel width-mode test: agent acb5ccf1ff3858673, ~/models/FluvTree-diffusion-tidy; 4 critical-flow
+  cap "Perhaps. How steep ... detached jet?": answered in chat (6.26 % face, 42 m over 0.7 km in
+  alluvium, Fr 2.2-2.8, critical depth 3.0 m: a steep chute, not a jet; recommendation no cap);
+  5 B (floodplain row ends on the level): agent a103ce63cb734030e, ~/models/FluvTree-mouth-row.
   2026-12-08: ISSUE #2 opened (double solution, left ambiguous by AW). CREEK BACKFLOW (phi > 1 at the
   last node above a water level) = SPURIOUS ROOT (docs/analysis-creek-backflow/NOTES.md): rows hold,
   roots not unique, water surface below the level it drains to; on 17e5ab0 the default fitted/modal
