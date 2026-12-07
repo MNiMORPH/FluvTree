@@ -38,6 +38,7 @@ sediment budget at all -- so only vertical bed motion belongs in it.
 """
 
 import numpy as np
+from scipy.linalg import solve_banded
 
 
 def sweep_order(network):
@@ -107,13 +108,19 @@ def incise_n1_step(network, order, K, m, U, dt, source_rate=None):
             z_end = network.get_segment_field(d, "z")[0]
             x_end = network.get_segment_field(d, "x")[0]
 
-        for i in range(L - 1, -1, -1):
-            if i == L - 1:
-                z_r, x_r = z_end, x_end
-            else:
-                z_r, x_r = z[i + 1], x[i + 1]
-            c = dt * K * Q[i] ** m / (x_r - x[i])
-            z[i] = (z_old[s][i] + dt * src[s][i] + c * z_r) / (1.0 + c)
+        # each node's receiver is the next node down, so the reach is one upper
+        # bidiagonal system, (1 + c_i) z_i - c_i z_(i+1) = z_old_i + dt src_i, with
+        # z_end carried to the right of the last row; solved by back substitution
+        # in compiled code (the node-by-node loop in Python was the whole cost)
+        dxr = np.append(x[1:], x_end) - x
+        c = dt * K * Q ** m / dxr
+        rhs = z_old[s] + dt * src[s]
+        rhs[-1] += c[-1] * z_end
+        ab = np.empty((2, L))
+        ab[0, 0] = 0.0
+        ab[0, 1:] = -c[:-1]
+        ab[1] = 1.0 + c
+        z[:] = solve_banded((0, 1), ab, rhs)
 
 
 def evolve_streampower_n1(network, K, m, U, dt, nt=1, source_rate=None):
