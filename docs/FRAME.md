@@ -108,6 +108,17 @@ and in git; nothing lives only in the conversation.
   passed; tests/test_subsection_criticality.py (bank-top node flagged by the old criterion, shown to
   fail with it; a round-off bug of mine in the floodplain discharge, caught by 4 suite tests, fixed,
   with a test shown to bite). Beaver junction rerun: no node supercritical; node 9 Froude 0.41.
+  LITERATURE IN (docs/analysis-subsection-criticality/LITERATURE.md; the agent's readings, key
+  papers paywalled, read via a course chapter and theses): a subcritical channel and floodplain that
+  together read as critical has NO experimental support (artifact of lumping and of the DCM's
+  instantaneous redistribution); real compound critical flow in flumes is a floodplain that is
+  itself supercritical. HEC-RAS and MASCARET lump; only the Independent Subsections Method (Proust
+  et al. 2009) carries one equation and Froude number per part. Its recommendation: unknowns Z and
+  Q_c per node, two energy equations per reach sharing Z, a dissipative exchange loss (EDM, psi_t
+  0.16, proposal), onset handled by weighting the floodplain equation by A_f or ramping to the DCM
+  split. Its own untested check: a MOMENTUM-CONSERVING spill (donor velocity) brings a critical point
+  back at about 1 cm over the banks; a dissipative exchange does not. AW TO CHOOSE: the exchange
+  closure, psi_t, the onset treatment; then whether to build the two-flow form.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
