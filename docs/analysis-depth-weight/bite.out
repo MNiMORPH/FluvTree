@@ -24,3 +24,27 @@ staleX    test_jacobian_of_the_divided_flow_rows_with_the_fitted_length('F_backw
 nodX      test_coupled_jacobian_with_the_exact_length: miss 7.426e-04 (FAILED (bites), > 2e-5)
 nodXtwo   test_jacobian_of_the_two_flow_rows_with_the_exact_length('F_banks_fall', 'plain'): FAILED (bites): AssertionError
 nodXtwo   test_jacobian_of_the_two_flow_rows_with_the_exact_length('F_backwater', 'rough_debord'): FAILED (bites): AssertionError
+step 3: the flow solve with the modal weight, lagged
+lamhS     test_a_depth_departure_over_the_banks_decays_upstream_at_the_depth_modes_rate(): FAILED (bites): AssertionError
+psis_half test_the_split_does_not_alternate_below_a_step_of_the_valley_with_the_modal_weight(): FAILED (bites): AssertionError
+diagJ     test_jacobian_of_the_rows_with_the_weights_held('F_banks_fall', 'plain'): FAILED (bites): AssertionError
+diagJ     test_jacobian_of_the_rows_with_the_weights_held('F_backwater', 'rough_debord'): FAILED (bites): AssertionError
+diagJ     test_jacobian_of_the_rows_with_the_weights_held('F_uniform_steeper', 'debord'): FAILED (bites): AssertionError
+diagJ     test_jacobian_of_the_rows_with_the_weights_held_at_a_junction(): FAILED (bites): AssertionError
+depthlen  test_in_bank_it_is_the_divided_channel_with_the_same_length('L_Fr0.5_high',): FAILED (bites): AssertionError
+depthlen  test_in_bank_it_is_the_divided_channel_with_the_same_length('L_Fr0.5_low',): FAILED (bites): AssertionError
+psih_half test_the_light_y_converges_from_the_solvers_start(None,): FAILED (bites): AssertionError
+psih_half test_the_light_y_converges_from_the_solvers_start(0.1,): FAILED (bites): AssertionError
+psih_half test_the_light_y_converges_from_the_solvers_start(0.5,): FAILED (bites): AssertionError
+psih_half test_the_light_y_converges_from_the_solvers_start(1.0,): PASSED (does not bite)
+state     test_the_light_y_converges_from_the_solvers_start(None,): FAILED (bites): RuntimeError
+state     test_the_light_y_converges_from_the_solvers_start(0.1,): FAILED (bites): RuntimeError
+state     test_the_light_y_converges_from_the_solvers_start(0.5,): FAILED (bites): RuntimeError
+state     test_the_light_y_converges_from_the_solvers_start(1.0,): FAILED (bites): RuntimeError
+state     test_the_fixed_cases_converge_from_the_solvers_start('F_backwater', 200.0): FAILED (bites): RuntimeError
+state     test_the_fixed_cases_converge_from_the_solvers_start('F_backwater', 1000.0): FAILED (bites): RuntimeError
+state     test_the_fixed_cases_converge_from_the_solvers_start('F_banks_fall', 200.0): FAILED (bites): RuntimeError
+state     test_the_fixed_cases_converge_from_the_solvers_start('F_banks_fall', 1000.0): FAILED (bites): RuntimeError
+state     test_the_fixed_cases_converge_from_the_solvers_start('L_Fr0.5_high', 200.0): FAILED (bites): RuntimeError
+state     test_the_fixed_cases_converge_from_the_solvers_start('L_Fr0.5_high', 1000.0): FAILED (bites): RuntimeError
+state     test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start(): FAILED (bites): RuntimeError

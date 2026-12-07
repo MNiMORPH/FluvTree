@@ -3385,6 +3385,52 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Psi[:, 1, 1] += 1.0 - psi_s
         return psi_h, psi_s, Psi
 
+    def _modal_jacobian(self, add, p, Psi, i, dn, L, w):
+        """The reaches' entries of :meth:`_energy_rows_two`'s Jacobian with the
+        modal weights held (``Psi`` constant): through ``add(row, column,
+        value)``, columns h (0 to n - 1) and sigma (n to 2 n - 1). Row a of a
+        reach holds l_a(up) - l_a(down) - L sum_b (Psi_ab S_b(up) + (I -
+        Psi)_ab S_b(down)), a, b in (c, f); dS_f/dh = 0."""
+        n = self._n
+        dS = {("c", "h"): p["dSc_dh"], ("c", "s"): p["dSc_ds"], ("f", "h"): np.zeros(n),
+              ("f", "s"): p["dSf_ds"]}
+        for a, r, wr, dl in ((0, i, 1.0, ("dlc_dh", "dlc_ds")), (1, n + dn, w, ("dlf_dh", "dlf_ds"))):
+            for col, off, key in (("h", 0, dl[0]), ("s", n, dl[1])):
+                up = p[key][i] - L * (Psi[:, a, 0] * dS[("c", col)][i] + Psi[:, a, 1] * dS[("f", col)][i])
+                down = -p[key][dn] - L * (((1.0 if a == 0 else 0.0) - Psi[:, a, 0]) * dS[("c", col)][dn]
+                                          + ((1.0 if a == 1 else 0.0) - Psi[:, a, 1]) * dS[("f", col)][dn])
+                add(r, off + i, wr * up)
+                add(r, off + dn, wr * down)
+
+    def _flow_two_lagged(self, h, sig, tol, max_iter):
+        """The two-flow solve with the modal depth weight (:meth:`_modal_on`):
+        passes of :meth:`_flow_once_two`, each with the weights formed from
+        the state the pass starts from and held through it, until a pass moves
+        the depths by less than ``tol`` (at most ``_modal_passes``;
+        ``last_modal_passes`` counts them). Returns the depths, sigma and
+        whether it converged."""
+        H = self.z_f - self.z_t
+        saved = getattr(self, "_Psi_held", None)
+        self.last_modal_passes = 0
+        try:
+            for k in range(int(self._modal_passes)):
+                self._Psi_held = self._modal_weights(h, sig, H, self.b)[2]
+                h2, sig2, ok = self._flow_once_two(h.copy(), sig.copy(), tol, max_iter)
+                self.last_modal_passes = k + 1
+                if not ok:
+                    return h2, sig2, False
+                moved = np.max(np.abs(h2 - h))
+                h, sig = h2, sig2
+                if moved < tol:
+                    return h, sig, True
+            return h, sig, False
+        finally:
+            self._Psi_held = saved
+
+    # passes of the flow solve with the modal weight lagged (a proposal; the
+    # trials took 4 to 27 from the solver's start)
+    _modal_passes = 50
+
     def _held_Psi(self):
         """The modal weights held for the solve under way (``_Psi_held``, set
         by the solve from its state; :meth:`_modal_weights`)."""
@@ -3727,7 +3773,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 (i, 1.0, psi[i], 1.0, p["dlc_dh"], p["dlc_ds"], p["dSc_dh"], p["dSc_ds"], p["Sc"]),
                 (n + dn, w, 1.0 - psi[i], -1.0, p["dlf_dh"], p["dlf_ds"], np.zeros(n), p["dSf_ds"],
                  p["Sf"])):
-            if sw:                             # the split's weight: its entries below
+            if sw or md:                       # the split's or the modal weight: below
                 break
             add(r, i, wr * (dl_h[i] - L[i] * ps_i * dS_h[i]))
             add(r, n + i, wr * (dl_s[i] - L[i] * ps_i * dS_s[i]))
@@ -3737,7 +3783,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 q = -sgn * wr * L[i] * (S_p[i] - S_p[dn]) * dpsi[i]
                 add(r, i, q * c_u[i] * rate[i])
                 add(r, dn, q * c_d[i] * rate[dn])
-        if sw:
+        if md:     # the modal weight, held: Psi S(up) + (I - Psi) S(down), no terms through Psi
+            self._modal_jacobian(add, p, Psi, i, dn, L[i], w)
+        if sw and not md:
             for r, wr, dl_h, dl_s, dS_h, dS_s, S_p in (
                     (i, 1.0, p["dlc_dh"], p["dlc_ds"], p["dSc_dh"], p["dSc_ds"], p["Sc"]),
                     (n + dn, w, p["dlf_dh"], p["dlf_ds"], np.zeros(n), p["dSf_ds"], p["Sf"])):
@@ -3871,7 +3919,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the depths and sigma are solved together (:meth:`_flow_once_two`);
         sigma is left in ``_sig_trial``."""
         if self.flow_parts == "two":
-            h, sig, ok = self._flow_once_two(self.h.copy(), self._sigma_start(self.h), tol, max_iter)
+            solve = self._flow_two_lagged if self._modal_on() else self._flow_once_two
+            h, sig, ok = solve(self.h.copy(), self._sigma_start(self.h), tol, max_iter)
             self._sig_trial = sig
             return h, ok
         if self._energy_floor is None or self._floor_anchor_rule != "last":

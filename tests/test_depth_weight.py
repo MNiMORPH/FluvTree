@@ -276,3 +276,149 @@ def test_jacobian_of_the_two_flow_rows_with_the_exact_length(name, floodplain):
     s._fit_length = "exact"
     J, Jn = T._jacobian_pair(s, 10.0 / 3.0)
     assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
+
+
+# ---------------------------------------------------------------------------------------------------
+# Step 3: the flow solve with the modal weight, lagged (passes)
+
+import test_split_weight as SW
+
+
+def _beaver_uniform(y, L, n=60):
+    """A uniform reach of Beaver Creek's section (width held), cells L, discharge of normal flow y over
+    the banks, the water level at base level 1 mm above the normal water surface (reach_check.py)."""
+    s0, H, b, Bv, S0 = _beaver()
+    x = np.arange(n) * L
+    zt = S0 * (x[-1] + L - x)
+    one = lambda v: np.array([float(v)])
+    g = s0._geometry_two(one(H + y), one(H), one(b), one(Bv))
+    Q = float((g["K_c"][0] + g["K_f"][0]) * np.sqrt(S0))
+    nw = build_network([[]], [[]], x=[x], z=[zt + H], Q=[np.full(n, Q)], B=[np.full(n, Bv)], x_bl=x[-1] + L,
+                       z_bl=H, Q_s_0=1.0)
+    nw.set_segment_field(0, "b_engineered", np.full(n, b))
+    nw.set_segment_field(0, "thalweg", zt)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = EvolvingChannelSolver(nw, s0.closure, Xi=0.00404, width="fixed", water_level="normal",
+                                  flow_parts="two")
+    nw.set_water_surface_bl(float(s.z_t[s._out] + H + y + 0.001))
+    return s, H + y, s0
+
+
+def test_a_depth_departure_over_the_banks_decays_upstream_at_the_depth_modes_rate():
+    # Beaver Creek 1 cm over its banks on 20-m cells: lam_h 3.92 m, exp(-L / lam_h) = 0.00608 (the build's
+    # h / (kappa S) gives -0.60: a departure that alternates node to node)
+    s, hn, s0 = _beaver_uniform(0.01, 20.0)
+    s.depth_weight = "modal"
+    o = s.solve_flow(stability_floor=None, tol=1e-12, store=False)
+    p, _, _, _ = _uniform(s0, float((s.z_f - s.z_t)[0]), float(s.b[0]), float(s._Bn[0]), 0.00238, [0.01])
+    exact = np.exp(-20.0 / s0._modes_two(p)[0][0])
+    d, k = o["h"] - hn, s._out
+    ratios = d[k - 3:k - 1] / d[k - 2:k]                   # the second and third cells above the outlet
+    assert abs(exact - 0.00608) < 1e-5
+    assert np.all(np.abs(ratios / exact - 1.0) < 0.05)
+
+
+def test_the_split_does_not_alternate_below_a_step_of_the_valley_with_the_modal_weight():
+    # lam_s 5.3 m against cells of 100 m (r 19): the weight 1/2 alternates (trapezoid ratio -0.81); the
+    # modal weight takes the departure down by exp(-19) = 5.6e-9 in the first cell, to the solve's
+    # tolerance (so only that cell is read)
+    s = SW._step_reach(None)
+    s.depth_weight = "modal"
+    phi = s.solve_flow(stability_floor=None, tol=1e-12, store=False)["floodplain_share"]
+    d = phi[20:22] - phi[-1]
+    assert abs(d[1] / d[0]) < 1e-2
+
+
+@pytest.mark.parametrize("name, floodplain", [("F_banks_fall", "plain"), ("F_backwater", "rough_debord"),
+                                              ("F_uniform_steeper", "debord")])
+def test_jacobian_of_the_rows_with_the_weights_held(name, floodplain):
+    s, x = T._case(name, 500.0, floodplain)
+    s.flow_parts, s.depth_weight = "two", "modal"
+    s._friction_fit, s._outlet_fit = 10.0 / 3.0, True
+    k = np.arange(s._n)
+    h = s.h * (1.0 + 0.05 * np.sin(k + 0.5))
+    sig = s._sigma_dcm(h, s.z_f - s.z_t, s.b) * (1.0 + 0.1 * np.cos(k))
+    s._Psi_held = s._modal_weights(h, sig, s.z_f - s.z_t, s.b)[2]
+    J, Jn = T._jacobian_pair(s, 10.0 / 3.0)
+    assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
+
+
+def test_jacobian_of_the_rows_with_the_weights_held_at_a_junction():
+    net, s = T._beaver_y("two")
+    s.depth_weight = "modal"
+    k = np.arange(s._n)
+    h = s.h * (1.0 + 0.05 * np.sin(k + 0.5))
+    sig = s._sigma_dcm(h, s.z_f - s.z_t, s.b) * (1.0 + 0.1 * np.cos(k))
+    s._friction_fit = 10.0 / 3.0
+    s._Psi_held = s._modal_weights(h, sig, s.z_f - s.z_t, s.b)[2]
+    J, Jn = T._jacobian_pair(s, 10.0 / 3.0)
+    assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
+
+
+@pytest.mark.parametrize("name", ["L_Fr0.5_high", "L_Fr0.5_low"])
+def test_in_bank_it_is_the_divided_channel_with_the_same_length(name):
+    # (both solved to 1e-12: two solves along different paths each hold their rows to the tolerance)
+    s, x = T._case(name, 100.0)
+    s._fit_length = "exact"               # the divided channel given the same length (decision 5)
+    a = s.solve_flow(stability_floor=None, tol=1e-12, store=False)
+    s.flow_parts, s.depth_weight = "two", "modal"
+    b = s.solve_flow(stability_floor=None, tol=1e-12, store=False)
+    assert np.all(b["floodplain_share"] == 0.0)
+    assert np.max(np.abs(b["h"] - a["h"])) < 1e-10
+
+
+def _light_y(rise):
+    net, s = T._beaver_y("two")
+    if rise is not None:
+        net.set_water_surface_bl(float(s.z_t[s._out] + s.h[s._out] + rise))
+    return net, s
+
+
+@pytest.mark.parametrize("rise", [None, 0.1, 0.5, 1.0])
+def test_the_light_y_converges_from_the_solvers_start(rise):
+    net, s = _light_y(rise)
+    s.depth_weight = "modal"
+    o = s.solve_flow(stability_floor=None, store=False)
+    assert s.last_modal_passes <= 30
+    # the creek's depth over its banks does not alternate node to node at nodes 5-8 (the weight 1/2
+    # gives +, -, +, - there: two changes of the sign of its steps); one change is the backwater's
+    # dip at +1.0 m (as the divided channel's) and node 8 over its banks at +0.5 m
+    over = o["h"] - (s.z_f - s.z_t)
+    steps = np.sign(np.diff(over[5:9]))
+    assert np.sum(steps[1:] != steps[:-1]) <= 1
+
+
+@pytest.mark.parametrize("name, dx", [("F_backwater", 200.0), ("F_backwater", 1000.0),
+                                      ("F_banks_fall", 200.0), ("F_banks_fall", 1000.0),
+                                      ("L_Fr0.5_high", 200.0), ("L_Fr0.5_high", 1000.0)])
+def test_the_fixed_cases_converge_from_the_solvers_start(name, dx):
+    s, x = T._case(name, dx)
+    s.flow_parts, s.depth_weight = "two", "modal"
+    s.solve_flow(stability_floor=None, store=False)
+    assert s.last_modal_passes <= 30
+
+
+def test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start():
+    """The risk AW noted (2026-12-07): at +0.5 m the discrete rows with the modal weight have two
+    solutions, one on each side of node 8's bank top. Pinned: from the solver's own start the solve
+    returns node 8 over its banks by 1.05 cm; started from the divided channel's solution, in bank by
+    5.1 mm. Both hold the rows at their own weights."""
+    H = None
+    found = {}
+    for start in ("solver", "divided"):
+        net, s = _light_y(0.5)
+        H = s.z_f - s.z_t
+        if start == "divided":
+            s.flow_parts = "divided"
+            s.solve_flow(stability_floor=None)
+            s.flow_parts, s._sig = "two", None
+        s.depth_weight = "modal"
+        o = s.solve_flow(stability_floor=None, store=False)
+        s._friction_fit, s._outlet_fit = 10.0 / 3.0, True
+        s._Psi_held = s._modal_weights(o["h"], s._sig_trial, H, s.b)[2]
+        G = s._energy_rows_two(s.z_t, s.z_f, o["h"], s._sig_trial, s.b)[0]
+        assert np.max(np.abs(G)) < 1e-8
+        found[start] = o["h"][8] - H[8]
+    assert abs(found["solver"] - 1.0455e-2) < 1e-5
+    assert abs(found["divided"] + 5.0615e-3) < 1e-5
