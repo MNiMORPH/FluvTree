@@ -40,6 +40,12 @@ and in git; nothing lives only in the conversation.
   suggestion also the real scanned bed; then whether flow steering supplies the missing flux).
   WHEN IT REPORTS: check the folder's size, commit it (raw .sww files ignored), add a short
   section to the design note, and relay to AW as the agent's analysis, briefly.
+- ALSO OUT: Opus agent ac279164b8c9af7dd, writing `docs/analysis-bar-field-fieldscale/NOTES.md`
+  (AW: ANUGA at FIELD scale; several bed configurations and flow stages; where the margin fluxes
+  equalize; "the inspiration to find the width closure for threads"). It copies the laboratory
+  agent's bar function. WHEN EACH REPORTS: check the folder's size, commit (raw .sww ignored), add
+  a short section to the design note, relay to AW briefly as the agent's analysis. AW's aim: a
+  WIDTH CLOSURE FOR THREADS from where the fluxes balance.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
