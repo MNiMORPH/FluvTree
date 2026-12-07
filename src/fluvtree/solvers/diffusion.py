@@ -764,9 +764,7 @@ class DiffusionSolver(LongProfileSolver):
             zn_flat = np.concatenate(zold)
             Vn = self.geometry.storage_volume(zn_flat)
             if self._zold2 is not None:                 # BDF2: three-level history
-                w = dt / self._dt_prev
-                b, c = 1.0 + w, w * w / (1.0 + w)
-                a_bdf = (1.0 + 2.0 * w) / (1.0 + w)
+                a_bdf, b, c = self._bdf2_weights(dt)
                 zm_flat = np.concatenate(self._zold2)
                 # V-space history: V is nonlinear in z, so difference the volumes,
                 # not the elevations (b V^n - c V^{n-1}).
@@ -789,8 +787,8 @@ class DiffusionSolver(LongProfileSolver):
                 """Static part of the RHS history + source (frozen for the step); the
                 dynamic source (if any) is added inside the Picard loop, recomputed
                 on the current iterate."""
-                return [z_hist[self._starts[si]:self._starts[si] + self._lengths[si]]
-                        + src_rate[si] * dt for si in range(nseg)]
+                return [zh + src_rate[si] * dt
+                        for si, zh in enumerate(self._split(z_hist))]
 
             time_diag, z_hist, Vhist = history(euler)
             static_src = static(z_hist)
@@ -850,13 +848,10 @@ class DiffusionSolver(LongProfileSolver):
                     % (tol, max_iter, change), RuntimeWarning)
             # Per-node time weights of this step (private; a budget with BDF2 closes
             # as sum A (a z^{n+1} - b z^n + c z^{n-1}) = dt F, not V^{n+1} - V^n).
-            if self._zold2 is None:
-                ones = np.ones(self._n)
-                self._step_weights = dict(a=ones, b=ones.copy(), c=np.zeros(self._n))
-            else:
-                self._step_weights = dict(a=np.where(euler, 1.0, a_bdf),
-                                          b=np.where(euler, 1.0, b),
-                                          c=np.where(euler, 0.0, c))
+            wa, wb, wc = self._bdf2_weights(dt)
+            self._step_weights = dict(a=np.where(euler, 1.0, wa),
+                                      b=np.where(euler, 1.0, wb),
+                                      c=np.where(euler, 0.0, wc))
             self._zold2 = zold                          # z^{n-1} for the next step
             self._dt_prev = dt
         self._push_z(Z)
