@@ -1,0 +1,78 @@
+
+Step 1b: the depth mode measured in solves. A uniform reach with Beaver Creek's section (sand, channel
+15.04 m, banks 0.4274 m, valley 500 m, S 0.00238; width held), cells L, 60 nodes, discharge of normal
+flow y over the banks, the water level at base level 1 mm above the normal water surface. The departure
+d_j = h_j - h_normal decays UPSTREAM from the outlet; printed: the ratio d_j / d_j+1 over the five nodes
+above the outlet node (the depth mode's factor per cell upstream), and the prediction of modes.py for the
+same weighting (linearized), and exp(-L / lam_h).
+Methods: two-fit-split (the build: S_bar, psi_h of h / (kappa S)); trial sbar.K; trial sbar (exact lengths);
+trial modal. Each trial is started from the build's solution (a start exactly at the bank top does not
+converge with the trial's lengths: step 2). Also two-split (psi_h 1/2) and the divided channel (fit 10/3,
+no floor).
+Run: PYTHONPATH=../../src:../../tests:../analysis-two-flow python reach_check.py
+
+H 0.4274 m, b 15.038 m
+
+y 0.003 m over the banks, L 20 m: lam_h 10.47 m, exp(-L/lam_h) 0.148
+  div fit        d at outlet node -6.806e-03 | ratios upstream [ 0.495  0.273 -0.141 -0.266 -0.248] | predicted nan
+  two-split 1/2  d at outlet node 1.368e-02 | ratios upstream [-0.163  0.192  0.046  0.019  0.018] | predicted 0.018
+  two-fit-split  d at outlet node -2.037e-03 | ratios upstream [0.195 0.071 0.048 0.047 0.047] | predicted 0.0466
+  T sbar.K       d at outlet node -2.037e-03 | ratios upstream [0.212 0.101 0.08  0.077 0.077] | predicted 0.0772
+  T sbar         d at outlet node -2.037e-03 | ratios upstream [0.243 0.163 0.147 0.144 0.144] | predicted 0.144
+  T modal        d at outlet node -2.036e-03 | ratios upstream [0.242 0.165 0.151 0.148 0.148] | predicted 0.148
+
+y 0.003 m over the banks, L 100 m: lam_h 10.47 m, exp(-L/lam_h) 7.12e-05
+  div fit        d at outlet node 3.445e-02 | ratios upstream [-0.739 -0.013 -0.446 -0.423 -0.433] | predicted nan
+  two-split 1/2  d at outlet node 5.298e-02 | ratios upstream [-0.554 -0.16  -0.991 -0.302 -0.746] | predicted -0.659
+  two-fit-split  d at outlet node 3.347e-02 | ratios upstream [-0.548 -0.011 -0.344 -0.333 -0.337] | predicted -0.336
+  T sbar.K       d at outlet node 3.340e-02 | ratios upstream [-0.395  0.025 -0.144 -0.149 -0.149] | predicted -0.149
+  T sbar         d at outlet node 3.337e-02 | ratios upstream [-0.319  0.078 -0.001 -0.002 -0.002] | predicted -0.00188
+  T modal        d at outlet node 3.579e-02 | ratios upstream [-2.900e-01  7.693e-02 -2.883e-04  7.117e-05  7.115e-05] | predicted 7.12e-05
+
+y 0.010 m over the banks, L 20 m: lam_h 3.92 m, exp(-L/lam_h) 0.00608
+  div fit        FAILED the flow solve did not converge in 200 iterations (stability
+  two-split 1/2  d at outlet node 1.254e-02 | ratios upstream [-0.297 -0.69  -0.607 -0.687 -0.644] | predicted -0.666
+  two-fit-split  d at outlet node -5.268e-03 | ratios upstream [-0.593 -0.527 -0.614 -0.576 -0.602] | predicted -0.594
+  T sbar.K       d at outlet node -5.275e-03 | ratios upstream [-0.445 -0.413 -0.456 -0.442 -0.449] | predicted -0.447
+  T sbar         d at outlet node -5.285e-03 | ratios upstream [-0.111 -0.114 -0.115 -0.115 -0.115] | predicted -0.115
+  T modal        d at outlet node -5.069e-03 | ratios upstream [0.021 0.006 0.006 0.006 0.006] | predicted 0.00608
+
+y 0.010 m over the banks, L 100 m: lam_h 3.92 m, exp(-L/lam_h) 8.34e-12
+  div fit        d at outlet node 3.343e-02 | ratios upstream [-0.646 -0.227 -0.729 -0.662 -0.719] | predicted nan
+  two-split 1/2  d at outlet node 5.349e-02 | ratios upstream [-0.442 -0.41  -0.991 -0.775 -0.974] | predicted -0.964
+  two-fit-split  d at outlet node 3.265e-02 | ratios upstream [-0.395 -0.296 -0.539 -0.523 -0.537] | predicted -0.534
+  T sbar.K       d at outlet node 3.237e-02 | ratios upstream [-0.133 -0.177 -0.18  -0.18  -0.18 ] | predicted -0.18
+  T sbar         FAILED trial did not converge
+  T modal        FAILED trial did not converge
+
+y 0.030 m over the banks, L 20 m: lam_h 5.226 m, exp(-L/lam_h) 0.0218
+  div fit        FAILED the flow solve did not converge in 200 iterations (stability
+  two-split 1/2  d at outlet node 1.150e-02 | ratios upstream [-0.118 -0.524 -0.433 -0.476 -0.457] | predicted -0.463
+  two-fit-split  d at outlet node -1.044e-02 | ratios upstream [-1.005 -0.118 -0.469 -0.396 -0.427] | predicted -0.418
+  T sbar.K       d at outlet node -1.093e-02 | ratios upstream [-0.715 -0.098 -0.3   -0.271 -0.279] | predicted -0.277
+  T sbar         d at outlet node -1.098e-02 | ratios upstream [-0.218 -0.066 -0.098 -0.096 -0.096] | predicted -0.0965
+  T modal        d at outlet node -7.489e-03 | ratios upstream [0.026 0.021 0.022 0.022 0.022] | predicted 0.0218
+
+y 0.030 m over the banks, L 100 m: lam_h 5.226 m, exp(-L/lam_h) 4.89e-09
+  div fit        d at outlet node 3.408e-02 | ratios upstream [-0.314 -1.032 -0.557 -0.903 -0.646] | predicted nan
+  two-split 1/2  d at outlet node 5.851e-02 | ratios upstream [-0.177 -1.577 -0.565 -1.49  -0.613] | predicted -0.991
+  two-fit-split  d at outlet node 3.330e-02 | ratios upstream [-0.213 -0.72  -0.484 -0.617 -0.542] | predicted -0.569
+  T sbar.K       d at outlet node 3.246e-02 | ratios upstream [-0.049 -0.152 -0.145 -0.146 -0.146] | predicted -0.146
+  T sbar         d at outlet node 3.236e-02 | ratios upstream [ 0.007 -0.059 -0.059 -0.059 -0.059] | predicted -0.0591
+  T modal        d at outlet node 4.005e-02 | ratios upstream [3.527e-02 1.652e-04 5.234e-09 0.000e+00       nan] | predicted 4.89e-09
+
+y 0.100 m over the banks, L 20 m: lam_h 12.56 m, exp(-L/lam_h) 0.203
+  div fit        d at outlet node 1.852e-02 | ratios upstream [ 0.116 -0.128 -0.173 -0.167 -0.168] | predicted nan
+  two-split 1/2  d at outlet node 1.408e-02 | ratios upstream [0.227 0.137 0.111 0.107 0.106] | predicted 0.106
+  two-fit-split  d at outlet node -1.054e-03 | ratios upstream [0.114 0.123 0.124 0.124 0.124] | predicted 0.124
+  T sbar.K       d at outlet node -1.076e-03 | ratios upstream [0.162 0.169 0.17  0.17  0.17 ] | predicted 0.17
+  T sbar         d at outlet node -1.081e-03 | ratios upstream [0.185 0.19  0.191 0.191 0.191] | predicted 0.191
+  T modal        d at outlet node -1.015e-03 | ratios upstream [0.198 0.202 0.203 0.203 0.203] | predicted 0.203
+
+y 0.100 m over the banks, L 100 m: lam_h 12.56 m, exp(-L/lam_h) 0.000349
+  div fit        d at outlet node 4.459e-02 | ratios upstream [-0.158 -0.548 -0.413 -0.474 -0.447] | predicted nan
+  two-split 1/2  d at outlet node 7.114e-02 | ratios upstream [-0.1   -0.814 -0.541 -0.711 -0.601] | predicted -0.643
+  two-fit-split  d at outlet node 4.007e-02 | ratios upstream [-0.134 -0.435 -0.353 -0.384 -0.373] | predicted -0.376
+  T sbar.K       d at outlet node 3.924e-02 | ratios upstream [-0.008 -0.071 -0.071 -0.071 -0.071] | predicted -0.0709
+  T sbar         d at outlet node 3.916e-02 | ratios upstream [ 0.018 -0.022 -0.023 -0.023 -0.023] | predicted -0.0229
+  T modal        d at outlet node 4.364e-02 | ratios upstream [0.031 0.    0.    0.    0.   ] | predicted 0.000349
