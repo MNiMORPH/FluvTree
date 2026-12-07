@@ -131,3 +131,53 @@ plain and rough with Debord; the two-flow solve on two of them) is
    a time as the water rose, which put 16 corners into the floodplain's load against depth. Now the 16
    points lie over the wet part alone: within 4e-8 of the direct mean at every depth tried. (Conveyance
    was always closed form: within 3e-10 of the direct mean.)
+
+## 5. Tests (`tests/test_floodplain_relief.py`, 15; suite 723 passed, 708 before)
+
+Each reads the quantity the mechanism changes, and each was shown to fail with its mechanism broken
+(`bites.py`, output `bites_output.txt`; the solver file restored byte for byte after each):
+
+| Test | What it reads | Broken by | Result broken |
+|---|---|---|---|
+| relief 0 bit-identical to 4143c3c | arrays from a checkout of 4143c3c (`make_golden.py`): gravel start and 2 yr; `solve_flow` on F_backwater, divided and two flows | `_face_log_floor` 1e-12 to 1.1e-12 | fails |
+| conveyance and load against a direct mean over the bands | `_flow`'s K_f and `_section`'s Q_f against 100,000 bands (sand, relief 0.5 m), within 1e-6; K_f as up^(8/3) at the onset | the old 16 points over the whole range | fails (0 against 3.0e-9 at 1 mm over the lowest band) |
+| law face equals cells, uniform reach | face Q_c and Q_f over cell Q_c and Q_f (sand, relief 0.1 and 0.5 m, water 0.5 m over the banks), within 1e-11 | the face applies the flat floodplain's law | fails |
+| Jacobian with relief | every block against central differences (sand, relief 0.5 m, uneven state), within 2e-3 of the block | the face's partial in the depth dropped | fails |
+| start at the width law's balance | k_w W over k_n N, and S_f over the bed slope, within 1e-9 (gravel, 0.1 and 0.3 m); held width S_f over S_0 | the start at the rectangular depth | fails (0.0743) |
+| scaled equals plain | every key of the section and the face depth, within 1e-13 (relief 0.2 m, rough floodplain, with and without Debord) | the scaled ratios without relief | fails |
+| two-flow rows' Jacobian | against differences, within 1e-6 (F_banks_fall plain, F_backwater rough with Debord; relief 0.2 m) | dg2 halved | fails |
+| two flows in normal flow split by conveyance | share = K_f / K_t within 1e-12, one friction slope, depths of the divided channel (F_uniform_mild, relief 0.2 m, rough with Debord) | `_geometry_two` without relief | fails (0.0073) |
+| a run with relief takes its steps | five steps of 0.01 yr through the default face, each conserving bed material | the face's refusal restored | NotImplementedError |
+
+## 6. Measurements against relief 0
+
+### 6.1 The Beaver junction: does relief remove the bank-top false control? (`beaver_relief.py`, output `beaver_relief_output.txt`)
+
+The Y of `analysis-whitewater-junctions/ybw_flow_diag.py` with its arguments (93.63 0.00088 5.93 0.00238
+0.00096 up), its state built as there and handed over with `resume=True`, so that beds, banks and widths are
+the same at every relief. The Beaver Creek node at the junction (node 9): b 15.0 m, bank 0.427 m, valley
+500 m, Q 5.93 m3/s; the channel's critical depth lies 0.1757 m under the bank top.
+
+Measured: the local minima of the divided section's specific energy (all of the velocity head with its
+coefficient, the solver's form) between 0.3 m under and 0.4 m over the bank top, in steps of 0.1 mm:
+
+| Relief | Minima of E (depth over the bank top) | dE/dh < 0 over |
+|---|---|---|
+| 0 | -0.1761 m (E 0.37687 m) and **+0.0193 m (E 0.47147 m)** | -0.300 to -0.176, and **+0.0063 to +0.0193 m** |
+| 0.02 m | -0.1761 m (E 0.37687 m) | -0.300 to -0.176 |
+| 0.05 m | -0.1761 m | -0.300 to -0.176 |
+| 0.10 m | -0.1761 m | -0.300 to -0.176 |
+| 0.20 m | **-0.1210 m (E 0.35069 m)** | -0.300 to -0.121 |
+
+dE/dh at 1 cm over the bank top: -0.111 (no relief), 0.122 (0.02 m), 0.390 (0.05 m), 0.740 (0.10 m),
+0.955 (0.20 m). The flow solve on the Y converges by all three methods at every relief; at node 9 no part is
+supercritical and the floor acts nowhere, at relief 0 as at the others (criticality is now judged part by
+part). Node 9's depth over the bank top, divided method: +0.0097 m (0), +0.0074 (0.02), 0.0000 (0.05),
+-0.0153 (0.10), -0.0511 m (0.20); two flows: +0.0090, +0.0063, -0.0019, -0.0190, -0.0602 m.
+
+Reading (hypothesis): a relief of 0.02 m, 5 % of this bank, already removes the second minimum, the false
+control of the divided method just over the banks, and leaves the channel's own critical depth where it is.
+A relief larger than the distance from the bank top down to the channel's critical depth (0.2 m > 0.176 m
+here) puts floodplain bands into the range where the channel's flow is near critical: then the section's
+least specific energy itself moves up (by 5.5 cm here). There is then one minimum, not two, but it is not
+the channel's.
