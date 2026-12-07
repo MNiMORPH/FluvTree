@@ -102,6 +102,12 @@ and in git; nothing lives only in the conversation.
   (= 1 - Fr_bf^2). So the principled form carries the channel-floodplain split as a STATE (two
   flows sharing a water surface, each with its own energy equation, plus a lateral exchange): an
   extra unknown per node. Put to AW as a choice with its cost before building.
+  AW: wait for the literature report for the two-flow form; meanwhile split the Froude numbers.
+  BUILT: criticality per part (`_froude_parts`; the flag, warnings, solve_flow outputs
+  froude_channel, froude_floodplain, froude = the greater); energy equation UNCHANGED; suite 682
+  passed; tests/test_subsection_criticality.py (bank-top node flagged by the old criterion, shown to
+  fail with it; a round-off bug of mine in the floodplain discharge, caught by 4 suite tests, fixed,
+  with a test shown to bite). Beaver junction rerun: no node supercritical; node 9 Froude 0.41.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
