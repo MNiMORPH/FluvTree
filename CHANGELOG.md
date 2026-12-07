@@ -6,7 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `StreamPower(K=...)` and the n = 1 sweep (`fluvtree.solvers.advection`) take
+  erodibility per node: a scalar, one value or node array per segment, or a
+  function of `x`, the forms `uplift` takes. `StreamPower.K` may be reset
+  between steps, so that K can follow the rock at each node's elevation.
+
 ### Changed
+- The n = 1 stream-power sweep solves each reach as one bidiagonal system
+  (`scipy.linalg.solve_banded`) in place of a loop over nodes in Python: the
+  same equations, results equal to 1e-12 m, about six times faster on a
+  665-node reach.
 - `EvolvingChannelSolver(max_parts=100)`: a step that has been taken in that
   many parts and is not done stops with the new `StepStalledError`
   (`fluvtree.solvers.evolving_channel`), which says how far it came, the
