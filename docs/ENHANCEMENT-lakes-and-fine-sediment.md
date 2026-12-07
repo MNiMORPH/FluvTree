@@ -13,7 +13,44 @@ material only (gravel or sand), so at present a lake is a place where the bed-ma
 happens.
 
 The same accounting is wanted for a second problem, raised earlier by AW: fine sediment that fills in during rapid
-aggradation. (AW to point to that earlier work so that it is linked here.)
+aggradation. (AW to point to that earlier work so that it is linked here.) One record of it is the Whitewater River,
+below.
+
+## Evidence: the Whitewater's floodplains rose while its channels cut down (2026-12-07)
+
+AW asked for this note after the evolving channel was set up on the sand-bed lower Whitewater (the September example,
+`examples/whitewater/`, rebuilt for this solver). The record is Happ's valley transects, resurveyed in 1939, 1964 and
+1994 (Wood, 2023, MS thesis, conservancy.umn.edu/handle/11299/259610; Wood et al., 2025, Scientific Data). Read from
+the working copy `~/Dropbox/Papers/InProgress/WhitewaterHapp/GIS/WW_sedimentation_surveys.gpkg` (2024-05-28; the
+published DRUM version may differ). Per transect, the bed is the lowest point and the floodplain the median station
+elevation over the stations both surveys share (both definitions mine, not AW's):
+
+| interval | transects | bed, median [cm/yr] | floodplain, median [cm/yr] | both rising | bed down, floodplain up |
+|---|---|---|---|---|---|
+| 1939-1964, all | 53 | -0.39 | +0.32 | 18 | 16 |
+| 1939-1964, main stem | 13 | +1.28 | +0.95 | 10 | - |
+| 1964-1994, all | 94 | -0.20 | +0.35 | 27 | 41 |
+| 1964-1994, main stem | 13 | -2.33 | +0.72 | 5 | - |
+
+Before 1964 the main stem's bed and floodplain rose together; after it, floodplains kept rising almost everywhere
+while most beds cut down. The legacy sediment on those floodplains is fine (Wood, 2023).
+
+**What the evolving channel does with bed material alone.** One reach at a time (8 Pa banks, `k_w` 3.149e-7,
+`k_n` 1e-3), the head supply doubled for 100 yr: the floodplain rises at 55 to 80 % of the thalweg's rate, for `Xi`
+of 0.00404, 0.0398 and 0.4 alike (cat 17 at 0.00404: thalweg +1.92 m, floodplain +1.47 m in 80 yr), because overbank
+flow carries sand onto it. So the first pattern is within reach. The second is not, as I read the code (not tested):
+a cell divides its net gain or loss of bed material between channel and floodplain by capacity, so a cell that loses
+bed material loses it from its floodplain too; only the exchange moves bed material from channel to floodplain, and
+only where the flow is deeper than the banks. A floodplain that rises over an incising channel needs material
+outside the bed-material budget: item 2 and item 5 below.
+
+**A stand-in exists now.** The segment field `floodplain_source` (`network.set_floodplain_source`) raises the
+floodplain at a given rate, counted as bed material in the budget. At the junction at Elba (cats 6, 14, 16), 1 cm/yr
+(about Happ's main-stem rate) took the run through its first 20 yr with no channel erased or cut, against 12 erased
+or cut in 110 yr without it; 4 cm/yr did not prevent one in year 2. Where the start is far from equilibrium the
+heads in a trunk's backwater fill at 0.95 to 1.06 m/yr, which no realistic rate of overbank fines matches; where
+aggradation runs at centimeters a year, the banks it builds keep a channel open. Logs: `reach_runs/J_*fp*.log` in
+the session scratchpad (not kept).
 
 ## What it needs
 
