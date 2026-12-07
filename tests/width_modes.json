@@ -106,6 +106,9 @@
 "dynamic",
 "fixed"
 ],
+"test_depth_weight.py::test_a_fitted_weight_carries_the_splits_weight": [
+"dynamic"
+],
 "test_depth_weight.py::test_at_one_half_the_coupled_rows_are_the_rows_as_built": [
 "dynamic"
 ],
@@ -269,6 +272,12 @@
 "dynamic"
 ],
 "test_depth_weight.py::test_the_split_does_not_alternate_below_a_step_of_the_valley_with_the_modal_weight": [
+"fixed"
+],
+"test_depth_weight.py::test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weight[100.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weight[200.0]": [
 "fixed"
 ],
 "test_discharge_each_step.py::test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on": [

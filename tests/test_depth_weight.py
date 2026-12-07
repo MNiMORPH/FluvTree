@@ -474,3 +474,28 @@ def test_the_light_y_evolves_three_years_from_normal_flow():
     # the creek's floodplain share does not alternate node to node at nodes 5-8
     steps = np.sign(np.diff(phi[5:9]))
     assert np.sum(steps[1:] != steps[:-1]) <= 1
+
+
+# ---------------------------------------------------------------------------------------------------
+# Step 5 (decision 4): a fitted weight with two flows always carries the split's weight; the mirror is gone
+
+
+def test_a_fitted_weight_carries_the_splits_weight():
+    net, s, h, sig = _perturbed_y()
+    s._friction_fit = 10.0 / 3.0
+    G0 = s._energy_rows_two(s.z_t, s.z_f, h, sig, s.b)[0]
+    s.split_weight = "fitted"
+    assert np.array_equal(G0, s._energy_rows_two(s.z_t, s.z_f, h, sig, s.b)[0])
+
+
+@pytest.mark.parametrize("dx", [100.0, 200.0])
+def test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weight(dx):
+    # F_banks_fall: with the floodplain's weight mirrored the share alternated along the reach (7 and 14
+    # sign changes, fixed_cases.out); with the split's weight it does not. Alternation as in
+    # fixed_cases.py: interior sign changes of successive differences both larger than 1e-6.
+    s, x = T._case("F_banks_fall", dx)
+    s.flow_parts = "two"
+    phi = s.solve_flow(stability_floor=None, store=False)["floodplain_share"]
+    d = np.diff(phi)
+    flip = (d[:-1] * d[1:] < 0) & (np.abs(d[:-1]) > 1e-6) & (np.abs(d[1:]) > 1e-6)
+    assert not flip.any()
