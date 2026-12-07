@@ -211,3 +211,51 @@ weight wherever that weight is >= 1/2.
    from the normal-depth start in 4 iterations but not from 1.3 x: Newton dries the lower floodplain
    (y = 0 at node 200 by iteration 2), floors the in-bank channel there, and its step grows to 1e7
    (Jacobian near singular) after 8 iterations. Not diagnosed further.
+
+## Merged with feature/dynamic-width at dd0ab8a (2026-12-07, later)
+Since dc8a5ab two flows had taken on floodplain relief, the split weight (`split_weight="fitted"`),
+the level junction and a per-part Froude fade (`_felt_two`), and the scaled form
+(`_parts_two_scaled`). The merge commit (0e5defa) says how each of its six conflicts was resolved.
+Each combination with the floor per part, as now built:
+- LEVEL JUNCTION AND THE LEVEL AT BASE LEVEL: built. `_felt_two(..., floor)` lowers the felt channel
+  level by the node's own channel floor at the felt depth hv and Q_c (`_floor_felt_two`), with its
+  derivative in the depth below, as the divided channel lowers the level's energy by the node's D.
+  Tests: in bank equal to the divided level junction with its floor to 1e-9 m (harness Y, sup/sub/sup
+  and sub/sub/sup, fit and none; measured 2.5e-12 and 6.8e-11 m without the fit, the floor acting on
+  20 and 10 nodes); the rows' Jacobian against central differences with the floor acting in the
+  felt section (harness and over-bank band states, light Y raised; fade 0 and 0.3; both forms).
+- SCALED FORM: built. Both forms now report dQf_dh, dQf_ds, and one helper (`_floor_parts_two`)
+  floors either form's parts. Checked first: the scaled levels are h + Q_p^2 / (2 g A_p^2) to 4e-16.
+  Tests: scaled and plain solves with the floor equal to 1e-10 m (F_break, F_backwater, 100 m; fit
+  and none; measured 1.0e-13 m on F_break), and the scaled Jacobian with the floor acting.
+- RELIEF: refused with the floor (ValueError naming relief). The floodplain with relief is not a
+  rectangle: its surface width is W dy/dh and its area W y(h), so n_f = 1 - Q_f^2 T / (g A^3) holds but
+  the closed form of `_floor_part_rect` does not. A numeric floodplain floor (as the fitted channel's)
+  would carry it; not built.
+- SPLIT WEIGHT: refused with the floor (ValueError naming split_weight). Under it both rows take the
+  split's weight 1 - psi_s on the upper node plus the mean-slope term kb (S_bar(j) - S_bar(down)),
+  which couples the parts' friction; the floor's n_p (one part, its own weight) is not derived for
+  that. Without the floor nothing changed (test).
+After the merge, defaults unchanged: default-run hash (hash_default.py, extended to two flows
+without the floor under the level junction, the scaled form and the split weight; .out) equal at
+dd0ab8a and on the merge: divided f5f6f037..., two flows 074bacd6.... Full suite on the merge
+(`python tests/run_tests.py -j 3`): "all: 875 passed, 0 failed, 0 skipped or expected to fail, in
+657 s".
+Bites (bite_merge.py, .out): each new test fails under its fault, except the felt floor's
+derivative on the in-bank harness band at fade 0, where the felt level does not move with the depth
+below (critical energy of a fixed Q_c); at fade 0.3 and over the banks it bites.
+
+### How the floodplain row at 1/2 folds into the approved depth-weight build (proposal, not built)
+AW approved a build that removes the mirror when the split weight is on and holds the weights lagged
+per solve. A weight held through a solve is independent of the state, so for each row's own weight
+w_p: n_p = 1 - Fr_p^2 + (w_p - 1/2) L s_p = 1 - Q_p^2 c_p(h) with c_p of the depth alone, D_p and the
+exact dD/dQ as built, with the lagged w_p in place of psi(h) in `_floor_c_channel` (simpler: no
+psi(h) inside the scan) and the closed form wherever w_p = 1/2. The 1/2 row was needed only because
+the mirrored weight was below 1/2: then D_f jumps at the onset by (w_p - 1/2) L sigma^2 and a stiff
+mode is amplified by -(1 - w_p) / w_p. Proposal: with the depth-weight build, (1) drop
+`_floor_floodplain_half`; (2) each part's floor takes its own row's lagged weight where that weight
+is at least 1/2, and the row's weight is held at no less than 1/2 under the floor (the one condition
+the floor's derivation needs; at or above 1/2 the friction term is stabilizing and vanishes with K_f
+as n_f -> +infinity at Q_f held); (3) the mean-slope term of the split weight is the open piece: it
+couples the parts' friction and would need the 2 x 2 step (M, R of the derivation above) rather than
+a per-part n before the floor is allowed with it.
