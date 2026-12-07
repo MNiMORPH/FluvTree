@@ -2650,6 +2650,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             Gc, Gf = np.zeros(n), np.zeros(n)
             Gc[i] = lc[i] - lc[dn] - L[i] * fr(s["Sc2"])
             np.add.at(Gf, dn, w * (lf[i] - lf[dn] - L[i] * fr(s["Sf2"])))
+        if self._modal_on():                   # the modal depth weight, held (``depth_weight``)
+            fc, ff = self._modal_friction(self._held_Psi(), s["Sc2"], s["Sf2"], i, dn)
+            Gc, Gf = np.zeros(n), np.zeros(n)
+            Gc[i] = lc[i] - lc[dn] - L[i] * fc
+            np.add.at(Gf, dn, w * (lf[i] - lf[dn] - L[i] * ff))
         Q_above = np.zeros(n)
         np.add.at(Q_above, dn, Q[i])
         top = np.flatnonzero((Q_above == 0) & (Q > 0))
@@ -3295,6 +3300,58 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         P[:, 1, 1] = np.where(bad, 0.0, -e1 * d0 / dens)
         return lam_h, lam_s, P
 
+    def _modal_on(self):
+        """Whether the two-flow rows take the modal depth weight: ``flow_parts="two"``,
+        ``depth_weight="modal"`` and a fitted friction weight."""
+        return (self.flow_parts == "two" and self.depth_weight == "modal"
+                and self._friction_fit is not None)
+
+    def _modal_weights(self, h, sig, H, b):
+        """The modal weights of every reach (by the solver's inner nodes, the
+        reach below each) at the state ``(h, sig)``, bank heights ``H`` and
+        widths ``b``: psi_h, psi_s and the 2 x 2 matrix
+
+            Psi = (1 - psi_s) I + (psi_h + psi_s - 1) (P_h(up) + P_h(down)) / 2 ,
+
+        psi_h = psi(rho_h) of the depth mode's lengths, psi_s = psi(rho_s) of
+        the split mode's, each rho the harmonic mean of the reach's two ends'
+        lengths over its length (:meth:`_split_pair`). The depth mode's length
+        is lam_h (10/3) / kappa, kappa = ``_friction_fit``: at 10/3 the
+        eigenvalue itself, and in bank, for any kappa, the divided channel's
+        fitted length (``_fit_length = "exact"``)."""
+        Q, B = self._Qn, self._Bn
+        p = self._parts_two(h, sig, np.maximum(H, 0.0), b, Q, B)
+        lam_h, lam_s, P = self._modes_two(p)
+        lam_h = lam_h * (10.0 / 3.0) / self._friction_fit
+        i, L = self._inn, self._Ldown
+        dn = self._down[i]
+        psi_h = self._split_pair(lam_h[i], lam_h[dn], L[i])[0]
+        psi_s = self._split_pair(lam_s[i], lam_s[dn], L[i])[0]
+        Psi = (psi_h + psi_s - 1.0)[:, None, None] * 0.5 * (P[i] + P[dn])
+        Psi[:, 0, 0] += 1.0 - psi_s
+        Psi[:, 1, 1] += 1.0 - psi_s
+        return psi_h, psi_s, Psi
+
+    def _held_Psi(self):
+        """The modal weights held for the solve under way (``_Psi_held``, set
+        by the solve from its state; :meth:`_modal_weights`)."""
+        Psi = getattr(self, "_Psi_held", None)
+        if Psi is None or np.shape(Psi) != (self._inn.size, 2, 2):
+            raise RuntimeError('the modal depth weight is held through a solve: set _Psi_held '
+                               '(_modal_weights) before the rows are asked for')
+        return Psi
+
+    @staticmethod
+    def _modal_friction(Psi, Sc, Sf, i, dn):
+        """Each part's friction term of the reaches below nodes ``i`` with the
+        held weights ``Psi``: (Psi S(up) + (I - Psi) S(down)) of S = (S_c,
+        S_f), the channel's and the floodplain's. Summed so that at Psi = I/2
+        each is the trapezoid, to the bit."""
+        P00, P01, P10, P11 = Psi[:, 0, 0], Psi[:, 0, 1], Psi[:, 1, 0], Psi[:, 1, 1]
+        fc = ((P00 * Sc[i] + P01 * Sf[i]) + (1.0 - P00) * Sc[dn]) - P01 * Sf[dn]
+        ff = ((P11 * Sf[i] + P10 * Sc[i]) + (1.0 - P11) * Sf[dn]) - P10 * Sc[dn]
+        return fc, ff
+
     def _geometry_two(self, h, Hp, b, B):
         """The channel's conveyance ``K_c``, the floodplain's ``K_f``, and the
         square of the floodplain's velocity per unit of sigma,
@@ -3431,6 +3488,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                              'stability_floor=None')
         if self.split_weight not in (None, "fitted"):
             raise ValueError('split_weight must be None or "fitted"')
+        if self.depth_weight not in (None, "modal"):
+            raise ValueError('depth_weight must be None or "modal"')
 
     def _sigma_dcm(self, h, H, b):
         """sigma of the divided-channel split at the depths ``h``: the root of
@@ -3497,6 +3556,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             Gc, Gf = np.zeros(n), np.zeros(n)
             Gc[i] = Lc[i] - Lc[dn] - L[i] * fr(p["Sc"])
             np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * fr(p["Sf"])))
+        md = self._modal_on()
+        if md:     # the modal depth weight (``depth_weight``), held: the two rows again
+            Psi = self._held_Psi()
+            fc, ff = self._modal_friction(Psi, p["Sc"], p["Sf"], i, dn)
+            Gc, Gf = np.zeros(n), np.zeros(n)
+            Gc[i] = Lc[i] - Lc[dn] - L[i] * fc
+            np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * ff))
         # where no water arrives from above (a head), the parts have one
         # friction slope: the divided channel's split
         Q_above = np.zeros(n)

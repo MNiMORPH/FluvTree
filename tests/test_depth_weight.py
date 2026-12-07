@@ -104,3 +104,93 @@ def test_the_depth_projector_is_a_projector_onto_the_depth_mode(name):
             e = N @ v
             want = e if keep else 0.0 * e
             assert np.abs(Pk @ e - want).max() < 1e-12 * scale * np.abs(e).max()
+
+
+# ---------------------------------------------------------------------------------------------------
+# Step 2: the weights of a reach from a held state, and the rows with them
+
+
+def _modal(s, fit=10.0 / 3.0):
+    s.depth_weight = "modal"
+    s._friction_fit = fit
+    return s
+
+
+def _perturbed_y():
+    net, s = T._beaver_y("two")
+    k = np.arange(s._n)
+    h = s.h * (1.0 + 0.05 * np.sin(k + 0.5))
+    sig = s._sigma_dcm(h, s.z_f - s.z_t, s.b) * (1.0 + 0.1 * np.cos(k))
+    return net, s, h, sig
+
+
+def test_at_one_half_the_flow_rows_are_the_rows_as_built():
+    net, s, h, sig = _perturbed_y()
+    G0 = s._energy_rows_two(s.z_t, s.z_f, h, sig, s.b)[0]
+    _modal(s)
+    s._Psi_held = np.broadcast_to(0.5 * np.eye(2), (s._inn.size, 2, 2)).copy()
+    G1 = s._energy_rows_two(s.z_t, s.z_f, h, sig, s.b)[0]
+    assert np.array_equal(G0, G1)
+    s._Psi_held = s._modal_weights(h, sig, s.z_f - s.z_t, s.b)[2]
+    assert not np.array_equal(G0, s._energy_rows_two(s.z_t, s.z_f, h, sig, s.b)[0])
+
+
+def test_at_one_half_the_coupled_rows_are_the_rows_as_built():
+    net, s, h, sig = _perturbed_y()
+    n, dt = s._n, 3.15576e5
+    s._closed = (s.z_f - s.z_t) <= 0
+    s._closed_fixed = s._closed.copy()
+    s._sig_now = sig
+    old = (s.z_t, s.z_f, s.b)
+
+    def energy():
+        return s._reduced(s.z_t.copy(), s.z_f.copy(), h, s.b.copy(), old, dt, False)[0][2 * n:]
+    G0 = energy()
+    _modal(s)
+    s._Psi_held = np.broadcast_to(0.5 * np.eye(2), (s._inn.size, 2, 2)).copy()
+    assert np.array_equal(G0, energy())
+    s._Psi_held = s._modal_weights(h, sig, s.z_f - s.z_t, s.b)[2]
+    assert not np.array_equal(G0, energy())
+
+
+def _uniform_reach(name, y, n=6, dx=50.0):
+    """A uniform two-flow reach of a section of SECTIONS, normal flow y over the banks."""
+    s0, H, b, Bv, S0 = SECTIONS[name]()
+    x = np.arange(n) * dx
+    zt = S0 * (x[-1] + dx - x)
+    one = lambda v: np.array([float(v)])
+    g = s0._geometry_two(one(H + y), one(H), one(b), one(Bv))
+    Q = float((g["K_c"][0] + g["K_f"][0]) * np.sqrt(S0))
+    nw = build_network([[]], [[]], x=[x], z=[zt + H], Q=[np.full(n, Q)], B=[np.full(n, Bv)], x_bl=x[-1] + dx,
+                       z_bl=H, Q_s_0=1.0)
+    nw.set_segment_field(0, "b_engineered", np.full(n, b))
+    nw.set_segment_field(0, "thalweg", zt)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = EvolvingChannelSolver(nw, s0.closure, Xi=0.1, width="fixed", g=s0.g,
+                                  floodplain_interaction=s0.floodplain_interaction,
+                                  water_level="normal", flow_parts="two")
+    h = np.full(n, H + y)
+    return s, h, np.full(n, np.sqrt(S0))
+
+
+@pytest.mark.parametrize("name", list(SECTIONS))
+@pytest.mark.parametrize("y", [0.003, 0.03, 0.3])
+def test_on_a_uniform_reach_each_mode_takes_its_own_weight(name, y):
+    """Where both ends have one state, Psi = (N V) diag(psi_h, 1 - psi_s) (N V)^-1: the depth mode's slopes
+    take psi_h on the upper node, the split mode's 1 - psi_s."""
+    s, h, sig = _uniform_reach(name, y)
+    _modal(s)
+    psi_h, psi_s, Psi = s._modal_weights(h, sig, s.z_f - s.z_t, s.b)
+    p = s._parts_two(h, sig, s.z_f - s.z_t, s.b, s._Qn, s._Bn)
+    lam_h, lam_s, P = s._modes_two(p)
+    M = np.array([[p["dlc_dh"][0], p["dlc_ds"][0]], [p["dlf_dh"][0], p["dlf_ds"][0]]])
+    N = np.array([[p["dSc_dh"][0], p["dSc_ds"][0]], [0.0, p["dSf_ds"][0]]])
+    for l, want in ((lam_h[0], psi_h), (-lam_s[0], 1.0 - psi_s)):
+        e = N @ np.linalg.svd(l * N + M)[2][-1]
+        for k in range(s._inn.size):
+            assert np.abs(Psi[k] @ e - want[k] * e).max() < 1e-12 * np.abs(e).max()
+    # and the weights are the fitted psi of the lengths over the cell (the eigenvalue at kappa 10/3)
+    from fluvtree.solvers.evolving_channel import _fitted_psi
+    assert np.allclose(psi_h, _fitted_psi(lam_h[0] / 50.0)[0], rtol=0, atol=1e-14)
+    assert np.allclose(psi_s, _fitted_psi(lam_s[0] / 50.0)[0], rtol=0, atol=1e-14)
