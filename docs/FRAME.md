@@ -46,6 +46,10 @@ and in git; nothing lives only in the conversation.
   agent's bar function. WHEN EACH REPORTS: check the folder's size, commit (raw .sww ignored), add
   a short section to the design note, relay to AW briefly as the agent's analysis. AW's aim: a
   WIDTH CLOSURE FOR THREADS from where the fluxes balance.
+- ALSO OUT: Opus agent a28184fec914d3d0f, writing
+  `docs/analysis-aggradation-observations/FIELD-REPEAT-TOPOGRAPHY.md` (AW: repeat topography on
+  field braided rivers, New Zealand first; thread geometry, where change happens, open DEM
+  series; NO downloads). THREE AGENTS OUT IN ALL (two bar-field, this one).
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
