@@ -57,6 +57,13 @@ from fluvtree.closures.base import TransportClosure
 from fluvtree.solvers.base import LongProfileSolver
 from fluvtree.valley import RectangularValley
 
+#: Largest step ratio dt_n / dt_(n-1) taken by BDF2: variable-step BDF2 is zero-stable
+#: for ratios up to 1 + sqrt(2) (Soderlind, Fekete and Farago, 2018, arXiv:1804.04553,
+#: Sect. 4: the extraneous root r**2 / (1 + 2 r) stays <= 1; they give it as the
+#: classical bound of Hairer, Norsett and Wanner, 1993, pp. 405-406). A longer step
+#: is taken as backward Euler, which restarts BDF2.
+MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
+
 
 class DiffusionSolver(LongProfileSolver):
     """
@@ -823,7 +830,9 @@ class DiffusionSolver(LongProfileSolver):
         has no prior state to reach back to. The two-level history persists across
         ``evolve`` calls, so BDF2 engages from the second step onward even when the
         scheduler advances one step at a time; variable steps are exact (the weights
-        use ``omega = dt / dt_prev``).
+        use ``omega = dt / dt_prev``). A step more than ``1 + sqrt(2)`` times the one
+        before it (``MAX_BDF2_STEP_RATIO``, the zero-stability limit of variable-step
+        BDF2) is taken as backward Euler, and BDF2 resumes after it.
 
         BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
         whose outflow has shut off still moves by the extrapolated history term. A
@@ -889,6 +898,10 @@ class DiffusionSolver(LongProfileSolver):
                              "floor or the tapered floor (floor_scale)")
         newton_only = iteration == "newton"
         for _ in range(int(nt)):
+            if self._zold2 is not None and dt / self._dt_prev > MAX_BDF2_STEP_RATIO:
+                # variable-step BDF2 is zero-stable only for step ratios up to
+                # 1 + sqrt(2); a longer jump restarts it with a backward-Euler step
+                self._zold2, self._dt_prev = None, None
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             zn_flat = np.concatenate(zold)
             Vn = self.geometry.storage_volume(zn_flat)
