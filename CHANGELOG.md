@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   meters, its elevations spread evenly over that height above and below the bank
   top (default 0, a flat floodplain). It was the private trial
   `_floodplain_relief`.
+- `DiffusionSolver.step_weights` (read-only): the per-node time weights
+  `(a, b, c)` of the last step, BDF2 or backward Euler node by node. BDF2
+  conserves `a V^{n+1} - b V^n + c V^{n-1} = dt F`, not `V^{n+1} - V^n = dt F`,
+  so a sediment budget kept from outside a run closes with them (on a test run
+  with a restart and a tapered floor, to 1.2e-13 of the supply, where
+  `V^N - V^0 = sum dt F` misses by 0.40 of it).
 - `StreamPower(K=...)` and the n = 1 sweep (`fluvtree.solvers.advection`) take
   erodibility per node: a scalar, one value or node array per segment, or a
   function of `x`, the forms `uplift` takes. `StreamPower.K` may be reset
@@ -130,6 +136,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Fixed
+- `DiffusionSolver.evolve`: a step more than 1 + sqrt(2) times the one before it
+  (`MAX_BDF2_STEP_RATIO`, the zero-stability limit of variable-step BDF2) is now
+  taken as backward Euler, restarting BDF2. A single step 20 times the last had
+  extrapolated the history term past base level (a reach eroding with no supply
+  ended 1.25 m below it, 3.66 m with `width_mode="capped"`). Runs whose step ratios
+  stay within the limit are unchanged bit for bit.
 - `DiffusionSolver` on a tapered bedrock floor (`floor_scale`): BDF2 carried a
   node whose outflow had shut off below the floor by its history term (a starved
   reach ended 1.33 m below bedrock). A node that a BDF2 iterate leaves below its

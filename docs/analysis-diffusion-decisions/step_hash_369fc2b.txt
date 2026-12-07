@@ -1,0 +1,10 @@
+sand default       uniform      0e6562c84afd2c3f
+sand default       double-halve b7c963fa72185e61
+gravel default     uniform      eea12fd4e7c89507
+gravel default     double-halve b40d8e529b498489
+sand capped        uniform      aff12708153dcf1e
+sand capped        double-halve 5561552ade344f44
+sand valley        uniform      765d4e64409fadb2
+sand valley        double-halve 94b93d1dcecdb832
+sand capped taper  uniform      fba3f8633f8323ae
+sand capped taper  double-halve 9c09aeb59197474d

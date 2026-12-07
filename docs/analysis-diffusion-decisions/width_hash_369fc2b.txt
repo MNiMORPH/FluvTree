@@ -1,0 +1,13 @@
+fluvtree from /home/awickert/models/FluvTree-diffusion-tidy/docs/analysis-diffusion-decisions/../../src/fluvtree
+valley floor=None   head=S0  ddca039d90f54612
+valley floor=None   head=Qs0 8f80f14240ebab52
+valley floor=active head=S0  f3ba7991e2df2860
+valley floor=active head=Qs0 8f80f14240ebab52
+valley floor=2.0    head=S0  664fdc5d498b80db
+valley floor=2.0    head=Qs0 16c2a5440269e0ab
+capped floor=None   head=S0  b375f3f5cbf4fb70
+capped floor=None   head=Qs0 b998f24eb9b32828
+capped floor=active head=S0  b375f3f5cbf4fb70
+capped floor=active head=Qs0 b998f24eb9b32828
+capped floor=2.0    head=S0  e112f62407a614da
+capped floor=2.0    head=Qs0 000478cde1f3a162
