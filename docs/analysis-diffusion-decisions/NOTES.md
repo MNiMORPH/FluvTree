@@ -97,3 +97,25 @@ uniform steps and steps doubling and halving) and `../analysis-valley-merge/widt
 (`step_hash_369fc2b.txt`, `width_hash_369fc2b.txt`) and after: identical, all 22 (`diff` empty).
 Not changed: FiniteVolumeSolver, whose step control already limits growth to 10 % a step (with step_control=False
 it has no such guard; not in this item).
+
+### Item 3 (per-node step weights, read-only): built
+
+Name: `DiffusionSolver.step_weights` (proposal, one sentence: the plain name of the thing, as `_step_weights` had it,
+public and read-only). A property returning copies of the `(a, b, c)` arrays of the last step (flat node order),
+`None` before the first step; assignment raises. Documented in its docstring, in `evolve` (the conserved form), and
+CHANGELOG (Added).
+
+Run budget (`step_weights_budget.py`, the run of `tests/test_step_weights.py`: sand, capped, tapered floor H = 1 m
+3 m under the upper half, supply 0.1 Q_s,eq, steps of 1, 1, 2, 1, 3, 1, 1 x 1e11 s):
+
+    step 1 DT: Euler nodes 101 of 101 (self-start); step 1 DT: 8 of 101; step 2 DT: 21; step 1 DT: 11;
+    step 3 DT: 101 of 101 (ratio 3, the item-2 restart); steps 1 DT: 0 (a 1.25, then 1.5)
+    throughput 5.772491e+10 m3, gap V^N-V^0 - sum dt F 2.313630e+10 m3 (4.008e-01 of throughput),
+    correction from the weights 2.313630e+10, gap - correction 7.133e-03 m3 (1.236e-13 of throughput)
+
+Bites (each a mutation of a copy, run, file restored and checked with `cmp`):
+- property removed: 2 failed (AttributeError).
+- Euler nodes reported with BDF2's c (`c=np.where(euler, wc, wc)`): budget test fails (gap - correction
+  5.2155e10 m3 against a tolerance of 57.7 m3); read-only test passes.
+- all per-node Euler weights dropped: fails at the test's own check that the run mixed Euler and BDF2 nodes.
+Defaults: `step_hash.py` identical to 369fc2b (the property reads; it computes nothing new).
