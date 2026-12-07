@@ -177,6 +177,14 @@ and in git; nothing lives only in the conversation.
   (each part's energy row under flow_parts="two" gets its own floor from its own stability quantity,
   part's discharge held; anchored as the divided floor; docs/analysis-floor-per-part/NOTES.md).
   Both it and the relief agent edit evolving_channel.py: merge one after the other.
+- SPLIT RELAXATION LENGTH (2026-12-07, mine, NOT checked against the code): linearizing the two
+  energy rows, lambda = [phi Fr_c^2 h_c + (1 - phi) Fr_f^2 h_f] / (2 S), decaying downstream (0.1 m at
+  the Beaver bank top; the two-flow agent's 24 m was on F_backwater, deep overbank: a different case).
+  AW: "Attempt it with the derived relaxation length. Use a light Y test at a tributary junction."
+  OUT: Opus agent ab1d3df69c66edde9, worktree ~/models/FluvTree-split-weight, branch
+  feature/split-weight (verify lambda; split friction weight psi(L / lambda); light Y test;
+  docs/analysis-split-weight/NOTES.md). THREE AGENTS NOW EDIT evolving_channel.py (relief, floor per
+  part, split weight): merge one at a time, suite after each.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
