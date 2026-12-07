@@ -212,6 +212,17 @@ and in git; nothing lives only in the conversation.
   further"). OUT: Opus agent af91bb9887cbaefcd reading past session transcripts and records;
   docs/analysis-floodplain-relief/HISTORY.md. F_jump (today's remaining relief failure) is a
   synthetic fixed-channel test case, not Beaver.
+  HISTORY IN (agent; docs/analysis-floodplain-relief/HISTORY.md): AW's mechanism IS recorded
+  (2026-11-29): gravel filling run, s 0.1 m: the head channel stalled with its bank at about s/2,
+  0.78 to 0.93 of the water over the floodplain, narrowed 85.65 to 8.93 m, then failed solves and
+  swinging widths. Hypothesis (untested): relief gives the floodplain a steeply larger share of
+  transport when the channel is shallow (share 0.40 with s 0.1 against 0.11 without, at a 0.10 m
+  bank), so the floodplain aggrades as fast as the bed and the bank stops falling. AW then: "The
+  failure occurs when the channel depth becomes lower than the floodplain relief ... half the
+  floodplain relief ... it should actually be acting just like floodplain". Tried: erase at H <= s
+  (switch, rejected); a blend on the bank laws (slower everywhere, banks grew; reversed); removal at
+  equal load (slower). Today's instant-bank run at s 0.2 m shows the same stalled bank (0.145 to
+  0.155 m) for 155 yr. F_jump: synthetic, the floor's anchor iteration, not aggradation.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
