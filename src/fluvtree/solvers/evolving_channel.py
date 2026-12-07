@@ -3776,20 +3776,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """c_c(h) of the channel's n_c = 1 - Q_c**2 c_c (see the block above):
             c_c = b / (g A_c**3) - (psi - 1/2) 2 L K_c' / K_c**3 ,
         psi the fitted weight of the node's own reach formed from the divided
-        section's friction slope, rho = h / (kappa L S) (as ``_floor_parts``
-        has it; ``fitted=False``: 1/2), at the depths ``hh`` (arrays of
-        depths by nodes, or of nodes). Returns the two terms of c_c apart,
-        the kinetic one and the friction one (with its sign: c_c is their
-        sum)."""
+        section's friction slope, rho = X / (kappa L S), X the depth of the
+        divided channel's fitted length (:meth:`_fit_depth`: h, or with
+        ``_fit_length = "exact"`` (1 - Fr_c**2) h_K, zero at Fr_c >= 1, its
+        Fr_c from the node's discharge ``Q`` shared by conveyance, so that
+        psi is a function of the depth alone), as ``_floor_parts`` has it
+        (``fitted=False``: 1/2), at the depths ``hh`` (arrays of depths by
+        nodes, or of nodes). Returns the two terms of c_c apart, the kinetic
+        one and the friction one (with its sign: c_c is their sum)."""
         kin = 1.0 / (self.g * b * b * hh ** 3)
         if not fitted:
             return kin, np.zeros(np.shape(hh))
         p = self._geometry_two(hh, Hp, b, B)
         K_c, dK_c = p["K_c"], p["dK_c"]
         Kt = K_c + p["K_f"]
+        X = self._fit_depth(hh, Hp, b, Q, B)[0]    # the fitted length's depth (``_fit_length``)
         with np.errstate(divide="ignore", invalid="ignore"):
             S = np.where(Kt > 0, (Q / np.where(Kt > 0, Kt, 1.0)) ** 2, 0.0)
-            rho = np.where(S > 0, hh / (self._friction_fit * L * np.where(S > 0, S, 1.0)), np.inf)
+            rho = np.where(S > 0, X / (self._friction_fit * L * np.where(S > 0, S, 1.0)), np.inf)
             psi = _fitted_psi(rho)[0]
             fric = np.where(K_c > 0, -(psi - 0.5) * 2.0 * L * dK_c
                             / np.where(K_c > 0, K_c, 1.0) ** 3, 0.0)
@@ -3928,9 +3932,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                  'depth_weight="modal": its weights couple the two parts '
                                  '(P_h), and each part\'s floor is derived for a row with its '
                                  'own weight (docs/analysis-depth-weight/BUILD.md)')
-            if self._friction_fit is not None and self._fit_exact():
-                raise ValueError('the floor per part (flow_parts="two") is derived for the '
-                                 'fitted length h / (kappa S): not for _fit_length="exact"')
 
     def _sigma_dcm(self, h, H, b):
         """sigma of the divided-channel split at the depths ``h``: the root of
