@@ -121,10 +121,13 @@ parts, channels are erased and formed (first bullet above); the smallest channel
 own share of the water is by conveyance at the cell's present friction slope.
 Confluences are taken as any other faces, with the share described above
 (tests/test_dynamic_confluence.py). Set aside for later (AW,
-2026-11-29), in the code and off: relief of the floodplain
-(``_floodplain_relief``) and the blend of a channel into its floodplain
-(``channel_blend``). Trials that failed were removed on 2026-12-04; their
-record is docs/analysis-gravel-threshold/DIAGNOSIS.md and
+2026-11-29), in the code and off: the blend of a channel into its floodplain
+(``channel_blend``). Relief of the floodplain (``_floodplain_relief``, its
+ground spread evenly over the bank top plus and minus a height) is a private
+trial, off, carried through the start, the faces, the scaled form and the two
+flows since 2026-12-07 (docs/analysis-floodplain-relief/NOTES.md); its shape
+and size are AW's to choose. Trials that failed were removed on 2026-12-04;
+their record is docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
 
