@@ -1,6 +1,6 @@
 # A friction weight for the split (two-flow option, split relaxation length)
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (lambda verified; the split's weight built, off by default, tested; the light Y measured, flow and a short evolve)
 
 Branch feature/split-weight (worktree ~/models/FluvTree-split-weight), from feature/dynamic-width at b5ca285.
 AW's request (2026-12-07): "Attempt it with the derived relaxation length. Use a light Y test at a
@@ -147,3 +147,56 @@ Suite with the build in (commit 3adb92f): 708 passed, 0 failed (639 s, 4 workers
 the Beaver Y, divided; two-flow solve_flow on F_backwater rough+Debord, fit None and 10/3; 2 one-year
 two-flow evolve steps of the Beaver Y) is the same at b5ca285 and on this branch:
 95bc634e74c07fff326eec1e2d5bf388932e69485ba092fe84bb34e323bb7375.
+
+## Step 3c: the light Y, a short evolve (y_test.py evolve; y_evolve.out)
+
+3 steps of 1 yr, width mode "dynamic", friction_fit None in all (evolve's default). Pasted:
+
+      base level   method      parts per step   failed solves   born/erased      wall
+      normal       div-floor   step 1 STALLED (StepStalledError, 100 parts)      595.7 s
+      normal       div         28, 2, 2         25, 0, 0        erased 1 (yr 3)   75.1 s
+      normal       two-1/2     6, 8, 3          6, 8, 0         none              66.9 s
+      normal       two-split   7, 8, 3          7, 8, 0         none             118.7 s
+      +0.5 m       div-floor   1, 1, 1          0, 0, 0         none               4.7 s
+      +0.5 m       div         1, 1, 1          0, 0, 0         none               3.0 s
+      +0.5 m       two-1/2     step 1 STALLED (100 parts)                          19.5 s
+      +0.5 m       two-split   14, then step 2 STALLED   12 in step 1   erased 1 in step 1   119.1 s
+
+At 3 yr from normal flow, phi is zero but at node 5 (the creek's head, 0.900 and 0.901) under both
+two-flow runs, and does not alternate on any branch.
+Measurement: in evolve the split's weight changes little from normal flow (one more part in the first
+step, 1.8 times the wall time), and with the level raised 0.5 m it takes the first step that two flows
+at 1/2 cannot, then stalls in the second. The divided channel at +0.5 m runs in one part per step; with
+the floor from normal flow it stalls in step 1 (without it, 28 parts). Not chased: why either two-flow
+run stalls at +0.5 m (the Beaver step-6 stall of the two-flow notes is the same open item).
+
+## Tests (tests/test_split_weight.py, 12 cases, 11 s; subset "flow"; width_modes.json)
+- the split does not alternate below a valley step (100-m cells, y 0.1 m): with 1/2 every ratio < -0.5;
+  with the split's weight 0 < ratio < 1e-2. BITES (psi_s forced to 1/2).
+- the Beaver Y at +1.0 m: phi at node 9 in (0, 1) and the channel's discharge there positive with the
+  split's weight, > 1.5 with 1/2; creek surface within 1 cm of the divided channel's with, > 5 cm
+  without. BITES (psi_s forced to 1/2).
+- rows at psi_s = 1/2 equal the rows as built, to the bit (and differ with psi_s fitted).
+- in bank (L_Fr0.5_high, L_Fr0.5_low): share 0, depths of the divided channel to 1e-10 m. BITES (S_bar
+  the plain mean of the parts' slopes).
+- Jacobian against central differences: flow alone (F_banks_fall, F_backwater rough+Debord; fit None,
+  10/3; the Beaver Y junction) and the coupled system. BITES (d psi_s / d rho left out), 4 of 4.
+- split_weight other than None or "fitted" is refused.
+bite.py, bite.out: 8 of 8 fail with their mechanism broken.
+
+## Proposals and open items (for AW)
+1. lambda from the closed form [phi (K_c/A_c)^2 + (1 - phi)(K_f/A_f)^2] / (2 g) (the depth held), not
+   the exact eigenvalue: 0.2 to 6 % short, and a function of the section alone with a simple derivative.
+2. The decomposition: S_bar = discharge-weighted mean slope as the depth mode, psi_s on the lower node
+   for the departure. Its decay on long cells is near zero but not exp(-r) (step 3a).
+3. With the split's weight on, the mirrored floodplain weight is replaced (not combined).
+4. The option as a class attribute (`s.split_weight = "fitted"`) for now; a constructor keyword at the
+   merge.
+5. The node-to-node alternation at the Beaver Y near the creek's bank top is the DEPTH's with psi_h 1/2
+   (present in the divided channel at 1/2 too), removed by the fitted depth weight, which evolve does not
+   have with two flows. The fitted depth weight in evolve with two flows is the next step for it.
+6. Open: the two-flow stalls in evolve with the level raised 0.5 m (both weights), and the divided
+   channel's stall with the floor from normal flow.
+7. Observation on an existing test: test_two_flow.py::test_coupled_jacobian_against_differences gives
+   the same number for rise None and 0.3 (7.467220217636806e-07 in my copy of it), so the level set on
+   the network after construction may not reach `_reduced`; not checked further.
