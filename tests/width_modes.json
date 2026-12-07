@@ -864,6 +864,54 @@
 "test_fixed_width_dynamic.py::test_the_starting_flow_over_low_banks_is_normal_flow_in_the_whole_section": [
 "fixed"
 ],
+"test_floodplain_relief.py::test_a_run_with_relief_takes_its_steps_and_conserves_bed_material": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_conveyance_and_load_rise_from_the_lowest_band_as_a_direct_mean_over_the_bands": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_relief_zero_is_bit_identical_to_4143c3c": [
+"dynamic",
+"fixed"
+],
+"test_floodplain_relief.py::test_scaled_and_plain_hydraulics_agree_with_relief[None]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_scaled_and_plain_hydraulics_agree_with_relief[debord]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_jacobian_with_relief_matches_differences": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_law_face_carries_the_cells_loads_in_a_uniform_reach[0.1]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_law_face_carries_the_cells_loads_in_a_uniform_reach[0.5]": [
+"dynamic"
+],
+"test_floodplain_relief.py::test_the_start_with_relief_is_at_the_width_laws_balance_in_normal_flow[0.1]": [
+"dynamic",
+"fixed"
+],
+"test_floodplain_relief.py::test_the_start_with_relief_is_at_the_width_laws_balance_in_normal_flow[0.3]": [
+"dynamic",
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_backwater-rough_debord-3.3333333333333335]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_backwater-rough_debord-None]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_banks_fall-plain-3.3333333333333335]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_the_two_flow_rows_with_relief_match_differences[F_banks_fall-plain-None]": [
+"fixed"
+],
+"test_floodplain_relief.py::test_two_flows_in_normal_flow_over_banks_with_relief_split_by_conveyance": [
+"fixed"
+],
 "test_floor_on_a_mobile_bed.py::test_a_cell_with_no_banks_has_one_floor_whatever_width_it_carries": [
 "fixed"
 ],
