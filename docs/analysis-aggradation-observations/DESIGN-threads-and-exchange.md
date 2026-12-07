@@ -425,3 +425,16 @@ scale and shift). Threads tracked per cross-section.
   to resolve life cycles.
 FOR THE RESET RATE (mine): in the aggrading reach the fill before abandonment is close to one
 thread depth, supporting rate = aggradation rate / thread depth there.
+
+## AW's answers to the four open questions of the three-level draft (2026-12-07, his best guesses)
+
+1. Belt width: "a closure that results from discharge and stress and sediment transport" (not a
+   free state).
+2. Load over the inundated belt: "should carry sediment load so long as it's capable of carrying
+   that sediment."
+3. The fast exchange: "I'm not sure if the exchange coefficient should rise with aggradation, or if
+   it should just stay the same with the depth part of the equation managing the exchange." (The
+   exchange is a relaxation of bank height toward the depth at a rate proportional to the load; the
+   depth term already strengthens it as the bed rises. Open; a test could tell the two apart: the
+   cobble case at Xi 0.1 with the depth term alone against the reset rate added.)
+4. Stiffness: "I'm not sure and slightly afraid." To be measured before it is designed around.
