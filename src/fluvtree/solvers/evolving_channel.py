@@ -194,6 +194,30 @@ def _fitted_pair(lam_u, S_u, lam_d, S_d, half, dry_u):
     return psi, dpsi, c_u, c_d
 
 
+def _gauss_split(fric, lo, span, kink=None):
+    """Gauss's 16-point rule of ``fric`` (a function of an array of depths
+    whose first axis is the points) over (lo, lo + span), ``lo`` and ``span``
+    arrays of one shape whose last axis is the nodes; split in two at the
+    depth ``kink`` of each node (an array of nodes) where it lies inside, so
+    that a corner of the integrand there is not integrated across (None: one
+    interval, the arithmetic as it was)."""
+    xg, wg = _GAUSS_16
+    shape = (-1,) + (1,) * np.ndim(lo)
+    if kink is None:
+        parts = [(lo, span)]
+    else:
+        m = np.clip(kink, lo, lo + span)
+        parts = [(lo, m - lo), (m, lo + span - m)]
+    total = 0
+    for a, sp in parts:
+        f = fric(a[None] + sp[None] * 0.5 * (xg.reshape(shape) + 1.0))
+        g = 0
+        for q in range(xg.size):                              # in the order of the points
+            g = g + 0.5 * wg[q] * f[q]
+        total = total + g * sp
+    return total
+
+
 def _anchor_below_lowest(edges, unstable, ha):
     """Where the anchors ``ha`` of the floor lie below the lowest range of
     n < mu of their node (in a band of n > mu with every range above it), and
@@ -1434,22 +1458,50 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         real = edges > 0
         lower = np.concatenate([edges[:, 1:], np.zeros((self._n, 1))], axis=1)
         lower = np.where(lower > 0, lower, 0.5 * edges)           # under the last: to half of it
-        xg, wg = _GAUSS_16                                        # points and weights on (-1, 1)
         top = np.where(real, edges, hc[:, None]).T                # (edges, nodes)
         bot = np.where(real, lower, 0.5 * hc[:, None]).T
         E = self._floor_raw(top, Hp, b)[0].T
         unstable = real & (n_of(0.5 * (top + bot)) < 0.0).T
         span = top - bot
-        f = self._floor_parts(bot[None] + span[None] * 0.5 * (xg[:, None, None] + 1.0), Hp, b)[1]
-        g = 0
-        for q in range(xg.size):
-            g = g + 0.5 * wg[q] * f[q]
-        g = (g * span).T
+        kink = self._floor_kink(Hp, b, self._Qn, self._Bn)
+        g = _gauss_split(lambda pts: self._floor_parts(pts, Hp, b)[1], bot, span, kink).T
         I = np.where(unstable, mu * span.T - (E - self._floor_raw(bot, Hp, b)[0].T) - g, 0.0)
         D = np.concatenate([np.zeros((self._n, 1)), np.cumsum(I, axis=1)[:, :-1]], axis=1)
         self._floor_key = key
-        self._floor_kept = dict(edges=edges, E=E, D=D, unstable=unstable)
+        self._floor_kept = dict(edges=edges, E=E, D=D, unstable=unstable, kink=kink)
         return self._floor_kept
+
+    def _floor_kink(self, Hp, b, Q, B):
+        """With the corrected fitted length (``_fit_length = "exact"``) and a
+        fitted weight: the depth of each node at which the channel's Froude
+        number, of its share of the discharge ``Q`` by conveyance, is 1 (as
+        :meth:`_fit_ratio` forms it), where X turns from zero (psi = 1, above
+        critical flow) to positive and the floor's friction term has a corner;
+        the quadratures of the floor are split there (:func:`_gauss_split`). In
+        bank it is the critical depth of the channel; where that is above the
+        banks, by 60 halvings between the bank height and it. Zero where there
+        is no discharge. None otherwise."""
+        if self._friction_fit is None or not self._fit_exact():
+            return None
+        Q = np.asarray(Q, float)
+        on = Q > 0
+        hc = np.where(on, (np.where(on, Q, 1.0) ** 2 / (self.g * b * b)) ** (1.0 / 3.0), 0.0)
+        over = on & (hc > Hp) & (Hp > 0)
+        if not over.any():
+            return hc
+
+        def fr2(h):
+            g = self._geometry_two(h, Hp, b, B)
+            Kt = g["K_c"] + g["K_f"]
+            ok = on & (Kt > 0) & (h > 0)
+            Qc = np.where(ok, Q * g["K_c"] / np.where(ok, Kt, 1.0), 0.0)
+            return Qc * Qc / (self.g * b * b * np.where(ok, h, 1.0) ** 3)
+        lo, hi = np.where(over, Hp, 1.0), np.where(over, hc, 1.0)
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            sup = fr2(mid) >= 1.0
+            lo, hi = np.where(sup, mid, lo), np.where(sup, hi, mid)
+        return np.where(over, 0.5 * (lo + hi), hc)
 
     def _floor_drop(self, h, E, Hp, b, mu):
         """The floor's offset D at the depths ``h``, where the specific energy
@@ -1491,16 +1543,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         under = inside & t["unstable"][rows, k]
         if within and np.any(under):
             span = np.where(under, top - h, 0.0)
-            xg, wg = _GAUSS_16                                    # points and weights on (-1, 1)
             # the points of a node where the floor does not act are discarded;
             # they are taken at 1 m, where none is undefined (a node with no
             # discharge has depth zero, over which n's difference divides)
             low = np.where(under, h, 1.0)
-            f = self._floor_parts(low[None] + span[None] * 0.5 * (xg[:, None] + 1.0), Hp, b)[1]
-            g = 0
-            for q in range(xg.size):                              # in the order of the points
-                g = g + 0.5 * wg[q] * f[q]
-            g = g * span
+            g = _gauss_split(lambda pts: self._floor_parts(pts, Hp, b)[1], low, span, t["kink"])
             D = D + np.where(under, mu * span - (t["E"][rows, k] - E) - g, 0.0)
         return D, under
 
@@ -3912,6 +3959,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         top = np.where(real, edges, hc[:, None]).T                # (edges, nodes)
         bot = np.where(real, lower, 0.5 * hc[:, None]).T
         unstable = real & (n_of(0.5 * (top + bot)) < 0.0).T
+        kink = self._floor_kink(Hp, b, Q, B)                      # the friction term's corner
 
         def c_int(lo_, hi_):
             """The integral of c_c from lo_ to hi_ (arrays whose last axis is
@@ -3920,14 +3968,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             kin = (1.0 / lo_ ** 2 - 1.0 / hi_ ** 2) / (2.0 * g * b * b)
             if not fitted:
                 return kin
-            xg, wg = _GAUSS_16
-            span = hi_ - lo_
-            pts = lo_[None] + span[None] * 0.5 * (xg.reshape((-1,) + (1,) * lo_.ndim) + 1.0)
-            f = self._floor_c_channel(pts, Hp, b, B, Q, L)[1]
-            s = 0
-            for k in range(xg.size):                              # in the order of the points
-                s = s + 0.5 * wg[k] * f[k]
-            return kin + s * span
+            return kin + _gauss_split(lambda pts: self._floor_c_channel(pts, Hp, b, B, Q, L)[1],
+                                      lo_, hi_ - lo_, kink)
 
         Gk = np.where(unstable, c_int(bot, top).T, 0.0)
         Ik = np.where(unstable, q2[:, None] * Gk - (1.0 - mu) * (top - bot).T, 0.0)
