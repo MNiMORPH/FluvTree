@@ -247,3 +247,32 @@ Open, for AW:
 5. Proposals of this build, each one sentence above: lam_h (10/3) / kappa as the depth length; 50 passes at
    most; over the banks the divided X with the channel's Froude number and h_K / h held at the bank top;
    X = 0 at Fr_c >= 1; the alternation measures of the tests.
+
+## The merge of feature/dynamic-width (8ad8417), at the coordinator's request
+
+Merged (commit 2b65978): two flows with junction="level" (`_felt_two`) and the scaled form
+(`_parts_two_scaled`), the floor per part (`_floor_two`, `_floor_floodplain_half`), the diffusion work.
+How each conflict was resolved: the merge commit's message. The combinations with the modal weight:
+- level junction: WORKS. The tributaries' last reaches keep their channel row (the fitted divided weight
+  of node t and the felt section, as the outlet's reach to a level); the other reaches take the held Psi
+  (masked to them). Under decision 4 a fitted weight carries the split's weight on those reaches too, so
+  the refusal of split_weight="fitted" with the level junction is lifted (the refusal test of
+  test_two_flow_level_scaled.py changed accordingly). Tests: the Jacobian at a level junction against
+  central differences (light Y, +0.5 m; plain and scaled; split and modal) to 1e-6; the modal solve
+  converges at normal flow, +0.5 and +1.0 m.
+- scaled form: WORKS. The modal solve in the scaled form equals the plain form's to 1e-8 m (light Y,
+  normal and +0.5 m, tol 1e-12); its Jacobian at held Psi to 1e-6.
+- floor per part: REFUSED with the modal weight (ValueError naming depth_weight): Psi couples the two
+  parts through P_h, and each part's floor is derived for a row with its own weight. Also refused with
+  `_fit_length = "exact"` (the floor's fitted form is derived for h / (kappa S)). With a fitted weight and
+  the floor the merged form stands (channel fitted, floodplain 1/2; decision 4 applies without the floor),
+  so `_floor_floodplain_half` stays as that branch's check. Test: both refusals, and the floor per part
+  as merged still solves.
+- floodplain with relief: WORKS (relief 0.05 and 0.2 m on the light Y at +0.5 m: converges, Jacobian at
+  held Psi to 1e-6).
+Bites (bite.out, "merge"): `_modal_jacobian` without Psi's cross terms, 5 of 5; `_check_two` without the
+two refusals, 1 of 1.
+Suite at the merge with these tests: 1027 passed, 0 failed (364 s, 4 workers).
+Defaults against 8ad8417 (default_hash.py): "nofit" 0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcdb59bbaf42a547176da82
+on both; "asis" items (1), (2), (3a), (4) equal on both, (3b) (two flows at fit 10/3) 8e07508c... against
+8ad8417's 3f133793..., the move of decision 4 (step 5), as before the merge.
