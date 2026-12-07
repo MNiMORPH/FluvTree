@@ -200,20 +200,22 @@ def _gauss_split(fric, lo, span, kink=None):
     arrays of one shape whose last axis is the nodes; split in two at the
     depth ``kink`` of each node (an array of nodes) where it lies inside, so
     that a corner of the integrand there is not integrated across (None: one
-    interval, the arithmetic as it was)."""
+    interval, the arithmetic as it was). The points of both parts are taken
+    in one call of ``fric``."""
     xg, wg = _GAUSS_16
     shape = (-1,) + (1,) * np.ndim(lo)
     if kink is None:
         parts = [(lo, span)]
-    else:
-        m = np.clip(kink, lo, lo + span)
-        parts = [(lo, m - lo), (m, lo + span - m)]
+    else:                                  # (where the corner is outside: as one interval)
+        inside = (kink > lo) & (kink < lo + span)
+        m = np.where(inside, kink, lo + span)
+        parts = [(lo, np.where(inside, m - lo, span)), (m, np.where(inside, lo + span - m, 0.0))]
+    f = fric(np.concatenate([a[None] + sp[None] * 0.5 * (xg.reshape(shape) + 1.0) for a, sp in parts]))
     total = 0
-    for a, sp in parts:
-        f = fric(a[None] + sp[None] * 0.5 * (xg.reshape(shape) + 1.0))
+    for j, (a, sp) in enumerate(parts):
         g = 0
         for q in range(xg.size):                              # in the order of the points
-            g = g + 0.5 * wg[q] * f[q]
+            g = g + 0.5 * wg[q] * f[j * xg.size + q]
         total = total + g * sp
     return total
 
