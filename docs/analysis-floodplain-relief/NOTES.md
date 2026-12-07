@@ -181,3 +181,73 @@ A relief larger than the distance from the bank top down to the channel's critic
 here) puts floodplain bands into the range where the channel's flow is near critical: then the section's
 least specific energy itself moves up (by 5.5 cm here). There is then one minimum, not two, but it is not
 the channel's.
+
+### 6.2 The gravel filling run, 300 yr (`gravel_relief_run.py`, outputs `gravel_relief_s*.txt`)
+
+The run of `analysis-gravel-threshold` (gravel test river, tapered Wong-Parker, Xi 0.01, banks widening in
+0.07 yr, supply twice the closure's load, 0.01695 m3/s; steps of 1 yr) under the present defaults (face
+rule "law", capacity partition, width relaxed, no seed, the standard step), relief given to the
+constructor. Six runs together on a shared machine, so the times are indicative only.
+
+| Relief | Reached | Wall time | Parts | Failed solves | Erased, formed | Cells without a channel at 300 yr | Widths at 300 yr | Banks at 300 yr |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 300 yr | 268 s | 339 | 37 | 10, 7 | 3 (head among them) | 0 to 98.6 m | 0 to 0.636 m |
+| 0.03 m | 300 yr | 327 s | 347 | 45 | 5, 3 | 2 | 0 to 100.4 m | 0 to 0.633 m |
+| 0.05 m | 300 yr | 115 s | 312 | 10 | 1, 0 | 1 | 0 to 101.7 m | 0 to 0.645 m |
+| 0.10 m | 300 yr | 88 s | 307 | 7 | 2, 0 | 2 | 0 to 95.5 m | 0 to 0.635 m |
+| 0.20 m | 300 yr | 190 s | 337 | 34 | 1, 0 | 1 | 0 to 84.6 m | 0 to 0.676 m |
+| 0.30 m | 300 yr | 208 s | 343 | 39 | 0, 0 | 0 (head 59.26 m wide, bank 0.3763 m) | 39.8 to 73.3 m | 0.376 to 0.766 m |
+
+No run failed. The failed solves cluster in the first 20 yr in every run (e.g. 0: 34 of 37 by 20 yr; 0.3 m:
+36 of 39), when the head channel fills (it is erased in the first year at every relief but 0.2 and 0.3 m).
+The recorded failures of 2026-11-29 do not recur under the present defaults: 0.03 m no longer stalls near
+100 yr (300 yr reached, 4 failed solves after 10 yr), and 0.3 m no longer fails within 20 yr (its banks
+reach 1.57 m in the first year, as recorded, and come back to 0.77 m by 300 yr).
+
+Reading (hypothesis): relief of 0.05 to 0.1 m (0.08 to 0.16 of the starting bank) is again the cheapest
+range, as on 2026-11-29, but now nothing fails without it. The channel the model builds still depends on the
+relief (largest width at 300 yr 101.7 m at 0.05 m, 73.3 m at 0.3 m; only at 0.3 m does the head keep its
+channel), so its size is physics to choose, not a numerical device (CHECKLIST item 9).
+
+### 6.3 The fixed-channel over-bank cases (`fixed_relief_flow.py`, outputs `fixed_relief_flow_plain.txt`, `fixed_relief_flow_rough_debord.txt`)
+
+The seven F_ cases, nodes 1,000, 100 and 10 m apart, reliefs 0, 0.1 and 0.3 m (the low banks of the cases
+are 0.5 and 0.3 m; the reliefs are mine), plain floodplain and rough with Debord. Three methods: "floor"
+(solve_flow's defaults, floor 0.1, fitted weight 10/3), "nofloor" (the fitted weight alone), "two" (two
+flows, the fitted weight). The reference: the HEC-RAS method on 2-m nodes with the divided section with
+relief (`relief_cases.ReliefSection`, equal to the solver's own section to 2e-15 in S and E). Cases of 7 with
+one answer from two starts (1.0 and 1.3 times the start's depths):
+
+| Form | Relief | floor 1000 / 100 / 10 m | nofloor 1000 / 100 / 10 m | two 1000 / 100 / 10 m |
+|---|---|---|---|---|
+| plain | 0 | 7 / 7 / 7 | 7 / 7 / 4 | 6 / 7 / 5 |
+| plain | 0.1 m | 7 / 7 / 7 | 7 / 7 / 4 | 7 / 7 / 5 |
+| plain | 0.3 m | 7 / 7 / **6** | 7 / 7 / 5 | 7 / 7 / 5 |
+| rough, Debord | 0 | 7 / 7 / 7 | 7 / 7 / 5 | 7 / 7 / 5 |
+| rough, Debord | 0.1 m | 7 / 7 / 7 | 7 / 7 / 5 | 7 / 7 / 5 |
+| rough, Debord | 0.3 m | 7 / 7 / 7 | 7 / 7 / **7** | **6** / 7 / 5 |
+
+Far from changes and jumps the floored divided method matches the reference with relief as without it (largest
+far error at 10 m: 0.0003 plain at 0, 0.1 and 0.3 m; 0.0001 rough with Debord). The two flows differ from the
+divided reference by 0.0018 to 0.0033 of the depth far from changes at 10 m (they are not the same model). Relief
+moves the depths by up to 0.0163 m in uniform flow at 0.3 m (F_uniform_mild), 0.0282 m where the banks fall,
+and 0.1178 m at F_break's break (100 m nodes).
+
+Where relief changes the outcome:
+- **Worse: plain floodplain, F_jump, 10-m nodes, floor, relief 0.3 m** (and 0.25 m; 0.1, 0.2 and 0.28 m
+  converge; `fjump_probe*.py`). Diagnosed: Newton converges in every pass (9 to 36 residual evaluations,
+  residual 3e-12); what fails is the floor's anchor iteration (`_flow_only`: the solve is repeated with the
+  floor anchored at the last answer until the depths stop moving, at most 50 passes). Each pass moves a
+  disturbance of 0.11 m about 20 nodes upstream through the supercritical upper reach. Given 200 passes it
+  settles after 53, but on the wrong branch: the upper reach at 0.4089 m, subcritical (critical depth 0.3812
+  m there), against the reference's supercritical 0.2953 m (the first pass's answer, which was right). The
+  same at relief 0.2 m settles in 2 passes on the right answer (0.3170 m). Reading (hypothesis): with relief
+  of 0.83 to 1 of the bank, floodplain bands are wet over the whole range between the supercritical normal
+  depth and the critical depth, so the floor's ranges where its stability quantity is below 0.1 change
+  shape there, and the anchored offset lets nodes cross from the supercritical branch to the subcritical
+  one, one front at a time. Not built: a fix (the anchor iteration is the floor's, AW's of 2026-12-05).
+- **Worse: two flows, rough with Debord, F_jump, 1,000-m nodes, relief 0.3 m**: two answers 1.1 m apart. At
+  relief 0 the plain floodplain has the same (0.89 m apart) and relief 0.1 and 0.3 m remove it there; a
+  property of the two flows at a jump on coarse nodes, which relief moves between forms, not one it causes.
+- **Better: rough with Debord, no floor, 10-m nodes, relief 0.3 m**: all 7 converge (5 at 0 and 0.1 m;
+  F_break and F_jump fail without relief).
