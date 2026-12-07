@@ -197,6 +197,21 @@ and in git; nothing lives only in the conversation.
 - FROM THE BEDROCK SESSION (AW's word): docs/DESIGN-coupled-implicit-engine.md merged (e199707; a
   PROPOSAL, nothing built; seven decisions for AW) and docs/NOTE-gabel2024-bedrock-incision.md
   cherry-picked (7f9d8b7).
+- SPLIT WEIGHT MERGED (e2b33bf; suite 736 passed; agent's build; class attribute
+  s.split_weight = "fitted", off by default). lambda formula right in form, 0.2 to 6 % short of the
+  exact eigenvalue (depth held); at the equal-slope split lambda = [phi (K_c/A_c)^2 + (1-phi)(K_f/A_f)^2]
+  / (2 g). The 24 m was F_backwater's upper reach (0.338 m over the banks). With the weight the split
+  decays without alternating (ratio 0.0004 to 0.014 against -0.41 to -0.77); Beaver Y at base level
+  +1 m: no upstream-running channel discharge, creek water surface within 5.7 mm of the divided
+  method (101 mm without). Creek depth alternation comes from the DEPTH weight 1/2, not the split.
+  Open: two-flow stalls in evolve at base level +0.5 m; the fitted depth weight not in two-flow
+  evolve.
+- RELIEF HISTORY (AW, 2026-12-07: relief "started to cause problems when the channel aggraded to a
+  level comparable to that of the relief"; reducing relief with channel depth helps numerically but
+  is not physical; "the essential piece of information to know before we consider implementing it
+  further"). OUT: Opus agent af91bb9887cbaefcd reading past session transcripts and records;
+  docs/analysis-floodplain-relief/HISTORY.md. F_jump (today's remaining relief failure) is a
+  synthetic fixed-channel test case, not Beaver.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
