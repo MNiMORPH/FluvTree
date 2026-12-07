@@ -92,3 +92,42 @@ Reading (hypothesis, marked): the one cause recorded for relief as such is the s
 the stalls at 0.03 m share their recorded cause with the flat floodplain (the least-width corner); the rest
 were never diagnosed and were measured under machinery that no longer exists. The refusals of section 2
 are the errors a run with relief meets today.
+
+## 4. What returns relief (built; commits on `feature/floodplain-relief`)
+
+Every change leaves relief 0 bit-identical: a hash of the default paths (the gravel river's start and three
+1-yr steps in the plain and the scaled forms; `solve_flow` on F_uniform_mild, F_backwater and F_banks_fall,
+plain and rough with Debord; the two-flow solve on two of them) is
+`00e4ba22...7835` at 4143c3c and after each commit below (`default_hash.py`).
+
+1. f98057a: `_floodplain_relief` is also a private constructor keyword, so the start can see it (the
+   attribute set after construction still works for everything but the start). Public name proposed for
+   when AW decides: `floodplain_relief`, in meters, the even spread.
+2. add49bc: the starting channel with relief is in normal flow in the whole section: the depth at which
+   channel and bands carry the discharge at the bed's slope (bankfull: the water at the floodplain's mean
+   elevation, H = h; or under a given thalweg). Dynamic width: the width law's balance is then found as
+   before. Gravel river at the start, cell 0: widening and narrowing both 5.2660e-06 m/s at reliefs 0,
+   0.03, 0.1, 0.2 and 0.3 m, friction slope over the bed's 1.000000; the balance width falls with relief,
+   93.037, 92.556, 89.431, 81.365, 69.443 m (the bands carry part of the water), at the same depth,
+   0.6276 m. Held width (F_uniform_mild): friction slope over bed slope 1.000000 at 0, 0.1 and 0.3 m (it
+   was 0.9147 at 0.3 m).
+3. 70a23fa: the three-cell face (rule "law") with relief: the depth over the bank top is carried to the
+   face as before, and the floodplain's law is applied there as at a cell, the mean over the bands. In a
+   uniform reach the faces' loads equal the cells' to 3e-13 (relief 0.1 and 0.3 m); the Jacobian of the
+   whole system matches central differences on the uneven sand state at relief 0.5 m (largest block
+   error 8.6e-6 of the block, as at relief 0).
+4. 523aec3: the scaled hydraulics with relief (ratios of the bands' depth and conveyance to the
+   channel's); the fallback removed. Scaled and plain agree to 1.3e-15 in S, S_c, S_p, velocity head,
+   phi, u and R_f, and the face depths to 4.4e-16, with and without Debord (relief 0 and 0.2 m).
+5. dc94615: the two flows with relief: `_geometry_two` takes the bands' conveyance, area and g2 with exact
+   derivatives (K_f equal to `_flow`'s to 6e-16 with Debord; derivatives within 2e-8 of central
+   differences); the flow rows' Jacobian matches differences to 1e-9 on F_banks_fall (plain),
+   F_backwater (rough, Debord) and F_uniform_steeper (Debord) at relief 0.2 m, with and without the
+   fitted weight. The refusal removed.
+6. 7fdaab1 (found on the way): the bands' load was a 16-point Gauss mean over the whole range of the
+   bands, whose integrand has a corner at the water's edge. Against a direct mean over 400,000 bands
+   (relief 0.2 m, depth over the bank top -0.19 m, 0.01 m above the lowest band): 36 % low with the
+   tapered Wong-Parker law, 6 % high with the sand law; 1.7e-3 at -0.15 m. Bands also switched on one at
+   a time as the water rose, which put 16 corners into the floodplain's load against depth. Now the 16
+   points lie over the wet part alone: within 4e-8 of the direct mean at every depth tried. (Conveyance
+   was always closed form: within 3e-10 of the direct mean.)
