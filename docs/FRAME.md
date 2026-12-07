@@ -60,6 +60,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  DEPTH-WEIGHT BUILD COMPLETE (feature/depth-weight-two-flow, 5 steps + decision 5 OFF by default:
+  switching it on moves 16 tests, and at Fr >= 1 the agent's guard (weight 1) stops the floor acting;
+  `_fit_length = "exact"` turns it on). Light Y at +0.5 m now evolves; double solution pinned
+  (over banks 1.0455 cm from the solver's start, 5.06 mm in bank from the divided start). Merge into
+  8ad8417 conflicts (8 hunks); aborted; agent resumed to merge the main line into its branch.
+  FOR AW: decision 5 default; the double solution; agent's choices (lam_h x (10/3)/kappa; 50 passes;
+  channel's Froude over banks; weight 1 at Fr >= 1; faces keep the divided fitted weight in evolve).
   ALL DIFFUSION WORK ON THE MAIN LINE: feature/valley-wall-merge merged into feature/dynamic-width
   (01e3841; suite 956 passed). The frozen ~/models/FluvTree branch's content is now all here.
   NEWTON FLOOR MERGED on valley-wall-merge (1191926; agent's numbers: Moose Lake-Kettle 60 x 10 yr,
