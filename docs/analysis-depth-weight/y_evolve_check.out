@@ -1,0 +1,16 @@
+
+Step 4: the lagged weights in evolve (trial_evolve.py) on the light Y.
+(a) CHECKS. The trial "half" (Psi = I/2) gives the build's coupled residual to the bit at a perturbed state
+    of the Beaver Y; the trial "modal" coupled Jacobian against central differences of its residual (Psi
+    held, as in the solve), the perturbed state of test_two_flow.py::test_coupled_jacobian_against_differences.
+(b) The light Y evolve, 3 steps of 1 yr, width mode "dynamic", from normal flow and from the level raised
+    0.5 m (y_test.py's setup): div-fit (divided channel, friction_fit 10/3 given to the solver, no floor),
+    div (friction_fit None: evolve's default), two-split (the build: split_weight "fitted", psi_h 1/2),
+    lag modal, lag sbar.K. Printed: parts per step, failed solves per step, channels born/erased, wall
+    time; at the end phi along the creek and its alternation (y_test.py's measure).
+Run: PYTHONPATH=../../src:../analysis-two-flow:../analysis-split-weight:. python y_evolve_trial.py [check|run]
+
+rise None: trial 'half' residual less the build's: max 5.551e-17 (max |res| 4.790e-02)
+rise None: trial 'modal' coupled Jacobian against central differences: max |J - Jn| / max |Jn| 8.751e-07
+rise 0.3: trial 'half' residual less the build's: max 5.551e-17 (max |res| 3.164e-01)
+rise 0.3: trial 'modal' coupled Jacobian against central differences: max |J - Jn| / max |Jn| 8.751e-07

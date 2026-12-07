@@ -1,0 +1,2 @@
+rise None max |build - trial sbar.div| at a perturbed state: 5.551e-17 (max |G| 1.833e-02)
+rise 1.0 max |build - trial sbar.div| at a perturbed state: 3.469e-18 (max |G| 2.036e-02)
