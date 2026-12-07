@@ -1,6 +1,6 @@
 # The fitted depth weight in two flows: the build
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (steps 1 to 5 built and committed; decision 5 built as an option, not the default: AW to decide)
 
 Branch feature/depth-weight-two-flow (worktree ~/models/FluvTree-depth-build), from feature/dynamic-width
 at f3af61f. AW (2026-12-07): "I agree with all of your decisions. I note the risk of the two discrete
@@ -230,3 +230,20 @@ Defaults (default_hash.py): "nofit" 0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcd
 base's; "asis" items (1), (2), (3a), (4) the base's, (3b) (two-flow solve_flow at fit 10/3) moved by this
 decision (8e07508c... against 3f133793...). Suite before the golden was updated: 793 passed, 1 failed (that
 test).
+
+## At the end
+Suite at 45818b3: 794 passed, 0 failed (303 s, 4 workers); at the base f3af61f 736 passed, 0 failed.
+
+Open, for AW:
+1. Decision 5 is built but not the default (`_fit_length = "exact"` switches it). As the default it moves 16
+   tests (the floor stops acting at Fr_c >= 1; L_Fr0.95_high's outlet node 2.3 cm off the reference
+   against 3.0 mm, while its interior nodes become exact and stop alternating); taken only without the
+   floor it moves 8 that compare runs with and without the floor. With "depth" as the default, two flows
+   with the modal weight are not the default divided channel in bank (they are with "exact", to 1e-10 m).
+2. The double solution at +0.5 m on the light Y: pinned by a test, not chosen between.
+3. With the modal weight on in evolve, the faces take the divided channel's fitted weight (proposal).
+4. The light Y from +0.5 m now runs 3 years under the modal weight, with the creek's channel nearly filled
+   (phi 0.96 to 0.99 at nodes 5-9): the creek-head filling AW deferred.
+5. Proposals of this build, each one sentence above: lam_h (10/3) / kappa as the depth length; 50 passes at
+   most; over the banks the divided X with the channel's Froude number and h_K / h held at the bank top;
+   X = 0 at Fr_c >= 1; the alternation measures of the tests.
