@@ -151,6 +151,18 @@
 "test_depth_weight.py::test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes[gravel_debord]": [
 "fixed"
 ],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[None-plain]": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[None-scaled]": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[modal-plain]": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[modal-scaled]": [
+"dynamic"
+],
 "test_depth_weight.py::test_jacobian_of_the_divided_flow_rows_with_the_fitted_length[F_backwater-500.0]": [
 "fixed"
 ],
@@ -186,6 +198,9 @@
 ],
 "test_depth_weight.py::test_jacobian_of_the_two_flow_rows_with_the_exact_length[F_banks_fall-plain]": [
 "fixed"
+],
+"test_depth_weight.py::test_jacobian_with_the_modal_weight_in_the_scaled_form": [
+"dynamic"
 ],
 "test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.003-beaver]": [
 "dynamic",
@@ -244,6 +259,9 @@
 "test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[L_Fr0.5_high-200.0]": [
 "fixed"
 ],
+"test_depth_weight.py::test_the_floor_per_part_is_refused_with_the_modal_weight_and_with_the_exact_length": [
+"dynamic"
+],
 "test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[beaver]": [
 "dynamic"
 ],
@@ -269,6 +287,27 @@
 "dynamic"
 ],
 "test_depth_weight.py::test_the_light_y_evolves_three_years_from_normal_flow": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_at_a_level_junction_converges[0.5]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_at_a_level_junction_converges[1.0]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_at_a_level_junction_converges[None]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_in_the_scaled_form_is_the_plain_forms[0.5]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_in_the_scaled_form_is_the_plain_forms[None]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_with_a_floodplain_with_relief[0.05]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_with_a_floodplain_with_relief[0.2]": [
 "dynamic"
 ],
 "test_depth_weight.py::test_the_split_does_not_alternate_below_a_step_of_the_valley_with_the_modal_weight": [

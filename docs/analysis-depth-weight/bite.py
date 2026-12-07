@@ -315,3 +315,34 @@ except ValueError:
 
 # step 5 (decision 4): bitten by running its tests on the source of the commit before it (the mirror in);
 # the commands and their output are at the end of bite.out
+
+
+# the merge with feature/dynamic-width (8ad8417): the modal weight with the level junction, the scaled
+# form, a floodplain with relief (diagJ: `_modal_jacobian` without Psi's cross terms), and the floor per
+# part (nofloorcheck: `_check_two` without the two refusals of the merge)
+print("merge: the modal weight with the merged options")
+for args in (("modal", "plain"), ("modal", "scaled")):
+    run_attr("diagJ", "_modal_jacobian", diag_jacobian, W.test_jacobian_at_a_level_junction_with_the_fitted_weight,
+             args)
+run_attr("diagJ", "_modal_jacobian", diag_jacobian, W.test_jacobian_with_the_modal_weight_in_the_scaled_form, ())
+for relief in (0.05, 0.2):
+    run_attr("diagJ", "_modal_jacobian", diag_jacobian, W.test_the_modal_weight_with_a_floodplain_with_relief,
+             (relief,))
+check_two = E._check_two
+
+
+def check_two_without(self):
+    saved = self.depth_weight, self._fit_length
+    self.depth_weight, self._fit_length = None, "depth"
+    try:
+        check_two(self)
+    finally:
+        self.depth_weight, self._fit_length = saved
+
+
+try:
+    run_attr("nofloorcheck", "_check_two", check_two_without,
+             W.test_the_floor_per_part_is_refused_with_the_modal_weight_and_with_the_exact_length, ())
+except BaseException as e:                 # pytest's Failed ("DID NOT RAISE") is not an Exception
+    print("nofloorcheck test_the_floor_per_part_is_refused...: FAILED (bites): %s" % type(e).__name__)
+    E._check_two = check_two
