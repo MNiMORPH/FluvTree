@@ -1,260 +1,48 @@
-# HANDOFF (2026-12-07): READ THIS FIRST
+# HANDOFF (2026-12-07, evening, before a compaction): READ THIS FIRST
 
-The session's model is changing (Fable usage spent; Opus carries on). Everything needed is here
-and in git; nothing lives only in the conversation.
+The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and in git.
 
-- WORKTREE AND BRANCH: `~/models/FluvTree-backwater`, branch `feature/dynamic-width`, local, NOT
-  pushed. `~/models/FluvTree` is FROZEN (branch `feature/valley-wall-width`): never switch or edit.
-  Other worktrees (`FluvTree-junctions`, `-small-discharge`, `-floor-mobile`, `-scaled-depth`,
-  `-jump-rerun`, `-mobile-y`) are merged and can be ignored; not deleted (AW has not said to).
-- TESTS: `/home/awickert/anaconda3/bin/python tests/run_tests.py` (678 passed, about 150 s);
-  `--width fixed` (static width, about 45 s); `--width dynamic`. No solver code has changed since
-  8858d18 (2026-12-06); everything after is analysis and notes under `docs/`.
-- RULES: `~/.claude/CLAUDE.md` (no push, tag, release or issue closing without AW's word in the
-  current message; granular local commits ending with the Co-Authored-By and Claude-Session
-  lines; American English; never em-dashes; numbers pasted from runs; agents' numbers called the
-  agents'; every substantial reply ends with `---` and a `**Summary.**` paragraph), and the memory
-  notes in `~/.claude/projects/-home-awickert-models-FluvTree/memory/` (BRIEF answers, expand only
-  when asked; one step per turn; do not grow a list he is closing; name the width mode of every
-  case; do not download without his word: his internet is limited).
-- PHASE: static width CLOSED by AW (2026-12-06). Work is on DYNAMIC width: how a channel that
-  aggrades should widen and keep transporting. It has become a design-and-evidence dialogue; no
-  model code is being written yet.
-- THE LIVE THREAD, in one file, newest at the end:
-  `docs/analysis-aggradation-observations/DESIGN-threads-and-exchange.md`. In order: the cobble
-  river fills and narrows at Xi 0.1 and runs like GRLP where Xi exceeds the fractional oversupply;
-  AW's THREE-LEVEL decision (threads, belt, floodplain; single thread: all three one) with a first
-  draft of balances and four open questions (NOT built, not yet answered by AW); eight literature
-  and data reports by agents (THEIR readings); the Tofelde and Savi flume analyses; the lateral
-  flux balance at a margin; the finding AW asked to keep (margin by diffusion = margin by
-  threshold; also a memory note); the thread-closure test (undecided; my reasoning had a hole);
-  the open-data listing.
-- WHERE THE DIALOGUE STANDS (AW, 2026-12-07, thinking aloud): Parker's 1.2 follows from a bank at
-  threshold everywhere; a bar-edged channel has only a threshold LINE, so its margin must be a
-  FLUX balance (dynamic stability). My suggestion, which he took up: the missing flux is bed load
-  carried sideways by flow that turns over and around bars (a degree or two would hold the
-  measured margins); this needs a map-view flow field to test, and would enter FluvTree only as a
-  reach-averaged closure.
-- OUT: Opus agent adbe9464b0df55095, writing `docs/analysis-bar-field/NOTES.md` (AW's request: a
-  schematic staggered field of realistic bars, ANUGA over it for the shear-stress field; at my
-  suggestion also the real scanned bed; then whether flow steering supplies the missing flux).
-  WHEN IT REPORTS: check the folder's size, commit it (raw .sww files ignored), add a short
-  section to the design note, and relay to AW as the agent's analysis, briefly.
-- IN: `docs/analysis-bar-field-fieldscale/` (field-scale ANUGA bar fields; committed; summarized at
-  the end of the design note). ALSO IN: `docs/analysis-bar-field/` (laboratory scale; committed;
-  summarized). ALSO IN: `docs/analysis-thread-lifecycle/` (thread life cycle,
-  Trento and Savi NC2; committed; summarized; raw data 3.4 GB MOVED to AW's external drive
-  `/media/awickert/wakpa/FluvTree-data/` (AW: "Use it liberally for data storage"), linked from
-  data/; mount with `udisksctl mount -b /dev/sda` if absent). New downloads go there. NO AGENTS ARE OUT.
-- IN: `docs/analysis-aggradation-observations/FIELD-REPEAT-TOPOGRAPHY.md` (field repeat
-  topography; summarized at the end of the design note). TWO BAR-FIELD AGENTS STILL OUT.
-- MODEL SWITCHED TO OPUS 5.5 (2026-12-07); commit lines now end `Co-Authored-By: Claude Opus 5.5`.
-- ALSO OUT: Opus agent a218a0344d05c31e8, writing `docs/analysis-thread-lifecycle/NOTES.md`. AW
-  AUTHORIZED two downloads (2026-12-07): "Start with Trento and then move on to Savi." (Trento,
-  Zenodo 8014454, 2.6 MB; Savi NC2, Zenodo 7080126, about 767 MB; stop if over 1 GB). Goal (AW):
-  "a sense of channel geometry over time": thread width and depth against age, how threads are
-  born, the fill at abandonment in thread depths. Raw data in `data/` there, ignored by git.
-- PUSHED (2026-12-07, AW: "Push all of your changes to FluvTree"): feature/dynamic-width to
-  origin (MNiMORPH/FluvTree) at cc5026d. Before the push, one unpushed commit (bb68160) had swept in
-  the two bar-field agents' unfinished folders; rebuilt without them as 10470b4; the old tip is kept
-  as local branch `backup/dynamic-width-before-untrack` (1d99093). The bar-field and
-  thread-lifecycle folders are untracked, in progress.
-- FROM THE MISSISSIPPI-BEDROCK SESSION (2026-12-07), fetched into local branches, NOT merged:
-  `notes/whitewater-junctions` (273e1b1, docs/analysis-whitewater-junctions/REPORT.md: the 9-link
-  sand-bed Whitewater; DEM start overloads junctions 1.6 to 2x; small creeks in the trunk's
-  backwater fill even when graded; hypothesis: the junction face mixes a 15 m creek with a 90 m
-  trunk, Froude 1.12 at the creek's last node against about 0.44 from its own section),
-  `notes/whitewater-fines` (44eb2e4), `feature/bedrock-stream-power` (6959046: StreamPower with K
-  per node, banded solve; SOURCE CODE, tests, CHANGELOG). Clone: ~/models/FluvTree-bedrock.
-  NOTES BRANCHES REVIEWED AND MERGED (2026-12-07, AW's word): f99113a, c9a45b8; the report's logs
-  added (84aeb8b). `feature/bedrock-stream-power` REVIEWED AND MERGED (ea12428, AW's word):
-  suite 678 passed; my independent check: banded solve equals the old loop to 2e-14 m on 665 nodes.
-- SAND-BED NETWORK: BACKWATER AND FROUDE (2026-12-07; AW: "It looks like you understand."). The
-  problem for sand-bed evolution on a network is nodes AT BANKFULL: just over the banks the
-  divided-channel specific energy falls with depth (floodplain 30 x the channel), so a node 1 cm over
-  its banks is flagged critical while its channel Froude is 0.44 (Beaver, verified:
-  docs/analysis-whitewater-junctions/ybw_flow_diag_beaver_up.out). Affected: the reported Froude and
-  the supercritical warning, the stability floor, and the Froude fade at a level junction (could cut
-  the backwater off; NOT checked for the Whitewater runs, which use the energy junction). PROPOSED
-  NEXT (not started; AW's word needed): measure on the Beaver and Elba starts the compound Froude
-  number (Blalock and Sturm) and where the divided-channel energy falls just over the banks; then
-  consider judging criticality by the compound criterion; start whole networks by AW's backwater
-  march; small creeks in deep backwater as point inflows or fans.
-- AW (2026-12-07): "If we have channel and floodplain separated, we should also separate the Froude
-  numbers for both channel and floodplain ... combining them creates an unnatural supercritical
-  inference." And: "bankfull in the network should mean that the bankfull flood is the same
-  everywhere ... we find out what the bankful is ... where the channel is. That sets the channel
-  depth." LINKS FOUND (mine, from the records): the same just-over-the-banks artifact is (a) the
-  floor's UPPER range of n < mu "just over the banks" (two-bands REPORT; the 0.55-m offset at a
-  bankfull node; the anchor work), (b) the fifth-step failure after a discharge cut (nodes 12 to 17
-  just over bank, in-bank Froude 0.67 to 0.78, flagged supercritical; small-discharge NOTES l.136),
-  (c) the Beaver junction (1 cm over, channel Froude 0.44). PROPOSED: criticality and the velocity
-  head of the energy row by subsection (channel and floodplain each), and a start whose bank height
-  is the depth of ONE bankfull discharge solved with backwater through the network. Awaiting AW.
-- AW AUTHORIZED (2026-12-07) both builds, autonomously, with unit tests: (1) criticality split by
-  channel and floodplain; (2) a network bankfull start (bankfull discharge solved with backwater;
-  bank heights set from it). FOUND before building (1) (mine;
-  docs/analysis-subsection-criticality/): the false critical reading comes from the divided-channel
-  method's INSTANTANEOUS REDISTRIBUTION of discharge to the floodplain with stage; EVERY
-  single-equation velocity head inherits it (energy-flux weighted: -0.12 at the Beaver node; the
-  channel's own head also goes negative for valleys over about 5 channel widths at Froude 0.9, over
-  33 at 0.6, over 300 at 0.3); only the derivative with each part's discharge HELD stays positive
-  (= 1 - Fr_bf^2). So the principled form carries the channel-floodplain split as a STATE (two
-  flows sharing a water surface, each with its own energy equation, plus a lateral exchange): an
-  extra unknown per node. Put to AW as a choice with its cost before building.
-  AW: wait for the literature report for the two-flow form; meanwhile split the Froude numbers.
-  BUILT: criticality per part (`_froude_parts`; the flag, warnings, solve_flow outputs
-  froude_channel, froude_floodplain, froude = the greater); energy equation UNCHANGED; suite 682
-  passed; tests/test_subsection_criticality.py (bank-top node flagged by the old criterion, shown to
-  fail with it; a round-off bug of mine in the floodplain discharge, caught by 4 suite tests, fixed,
-  with a test shown to bite). Beaver junction rerun: no node supercritical; node 9 Froude 0.41.
-  LITERATURE IN (docs/analysis-subsection-criticality/LITERATURE.md; the agent's readings, key
-  papers paywalled, read via a course chapter and theses): a subcritical channel and floodplain that
-  together read as critical has NO experimental support (artifact of lumping and of the DCM's
-  instantaneous redistribution); real compound critical flow in flumes is a floodplain that is
-  itself supercritical. HEC-RAS and MASCARET lump; only the Independent Subsections Method (Proust
-  et al. 2009) carries one equation and Froude number per part. Its recommendation: unknowns Z and
-  Q_c per node, two energy equations per reach sharing Z, a dissipative exchange loss (EDM, psi_t
-  0.16, proposal), onset handled by weighting the floodplain equation by A_f or ramping to the DCM
-  split. Its own untested check: a MOMENTUM-CONSERVING spill (donor velocity) brings a critical point
-  back at about 1 cm over the banks; a dissipative exchange does not. AW TO CHOOSE: the exchange
-  closure, psi_t, the onset treatment; then whether to build the two-flow form.
-  AW (2026-12-07): "Double check your thoughts about floodplain versus channel as your reference.
-  Then move forward." Checked: the state is the FLOODPLAIN'S SHARE phi = Q_f / Q (steady flow: Q
-  known, the split one degree of freedom; phi resolves the vanishing floodplain flow at the onset
-  without subtraction; the channel share never vanishes). OUT: Opus agent a9dfad5e169ba9443 building
-  it in worktree ~/models/FluvTree-two-flow, branch feature/two-flow (option flow_parts="two"; two
-  energy rows per reach sharing one water surface, each part's own velocity head and friction slope;
-  DISSIPATIVE transfer (no exchange term); floodplain row in conveyance form so it vanishes smoothly
-  when dry; stage 1 flow alone, stage 2 the coupled bed system; docs/analysis-two-flow/NOTES.md).
-- PUSHED again (2026-12-07, AW: "push all"): feature/dynamic-width to origin at b2e6562. Not pushed:
-  the agents' in-progress branches (feature/bankfull-start, feature/two-flow), local backup branches.
-- AW's answers to the three-level questions are at the end of the design note (belt width a closure
-  from discharge, stress and transport; load on the belt where it can carry it; fast exchange:
-  constant with the depth term, or rising with aggradation: open; stiffness: to be measured).
-- ALSO OUT: Opus agent aa07860b147dc6bba, `docs/analysis-flume-regime/NOTES.md` (AW authorized: the
-  Johannot and Recking gravel flume, about 0.6 GB to the external drive: transport stage and Froude
-  of its threads, and whether they migrate or fill and avulse).
-- BANKFULL START IN (agent; branch feature/bankfull-start, c600667, NOT merged; its NOTES in
-  ~/models/FluvTree-bankfull-start/docs/analysis-bankfull-start/): initial_channel="bankfull" works
-  as defined (water at bank top everywhere, |h - H| <= 2.2e-16 m; default bit-identical; 693 passed),
-  BUT bank heights ALTERNATE node to node (inherent to the standard step at psi = 1/2: amplification
-  factor never below one; Beaver-like creek 0.357, 0.571, 0.327, 0.719, 0.285 m) and the Whitewater
-  reruns got WORSE (Elba up and down fail at 20 yr; held 200 yr with the normal start). Its options
-  for AW: psi = 1 for the start; the centered energy form for the start only; the fitted weight; and
-  what to do at a drowned outlet. NOT merged pending AW.
-- AVULSION-RESET TEST (AW: "run your test"; ba6168c): the reset as a lagged rate does NOT carry the
-  cobble case at Xi 0.1 (stalls at 0.07 yr against 0.76 yr without it); Xi 0.3 alone does.
-- FLUME REGIME IN (`docs/analysis-flume-regime/NOTES.md`; agent; data 565 MB on the external drive):
-  the Grenoble gravel braided flume (run UC1_C1_SF_02, small flood, no feed) has threads NEAR
-  THRESHOLD (Shields 0.5 to 1.1 of critical at mean depth, 1.1 to 2.0 at the thalweg) and NEAR
-  CRITICAL (Froude 0.6 to 1.1), turbulent (Re 1,700 to 3,000); threads persist (65 to 74 % survive
-  each hour, shift 0.07 widths per hour) and partly fill before ending (median 0.38 of relief): more
-  like the field than the sand flume. Turbulence and stage change together, so it cannot separate
-  them. Caveat: DEMs tilted against each other by up to 10 mm.
-- TWO-FLOW MERGED (agent's build, flow_parts="two", off by default; merge after 1af1903; suite 708
-  passed on the merge; backup ref backup/before-two-flow-merge). Unknowns per node h and sigma =
-  Q_f / K_f (signed root of the floodplain's friction slope; phi had a double root when dry: the
-  agent's proposal); split condition at the heads, relaxes downstream; floodplain friction weight
-  mirrored (1 - psi); no-channel cells two parts at one depth. Flow alone: removes the false control
-  at bank top (falling banks: 18 of 18 converge without the floor; divided method fails 3 of 18);
-  depths equal the divided method's to round-off away from the onset. In evolve: not yet better
-  (fifth step and cobble: REAL supercritical sheet flow, both methods stall; Elba matches then slower;
-  Beaver 5 clean years then a stall in step 6, undiagnosed); 2 to 7 times slower on hard steps. NOT
-  supported with it: the floor, junction="level", scaled hydraulics, the fitted weight in evolve.
-  Its proposals for AW: a floor per part for real supercritical flow; diagnose the Beaver stall; a
-  friction weight fitted to the split's relaxation length.
-- FLOODPLAIN RELIEF (AW, 2026-12-07: "Attempt to return the floodplain relief option. Note where it
-  causes errors and why"). RECORDED (mine, from the records): `_faces` raises NotImplementedError for
-  relief under the default face rule "law", so relief cannot evolve at all now; two-flow refuses it;
-  scaled hydraulics fall back to plain; the starting channel ignores relief (starts at 0.99 of the
-  bank threshold, narrowing only); reliefs 0.03 m (stall near 100 yr) and 0.3 m (banks to about 5 m,
-  fail within 20 yr) failed; 0.2 m flickering cells; what failed on 2026-12-04 ("this caused errors")
-  is NOT stated. OUT: Opus agent a2654464c742aa326 in worktree ~/models/FluvTree-relief, branch
-  feature/floodplain-relief (docs/analysis-floodplain-relief/NOTES.md).
-- STABILITY FLOOR PER PART (AW, 2026-12-07: "Try splitting the stability floor"). OUT: Opus agent
-  a64d9ca79a5f1bd48 in worktree ~/models/FluvTree-floor-parts, branch feature/floor-per-part
-  (each part's energy row under flow_parts="two" gets its own floor from its own stability quantity,
-  part's discharge held; anchored as the divided floor; docs/analysis-floor-per-part/NOTES.md).
-  Both it and the relief agent edit evolving_channel.py: merge one after the other.
-- SPLIT RELAXATION LENGTH (2026-12-07, mine, NOT checked against the code): linearizing the two
-  energy rows, lambda = [phi Fr_c^2 h_c + (1 - phi) Fr_f^2 h_f] / (2 S), decaying downstream (0.1 m at
-  the Beaver bank top; the two-flow agent's 24 m was on F_backwater, deep overbank: a different case).
-  AW: "Attempt it with the derived relaxation length. Use a light Y test at a tributary junction."
-  OUT: Opus agent ab1d3df69c66edde9, worktree ~/models/FluvTree-split-weight, branch
-  feature/split-weight (verify lambda; split friction weight psi(L / lambda); light Y test;
-  docs/analysis-split-weight/NOTES.md). THREE AGENTS NOW EDIT evolving_channel.py (relief, floor per
-  part, split weight): merge one at a time, suite after each.
-- RELIEF MERGED (4edc9bc; suite 724 passed on the merge; agent's build, private, off by default,
-  relief 0 bit-identical). It runs again through the default face, the start (now at the width law's
-  balance), the scaled form and the two flows; a quadrature over the wet bands only. Gravel run 300 yr
-  at every relief 0 to 0.3 m. Beaver junction: relief 0.02 to 0.1 m REMOVES the bank-top false control
-  in the divided method. Still failing: F_jump, 10-m nodes, floor on, relief 0.25 to 0.3 m (the floor's
-  anchor passes carry a disturbance upstream). "This caused errors" (2026-12-04): most likely the
-  2026-11-29 runs; certain since 2026-12-03 (face rule "law" refused relief). DECISIONS FOR AW: shape
-  (even spread built); size in meters or as a fraction of bank height (a fraction keeps the bands
-  above the bed); make it public as floodplain_relief; the F_jump anchor iteration.
-- FROM THE BEDROCK SESSION (AW's word): docs/DESIGN-coupled-implicit-engine.md merged (e199707; a
-  PROPOSAL, nothing built; seven decisions for AW) and docs/NOTE-gabel2024-bedrock-incision.md
-  cherry-picked (7f9d8b7).
-- SPLIT WEIGHT MERGED (e2b33bf; suite 736 passed; agent's build; class attribute
-  s.split_weight = "fitted", off by default). lambda formula right in form, 0.2 to 6 % short of the
-  exact eigenvalue (depth held); at the equal-slope split lambda = [phi (K_c/A_c)^2 + (1-phi)(K_f/A_f)^2]
-  / (2 g). The 24 m was F_backwater's upper reach (0.338 m over the banks). With the weight the split
-  decays without alternating (ratio 0.0004 to 0.014 against -0.41 to -0.77); Beaver Y at base level
-  +1 m: no upstream-running channel discharge, creek water surface within 5.7 mm of the divided
-  method (101 mm without). Creek depth alternation comes from the DEPTH weight 1/2, not the split.
-  Open: two-flow stalls in evolve at base level +0.5 m; the fitted depth weight not in two-flow
-  evolve.
-- RELIEF HISTORY (AW, 2026-12-07: relief "started to cause problems when the channel aggraded to a
-  level comparable to that of the relief"; reducing relief with channel depth helps numerically but
-  is not physical; "the essential piece of information to know before we consider implementing it
-  further"). OUT: Opus agent af91bb9887cbaefcd reading past session transcripts and records;
-  docs/analysis-floodplain-relief/HISTORY.md. F_jump (today's remaining relief failure) is a
-  synthetic fixed-channel test case, not Beaver.
-  HISTORY IN (agent; docs/analysis-floodplain-relief/HISTORY.md): AW's mechanism IS recorded
-  (2026-11-29): gravel filling run, s 0.1 m: the head channel stalled with its bank at about s/2,
-  0.78 to 0.93 of the water over the floodplain, narrowed 85.65 to 8.93 m, then failed solves and
-  swinging widths. Hypothesis (untested): relief gives the floodplain a steeply larger share of
-  transport when the channel is shallow (share 0.40 with s 0.1 against 0.11 without, at a 0.10 m
-  bank), so the floodplain aggrades as fast as the bed and the bank stops falling. AW then: "The
-  failure occurs when the channel depth becomes lower than the floodplain relief ... half the
-  floodplain relief ... it should actually be acting just like floodplain". Tried: erase at H <= s
-  (switch, rejected); a blend on the bank laws (slower everywhere, banks grew; reversed); removal at
-  equal load (slower). Today's instant-bank run at s 0.2 m shows the same stalled bank (0.145 to
-  0.155 m) for 155 yr. F_jump: synthetic, the floor's anchor iteration, not aggradation.
-  OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
-  branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
-  docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
-  criticality literature (docs/analysis-subsection-criticality/LITERATURE.md in this tree).
-- AW (2026-12-07): the two-flow stall at a raised base level "is a morphodynamics problem and not a
-  flow solver problem. Let's solve the flow problems now and then move to morphodynamics next."
-  (Diagnosis so far: docs/analysis-two-flow-stall/NOTES.md: the creek's head fills under both methods,
-  faster under two flows; the stall at a 1-mm bank.) FLOW ITEMS OPEN: the per-part floor (agent out);
-  the fitted depth weight in two flows (agent out, proposal); the bankfull start's alternation (waits
-  on the depth weight); two flows with junction="level" and with the scaled form (not supported); the
-  F_jump case's floor-anchor iteration; relief's shape and size (AW).
-  AW: "Agreed. Go." on two flows with junction="level" and the scaled form: OUT Opus agent
-  a287743d48bb869bf, worktree ~/models/FluvTree-two-flow-level, branch feature/two-flow-level-scaled
-  (per-part Froude fade at the level junction and base level; docs/analysis-two-flow-level-scaled/).
-  THREE AGENTS OUT on evolving_channel.py: floor per part, depth weight (proposal), level+scaled.
-- THE MISSISSIPPI SESSION'S WORK NOT YET HERE (read 2026-12-07; AW: "much of that work may be
-  performed in parallel ... since it touches different parts of the code"): feature/valley-wall-width
-  (frozen ~/models/FluvTree; 19 commits; DiffusionSolver width modes "valley"/"capped", the
-  valley-wall Engelund-Hansen flux, a non-erodible floor z_floor with an active set, the tapered floor
-  floor_scale with cover g = 1 - exp(-h/H), no transport up an adverse slope, tests; 11 files, 1,143
-  lines; its HANDOFF-valley-network-floor-backwater.md) and feature/erodible-floor (the same plus the
-  stream-power and Gabel commits already here). Its open asks: vectorize DiffusionSolver's face
-  assembly (70 s per 1,000 yr on 1,600 faces); one floor mechanism (the taper) and its H; per-head
-  supply (DONE here: set_Q_s_0(head=)); backwater in the diffusion solver (the evolving channel has it);
-  Picard divergence at a hanging junction; BDF2 not bound-preserving at the floor; BDF2 budget error
-  1.1e-3 against Euler 7e-13. These touch diffusion.py and closures, NOT evolving_channel.py.
-- WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
-  download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
-  NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
-  EQUILIBRIUM state (deposit host down; `docs/analysis-tofelde-2019/scan_geometry.py <DEM>` is ready).
-- NOT TO BE REOPENED WITHOUT HIM: the static-width limits (a held channel that fills is an error;
-  the supercritical-tributary warning).
+- WORKTREE AND BRANCH: `~/models/FluvTree-backwater`, branch `feature/dynamic-width`. PUSHED to origin
+  (MNiMORPH/FluvTree) up to b2e6562; about 55 LOCAL commits since then, NOT pushed (push only on AW's
+  word in the current message; the hook needs `CLAUDE_ALLOW=push` once he has said so).
+  `~/models/FluvTree` is FROZEN (feature/valley-wall-width): never switch or edit. Other worktrees: one
+  per agent branch (`git worktree list`); merged ones can be ignored; not deleted (AW has not said to).
+  Local backup branches `backup/*` hold the tips before each risky merge or rebuild.
+- TESTS: `/home/awickert/anaconda3/bin/python tests/run_tests.py` (736 passed at e2b33bf);
+  `--width fixed`, `--width dynamic` select modes.
+- RULES: `~/.claude/CLAUDE.md`; memory in `~/.claude/projects/-home-awickert-models-FluvTree/memory/`
+  (BRIEF answers; one step per turn; do not grow a list he is closing; name the width mode; downloads
+  go to the external drive `/media/awickert/wakpa/FluvTree-data/`, mount with
+  `udisksctl mount -b /dev/sda`; stage ONLY named paths, never `git add docs`: agents write there).
+  Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and the Claude-Session line.
+- PHASE: dynamic width; AW (2026-12-07): "Let's solve the flow problems now and then move to
+  morphodynamics next."
+- BUILT AND MERGED TODAY (all options OFF by default; defaults bit-identical):
+  criticality judged per part (`_froude_parts`; solve_flow's froude_channel, froude_floodplain);
+  two flows sharing one water surface (`flow_parts="two"`; unknowns h and sigma = Q_f / K_f);
+  floodplain relief working again (private `_floodplain_relief`); the split's friction weight
+  (`s.split_weight = "fitted"`, lambda = [phi (K_c/A_c)^2 + (1-phi)(K_f/A_f)^2]/(2 g)); a trial
+  avulsion reset (`_reset_rate`, did not help); the bedrock session's stream power (merged), notes,
+  design proposal and Gabel note. NOT merged: feature/bankfull-start (bank heights alternate; waits on
+  the depth weight).
+- AGENTS OUT (when each reports: check, merge ONE AT A TIME with --no-ff, run the full suite, record):
+  a64d9ca79a5f1bd48 floor per part (~/models/FluvTree-floor-parts, feature/floor-per-part);
+  a7f5809723b1bb5fa depth-weight PROPOSAL (~/models/FluvTree-depth-weight); a287743d48bb869bf two
+  flows with junction="level" and the scaled form (~/models/FluvTree-two-flow-level). All three edit
+  src/fluvtree/solvers/evolving_channel.py.
+- WAITING ON AW: (1) relief: shape, size (meters or fraction of bank height), make public;
+  (2) the bankfull start's options after the depth weight; (3) the F_jump floor-anchor case;
+  (4) the Mississippi session's work: AW: "much of that work may be performed in parallel"; asked
+  whether to do it in our branch or another (answer given: a new branch from ours, an agent merges
+  feature/valley-wall-width into it and works the diffusion-solver items 1 face vectorization,
+  3 Picard at a hanging junction, 4 BDF2 bound and budget; items 2 floor H and 6 backwater in the
+  diffusion solver are AW's decisions). Not yet started.
+- MORPHODYNAMICS, NEXT PHASE (recorded, not to be worked now): the creek head fills under a raised base
+  level (docs/analysis-two-flow-stall/NOTES.md); the three-level design note
+  (docs/analysis-aggradation-observations/DESIGN-threads-and-exchange.md, AW's answers at its end);
+  relief's history (docs/analysis-floodplain-relief/HISTORY.md: relief stalls a filling channel at a
+  bank near s/2).
+- KEEP: the finding AW asked to keep (memory note margin-diffusion-equals-threshold).
 - The entries below are the running record, newest first after this section.
 
 # FRAME: where the FluvTree width, backwater and evolving-channel work stands
