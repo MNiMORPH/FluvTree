@@ -23,6 +23,8 @@ and this ``conductance_exponent`` off the closure rather than hard-coding them.
 
 import numpy as np
 
+from fluvtree.width import select_channel_width
+
 #: Gauss-Legendre nodes and weights on (0, 1), for the Rouse integrals
 _GAUSS = (0.5 * (np.polynomial.legendre.leggauss(48)[0] + 1.0),
           0.5 * np.polynomial.legendre.leggauss(48)[1])
@@ -281,23 +283,45 @@ class TransportClosure(object):
         return 8.0 * u * R_star ** 2
 
     # ---- the self-formed channel capped by its valley walls ----
-    # (from feature/valley-wall-width, 382c687)
+    #
+    # One rule for every solver (AW: the valley width is "the widest the channel can
+    # be"): the channel width is the self-formed width, limited to the valley width
+    # (``fluvtree.width.select_channel_width``, which also takes an imposed width), and
+    # the flux is that of the regime the width puts the channel in: the self-formed law
+    # (``sediment_discharge``) where the channel forms its own width, the fixed-width law
+    # on ``b`` where it is wall-bound or its width is imposed.
+
+    def width_and_flux_in_valley(self, Q, S, B_valley, intermittency=1.0, imposed=None,
+                                 valley_confined=True):
+        """Channel width ``b``, wall-bound flag and sediment discharge (signed by the
+        slope) of the channel in a valley of width ``B_valley``.
+
+        ``b = min(channel_width(Q, |S|), B_valley)`` (the valley width itself for a
+        closure with no self-forming theory, ``self_formed = False``), or ``imposed``
+        where that is given (``nan`` elsewhere). The flux is ``sediment_discharge``
+        where the channel keeps its self-formed width and
+        ``sediment_discharge_fixed_width`` at ``b`` elsewhere; the two are equal at the
+        self-formed width, so the flux is continuous where the channel meets the walls.
+        ``valley_confined=False`` lets the self-formed width exceed the valley.
+        """
+        S = np.asarray(S, dtype=float)
+        proposed = self.channel_width(Q, np.abs(S)) if self.self_formed else None
+        b, wall_bound = select_channel_width(B_valley, proposed, imposed, valley_confined)
+        fixed = self.sediment_discharge_fixed_width(Q, S, b, intermittency)
+        if proposed is None:
+            return b, wall_bound, fixed
+        own = ~wall_bound
+        if imposed is not None:
+            own = own & ~np.isfinite(np.asarray(imposed, dtype=float) + 0.0 * b)
+        return b, wall_bound, np.where(own, self.sediment_discharge(Q, S, intermittency),
+                                       fixed)
 
     def sediment_discharge_capped(self, Q, S, B_valley, intermittency=1.0):
-        """Sediment discharge of a self-formed channel whose width is capped by the
-        valley walls: the channel width is ``min(channel_width(Q, S), B_valley)``.
-
-        Below the cap this is the closure's own threshold-width flux; once the
-        self-formed width would exceed ``B_valley`` the flow is wall-bound and
-        carries the fixed-width flux on ``B_valley``. For a law whose fixed-width
-        flux falls with width and matches the threshold-width flux at the threshold
-        width (Engelund-Hansen + Manning does), this is the larger of the two, so
-        the switch is continuous in ``Q_s``.
-        """
-        Qs_thr = self.sediment_discharge(Q, S, intermittency)
-        Qs_wall = self.sediment_discharge_fixed_width(Q, S, B_valley, intermittency)
-        return np.where(np.abs(Qs_wall) > np.abs(Qs_thr), Qs_wall, Qs_thr)
+        """Sediment discharge of a self-formed channel capped by the valley walls:
+        :meth:`width_and_flux_in_valley`'s flux."""
+        return self.width_and_flux_in_valley(Q, S, B_valley, intermittency)[2]
 
     def effective_channel_width(self, Q, S, B_valley):
-        """Channel width capped by the valley walls, ``min(channel_width, B_valley)``."""
-        return np.minimum(self.channel_width(Q, np.abs(S)), B_valley)
+        """Channel width capped by the valley walls, ``min(channel_width, B_valley)``:
+        :meth:`width_and_flux_in_valley`'s width."""
+        return self.width_and_flux_in_valley(Q, S, B_valley)[0]

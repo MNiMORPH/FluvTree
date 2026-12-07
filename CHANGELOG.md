@@ -23,6 +23,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   between steps, so that K can follow the rock at each node's elevation.
 
 ### Changed
+- One valley-wall cap for both long-profile solvers,
+  `TransportClosure.width_and_flux_in_valley`: the channel width is the
+  self-formed width limited to the valley width (or an imposed width), and the
+  flux is the self-formed law where the channel keeps its own width, the
+  fixed-width law at that width elsewhere. `DiffusionSolver(width_mode="capped")`
+  (through `sediment_discharge_capped` and `effective_channel_width`) took the
+  larger of the two fluxes, which with `hydraulic_radius=True` in a valley much
+  narrower than the self-formed channel kept the self-formed flux (a channel
+  wider than its valley); it now holds the channel at the walls. Without the
+  hydraulic radius the diffusion width modes are unchanged bit for bit;
+  `FiniteVolumeSolver` changes by rounding (at most 5.7e-14 m of bed in the
+  runs checked), its self-formed faces now evaluating the self-formed law
+  rather than the fixed-width law at the self-formed width.
 - `EvolvingChannelSolver`: criticality is judged part by part. The
   supercritical flag (the warning before a step, the error messages, the
   `SupercriticalJunctionWarning`, and `solve_flow`'s `supercritical`) now

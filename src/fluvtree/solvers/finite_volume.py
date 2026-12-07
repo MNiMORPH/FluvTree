@@ -13,11 +13,15 @@ flux explicit is what lets it take *any* closure, and any mix of self-formed and
 wall-bound faces: whatever leaves one cell enters the next, so sediment is conserved
 whatever the flux law is.
 
-**Channel width against valley width.** On every face the closure proposes the
-width it would form on its own; ``fluvtree.width`` selects the channel width ``b``
-from that proposal, the valley width ``B`` and any imposed width; the closure then
-gives its flux at that ``b``. With ``valley_confined=True`` (the default) a channel
-that would outgrow its valley becomes wall-bound. The closure never sees ``B``.
+**Channel width against valley width.** On every face the channel width is the
+width the closure would form on its own, limited to the valley width ``B`` (or a width
+imposed from outside), and the flux is that of the regime this puts the channel in:
+the closure's self-formed law, or its fixed-width law at ``b`` where the channel is
+wall-bound or its width imposed. The rule is the closures' own
+(``TransportClosure.width_and_flux_in_valley``, the width from ``fluvtree.width``),
+the same one that :class:`~fluvtree.solvers.diffusion.DiffusionSolver` uses in its
+width modes. With ``valley_confined=True`` (the default) a channel that would outgrow
+its valley becomes wall-bound.
 
 **One nonlinear method.** The residual of a cell is its sediment imbalance over the
 step. Newton iteration drives it to zero: each face flux is linearized by its
@@ -42,7 +46,6 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 from fluvtree.solvers.base import LongProfileSolver
-from fluvtree.width import select_channel_width
 
 #: optional segment field: a channel width imposed from outside, whatever the
 #: cause [m] (nan = none)
@@ -183,19 +186,16 @@ class FiniteVolumeSolver(LongProfileSolver):
 
     def _width_and_flux(self, Q, S, B_valley, imposed):
         """Channel width, wall-bound flag and sediment flux at channel slope ``S``
-        (``S > 0``): the closure proposes, the width selection chooses, the closure
-        gives its rate at that width."""
+        (``S > 0``): the closures' valley-wall rule
+        (``TransportClosure.width_and_flux_in_valley``)."""
         c = self.closure
         if not self.valley_confined and imposed is None:
             # the self-formed channel everywhere: the closure's own power law
             b = c.channel_width(Q, S) if _proposes(c) else None
             return b, np.zeros(np.shape(S), dtype=bool), \
                 c.sediment_discharge(Q, S, self.intermittency)
-        proposed = c.channel_width(Q, S) if c.self_formed else None
-        b, wall_bound = select_channel_width(B_valley, proposed, imposed,
-                                             self.valley_confined)
-        return b, wall_bound, c.sediment_discharge_fixed_width(
-            Q, S, b, self.intermittency)
+        return c.width_and_flux_in_valley(Q, S, B_valley, self.intermittency, imposed,
+                                          self.valley_confined)
 
     def _face_flux(self, S, B_valley):
         """Sediment flux on every face at channel slope ``S`` (signed); zero up an
