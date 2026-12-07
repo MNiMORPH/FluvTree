@@ -1,0 +1,43 @@
+
+Step 1: the split's relaxation length lambda, three ways, on the code's own two-flow rows.
+
+(a) FORMULA (the main session's): lambda_F = [phi Fr_c^2 h_c + (1 - phi) Fr_f^2 h_f] / (2 S)
+    = [phi u_c^2 + (1 - phi) u_f^2] / (2 g S), at the equal-friction-slope split of depth h.
+(b) LINEARIZED (exact eigenvalue of the code's continuous rows): d(z_t + l_p)/dx = -S_p for p = c, f,
+    on a uniform bed, linearized about uniform flow at depth h in the state (h, sigma):
+    M dy/dx = -N y, M = d(l_c, l_f)/d(h, sigma), N = d(S_c, S_f)/d(h, sigma), from `_parts_two`
+    (its exact derivatives). Eigenvalues mu of -M^-1 N; the negative one is the split's mode,
+    lambda_E = -1 / mu (decay downstream); the positive one the backwater, 1 / mu (decay upstream).
+(c) MEASURED: a long uniform two-flow reach (gravel section of tests/mixed_regime_cases.py: channel
+    100 m, banks 0.5 m, slope of in-bank Froude 0.3), cells dx = lambda_E / 20, the valley 150 m wide
+    above node 20 and 300 m from there on (a step, which puts the split out of equilibrium), normal flow
+    at base level, solve_flow(flow_parts="two", stability_floor=None, friction_fit=None). The
+    departure d_j = phi_j - phi_end below the step decays by a ratio rho per cell; with the constant
+    weight 1/2 (trapezoid) rho = (1 - r/2) / (1 + r/2), so r = 2 (1 - rho) / (1 + rho) and
+    lambda_M = dx / r (median over the cells where d is between 1e-2 and 1e-7 of its first value).
+Stages: depth over the banks y = 0.01 to 3 m (Q set to normal flow at that depth); Debord off and on.
+Run: PYTHONPATH=../../src:../../tests python lambda_check.py
+
+S0 = 0.000797039
+
+Debord off
+   y [m]         Q     phi    Fr_c    Fr_f      lam_F      lam_E      lam_M M spread     lam_bw   F/E - 1
+   0.010     30.46  0.0028  0.2663  0.1383     0.1841     0.1911     0.1911  5.3e-02      153.4 -3.66e-02
+   0.030     32.92  0.0164  0.2680  0.1661     0.9025     0.9525     0.9523  5.3e-02      140.6 -5.24e-02
+   0.100     43.84  0.0917  0.2736  0.2030      4.931      5.264      5.263  5.5e-02      136.8 -6.32e-02
+   0.300     89.40  0.2806  0.2870  0.2438      19.65      20.46      20.45  5.6e-02      183.5 -3.96e-02
+   1.000    369.94  0.5043  0.3188  0.2979      75.82      76.57      76.55  5.7e-02      404.8 -9.78e-03
+   1.500    662.90  0.5532  0.3344  0.3188      120.3        121        121  5.7e-02      565.6 -5.37e-03
+  measure failed: the flow solve did not converge in 200 iterations (stability_floor=None, friction_fit=None)
+   3.000   1916.96  0.6074  0.3671  0.3578      274.3      274.8        nan      nan       1038 -1.80e-03
+
+Debord on
+   y [m]         Q     phi    Fr_c    Fr_f      lam_F      lam_E      lam_M M spread     lam_bw   F/E - 1
+   0.010     30.43  0.0029  0.2660  0.1419     0.1922     0.1994     0.1994  5.3e-02      161.3 -3.65e-02
+   0.030     32.68  0.0177  0.2657  0.1781      1.003      1.059      1.058  5.3e-02      156.4 -5.29e-02
+   0.100     42.14  0.1105  0.2576  0.2351      5.843      6.192      6.191  5.4e-02      150.8 -5.62e-02
+   0.300     85.97  0.3267  0.2583  0.2729      20.38      20.79      20.79  5.3e-02      181.4 -2.00e-02
+   1.000    364.46  0.5472  0.2869  0.3184      71.18      71.31       71.3  5.0e-02      404.3 -1.88e-03
+   1.500    655.82  0.5936  0.3010  0.3383      111.2      111.3      111.2  5.1e-02      565.4 -2.85e-04
+  measure failed: the flow solve did not converge in 200 iterations (stability_floor=None, friction_fit=None)
+   3.000   1904.52  0.6443  0.3304  0.3771      249.6      249.6        nan      nan       1038 -5.73e-05
