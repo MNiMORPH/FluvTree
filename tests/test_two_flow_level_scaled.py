@@ -169,3 +169,54 @@ def test_scaled_parts_at_no_and_little_discharge(Q):
         else:
             for k in ("lc", "lf", "Sc", "Sf", "S", "Qc", "Qf"):
                 assert abs(p[k][0] - q[k][0]) <= 1e-13 * max(abs(p[k][0]), 1e-300), k
+
+# A level offered from below under two flows: the channel feels it on its own (its
+# specific energy with its discharge held, x_c = 1 - Fr_c**2), the section's discharge
+# split as the divided channel splits it at the level's depth. What the tests read:
+# - just over the banks of the Beaver section, a level is felt in full by the channel,
+#   where the divided section, taken as one, reads it as a control;
+# - a water level at base level below the outlet's critical depth is not felt.
+
+
+@pytest.mark.parametrize("y", [0.002, 0.01, 0.02])
+def test_level_just_over_the_banks_is_felt_by_the_channel(y):
+    # read: the section at the lower end of a reach, the Beaver section y over its
+    # banks. The channel's x_c > 0 there: it feels the level in full (its terms at the
+    # level's depth). At y = 1 cm the divided section, taken as one, reads the level
+    # as a control (dE/dh < 0, docs/analysis-subsection-criticality)
+    import test_two_flow as T2
+    s = T2._beaver_reach()
+    one = lambda v: np.array([float(v)])
+    Hp, b, Bv, Q = one(T2.H_BANK), one(T2.B_CH), one(T2.B_VAL), one(T2.Q_BEAVER)
+    hL = one(T2.H_BANK + y)
+    v = s._felt_two(hL, Hp, b, Q, Bv)
+    g = s._geometry_two(hL, Hp, b, Bv)
+    p = s._parts_two(hL, Q / (g["K_c"] + g["K_f"]), Hp, b, Q, Bv)
+    assert v["hv"][0] == hL[0] and v["lc"][0] == p["lc"][0] and v["Sc"][0] == p["Sc"][0]
+    if y == 0.01:
+        h_s = s._felt(hL, Hp, b, Q, Bv)[0]
+        assert h_s[0] - hL[0] > 1e-3
+
+
+@pytest.mark.parametrize("fit", [None, 10.0 / 3.0])
+@pytest.mark.parametrize("delta", [0.0, 0.2])
+def test_level_at_base_level_below_critical_is_not_felt(delta, fit):
+    # read: the depths of a reach whose water level at base level is below the outlet
+    # channel's critical depth: the same at every such level, and the divided
+    # channel's (in bank, one part); above it, they rise
+    out = {}
+    for parts in ("divided", "two"):
+        for frac in (0.3, 0.9, 1.3):
+            s, x = _case("U_Fr0.5", 100.0)
+            s.flow_parts = "divided"
+            s.froude_fade_width = delta
+            o = s._out
+            zt_bl = s.z_bl - max(s.z_f[o] - s.z_t[o], 0.0)
+            hc = ((s._Qn[o] / s.b[o]) ** 2 / s.g) ** (1 / 3.0)
+            s.network.set_water_surface_bl(float(zt_bl + frac * hc))
+            s.flow_parts = parts
+            out[(parts, frac)] = s.solve_flow(stability_floor=None, friction_fit=fit, store=False)["h"]
+    assert np.max(np.abs(out[("two", 0.3)] - out[("two", 0.9)])) == 0.0
+    assert np.max(np.abs(out[("two", 1.3)] - out[("two", 0.3)])) > 1e-2
+    for frac in (0.3, 0.9, 1.3):
+        assert np.max(np.abs(out[("two", frac)] - out[("divided", frac)])) < 1e-10
