@@ -108,6 +108,12 @@
 "test_depth_weight.py::test_at_one_half_the_flow_rows_are_the_rows_as_built": [
 "dynamic"
 ],
+"test_depth_weight.py::test_coupled_jacobian_with_the_exact_length": [
+"dynamic"
+],
+"test_depth_weight.py::test_coupled_jacobian_with_the_exact_length_and_a_level_at_base_level": [
+"fixed"
+],
 "test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[beaver]": [
 "dynamic"
 ],
@@ -115,6 +121,39 @@
 "fixed"
 ],
 "test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_divided_flow_rows_with_the_fitted_length[F_backwater-500.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_divided_flow_rows_with_the_fitted_length[F_banks_fall-500.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_divided_flow_rows_with_the_fitted_length[L_Fr0.95_high-50.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_flow_rows_at_a_level_junction_with_the_exact_length[case0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_flow_rows_at_a_level_junction_with_the_exact_length[case1]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_flow_rows_at_a_level_junction_with_the_exact_length[case2]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_two_flow_rows_with_the_exact_length[F_backwater-rough_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_two_flow_rows_with_the_exact_length[F_banks_fall-plain]": [
 "fixed"
 ],
 "test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.003-beaver]": [
