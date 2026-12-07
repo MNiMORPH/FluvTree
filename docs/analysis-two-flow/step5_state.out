@@ -1,0 +1,5 @@
+The state before the fifth step after the cut (step5.py, f = 1e-3), two flows: the supercritical cell(s), each
+part's Froude number of the state's split, depth over the banks, floodplain share, and whether the cell has a channel.
+Run: PYTHONPATH=../../src:../analysis-small-discharge python step5_state.py
+ node seg idx  Q [m3/s]   H [m]   y [m]   b [m]  channel  phi     Fr_c   Fr_f
+   19   0  19       100   0.000   0.152  495.00  False    0.010  1.082  1.071

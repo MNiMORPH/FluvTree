@@ -497,7 +497,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  sediment_partition="capacity", channel_blend=False, g=9.805,
                  width="dynamic", resume=False, stability_floor=None,
                  friction_fit=None, junction="energy", hydraulics_form="plain",
-                 froude_fade_width=0.0, max_parts=100):
+                 froude_fade_width=0.0, max_parts=100, flow_parts="divided"):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -550,6 +550,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if max_parts is not None and int(max_parts) < 1:
             raise ValueError("max_parts must be one or more, or None for no limit")
         self.max_parts = None if max_parts is None else int(max_parts)
+        if flow_parts not in ("divided", "two"):
+            raise ValueError('flow_parts must be "divided" or "two"')
+        if flow_parts == "two":
+            if junction != "energy":
+                raise ValueError('flow_parts="two" is written for junction="energy"')
+            if hydraulics_form != "plain":
+                raise ValueError('flow_parts="two" is written for hydraulics_form="plain"')
+            if stability_floor is not None:
+                raise ValueError('flow_parts="two" has no stability floor: leave '
+                                 'stability_floor out')
+        self.flow_parts = flow_parts
+        self._sig = None                       # sigma of the last solve (``flow_parts="two"``)
+        self._sig_now = None                   # sigma of the trial state of a solve
         self._fade_kept = {}
         n = self._n
         self._from_reach()
@@ -1507,6 +1520,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         which the width law does not use; ``only_width=True`` returns the rate of
         change of the width and its two parts alone."""
         c = self.closure
+        # the split carried as a state (``flow_parts="two"``): at the nodes'
+        # own sections, with sigma of the trial state (``_sig_now``)
+        sig = getattr(self, "_sig_now", None)
+        if not (self.flow_parts == "two" and sig is not None and Q is None and B is None
+                and np.shape(h) == (self._n,) and np.shape(sig) == (self._n,)):
+            sig = None
         if Q is None:
             Q, dry = self._Qn, self._dry
         else:
@@ -1518,6 +1537,25 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
               else self._hydraulics_plain)(h, Hp, b, Q, B, dry, not only_width)
         W, y, R_c, R_f, S_f, S_c, S_p = (hy[k] for k in ("W", "y", "R_c", "R_f", "S", "S_c", "S_p"))
         wet = y > 0
+        two = {}
+        if sig is not None:
+            # each part's boundary stress from its own discharge: the slope of
+            # rho C_f u**2 of its mean velocity (with Debord's drag, as above;
+            # without it the part's friction slope). A trial state can carry
+            # water upstream in a part; the laws are given no negative slope.
+            p = self._parts_two(h, sig, Hp, b, Q, B)
+            on = p["A_c"] > 0
+            with np.errstate(divide="ignore", invalid="ignore"):
+                Rc23 = np.where(on, R_c, 1.0) ** (2 / 3.0)
+                S_c = np.where(on, p["Qc"] * np.abs(p["Qc"])
+                               / (self._K * np.where(on, p["A_c"], 1.0) * Rc23) ** 2, 0.0)
+                Rf = np.where(wet, R_f, 1.0)
+                g2 = self._geometry_two(h, Hp, b, B)["g2"]
+                S_p = np.where(wet, g2 * sig * np.abs(sig) / (self._Kfp ** 2 * Rf ** (4 / 3.0)),
+                               sig * np.abs(sig))
+            S_c, S_p = np.maximum(S_c, 0.0), np.maximum(S_p, 0.0)
+            two = dict(lc=p["lc"], lf=p["lf"], Sc2=p["Sc"], Sf2=p["Sf"], Qw_c=p["Qc"], Qw_f=p["Qf"],
+                       h_two=h, sig_two=sig)
         # (the transport law at no slope is zero; a hydraulic radius of zero is
         # not given to it, which some laws divide by)
         R_q = _flowing(dry, R_c, 1.0)
@@ -1607,7 +1645,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     y=y, dbdt=dbdt, chi=chi, bank_seen=Hb,
                     widening=widening, narrowing=narrowing, phi=hy["phi"],
                     top=top, lift=lift, share=share, Rc=R_c, Rf=R_f, W=W,
-                    **{k: hy[k] for k in ("lam",) if k in hy})    # scaled: h / S
+                    **{k: hy[k] for k in ("lam",) if k in hy},    # scaled: h / S
+                    **two)
 
     def _least_width(self, H):
         """The least width of a channel with bank height ``H``: twice that height."""
@@ -1670,12 +1709,25 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         keys = ("S", "E", "Qc", "Qf", "X", "relax", "phi", "top", "lift", "share")
         if self._face_rule == "law":
             keys = keys + ("S_channel", "S_floodplain", "Rc", "W")
+        if "lc" in s0:                         # flow_parts="two"
+            keys = keys + ("lc", "lf", "Sc2", "Sf2")
         d = {}
         for name, h1, H1 in (("h", h + dh, H), ("H", h, H + dh)):
             b1 = self._width(h1, H1, b, b_old, dt)
             s1 = self._section(h1, H1, b1)
             d[name] = {k: (s1[k] - s0[k]) / dh for k in keys}
             d[name]["b"] = (b1 - b) / dh
+        if "lc" in s0:                         # and with respect to sigma
+            sig0 = self._sig_now
+            ds = 1e-7 * np.maximum(np.abs(sig0), 1e-6)
+            self._sig_now = sig0 + ds
+            try:
+                b1 = self._width(h, H, b, b_old, dt)
+                s1 = self._section(h, H, b1)
+            finally:
+                self._sig_now = sig0
+            d["sig"] = {k: (s1[k] - s0[k]) / ds for k in keys}
+            d["sig"]["b"] = (b1 - b) / ds
         return s0, d
 
     # ------------------------------------------------------------------ #
@@ -1989,12 +2041,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                 (kS, self.intermittency * wF * qS, gS, tS))
             if d is None:
                 return sf, None
-            d = {name: dict(d[name]) for name in ("h", "H")}
+            names = tuple(k for k in ("h", "H", "sig") if k in d)    # sig: flow_parts="two"
+            d = {name: dict(d[name]) for name in names}
             d["h"]["over"], d["H"]["over"] = np.ones(self._n), -(H > 0).astype(float)
+            if "sig" in d:
+                d["sig"]["over"] = np.zeros(self._n)
             # the depth, friction slope and change of depth of each cell, for
             # d rho = c (S dh - h dS) of the fitted weight (``_fitted_pair``)
             h_cells, S_cells, cell_d = h, s["S"], d
-            dh_cells = {"h": np.ones(self._n), "H": np.zeros(self._n)}
+            dh_cells = {name: (np.ones if name == "h" else np.zeros)(self._n) for name in names}
             if ghost is not None:
                 # the section at base level follows the outlet node's banks
                 # (with them its thalweg, and so its depth) and its width
@@ -2013,14 +2068,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 cell_d = {name: {key: np.append(d[name][key],
                                                 (by_H[key] if name == "H" else 0.0)
                                                 + by_b[key] * d[name]["b"][o])
-                                 for key in by_H} for name in ("h", "H")}
+                                 for key in by_H} for name in names}
                 h_cells, S_cells = np.append(h_cells, h_b), np.append(S_cells, sb["S"][0])
                 # its depth follows the bank height and the width
                 dh_cells = {name: np.append(dh_cells[name], (dh_H if name == "H" else 0.0)
-                                            + dh_b * d[name]["b"][o]) for name in ("h", "H")}
+                                            + dh_b * d[name]["b"][o]) for name in names}
             zero = {k: np.zeros(self._n) for k in self._face_keys}
             dF = {"own": {"z": zero}, "dn": {"z": zero}, "up": {"z": zero}}
-            for name in ("h", "H"):
+            for name in names:
                 for side in dF:
                     dF[side][name] = {}
                 for k in self._face_keys:
@@ -2243,9 +2298,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # surface at the bed (``_section``)
         dry = self._Qn == 0
         G = np.where(dry, h, G)
-        res = np.concatenate([R_t, R_f, G])
+        two = self.flow_parts == "two"
+        if two:                                # the two parts' rows in place of G
+            G, Gf, low = self._rows_two_system(zt, H, b, s, kind)
+            res = np.concatenate([R_t, R_f, G, Gf])
+        else:
+            res = np.concatenate([R_t, R_f, G])
         if not jacobian:
             return res, s, None
+        msz = (4 if two else 3) * n
 
         nodes = np.arange(n)
         rows, cols, vals = [], [], []
@@ -2256,8 +2317,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         def add_section(r, cell, f):
             """Rows ``r`` hold a function of the section of cells ``cell`` whose
             derivatives with respect to ``(h, H)`` are ``f(name)``: with respect to
-            z_t it is minus that with respect to H, with respect to z_f plus it."""
+            z_t it is minus that with respect to H, with respect to z_f plus it.
+            (With ``flow_parts="two"`` also with respect to sigma, ``f("sig")``.)"""
             add(r, cell, -f("H")); add(r, n + cell, f("H")); add(r, 2 * n + cell, f("h"))
+            if two:
+                add(r, 3 * n + cell, f("sig"))
 
         def add_face(r, j, coef):
             """Rows ``r`` hold a function of the sections at the faces below nodes
@@ -2325,7 +2389,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             add_face(n + fd, fd, {"phi": -c_f[fd] * f_pd})
         # energy
         oa = np.array([o])
-        if centered:
+        if two:
+            self._jacobian_two_system(add, add_section, s, d, kind, low)
+        elif centered:
             add(2 * n + i, i, 1.0)
             add_section(2 * n + i, i, lambda k: (d[k]["E"] - d[k]["S"] * Lc2)[i])
             add(2 * n + i, dn, -1.0)
@@ -2380,21 +2446,23 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 add(2 * n + t, tm, -1.0)
                 add(2 * n + t, 2 * n + tm, der["hm"])
                 add_section(2 * n + t, t, lambda k: der[k])
-        if kind != "level":      # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
+        if kind != "level" and not two:    # S_f L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["S"] * L)[oa])
         vals = np.concatenate([np.broadcast_to(v, np.shape(r)).astype(float)
                                for r, v in zip(rows, vals)])
         rows, cols = np.concatenate(rows), np.concatenate(cols)
         if dry.any():          # the energy row of a node with no discharge: h = 0
-            keep = ~((rows >= 2 * n) & dry[np.clip(rows - 2 * n, 0, n - 1)])
+            keep = ~((rows >= 2 * n) & dry[(rows - 2 * n) % n])
             on = 2 * n + nodes[dry]
+            if two:                            # and sigma = 0
+                on = np.concatenate([on, 3 * n + nodes[dry]])
             rows = np.concatenate([rows[keep], on])
             cols = np.concatenate([cols[keep], on])
             vals = np.concatenate([vals[keep], np.ones(on.size)])
-        J = sparse.csr_matrix((vals, (rows, cols)), shape=(3 * n, 3 * n))
+        J = sparse.csr_matrix((vals, (rows, cols)), shape=(msz, msz))
         if relaxed:             # the rows above are those of F0
-            scale = np.ones(3 * n)
+            scale = np.ones(msz)
             scale[n + nodes] = phi
             # dF / dx at fixed F0, u: through phi and through E
             dF_dx = (F0 - u + u_old) * dphi + u_old * E
@@ -2404,23 +2472,106 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 d_x = c_rho * (d[k]["relax"] / (b * (B - b))
                                - s["relax"] * (B - 2.0 * b) / (b * (B - b)) ** 2
                                * d[k]["b"])
-                d_gap = (H > 0).astype(float) if k == "H" else -np.ones(n)
+                d_gap = ((H > 0).astype(float) if k == "H"
+                         else -np.ones(n) if k == "h" else np.zeros(n))
                 d_u = (b / B) * d_gap + gap / B * d[k]["b"]
                 return dF_dx * d_x + (1.0 - phi) * d_u
             eH, eh = extra("H"), extra("h")
+            ev, er, ec = [-eH, eH, eh], [n + nodes] * 3, [nodes, n + nodes, 2 * n + nodes]
+            if two:
+                ev.append(extra("sig")); er.append(n + nodes); ec.append(3 * n + nodes)
             J = sparse.diags(scale) @ J + sparse.csr_matrix(
-                (np.concatenate([-eH, eH, eh]),
-                 (np.concatenate([n + nodes] * 3),
-                  np.concatenate([nodes, n + nodes, 2 * n + nodes]))),
-                shape=(3 * n, 3 * n))
+                (np.concatenate(ev), (np.concatenate(er), np.concatenate(ec))), shape=(msz, msz))
         if np.any(w_a > 0):     # the bound's share of those rows reads H:
-            keep = np.ones(3 * n)                          # -1 on z_t, +1 on z_f
+            keep = np.ones(msz)                            # -1 on z_t, +1 on z_f
             keep[n + nodes] = 1.0 - w_a
             J = sparse.diags(keep) @ J + sparse.csr_matrix(
                 (np.concatenate([-w_a, w_a]),
                  (np.concatenate([n + nodes, n + nodes]), np.concatenate([nodes, n + nodes]))),
-                shape=(3 * n, 3 * n))
+                shape=(msz, msz))
         return res, s, J.tocsc()
+
+    def _outlet_two(self, H, b):
+        """With ``flow_parts="two"`` and a water level at base level: the
+        channel's energy level at base level, z_t,bl + l_c of the section there
+        (the outlet node's channel, banks and valley at the level's depth, its
+        split the divided channel's: base level has no state)."""
+        o = self._out
+        Hp = np.maximum(H[o:o + 1], 0.0)
+        zt_bl = self.z_bl - Hp[0]
+        hb = np.array([float(self.water_level) - zt_bl])
+        if not hb[0] > 0:
+            raise ValueError("the water level at base level is not above the thalweg there")
+        bo = np.asarray(b[o:o + 1], float)
+        sb = self._sigma_dcm_one(hb, Hp, bo, o)
+        pb = self._parts_two(hb, sb, Hp, bo, self._Qn[o:o + 1], self._Bn[o:o + 1])
+        return zt_bl + pb["lc"][0]
+
+    def _rows_two_system(self, zt, H, b, s, kind):
+        """The two parts' energy rows of the coupled system (``flow_parts="two"``;
+        those of :meth:`_energy_rows_two`, the constant friction weight), from
+        the node sections ``s`` (which carry ``lc``, ``lf``, ``Sc2``, ``Sf2``).
+        Returns the channel's rows, the floodplain's, and with a water level at
+        base level the channel's energy level there and its derivatives in the
+        outlet node's bank height and width (else None)."""
+        n, o = self._n, self._out
+        i, L = self._inn, self._Ldown
+        dn = self._down[i]
+        psi = self._friction_weight
+        Q = self._Qn
+        lc, lf = zt + s["lc"], zt + s["lf"]
+        Gc, Gf = np.zeros(n), np.zeros(n)
+        Gc[i] = lc[i] - lc[dn] - L[i] * (psi * s["Sc2"][i] + (1.0 - psi) * s["Sc2"][dn])
+        w = self._q_share[i]
+        np.add.at(Gf, dn, w * (lf[i] - lf[dn] - L[i] * ((1.0 - psi) * s["Sf2"][i]
+                                                         + psi * s["Sf2"][dn])))
+        Q_above = np.zeros(n)
+        np.add.at(Q_above, dn, Q[i])
+        top = np.flatnonzero((Q_above == 0) & (Q > 0))
+        Gf[top] = L[top] * (s["Sf2"][top] - s["Sc2"][top])
+        low = None
+        if kind == "level":
+            e0 = self._outlet_two(H, b)
+            eH, eb = 1e-7 * max(abs(H[o]), 1e-3), 1e-7 * b[o]
+            H1, b1 = np.array(H, float), np.array(b, float)
+            H1[o] += eH
+            b1[o] += eb
+            low = (e0, (self._outlet_two(H1, b) - e0) / eH, (self._outlet_two(H, b1) - e0) / eb)
+            Gc[o] = lc[o] - e0 - L[o] * s["Sc2"][o]
+        else:
+            Gc[o] = s["Sc2"][o] * L[o] - (zt[o] - (self.z_bl - max(H[o], 0.0)))
+        dry = Q == 0
+        return np.where(dry, s["h_two"], Gc), np.where(dry, s["sig_two"], Gf), (top, low)
+
+    def _jacobian_two_system(self, add, add_section, s, d, kind, low):
+        """The derivatives of :meth:`_rows_two_system` in the coupled system's
+        columns (z_t, z_f, h, sigma), through ``add`` and ``add_section`` of
+        :meth:`_system` (the width following, by the partials ``d``)."""
+        n, o = self._n, self._out
+        i, L = self._inn, self._Ldown
+        dn = self._down[i]
+        psi = self._friction_weight
+        w = self._q_share[i]
+        top, out = low
+        oa = np.array([o])
+        add(2 * n + i, i, 1.0)
+        add(2 * n + i, dn, -1.0)
+        add_section(2 * n + i, i, lambda k: d[k]["lc"][i] - L[i] * psi * d[k]["Sc2"][i])
+        add_section(2 * n + i, dn, lambda k: -d[k]["lc"][dn] - L[i] * (1.0 - psi) * d[k]["Sc2"][dn])
+        add(3 * n + dn, i, w)
+        add(3 * n + dn, dn, -w)
+        add_section(3 * n + dn, i, lambda k: w * (d[k]["lf"][i] - L[i] * (1.0 - psi) * d[k]["Sf2"][i]))
+        add_section(3 * n + dn, dn, lambda k: w * (-d[k]["lf"][dn] - L[i] * psi * d[k]["Sf2"][dn]))
+        if top.size:
+            add_section(3 * n + top, top, lambda k: L[top] * (d[k]["Sf2"][top] - d[k]["Sc2"][top]))
+        if kind == "level":
+            e0, by_H, by_b = out
+            add(2 * n + oa, oa, 1.0)
+            add_section(2 * n + oa, oa, lambda k: d[k]["lc"][oa] - L[o] * d[k]["Sc2"][oa]
+                        - (by_H if k == "H" else 0.0) - by_b * d[k]["b"][oa])
+        else:            # S_c L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
+            add(2 * n + oa, n + oa, -1.0)
+            add_section(2 * n + oa, oa, lambda k: (d[k]["Sc2"] * L)[oa])
 
     # ------------------------------------------------------------------ #
     # Time stepping (backward Euler)
@@ -2788,7 +2939,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         J = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         return G, J
 
-    def _froude_parts(self, h, H, b):
+    def _froude_parts(self, h, H, b, sig=None):
         """The Froude numbers of the channel and of the floodplain, each of its
         own flow: Fr = u / sqrt(g A / T) with the part's discharge (the
         section's, divided by conveyance as in the energy rows), its area and
@@ -2812,6 +2963,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # round-off of Q on a floodplain that carries almost nothing)
             Q_c = np.where(on, Q * K_c / np.where(on, Kt, 1.0), 0.0)
             Q_f = np.where(on, Q * K_f / np.where(on, Kt, 1.0), 0.0)
+            if sig is not None:                # the split carried as a state (``flow_parts="two"``)
+                Q_f = np.where(on, K_f * sig, 0.0)
+                Q_c = np.where(on, Q - Q_f, 0.0)
             Fr_c = np.where(on & (A_c > 0), (Q_c / np.where(A_c > 0, A_c, 1.0))
                             / np.sqrt(self.g * np.where(A_c > 0, A_c, 1.0) / b), 0.0)
             wet = on & (y > 0) & (W > 0) & (A_f > 0)
@@ -2819,13 +2973,332 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                             / np.sqrt(self.g * np.where(wet, y, 1.0)), 0.0)
         return Fr_c, Fr_f
 
-    def _supercritical(self, h=None):
+    def _supercritical(self, h=None, sig=None):
         """Where the flow is supercritical: the cells whose channel or
         floodplain, each with its own flow (:meth:`_froude_parts`), has a
         Froude number above one, at the present bed and widths."""
         h = self.h if h is None else h
-        Fr_c, Fr_f = self._froude_parts(h, self.z_f - self.z_t, self.b)
+        Fr_c, Fr_f = self._froude_parts(h, self.z_f - self.z_t, self.b, sig)
         return (Fr_c > 1.0) | (Fr_f > 1.0)
+
+    # Two flows sharing one water surface (``flow_parts="two"``; AW, 2026-12-07;
+    # docs/analysis-two-flow/NOTES.md). The split of the discharge between the
+    # channel and the floodplain is a state of each node, carried as the root of
+    # the floodplain's friction slope, sigma = Q_f / K_f (signed), so that
+    # Q_f = K_f sigma vanishes with K_f where the floodplain is dry, without a
+    # division and without a switch; the floodplain's share of the discharge is
+    # phi = K_f sigma / Q. Each reach has two energy rows sharing the water
+    # surface: the channel's, with the channel's own velocity head and friction
+    # slope (Q_c / K_c)**2, and the floodplain's, with its own, u_f = (K_f / A_f)
+    # sigma and sigma |sigma|. Water moving sideways between the parts is taken
+    # to lose its excess energy (a dissipative transfer), so neither row has an
+    # exchange term.
+
+    def _geometry_two(self, h, Hp, b, B):
+        """The channel's conveyance ``K_c``, the floodplain's ``K_f``, and the
+        square of the floodplain's velocity per unit of sigma,
+        ``g2 = (K_f / A_f)**2`` (zero where it is dry), each with its exact
+        derivative in the depth (``dK_c``, ``dK_f``, ``dg2``), with Debord's
+        drag where it is asked for (:func:`debord_conveyances`, the same
+        factors). The floodplain's terms and their derivatives go to zero as
+        its depth does (K_f as y**(5/3), g2 as y**(4/3)): they are continuous
+        with their derivatives at the bank top."""
+        use_R = self.closure.hydraulic_radius
+        K, Kr_f = self._K, self._Kfp
+        W = B - b
+        A_c = b * h
+        inb = (h < Hp).astype(float)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            if use_R:
+                P_c = b + 2.0 * np.minimum(h, Hp)
+                R_c = A_c / P_c
+                dR_c = (b * P_c - 2.0 * A_c * inb) / P_c ** 2
+            else:
+                R_c, dR_c = h, np.ones(np.shape(h))
+            on = R_c > 0
+            Rs = np.where(on, R_c, 1.0)
+            K_c = K * A_c * R_c ** (2 / 3.0)
+            dK_c = np.where(on, K * (b * Rs ** (2 / 3.0)
+                                     + A_c * (2 / 3.0) * Rs ** (-1 / 3.0) * dR_c), 0.0)
+            y = np.maximum(h - Hp, 0.0)
+            wet = y > 0
+            ys = np.where(wet, y, 1.0)
+            A_f = W * ys
+            if use_R:
+                P_f = W + 2.0 * ys
+                R_f = A_f / P_f
+                dR_f = W * W / P_f ** 2
+            else:
+                R_f, dR_f = ys, np.ones(np.shape(h))
+            K_f = np.where(wet, Kr_f * A_f * R_f ** (2 / 3.0), 0.0)
+            dK_f = np.where(wet, Kr_f * (W * R_f ** (2 / 3.0)
+                                         + A_f * (2 / 3.0) * R_f ** (-1 / 3.0) * dR_f), 0.0)
+            g2 = np.where(wet, Kr_f ** 2 * R_f ** (4 / 3.0), 0.0)
+            dg2 = np.where(wet, Kr_f ** 2 * (4 / 3.0) * R_f ** (1 / 3.0) * dR_f, 0.0)
+            if self.floodplain_interaction == "debord":
+                A0 = 0.9 * (Kr_f / K) ** (1 / 6.0)
+                r = np.where(wet, R_f / Rs, 0.0)
+                dr = np.where(wet, (dR_f * Rs - R_f * dR_c) / Rs ** 2, 0.0)
+                low = r < 0.3
+                a = np.pi / 0.3
+                A = np.where(low, 0.5 * (1.0 - A0) * np.cos(a * np.minimum(r, 0.3))
+                             + 0.5 * (1.0 + A0), A0)
+                dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
+                Gd = np.where(wet, A_c / A_f * (1.0 - A * A), 0.0)
+                dGd = np.where(wet, (b / A_f - A_c * W / A_f ** 2) * (1.0 - A * A)
+                               - A_c / A_f * 2.0 * A * dA, 0.0)
+                gain = np.sqrt(1.0 + Gd)
+                dK_c, K_c = dA * K_c + A * dK_c, A * K_c
+                dK_f, K_f = dGd / (2.0 * gain) * K_f + gain * dK_f, gain * K_f
+                dg2, g2 = dGd * g2 + (1.0 + Gd) * dg2, (1.0 + Gd) * g2
+        return dict(A_c=A_c, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=y)
+
+    def _parts_two(self, h, sig, Hp, b, Q, B):
+        """Each part's energy level above the thalweg (``lc``, ``lf``: the depth
+        plus the part's own velocity head) and friction slope (``Sc``, ``Sf``)
+        at the depths ``h`` and floodplain states ``sig`` (sigma = Q_f / K_f),
+        with their exact derivatives in h and in sigma; the discharges ``Qc``,
+        ``Qf``; and the divided section's friction slope ``S`` and its
+        derivative in h (for the fitted friction weight, which is formed as
+        without the split). Where the channel has no area (no discharge,
+        depth zero) its terms are zero: those nodes' rows hold h = 0."""
+        g = self.g
+        p = self._geometry_two(h, Hp, b, B)
+        A_c, K_c, dK_c, K_f, dK_f, g2, dg2 = (p[k] for k in ("A_c", "K_c", "dK_c", "K_f", "dK_f",
+                                                            "g2", "dg2"))
+        Qf = K_f * sig
+        Qc = Q - Qf
+        on = A_c > 0
+        Ac = np.where(on, A_c, 1.0)
+        Kc = np.where(on, K_c, 1.0)
+        uc = np.where(on, Qc / Ac, 0.0)
+        dQc = -dK_f * sig                               # d Q_c / dh at sigma held
+        lc = h + uc * uc / (2.0 * g)
+        dlc_dh = 1.0 + np.where(on, uc / g * (dQc / Ac - Qc * b / Ac ** 2), 0.0)
+        dlc_ds = np.where(on, -uc / g * K_f / Ac, 0.0)
+        aQ = np.abs(Qc)
+        Sc = np.where(on, Qc * aQ / Kc ** 2, 0.0)
+        dSc_dh = np.where(on, 2.0 * aQ * dQc / Kc ** 2 - 2.0 * Qc * aQ * dK_c / Kc ** 3, 0.0)
+        dSc_ds = np.where(on, -2.0 * aQ * K_f / Kc ** 2, 0.0)
+        lf = h + g2 * sig * sig / (2.0 * g)
+        dlf_dh = 1.0 + dg2 * sig * sig / (2.0 * g)
+        dlf_ds = g2 * sig / g
+        Sf = sig * np.abs(sig)
+        dSf_ds = 2.0 * np.abs(sig)
+        Kt = np.where(on, K_c + K_f, 1.0)
+        S = np.where(on, (Q / Kt) ** 2, 0.0)
+        dS = np.where(on, -2.0 * Q * Q * (dK_c + dK_f) / Kt ** 3, 0.0)
+        return dict(Qc=Qc, Qf=Qf, lc=lc, lf=lf, Sc=Sc, Sf=Sf, dlc_dh=dlc_dh, dlc_ds=dlc_ds,
+                    dSc_dh=dSc_dh, dSc_ds=dSc_ds, dlf_dh=dlf_dh, dlf_ds=dlf_ds, dSf_ds=dSf_ds,
+                    S=S, dS=dS, K_c=K_c, K_f=K_f, A_c=A_c, y=p["y"])
+
+    def _check_two(self):
+        """What the two-flow rows are written for, and a clear error elsewhere."""
+        if self._energy_form != "step":
+            raise ValueError('flow_parts="two" is written for the standard step '
+                             '(_energy_form "step")')
+        if self._floodplain_relief > 0:
+            raise ValueError('flow_parts="two" is not written for a floodplain with relief')
+        if self._energy_floor is not None:
+            raise ValueError('flow_parts="two" has no stability floor: pass '
+                             'stability_floor=None')
+
+    def _sigma_dcm(self, h, H, b):
+        """sigma of the divided-channel split at the depths ``h``: the root of
+        the section's friction slope, Q / (K_c + K_f), the same in both parts
+        (zero where there is no discharge). In bank it is the channel's."""
+        p = self._geometry_two(h, np.maximum(H, 0.0), b, self._Bn)
+        Kt = p["K_c"] + p["K_f"]
+        on = (self._Qn > 0) & (Kt > 0)
+        return np.where(on, self._Qn / np.where(on, Kt, 1.0), 0.0)
+
+    def _energy_rows_two(self, zt, zf, h, sig, b, partials=False):
+        """The two energy rows of every node (``flow_parts="two"``) at fixed bed
+        and widths: the channel's (rows 0 to n - 1) and the floodplain's (rows
+        n to 2 n - 1), and with ``partials`` their Jacobian with respect to
+        the depths (columns 0 to n - 1) and sigma (columns n to 2 n - 1).
+
+        Below a node (the standard step, ``psi`` the friction weight of the
+        reach, fitted or not, formed from the divided section's friction
+        slope as without the split), for each part p of the channel c and the
+        floodplain f:
+
+            z_t + l_p (node) - (z_t + l_p) (node below)
+                - L (psi S_p (node) + (1 - psi) S_p (node below)) = 0 ,
+
+        l_p the depth plus the part's own velocity head. Below the last node
+        of a tributary, the node below is the trunk's first, with its own
+        split (``junction="energy"``). At the outlet: with normal flow, each
+        part's friction slope is the slope of the thalweg to base level;
+        with a water level, the lower end is the section at base level at
+        the depth of that level, its discharge split as the divided channel
+        splits it (base level has no state). A node with no discharge holds
+        h = 0 and sigma = 0."""
+        n = self._n
+        H = zf - zt
+        Hp = np.maximum(H, 0.0)
+        Q, B = self._Qn, self._Bn
+        p = self._parts_two(h, sig, Hp, b, Q, B)
+        i, L, o = self._inn, self._Ldown, self._out
+        dn = self._down[i]
+        Lc, Lf = zt + p["lc"], zt + p["lf"]
+        fit = self._friction_fit is not None
+        if fit:
+            psi, dpsi, c_u, c_d, _, _ = self._fitted_weight({"S": p["S"]}, h)
+        else:
+            psi = np.full(n, float(self._friction_weight))
+        Gc, Gf = np.zeros(n), np.zeros(n)
+        Gc[i] = Lc[i] - Lc[dn] - L[i] * (psi[i] * p["Sc"][i] + (1.0 - psi[i]) * p["Sc"][dn])
+        # the floodplain's row of each reach is the row of the node below it
+        # (by each reach's share of the discharge arriving there, at a
+        # junction): the split relaxes downstream
+        # (its friction weight is the channel's mirrored, 1 - psi on the node
+        # above: a reach long against the backwater takes the lower node's
+        # slope, which damps a departure of the split in one reach downstream)
+        w = self._q_share[i]
+        np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * ((1.0 - psi[i]) * p["Sf"][i]
+                                                         + psi[i] * p["Sf"][dn])))
+        # where no water arrives from above (a head), the parts have one
+        # friction slope: the divided channel's split
+        Q_above = np.zeros(n)
+        np.add.at(Q_above, dn, Q[i])
+        top = np.flatnonzero((Q_above == 0) & (Q > 0))
+        Gf[top] = L[top] * (p["Sf"][top] - p["Sc"][top])
+        zt_bl = self.z_bl - Hp[o]
+        normal = isinstance(self.water_level, str)
+        if normal:
+            Gc[o] = p["Sc"][o] * L[o] - (zt[o] - zt_bl)
+        else:
+            h_b = float(self.water_level) - zt_bl
+            if not h_b > 0:
+                raise ValueError("the water level at base level is not above the thalweg there")
+            one = slice(o, o + 1)
+            hb = np.array([h_b])
+            s_b = self._sigma_dcm_one(hb, Hp[one], b[one], o)
+            pb = self._parts_two(hb, s_b, Hp[one], b[one], Q[one], B[one])
+            psi_o, out_g = 1.0, None
+            if fit and self._outlet_fit:
+                dry_o = Q[o] == 0
+                S_o = p["S"][o] if not dry_o else 1.0
+                lam_o = h[o] / S_o if not dry_o else 0.0
+                ps, dps, cu, _ = _fitted_pair(np.array(lam_o), np.array(S_o),
+                                              np.array(h_b / pb["S"][0]), np.array(pb["S"][0]),
+                                              self._friction_fit * L[o] * 0.5, np.array(dry_o))
+                psi_o, out_g = float(ps), (float(dps), float(cu))
+            Gc[o] = Lc[o] - (zt_bl + pb["lc"][0]) - L[o] * (psi_o * p["Sc"][o]
+                                                            + (1.0 - psi_o) * pb["Sc"][0])
+        dry = Q == 0
+        Gc = np.where(dry, h, Gc)
+        Gf = np.where(dry, sig, Gf)
+        G = np.concatenate([Gc, Gf])
+        if not partials:
+            return G, None
+        rows, cols, vals = [], [], []
+
+        def add(r, c, v):
+            r = np.atleast_1d(r)
+            rows.append(r); cols.append(np.broadcast_to(np.atleast_1d(c), r.shape))
+            vals.append(np.broadcast_to(np.asarray(v, float), r.shape))
+
+        for r, wr, ps_i, sgn, dl_h, dl_s, dS_h, dS_s, S_p in (
+                (i, 1.0, psi[i], 1.0, p["dlc_dh"], p["dlc_ds"], p["dSc_dh"], p["dSc_ds"], p["Sc"]),
+                (n + dn, w, 1.0 - psi[i], -1.0, p["dlf_dh"], p["dlf_ds"], np.zeros(n), p["dSf_ds"],
+                 p["Sf"])):
+            add(r, i, wr * (dl_h[i] - L[i] * ps_i * dS_h[i]))
+            add(r, n + i, wr * (dl_s[i] - L[i] * ps_i * dS_s[i]))
+            add(r, dn, wr * (-dl_h[dn] - L[i] * (1.0 - ps_i) * dS_h[dn]))
+            add(r, n + dn, wr * (-dl_s[dn] - L[i] * (1.0 - ps_i) * dS_s[dn]))
+            if fit:                            # through the weight
+                q = -sgn * wr * L[i] * (S_p[i] - S_p[dn]) * dpsi[i]
+                add(r, i, q * c_u[i] * (p["S"][i] - h[i] * p["dS"][i]))
+                add(r, dn, q * c_d[i] * (p["S"][dn] - h[dn] * p["dS"][dn]))
+        add(n + top, top, -L[top] * p["dSc_dh"][top])
+        add(n + top, n + top, L[top] * (p["dSf_ds"][top] - p["dSc_ds"][top]))
+        if normal:
+            add(o, o, L[o] * p["dSc_dh"][o])
+            add(o, n + o, L[o] * p["dSc_ds"][o])
+        else:
+            add(o, o, p["dlc_dh"][o] - L[o] * psi_o * p["dSc_dh"][o])
+            add(o, n + o, p["dlc_ds"][o] - L[o] * psi_o * p["dSc_ds"][o])
+            if out_g is not None:
+                q = -L[o] * (p["Sc"][o] - pb["Sc"][0]) * out_g[0] * out_g[1]
+                add(o, o, q * (p["S"][o] - h[o] * p["dS"][o]))
+        rows, cols, vals = (np.concatenate(v) for v in (rows, cols, vals))
+        if dry.any():
+            on = np.flatnonzero(dry)
+            keep = ~np.concatenate([dry, dry])[rows]
+            rows = np.concatenate([rows[keep], on, n + on])
+            cols = np.concatenate([cols[keep], on, n + on])
+            vals = np.concatenate([vals[keep], np.ones(2 * on.size)])
+        J = sparse.csr_matrix((vals, (rows, cols)), shape=(2 * n, 2 * n))
+        return G, J
+
+    def _sigma_dcm_one(self, h, Hp, b, j):
+        """sigma of the divided-channel split of node ``j``'s section (its
+        discharge and valley width) at the depth ``h`` (arrays of one)."""
+        p = self._geometry_two(h, Hp, b, self._Bn[j:j + 1])
+        Kt = p["K_c"] + p["K_f"]
+        Q = self._Qn[j]
+        return np.where((Q > 0) & (Kt > 0), Q / np.where(Kt > 0, Kt, 1.0), 0.0)
+
+    def _flow_once_two(self, h, sig, tol=1e-9, max_iter=40):
+        """Newton's iteration on the depths and sigma together
+        (``flow_parts="two"``), in eta = h / h_ref (:meth:`_depth_scale`) and
+        s = sigma / sigma_ref, sigma_ref the root of the slope of
+        :meth:`_depth_scale` rounded to a power of two, damped, until both
+        rows of every node hold to ``tol`` [m]. Returns the depths, sigma and
+        whether it converged; the solver's state is not changed."""
+        self._check_two()
+        zt, zf, b = self.z_t, self.z_f, self.b
+        n = self._n
+        h_ref = self._depth_scale()
+        s_ref = self._sigma_scale()
+        scale = sparse.diags(np.concatenate([h_ref, s_ref]))
+        eta, s = h / h_ref, sig / s_ref
+        G, J = self._energy_rows_two(zt, zf, h, sig, b, True)
+        norm = np.max(np.abs(G))
+        self.last_flow_iterations = 0
+        for _ in range(int(max_iter)):
+            if norm < tol:
+                return h, sig, True
+            step = spsolve((J @ scale).tocsc(), -G)
+            if not np.all(np.isfinite(step)):
+                break
+            damp, better = 1.0, False
+            for _ in range(30):
+                eta2 = eta + damp * step[:n]
+                s2 = s + damp * step[n:]
+                if np.all(np.where(self._Qn == 0, eta2 >= 0, eta2 > 0)):
+                    G2 = self._energy_rows_two(zt, zf, h_ref * eta2, s_ref * s2, b)[0]
+                    if np.all(np.isfinite(G2)) and np.max(np.abs(G2)) < norm:
+                        better = True
+                        break
+                damp *= 0.5
+            if not better:
+                break
+            eta, s = eta2, s2
+            h, sig = h_ref * eta, s_ref * s
+            G, J = self._energy_rows_two(zt, zf, h, sig, b, True)
+            norm = np.max(np.abs(G))
+            self.last_flow_iterations += 1
+        return h, sig, norm < tol
+
+    def _sigma_scale(self):
+        """sigma_ref of every node: the root of the slope S_ref of
+        :meth:`_depth_scale`, rounded to a power of two (1 where there is no
+        discharge)."""
+        zf = self.z_f
+        z_d = np.where(self._down < 0, self.z_bl, zf[np.maximum(self._down, 0)])
+        S_ref = np.maximum((zf - z_d) / self._Ldown, 1e-9)
+        return np.where(self._Qn > 0, 2.0 ** np.round(0.5 * np.log2(S_ref)), 1.0)
+
+    def _sigma_start(self, h):
+        """sigma to start a solve from: the last solve's where it is kept and
+        fits the network, else the divided-channel split at the depths ``h``."""
+        sig = getattr(self, "_sig", None)
+        if sig is None or np.shape(sig) != (self._n,):
+            return self._sigma_dcm(h, self.z_f - self.z_t, self.b)
+        return np.where(self._Qn > 0, sig, 0.0)
 
     def _depth_scale(self):
         """The reference depth h_ref [m] of every node, in which Newton's
@@ -2853,7 +3326,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         (``_floor_anchor_rule = "last"``) there is no step before: the solve is
         repeated from its own answer, the anchor at that answer, until the
         depths move by less than ``tol`` (at most ``_floor_anchor_passes``
-        times; ``last_anchor_passes`` counts them)."""
+        times; ``last_anchor_passes`` counts them). With ``flow_parts="two"``
+        the depths and sigma are solved together (:meth:`_flow_once_two`);
+        sigma is left in ``_sig_trial``."""
+        if self.flow_parts == "two":
+            h, sig, ok = self._flow_once_two(self.h.copy(), self._sigma_start(self.h), tol, max_iter)
+            self._sig_trial = sig
+            return h, ok
         if self._energy_floor is None or self._floor_anchor_rule != "last":
             return self._flow_once(self.h.copy(), tol, max_iter)
         saved = self._floor_anchor
@@ -2970,6 +3449,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
         The two options act in this solve alone: :meth:`evolve` is as it was.
         """
+        if self.flow_parts == "two" and stability_floor is not None:
+            raise ValueError('flow_parts="two" has no stability floor: pass stability_floor=None')
         self._take_state()
         saved = self._energy_floor, self._friction_fit, self._outlet_fit
         self._energy_floor, self._friction_fit = stability_floor, friction_fit
@@ -2986,7 +3467,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self._energy_floor, self._friction_fit, self._outlet_fit = saved
             self._floor_key = None
         if ok:
-            self._tell_supercritical_junctions(h)
+            self._tell_supercritical_junctions(
+                h, self._sig_trial if self.flow_parts == "two" else None)
         if not ok:
             raise RuntimeError(
                 "the flow solve did not converge in %d iterations (stability_floor=%r, "
@@ -2996,16 +3478,34 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         u = (self._hydraulics_scaled(h, H, self.b, self._Qn, self._Bn, None, True)["u"]
              if self.hydraulics_form == "scaled" else self._Qn / A)
         E, S_f = self._floor_raw(h, H, self.b)
-        Fr_c, Fr_f = self._froude_parts(h, H, self.b)
+        sig = self._sig_trial if self.flow_parts == "two" else None
+        Fr_c, Fr_f = self._froude_parts(h, H, self.b, sig)
+        names = ["velocity", "friction_slope", "energy_head", "froude",
+                 "froude_channel", "froude_floodplain", "supercritical", "floored"]
+        extra = {}
+        if sig is not None:
+            # each part's own energy head and friction slope; the section's are
+            # their means weighted by discharge (the energy flux and its loss)
+            p = self._parts_two(h, sig, H, self.b, self._Qn, self._Bn)
+            Qd = np.where(self._Qn > 0, self._Qn, 1.0)
+            phi = np.where(self._Qn > 0, p["Qf"] / Qd, 0.0)
+            E = (1.0 - phi) * p["lc"] + phi * p["lf"]
+            S_f = (1.0 - phi) * p["Sc"] + phi * p["Sf"]
+            extra = dict(floodplain_share=phi, discharge_channel=p["Qc"], discharge_floodplain=p["Qf"],
+                         energy_head_channel=self.z_t + p["lc"], energy_head_floodplain=self.z_t + p["lf"],
+                         friction_slope_channel=p["Sc"], friction_slope_floodplain=p["Sf"])
+            names += list(extra)
         out = dict(h=h, water_surface=self.z_t + h, velocity=u, friction_slope=S_f,
                    energy_head=self.z_t + E, froude=np.maximum(Fr_c, Fr_f),
                    froude_channel=Fr_c, froude_floodplain=Fr_f,
-                   overbank=y > 0, supercritical=(Fr_c > 1.0) | (Fr_f > 1.0), floored=floored)
+                   overbank=y > 0, supercritical=(Fr_c > 1.0) | (Fr_f > 1.0), floored=floored,
+                   **extra)
         if store:
             self.h = h.copy()
+            if sig is not None:
+                self._sig = sig.copy()
             self._write_fields()
-            for name in ("velocity", "friction_slope", "energy_head", "froude",
-                         "froude_channel", "froude_floodplain", "supercritical", "floored"):
+            for name in names:
                 for si, seg in enumerate(self._segs):
                     sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
                     self.network.set_segment_field(seg, name, out[name][sl].copy())
@@ -3019,6 +3519,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         h, ok = self._flow_only()
         if ok:
             self.h = h
+            if self.flow_parts == "two":
+                self._sig = self._sig_now = self._sig_trial
             self.last_flow_solves += 1
 
     def _channel_filled(self, j, t, rate=None):
@@ -3152,6 +3654,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                             short = min(short, 0.98 * float(np.min(
                                 H0[fills] / self._fill_rate[fills])))
                     part = max(short, dt * 2.0 ** -25)
+                    if self.flow_parts == "two":   # the next solve starts from the state kept
+                        self._sig_now = self._sig
                     continue
                 if self.width == "fixed" and self._fill_rate is not None:
                     # a held channel on its way to filling (the forecast kept
@@ -3165,7 +3669,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                             (H0 / np.where(going, self._fill_rate, 1.0))[going])])
                         raise self._channel_filled(j, float(dt - left),
                                                    rate=float(self._fill_rate[j]))
-                fast = self._supercritical()
+                fast = (self._supercritical(None, self._sig) if self.flow_parts == "two"
+                        else self._supercritical())
                 if fast.any():
                     raise RuntimeError(
                         "the evolving-channel solver does not converge at any length "
@@ -3185,6 +3690,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                               RuntimeWarning)
             self._agg_rate = np.maximum((zt - self.z_t) / step, 0.0)   # for the trial reset
             self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
+            if self.flow_parts == "two":
+                self._sig = self._sig_now = self._sig_newton.copy()
             taken += int(not ok)           # a part accepted under-converged is a part
             self.last_substeps += 1
             self.last_substep_lengths.append(step)
@@ -3223,9 +3730,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if step == part:               # a part cut by the end of the step does not
                 part = min(2.0 * part, dt) # shorten the next step's
         self._part = part
-        self._tell_supercritical_junctions(self.h)
+        self._tell_supercritical_junctions(self.h, self._sig if self.flow_parts == "two" else None)
 
-    def _tell_supercritical_junctions(self, h):
+    def _tell_supercritical_junctions(self, h, sig=None):
         """A :class:`SupercriticalJunctionWarning`, once for each junction of
         this solver, where a tributary's last node and the trunk's first node
         are both supercritical at the depths ``h`` (channel or floodplain, each
@@ -3234,7 +3741,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         t = self._trib_end
         if t.size == 0:
             return
-        fast = self._supercritical(h)
+        fast = self._supercritical(h, sig)
         told = self.__dict__.setdefault("_junctions_told", set())
         for j in t[fast[t] & fast[self._down[t]]]:
             m = int(self._down[j])
@@ -3439,7 +3946,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self._floor_anchor = h.copy()           # the depth of the part before
         h_ref = self._depth_scale()
         eta = h / h_ref
-        columns = sparse.diags(np.concatenate([np.ones(2 * n), h_ref]))
+        two = self.flow_parts == "two"
+        if two:
+            # sigma a fourth unknown, in s = sigma / sigma_ref (``_flow_once_two``)
+            self._check_two()
+            if self._friction_fit is not None or self._face_rule != "law" \
+                    or self.junction != "energy":
+                raise ValueError('flow_parts="two" in evolve is written for no fitted '
+                                 'friction weight, the face rule "law" and junction="energy"')
+            sig = self._sigma_start(h)
+            s_ref = self._sigma_scale()
+            sv = sig / s_ref
+            self._sig_now = sig
+            self._sig_newton = sig
+            columns = sparse.diags(np.concatenate([np.ones(2 * n), h_ref, s_ref]))
+        else:
+            columns = sparse.diags(np.concatenate([np.ones(2 * n), h_ref]))
         old = (self.z_t, self.z_f, self.b)
         res, b, J = self._reduced(zt, zf, h, self.b.copy(), old, dt, True)
         self.last_iterations = 0
@@ -3457,8 +3979,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             damp, improved = 1.0, False
             for _ in range(30):
                 zt2, zf2, eta2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
-                                  eta + damp * step[2 * n:])
+                                  eta + damp * step[2 * n:3 * n])
                 h2 = h_ref * eta2
+                if two:
+                    sv2 = sv + damp * step[3 * n:]
+                    self._sig_now = s_ref * sv2
                 if np.all(np.where(self._Qn == 0, eta2 >= 0, eta2 > 0)) and (
                         self._closed_fixed is None or np.all(
                         (zf2 - zt2)[~self._closed_fixed] > 0)):   # no bank upside down
@@ -3469,8 +3994,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                         break
                 damp *= 0.5
             if not improved:
+                if two:
+                    self._sig_now = s_ref * sv
                 break
             zt, zf, eta, h = zt2, zf2, eta2, h2
+            if two:
+                sv = sv2
+                self._sig_now = self._sig_newton = s_ref * sv
             res, b, J = self._reduced(zt, zf, h, b2, old, dt, True)
             if res is None:        # far from the solution a cell can have two widths
                 return zt, zf, h, b2, False, np.inf
