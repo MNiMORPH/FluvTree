@@ -48,3 +48,7 @@ state     test_the_fixed_cases_converge_from_the_solvers_start('F_banks_fall', 1
 state     test_the_fixed_cases_converge_from_the_solvers_start('L_Fr0.5_high', 200.0): FAILED (bites): RuntimeError
 state     test_the_fixed_cases_converge_from_the_solvers_start('L_Fr0.5_high', 1000.0): FAILED (bites): RuntimeError
 state     test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start(): FAILED (bites): RuntimeError
+step 4: evolve with the modal weight
+diagJ4    test_coupled_jacobian_with_the_weights_held(None,): FAILED (bites): AssertionError
+diagJ4    test_coupled_jacobian_with_the_weights_held(0.3,): FAILED (bites): AssertionError
+refused   test_the_light_y_evolves_three_years_from_normal_flow(): FAILED (bites): ValueError

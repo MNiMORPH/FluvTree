@@ -422,3 +422,55 @@ def test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_
         found[start] = o["h"][8] - H[8]
     assert abs(found["solver"] - 1.0455e-2) < 1e-5
     assert abs(found["divided"] + 5.0615e-3) < 1e-5
+
+
+# ---------------------------------------------------------------------------------------------------
+# Step 4: evolve with the modal weight (held through each part)
+
+
+@pytest.mark.parametrize("rise", [None, 0.3])
+def test_coupled_jacobian_with_the_weights_held(rise):
+    net, s = T._beaver_y("two")
+    if rise is not None:
+        net.set_water_surface_bl(float(s.z_t[s._out] + s.h[s._out] + rise))
+    s.depth_weight, s._friction_fit = "modal", 10.0 / 3.0
+    s._closed = (s.z_f - s.z_t) <= 0
+    s._closed_fixed = s._closed.copy()
+    n, dt = s._n, 3.15576e5
+    k = np.arange(n)
+    zt, zf, h = s.z_t.copy(), s.z_f.copy(), s.h * (1.0 + 0.03 * np.sin(k + 0.5))
+    sig = s._sigma_dcm(h, zf - zt, s.b) * (1.0 + 0.05 * np.cos(k))
+    s._Psi_held = s._modal_weights(h, sig, zf - zt, s.b)[2]
+    old = (s.z_t, s.z_f, s.b)
+
+    def residual(v):
+        s._sig_now = v[3 * n:]
+        return s._reduced(v[:n], v[n:2 * n], v[2 * n:3 * n], s.b.copy(), old, dt, False)[0]
+    s._sig_now = sig
+    J = s._reduced(zt, zf, h, s.b.copy(), old, dt, True)[2].toarray()
+    v = np.concatenate([zt, zf, h, sig])
+    Jn = np.zeros_like(J)
+    for c in range(4 * n):
+        d = 1e-6 * max(abs(v[c]), 1e-3)
+        vp, vm = v.copy(), v.copy()
+        vp[c] += d
+        vm[c] -= d
+        Jn[:, c] = (residual(vp) - residual(vm)) / (2 * d)
+    # the energy rows (the bed rows are the build's, with the divided channel's fitted face weight)
+    rows = slice(2 * n, 4 * n)
+    assert np.max(np.abs(J[rows] - Jn[rows])) < 1e-5 * np.max(np.abs(Jn[rows]))
+
+
+def test_the_light_y_evolves_three_years_from_normal_flow():
+    # (proposal, trial_evolve.py: 28, 3, 8 parts)
+    net, s = T._beaver_y("two")
+    s.depth_weight, s._friction_fit = "modal", 10.0 / 3.0
+    parts = []
+    for _ in range(3):
+        s.evolve(1, 3.15576e7)
+        parts.append(s.last_substeps)
+    assert np.all(np.isfinite(s.h)) and np.all(s.h > 0)
+    phi = s._sig * s._geometry_two(s.h, np.maximum(s.z_f - s.z_t, 0.0), s.b, s._Bn)["K_f"] / s._Qn
+    # the creek's floodplain share does not alternate node to node at nodes 5-8
+    steps = np.sign(np.diff(phi[5:9]))
+    assert np.sum(steps[1:] != steps[:-1]) <= 1

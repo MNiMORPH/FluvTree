@@ -176,4 +176,34 @@ use the divided length but at the outlet's fitted reach); passes 17, 18, 27 (11 
 ("exact") against 6.44, 11.54, 24.95 mm ("depth") at normal, +0.1, +0.5 m.
 Measurement: the modal form sits 3 to 32 mm above the divided channel at node 8 below +1.0 m (the proposal
 measured 4.0, 7.1, 19.9, 2.9 mm from the build's solution, i.e. the in-bank solution at +0.5 m, with the
-old length); with the corrected length the gap is 0.3 to 2.9 mm smaller.
+old length); with the corrected length the gap is 0 to 2.9 mm smaller (0.32, 0.89, 2.91, 0 mm).
+
+## Step 4: evolve with the modal weight (commit below)
+
+`_newton` forms Psi from the state each part starts from (`_modal_weights` at h, sigma of `_sigma_start`,
+the bank heights and widths) and holds it in `_Psi_held` through the part's Newton iteration; the refusal of
+a fitted weight with two flows in evolve is lifted for depth_weight="modal" (still refused otherwise).
+`_jacobian_two_modal`: the rows' entries in (z_t, z_f, h, sigma), the width following, no terms through
+Psi. The bed rows are as built; with a fitted weight on the solver the faces take the divided channel's
+fitted weight (`_face_fit`, state-dependent, its derivatives in the Jacobian as for the divided channel).
+PROPOSAL (one sentence): the faces keep the divided channel's fitted weight (its length by `_fit_length`)
+rather than psi_h of the modal form, so that the bed rows of two flows are the divided channel's machinery.
+Tests (3 cases): the coupled Jacobian at held Psi against central differences of the residual, energy rows,
+1e-5 of their largest entry (the light Y at normal flow and with the level 0.3 m up; trial measured
+8.75e-07); the light Y evolves 3 steps of 1 yr from normal flow and the creek's phi at nodes 5-8 changes
+the sign of its steps at most once. Bites: the Jacobian without Psi's cross terms (2 of 2); evolve with the
+refusal restored (1 of 1: the run test reads that evolve takes the modal weight, not more).
+The test file is added to run_tests.py's SLOW (the 3-yr run takes 150 to 200 s alone).
+Suite with steps 1 to 4: 791 passed, 0 failed (311 s, 4 workers).
+
+### The light Y in evolve (y_evolve.py, .out; 3 steps of 1 yr, width "dynamic", no floor; pasted)
+      base level  faces' length  parts per step  wall      creek over banks 5-9 at 3 yr [m]          phi 5-9
+      normal      "depth"        50, 2, 3        199.0 s   0.0315 -0.3947 -0.2984 -0.2228 -0.1682   0.9875 0 0 0 0
+      normal      "exact"        53, 2, 2        154.4 s   0.0331 -0.3132 -0.2242 -0.1614 -0.1195   0.9845 0 0 0 0
+      +0.5 m      "depth"        5, 8, 6          92.5 s   0.0373 0.0473 0.0769 0.2744 0.5983       0.9868 0.9777 0.9682 0.9866 0.9659
+      +0.5 m      "exact"        7, 5, 2          53.1 s   0.0376 0.0469 0.0751 0.2817 0.594        0.9866 0.9738 0.9691 0.9938 0.9641
+Measurement: from normal flow both run the 3 years (the proposal's lagged modal trial: 28, 3, 8 parts,
+152.6 s, node 6 0.9942 m below its banks; here 0.39 and 0.31 m). From +0.5 m both run the 3 years (the
+trial stalled in step 2), and at 3 yr the creek's nodes 5-9 are 0.04 to 0.60 m over their banks with
+0.96 to 0.99 of the discharge on the floodplain: the creek's channel has nearly filled (the creek-head
+filling AW deferred; not chased). Wall times ran beside other jobs on a loaded machine.

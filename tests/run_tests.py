@@ -36,7 +36,8 @@ ROOT = os.path.dirname(HERE)
 
 # files whose tests are long runs (each over 20 s as a file, 2026-12-03)
 SLOW = ("test_dynamic_confluence.py", "test_evolving_channel.py", "test_dynamic_against_base.py",
-        "test_dynamic_runs.py", "test_golden_sobekre.py", "test_flow_after_edit.py")
+        "test_dynamic_runs.py", "test_golden_sobekre.py", "test_flow_after_edit.py",
+        "test_depth_weight.py")
 
 
 def _all_files():

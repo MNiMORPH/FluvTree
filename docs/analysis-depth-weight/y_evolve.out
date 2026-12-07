@@ -1,0 +1,8 @@
+depth base level normal: ran; parts per step [50, 2, 3]; wall 199.0 s
+      creek over banks 5-9 [ 0.0315 -0.3947 -0.2984 -0.2228 -0.1682], phi 5-9 [0.9875 0.     0.     0.     0.    ]
+exact base level normal: ran; parts per step [53, 2, 2]; wall 154.4 s
+      creek over banks 5-9 [ 0.0331 -0.3132 -0.2242 -0.1614 -0.1195], phi 5-9 [0.9845 0.     0.     0.     0.    ]
+depth base level +0.5 m: ran; parts per step [5, 8, 6]; wall 92.5 s
+      creek over banks 5-9 [0.0373 0.0473 0.0769 0.2744 0.5983], phi 5-9 [0.9868 0.9777 0.9682 0.9866 0.9659]
+exact base level +0.5 m: ran; parts per step [7, 5, 2]; wall 53.1 s
+      creek over banks 5-9 [0.0376 0.0469 0.0751 0.2817 0.594 ], phi 5-9 [0.9866 0.9738 0.9691 0.9938 0.9641]
