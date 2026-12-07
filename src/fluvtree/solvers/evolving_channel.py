@@ -1969,9 +1969,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # ratios, by ``_face_kappa``, so that none can be negative; the
             # floor ``_face_log_floor`` keeps the ratios finite where one is
             # zero.
-            if self._floodplain_relief > 0:
-                raise NotImplementedError("_face_rule 'law' with floodplain relief")
             c, e, ka = self.closure, self._face_log_floor, self._face_kappa
+            rel = self._floodplain_relief
             # Base level as the cell below the outlet node (AW, 2026-12-04): a
             # fixed boundary, whose section stands in the place of a cell's
             # (``_base_level_section``). It is held here as one more entry
@@ -2061,6 +2060,33 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 if k == "Qc":
                     RF, gR, tR = carried(cells[kR], 1.0)
                     R_w = 0.0
+                elif rel > 0:
+                    # a floodplain with relief: the law at the face as at a
+                    # cell (``_section``), the mean over the bands, each a wide
+                    # flow at its own depth, the depth over the bank top
+                    # carried to the face less the band's height above it
+                    xg, wg = _GAUSS_16
+                    dk = np.maximum(yF[None, :] - rel * xg[:, None], 0.0)
+                    on_k = dk > 0
+                    ds = np.where(on_k, dk, 1.0)
+                    Sk = np.broadcast_to(SF, dk.shape)
+                    qk = np.where(on_k, c._unit_sediment_discharge(ds, Sk), 0.0)
+                    q = (0.5 * wg[:, None] * qk).sum(axis=0)
+                    wet = yF > -rel
+                    sf[k][i] = self.intermittency * wF * q
+                    if d is not None:
+                        on = wet & (self._Qn[i] > 0)
+                        with np.errstate(divide="ignore", invalid="ignore"):
+                            qRk = np.where(on_k, (c._unit_sediment_discharge(ds * (1 + 1e-7), Sk) - qk)
+                                           / (1e-7 * ds), 0.0)
+                            qSk = np.where(on_k, (c._unit_sediment_discharge(ds, Sk * (1 + 1e-7)) - qk)
+                                           / (1e-7 * Sk), 0.0)
+                        qR = np.where(on, (0.5 * wg[:, None] * qRk).sum(axis=0), 0.0)
+                        qS = np.where(on, (0.5 * wg[:, None] * qSk).sum(axis=0), 0.0)
+                        parts[k] = ((kw, self.intermittency * q, gw, tw),
+                                    (kR, self.intermittency * wF * qR, gy, ty),
+                                    (kS, self.intermittency * wF * qS, gS, tS))
+                    continue
                 else:
                     yp = np.maximum(yF, 0.0)
                     if c.hydraulic_radius:
