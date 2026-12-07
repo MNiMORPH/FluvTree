@@ -164,6 +164,14 @@ and in git; nothing lives only in the conversation.
   supported with it: the floor, junction="level", scaled hydraulics, the fitted weight in evolve.
   Its proposals for AW: a floor per part for real supercritical flow; diagnose the Beaver stall; a
   friction weight fitted to the split's relaxation length.
+- FLOODPLAIN RELIEF (AW, 2026-12-07: "Attempt to return the floodplain relief option. Note where it
+  causes errors and why"). RECORDED (mine, from the records): `_faces` raises NotImplementedError for
+  relief under the default face rule "law", so relief cannot evolve at all now; two-flow refuses it;
+  scaled hydraulics fall back to plain; the starting channel ignores relief (starts at 0.99 of the
+  bank threshold, narrowing only); reliefs 0.03 m (stall near 100 yr) and 0.3 m (banks to about 5 m,
+  fail within 20 yr) failed; 0.2 m flickering cells; what failed on 2026-12-04 ("this caused errors")
+  is NOT stated. OUT: Opus agent a2654464c742aa326 in worktree ~/models/FluvTree-relief, branch
+  feature/floodplain-relief (docs/analysis-floodplain-relief/NOTES.md).
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
