@@ -1556,6 +1556,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             S_c, S_p = np.maximum(S_c, 0.0), np.maximum(S_p, 0.0)
             two = dict(lc=p["lc"], lf=p["lf"], Sc2=p["Sc"], Sf2=p["Sf"], Qw_c=p["Qc"], Qw_f=p["Qf"],
                        h_two=h, sig_two=sig)
+            if self.split_weight == "fitted":  # the split's weight: S_bar and lambda
+                on_q = np.asarray(Q) > 0
+                two["Sb2"] = np.where(on_q, (p["Qc"] * p["Sc"] + p["Qf"] * p["Sf"])
+                                      / np.where(on_q, Q, 1.0), 0.0)
+                two["lam2"] = self._split_length(h, Hp, b, B)[0]
         # (the transport law at no slope is zero; a hydraulic radius of zero is
         # not given to it, which some laws divide by)
         R_q = _flowing(dry, R_c, 1.0)
@@ -1711,6 +1716,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             keys = keys + ("S_channel", "S_floodplain", "Rc", "W")
         if "lc" in s0:                         # flow_parts="two"
             keys = keys + ("lc", "lf", "Sc2", "Sf2")
+        if "Sb2" in s0:                        # split_weight="fitted"
+            keys = keys + ("Sb2", "lam2")
         d = {}
         for name, h1, H1 in (("h", h + dh, H), ("H", h, H + dh)):
             b1 = self._width(h1, H1, b, b_old, dt)
@@ -2525,6 +2532,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         w = self._q_share[i]
         np.add.at(Gf, dn, w * (lf[i] - lf[dn] - L[i] * ((1.0 - psi) * s["Sf2"][i]
                                                          + psi * s["Sf2"][dn])))
+        if self.split_weight == "fitted":      # the split's own weight (``split_weight``)
+            pss = self._split_pair(s["lam2"][i], s["lam2"][dn], L[i])[0]
+            kb = psi + pss - 1.0
+            fr = lambda S_p: (1.0 - pss) * S_p[i] + pss * S_p[dn] + kb * (s["Sb2"][i] - s["Sb2"][dn])
+            Gc, Gf = np.zeros(n), np.zeros(n)
+            Gc[i] = lc[i] - lc[dn] - L[i] * fr(s["Sc2"])
+            np.add.at(Gf, dn, w * (lf[i] - lf[dn] - L[i] * fr(s["Sf2"])))
         Q_above = np.zeros(n)
         np.add.at(Q_above, dn, Q[i])
         top = np.flatnonzero((Q_above == 0) & (Q > 0))
@@ -2554,14 +2568,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         w = self._q_share[i]
         top, out = low
         oa = np.array([o])
-        add(2 * n + i, i, 1.0)
-        add(2 * n + i, dn, -1.0)
-        add_section(2 * n + i, i, lambda k: d[k]["lc"][i] - L[i] * psi * d[k]["Sc2"][i])
-        add_section(2 * n + i, dn, lambda k: -d[k]["lc"][dn] - L[i] * (1.0 - psi) * d[k]["Sc2"][dn])
-        add(3 * n + dn, i, w)
-        add(3 * n + dn, dn, -w)
-        add_section(3 * n + dn, i, lambda k: w * (d[k]["lf"][i] - L[i] * (1.0 - psi) * d[k]["Sf2"][i]))
-        add_section(3 * n + dn, dn, lambda k: w * (-d[k]["lf"][dn] - L[i] * psi * d[k]["Sf2"][dn]))
+        if self.split_weight == "fitted":
+            self._jacobian_two_split(add, add_section, s, d)
+        else:
+            add(2 * n + i, i, 1.0)
+            add(2 * n + i, dn, -1.0)
+            add_section(2 * n + i, i, lambda k: d[k]["lc"][i] - L[i] * psi * d[k]["Sc2"][i])
+            add_section(2 * n + i, dn, lambda k: -d[k]["lc"][dn] - L[i] * (1.0 - psi) * d[k]["Sc2"][dn])
+            add(3 * n + dn, i, w)
+            add(3 * n + dn, dn, -w)
+            add_section(3 * n + dn, i, lambda k: w * (d[k]["lf"][i] - L[i] * (1.0 - psi) * d[k]["Sf2"][i]))
+            add_section(3 * n + dn, dn, lambda k: w * (-d[k]["lf"][dn] - L[i] * psi * d[k]["Sf2"][dn]))
         if top.size:
             add_section(3 * n + top, top, lambda k: L[top] * (d[k]["Sf2"][top] - d[k]["Sc2"][top]))
         if kind == "level":
@@ -2572,6 +2589,31 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         else:            # S_c L - (z_t - z_t,bl), with z_t - z_t,bl = z_f - z_bl
             add(2 * n + oa, n + oa, -1.0)
             add_section(2 * n + oa, oa, lambda k: (d[k]["Sc2"] * L)[oa])
+
+    def _jacobian_two_split(self, add, add_section, s, d):
+        """The reaches' part of :meth:`_jacobian_two_system` with the split's
+        weight (``split_weight="fitted"``): the rows of :meth:`_rows_two_system`
+        in the columns (z_t, z_f, h, sigma), S_bar (``Sb2``) and lambda
+        (``lam2``) differenced as the section's other outputs, the width
+        following."""
+        n = self._n
+        i, L = self._inn, self._Ldown
+        dn = self._down[i]
+        psi = self._friction_weight
+        w = self._q_share[i]
+        lam, Sb = s["lam2"], s["Sb2"]
+        pss, dpss, e_u, e_d = self._split_pair(lam[i], lam[dn], L[i])
+        kb = psi + pss - 1.0
+        for r, wr, l_p, S_p in ((2 * n + i, 1.0, "lc", "Sc2"), (3 * n + dn, w, "lf", "Sf2")):
+            q = -wr * L[i] * (s[S_p][dn] - s[S_p][i] + Sb[i] - Sb[dn]) * dpss   # through psi_s
+            add(r, i, wr)
+            add(r, dn, -wr)
+            add_section(r, i, lambda k, wr=wr, l_p=l_p, S_p=S_p, q=q: wr * (
+                d[k][l_p][i] - L[i] * ((1.0 - pss) * d[k][S_p][i] + kb * d[k]["Sb2"][i]))
+                + q * e_u * d[k]["lam2"][i])
+            add_section(r, dn, lambda k, wr=wr, l_p=l_p, S_p=S_p, q=q: wr * (
+                -d[k][l_p][dn] - L[i] * (pss * d[k][S_p][dn] - kb * d[k]["Sb2"][dn]))
+                + q * e_d * d[k]["lam2"][dn])
 
     # ------------------------------------------------------------------ #
     # Time stepping (backward Euler)
@@ -2994,6 +3036,81 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # to lose its excess energy (a dissipative transfer), so neither row has an
     # exchange term.
 
+    # The friction weight of the split (``flow_parts="two"``; AW, 2026-12-07,
+    # docs/analysis-split-weight/NOTES.md). None: the build as it is (the
+    # constant weight, or the fitted depth weight with the floodplain's row
+    # mirrored). "fitted": each part's friction term of a reach is split into a
+    # depth mode, the discharge-weighted mean slope S_bar = (Q_c S_c + Q_f S_f) / Q,
+    # which takes the depth's weight psi_h on the upper node, and a split mode,
+    # the part's departure from it, which takes the split's weight psi_s on the
+    # LOWER node (a departure of the split decays downstream):
+    #     (1 - psi_s) S_p(up) + psi_s S_p(down) + (psi_h + psi_s - 1) (S_bar(up) - S_bar(down)),
+    # psi_s = psi(r_s) of ``_fitted_psi``, r_s = L / lambda over the reach,
+    # lambda the split's relaxation length (``_split_length``). At psi_h =
+    # psi_s = 1/2 it is the trapezoid on each part.
+    split_weight = None
+
+    def _split_length(self, h, Hp, b, B):
+        """The split's relaxation length lambda [m] at the depths ``h`` and its
+        derivative in h (the width and banks held): the decay length downstream
+        of a departure of the split from equal friction slopes, from the two
+        energy rows linearized with the depth held,
+
+            lambda = [phi u_c**2 + (1 - phi) u_f**2] / (2 g S)
+                   = [phi (K_c / A_c)**2 + (1 - phi) (K_f / A_f)**2] / (2 g) ,
+
+        phi = K_f / (K_c + K_f), at the equal-slope split of the depth h (S
+        cancels: a function of the section alone). Zero in bank, and where the
+        channel has no area. Measured against the code's rows: 0.2 to 6 % short
+        of the exact eigenvalue (docs/analysis-split-weight/NOTES.md)."""
+        p = self._geometry_two(h, Hp, b, B)
+        A_c, K_c, dK_c, K_f, dK_f, g2, dg2 = (p[k] for k in ("A_c", "K_c", "dK_c", "K_f", "dK_f",
+                                                            "g2", "dg2"))
+        on = (A_c > 0) & (K_c > 0)
+        Ac = np.where(on, A_c, 1.0)
+        Kt = np.where(on, K_c + K_f, 1.0)
+        phi = np.where(on, K_f / Kt, 0.0)
+        dphi = np.where(on, (dK_f * K_c - K_f * dK_c) / Kt ** 2, 0.0)
+        c2 = np.where(on, (K_c / Ac) ** 2, 0.0)
+        dc2 = np.where(on, 2.0 * K_c / Ac * (dK_c * Ac - K_c * b) / Ac ** 2, 0.0)
+        lam = (phi * c2 + (1.0 - phi) * g2) / (2.0 * self.g)
+        dlam = (dphi * (c2 - g2) + phi * dc2 + (1.0 - phi) * dg2) / (2.0 * self.g)
+        return np.where(on, lam, 0.0), np.where(on, dlam, 0.0)
+
+    @staticmethod
+    def _split_pair(lam_u, lam_d, L):
+        """The split's weight psi_s of reaches of length ``L`` from their ends'
+        relaxation lengths: rho = 1 / r_s = 2 lam_u lam_d / ((lam_u + lam_d) L)
+        (the harmonic mean of the two over L), psi_s = ``_fitted_psi(rho)``, the
+        weight of the LOWER node. Returns psi_s, d psi_s / d rho, and d rho /
+        d lam_u, d rho / d lam_d. Where both lengths are zero (in bank at both
+        ends) rho = 0 and psi_s = 1 (the split takes the local equilibrium); the
+        lengths' derivatives are zero there too, so the factors are bounded
+        (taken as 1 / (2 L))."""
+        tot = lam_u + lam_d
+        z = tot <= 0
+        ts = np.where(z, 1.0, tot)
+        rho = np.where(z, 0.0, 2.0 * lam_u * lam_d / (ts * L))
+        a_u = np.where(z, 0.5, lam_d / ts)
+        a_d = np.where(z, 0.5, lam_u / ts)
+        psi, dpsi = _fitted_psi(rho)
+        return psi, dpsi, 2.0 * a_u ** 2 / L, 2.0 * a_d ** 2 / L
+
+    def _mean_slope_two(self, h, sig, Hp, b, Q, B, p):
+        """The discharge-weighted mean friction slope of the two parts,
+        S_bar = (Q_c S_c + Q_f S_f) / Q, and its derivatives in h and sigma
+        (``p`` from :meth:`_parts_two` at the same state). Zero where there is
+        no discharge."""
+        g = self._geometry_two(h, Hp, b, B)
+        on = Q > 0
+        Qs = np.where(on, Q, 1.0)
+        dQf_dh = g["dK_f"] * sig
+        Sb = (p["Qc"] * p["Sc"] + p["Qf"] * p["Sf"]) / Qs
+        dSb_dh = (-dQf_dh * p["Sc"] + p["Qc"] * p["dSc_dh"] + dQf_dh * p["Sf"]) / Qs
+        dSb_ds = (-g["K_f"] * p["Sc"] + p["Qc"] * p["dSc_ds"] + g["K_f"] * p["Sf"]
+                  + p["Qf"] * p["dSf_ds"]) / Qs
+        return np.where(on, Sb, 0.0), np.where(on, dSb_dh, 0.0), np.where(on, dSb_ds, 0.0)
+
     def _geometry_two(self, h, Hp, b, B):
         """The channel's conveyance ``K_c``, the floodplain's ``K_f``, and the
         square of the floodplain's velocity per unit of sigma,
@@ -3102,6 +3219,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if self._energy_floor is not None:
             raise ValueError('flow_parts="two" has no stability floor: pass '
                              'stability_floor=None')
+        if self.split_weight not in (None, "fitted"):
+            raise ValueError('split_weight must be None or "fitted"')
 
     def _sigma_dcm(self, h, H, b):
         """sigma of the divided-channel split at the depths ``h``: the root of
@@ -3158,6 +3277,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         w = self._q_share[i]
         np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * ((1.0 - psi[i]) * p["Sf"][i]
                                                          + psi[i] * p["Sf"][dn])))
+        sw = self.split_weight == "fitted"
+        if sw:     # the split's own weight (``split_weight``): the two rows above again
+            lam, dlam = self._split_length(h, Hp, b, B)
+            pss, dpss, e_u, e_d = self._split_pair(lam[i], lam[dn], L[i])
+            Sb, dSb_h, dSb_s = self._mean_slope_two(h, sig, Hp, b, Q, B, p)
+            kb = psi[i] + pss - 1.0
+            fr = lambda S_p: (1.0 - pss) * S_p[i] + pss * S_p[dn] + kb * (Sb[i] - Sb[dn])
+            Gc, Gf = np.zeros(n), np.zeros(n)
+            Gc[i] = Lc[i] - Lc[dn] - L[i] * fr(p["Sc"])
+            np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * fr(p["Sf"])))
         # where no water arrives from above (a head), the parts have one
         # friction slope: the divided channel's split
         Q_above = np.zeros(n)
@@ -3204,6 +3333,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 (i, 1.0, psi[i], 1.0, p["dlc_dh"], p["dlc_ds"], p["dSc_dh"], p["dSc_ds"], p["Sc"]),
                 (n + dn, w, 1.0 - psi[i], -1.0, p["dlf_dh"], p["dlf_ds"], np.zeros(n), p["dSf_ds"],
                  p["Sf"])):
+            if sw:                             # the split's weight: its entries below
+                break
             add(r, i, wr * (dl_h[i] - L[i] * ps_i * dS_h[i]))
             add(r, n + i, wr * (dl_s[i] - L[i] * ps_i * dS_s[i]))
             add(r, dn, wr * (-dl_h[dn] - L[i] * (1.0 - ps_i) * dS_h[dn]))
@@ -3212,6 +3343,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 q = -sgn * wr * L[i] * (S_p[i] - S_p[dn]) * dpsi[i]
                 add(r, i, q * c_u[i] * (p["S"][i] - h[i] * p["dS"][i]))
                 add(r, dn, q * c_d[i] * (p["S"][dn] - h[dn] * p["dS"][dn]))
+        if sw:
+            for r, wr, dl_h, dl_s, dS_h, dS_s, S_p in (
+                    (i, 1.0, p["dlc_dh"], p["dlc_ds"], p["dSc_dh"], p["dSc_ds"], p["Sc"]),
+                    (n + dn, w, p["dlf_dh"], p["dlf_ds"], np.zeros(n), p["dSf_ds"], p["Sf"])):
+                add(r, i, wr * (dl_h[i] - L[i] * ((1.0 - pss) * dS_h[i] + kb * dSb_h[i])))
+                add(r, n + i, wr * (dl_s[i] - L[i] * ((1.0 - pss) * dS_s[i] + kb * dSb_s[i])))
+                add(r, dn, wr * (-dl_h[dn] - L[i] * (pss * dS_h[dn] - kb * dSb_h[dn])))
+                add(r, n + dn, wr * (-dl_s[dn] - L[i] * (pss * dS_s[dn] - kb * dSb_s[dn])))
+                # through psi_s (lambda of each end, a function of its depth)
+                q = -wr * L[i] * (S_p[dn] - S_p[i] + Sb[i] - Sb[dn]) * dpss
+                add(r, i, q * e_u * dlam[i])
+                add(r, dn, q * e_d * dlam[dn])
+                if fit:                        # through psi_h, on the mean slope
+                    q = -wr * L[i] * (Sb[i] - Sb[dn]) * dpsi[i]
+                    add(r, i, q * c_u[i] * (p["S"][i] - h[i] * p["dS"][i]))
+                    add(r, dn, q * c_d[i] * (p["S"][dn] - h[dn] * p["dS"][dn]))
         add(n + top, top, -L[top] * p["dSc_dh"][top])
         add(n + top, n + top, L[top] * (p["dSf_ds"][top] - p["dSc_ds"][top]))
         if normal:
