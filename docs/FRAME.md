@@ -53,6 +53,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   (diagnose in ~/models/FluvTree-bdf2, build on feature/bdf2-bounds from the merge);
   a49d8e7207b998764 Picard at the hanging junction (~/models/FluvTree-picard, build on
   feature/picard-junction). Notes: docs/analysis-valley-merge, analysis-bdf2, analysis-picard-junction.
+  VALLEY-WALL MERGE IN (feature/valley-wall-merge: merge c0d21a7, numpy face assembly e409da9
+  (bit-for-bit with the loop, 48 cases; assembly 14.50 -> 1.75 ms, run 7.41 -> 1.77 s on the 1,917-node
+  network; agent's numbers), notes c5c0bce; suite 760 passed; defaults hash-identical to dynamic-width;
+  width modes hash-identical to their branch). FOR AW: delete the loop; gravel in width modes (untested);
+  process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
+  two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
+  dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
   BDF2 PHASE 1 IN (analysis/bdf2, ~/models/FluvTree-bdf2, 2ef4487; agent's numbers): undershoot = the
   history term moving a node after its outflow shuts off (-1.33 m in a small case); the 1.1e-3 budget gap
   = BDF2 (2nd order) against a 1st-order flux sum, not lost sediment. Prototype 079fe5f: backward Euler
