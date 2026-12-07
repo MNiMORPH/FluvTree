@@ -8,3 +8,9 @@ hS      test_in_bank_the_depth_length_is_the_divided_channels_backwater_length('
 swapP   test_the_depth_projector_is_a_projector_onto_the_depth_mode('gravel',): FAILED (bites): AssertionError
 swapP   test_the_depth_projector_is_a_projector_onto_the_depth_mode('gravel_debord',): FAILED (bites): AssertionError
 swapP   test_the_depth_projector_is_a_projector_onto_the_depth_mode('beaver',): FAILED (bites): AssertionError
+step 2: the weights and the rows
+modaloff  test_at_one_half_the_flow_rows_are_the_rows_as_built(): FAILED (bites): AssertionError
+modaloff  test_at_one_half_the_coupled_rows_are_the_rows_as_built(): FAILED (bites): AssertionError
+psisplit  test_on_a_uniform_reach_each_mode_takes_its_own_weight('gravel', 0.03): FAILED (bites): AssertionError
+psisplit  test_on_a_uniform_reach_each_mode_takes_its_own_weight('gravel_debord', 0.03): FAILED (bites): AssertionError
+psisplit  test_on_a_uniform_reach_each_mode_takes_its_own_weight('beaver', 0.03): FAILED (bites): AssertionError

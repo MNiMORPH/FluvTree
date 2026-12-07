@@ -69,3 +69,41 @@ for name in W.SECTIONS:
 for name in W.SECTIONS:
     run("swapP", W.test_the_depth_projector_is_a_projector_onto_the_depth_mode, (name,))
 W._uniform = _uniform
+
+
+def run_attr(label, attr, repl, fn, args):
+    """``fn(*args)`` with the solver class's ``attr`` replaced by ``repl``; it must fail."""
+    saved = E.__dict__[attr]
+    setattr(E, attr, repl)
+    try:
+        fn(*args)
+        res = "PASSED (does not bite)"
+    except (AssertionError, RuntimeError) as e:
+        res = "FAILED (bites): %s" % type(e).__name__
+    finally:
+        setattr(E, attr, saved)
+    print("%-9s %s%s: %s" % (label, fn.__name__, args, res))
+
+
+# step 2: the weights and the rows with them
+#   modaloff  the modal branch of the rows off (`_modal_on` False): the rows as built whatever is held
+#   psisplit  Psi formed with the split's weight on the upper node (psi_s -> 1 - psi_s)
+weights = E._modal_weights
+
+
+def weights_psisplit(self, h, sig, H, b):
+    psi_h, psi_s, Psi = weights(self, h, sig, H, b)
+    I = np.eye(2)[None, :, :]
+    Pr = (Psi - (1.0 - psi_s)[:, None, None] * I) / np.where(psi_h + psi_s - 1.0 == 0, 1.0,
+                                                               psi_h + psi_s - 1.0)[:, None, None]
+    ps = 1.0 - psi_s
+    return psi_h, ps, (1.0 - ps)[:, None, None] * I + (psi_h + ps - 1.0)[:, None, None] * Pr
+
+
+print("step 2: the weights and the rows")
+run_attr("modaloff", "_modal_on", lambda self: False, W.test_at_one_half_the_flow_rows_are_the_rows_as_built, ())
+run_attr("modaloff", "_modal_on", lambda self: False, W.test_at_one_half_the_coupled_rows_are_the_rows_as_built,
+         ())
+for name in W.SECTIONS:
+    run_attr("psisplit", "_modal_weights", weights_psisplit,
+             W.test_on_a_uniform_reach_each_mode_takes_its_own_weight, (name, 0.03))

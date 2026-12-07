@@ -31,3 +31,22 @@ equal 1 / the eigenvalues of -M^-1 N (numpy) to 1e-10; in bank (0.001 to 0.3 m b
 lam_h = (1 - Fr^2) h_K / (kappa S) to 1e-10 and lam_s = 0; P_h^2 = P_h, P_h e_h = e_h, P_h d = 0 to
 1e-12 of max |P_h|. Bites (bite.py, bite.out): 9 of 9 fail with N12 halved inside `_modes_two`, lam_h
 replaced by h / (kappa S), and P_h replaced by I - P_h.
+
+Defaults before the build: the split-weight notes' default_hash.py at f3af61f (the base) gives
+95bc634e74c07fff326eec1e2d5bf388932e69485ba092fe84bb34e323bb7375, the hash those notes record.
+
+## Step 2: the weights of a reach from a held state, and the rows with them (commit below)
+
+Class attribute `depth_weight` (None; "modal"), acting with flow_parts="two" and a fitted friction weight
+(`_modal_on`). `_modal_weights(h, sig, H, b)`: per reach psi_h (upper node), psi_s (lower node) by
+`_split_pair`'s harmonic form of the ends' lengths, Psi = (1 - psi_s) I + (psi_h + psi_s - 1)(P_h(up) +
+P_h(down)) / 2. `_modal_friction`: Psi S(up) + (I - Psi) S(down), summed so that Psi = I/2 is the
+trapezoid to the bit. The rows of `_energy_rows_two` and `_rows_two_system` take it from `_Psi_held`
+(set by the solve; asking for the rows with nothing held raises).
+PROPOSAL (one sentence): the depth mode's length is lam_h (10/3) / kappa, kappa = friction_fit, so that at
+kappa 10/3 it is the eigenvalue and in bank, at any kappa, it is the divided channel's fitted length of
+decision 5.
+Tests (6 cases): flow and coupled energy rows at Psi = I/2 equal the rows as built (fit None, psi 1/2) to
+the bit, and differ with the fitted Psi; on a uniform reach (gravel plain, Debord, Beaver; y 3 mm, 3 cm,
+30 cm) Psi e_h = psi_h e_h and Psi d = (1 - psi_s) d to 1e-12, and psi_h, psi_s are `_fitted_psi` of
+lam / L. Bites: 5 of 5 fail (the modal branch off; psi_s put on the upper node).
