@@ -403,3 +403,25 @@ within 0.5 degree on flow).
 - Contrast with the field scale (subcritical, previous section), where the flow crosses bar heads
   and saddles and moves margins sideways: the two scales behave differently.
 - Not done: field scale by this agent (the other agent did it); a 2.5 mm mesh; a minimum-depth check.
+
+## Thread geometry over time, Trento and Savi NC2 (2026-12-07; docs/analysis-thread-lifecycle/NOTES.md; the agent's analysis)
+
+Downloads authorized by AW (Trento 2.5 MB; Savi NC2 767 MB, unzipped 3.4 GB, git-ignored). Savi
+NC2: 17 dry scans 30 min apart, 489 overhead frames about 1 min apart (registered by a fitted
+scale and shift). Threads tracked per cross-section.
+- Lifetime: median 32 to 35 min (10th to 90th percentile 11 to 95 min; n 216 and 261); lower
+  bounds (a thread that moves more than half its width in 30 min counts as death and birth).
+- Birth: about half reoccupy old paths; the old bed is cut by 0.80 of the new thread's relief
+  below the fan, 0.25 above it (where threads are partly built by deposition beside them).
+- NO "deep and narrow, then wide and shallow" pattern: below the fan width grows 86 to 141 mm,
+  relief 6.8 to 9.2 mm, width / relief 13 to 17 with age (n 1465 tracks); new threads are no
+  steeper than the reach.
+- FILL AT ABANDONMENT, in units of the thread's own greatest relief: 0.84 in the aggrading reach
+  (n 229), 0.67 below the fan (n 312); over all deaths 1.00 and 0.45. So "abandoned after filling
+  by about one thread depth" holds where the bed aggrades, and about half that where it does not.
+  35 to 45 % of threads filled with water still on them; 21 to 23 % lost their water first.
+- Lateral jump to the nearest new thread: 1.0 to 1.6 thread widths. Trento agrees (fill 0.35 to
+  0.50 of relief at death, jump 1.4 to 1.9 widths, no steepening), with too coarse a time spacing
+  to resolve life cycles.
+FOR THE RESET RATE (mine): in the aggrading reach the fill before abandonment is close to one
+thread depth, supporting rate = aggradation rate / thread depth there.

@@ -1,0 +1,16 @@
+Register the NC2 overhead frames to the scans (axis-aligned scale and shift in x and y).
+
+Run:  /home/awickert/anaconda3/bin/python -I savi_register.py > savi_register.out
+
+Model: scan_mm = a * frame_mm + b, separately in x and y (frame_mm = pixel * 3.77 as labeled).
+Score: intersection over union of the frame's wet mask (savi_common.wet_mask) and the scan's valley-floor
+mask (savi_common.floor_mask), on a 10 mm grid over the whole scan. Frame used for scan k: frame 30 k - 2
+(two frame steps before the scan, so that water is still running; scans were taken with the flow stopped).
+Coarse grid search, then a finer one around the best. Pairs: scans 4, 8, 12, 16.
+
+Wet: (R-B)/I median 3 px below its 75th percentile by > 0.12 (PROPOSED). Floor: connected run around the section minimum below min + 20.0 mm, trimmed 10 mm at each end (PROPOSED).
+scan 4 / frame 118: IoU 0.659 (as labeled, a=1 b=0: 0.508); a_x 1.170 b_x -45 mm a_y 1.235 b_y -200 mm; floor cells 1637663, wet px 126321
+scan 8 / frame 238: IoU 0.632 (as labeled, a=1 b=0: 0.490); a_x 1.115 b_x -45 mm a_y 1.255 b_y -210 mm; floor cells 1822206, wet px 130475
+scan 12 / frame 358: IoU 0.606 (as labeled, a=1 b=0: 0.426); a_x 1.165 b_x 0 mm a_y 1.300 b_y -265 mm; floor cells 2097465, wet px 119739
+scan 16 / frame 478: IoU 0.553 (as labeled, a=1 b=0: 0.413); a_x 1.160 b_x -5 mm a_y 1.320 b_y -240 mm; floor cells 2183945, wet px 130483
+ADOPTED (median of the four): a_x 1.162 b_x -25 a_y 1.277 b_y -225
