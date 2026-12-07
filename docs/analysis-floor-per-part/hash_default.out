@@ -4,3 +4,11 @@ two flows without the floor:               13dbc16d6760bfe78d70b7da81cf69baf7f17
 feature/floor-per-part (working tree of b37ff99):
 divided (defaults, and floor 0.1 in evolve): f5f6f037293a787915c379ff412d5b0c2353127dca909d6959b8aa43d8b12eab
 two flows without the floor:               13dbc16d6760bfe78d70b7da81cf69baf7f172ce02f1fb406c8d24ece2623cfd
+
+After the merge of dd0ab8a (two-flow line now also level junction, scaled, split weight; hash_default.py as extended):
+base dd0ab8a:
+divided (defaults, and floor 0.1 in evolve): f5f6f037293a787915c379ff412d5b0c2353127dca909d6959b8aa43d8b12eab
+two flows without the floor:               074bacd6cc3b81246396f0b1e7609e027b93bed6294ed61ca5dc8e8cb306ebb9
+merge (5c14a67):
+divided (defaults, and floor 0.1 in evolve): f5f6f037293a787915c379ff412d5b0c2353127dca909d6959b8aa43d8b12eab
+two flows without the floor:               074bacd6cc3b81246396f0b1e7609e027b93bed6294ed61ca5dc8e8cb306ebb9
