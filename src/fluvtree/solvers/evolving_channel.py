@@ -1323,9 +1323,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _floor_parts(self, h, Hp, b):
         """dE/dh with all of the velocity head, and (psi(r) - 1/2) L s of the
-        reach below each node: s = -dS/dh, r = kappa L S / h, taken as
-        rho = 1 / r = h / (kappa L S) (no friction slope: rho without bound,
-        psi = 1/2)."""
+        reach below each node: s = -dS/dh, r = kappa L S / X, taken as
+        rho = 1 / r = X / (kappa L S) (no friction slope: rho without bound,
+        psi = 1/2), X the depth of the fitted length (``_fit_length``: h, or
+        (1 - Fr_c**2) h_K, zero at Fr_c >= 1)."""
         d = 1e-5 * h
         Ea, Sa = self._floor_raw(h + d, Hp, b)
         Eb, Sb = self._floor_raw(h - d, Hp, b)
@@ -3541,12 +3542,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # two flows in bank are the divided channel; over the banks Fr_c of the
     # channel's share of the discharge by conveyance and h_K / h held at its
     # value at the bank top (both continuous there). Where Fr_c >= 1, X = 0:
-    # psi = 1. "depth" (the default for now): h / (kappa S), the length as it
-    # was. Not the default (a proposal for AW): measured, "exact" in place of
-    # it moves 16 tests of the floor and of flow at and above critical, and
-    # coupling it to the floor's absence moves 8 that compare runs with and
-    # without the floor (docs/analysis-depth-weight/BUILD.md, decision 5).
-    _fit_length = "depth"
+    # psi = 1, the limit of psi as the length falls to zero at critical flow,
+    # so that the step's stability quantity n is continuous there (L s / 2).
+    # The default (AW, 2026-12-08, after the floor was derived again for it:
+    # docs/analysis-floor-exact/NOTES.md): below critical flow the step then
+    # damps a departure at any cell length, n = (L s / 2) coth(L s / (2 e)),
+    # and above it where Fr**2 < 1 + L s / 2, the floor acting beyond.
+    # "depth": h / (kappa S), the length as it was.
+    _fit_length = "exact"
 
     def _fit_exact(self):
         """Whether the divided channel's fitted length is X / (kappa S) of
