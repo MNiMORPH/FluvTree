@@ -1,0 +1,45 @@
+
+Stage 2: the coupled bed-flow system (evolve) with the divided channel and with two flows, on the
+Whitewater Y starts of docs/analysis-whitewater-junctions (ybw_flow_diag.py's backwater start, GRADE "up";
+width mode "dynamic"; Beaver 93.63 0.00088 5.93 0.00238 and Elba 18.64 0.00321 36.5 0.00258), steps of
+1 yr. Per step: parts, wall time, channels born and erased, largest change of the thalweg since the
+start. Then the two runs' thalwegs, depths and widths compared.
+Run: PYTHONPATH=../../src python whitewater_y.py <beaver|elba> <steps>
+
+beaver, flow_parts='divided'
+  t   1 yr: parts  28; 41.5 s; born 0 erased 0; max |z_t - z_t,0| 0.893 m; H min 0.002 m
+  t   2 yr: parts   2; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 1.062 m; H min 0.013 m
+  t   3 yr: parts   2; 0.5 s; born 0 erased 1; max |z_t - z_t,0| 1.274 m; H min 0.000 m
+  t   4 yr: parts   1; 0.2 s; born 1 erased 1; max |z_t - z_t,0| 1.465 m; H min 0.000 m
+  t   5 yr: parts   7; 6.8 s; born 2 erased 1; max |z_t - z_t,0| 1.442 m; H min 0.008 m
+  t   6 yr: parts   5; 1.0 s; born 0 erased 0; max |z_t - z_t,0| 1.583 m; H min 0.000 m
+  t   7 yr: parts  10; 8.7 s; born 0 erased 0; max |z_t - z_t,0| 1.656 m; H min 0.000 m
+  t   8 yr: parts   2; 0.2 s; born 0 erased 0; max |z_t - z_t,0| 1.734 m; H min 0.000 m
+  t   9 yr: parts   1; 0.3 s; born 0 erased 1; max |z_t - z_t,0| 1.830 m; H min 0.000 m
+  t  10 yr: parts   1; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 1.885 m; H min 0.000 m
+  total 59.6 s
+  z_t [2.572 2.381 2.191 2.001 1.809 4.097 3.266 2.612 2.177 1.793 1.593 1.407
+ 1.216 1.019 0.82 ]
+  H   [0.017 0.02  0.025 0.036 0.056 0.    0.    0.001 0.    0.003 0.096 0.136
+ 0.189 0.259 0.342]
+  b   [7.1e+01 7.2e+01 7.4e+01 7.4e+01 7.5e+01 1.2e-06 2.7e+01 9.2e+00 1.3e+01
+ 1.5e+01 8.9e+01 8.9e+01 8.9e+01 8.9e+01 8.9e+01]
+beaver, flow_parts='two'
+  t   1 yr: parts   6; 29.1 s; born 0 erased 0; max |z_t - z_t,0| 0.865 m; H min 0.002 m
+  t   2 yr: parts   8; 15.7 s; born 0 erased 0; max |z_t - z_t,0| 0.935 m; H min 0.065 m
+  t   3 yr: parts   3; 0.8 s; born 0 erased 0; max |z_t - z_t,0| 0.954 m; H min 0.071 m
+  t   4 yr: parts   3; 3.9 s; born 0 erased 0; max |z_t - z_t,0| 1.043 m; H min 0.019 m
+  t   5 yr: parts   5; 12.1 s; born 0 erased 0; max |z_t - z_t,0| 1.209 m; H min 0.001 m
+  step 6 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.5667 yr (0.567 of it), the part in use is 5.59e-05 yr long, and 113 solves failed on the way. The state on the n
+  total 1024.7 s
+  z_t [0.758 0.671 0.584 0.498 0.413 3.536 2.2   1.828 1.337 1.15  0.405 0.315
+ 0.225 0.135 0.046]
+  H   [1.196e+00 1.195e+00 1.194e+00 1.193e+00 1.190e+00 3.625e-04 4.590e-01
+ 3.237e-01 5.803e-01 5.400e-01 1.106e+00 1.100e+00 1.095e+00 1.088e+00
+ 1.082e+00]
+  b   [76.4 76.4 76.5 76.5 76.6  6.  10.4 14.6 14.5 15.2 89.6 89.7 89.7 89.7
+ 89.8]
+two - divided, z_t: max |.| 1.814 at node 0
+two - divided, h: max |.| 0.8353 at node 0
+two - divided, b: max |.| 16.08 at node 6
+two - divided, z_f: max |.| 0.6349 at node 0
