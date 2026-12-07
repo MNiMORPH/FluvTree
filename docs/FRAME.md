@@ -35,7 +35,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   AW approved ALL six (2026-12-07: "I agree with all of your decisions. I note the risk of the two
   discrete flow solutions."): BUILD agent a57a338f2a3293ad2 out, worktree ~/models/FluvTree-depth-build,
   branch feature/depth-weight-two-flow (from f3af61f), notes docs/analysis-depth-weight/BUILD.md.
-  Floor-per-part agent stopped unfinished: its tree committed as checkpoint b37ff99, agent resumed to
+  FLOOR PER PART REPORTED COMPLETE (feature/floor-per-part, 8cf1d52; agent's numbers: fixed-channel
+  with fit 107/108 converge, against 88 for two flows unfloored and 108 for the divided floor; evolve
+  fifth step and cobble still stall). Merge into dd0ab8a CONFLICTS (6 hunks: relief, split weight,
+  level, scaled landed since its base); merge aborted here; agent resumed to merge dynamic-width INTO
+  its branch and resolve every combination (works with a test, or refused with a test).
+  Floor-per-part agent first stopped unfinished: its tree committed as checkpoint b37ff99, agent resumed to
   finish (defaults, suite, notes). Its runs: the flow solve converges where it did not (sheet, F_break,
   F_jump at 10 m); the step-5 and cobble evolve cases still stall or fail.
   LEVEL+SCALED MERGED (152731d): two flows with junction="level" (only the channel row ends on the
