@@ -45,7 +45,7 @@ def _gravel(relief, **kw):
         warnings.simplefilter("ignore")
         return EvolvingChannelSolver(net(r, 2.0), GravelClosure(D=0.03, transport_law="wong_parker_tapered"),
                                      Xi=0.01, k_w=k_w_for_widening_time(r, 0.07),
-                                     _floodplain_relief=relief, **kw)
+                                     floodplain_relief=relief, **kw)
 
 
 def _sand(relief):
@@ -53,7 +53,7 @@ def _sand(relief):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         return EvolvingChannelSolver(net(r, 2.0), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
-                                     _floodplain_relief=relief)
+                                     floodplain_relief=relief)
 
 
 def test_relief_zero_is_bit_identical_to_4143c3c():

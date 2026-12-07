@@ -87,7 +87,7 @@ if __name__ == "__main__":
     print("%7s " % "y [m]" + " ".join("s=%-6g" % r for r in RELIEFS))
     rows, least = [], []
     for rel in RELIEFS:
-        s = E(network(), CL, resume=True, _floodplain_relief=rel, **KW)
+        s = E(network(), CL, resume=True, floodplain_relief=rel, **KW)
         H, b, Q, B = (np.array([v]) for v in (s.z_f[j] - s.z_t[j], s.b[j], s._Qn[j], s._Bn[j]))
 
         def E_of(hh):
@@ -114,7 +114,7 @@ if __name__ == "__main__":
     print("\nPart 2: the flow solve on the Y")
     for rel in RELIEFS:
         for method, floor, parts in (("floor", 0.1, "divided"), ("nofloor", None, "divided"), ("two", None, "two")):
-            s = E(network(), CL, resume=True, _floodplain_relief=rel, flow_parts=parts, **KW)
+            s = E(network(), CL, resume=True, floodplain_relief=rel, flow_parts=parts, **KW)
             try:
                 r = s.solve_flow(stability_floor=floor, store=False)
                 H = s.z_f - s.z_t

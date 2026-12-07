@@ -24,7 +24,7 @@ Tw = float(sys.argv[4]) if len(sys.argv) > 4 else 0.07
 r = RIVERS["gravel"]
 warnings.simplefilter("ignore")
 s = EvolvingChannelSolver(net(r, 2.0), GravelClosure(D=0.03, transport_law="wong_parker_tapered"),
-                          Xi=0.01, k_w=k_w_for_widening_time(r, Tw), _floodplain_relief=relief)
+                          Xi=0.01, k_w=k_w_for_widening_time(r, Tw), floodplain_relief=relief)
 sec = s._section(s.h, s.z_f - s.z_t, s.b)
 print("widening time %g yr" % Tw)
 print("relief %g m: start, cell 0: b %.3f m, h %.4f m, widening %.4e, narrowing %.4e m/s; supply %.5f m3/s"

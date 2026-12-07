@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `EvolvingChannelSolver(floodplain_relief=...)`: relief of the floodplain in
+  meters, its elevations spread evenly over that height above and below the bank
+  top (default 0, a flat floodplain). It was the private trial
+  `_floodplain_relief`.
 - `StreamPower(K=...)` and the n = 1 sweep (`fluvtree.solvers.advection`) take
   erodibility per node: a scalar, one value or node array per segment, or a
   function of `x`, the forms `uplift` takes. `StreamPower.K` may be reset

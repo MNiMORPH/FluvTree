@@ -34,7 +34,7 @@ def solver(case, dx, floodplain="plain", relief=0.0, flow_parts="divided"):
                                   floodplain_manning_n=f["n"],
                                   floodplain_interaction="debord" if f["debord"] else None,
                                   water_level="normal" if case.level is None else float(case.level),
-                                  flow_parts=flow_parts, _floodplain_relief=relief)
+                                  flow_parts=flow_parts, floodplain_relief=relief)
     return s, x
 
 
