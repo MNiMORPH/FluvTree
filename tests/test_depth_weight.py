@@ -499,3 +499,86 @@ def test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weigh
     d = np.diff(phi)
     flip = (d[:-1] * d[1:] < 0) & (np.abs(d[:-1]) > 1e-6) & (np.abs(d[1:]) > 1e-6)
     assert not flip.any()
+
+
+# ---------------------------------------------------------------------------------------------------
+# The modal weight with the options merged from feature/dynamic-width (8ad8417): the level junction,
+# the scaled form, the floor per part, a floodplain with relief
+
+import test_two_flow_level_scaled as LS
+
+
+def _held_jacobian(s):
+    """The two-flow rows' Jacobian at held modal weights against central differences, at a state off
+    the solution and off the bank top."""
+    h, sig = LS._state(s)
+    s._Psi_held = s._modal_weights(h, sig, s.z_f - s.z_t, s.b)[2]
+    J = s._energy_rows_two(s.z_t, s.z_f, h, sig, s.b, True)[1].toarray()
+    n, v = s._n, np.concatenate([h, sig])
+    Jn = np.zeros_like(J)
+    for c in range(2 * n):
+        d = 1e-6 * abs(v[c]) + 1e-12
+        vp, vm = v.copy(), v.copy()
+        vp[c] += d
+        vm[c] -= d
+        Jn[:, c] = (s._energy_rows_two(s.z_t, s.z_f, vp[:n], vp[n:], s.b)[0]
+                    - s._energy_rows_two(s.z_t, s.z_f, vm[:n], vm[n:], s.b)[0]) / (2 * d)
+    return np.max(np.abs(J - Jn)) / np.max(np.abs(J))
+
+
+@pytest.mark.parametrize("form", ["plain", "scaled"])
+@pytest.mark.parametrize("weight", [None, "modal"])
+def test_jacobian_at_a_level_junction_with_the_fitted_weight(weight, form):
+    # None: the fitted weight carries the split's (decision 4) on the reaches other than each
+    # tributary's last; "modal": the modal weight there, the last reach's channel row as built
+    s = LS._light_y("level", 0.5)
+    s.hydraulics_form, s.depth_weight = form, weight
+    s._friction_fit, s._outlet_fit = 10.0 / 3.0, True
+    assert _held_jacobian(s) < 1e-6
+
+
+@pytest.mark.parametrize("rise", [None, 0.5, 1.0])
+def test_the_modal_weight_at_a_level_junction_converges(rise):
+    s = LS._light_y("level", rise)
+    s.depth_weight = "modal"
+    o = s.solve_flow(stability_floor=None, store=False)
+    assert s.last_modal_passes <= 30 and np.all(np.isfinite(o["h"]))
+
+
+@pytest.mark.parametrize("rise", [None, 0.5])
+def test_the_modal_weight_in_the_scaled_form_is_the_plain_forms(rise):
+    out = []
+    for form in ("plain", "scaled"):
+        net, s = _light_y(rise)
+        s.hydraulics_form, s.depth_weight = form, "modal"
+        out.append(s.solve_flow(stability_floor=None, tol=1e-12, store=False)["h"])
+    assert np.max(np.abs(out[0] - out[1])) < 1e-8
+
+
+def test_jacobian_with_the_modal_weight_in_the_scaled_form():
+    net, s = _light_y(0.3)
+    s.hydraulics_form, s.depth_weight = "scaled", "modal"
+    s._friction_fit, s._outlet_fit = 10.0 / 3.0, True
+    assert _held_jacobian(s) < 1e-6
+
+
+def test_the_floor_per_part_is_refused_with_the_modal_weight_and_with_the_exact_length():
+    net, s = _light_y(None)
+    s.depth_weight = "modal"
+    with pytest.raises(ValueError, match="depth_weight"):
+        s.solve_flow(stability_floor=0.1, store=False)
+    s.depth_weight, s._fit_length = None, "exact"
+    with pytest.raises(ValueError, match="_fit_length"):
+        s.solve_flow(stability_floor=0.1, store=False)
+    s._fit_length = "depth"
+    s.solve_flow(stability_floor=0.1, store=False)          # the floor per part as merged
+
+
+@pytest.mark.parametrize("relief", [0.05, 0.2])
+def test_the_modal_weight_with_a_floodplain_with_relief(relief):
+    net, s = _light_y(0.5)
+    s._floodplain_relief, s.depth_weight = relief, "modal"
+    o = s.solve_flow(stability_floor=None, store=False)
+    assert s.last_modal_passes <= 30 and np.all(np.isfinite(o["h"]))
+    s._friction_fit, s._outlet_fit = 10.0 / 3.0, True
+    assert _held_jacobian(s) < 1e-6
