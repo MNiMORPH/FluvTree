@@ -3,7 +3,8 @@ Wong-Parker, Xi 0.01, banks widening in 0.07 yr, supply twice the closure's load
 steps of 1 yr) under the solver's present defaults, with a floodplain relief given to
 the constructor (so the start sees it). Prints years reached, parts, failed solves,
 channels erased and formed, and the head channel, at checkpoints.
-Arguments: relief [m], budget [s], years at most. Run from the worktree root."""
+Arguments: relief [m], budget [s], years at most, and optionally the widening time [yr]
+(default 0.07). Run from the worktree root."""
 import os
 import sys
 import time
@@ -19,11 +20,13 @@ from fluvtree.closures.gravel import GravelClosure            # noqa: E402
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver, StepStalledError  # noqa: E402
 
 relief, budget, most = float(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3])
+Tw = float(sys.argv[4]) if len(sys.argv) > 4 else 0.07
 r = RIVERS["gravel"]
 warnings.simplefilter("ignore")
 s = EvolvingChannelSolver(net(r, 2.0), GravelClosure(D=0.03, transport_law="wong_parker_tapered"),
-                          Xi=0.01, k_w=k_w_for_widening_time(r, 0.07), _floodplain_relief=relief)
+                          Xi=0.01, k_w=k_w_for_widening_time(r, Tw), _floodplain_relief=relief)
 sec = s._section(s.h, s.z_f - s.z_t, s.b)
+print("widening time %g yr" % Tw)
 print("relief %g m: start, cell 0: b %.3f m, h %.4f m, widening %.4e, narrowing %.4e m/s; supply %.5f m3/s"
       % (relief, s.b[0], s.h[0], s.k_w * sec["widening"][0], s.k_n * sec["narrowing"][0], s._supply.sum()), flush=True)
 fails, iters = [0], [0]
