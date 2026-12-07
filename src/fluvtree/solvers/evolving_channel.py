@@ -194,6 +194,30 @@ def _fitted_pair(lam_u, S_u, lam_d, S_d, half, dry_u):
     return psi, dpsi, c_u, c_d
 
 
+def _anchor_below_lowest(edges, unstable, ha):
+    """Where the anchors ``ha`` of the floor lie below the lowest range of
+    n < mu of their node (in a band of n > mu with every range above it), and
+    the index of that range's interval (its top is ``edges[k]``), from a
+    floor table's ``edges`` (nodes, edges; greatest first, zeros to fill)
+    and ``unstable`` (whether n < mu below each edge). Such a band
+    opens under the critical range only with a fitted weight (its friction
+    term, psi -> 1, grows as the depth falls); an anchor there stands at the
+    top of the range above it, as an anchor inside the range does, so that
+    the floored energy of a node is one function of the depth across the
+    range's lower edge whichever side its depth of the part before lay on
+    (docs/analysis-floor-exact/NOTES.md: with the anchor at its own depth
+    there, a departure that crossed that edge at S_Fr2_to_1.2's break on
+    10-m nodes made a stationary odd-even pattern that the anchor passes
+    carried 12 nodes upstream per pass)."""
+    rows = np.arange(edges.shape[0])
+    above = (edges > ha[:, None]).sum(axis=1)
+    k = np.maximum(above - 1, 0)
+    any_un = unstable.any(axis=1)
+    k_low = np.where(any_un, edges.shape[1] - 1 - np.argmax(unstable[:, ::-1], axis=1), 0)
+    low = (above > 0) & any_un & ~unstable[rows, k] & (k > k_low)
+    return low, k_low
+
+
 def _wet_bands(over, rel):
     """The floodplain's bands for the mean of a function of their depths: with
     the ground spread evenly over the bank top plus and minus ``rel`` and the
@@ -662,6 +686,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # range, the older rule, under which flow below a range carries that
         # range's D and unlike neighbors do not cancel it.
         self._floor_anchor_rule = "last"
+        # With "last": an anchor below the lowest range of n < mu (a band of
+        # n > mu that the fitted weight's friction term opens under the
+        # critical range) stands at the top of that range, as one inside it
+        # does (docs/analysis-floor-exact/NOTES.md; a proposal for AW).
+        # False: at its own depth, the rule as it was.
+        self._floor_anchor_low = True
         # trial, off: the avulsion reset as a rate (``_section``)
         self._reset_rate = False
         self._agg_rate = None
@@ -1436,6 +1466,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # solves through critical flow on 10-m nodes do not close)
             Da = self._floor_drop_from_above(ha, self._floor_raw(ha, Hp, b)[0], Hp, b, mu,
                                              within=False)[0]
+            # an anchor below the lowest range (the band of n > mu that the
+            # friction term opens under it with the fitted weight) stands at
+            # the top of that range too (``_floor_anchor_low``)
+            t = self._floor_table(Hp, b, mu)
+            low, k_low = _anchor_below_lowest(t["edges"], t["unstable"], ha)
+            low &= self._floor_anchor_low
+            Da = np.where(low, t["D"][np.arange(self._n), k_low], Da)
             D = D - np.where(self._floor_anchor > 0, Da, 0.0)
         return D, under
 
@@ -3917,6 +3954,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if anchor is not None:
             ha = np.where(anchor > 0, anchor, 1.0)
             Da, Ga, _ = at(ha, False)
+            # below the lowest range: at the top of that range (``_floor_anchor_low``)
+            low, k_low = _anchor_below_lowest(edges, unstable, ha)
+            low &= self._floor_anchor_low
+            Da = np.where(low, Dt[cols, k_low], Da)
+            Ga = np.where(low, Gt[cols, k_low], Ga)
             D = D - np.where(anchor > 0, Da, 0.0)
             G = G - np.where(anchor > 0, Ga, 0.0)
         return D, D_h, 2.0 * Qc * G, under
