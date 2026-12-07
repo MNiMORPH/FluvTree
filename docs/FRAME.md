@@ -145,6 +145,13 @@ and in git; nothing lives only in the conversation.
   what to do at a drowned outlet. NOT merged pending AW.
 - AVULSION-RESET TEST (AW: "run your test"; ba6168c): the reset as a lagged rate does NOT carry the
   cobble case at Xi 0.1 (stalls at 0.07 yr against 0.76 yr without it); Xi 0.3 alone does.
+- FLUME REGIME IN (`docs/analysis-flume-regime/NOTES.md`; agent; data 565 MB on the external drive):
+  the Grenoble gravel braided flume (run UC1_C1_SF_02, small flood, no feed) has threads NEAR
+  THRESHOLD (Shields 0.5 to 1.1 of critical at mean depth, 1.1 to 2.0 at the thalweg) and NEAR
+  CRITICAL (Froude 0.6 to 1.1), turbulent (Re 1,700 to 3,000); threads persist (65 to 74 % survive
+  each hour, shift 0.07 widths per hour) and partly fill before ending (median 0.38 of relief): more
+  like the field than the sand flume. Turbulence and stage change together, so it cannot separate
+  them. Caveat: DEMs tilted against each other by up to 10 mm.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
