@@ -43,8 +43,9 @@ and in git; nothing lives only in the conversation.
 - IN: `docs/analysis-bar-field-fieldscale/` (field-scale ANUGA bar fields; committed; summarized at
   the end of the design note). ALSO IN: `docs/analysis-bar-field/` (laboratory scale; committed;
   summarized). ALSO IN: `docs/analysis-thread-lifecycle/` (thread life cycle,
-  Trento and Savi NC2; committed; summarized; raw data 3.4 GB in its data/, git-ignored; the 767 MB
-  zip there could go once AW agrees: the disk is 98 % full). NO AGENTS ARE OUT.
+  Trento and Savi NC2; committed; summarized; raw data 3.4 GB MOVED to AW's external drive
+  `/media/awickert/wakpa/FluvTree-data/` (AW: "Use it liberally for data storage"), linked from
+  data/; mount with `udisksctl mount -b /dev/sda` if absent). New downloads go there. NO AGENTS ARE OUT.
 - IN: `docs/analysis-aggradation-observations/FIELD-REPEAT-TOPOGRAPHY.md` (field repeat
   topography; summarized at the end of the design note). TWO BAR-FIELD AGENTS STILL OUT.
 - MODEL SWITCHED TO OPUS 5.5 (2026-12-07); commit lines now end `Co-Authored-By: Claude Opus 5.5`.
