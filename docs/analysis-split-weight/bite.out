@@ -1,0 +1,8 @@
+half    test_the_split_does_not_alternate_below_a_step_of_the_valley(): FAILED (bites): AssertionError
+half    test_the_creek_keeps_its_split_at_the_junction(): FAILED (bites): AssertionError
+nodpsi  test_jacobian_against_differences('F_banks_fall', 'plain', None): FAILED (bites): AssertionError
+nodpsi  test_jacobian_against_differences('F_backwater', 'rough_debord', 3.3333333333333335): FAILED (bites): AssertionError
+nodpsi  test_jacobian_against_differences_at_a_junction(): FAILED (bites): AssertionError
+meanS   test_in_bank_it_is_the_divided_channel('L_Fr0.5_high',): FAILED (bites): AssertionError
+meanS   test_in_bank_it_is_the_divided_channel('L_Fr0.5_low',): FAILED (bites): AssertionError
+nodpsi  test_coupled_jacobian_against_differences: FAILED (bites)
