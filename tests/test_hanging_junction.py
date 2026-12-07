@@ -101,3 +101,25 @@ def test_newton_and_picard_reach_the_same_bed_where_picard_converges():
         runs.append(_flat(rn))
     assert np.max(np.abs(runs[1] - runs[0])) < 1e-6
     assert np.max(np.abs(runs[0] - _flat(_network(drop=0.0, relief=1000.0, rough=0.0)[0]))) > 0.1
+
+
+def test_newton_bdf2_steps_keep_the_bed_on_the_floor_and_conserve():
+    # BDF2 is not bound-preserving: a node whose outflow has shut off (cover 0) still moves by the extrapolated
+    # history. Picard steps such nodes as backward Euler; Newton must too (here, without it, step 2 ends 10.8 m
+    # below the floor). The budget closes with the step's own per-node weights: sum A (a z1 - b z0 + c zm) = dt F.
+    rn, sv = _network()
+    fl = sv._read_floor(); dt = YR
+    head = np.nonzero(sv._fu < 0)[0]
+    supply = sum(C.sediment_discharge_capped(sv._fQ[f], 2e-4, B) for f in head)
+    zm, z0 = None, _flat(rn)
+    for step in range(4):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", RuntimeWarning)
+            sv.evolve(nt=1, dt=dt, tol=1e-6, max_iter=100, iteration="newton")
+        z1 = _flat(rn)
+        assert np.min(z1 - fl) > -1e-6, (step, np.min(z1 - fl))
+        if zm is not None:
+            wt = sv._step_weights
+            dV = np.sum((1.0 - C.lambda_p) * sv._node_area * (wt["a"] * z1 - wt["b"] * z0 + wt["c"] * zm))
+            assert dV == pytest.approx(dt * (supply - sv.face_state()["Q_s"][-1]), rel=1e-6)
+        zm, z0 = z0, z1
