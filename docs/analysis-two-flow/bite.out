@@ -1,0 +1,33 @@
+(a) a wet film on every floodplain (the floodplain's flow no longer vanishes in bank)
+    test_in_bank_it_is_the_divided_channel -> 6 failed, 17 deselected in 0.51s
+        test_in_bank_it_is_the_divided_channel[U_Fr0.5-None]
+        test_in_bank_it_is_the_divided_channel[U_Fr0.5-3.3333333333333335]
+        test_in_bank_it_is_the_divided_channel[L_Fr0.5_high-None]
+        test_in_bank_it_is_the_divided_channel[L_Fr0.5_high-3.3333333333333335]
+        test_in_bank_it_is_the_divided_channel[L_Fr0.5_low-None]
+        test_in_bank_it_is_the_divided_channel[L_Fr0.5_low-3.3333333333333335]
+(b) the split at a head no longer one friction slope (floodplain slope a quarter of the channel's)
+    test_normal_flow_over_the_banks_splits_by_conveyance -> 2 failed, 21 deselected in 0.45s
+        test_normal_flow_over_the_banks_splits_by_conveyance[plain]
+        test_normal_flow_over_the_banks_splits_by_conveyance[rough_debord]
+(c) each part's velocity head replaced by the energy-flux-weighted head of both parts
+    test_each_part_rises_with_depth_at_the_beaver_bank_top -> 4 failed, 19 deselected in 0.54s
+        test_each_part_rises_with_depth_at_the_beaver_bank_top[0.002]
+        test_each_part_rises_with_depth_at_the_beaver_bank_top[0.005]
+        test_each_part_rises_with_depth_at_the_beaver_bank_top[0.01]
+        test_each_part_rises_with_depth_at_the_beaver_bank_top[0.02]
+(d1) the option switched off inside the flow solve (the divided channel solves)
+    test_falling_banks_converge_without_the_floor -> 1 failed, 22 deselected in 0.78s
+        test_falling_banks_converge_without_the_floor
+(d2) the split no longer a state: equal friction slopes at every node (the conveyance split, instantly)
+    test_falling_banks_converge_without_the_floor test_beaver_y_solves_with_the_creek_over_its_banks -> 1 failed, 2 passed, 20 deselected in 0.96s
+        test_falling_banks_converge_without_the_floor
+(e) the derivative of the floodplain's velocity head in the depth left out of the Jacobian
+    test_jacobian_against_differences -> 7 failed, 16 deselected in 0.73s
+        test_jacobian_against_differences[F_banks_fall-plain-None]
+        test_jacobian_against_differences[F_banks_fall-plain-3.3333333333333335]
+        test_jacobian_against_differences[F_backwater-rough_debord-None]
+        test_jacobian_against_differences[F_backwater-rough_debord-3.3333333333333335]
+        test_jacobian_against_differences[F_uniform_steeper-debord-None]
+        test_jacobian_against_differences[F_uniform_steeper-debord-3.3333333333333335]
+        test_jacobian_against_differences_at_a_junction

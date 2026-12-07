@@ -1,0 +1,33 @@
+
+The Beaver Y (docs/analysis-whitewater-junctions/ybw_flow_diag.py, arguments 93.63 0.00088 5.93 0.00238
+0.00096 up; width mode "dynamic", the widths held by solve_flow): steady flow by the divided channel
+and by two flows, at normal flow at base level and with the water level at base level raised, to see
+whether the trunk's backwater reaches up the creek through its last node (node 9, about 1 cm over its
+banks). Nodes 0-4 the larger tributary, 5-9 Beaver Creek, 10-14 the trunk.
+Run: PYTHONPATH=../../src python beaver_y.py
+
+water level at base level: normal flow
+  divided floor 0.1  ws nodes 5-10 [m] [2.6389 2.4009 2.1625 1.9185 1.6966 1.5198] | over bank at 9 0.0097 m | Fr_c, Fr_f at 9 0.413 0.219
+  divided floor None ws nodes 5-10 [m] [2.6389 2.4009 2.1625 1.9185 1.6966 1.5198] | over bank at 9 0.0097 m | Fr_c, Fr_f at 9 0.413 0.219
+  two     floor None ws nodes 5-10 [m] [2.6389 2.4009 2.1626 1.9198 1.6959 1.5198] | over bank at 9 0.0090 m | Fr_c, Fr_f at 9 0.415 0.223 | phi at 9 0.0490
+water level at base level: 0.1 m above the outlet node's normal water surface
+  divided floor 0.1  ws nodes 5-10 [m] [2.6389 2.4009 2.1623 1.9134 1.7018 1.5425] | over bank at 9 0.0149 m | Fr_c, Fr_f at 9 0.384 0.219
+      rise of the water surface, nodes 5-10 [m] [-1.1058e-06 -1.5726e-05 -2.2799e-04 -5.1038e-03  5.2386e-03  2.2635e-02]
+  divided floor None ws nodes 5-10 [m] [2.6389 2.4009 2.1623 1.9134 1.7018 1.5425] | over bank at 9 0.0149 m | Fr_c, Fr_f at 9 0.384 0.219
+      rise of the water surface, nodes 5-10 [m] [-1.1058e-06 -1.5726e-05 -2.2799e-04 -5.1038e-03  5.2386e-03  2.2635e-02]
+  two     floor None ws nodes 5-10 [m] [2.6389 2.4009 2.1624 1.915  1.7012 1.5447] | over bank at 9 0.0143 m | Fr_c, Fr_f at 9 0.386 0.229 | phi at 9 0.1001
+      rise of the water surface, nodes 5-10 [m] [-1.1532e-06 -1.6396e-05 -2.3703e-04 -4.8374e-03  5.2580e-03  2.4836e-02]
+water level at base level: 0.3 m above the outlet node's normal water surface
+  divided floor 0.1  ws nodes 5-10 [m] [2.6389 2.4008 2.1621 1.9039 1.7137 1.5928] | over bank at 9 0.0268 m | Fr_c, Fr_f at 9 0.319 0.199
+      rise of the water surface, nodes 5-10 [m] [-2.1783e-06 -3.0986e-05 -4.5131e-04 -1.4560e-02  1.7127e-02  7.3004e-02]
+  divided floor None ws nodes 5-10 [m] [2.6389 2.4008 2.1621 1.9039 1.7137 1.5928] | over bank at 9 0.0268 m | Fr_c, Fr_f at 9 0.319 0.199
+      rise of the water surface, nodes 5-10 [m] [-2.1783e-06 -3.0986e-05 -4.5131e-04 -1.4560e-02  1.7127e-02  7.3004e-02]
+  two     floor None ws nodes 5-10 [m] [2.6389 2.4008 2.1621 1.9048 1.713  1.5974] | over bank at 9 0.0261 m | Fr_c, Fr_f at 9 0.314 0.222 | phi at 9 0.2390
+      rise of the water surface, nodes 5-10 [m] [-2.4887e-06 -3.5398e-05 -5.1468e-04 -1.4993e-02  1.7044e-02  7.7553e-02]
+water level at base level: 0.6 m above the outlet node's normal water surface
+  divided floor 0.1  ws nodes 5-10 [m] [2.6389 2.4009 2.1625 1.9189 1.8146 1.782 ] | over bank at 9 0.1277 m | Fr_c, Fr_f at 9 0.080 0.063
+      rise of the water surface, nodes 5-10 [m] [1.0542e-07 1.4986e-06 2.1616e-05 4.1086e-04 1.1801e-01 2.6219e-01]
+  divided floor None ws nodes 5-10 [m] [2.6389 2.4009 2.1625 1.9189 1.8146 1.782 ] | over bank at 9 0.1277 m | Fr_c, Fr_f at 9 0.080 0.063
+      rise of the water surface, nodes 5-10 [m] [1.0542e-07 1.4986e-06 2.1616e-05 4.1086e-04 1.1801e-01 2.6219e-01]
+  two     floor None ws nodes 5-10 [m] [2.6389 2.4009 2.1629 1.9254 1.8226 1.7836] | over bank at 9 0.1357 m | Fr_c, Fr_f at 9 0.113 0.049 | phi at 9 0.6218
+      rise of the water surface, nodes 5-10 [m] [1.4893e-06 2.1158e-05 3.0252e-04 5.5669e-03 1.2672e-01 2.6375e-01]
