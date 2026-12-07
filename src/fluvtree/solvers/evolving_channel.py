@@ -608,6 +608,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # range, the older rule, under which flow below a range carries that
         # range's D and unlike neighbors do not cancel it.
         self._floor_anchor_rule = "last"
+        # trial, off: the avulsion reset as a rate (``_section``)
+        self._reset_rate = False
+        self._agg_rate = None
         self._floor_anchor = None
         # The exchange between channel and floodplain is taken over the step as
         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
@@ -1574,6 +1577,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         h_d = _flowing(dry, h, 1.0)
         X = _flowing(dry, self.Xi * Qc * (h - Hp) / (b * h_d), 0.0)
         relax = _flowing(dry, self.Xi * Qc / (b * h_d), 0.0)   # X per unit of h - H
+        if self._reset_rate and self._agg_rate is not None and np.size(h) == self._n:
+            # trial (2026-12-07; docs/analysis-aggradation-observations, the
+            # three-level design): threads reset by avulsion after filling by
+            # about one thread depth, as a rate: the bank height relaxes toward
+            # the depth at the rate of the channel's rise over the depth (the
+            # rise of the last accepted part, lagged), added to the exchange's
+            # own. In the units of relax: rate (1 - lambda) b (B - b) / B.
+            r = self._agg_rate / np.where(h > 0, h, np.inf)
+            extra = _flowing(dry, r * (1.0 - self.lambda_p) * b * np.maximum(B - b, 0.0) / B, 0.0)
+            relax = relax + extra
+            X = X + extra * (h - Hp)
         # the part of the channel's load that stands above its banks, and the
         # concentration of that layer as a multiple of the channel's mean. The
         # height of the banks as a part of the depth is taken no greater than
@@ -3169,6 +3183,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 warnings.warn("Newton did not converge to tol=%g m (residual %g m); "
                               "result may be under-converged." % (tol, norm),
                               RuntimeWarning)
+            self._agg_rate = np.maximum((zt - self.z_t) / step, 0.0)   # for the trial reset
             self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
             taken += int(not ok)           # a part accepted under-converged is a part
             self.last_substeps += 1

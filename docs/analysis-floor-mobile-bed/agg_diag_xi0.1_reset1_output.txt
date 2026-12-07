@@ -1,0 +1,40 @@
+avulsion reset as a rate: on
+Xi set to 0.1 (k_n stays 0.8)
+
+Diagnosis of the aggrading cobble case (dyn-up-agg of critical_runs.py: cobble
+D 300 mm, Q 1,000 m3/s, S 0.04, width on its law, supply 1.25 times the head's
+own load), solver defaults, 1,000-m nodes (10 nodes), steps of 1 yr.
+After each step: parts, failed solves, channels erased and formed
+(``last_events``, ``last_births``), and at every node: thalweg change since the
+start [m], bank height H [m], channel width b [m], depth h [m], whether the
+cell has no channel, Froude number of the channel flow, Shields number of the
+channel over the critical one, and the channel's and the floodplain's load
+over the supply.
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed [XI=1] [RESET=1] python docs/analysis-floor-mobile-bed/agg_diag.py [dx] [nt] [supply]
+
+section keys: ['E', 'Qc', 'Qf', 'Rc', 'Rf', 'S', 'S_channel', 'S_floodplain', 'W', 'X', 'bank_seen', 'chi', 'dbdt', 'lift', 'narrowing', 'phi', 'relax', 'share', 'top', 'widening', 'y']
+supply Q_s_0 = 1.24 m3/s; closure attributes: ['tau_star_r', 'epsilon', 'tau_star_c']
+start
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     1.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     2.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     3.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     4.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     5.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     6.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     7.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     8.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     9.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+step 1: parts 100, failed solves 80, events 4, births 0, least part 8.01e-07 yr StepStalledError: the step of 0.9982 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.07246 yr (0.0726 of it), the part in use is 0.000359 yr long, and 80 solves failed on the way. The state on
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0    2.65  0.000   134.0   0.243   True    nan       n/a    0.000    0.000
+     1.0   -1.31  1.992   312.4   0.978  False    nan       n/a    0.000    0.000
+     2.0    0.68  0.121   332.9   0.349  False    nan       n/a    0.000    0.000
+     3.0   -2.17  2.858   314.3   0.907  False    nan       n/a    0.028    0.000
+     4.0    0.05  0.682   459.3   0.611  False    nan       n/a    1.007    0.000
+     5.0    0.67  0.000   257.5   0.299   True    nan       n/a    0.000    0.000
+     6.0   -0.78  1.554   470.2   0.598  False    nan       n/a    1.030    0.000
+     7.0    0.31  0.000   255.7   0.305   True    nan       n/a    0.000    0.000
+     8.0    1.32  0.000   362.2   0.265   True    nan       n/a    0.000    0.000
+     9.0   -3.14  2.880   357.4   0.757  False    nan       n/a    0.776    0.000

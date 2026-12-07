@@ -536,3 +536,16 @@ is above a value between 0.2 and 0.3 at a supply of 1.25, and between 0.4 and 0.
 Hypothesis, stated before the runs at 1.5 and met by them: the exchange can pass at most Xi times
 the channel's load to the floodplain, and the channel survives where that is more than the excess
 of the supply over the load, Xi > supply / load - 1.
+
+## The avulsion reset as a rate against the depth term alone (2026-12-07, main session; AW: "run your test")
+
+Trial `_reset_rate` (off by default): the exchange's relaxation of bank height toward depth gets an
+added rate of (the thalweg's rise over the last accepted part, positive part) / depth. Aggrading
+cobble case, 1,000-m nodes, supply 1.25, Xi 0.1 (`RESET=0|1 XI=0.1 agg_diag.py 1000 6`; outputs
+`agg_diag_xi0.1_reset0_output.txt`, `agg_diag_xi0.1_reset1_output.txt`):
+- depth term alone: the first step stalls at 100 parts (StepStalledError), 0.76 yr in, 6 channels
+  erased, 64 failed solves;
+- with the reset: stalls at 100 parts 0.072 yr in, 4 erased, 80 failed solves.
+Measurement: the reset, as built (lagged by one part; zero in the first part), does not carry this
+case; it stalls sooner. Against: Xi 0.3 alone (no reset) carries it in one part per step (above).
+Not diagnosed: whether the lag (the first part has no rate) or the strength is the cause.

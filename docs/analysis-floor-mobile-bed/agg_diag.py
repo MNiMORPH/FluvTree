@@ -8,7 +8,7 @@ start [m], bank height H [m], channel width b [m], depth h [m], whether the
 cell has no channel, Froude number of the channel flow, Shields number of the
 channel over the critical one, and the channel's and the floodplain's load
 over the supply.
-Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed [XI=1] python docs/analysis-floor-mobile-bed/agg_diag.py [dx] [nt] [supply]
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed [XI=1] [RESET=1] python docs/analysis-floor-mobile-bed/agg_diag.py [dx] [nt] [supply]
 """
 import sys
 import warnings
@@ -21,6 +21,9 @@ nt = int(sys.argv[2]) if len(sys.argv) > 2 else 6
 supply = float(sys.argv[3]) if len(sys.argv) > 3 else 1.25
 s, x = SC.make("dynamic", "uniform", dx, 10000.0, supply=supply)
 import os
+if os.environ.get("RESET") == "1":                 # the trial avulsion reset (aggradation rate / depth)
+    s._reset_rate = True
+    print("avulsion reset as a rate: on")
 if os.environ.get("XI"):                            # another exchange fraction than the case's 0.1
     s.Xi = float(os.environ["XI"])
     print("Xi set to %g (k_n stays %g)" % (s.Xi, s.k_n))
