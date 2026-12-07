@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS (merge committed; vectorization of the face assembly next)
+STATUS: COMPLETE (merge c0d21a7; numpy face assembly e409da9; removal of the loop awaits AW)
 
 # Valley-wall merge notes
 
@@ -49,3 +49,33 @@ implementations of one physics now coexist.
   floor/active set/taper H = 2 m x S0 heads/network Q_s_0) on a confluence network, all hashes identical.
 - Full suite after the merge: `python tests/run_tests.py -j 4`: "all: 760 passed, 0 failed, 0 skipped or expected to
   fail, in 536 s (69 files, 116 jobs, 4 workers)".
+
+Merge commit: c0d21a7.
+
+## (B) Face assembly with numpy (handoff 3.1), commit e409da9
+
+`_assemble_faces` now builds the system with numpy: `np.add.at` adds each node's diagonal and right-hand-side terms
+in the loop's order (faces in order, and the loop's order within a face), and the triplets are listed in the loop's
+order. The loop stays private as `_assemble_faces_loop`; shared parts are `_face_terms` and `_face_system`.
+
+Identity, measured: `tests/test_face_assembly_vectorized.py`, 48 cases (valley/capped x no floor/taper/active set
+with bypass x S0/Q_s_0 heads x live/switched-off tributary x Euler/BDF2 weights, confluence with an uneven valley,
+z_bl = -0.7): CSR arrays, RHS and `_floor_info` equal bit for bit. End to end: `width_hash.py` gives the same 12
+hashes as feature/valley-wall-width; `time_faces.py` gives the same z (sha256 16029d200ce89e39) from both assemblies.
+
+Bite (each mutation applied, run, file restored and compared with `cmp`):
+- wrong triplet row (`[d, u, d]` -> `[u, u, d]`): 16 failed, 32 passed (the taper cases);
+- two diagonal terms of a face added in the other order: 16 failed (the identity is strict at round-off);
+- outlet Dirichlet term dropped: 48 passed with z_bl = 0 (the term adds zero there), 48 failed after z_bl = -0.7;
+- bypass flux into the next node dropped: 16 failed (the active-set cases).
+
+Speed, measured on the Minnesota-Mississippi + St. Croix + Moose Lake-Kettle network (MississippiTerraces
+`paleoflow/moose_lake_outlet/network_outlets_net.json`, 1,917 nodes, 5 segments), capped, taper H = 1 m, S0 = 1e-4,
+tol 1e-5, on a shared machine (load average about 12):
+- `time_faces.py ... 40`: loop 7.41 s wall, 446 assemblies, 14.50 ms each; numpy 1.77 s, 1.75 ms each; z identical.
+- `prof_faces.py`: _face_terms 0.45 ms, numpy assembly 1.46 ms, loop 15.18 ms, spsolve 1.85 ms per call.
+Interpretation (hypothesis): the assembly is now about 8x faster and no longer the largest part of a step; spsolve
+and the shared flux-law terms are. A whole run gains about 4x, short of the handoff's 10-50x for the assembly alone.
+
+PROPOSAL (AW to decide): delete `_assemble_faces_loop` and make the test compare against a stored reference
+system instead, or keep the loop as the test's reference. Kept for now.
