@@ -152,3 +152,16 @@ A prescribed `floodplain_source`, as a stand-in for fines:
    Trout creeks.
 3. Find the year-8 onset at Elba in the backwater start: head supply against head capacity first.
 4. Fines, after the above.
+
+## Addendum (main session, 2026-12-07): the Froude number of 1.12 at the creek's last node
+
+`ybw_flow_diag.py` (ybw_flow.py with a print of each junction node's section; output
+`ybw_flow_diag_beaver_up.out`; Beaver Creek graded up, on feature/dynamic-width at 13b9add):
+node 9, the creek's last node, stands 0.010 m OVER its banks (H 0.427 m, h 0.437 m; floodplain area
+4.70 m2 on a valley of 500 m). Its channel-only Froude number, Q / (b h) / sqrt(g h), is 0.44; the
+1.12 that `solve_flow` returns uses the whole valley as the top width once any water is over the
+banks (`top = B` where y > 0), so it is the mean-depth Froude number of a sheet 2 cm deep, not the
+channel's. The trunk nodes at 0.78 are the same: water over their banks by less than a millimeter.
+So the 1.12 is not evidence that the junction face mixes the creek with the trunk. The node is also
+flagged supercritical (its divided-section specific energy falls with depth just over the banks:
+the compound-section critical range, where the stability floor acts).
