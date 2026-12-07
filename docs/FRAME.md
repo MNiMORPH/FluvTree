@@ -227,6 +227,13 @@ and in git; nothing lives only in the conversation.
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
   criticality literature (docs/analysis-subsection-criticality/LITERATURE.md in this tree).
+- AW (2026-12-07): the two-flow stall at a raised base level "is a morphodynamics problem and not a
+  flow solver problem. Let's solve the flow problems now and then move to morphodynamics next."
+  (Diagnosis so far: docs/analysis-two-flow-stall/NOTES.md: the creek's head fills under both methods,
+  faster under two flows; the stall at a 1-mm bank.) FLOW ITEMS OPEN: the per-part floor (agent out);
+  the fitted depth weight in two flows (agent out, proposal); the bankfull start's alternation (waits
+  on the depth weight); two flows with junction="level" and with the scaled form (not supported); the
+  F_jump case's floor-anchor iteration; relief's shape and size (AW).
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
