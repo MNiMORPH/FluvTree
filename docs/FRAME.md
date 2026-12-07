@@ -119,6 +119,14 @@ and in git; nothing lives only in the conversation.
   split. Its own untested check: a MOMENTUM-CONSERVING spill (donor velocity) brings a critical point
   back at about 1 cm over the banks; a dissipative exchange does not. AW TO CHOOSE: the exchange
   closure, psi_t, the onset treatment; then whether to build the two-flow form.
+  AW (2026-12-07): "Double check your thoughts about floodplain versus channel as your reference.
+  Then move forward." Checked: the state is the FLOODPLAIN'S SHARE phi = Q_f / Q (steady flow: Q
+  known, the split one degree of freedom; phi resolves the vanishing floodplain flow at the onset
+  without subtraction; the channel share never vanishes). OUT: Opus agent a9dfad5e169ba9443 building
+  it in worktree ~/models/FluvTree-two-flow, branch feature/two-flow (option flow_parts="two"; two
+  energy rows per reach sharing one water surface, each part's own velocity head and friction slope;
+  DISSIPATIVE transfer (no exchange term); floodplain row in conveyance form so it vanishes smoothly
+  when dry; stage 1 flow alone, stage 2 the coupled bed system; docs/analysis-two-flow/NOTES.md).
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
