@@ -1332,6 +1332,27 @@
 "dynamic",
 "fixed"
 ],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.2-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.2-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.002]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.01]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.02]": [
+"dynamic"
+],
 "test_two_flow_level_scaled.py::test_scaled_coupled_jacobian_against_differences": [
 "dynamic"
 ],

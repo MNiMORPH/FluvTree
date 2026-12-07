@@ -55,3 +55,32 @@ junction="level" (a) and hydraulics_form="scaled" (b).
   these (its section derivatives are differences, consistent with any section); it checks that the
   coupled system takes the scaled section.
 - Suite with the scaled form in: all 758 passed (736 + 22 new), 214 s.
+
+## (a) The level under two flows: the channel feels it on its own
+
+### Base level (BUILT, `_felt_rectangle`, `_felt_two`; the outlet's row and `_outlet_two`)
+- The outlet's reach ends on the section at base level: the outlet node's channel, banks and valley
+  at the level's depth h_L, its discharge split as the divided channel splits it there (base level has
+  no state). Only the channel's row ends there (as built in docs/analysis-two-flow), so only the
+  channel's fade enters.
+- The channel feels the level with its discharge Q_c held: E_c(h) = h + (Q_c / (b h))^2 / 2g,
+  x_c = 1 - Fr_c^2 = 1 - (h_c / h)^3, h_c = (Q_c^2 / (g b^2))^(1/3). A rectangle: in u = h_L / h_c,
+  felt in full for u >= u_2 = (1 - delta)^(-1/3) (the terms of `_parts_two` at h_L exactly); below
+  u_1 = (1 + delta)^(-1/3) a control, E = h_c (e(u_2) - int_u1^u2 w dv), e(u) = u + 1/(2u^2) (1.5 h_c at
+  delta = 0); in the band the integrals of w and dw/dx in closed form. The friction slope at the
+  channel's depth on its subcritical branch, h_s = h_c G(u), Q_c |Q_c| / K_c(h_s)^2; the fitted
+  weight's lam = h_s / S(h_s). Derivatives in h_L exact, through u and through h_c (Q_c follows the
+  split, which follows h_L).
+- Check of the closed form against the divided `_felt` (its table and bisection) on a deep
+  rectangle, u 0.3 to 2.5, delta 0, 0.1, 0.3 (scratch t3): |E_felt - closed| <= 9.2e-13 m,
+  |h_s - closed| 3.0e-12 m; derivatives against differences 8.4e-10.
+- Effect (scratch t4; test `test_level_at_base_level_below_critical_is_not_felt`): U_Fr0.5, dx 100 m,
+  level at 0.3, 0.6, 0.9 h_c above the thalweg at base level: two flows give the same depths at each
+  (difference 0.0), equal to the divided channel's to 1.0e-12 m (fit 10/3) and 1.7e-14 (fit None); at
+  1.3 h_c the outlet depth rises by 2.0e-02 m (fit None).
+- Before this change the two flows took the level at its depth (no fade); where the channel at base
+  level is subcritical the terms are the same floats (`_felt_two` returns `_parts_two`'s), so the
+  defaults are unchanged (hash and suite below).
+- Default unchanged with this in (default_hash.py): A 95bc634e74c07fff326eec1e2d5bf388932e69485ba092fe84bb34e323bb7375,
+  B 6716a6c115934f811a9a9541a2ad98340b5c37a8761cbaa7187795221676e833, both equal to 15c7e02's. Suite:
+  all 765 passed (265 s).
