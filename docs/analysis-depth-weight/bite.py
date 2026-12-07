@@ -312,3 +312,6 @@ try:
     run_attr("refused", "_newton", newton_refused, W.test_the_light_y_evolves_three_years_from_normal_flow, ())
 except ValueError:
     print("refused   test_the_light_y_evolves_three_years_from_normal_flow(): FAILED (bites): ValueError")
+
+# step 5 (decision 4): bitten by running its tests on the source of the commit before it (the mirror in);
+# the commands and their output are at the end of bite.out

@@ -52,3 +52,10 @@ step 4: evolve with the modal weight
 diagJ4    test_coupled_jacobian_with_the_weights_held(None,): FAILED (bites): AssertionError
 diagJ4    test_coupled_jacobian_with_the_weights_held(0.3,): FAILED (bites): AssertionError
 refused   test_the_light_y_evolves_three_years_from_normal_flow(): FAILED (bites): ValueError
+step 5 (decision 4): the step's tests run on the source of the commit before it (git archive 8bce7d2; the mirror in), each must FAIL:
+FAILED test_depth_weight.py::test_a_fitted_weight_carries_the_splits_weight
+FAILED test_depth_weight.py::test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weight[100.0]
+FAILED test_depth_weight.py::test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weight[200.0]
+3 failed, 55 deselected in 0.54s
+test_floodplain_relief.py::test_relief_zero_is_bit_identical_to_4143c3c with the new golden, on the commit before:
+1 failed, 15 deselected in 9.30s

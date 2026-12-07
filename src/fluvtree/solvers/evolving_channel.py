@@ -3230,10 +3230,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # exchange term.
 
     # The friction weight of the split (``flow_parts="two"``; AW, 2026-12-07,
-    # docs/analysis-split-weight/NOTES.md). None: the build as it is (the
-    # constant weight, or the fitted depth weight with the floodplain's row
-    # mirrored). "fitted": each part's friction term of a reach is split into a
-    # depth mode, the discharge-weighted mean slope S_bar = (Q_c S_c + Q_f S_f) / Q,
+    # docs/analysis-split-weight/NOTES.md). None: the constant weight on each
+    # part (the trapezoid); with a fitted depth weight (``friction_fit``) the
+    # split's weight is taken whatever this says (decision 4 of
+    # docs/analysis-depth-weight/BUILD.md; the floodplain's row with the
+    # channel's fitted weight mirrored is gone). "fitted": each part's
+    # friction term of a reach is split into a depth mode, the discharge-weighted mean slope S_bar = (Q_c S_c + Q_f S_f) / Q,
     # which takes the depth's weight psi_h on the upper node, and a split mode,
     # the part's departure from it, which takes the split's weight psi_s on the
     # LOWER node (a departure of the split decays downstream):
@@ -3726,14 +3728,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Gc[i] = Lc[i] - Lc[dn] - L[i] * (psi[i] * p["Sc"][i] + (1.0 - psi[i]) * p["Sc"][dn])
         # the floodplain's row of each reach is the row of the node below it
         # (by each reach's share of the discharge arriving there, at a
-        # junction): the split relaxes downstream
-        # (its friction weight is the channel's mirrored, 1 - psi on the node
-        # above: a reach long against the backwater takes the lower node's
-        # slope, which damps a departure of the split in one reach downstream)
+        # junction): the split relaxes downstream. Here psi is the constant
+        # weight and each row is the trapezoid; a fitted weight always takes
+        # the split's weight below (decision 4 of docs/analysis-depth-weight/
+        # BUILD.md: the floodplain's row with the channel's weight mirrored,
+        # 1 - psi on the node above, is gone)
         w = self._q_share[i]
         np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * ((1.0 - psi[i]) * p["Sf"][i]
                                                          + psi[i] * p["Sf"][dn])))
-        sw = self.split_weight == "fitted"
+        sw = self.split_weight == "fitted" or fit     # a fitted weight carries the split's
         if sw:     # the split's own weight (``split_weight``): the two rows above again
             lam, dlam = self._split_length(h, Hp, b, B)
             pss, dpss, e_u, e_d = self._split_pair(lam[i], lam[dn], L[i])
@@ -3803,10 +3806,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             add(r, n + i, wr * (dl_s[i] - L[i] * ps_i * dS_s[i]))
             add(r, dn, wr * (-dl_h[dn] - L[i] * (1.0 - ps_i) * dS_h[dn]))
             add(r, n + dn, wr * (-dl_s[dn] - L[i] * (1.0 - ps_i) * dS_s[dn]))
-            if fit:                            # through the weight
-                q = -sgn * wr * L[i] * (S_p[i] - S_p[dn]) * dpsi[i]
-                add(r, i, q * c_u[i] * rate[i])
-                add(r, dn, q * c_d[i] * rate[dn])
         if md:     # the modal weight, held: Psi S(up) + (I - Psi) S(down), no terms through Psi
             self._modal_jacobian(add, p, Psi, i, dn, L[i], w)
         if sw and not md:

@@ -207,3 +207,26 @@ Measurement: from normal flow both run the 3 years (the proposal's lagged modal 
 trial stalled in step 2), and at 3 yr the creek's nodes 5-9 are 0.04 to 0.60 m over their banks with
 0.96 to 0.99 of the discharge on the floodplain: the creek's channel has nearly filled (the creek-head
 filling AW deferred; not chased). Wall times ran beside other jobs on a loaded machine.
+
+## Step 5: decision 4, a fitted weight with two flows always carries the split's weight (commit below)
+
+In `_energy_rows_two`, `sw = split_weight == "fitted" or fit`: with friction_fit the rows are the split
+weight's (S_bar with psi_h, psi_s on the lower node), whatever split_weight says; the mirrored floodplain
+weight and its Jacobian terms are gone (with no fitted weight psi is the constant 1/2 and each row the
+trapezoid, as before). The two-flow notes' decision 3 and the split-weight class comment are reframed; the
+stability note (docs/note-stability-limit) gains a section on the two rows' modes, the in-bank length
+(1 - Fr^2) h_K / (kappa S), and the modal weight.
+Tests (3 cases): with fit 10/3 the rows at split_weight None equal those at "fitted", to the bit (the
+light Y, perturbed); F_banks_fall at dx 100 and 200 m, two flows with the default fit: phi does not
+alternate along the reach (fixed_cases.py's measure: no interior sign change of successive differences
+both above 1e-6; the mirror gave 7 and 14). Bite: run on the source of the commit before (git archive
+8bce7d2), 3 of 3 fail (bite.out, end).
+Existing test whose reference moved: test_floodplain_relief.py::test_relief_zero_is_bit_identical_to_4143c3c,
+its two-flow item (F_backwater, dx 1000 m, solve_flow's default fit 10/3): the solve moved from the
+golden ref["two_F_backwater"] (the mirrored form) by up to 2.236e-02 m (node 19 of 20, the last). Its new
+reference is tests/golden/two_F_backwater_split_weight.npz, written at this step; the divided items of
+the test are unchanged and still read the 4143c3c golden. Shown to fail on the commit before (1 of 1).
+Defaults (default_hash.py): "nofit" 0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcdb59bbaf42a547176da82, the
+base's; "asis" items (1), (2), (3a), (4) the base's, (3b) (two-flow solve_flow at fit 10/3) moved by this
+decision (8e07508c... against 3f133793...). Suite before the golden was updated: 793 passed, 1 failed (that
+test).
