@@ -39,3 +39,19 @@ for name, wm, fl, taper, kw in CASES:
     z = np.concatenate([rn.get_segment_field(s, "z") for s in (0, 1, 2)])
     nw = sum(issubclass(w.category, RuntimeWarning) for w in W)
     print(f"{name:26s} {hashlib.sha256(z.tobytes()).hexdigest()[:16]}  RuntimeWarnings {nw}")
+
+# Runs whose steps Newton retakes (auto) or takes (newton): the synthetic hanging junction of
+# tests/test_hanging_junction.py, 4 steps (Euler, then BDF2).
+sys.path.insert(0, __file__.rsplit('/docs/', 1)[0] + '/tests')
+import test_hanging_junction as T
+for it in ("auto", "newton"):
+    for dt_yr in (1.0, 10.0):
+        rn, sv = T._network()
+        with warnings.catch_warnings(record=True) as W:
+            warnings.simplefilter("always")
+            for _ in range(4):
+                sv.evolve(nt=1, dt=dt_yr * T.YR, tol=1e-6, max_iter=100, iteration=it)
+        z = T._flat(rn)
+        nw = sum(issubclass(w.category, RuntimeWarning) for w in W)
+        print(f"junction {it} dt {dt_yr:g} yr".ljust(26) + f" {hashlib.sha256(z.tobytes()).hexdigest()[:16]}  RuntimeWarnings {nw}"
+              f"  min(z - floor) {np.min(z - sv._read_floor()):+.3f}")
