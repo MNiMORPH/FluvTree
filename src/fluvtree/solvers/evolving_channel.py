@@ -3222,6 +3222,79 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                   + p["Qf"] * p["dSf_ds"]) / Qs
         return np.where(on, Sb, 0.0), np.where(on, dSb_dh, 0.0), np.where(on, dSb_ds, 0.0)
 
+    # The fitted depth weight in two flows (``flow_parts="two"``; AW, 2026-12-07;
+    # docs/analysis-depth-weight/PROPOSAL.md and BUILD.md). None: the build as it
+    # is. "modal": each reach's friction term, in slope space S = (S_c, S_f), is
+    #     Psi S(up) + (I - Psi) S(down),  Psi = (1 - psi_s) I + (psi_h + psi_s - 1) P_h ,
+    # P_h the projector onto the depth mode's slopes along the split mode's,
+    # psi_h of the depth mode's length lam_h (upper node), psi_s of the split
+    # mode's lam_s (lower node), both from the two-row system linearized at the
+    # node (:meth:`_modes_two`). The weights are lagged: formed from a state and
+    # held through each solve. It acts where a fitted friction weight is asked
+    # for (``friction_fit``).
+    depth_weight = None
+
+    @staticmethod
+    def _modes_two(p):
+        """The two modes of the two-row system linearized at each node's state
+        (``p`` of :meth:`_parts_two`): on a uniform bed the rows
+        d(z_t + l_p)/dx = -S_p are M y' = -N y in y = (h, sigma), with
+        M = d(l_c, l_f)/d(h, sigma) and N = d(S_c, S_f)/d(h, sigma). A mode
+        y ~ exp(x / l) has det(l N + M) = 0,
+
+            c0 l**2 + c1 l + c2 = 0 ,  c0 = det N ,  c2 = det M ,
+            c1 = M11 N22 + M22 N11 - M12 N21 - M21 N12 ,
+
+        c0 < 0 and, with both parts subcritical, c2 >= 0: one root positive,
+        the depth mode's length lam_h (it decays UPSTREAM over lam_h), one
+        negative, minus the split mode's length lam_s (it decays DOWNSTREAM).
+        Roots by q = -(c1 + sign(c1) sqrt(c1**2 - 4 c0 c2)) / 2, q / c0 and
+        c2 / q (no cancellation; regular at c2 = 0). In bank c2 = 0: lam_s = 0
+        and lam_h = (dl_c/dh) / (-dS_c/dh) = (1 - Fr**2) h_K / (kappa S), kappa
+        = 10/3, h_K = (5/3) K_c / K_c' (the divided channel's own). Where there
+        is no positive root (no subcritical depth mode) lam_h = 0, and where
+        there is no negative one lam_s = 0 (each weight then takes 1).
+
+        Returns lam_h, lam_s and P_h (n x 2 x 2), the projector onto the
+        depth mode's slopes e_h = N v_h along the split mode's d = N v_s (v
+        the null vectors of l N + M): P_h e_h = e_h, P_h d = 0. Where the two
+        slope vectors are parallel or a node has no discharge (c0 = 0) P_h is
+        taken as [[1, 0], [0, 0]]."""
+        M11, M12, M21, M22 = p["dlc_dh"], p["dlc_ds"], p["dlf_dh"], p["dlf_ds"]
+        N11, N12, N22 = p["dSc_dh"], p["dSc_ds"], p["dSf_ds"]
+        N21 = np.zeros_like(N11)                        # dS_f/dh at sigma held
+        c0 = N11 * N22 - N12 * N21
+        c1 = M11 * N22 + M22 * N11 - M12 * N21 - M21 * N12
+        c2 = M11 * M22 - M12 * M21
+        ok = c0 != 0
+        c0s = np.where(ok, c0, -1.0)
+        disc = np.maximum(c1 * c1 - 4.0 * c0s * c2, 0.0)
+        q = -0.5 * (c1 + np.where(c1 >= 0, 1.0, -1.0) * np.sqrt(disc))
+        r1 = q / c0s
+        r2 = np.where(q != 0, c2 / np.where(q != 0, q, 1.0), 0.0)
+        lam_h = np.where(ok, np.maximum(np.maximum(r1, r2), 0.0), 0.0)
+        lam_s = np.where(ok, np.maximum(-np.minimum(r1, r2), 0.0), 0.0)
+        vec = []
+        for l in (lam_h, -lam_s):
+            A11, A12, A21, A22 = l * N11 + M11, l * N12 + M12, l * N21 + M21, l * N22 + M22
+            # the null vector of A from its larger row
+            top = np.abs(A11) + np.abs(A12) >= np.abs(A21) + np.abs(A22)
+            v1, v2 = np.where(top, -A12, -A22), np.where(top, A11, A21)
+            zero = (v1 == 0) & (v2 == 0)
+            v1, v2 = np.where(zero, 0.0, v1), np.where(zero, 1.0, v2)
+            vec.append((N11 * v1 + N12 * v2, N21 * v1 + N22 * v2))
+        (e0, e1), (d0, d1) = vec
+        den = d1 * e0 - d0 * e1
+        bad = ~ok | (np.abs(den) < 1e-14 * ((np.abs(e0) + np.abs(e1)) * (np.abs(d0) + np.abs(d1))
+                                            + 1e-300))
+        dens = np.where(bad, 1.0, den)
+        P = np.empty((np.size(M11), 2, 2))
+        P[:, 0, 0] = np.where(bad, 1.0, e0 * d1 / dens)
+        P[:, 0, 1] = np.where(bad, 0.0, -e0 * d0 / dens)
+        P[:, 1, 0] = np.where(bad, 0.0, e1 * d1 / dens)
+        P[:, 1, 1] = np.where(bad, 0.0, -e1 * d0 / dens)
+        return lam_h, lam_s, P
+
     def _geometry_two(self, h, Hp, b, B):
         """The channel's conveyance ``K_c``, the floodplain's ``K_f``, and the
         square of the floodplain's velocity per unit of sigma,

@@ -1,0 +1,10 @@
+step 1: _modes_two
+noc1    test_the_lengths_are_the_eigenvalues_of_the_linearized_rows('gravel',): FAILED (bites): AssertionError
+noc1    test_the_lengths_are_the_eigenvalues_of_the_linearized_rows('gravel_debord',): FAILED (bites): AssertionError
+noc1    test_the_lengths_are_the_eigenvalues_of_the_linearized_rows('beaver',): FAILED (bites): AssertionError
+hS      test_in_bank_the_depth_length_is_the_divided_channels_backwater_length('gravel',): FAILED (bites): AssertionError
+hS      test_in_bank_the_depth_length_is_the_divided_channels_backwater_length('gravel_debord',): FAILED (bites): AssertionError
+hS      test_in_bank_the_depth_length_is_the_divided_channels_backwater_length('beaver',): FAILED (bites): AssertionError
+swapP   test_the_depth_projector_is_a_projector_onto_the_depth_mode('gravel',): FAILED (bites): AssertionError
+swapP   test_the_depth_projector_is_a_projector_onto_the_depth_mode('gravel_debord',): FAILED (bites): AssertionError
+swapP   test_the_depth_projector_is_a_projector_onto_the_depth_mode('beaver',): FAILED (bites): AssertionError
