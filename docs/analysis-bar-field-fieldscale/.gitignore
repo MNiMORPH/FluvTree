@@ -1,0 +1,4 @@
+*.sww
+runs/*.npz
+derived/*_fields.npz
+__pycache__/

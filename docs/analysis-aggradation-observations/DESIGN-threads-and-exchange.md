@@ -354,3 +354,31 @@ its shape sets the filling length. A starved thread does not fill faster by this
 - Smallest open first downloads: Rees example, Zenodo 10.5281/zenodo.7261536 (28.3 MB, two 0.5 m
   DEMs with wetted channels); Feshie example, 10.5281/zenodo.7261352 (33.1 MB, five DEMs).
   NOT DOWNLOADED; AW's word needed.
+
+## Bar fields at field scale in ANUGA (2026-12-07; docs/analysis-bar-field-fieldscale/NOTES.md; the agent's analysis)
+
+Gravel, S 0.005, D 45 mm; threshold thread at 1.2 of critical: depth 0.88 m, 56 m wide for
+100 m3/s (width / depth 64). The laboratory agent's staggered bars at that scale, 14 runs (stages
+from bar tops barely covered to 1.2 relief over them; relief, margin slope, wavelength, bar width),
+plus one sinuous single thread at 0.44 to 2.1 of the threshold width. Converged; mesh check 1 to 9 %
+on flow, 25 % on net margin flux.
+- ANUGA stress against the depth-slope product: median 0.9 to 1.2; 1.5 on shallow ground, 0.4 in
+  pools. The depth-slope product over-predicts the load 1.3 to 5 times.
+- Bar field: below bar-top stage the transport is on bar heads and diagonal saddles, crossed by the
+  flow at TENS OF DEGREES: ADVECTION by the turning flow is the whole net margin flux; the gravity
+  term is 1 to 5 % of the load, diffusion at most 0.6 %. Threads mostly SHIFT (one margin cut, the
+  other built) rather than widen or narrow; widening follows the along-stream acceleration of the
+  thread (correlation 0.65); the share of threads widening falls from 0.72 at 1.05 of critical to
+  0.37 at 1.26.
+- Sinuous single thread: flow within about 1 degree of its margins; the gravity term wins at every
+  width tried; no width balances.
+- Its candidate closure (HYPOTHESIS): margins balance at a section-mean Shields stress of about 1.1
+  to 1.15 of critical (pooled 1276 sections; 9 of 12 runs; against it: three runs, the sign follows
+  acceleration more than stress, and the sinuous thread never balances). Its plainer reading:
+  margins PARALLEL to the flow are cut until they reach threshold (Parker's argument; diffusion is
+  far too small at field scale); margins CROSSED by the flow move with its convergence and
+  divergence.
+- Above bar-top stage: 95 % of the belt transports; threads nearly vanish; the bed is closest to
+  balance (imbalance index 13 against 41 to 50 below).
+- Not done: a laterally periodic domain (mode had no effect with walls on the outer rows); other
+  slopes or grain sizes; unsteady flow; morphodynamic evolution.
