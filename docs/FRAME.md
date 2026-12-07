@@ -60,6 +60,9 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  DEPTH WEIGHT MERGED on the main line (suite 1027 passed): modal weight works with level junction,
+  scaled, relief; refused with the floor per part (and with decision 5's length); split weight with
+  the level junction now ALLOWED (changed refusal test; AW to confirm). ALL AGENTS IN; none out.
   DEPTH-WEIGHT BUILD COMPLETE (feature/depth-weight-two-flow, 5 steps + decision 5 OFF by default:
   switching it on moves 16 tests, and at Fr >= 1 the agent's guard (weight 1) stops the floor acting;
   `_fit_length = "exact"` turns it on). Light Y at +0.5 m now evolves; double solution pinned
