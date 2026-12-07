@@ -122,11 +122,11 @@ own share of the water is by conveyance at the cell's present friction slope.
 Confluences are taken as any other faces, with the share described above
 (tests/test_dynamic_confluence.py). Set aside for later (AW,
 2026-11-29), in the code and off: the blend of a channel into its floodplain
-(``channel_blend``). Relief of the floodplain (``_floodplain_relief``, its
-ground spread evenly over the bank top plus and minus a height) is a private
-trial, off, carried through the start, the faces, the scaled form and the two
-flows since 2026-12-07 (docs/analysis-floodplain-relief/NOTES.md); its shape
-and size are AW's to choose. Trials that failed were removed on 2026-12-04;
+(``channel_blend``). Relief of the floodplain (``floodplain_relief``, its
+ground spread evenly over the bank top plus and minus a height in meters) is
+off by default; it is carried through the start, the faces, the scaled form and
+the two flows (docs/analysis-floodplain-relief/NOTES.md; public since
+2026-12-08, AW). Trials that failed were removed on 2026-12-04;
 their record is docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
@@ -475,13 +475,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         and the most is 18, so a step at the limit costs a hundred of the
         usual ones. ``None``: no limit; a step may then go on in very many
         short parts without an error.
-    _floodplain_relief : float, optional
-        A trial, private until AW chooses its shape and size (2026-12-07;
-        docs/analysis-floodplain-relief/NOTES.md): the floodplain's
-        elevations spread evenly over this height [m] above and below the
-        bank top, each band flowing and carrying load at its own depth.
-        Default 0: a flat floodplain. Given here, the initial channel sees
-        it; set as the attribute after the solver is built, it does not.
+    floodplain_relief : float, optional
+        Relief of the floodplain [m]: its elevations spread evenly over this
+        height above and below the bank top, each band flowing and carrying
+        load at its own depth (docs/analysis-floodplain-relief/NOTES.md).
+        It removes the false control that a flat floodplain makes at bank
+        top. Default 0: a flat floodplain. Not written for the stability
+        floor per part (``flow_parts="two"`` with ``stability_floor``).
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
@@ -544,7 +544,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  width="dynamic", resume=False, stability_floor=None,
                  friction_fit=None, junction="energy", hydraulics_form="plain",
                  froude_fade_width=0.0, max_parts=100, flow_parts="divided",
-                 _floodplain_relief=0.0):
+                 floodplain_relief=0.0):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -612,9 +612,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # A trial (docs/analysis-doublemanning-irregularity): relief of the
         # floodplain, its elevations spread evenly over this height [m] above and
         # below the bank top (0: a flat floodplain).
-        if not _floodplain_relief >= 0:
-            raise ValueError("_floodplain_relief must be zero or positive")
-        self._floodplain_relief = float(_floodplain_relief)
+        if not floodplain_relief >= 0:
+            raise ValueError("floodplain_relief must be zero or positive")
+        self._floodplain_relief = float(floodplain_relief)
         # Which cells are closed (no channel: one surface, bank height zero) is decided
         # between steps and held through each solve (``_march``; AW, 2026-11-29),
         # and a step that meets a closing ends at the time forecast for it.
