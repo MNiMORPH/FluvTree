@@ -592,7 +592,8 @@ class DiffusionSolver(LongProfileSolver):
             internal = self._fd >= 0
             for _ in range(int(act.sum()) + 1):           # settle chained active nodes
                 inflow = np.bincount(self._fd[internal], flux[internal], minlength=n)
-                out_req[act] = (inflow[act] + (src_flat[act] - time_diag * floor[act])
+                td = np.broadcast_to(time_diag, (n,))
+                out_req[act] = (inflow[act] + (src_flat[act] - td[act] * floor[act])
                                 / w[act])
                 byp = (self._fu >= 0) & act[np.maximum(self._fu, 0)]
                 new = np.where(byp, out_req[np.maximum(self._fu, 0)], flux)
@@ -719,6 +720,14 @@ class DiffusionSolver(LongProfileSolver):
         scheduler advances one step at a time; variable steps are exact (the weights
         use ``omega = dt / dt_prev``).
 
+        BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
+        whose outflow has shut off still moves by the extrapolated history term. A
+        node that a BDF2 iterate leaves below its floor is stepped as backward Euler
+        for the rest of that step (inflow >= 0, outflow 0 at zero cover, so the
+        bound holds at convergence); every other node stays BDF2. The step then
+        conserves ``sum A (a z^{n+1} - b z^n + c z^{n-1}) = dt F`` with per-node
+        weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``.
+
         Picard iteration relinearizes the nonlinear conductance on the current
         iterate while the RHS history is frozen at the step's start. With
         ``tol=None`` (default) it runs a fixed ``niter`` iterations (bit-for-bit
@@ -760,25 +769,37 @@ class DiffusionSolver(LongProfileSolver):
             self._active = np.concatenate(Z) <= floor
         for _ in range(int(nt)):
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
+            zn_flat = np.concatenate(zold)
+            Vn = self.geometry.storage_volume(zn_flat)
             if self._zold2 is not None:                 # BDF2: three-level history
-                w = dt / self._dt_prev
-                b, c = 1.0 + w, w * w / (1.0 + w)
-                time_diag = (1.0 + 2.0 * w) / (1.0 + w)
-                z_rhs = [b * zold[si] - c * self._zold2[si] for si in range(nseg)]
+                a_bdf, b, c = self._bdf2_weights(dt)
+                zm_flat = np.concatenate(self._zold2)
                 # V-space history: V is nonlinear in z, so difference the volumes,
                 # not the elevations (b V^n - c V^{n-1}).
-                Vhist = (b * self.geometry.storage_volume(np.concatenate(zold))
-                         - c * self.geometry.storage_volume(
-                             np.concatenate(self._zold2)))
-            else:                                       # self-start: one Euler step
-                time_diag = 1.0
-                z_rhs = zold
-                Vhist = self.geometry.storage_volume(np.concatenate(zold))
-            z_hist = np.concatenate(z_rhs)              # flat elevation history
-            # static part of the RHS history + source (frozen for the step); the
-            # dynamic source (if any) is added inside the Picard loop, recomputed
-            # on the current iterate.
-            static_src = [z_rhs[si] + src_rate[si] * dt for si in range(nseg)]
+                Vm = self.geometry.storage_volume(zm_flat)
+            # Nodes stepped as backward Euler this step: none, unless BDF2 leaves a
+            # node below a tapered floor (below).
+            euler = np.zeros(self._n, bool)
+
+            def history(euler):
+                """Per-node time weight and history (flat): BDF2, or backward Euler
+                on the nodes in ``euler``; Euler everywhere on a self-starting step."""
+                if self._zold2 is None:
+                    return 1.0, zn_flat.copy(), Vn.copy()
+                td = np.where(euler, 1.0, a_bdf) if euler.any() else a_bdf
+                zh = np.where(euler, zn_flat, b * zn_flat - c * zm_flat)
+                Vh = np.where(euler, Vn, b * Vn - c * Vm)
+                return td, zh, Vh
+
+            def static(z_hist):
+                """Static part of the RHS history + source (frozen for the step); the
+                dynamic source (if any) is added inside the Picard loop, recomputed
+                on the current iterate."""
+                return [zh + src_rate[si] * dt
+                        for si, zh in enumerate(self._split(z_hist))]
+
+            time_diag, z_hist, Vhist = history(euler)
+            static_src = static(z_hist)
             converged = tol is None
             cap = int(niter) if tol is None else int(max_iter)
             change = 0.0
@@ -806,6 +827,19 @@ class DiffusionSolver(LongProfileSolver):
                     set_changed = bool(newly.any() or release.any())
                     self._active = (self._active | newly) & ~release
                     out = np.where(self._active, floor, out)
+                if (floor is not None and self.floor_scale is not None
+                        and self._zold2 is not None):
+                    # BDF2 is not bound-preserving: a node whose outflow has shut off
+                    # (cover factor 0) still moves by the extrapolated history term.
+                    # Step such nodes as backward Euler, which is (inflow >= 0, and
+                    # outflow 0 at h <= 0, so z^{n+1} >= z^n >= floor at convergence),
+                    # and iterate on. The set only grows within a step.
+                    under = ~euler & (out < floor)
+                    if under.any():
+                        euler = euler | under
+                        time_diag, z_hist, Vhist = history(euler)
+                        static_src = static(z_hist)
+                        set_changed = True
                 change = 0.0
                 for si in range(nseg):
                     znew = out[self._starts[si]:self._starts[si] + self._lengths[si]]
@@ -820,6 +854,12 @@ class DiffusionSolver(LongProfileSolver):
                     "Picard did not converge to tol=%g in %d iterations "
                     "(last change %g m); result may be under-converged."
                     % (tol, max_iter, change), RuntimeWarning)
+            # Per-node time weights of this step (private; a budget with BDF2 closes
+            # as sum A (a z^{n+1} - b z^n + c z^{n-1}) = dt F, not V^{n+1} - V^n).
+            wa, wb, wc = self._bdf2_weights(dt)
+            self._step_weights = dict(a=np.where(euler, 1.0, wa),
+                                      b=np.where(euler, 1.0, wb),
+                                      c=np.where(euler, 0.0, wc))
             self._zold2 = zold                          # z^{n-1} for the next step
             self._dt_prev = dt
         self._push_z(Z)
