@@ -1,6 +1,6 @@
 # Floodplain relief: where it is used, refused and failed, and what returns it (2026-12-07)
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (2026-12-07; suite 724 passed; relief 0 bit-identical to 4143c3c)
 
 AW, 2026-12-07: "Attempt to return the floodplain relief option. Note where it causes errors and why; if
 this is not recorded, discuss." Worktree `~/models/FluvTree-relief`, branch `feature/floodplain-relief`
@@ -253,3 +253,69 @@ Where relief changes the outcome:
   property of the two flows at a jump on coarse nodes, which relief moves between forms, not one it causes.
 - **Better: rough with Debord, no floor, 10-m nodes, relief 0.3 m**: all 7 converge (5 at 0 and 0.1 m;
   F_break and F_jump fail without relief).
+
+### 6.4 Two flows with relief in the coupled system
+
+The coupled system of `evolve` with two flows (the Beaver Y of `test_two_flow.py`), relief 0.1 and 0.3 m set
+on the state as handed over: its Jacobian matches central differences to 9.0e-08 and 1.15e-07 of the largest
+entry (6.97e-07 at relief 0; the test's bound is 1e-5). Test added
+(`test_the_coupled_two_flow_jacobian_with_relief_matches_differences`); it fails with the law face's partial
+in the depth or the slope dropped, and passes with the exact derivatives of `_geometry_two` broken, since the
+coupled system differences the two flows' section terms itself (those derivatives are read by the flow rows'
+test).
+
+## 7. Where relief still causes errors, and why
+
+1. **The floored flow solve at a jump with very large relief** (6.3): F_jump, plain floodplain, 10-m nodes,
+   relief 0.25 and 0.3 m (0.83 and 1 of the 0.3-m bank). Newton converges; the floor's anchor passes do not
+   settle within 50, and with more they settle on the wrong (subcritical) branch upstream. The cause is in
+   the floor's anchor iteration, which relief exposes; not fixed here. Reliefs up to 0.2 m (0.67 of the bank)
+   and rough with Debord at 0.3 m are not affected.
+2. **Ground below the bed where the bank is lower than the relief (H < s).** The lowest bands then lie
+   below the channel's bed. Nothing fails (the section is finite and continuous, and the scaled form takes
+   the floodplain's ratios as zero at depth zero, the flat floodplain's limit), but it is not a floodplain:
+   it happens in every channel that fills (H passes through s on its way to 0) and in every cell without a
+   channel (H = 0, a corrugated surface about its mean). A question of the shape, for AW (section 8).
+3. **The relief changes the channel the model builds** (6.2), and a relief deeper than the distance from
+   the bank top down to the channel's critical depth moves the section's critical depth (6.1: by 5.5 cm at
+   0.2 m on the Beaver bank). Neither is an error of the code; both make the size physics, not a numerical
+   device.
+4. Not changed and not run with relief: the Rouse partition's layer above the banks (held and deprecated;
+   it uses the bank top), and `channel_blend` (its bank seen is the bands' mean height above the bed).
+
+Every refusal of section 2 is gone, and the inconsistency of the scaled face depth with it. What a run with
+relief met before these changes (section 3: the start out of balance; the 16-point load's corner; since
+2026-12-03 the face's NotImplementedError) is what these changes remove.
+
+## 8. Decisions for AW
+
+1. **Shape.** An even spread of the floodplain's ground over the bank top plus and minus s (what the
+   doublemanning fit used, and what is built). Others would be a different `_wet_bands` and closed forms.
+2. **Size, and in what units.** Now a height in meters, one value for the whole network. The evidence:
+   the Minnesota River record allows up to about 0.2 of the bank height and does not require it; 0.02 m (5 %
+   of the Beaver bank) already removes the divided method's false control there; 0.05 to 0.1 m (0.08 to 0.16
+   of the gravel bank) is the cheapest range on the gravel run; relief above the depth from the bank top to
+   the channel's critical depth moves the critical depth; relief of 0.83 of the bank or more breaks the floored
+   solve at F_jump. A fraction of the bank height (s = r H) would scale with every channel and also settle
+   section 7, item 2 (bands never below the bed); it would make s a state, which the derivatives would
+   then carry.
+3. **Public or not.** Proposed: `floodplain_relief` [m], default 0, documented as the even spread; now the
+   private keyword `_floodplain_relief` (and the attribute).
+4. **The floor's anchor iteration at F_jump** (section 7, item 1): whether to look into it now (it is the floor's, and
+   relief only exposes it).
+
+### 6.5 Instant banks (widening time 1e-6 yr; `gravel_relief_Tw1e-6_s*.txt`)
+
+Recorded on 2026-11-29: "instant banks do worse with relief" (980 yr at 0, 144 yr at 0.1 m, 14 yr at 0.2 m).
+Now, three runs together, 600 s each, at most 300 yr:
+
+| Relief | Reached | Wall time | Failed solves | Erased, formed | At the end |
+|---|---|---|---|---|---|
+| 0 | 300 yr | 206 s | 26 | 6, 0 | head without a channel; banks 0 to 0.835 m |
+| 0.1 m | 300 yr | 150 s | 9 | 7, 0 | head without a channel; banks 0 to 0.925 m |
+| 0.2 m | 155 yr (budget) | 624 s | 49 | 2, 1 | head 97.76 m wide, bank 0.1548 m; banks 0 to 1.038 m |
+
+No run failed. At 0.2 m the run is slow, not failed (24 failed solves by 20 yr, 49 by 155 yr): the head keeps
+a channel with a bank of 0.145 to 0.155 m, under the relief, which widens from 43.37 m (20 yr) to 97.76 m
+(155 yr). Reading (hypothesis): that is section 7, item 2, a channel whose bank is lower than the relief;
+not examined further.
