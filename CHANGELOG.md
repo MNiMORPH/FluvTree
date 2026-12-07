@@ -125,6 +125,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   heads are read and have changed (at construction, and before a step after a
   change).
 
+### Fixed
+- `DiffusionSolver` on a tapered bedrock floor (`floor_scale`): BDF2 carried a
+  node whose outflow had shut off below the floor by its history term (a starved
+  reach ended 1.33 m below bedrock). A node that a BDF2 iterate leaves below its
+  floor is now stepped as backward Euler for that step, which holds the bound at
+  convergence; all other nodes stay BDF2, and runs in which no node undershoots
+  are unchanged bit for bit.
+
 ### Added
 - `SupercriticalJunctionWarning` (`fluvtree.solvers.evolving_channel`): given
   once for each junction where a tributary arrives supercritical at a trunk

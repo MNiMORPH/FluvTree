@@ -720,6 +720,14 @@ class DiffusionSolver(LongProfileSolver):
         scheduler advances one step at a time; variable steps are exact (the weights
         use ``omega = dt / dt_prev``).
 
+        BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
+        whose outflow has shut off still moves by the extrapolated history term. A
+        node that a BDF2 iterate leaves below its floor is stepped as backward Euler
+        for the rest of that step (inflow >= 0, outflow 0 at zero cover, so the
+        bound holds at convergence); every other node stays BDF2. The step then
+        conserves ``sum A (a z^{n+1} - b z^n + c z^{n-1}) = dt F`` with per-node
+        weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``.
+
         Picard iteration relinearizes the nonlinear conductance on the current
         iterate while the RHS history is frozen at the step's start. With
         ``tol=None`` (default) it runs a fixed ``niter`` iterations (bit-for-bit
