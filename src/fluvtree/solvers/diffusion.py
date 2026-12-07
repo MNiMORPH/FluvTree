@@ -393,8 +393,7 @@ class DiffusionSolver(LongProfileSolver):
         Z_flat = np.concatenate(Z)
         Jstore = self.geometry.storage_jacobian(Z_flat)
         Vcorr = time_diag * (Jstore * Z_flat - self.geometry.storage_volume(Z_flat))
-        rows = np.asarray(rows)
-        vals = np.asarray(vals) * Jstore[rows]
+        vals = vals * Jstore[rows]
         LHS = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         RHS = Vhist + Vcorr + Jstore * (RHS - z_hist)
         return LHS, RHS
@@ -541,18 +540,11 @@ class DiffusionSolver(LongProfileSolver):
         S = (zu - zd) / self._fdx / self.sinuosity
         return S, Bv
 
-    def _assemble_faces(self, Z, dt, src, time_diag, z_hist, Vhist, floor=None,
-                        active=None):
-        """Face-flux counterpart of :meth:`_assemble` (same return, same volume-first
-        transform), used when ``width_mode`` is set.
-
-        With a non-erodible ``floor`` (flat, one value per node) and the boolean
-        ``active`` set of nodes held on it, an active node keeps ``z = floor`` and
-        passes on what it receives: the flux out of it is its inflow plus whatever it
-        lost reaching the floor this step (bypass), not its transport capacity. The
-        bypass flux enters the next node explicitly (relinearized by Picard). The
-        per-node bypass flux and the capacity of each node's downstream face are
-        stored in ``self._floor_info`` for the active-set update."""
+    def _face_terms(self, Z, dt, src, time_diag, floor=None, active=None):
+        """What both face assemblies share: the face fluxes, conductances and cover
+        terms on the current iterate, the head supplies, the per-node weights, the
+        starting diagonal and right-hand side, the active set and the face fluxes
+        out of it (see :meth:`_assemble_faces`)."""
         n = self._n
         Z_flat = np.concatenate(Z)
         S, Bv = self._face_slope_width(Z_flat)
@@ -611,8 +603,36 @@ class DiffusionSolver(LongProfileSolver):
         down = self._fu >= 0
         cap_out[self._fu[down]] = Qs[down]
         self._floor_info = dict(out_req=out_req, cap_out=cap_out, flux=flux)
+        return Z_flat, cond, kgp, Qs_head, w, diag, RHS, act, flux
+
+    def _face_system(self, rows, cols, vals, diag, RHS, act, floor, Z_flat,
+                     time_diag, z_hist, Vhist):
+        """The sparse system from the face triplets and the diagonal, through the
+        volume-first transform (see :meth:`_assemble_faces`)."""
+        n = self._n
+        if act.any():                                    # held on the floor
+            diag[act] = 1.0
+            RHS[act] = floor[act]
+        rows = np.concatenate([np.asarray(rows, dtype=np.intp), np.arange(n)])
+        cols = np.concatenate([np.asarray(cols, dtype=np.intp), np.arange(n)])
+        vals = np.concatenate([np.asarray(vals, dtype=float), diag])
+        Jstore = self.geometry.storage_jacobian(Z_flat)
+        Vcorr = time_diag * (Jstore * Z_flat - self.geometry.storage_volume(Z_flat))
+        vals = vals * Jstore[rows]
+        LHS = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
+        RHS = Vhist + Vcorr + Jstore * (RHS - z_hist)
+        return LHS, RHS
+
+    def _assemble_faces_loop(self, Z, dt, src, time_diag, z_hist, Vhist, floor=None,
+                             active=None):
+        """:meth:`_assemble_faces` one face at a time in Python: the reference
+        that the numpy assembly is checked against, bit for bit
+        (tests/test_face_assembly_vectorized.py). Kept, private, until it is
+        agreed that it can go."""
+        Z_flat, cond, kgp, Qs_head, w, diag, RHS, act, flux = self._face_terms(
+            Z, dt, src, time_diag, floor, active)
         rows, cols, vals = [], [], []
-        for f in range(len(S)):
+        for f in range(len(self._fu)):
             u, d = self._fu[f], self._fd[f]
             if u < 0:
                 RHS[d] += w[d] * Qs_head[f]
@@ -636,17 +656,52 @@ class DiffusionSolver(LongProfileSolver):
             if not act[d]:
                 diag[d] += w[d] * c
                 rows.append(d); cols.append(u); vals.append(-w[d] * c)
-        if act.any():                                    # held on the floor
-            diag[act] = 1.0
-            RHS[act] = floor[act]
-        rows += list(range(n)); cols += list(range(n)); vals += list(diag)
-        Jstore = self.geometry.storage_jacobian(Z_flat)
-        Vcorr = time_diag * (Jstore * Z_flat - self.geometry.storage_volume(Z_flat))
-        rows = np.asarray(rows)
-        vals = np.asarray(vals) * Jstore[rows]
-        LHS = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
-        RHS = Vhist + Vcorr + Jstore * (RHS - z_hist)
-        return LHS, RHS
+        return self._face_system(rows, cols, vals, diag, RHS, act, floor, Z_flat,
+                                 time_diag, z_hist, Vhist)
+
+    def _assemble_faces(self, Z, dt, src, time_diag, z_hist, Vhist, floor=None,
+                        active=None):
+        """Face-flux counterpart of :meth:`_assemble` (same return, same volume-first
+        transform), used when ``width_mode`` is set.
+
+        With a non-erodible ``floor`` (flat, one value per node) and the boolean
+        ``active`` set of nodes held on it, an active node keeps ``z = floor`` and
+        passes on what it receives: the flux out of it is its inflow plus whatever it
+        lost reaching the floor this step (bypass), not its transport capacity. The
+        bypass flux enters the next node explicitly (relinearized by Picard). The
+        per-node bypass flux and the capacity of each node's downstream face are
+        stored in ``self._floor_info`` for the active-set update."""
+        Z_flat, cond, kgp, Qs_head, w, diag, RHS, act, flux = self._face_terms(
+            Z, dt, src, time_diag, floor, active)
+        # The loop of _assemble_faces_loop, face by face, as arrays. Each node's
+        # diagonal and right-hand side receive the same terms in the same order
+        # (faces in order, and within a face in the loop's order: np.add.at adds
+        # repeated indices one after another), and the triplets are listed in the
+        # loop's order, so the system is the loop's bit for bit.
+        fu, fd = self._fu, self._fd
+        u, d = np.maximum(fu, 0), np.maximum(fd, 0)
+        head = fu < 0
+        has_d = fd >= 0
+        bypass = ~head & act[u]                          # out of an active node
+        live = ~head & ~bypass                           # carries its capacity
+        free_d = has_d & ~act[d]
+        cover = live & (kgp != 0)                        # cover term, in z_u
+        wu, wd = w[u], w[d]
+        m = np.stack([live, cover, live & free_d], axis=1)
+        np.add.at(diag, np.stack([u, u, d], axis=1)[m],
+                  np.stack([wu * cond, wu * kgp, wd * cond], axis=1)[m])
+        into_d = np.where(head, wd * Qs_head, wd * flux)  # supply, or bypass
+        m = np.stack([head | (bypass & has_d), cover, cover & free_d,
+                      live & ~has_d], axis=1)
+        np.add.at(RHS, np.stack([d, u, d, u], axis=1)[m],
+                  np.stack([into_d, wu * kgp * Z_flat[u], -(wd * kgp * Z_flat[u]),
+                            wu * cond * self.z_bl], axis=1)[m])
+        t = np.stack([cover & free_d, live & has_d, live & free_d], axis=1)
+        rows = np.stack([d, u, d], axis=1)[t]
+        cols = np.stack([u, d, u], axis=1)[t]
+        vals = np.stack([-wd * kgp, -wu * cond, -wd * cond], axis=1)[t]
+        return self._face_system(rows, cols, vals, diag, RHS, act, floor, Z_flat,
+                                 time_diag, z_hist, Vhist)
 
     # ------------------------------------------------------------------ #
     # Time stepping
