@@ -186,6 +186,28 @@ def _fitted_pair(lam_u, S_u, lam_d, S_d, half, dry_u):
     return psi, dpsi, c_u, c_d
 
 
+def _wet_bands(over, rel):
+    """The floodplain's bands for the mean of a function of their depths: with
+    the ground spread evenly over the bank top plus and minus ``rel`` and the
+    water ``over`` above the bank top (an array), the band at x in [-1, 1]
+    lies ``rel x`` above the bank top and is ``over - rel x`` deep, and the
+    wet ones are those with x < over / rel. Returns the depths ``d`` and the
+    weights ``w`` of 16 Gauss points over the wet part alone (arrays of
+    (16, nodes)), so that the mean over all the bands of f(depth), the dry
+    ones counting zero, is ``sum(w f(d))`` for any f with f(0) = 0. Where no
+    band is wet the weights are zero and the depths one (a placeholder).
+    Taken over the wet part, the integrand has no corner inside the interval:
+    16 points over the whole range missed the mean by up to a third in the
+    first centimeter of water (docs/analysis-floodplain-relief/NOTES.md)."""
+    xg, wg = _GAUSS_16
+    xw = np.clip(over / rel, -1.0, 1.0)                 # the edge of the water
+    half = 0.5 * (xw + 1.0)
+    x = -1.0 + half[None, :] * (xg[:, None] + 1.0)
+    d = over[None, :] - rel * x
+    wet = (half > 0)[None, :] & (d > 0)
+    return np.where(wet, d, 1.0), np.where(wet, 0.5 * half[None, :] * wg[:, None], 0.0)
+
+
 def _flowing(dry, value, limit):
     """``value``, with ``limit`` in its place where there is no discharge:
     ``dry`` marks those nodes (None where every node has discharge)."""
@@ -1630,11 +1652,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 Qf = np.where(wet, self.intermittency * W * c._unit_sediment_discharge(
                     np.where(wet, R_f, 1.0), S_p), 0.0)
         if rel > 0 and not lean:           # each band carries the load of its own depth
-            xg, wg = _GAUSS_16
-            dk = np.maximum((h - Hp)[None, :] - rel * xg[:, None], 0.0)
-            qk = np.where(dk > 0, c._unit_sediment_discharge(
-                np.where(dk > 0, dk, 1.0), np.broadcast_to(S_p, dk.shape)), 0.0)
-            Qf = self.intermittency * W * (0.5 * wg[:, None] * qk).sum(axis=0)
+            dk, wk = _wet_bands(np.asarray(h - Hp, float).reshape(-1), rel)
+            qk = np.where(wk > 0, c._unit_sediment_discharge(
+                dk, np.broadcast_to(np.asarray(S_p, float).reshape(-1), dk.shape)), 0.0)
+            Qf = self.intermittency * W * (wk * qk).sum(axis=0).reshape(np.shape(h))
         # width: widening by the bank stress in excess of its threshold, narrowing
         # by the bed load that the bank zone does not carry. With ``channel_blend``
         # a channel blends into its floodplain (AW, 2026-11-29), in two ways. The bank that these laws
@@ -2081,13 +2102,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     # cell (``_section``), the mean over the bands, each a wide
                     # flow at its own depth, the depth over the bank top
                     # carried to the face less the band's height above it
-                    xg, wg = _GAUSS_16
-                    dk = np.maximum(yF[None, :] - rel * xg[:, None], 0.0)
-                    on_k = dk > 0
-                    ds = np.where(on_k, dk, 1.0)
-                    Sk = np.broadcast_to(SF, dk.shape)
+                    ds, wk = _wet_bands(yF, rel)
+                    on_k = wk > 0
+                    Sk = np.broadcast_to(SF, ds.shape)
                     qk = np.where(on_k, c._unit_sediment_discharge(ds, Sk), 0.0)
-                    q = (0.5 * wg[:, None] * qk).sum(axis=0)
+                    q = (wk * qk).sum(axis=0)
                     wet = yF > -rel
                     sf[k][i] = self.intermittency * wF * q
                     if d is not None:
@@ -2097,8 +2116,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                            / (1e-7 * ds), 0.0)
                             qSk = np.where(on_k, (c._unit_sediment_discharge(ds, Sk * (1 + 1e-7)) - qk)
                                            / (1e-7 * Sk), 0.0)
-                        qR = np.where(on, (0.5 * wg[:, None] * qRk).sum(axis=0), 0.0)
-                        qS = np.where(on, (0.5 * wg[:, None] * qSk).sum(axis=0), 0.0)
+                        # (the wet part's edge moves with the depth, where the
+                        # band's load is zero: it adds nothing to the derivative)
+                        qR = np.where(on, (wk * qRk).sum(axis=0), 0.0)
+                        qS = np.where(on, (wk * qSk).sum(axis=0), 0.0)
                         parts[k] = ((kw, self.intermittency * q, gw, tw),
                                     (kR, self.intermittency * wF * qR, gy, ty),
                                     (kS, self.intermittency * wF * qS, gS, tS))
