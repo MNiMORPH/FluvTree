@@ -209,7 +209,7 @@ def test_options_it_is_not_written_for_are_refused():
     net, _ = _beaver_y("divided")
     kw = dict(Xi=0.00404, k_w=3.1491e-7, k_n=1e-3, resume=True)
     cl = SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0)
-    for bad in (dict(junction="level"), dict(hydraulics_form="scaled"), dict(flow_parts="three")):
+    for bad in (dict(flow_parts="three"),):
         with pytest.raises(ValueError):
             EvolvingChannelSolver(net, cl, flow_parts=bad.pop("flow_parts", "two"), **bad, **kw)
 
