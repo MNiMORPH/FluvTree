@@ -132,6 +132,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   floor is now stepped as backward Euler for that step, which holds the bound at
   convergence; all other nodes stay BDF2, and runs in which no node undershoots
   are unchanged bit for bit.
+- `DiffusionSolver` Newton steps (`iteration="newton"`, or a step that
+  `"auto"` retakes) on a tapered floor now take the same node-local backward
+  Euler: after a converged Newton solve, nodes that BDF2 left below the floor
+  join the Euler set (which only grows) and Newton re-solves. Newton alone had
+  left the hanging-junction test case 10.8 m below bedrock and the Moose
+  Lake-Kettle case 18.7 m below; runs in which no Newton solve undershoots are
+  unchanged bit for bit.
 
 ### Added
 - `SupercriticalJunctionWarning` (`fluvtree.solvers.evolving_channel`): given
