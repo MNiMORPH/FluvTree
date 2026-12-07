@@ -1,0 +1,62 @@
+STATUS: IN PROGRESS
+
+# Diffusion-side decisions: notes
+
+Worktree ~/models/FluvTree-diffusion-tidy, branch feature/diffusion-decisions, from feature/dynamic-width 369fc2b.
+Four decided items (AW): (1) fold the two valley-wall caps into one; (2) BDF2 restart on a step ratio above
+1 + sqrt(2); (3) the per-node step weights as a read-only property; (4) gravel in the width modes, tested.
+Kept as decided: `_assemble_faces_loop` stays private as the bit-identity reference; `evolve(iteration="auto")`
+stays the default.
+
+## Log
+
+### Item 1 (fold the two caps): STOPPED at a disagreement, as a question for AW (2026-12-08)
+
+The two implementations, as they stand at 369fc2b:
+- DiffusionSolver `width_mode="capped"` (`TransportClosure.sediment_discharge_capped`): Q_s = whichever of the
+  self-formed flux `sediment_discharge(Q, S)` and the wall-bound flux `sediment_discharge_fixed_width(Q, S, B)` is
+  larger in magnitude. Its docstring states the condition under which that is the cap: a fixed-width flux that falls
+  with width and equals the self-formed flux at the self-formed width.
+- FiniteVolumeSolver (`valley_confined=True`, `_width_and_flux`): b = min(channel_width(Q, S), B) by
+  `fluvtree.width.select_channel_width`, then Q_s = `sediment_discharge_fixed_width(Q, S, b)`.
+
+Same in both (checked, `solver_faces.py`): the faces (identical up/down arrays), the slopes and the valley widths on
+every face (`np.array_equal`: the valley width at the bed elevation from the storage geometry, averaged over the
+face's two nodes, in both), the flux law at the wall, and the head supply at S0 (to 1e-15 relative).
+
+Where they differ: `compare_rules.py` (closures alone; Q 10, 1000, 20000 m3/s x S 1e-5 to 6e-2 x B / b_thr from
+1e-16 to 1e3) and `solver_faces.py` (both solvers on one confluence network whose valley narrows to 1 % of its
+upstream width):
+
+    compare_rules.py, same regime: max rel diff  sand 2.067e-15, sand R_h 1.417e-15, gravel WP 3.244e-15,
+      gravel WP R_h 8.323e-16, WP tapered 3.266e-15, Parker 1990 4.240e-15, Wilcock-Crowe 2.422e-15
+    regimes differ (B / b_thr range):
+      sand (no R_h): nowhere;   Wilcock-Crowe: nowhere
+      gravel WP and WP tapered: B / b_thr <= 2.09e-12;   Parker 1990: <= 1.38e-16
+      sand R_h: up to 0.631 (Q 10, S 2e-4), 0.0186 (Q 10, S 1e-5), ...
+      gravel WP R_h: up to 0.871 (Q 10, S 3e-3), 0.0141 (Q 1000, S 3e-3), ...
+    solver_faces.py (77 live faces, 35-36 wall-bound):
+      sand        max rel flux diff 1.715e-15, faces differing by > 1e-12: 0
+      sand R_h    max rel flux diff 8.368e-01, 4 faces; worst Q 4500 S 1.449e-4 B 31.88 m (b_thr 864.6 m):
+                  diffusion 2.0781e-01, finite volume 1.1314e-01 m3/s
+      gravel      max rel flux diff 3.050e-15, faces differing by > 1e-12: 0
+      gravel R_h  max rel flux diff 3.576e+01, 9 faces; worst Q 450 S 1.945e-3 B 3.188 m (b_thr 152 m):
+                  diffusion 1.2421e-02, finite volume 3.3789e-04 m3/s
+
+Mechanism (`rh_example.py`, measured): with the hydraulic radius, the wall-bound flux is not monotone in width.
+In a valley much narrower than the self-formed channel the flow is deep and R_h tends to B/2, so Q_s at B falls
+below the self-formed flux (sand R_h, Q 10, S 2e-4, b_thr 14.69 m: at B = 0.63 b_thr = 9.25 m, wall-bound
+1.4144e-04 against self-formed 1.4162e-04 m3/s; at B = 0.3 b_thr, 7.0181e-05). The max rule then takes the
+self-formed flux, i.e. a channel 14.7 m wide in a 9.25-m valley; the min rule keeps b = B. Without R_h the same
+non-monotonicity exists for gravel (Q_s ~ b^0.1 far above threshold), but only below B / b_thr ~ 2e-12.
+A second, round-off-sized difference: in the self-formed regime the diffusion side evaluates the power law
+k_Qs I Q S^p, the finite-volume side the fixed-width law at b_thr; algebraically equal, 2e-15 to 4e-15 apart.
+
+Not folded (the stop rule of the task). Question for AW: with the hydraulic radius on, a channel in a valley much
+narrower than its self-formed width carries less at the wall than it would self-formed. Should the cap be the
+width rule (b = min(b_thr, B), flux at that width: the finite-volume solver, and "the widest the channel can be"),
+or the flux rule (the larger flux: the diffusion solver's capped mode)? My reading is that the width rule is what
+"the widest the channel can be" says and that the flux rule is an implementation that equals it only where the
+fixed-width flux falls with width; I have not chosen. If the width rule: the fold is one closure method
+(width from `select_channel_width`, flux from `sediment_discharge_fixed_width` at it), FiniteVolumeSolver bit-identical,
+diffusion capped changed by round-off without R_h (2e-15 relative per face) and by the table above with R_h.
