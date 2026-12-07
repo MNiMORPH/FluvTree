@@ -1139,6 +1139,18 @@
 "test_state_on_the_network.py::test_the_state_is_on_the_network_from_the_start": [
 "dynamic"
 ],
+"test_subsection_criticality.py::test_a_floodplain_barely_wet_has_its_froude_number_fall_as_its_depth_to_the_one_sixth": [
+"dynamic"
+],
+"test_subsection_criticality.py::test_a_node_just_over_its_banks_is_subcritical_part_by_part": [
+"dynamic"
+],
+"test_subsection_criticality.py::test_each_part_s_froude_number_is_its_own_flow": [
+"dynamic"
+],
+"test_subsection_criticality.py::test_in_bank_the_channel_s_froude_number_is_the_rectangle_s": [
+"dynamic"
+],
 "test_three_cell_face.py::test_beside_a_cell_without_a_channel_the_cells_own_load_crosses_the_face": [
 "dynamic"
 ],

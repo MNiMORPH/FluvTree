@@ -2774,14 +2774,44 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         J = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         return G, J
 
+    def _froude_parts(self, h, H, b):
+        """The Froude numbers of the channel and of the floodplain, each of its
+        own flow: Fr = u / sqrt(g A / T) with the part's discharge (the
+        section's, divided by conveyance as in the energy rows), its area and
+        its width at the water surface (b for the channel, B - b for the
+        floodplain); zero where the part carries no water.
+
+        Criticality is judged part by part (AW, 2026-12-07: "split
+        criticality between channel and floodplain, and calculate them per
+        each"). Taken together as one section, a channel and a floodplain that
+        are each subcritical read as critical just over the banks: the
+        divided section's specific energy falls with depth there, because
+        discharge moves onto the floodplain as the stage rises
+        (docs/analysis-subsection-criticality)."""
+        Q, B = self._Qn, self._Bn
+        h = np.asarray(h, float)
+        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, np.maximum(H, 0.0), b, Q, B)
+        Kt = K_c + K_f
+        on = (Q > 0) & (Kt > 0) & (h > 0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            # each part's share of the conveyance (Q - Q_c would leave the
+            # round-off of Q on a floodplain that carries almost nothing)
+            Q_c = np.where(on, Q * K_c / np.where(on, Kt, 1.0), 0.0)
+            Q_f = np.where(on, Q * K_f / np.where(on, Kt, 1.0), 0.0)
+            Fr_c = np.where(on & (A_c > 0), (Q_c / np.where(A_c > 0, A_c, 1.0))
+                            / np.sqrt(self.g * np.where(A_c > 0, A_c, 1.0) / b), 0.0)
+            wet = on & (y > 0) & (W > 0) & (A_f > 0)
+            Fr_f = np.where(wet, (Q_f / np.where(wet, A_f, 1.0))
+                            / np.sqrt(self.g * np.where(wet, y, 1.0)), 0.0)
+        return Fr_c, Fr_f
+
     def _supercritical(self, h=None):
-        """Where the flow is supercritical: the cells whose specific energy (depth
-        plus velocity head, in channel and floodplain together) falls as the depth
-        rises, at the present bed and widths."""
+        """Where the flow is supercritical: the cells whose channel or
+        floodplain, each with its own flow (:meth:`_froude_parts`), has a
+        Froude number above one, at the present bed and widths."""
         h = self.h if h is None else h
-        H, dh = self.z_f - self.z_t, 1e-6 * h
-        E = [self._section(d, H, self.b)["E"] for d in (h - dh, h + dh)]
-        return E[1] < E[0]
+        Fr_c, Fr_f = self._froude_parts(h, self.z_f - self.z_t, self.b)
+        return (Fr_c > 1.0) | (Fr_f > 1.0)
 
     def _depth_scale(self):
         """The reference depth h_ref [m] of every node, in which Newton's
@@ -2908,12 +2938,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             ``velocity`` discharge over wetted area [m/s]; ``friction_slope``;
             ``energy_head`` thalweg plus specific energy, with all of the
             velocity head and the velocity-distribution coefficient of the
-            divided section [m]; ``froude`` velocity over sqrt(g A / T), T the
-            width of the water surface (the channel's in bank, the valley's
-            over bank); ``overbank`` whether the floodplain is wet;
-            ``supercritical`` whether the specific energy falls as the depth
-            rises; ``floored`` where the floor acts on the energy equation
-            (all False without it).
+            divided section [m]; ``froude_channel`` and ``froude_floodplain``
+            the Froude numbers of the channel and of the floodplain, each of
+            its own flow, u / sqrt(g A / T) with the part's discharge (by
+            conveyance), area and surface width (zero where a part is dry);
+            ``froude`` the greater of the two; ``overbank`` whether the
+            floodplain is wet; ``supercritical`` whether either part's Froude
+            number is above one (criticality is judged part by part: the two
+            parts taken as one section read as critical just over the banks,
+            where each is subcritical); ``floored`` where the floor acts on
+            the energy equation (all False without it).
 
         Raises
         ------
@@ -2948,17 +2982,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         u = (self._hydraulics_scaled(h, H, self.b, self._Qn, self._Bn, None, True)["u"]
              if self.hydraulics_form == "scaled" else self._Qn / A)
         E, S_f = self._floor_raw(h, H, self.b)
-        top = np.where(y > 0, self._Bn, self.b)
-        dh = 1e-6 * h
-        falls = self._floor_raw(h + dh, H, self.b)[0] < self._floor_raw(h - dh, H, self.b)[0]
+        Fr_c, Fr_f = self._froude_parts(h, H, self.b)
         out = dict(h=h, water_surface=self.z_t + h, velocity=u, friction_slope=S_f,
-                   energy_head=self.z_t + E, froude=u / np.sqrt(self.g * A / top),
-                   overbank=y > 0, supercritical=falls, floored=floored)
+                   energy_head=self.z_t + E, froude=np.maximum(Fr_c, Fr_f),
+                   froude_channel=Fr_c, froude_floodplain=Fr_f,
+                   overbank=y > 0, supercritical=(Fr_c > 1.0) | (Fr_f > 1.0), floored=floored)
         if store:
             self.h = h.copy()
             self._write_fields()
             for name in ("velocity", "friction_slope", "energy_head", "froude",
-                         "supercritical", "floored"):
+                         "froude_channel", "froude_floodplain", "supercritical", "floored"):
                 for si, seg in enumerate(self._segs):
                     sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
                     self.network.set_segment_field(seg, name, out[name][sl].copy())
@@ -3180,17 +3213,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def _tell_supercritical_junctions(self, h):
         """A :class:`SupercriticalJunctionWarning`, once for each junction of
         this solver, where a tributary's last node and the trunk's first node
-        are both supercritical at the depths ``h`` (the specific energy with
-        all of its velocity head falls as the depth rises). It changes
-        nothing in the solve."""
+        are both supercritical at the depths ``h`` (channel or floodplain, each
+        of its own flow: :meth:`_supercritical`). It changes nothing in the
+        solve."""
         t = self._trib_end
         if t.size == 0:
             return
-        H = np.maximum(self.z_f - self.z_t, 0.0)
-        hp = np.where(h > 0, h, 1.0)
-        dh = 1e-6 * hp
-        E = [self._floor_raw(d, H, self.b)[0] for d in (hp - dh, hp + dh)]
-        fast = (h > 0) & (E[1] < E[0])
+        fast = self._supercritical(h)
         told = self.__dict__.setdefault("_junctions_told", set())
         for j in t[fast[t] & fast[self._down[t]]]:
             m = int(self._down[j])

@@ -13,6 +13,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   between steps, so that K can follow the rock at each node's elevation.
 
 ### Changed
+- `EvolvingChannelSolver`: criticality is judged part by part. The
+  supercritical flag (the warning before a step, the error messages, the
+  `SupercriticalJunctionWarning`, and `solve_flow`'s `supercritical`) now
+  reads the Froude numbers of the channel and of the floodplain, each of its
+  own flow, and no longer the fall of the divided section's specific energy
+  with depth, which reads as critical just over the banks where both parts are
+  subcritical (at a Whitewater junction node 1 cm over its banks: channel 0.41,
+  floodplain 0.22, the divided section "supercritical").
+  `solve_flow` returns `froude_channel` and `froude_floodplain`, and `froude`
+  is now the greater of the two (it was the whole section's mean velocity over
+  sqrt(g A / T), with T the valley's width over the banks). The energy
+  equation is unchanged.
 - The n = 1 stream-power sweep solves each reach as one bidiagonal system
   (`scipy.linalg.solve_banded`) in place of a loop over nodes in Python: the
   same equations, results equal to 1e-12 m, about six times faster on a
