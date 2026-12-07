@@ -1,0 +1,21 @@
+One table of the key numbers of every analyzed run, read from derived/*.out (analyze.py).
+
+Run: /home/awickert/anaconda3/envs/anuga/bin/python -I compare.py > summary.out
+Columns (definitions in analyze.py's docstring; G = 0.25 and 0.88, depth-averaged flow direction):
+  h50 median depth [mm]; Fr50 median Froude; ratio50 median tau / rho g h S; qratio load-weighted
+  ratio; phi_up50 median flow angle up the flank on margins [deg]; req50 median needed angle [deg];
+  climb share of margin cells with the flow climbing the flank; f2 share where advection is within a
+  factor of two of the gravity term; corrEz corr(Exner tendency, detrended bed); cx fitted
+  down-valley migration speed [mm/s of solids, lab-equivalent].
+
+run                                  h50  Fr50 ratio50 qratio |  phiup50   req  climb     f2 |  phiup50   req  climb     f2 | corrEz  cx mm/s
+                                                              |                        G = 0.25 |                        G = 0.88 |
+scan_Q143_ks6.8                     1.04  2.16   1.140  0.640 |    -15.9  0.74  0.199  0.022 |    -15.9  2.60  0.199  0.068 | -0.130    0.261
+scan_Q63_ks6.8                      0.79  2.13   1.080  0.523 |    -17.5  0.80  0.186  0.025 |    -17.5  2.82  0.186  0.062 | -0.131    0.258
+scan_Q95_ks2.5                      0.84  2.50   1.110  0.554 |    -16.9  0.76  0.175  0.026 |    -16.9  2.67  0.175  0.059 | -0.137    0.151
+scan_Q95_ks6.8                      0.90  2.14   1.110  0.590 |    -16.7  0.75  0.190  0.027 |    -16.7  2.63  0.190  0.063 | -0.138    0.260
+sch_Q143_ks6.8                      1.05  2.37   1.210  1.034 |    -23.0  0.57  0.027  0.002 |    -23.0  2.02  0.027  0.006 | -0.208   -0.878
+sch_Q63_ks6.8                       0.61  2.14   1.160  1.038 |    -25.0  0.57  0.009  0.002 |    -25.0  2.02  0.009  0.004 | -0.179   -0.272
+sch_Q95_ks2.5                       0.71  2.63   1.200  1.032 |    -23.4  0.57  0.027  0.002 |    -23.4  2.02  0.027  0.006 | -0.197   -0.535
+sch_Q95_ks6.8                       0.80  2.25   1.180  1.039 |    -24.2  0.57  0.017  0.001 |    -24.2  2.02  0.017  0.004 | -0.191   -0.513
+sch_Q95_ks6.8_dx10mm                0.81  2.24   1.180  1.017 |    -23.7  0.56  0.010  0.004 |    -23.7  1.97  0.010  0.004 | -0.242   -0.155

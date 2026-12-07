@@ -1,0 +1,26 @@
+Down-valley wavelength of the bed relief on the scanned reach, to choose the bar wavelength
+of the schematic field.
+
+Run: /home/awickert/anaconda3/envs/anuga/bin/python -I scan_spectrum.py > scan_spectrum.out
+
+INPUT: ~/Dropbox/151210_T_and_MC_IW_DW_01__DEM__0008.tif (read only), 1 mm pixels; reach x = 0.45
+to 1.50 m (scan_geometry.py); valley floor taken as y = 1.05 to 1.52 m (PROPOSED: holds the thalweg of
+scan_sections.csv, which stays in y 1.05 to 1.51; includes some wall foot where the valley is narrow).
+METHOD: detrend the floor by a plane (least squares), then
+ (1) the down-valley autocorrelation of the detrended bed, averaged over the rows of the floor,
+     and its first zero crossing (a quarter wavelength for a periodic bed: L = 4 x lag);
+ (2) the cross-valley position of the lowest point of each 1-cm-wide column band (the thalweg)
+     and the zero crossings of its deviation from its mean: two crossings per wavelength.
+Also printed: percentiles of the detrended floor and of its cross slope |dz/dy| after a Gaussian
+smoothing of 5 mm (PROPOSED; the vertical resolution is 1 mm).
+
+plane fit: dz/dx = -0.0686, dz/dy = 0.0211
+detrended floor, percentiles 5/50/95 [mm]: -8.78 -1.41 15.02; range 5-95: 23.80 mm
+|dz/dy| (5 mm smoothed), percentiles 25/50/75/90: 0.0207 0.0446 0.0950 0.2536
+autocorrelation down-valley: first zero at lag 0.283 m -> L = 4 x lag = 1.13 m; smallest r over lags to 0.52 m: -0.27 at 0.524 m
+  r(lag 0.1 m) = 0.57
+  r(lag 0.2 m) = 0.20
+  r(lag 0.3 m) = -0.03
+  r(lag 0.4 m) = -0.18
+  r(lag 0.5 m) = -0.26
+thalweg y every 1 cm: mean 1.422 m, sd 0.094 m; zero crossings of its deviation: 1 over 1.05 m -> wavelength 2.10 m

@@ -41,7 +41,8 @@ and in git; nothing lives only in the conversation.
   WHEN IT REPORTS: check the folder's size, commit it (raw .sww files ignored), add a short
   section to the design note, and relay to AW as the agent's analysis, briefly.
 - IN: `docs/analysis-bar-field-fieldscale/` (field-scale ANUGA bar fields; committed; summarized at
-  the end of the design note). STILL OUT: the laboratory bar-field agent and the thread-lifecycle agent.
+  the end of the design note). ALSO IN: `docs/analysis-bar-field/` (laboratory scale; committed;
+  summarized). STILL OUT: the thread-lifecycle agent.
 - IN: `docs/analysis-aggradation-observations/FIELD-REPEAT-TOPOGRAPHY.md` (field repeat
   topography; summarized at the end of the design note). TWO BAR-FIELD AGENTS STILL OUT.
 - MODEL SWITCHED TO OPUS 5.5 (2026-12-07); commit lines now end `Co-Authored-By: Claude Opus 5.5`.
