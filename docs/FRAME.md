@@ -54,6 +54,19 @@ and in git; nothing lives only in the conversation.
   Zenodo 8014454, 2.6 MB; Savi NC2, Zenodo 7080126, about 767 MB; stop if over 1 GB). Goal (AW):
   "a sense of channel geometry over time": thread width and depth against age, how threads are
   born, the fill at abandonment in thread depths. Raw data in `data/` there, ignored by git.
+- PUSHED (2026-12-07, AW: "Push all of your changes to FluvTree"): feature/dynamic-width to
+  origin (MNiMORPH/FluvTree) at cc5026d. Before the push, one unpushed commit (bb68160) had swept in
+  the two bar-field agents' unfinished folders; rebuilt without them as 10470b4; the old tip is kept
+  as local branch `backup/dynamic-width-before-untrack` (1d99093). The bar-field and
+  thread-lifecycle folders are untracked, in progress.
+- FROM THE MISSISSIPPI-BEDROCK SESSION (2026-12-07), fetched into local branches, NOT merged:
+  `notes/whitewater-junctions` (273e1b1, docs/analysis-whitewater-junctions/REPORT.md: the 9-link
+  sand-bed Whitewater; DEM start overloads junctions 1.6 to 2x; small creeks in the trunk's
+  backwater fill even when graded; hypothesis: the junction face mixes a 15 m creek with a 90 m
+  trunk, Froude 1.12 at the creek's last node against about 0.44 from its own section),
+  `notes/whitewater-fines` (44eb2e4), `feature/bedrock-stream-power` (6959046: StreamPower with K
+  per node, banded solve; SOURCE CODE, tests, CHANGELOG). Clone: ~/models/FluvTree-bedrock.
+  ASK AW: merge the two notes branches; review then merge the code branch.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
