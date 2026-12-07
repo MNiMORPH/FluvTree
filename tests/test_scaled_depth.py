@@ -145,20 +145,22 @@ def test_the_condition_of_the_matrix_solved_does_not_grow_as_the_discharge_falls
 def test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h():
     """Three steps of 20 yr, tributaries of 100 and 30 m3/s: thalweg,
     floodplain, width and depth at the ends of the three segments equal, to the
-    bit, those of the solver before the scaled depth (2726f1f)."""
+    bit, those of the solver before the scaled depth (2726f1f), as regenerated
+    after the one valley-wall cap (the head supply of a self-formed head by the
+    power law, which moved them by rounding: z_t up to 2.6e-13 m)."""
     s = _solver(100.0, 30.0)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         s.evolve(3, 20 * YR)
     ref = {
-        "z_t": ['0x1.8e703ffdc0375p+7', '0x1.a1a498d04d603p+6', '0x1.8ea0f300019ddp+7',
-                '0x1.a1a4acc59a312p+6', '0x1.8da4a66c2077fp+6', '0x1.1a4b687435604p+2'],
-        "z_f": ['0x1.8fa1a1b2d2721p+7', '0x1.a3ffe502ae632p+6', '0x1.8fd1c10b558f0p+7',
-                '0x1.a3fff4ef9c2a2p+6', '0x1.8ffff0d93f32ap+6', '0x1.3fffffee33057p+2'],
-        "b": ['0x1.988f945ad0dbap+6', '0x1.9d7752940bddep+6', '0x1.eaebdffa84850p+4',
-              '0x1.f02c60c17e85ap+4', '0x1.0cc18a09641a2p+7', '0x1.0cc1e1aea0ef0p+7'],
-        "h": ['0x1.30c07671b8b06p-1', '0x1.2da5d05374f19p-1', '0x1.3068114ab9568p-1',
-              '0x1.2da3f0e9fbd29p-1', '0x1.2da5102f69d58p-1', '0x1.2da4bbccc1614p-1'],
+        "z_t": ['0x1.8e703ffdc0377p+7', '0x1.a1a498d04d603p+6', '0x1.8ea0f300019d4p+7',
+                '0x1.a1a4acc59a311p+6', '0x1.8da4a66c20780p+6', '0x1.1a4b6874355f2p+2'],
+        "z_f": ['0x1.8fa1a1b2d2723p+7', '0x1.a3ffe502ae632p+6', '0x1.8fd1c10b558e7p+7',
+                '0x1.a3fff4ef9c2a1p+6', '0x1.8ffff0d93f32bp+6', '0x1.3fffffee33047p+2'],
+        "b": ['0x1.988f945ad0e32p+6', '0x1.9d7752940bdc0p+6', '0x1.eaebdffa84917p+4',
+              '0x1.f02c60c17e83cp+4', '0x1.0cc18a09641a6p+7', '0x1.0cc1e1aea0edcp+7'],
+        "h": ['0x1.30c07671b8ab8p-1', '0x1.2da5d05374f2cp-1', '0x1.3068114ab94fdp-1',
+              '0x1.2da3f0e9fbd38p-1', '0x1.2da5102f69d53p-1', '0x1.2da4bbccc1626p-1'],
     }
     at = [0, 19, 20, 39, 40, 59]
     for name, values in ref.items():
