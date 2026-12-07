@@ -48,6 +48,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   (diagnose in ~/models/FluvTree-bdf2, build on feature/bdf2-bounds from the merge);
   a49d8e7207b998764 Picard at the hanging junction (~/models/FluvTree-picard, build on
   feature/picard-junction). Notes: docs/analysis-valley-merge, analysis-bdf2, analysis-picard-junction.
+  BDF2 PHASE 1 IN (analysis/bdf2, ~/models/FluvTree-bdf2, 2ef4487; agent's numbers): undershoot = the
+  history term moving a node after its outflow shuts off (-1.33 m in a small case); the 1.1e-3 budget gap
+  = BDF2 (2nd order) against a 1st-order flux sum, not lost sediment. Prototype 079fe5f: backward Euler
+  only at nodes BDF2 leaves below the floor; bound holds at convergence, budget 1.2e-12, defaults
+  byte-identical. FOR AW: the fix; Euler restart at a step ratio > 1 + sqrt(2); expose per-node time
+  weights. Citation Bolley and Crouzeix (1978) unverified. Phase 2 waits on the merge commit.
   a287743d48bb869bf two
   flows with junction="level" and the scaled form (~/models/FluvTree-two-flow-level). All three edit
   src/fluvtree/solvers/evolving_channel.py.
