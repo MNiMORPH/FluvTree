@@ -69,7 +69,7 @@ SUBSETS = {
              _named("test_backwater.py", "test_compound_backwater.py", "test_debord.py",
                     "test_golden_flow.py", "test_mixed_regime_flow.py", "test_fixed_channel_flow.py",
                     "test_flow_after_edit.py", "test_junction_level.py", "test_section_below.py",
-                    "test_subsection_criticality.py", "test_two_flow.py")),
+                    "test_subsection_criticality.py", "test_two_flow.py", "test_floodplain_relief.py")),
     "fixed-width": ("bed change at a held width, with and without a floodplain",
                     _named("test_fixed_width_dynamic.py", "test_held_channel_fills.py", "test_mobile_confluence_held.py",
                            "test_golden_sobekre.py",
@@ -84,7 +84,8 @@ SUBSETS = {
                        "test_junction_level.py", "test_section_below.py", "test_discharge_each_step.py",
                        "test_zero_discharge_limits.py", "test_common_source.py",
                        "test_scaled_depth.py", "test_scaled_hydraulics.py",
-                       "test_small_discharge.py", "test_floor_on_a_mobile_bed.py")),
+                       "test_small_discharge.py", "test_floor_on_a_mobile_bed.py",
+                       "test_floodplain_relief.py")),
     "golden": ("stored references: GRLP, SRLP, HEC-RAS, MASCARET, D-Flow FM, SOBEK-RE",
                lambda files: [f for f in files if "golden" in os.path.basename(f)
                               or os.sep + "gravel_river" + os.sep in f
