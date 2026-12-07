@@ -149,6 +149,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Fixed
+- `DiffusionSolver.evolve` raises `NonFiniteBedError` when a step leaves the bed
+  NaN or infinite, and writes nothing to the network; before, the bed was written
+  as NaN with only a convergence warning. Met with gravel in `width_mode="valley"`
+  where the flow over the valley is below the threshold of motion (the Newton
+  retake's slope derivative is 0/0 on faces that carry nothing); the message says
+  how many faces carried no sediment.
 - `DiffusionSolver.evolve`: a step more than 1 + sqrt(2) times the one before it
   (`MAX_BDF2_STEP_RATIO`, the zero-stability limit of variable-step BDF2) is now
   taken as backward Euler, restarting BDF2. A single step 20 times the last had
