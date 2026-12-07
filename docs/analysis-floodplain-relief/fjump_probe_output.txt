@@ -1,0 +1,10 @@
+relief 0.100 max_iter  200: converged True; h at 9,990 to 10,050 m: [0.3161 0.5932 0.5932 0.5932 0.5932 0.5932 0.5932]; banks 0.30 m
+relief 0.100 max_iter 1000: converged True; h at 9,990 to 10,050 m: [0.3161 0.5932 0.5932 0.5932 0.5932 0.5932 0.5932]; banks 0.30 m
+relief 0.200 max_iter  200: converged True; h at 9,990 to 10,050 m: [0.3025 0.5867 0.5867 0.5867 0.5867 0.5867 0.5867]; banks 0.30 m
+relief 0.200 max_iter 1000: converged True; h at 9,990 to 10,050 m: [0.3025 0.5867 0.5867 0.5867 0.5867 0.5867 0.5867]; banks 0.30 m
+relief 0.250 max_iter  200: converged False; h at 9,990 to 10,050 m: [0.2789 0.5816 0.5816 0.5816 0.5816 0.5816 0.5816]; banks 0.30 m
+relief 0.250 max_iter 1000: converged False; h at 9,990 to 10,050 m: [0.2789 0.5816 0.5816 0.5816 0.5816 0.5816 0.5816]; banks 0.30 m
+relief 0.280 max_iter  200: converged True; h at 9,990 to 10,050 m: [0.2778 0.5778 0.5778 0.5778 0.5778 0.5778 0.5778]; banks 0.30 m
+relief 0.280 max_iter 1000: converged True; h at 9,990 to 10,050 m: [0.2778 0.5778 0.5778 0.5778 0.5778 0.5778 0.5778]; banks 0.30 m
+relief 0.300 max_iter  200: converged False; h at 9,990 to 10,050 m: [0.2765 0.5749 0.5749 0.5749 0.5749 0.5749 0.5749]; banks 0.30 m
+relief 0.300 max_iter 1000: converged False; h at 9,990 to 10,050 m: [0.2765 0.5749 0.5749 0.5749 0.5749 0.5749 0.5749]; banks 0.30 m
