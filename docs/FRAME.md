@@ -49,6 +49,11 @@ and in git; nothing lives only in the conversation.
 - IN: `docs/analysis-aggradation-observations/FIELD-REPEAT-TOPOGRAPHY.md` (field repeat
   topography; summarized at the end of the design note). TWO BAR-FIELD AGENTS STILL OUT.
 - MODEL SWITCHED TO OPUS 5.5 (2026-12-07); commit lines now end `Co-Authored-By: Claude Opus 5.5`.
+- ALSO OUT: Opus agent a218a0344d05c31e8, writing `docs/analysis-thread-lifecycle/NOTES.md`. AW
+  AUTHORIZED two downloads (2026-12-07): "Start with Trento and then move on to Savi." (Trento,
+  Zenodo 8014454, 2.6 MB; Savi NC2, Zenodo 7080126, about 767 MB; stop if over 1 GB). Goal (AW):
+  "a sense of channel geometry over time": thread width and depth against age, how threads are
+  born, the fill at abandonment in thread depths. Raw data in `data/` there, ignored by git.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
