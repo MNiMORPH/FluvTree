@@ -103,7 +103,7 @@ SUBSETS = {
                      "and its taper, on a reach and a confluence",
                      _named("test_valley_width_modes.py", "test_network_width_modes.py",
                             "test_bedrock_floor.py", "test_closures.py",
-                            "test_gravel_width_modes.py")),
+                            "test_gravel_width_modes.py", "test_one_wall_cap.py")),
     "closures": ("transport laws, widths and other closures, with no solver run",
                  _named("test_closures.py", "test_gravel_transport_laws.py", "test_rouse_profile.py",
                         "test_gravel_attrition.py", "test_width.py", "test_valley.py", "test_debord.py")),
