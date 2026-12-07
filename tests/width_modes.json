@@ -102,6 +102,223 @@
 "test_debord.py::test_under_debord_each_part_is_stressed_by_its_own_velocity": [
 "dynamic"
 ],
+"test_depth_weight.py::test_a_depth_departure_over_the_banks_decays_upstream_at_the_depth_modes_rate": [
+"dynamic",
+"fixed"
+],
+"test_depth_weight.py::test_a_fitted_weight_carries_the_splits_weight": [
+"dynamic"
+],
+"test_depth_weight.py::test_at_one_half_the_coupled_rows_are_the_rows_as_built": [
+"dynamic"
+],
+"test_depth_weight.py::test_at_one_half_the_flow_rows_are_the_rows_as_built": [
+"dynamic"
+],
+"test_depth_weight.py::test_coupled_jacobian_with_the_exact_length": [
+"dynamic"
+],
+"test_depth_weight.py::test_coupled_jacobian_with_the_exact_length_and_a_level_at_base_level": [
+"fixed"
+],
+"test_depth_weight.py::test_coupled_jacobian_with_the_weights_held[0.3]": [
+"dynamic"
+],
+"test_depth_weight.py::test_coupled_jacobian_with_the_weights_held[None]": [
+"dynamic"
+],
+"test_depth_weight.py::test_in_bank_it_is_the_divided_channel_with_the_same_length[L_Fr0.5_high]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_it_is_the_divided_channel_with_the_same_length[L_Fr0.5_low]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_the_depth_length_is_the_divided_channels_backwater_length[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[None-plain]": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[None-scaled]": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[modal-plain]": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_at_a_level_junction_with_the_fitted_weight[modal-scaled]": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_of_the_divided_flow_rows_with_the_fitted_length[F_backwater-500.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_divided_flow_rows_with_the_fitted_length[F_banks_fall-500.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_divided_flow_rows_with_the_fitted_length[L_Fr0.95_high-50.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_flow_rows_at_a_level_junction_with_the_exact_length[case0]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_flow_rows_at_a_level_junction_with_the_exact_length[case1]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_flow_rows_at_a_level_junction_with_the_exact_length[case2]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_rows_with_the_weights_held[F_backwater-rough_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_rows_with_the_weights_held[F_banks_fall-plain]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_rows_with_the_weights_held[F_uniform_steeper-debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_rows_with_the_weights_held_at_a_junction": [
+"dynamic"
+],
+"test_depth_weight.py::test_jacobian_of_the_two_flow_rows_with_the_exact_length[F_backwater-rough_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_of_the_two_flow_rows_with_the_exact_length[F_banks_fall-plain]": [
+"fixed"
+],
+"test_depth_weight.py::test_jacobian_with_the_modal_weight_in_the_scaled_form": [
+"dynamic"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.003-beaver]": [
+"dynamic",
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.003-gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.003-gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.03-beaver]": [
+"dynamic",
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.03-gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.03-gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.3-beaver]": [
+"dynamic",
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.3-gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_on_a_uniform_reach_each_mode_takes_its_own_weight[0.3-gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_depth_projector_is_a_projector_onto_the_depth_mode[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_depth_projector_is_a_projector_onto_the_depth_mode[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_depth_projector_is_a_projector_onto_the_depth_mode[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[F_backwater-1000.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[F_backwater-200.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[F_banks_fall-1000.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[F_banks_fall-200.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[L_Fr0.5_high-1000.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_fixed_cases_converge_from_the_solvers_start[L_Fr0.5_high-200.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_floor_per_part_is_refused_with_the_modal_weight_and_with_the_exact_length": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[beaver]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[gravel]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_lengths_are_the_eigenvalues_of_the_linearized_rows[gravel_debord]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_light_y_converges_from_the_solvers_start[0.1]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_light_y_converges_from_the_solvers_start[0.5]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_light_y_converges_from_the_solvers_start[1.0]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_light_y_converges_from_the_solvers_start[None]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_light_y_evolves_three_years_from_normal_flow": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_at_a_level_junction_converges[0.5]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_at_a_level_junction_converges[1.0]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_at_a_level_junction_converges[None]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_in_the_scaled_form_is_the_plain_forms[0.5]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_in_the_scaled_form_is_the_plain_forms[None]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_with_a_floodplain_with_relief[0.05]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_modal_weight_with_a_floodplain_with_relief[0.2]": [
+"dynamic"
+],
+"test_depth_weight.py::test_the_split_does_not_alternate_below_a_step_of_the_valley_with_the_modal_weight": [
+"fixed"
+],
+"test_depth_weight.py::test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weight[100.0]": [
+"fixed"
+],
+"test_depth_weight.py::test_the_split_does_not_alternate_on_the_falling_banks_with_the_fitted_weight[200.0]": [
+"fixed"
+],
 "test_discharge_each_step.py::test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on": [
 "dynamic"
 ],

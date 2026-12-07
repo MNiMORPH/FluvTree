@@ -29,7 +29,9 @@ S_c = Q_c |Q_c| / K_c^2, S_f = sigma |sigma|. K_c, K_f as `_flow` (Debord's fact
   section at base level at the level's depth (no Froude fade), its split the divided channel's.
 - No discharge: h = 0, sigma = 0.
 - psi: today's weight (0.5, or the fitted weight formed from the divided section's friction slope, so
-  that it is a function of h alone); the floodplain row takes it mirrored.
+  that it is a function of h alone). As first built the floodplain row took it mirrored; since the
+  depth-weight build (2026-12-07, docs/analysis-depth-weight/BUILD.md, its decision 4) a fitted weight
+  always carries the split's weight (split_weight="fitted", or depth_weight="modal"), and the mirror is gone.
 - Newton in eta = h / h_ref and s = sigma / sigma_ref (sigma_ref = root of `_depth_scale`'s slope,
   rounded to a power of two), damped as `_flow_once`. Jacobian exact (analytic derivatives of K_c, K_f,
   (K_f / A_f)^2 in h, Debord included; through the fitted weight as today).
@@ -54,7 +56,10 @@ S_c = Q_c |Q_c| / K_c^2, S_f = sigma |sigma|. K_c, K_f as `_flow` (Debord's fact
    heads (one friction slope), floodplain row owned by the node below, outlet one row (the channel's).
    At a junction the arriving floodplain rows are summed by discharge share (one row for the trunk's first
    node), which keeps the count at 2n. After this change F_backwater converged in 7 iterations.
-3. FLOODPLAIN ROW'S FRICTION WEIGHT MIRRORED (1 - psi on the node above). With the fitted weight
+3. FLOODPLAIN ROW'S FRICTION WEIGHT MIRRORED (1 - psi on the node above). REPLACED 2026-12-07 (the
+   depth-weight build, decision 4): a fitted weight now always carries the split's own weight, which does
+   what the mirror did with the split's length (measured there: without the mirror L_Fr0.5_high fails at
+   every dx; with the split's weight it is the divided channel to 2e-12 m). As first built: with the fitted weight
    (psi -> 1 on reaches long against the backwater) the floodplain row lost its dependence on S_f(down)
    and L_Fr0.5_high (in bank, fitted) failed at the first step. Mirrored, a long reach takes the lower
    node's slope for the split, which damps a departure in one reach downstream. With the constant weight
@@ -204,8 +209,9 @@ against 18.2 s).
 1. State sigma = Q_f / K_f in place of phi (decision 1 above); phi is reported.
 2. Split condition at the heads and the floodplain row owned by the node below (decision 2): the split is
    a downstream-relaxing state, measured; a split at the outlet is ill posed (condition 1.2e21).
-3. The floodplain row's friction weight mirrored (decision 3). A weight fitted to the split's own
-   relaxation length (about 24 m on F_backwater against 200-m reaches) is a later option.
+3. The floodplain row's friction weight mirrored (decision 3); replaced by the split's own weight, fitted to
+   its relaxation length, whenever a fitted weight is on (docs/analysis-split-weight/,
+   docs/analysis-depth-weight/BUILD.md).
 4. Cells with no channel solved as two parts at one depth, nothing held (decision 4).
 5. No exchange term (AW's choice); the EDM turbulent exchange stays a later option.
 6. Supercritical flow: two flows have no floor. The fifth step and the cobble case need one (a per-part
