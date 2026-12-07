@@ -307,14 +307,45 @@ each mode then decays by $e^{-L/\lambda}$ per cell, linearized. The weights are 
 of each solve and held (lagged): $\lambda_h$ has a kink at the bank top, and Newton's iteration with weights that
 follow the trial state stalls on a node that sits there.
 
+\section{The corrected fitted length}
+\label{sec:exact}
+
+Added 8 December 2026 (\texttt{docs/analysis-floor-exact/NOTES.md}). Since that date the divided channel's fitted
+weight takes the length $\lambda = X/(\kappa S)$, $X = \max(1 - \mathrm{Fr}_c^2, 0)\,h_K$, which in bank is
+$\lambda_h = e/s$ of Section~\ref{sec:two} (\texttt{\_fit\_length = "exact"}, the default). With $r = L s$ as in
+Equation~\eqref{eq:A}, the fitted weight is $\psi(r')$, $r' = L/\lambda = r/e$, and Equation~\eqref{eq:A} can be
+written for any $\psi$ as
+\begin{equation}
+  A = \frac{n - r/2}{n + r/2}, \qquad n = e + \left(\psi - \tfrac{1}{2}\right) r .
+\end{equation}
+Below critical flow, $r'(\psi - \tfrac{1}{2}) = \tfrac{r'}{2}\coth\tfrac{r'}{2} - 1$ gives
+\begin{equation}
+  n = \frac{r}{2}\,\coth\frac{r}{2e} \quad (e > 0), \qquad A = e^{-r'} ,
+  \label{eq:nexact}
+\end{equation}
+so $n > \max(e, r/2) > 0$: the step damps a departure at any cell length. At and above critical flow $X = 0$,
+$\psi = 1$, the limit of $\psi(r')$ as $e \to 0^+$, and
+\begin{equation}
+  n = e + \frac{r}{2} \quad (e \le 0), \qquad \text{stable where } \mathrm{Fr}^2 < 1 + \frac{L s}{2} ,
+\end{equation}
+continuous with Equation~\eqref{eq:nexact} at critical flow, where both are $r/2$. On nodes 10~m apart the limit is
+$\mathrm{Fr}^2 < 1.881$ at the suite's Froude 1.3 depth, against $\Psi(r) = 1.246$ of Equation~\eqref{eq:limit}
+with the old length; the seven uniform cases all reach one answer there without the floor. The floor of
+Equation~\eqref{eq:floorall} keeps its form with this $n$. It acts above critical flow where $e < \mu - r/2$, a range
+bounded below as well, since $r$ grows faster than $-e$ as the depth falls; and below critical flow only where
+$r/2 < \mu$, close to critical depth, where $n$ has a corner and, just above it, a narrow dip.
+
 \section{Limits of the derivation}
 
 \begin{enumerate}
   \item It is linear, about a uniform state.
   \item It takes a rectangular section in bank, a velocity-distribution coefficient of 1, and Manning friction in
         a wide channel. Over a floodplain $e$ and $s$ are other functions of the depth. The solver uses the same
-        $\Psi$ there with $r = \kappa L S/h$; the seven floodplain cases of the suite pass, and the derivation
-        does not cover them.
+        $\psi$ there with its fitted length ($r = \kappa L S/X$); the seven floodplain cases of the suite pass, and
+        the derivation does not cover them.
+  \item It is linear. With the corrected length a large departure, such as a level 1.5 normal depths high at
+        Froude 0.95, decays over a length set by the deeper end, and the step's weight, fitted to the linear
+        decay, misses it on the reaches nearest base level (\texttt{docs/analysis-floor-exact/NOTES.md}).
   \item Equation~\eqref{eq:floor} is tested on a fixed bed between fixed banks. On a mobile bed $h^*$ must be
         found again as the banks and the width change; neither its cost nor the gap to the base model is measured.
   \item Where the section changes along a reach and the flow lies between two ranges, $D$ differs from node to
