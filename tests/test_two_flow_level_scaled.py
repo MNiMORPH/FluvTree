@@ -170,12 +170,145 @@ def test_scaled_parts_at_no_and_little_discharge(Q):
             for k in ("lc", "lf", "Sc", "Sf", "S", "Qc", "Qf"):
                 assert abs(p[k][0] - q[k][0]) <= 1e-13 * max(abs(p[k][0]), 1e-300), k
 
-# A level offered from below under two flows: the channel feels it on its own (its
-# specific energy with its discharge held, x_c = 1 - Fr_c**2), the section's discharge
-# split as the divided channel splits it at the level's depth. What the tests read:
+
+# The level junction (``junction="level"``) and the level at base level under two flows.
+# A reach that ends on a level has the channel's row alone, on a section with no state
+# (its discharge split as the divided channel splits it at the level's depth), the
+# channel feeling the level on its own (its specific energy with its discharge held,
+# x_c = 1 - Fr_c**2); the trunk's first node is a head of the split. What the tests read:
+# - in bank, the depths of the divided channel's level junction (a single part);
+# - over the banks in normal flow, on identical tributaries and a trunk of their sum,
+#   the energy junction's depths and shares, and the level rows at its solution;
+# - the light Y: the creek's water surface against the creek alone, its base level at
+#   the trunk's water surface at the junction (the creek ends as an outlet does);
+# - a supercritical tributary into a supercritical trunk: the tributary's row does not
+#   depend on the trunk's depth, and holds with the critical depth of its channel;
 # - just over the banks of the Beaver section, a level is felt in full by the channel,
 #   where the divided section, taken as one, reads it as a control;
-# - a water level at base level below the outlet's critical depth is not felt.
+# - a water level at base level below the outlet's critical depth is not felt;
+# - the Jacobian against central differences.
+
+import test_junction_level as TL                       # noqa: E402  the harness Y
+from fluvtree.processes import build_network          # noqa: E402
+from fluvtree.closures.gravel import GravelClosure    # noqa: E402
+from fluvtree.solvers.evolving_channel import EvolvingChannelSolver   # noqa: E402
+
+
+def _quiet(f, *a, **k):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return f(*a, **k)
+
+
+@pytest.mark.parametrize("fit", [None, 10.0 / 3.0])
+@pytest.mark.parametrize("case", [("sub", "sub", "sub"), ("sup", "sub", "sup"), ("sub", "sub", "sup")])
+def test_level_in_bank_is_the_divided_level_junction(case, fit):
+    out = []
+    for parts in ("divided", "two"):
+        s = _quiet(TL._solver, *case, 1000.0, "level")
+        s.flow_parts = parts
+        out.append(_quiet(s.solve_flow, stability_floor=None, friction_fit=fit, store=False))
+    assert np.all(out[1]["floodplain_share"] == 0.0)
+    assert np.max(np.abs(out[0]["h"] - out[1]["h"])) < 1e-9
+
+
+def _overbank_y(dx, junction, bank=0.5):
+    """The harness Y with identical tributaries (100 m3/s in 100 m) and a trunk of their
+    sum, its banks ``bank`` high: in normal flow, 0.17 m over them everywhere."""
+    xs, zts, Qs, bs, S = TL._y("sub", "sub", "sub", dx, (100.0, 100.0), (100.0, 100.0))
+    nw = build_network([[], [], [0, 1]], [[2], [2], []], x=[v.copy() for v in xs],
+                       z=[zts[k] + bank for k in range(3)],
+                       Q=[np.full(xs[k].size, Qs[k]) for k in range(3)],
+                       B=[np.full(xs[k].size, 3.0 * bs[k]) for k in range(3)],
+                       x_bl=2.0 * TL.LR, z_bl=bank, water_surface_bl="normal", Q_s_0=1.0)
+    for k in range(3):
+        nw.set_segment_field(k, "b_engineered", np.full(xs[k].size, bs[k]))
+        nw.set_segment_field(k, "thalweg", zts[k])
+    s = _quiet(EvolvingChannelSolver, nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+               junction=junction, flow_parts="two")
+    s.h = s.h * (1.0 + 0.1 * np.sin(np.arange(s._n)))     # a start off the solution
+    return s
+
+
+@pytest.mark.parametrize("fit", [None, 10.0 / 3.0])
+@pytest.mark.parametrize("dx", [1000.0, 100.0])
+def test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction(dx, fit):
+    out = []
+    for junction in ("energy", "level"):
+        s = _overbank_y(dx, junction)
+        out.append(s.solve_flow(stability_floor=None, friction_fit=fit))
+    H = s.z_f - s.z_t
+    assert np.all(out[1]["h"] - H > 0.1) and np.all(out[1]["floodplain_share"] > 0.1)
+    assert np.max(np.abs(out[0]["h"] - out[1]["h"])) < 1e-10
+    assert np.max(np.abs(out[0]["floodplain_share"] - out[1]["floodplain_share"])) < 1e-10
+    # the level rule's own rows hold at the energy junction's solution
+    e = _overbank_y(dx, "energy")
+    e.solve_flow(stability_floor=None, friction_fit=fit)
+    s._friction_fit, s._outlet_fit = fit, fit is not None
+    G = s._energy_rows_two(s.z_t, s.z_f, e.h, e._sig, s.b)[0]
+    assert np.max(np.abs(G)) < 1e-9
+
+
+def _light_y(junction, rise):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        net, s = BY.build("divided")
+        s = BY.E(net, BY.CL, resume=True, flow_parts="two", junction=junction, **BY.KW)
+    if rise is not None:
+        net.set_water_surface_bl(float(s.z_t[s._out] + s.h[s._out] + rise))
+    return s
+
+
+@pytest.mark.parametrize("rise", [0.1, 0.5, 1.0])
+def test_level_the_creek_ends_as_an_outlet_does_on_the_trunk_water_surface(rise):
+    # read: the creek's water surface (nodes 5 to 9), against the creek alone with a
+    # water level at base level equal to the trunk's water surface at the junction
+    # (node 10), base level one reach below node 9 on the trunk's thalweg
+    s = _light_y("level", rise)
+    o = _quiet(s.solve_flow, stability_floor=None)
+    creek, m = slice(5, 10), 10
+    assert list(s._trib_end) == [4, 9]
+    H9 = float(s.z_f[9] - s.z_t[9])
+    net = build_network([[]], [[]], x=[np.arange(5) * BY.DX], z=[s.z_f[creek].copy()],
+                        Q=[s._Qn[creek].copy()], B=[s._Bn[creek].copy()], S0=BY.S2,
+                        x_bl=5 * BY.DX, z_bl=float(s.z_t[m]) + H9, water_surface_bl="normal")
+    for name, v in (("thalweg", s.z_t), ("b", s.b), ("h", o["h"])):
+        net.set_segment_field(net.segment_ids[0], name, v[creek].copy())
+    alone = _quiet(BY.E, net, BY.CL, resume=True, flow_parts="two",
+                   water_level=float(o["water_surface"][m]), **BY.KW)
+    a = _quiet(alone.solve_flow, stability_floor=None)
+    assert np.max(np.abs(a["water_surface"] - o["water_surface"][creek])) < 1e-8
+    assert np.max(np.abs(a["floodplain_share"] - o["floodplain_share"][creek])) < 1e-8
+
+
+def test_level_the_light_y_converges_and_the_creek_rises_with_the_trunk():
+    ws9 = []
+    for rise in (None, 0.1, 0.5, 1.0):
+        o = _quiet(_light_y("level", rise).solve_flow, stability_floor=None)
+        ws9.append(o["water_surface"][9])
+    assert np.all(np.diff(ws9) > 0)
+
+
+def test_level_a_supercritical_tributary_does_not_feel_the_trunk_level():
+    # read: tributary 0's row at the junction. Its channel at the trunk's depth there is
+    # below its critical depth (u < 1), so the section below is a control at that
+    # critical depth: the row does not depend on the trunk's depth, and it holds
+    # written out with E = 1.5 h_c and the friction slope at h_c
+    s = _quiet(TL._solver, "sup", "sub", "sup", 1000.0, "level")
+    s.flow_parts = "two"
+    o = _quiet(s.solve_flow, stability_floor=None, friction_fit=None)
+    t, m = s._trib_end[0], s._down[s._trib_end[0]]
+    hc = ((s._Qn[t] / s.b[t]) ** 2 / s.g) ** (1 / 3.0)
+    assert o["froude_channel"][t] > 1.0 and o["h"][m] < hc
+    one = lambda v: np.array([float(v)])
+    sec = lambda hh: s._section(one(hh), one(s.z_f[t] - s.z_t[t]), s.b[t:t + 1],
+                                s._Qn[t:t + 1], s._Bn[t:t + 1])
+    a, c = sec(o["h"][t]), sec(hc)
+    row = s.z_t[t] + a["E"][0] - s.z_t[m] - 1.5 * hc - s._Ldown[t] * 0.5 * (a["S"][0] + c["S"][0])
+    assert abs(row) < 1e-9
+    s._friction_fit, s._outlet_fit = None, False
+    J = s._energy_rows_two(s.z_t, s.z_f, o["h"], s._sig_trial, s.b, True)[1].toarray()
+    assert J[t, m] == 0.0 and J[t, s._n + m] == 0.0
 
 
 @pytest.mark.parametrize("y", [0.002, 0.01, 0.02])
@@ -220,3 +353,55 @@ def test_level_at_base_level_below_critical_is_not_felt(delta, fit):
     assert np.max(np.abs(out[("two", 1.3)] - out[("two", 0.3)])) > 1e-2
     for frac in (0.3, 0.9, 1.3):
         assert np.max(np.abs(out[("two", frac)] - out[("divided", frac)])) < 1e-10
+
+
+def _band_state(s):
+    """A state off the solution with tributary 0's channel, at the trunk's depth, just
+    below its critical depth (u = h / h_c of its channel's discharge between 0.95 and
+    0.99: not felt at delta = 0, inside the band at delta = 0.3)."""
+    h, sig = _state(s)
+    t, m = s._trib_end[0], s._down[s._trib_end[0]]
+    one = lambda v: np.array([float(v)])
+    Hp, b, Q, B = (one(v) for v in (max(s.z_f[t] - s.z_t[t], 0.0), s.b[t], s._Qn[t], s._Bn[t]))
+    for hm in np.linspace(0.2, 2.0, 1801):
+        g = s._geometry_two(one(hm), Hp, b, B)
+        Qc = Q[0] * g["K_c"][0] / (g["K_c"][0] + g["K_f"][0])
+        u = hm / ((Qc / b[0]) ** 2 / s.g) ** (1 / 3.0)
+        if 0.95 < u < 0.99:
+            h[m] = hm
+            return h, sig
+    raise AssertionError("no depth puts the channel below its critical depth")
+
+
+@pytest.mark.parametrize("form", ["plain", "scaled"])
+@pytest.mark.parametrize("fit", [None, 10.0 / 3.0])
+@pytest.mark.parametrize("delta", [0.0, 0.3])
+@pytest.mark.parametrize("case", ["light_y", "light_y_raised", "harness_band", "overbank_band"])
+def test_level_jacobian_against_differences(case, delta, fit, form):
+    if case == "harness_band":
+        s = _quiet(TL._solver, "sup", "sub", "sup", 1000.0, "level")
+        s.flow_parts = "two"
+    elif case == "overbank_band":          # the section below over its banks
+        s = _overbank_y(1000.0, "level", bank=0.3)
+    else:
+        s = _light_y("level", 0.5 if case.endswith("raised") else None)
+    s.hydraulics_form, s.froude_fade_width = form, delta
+    s._friction_fit, s._outlet_fit = fit, fit is not None
+    h, sig = _band_state(s) if case.endswith("band") else _state(s)
+    if case == "overbank_band":
+        t, m = s._trib_end[0], s._down[s._trib_end[0]]
+        assert h[m] > s.z_f[t] - s.z_t[t]
+    J, Jn = _rows_jacobian(s, h, sig)
+    t = s._trib_end
+    assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
+    assert np.max(np.abs(J[t] - Jn[t])) < 1e-6 * np.max(np.abs(J[t]))
+
+
+def test_level_options_not_written_are_refused():
+    s = _light_y("level", None)
+    s.split_weight = "fitted"
+    with pytest.raises(ValueError):
+        s.solve_flow(stability_floor=None)
+    s.split_weight = None
+    with pytest.raises(ValueError):
+        _quiet(s.evolve, 1, BY.YR)

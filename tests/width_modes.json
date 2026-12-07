@@ -1332,6 +1332,9 @@
 "dynamic",
 "fixed"
 ],
+"test_two_flow_level_scaled.py::test_level_a_supercritical_tributary_does_not_feel_the_trunk_level": [
+"fixed"
+],
 "test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.0-3.3333333333333335]": [
 "fixed"
 ],
@@ -1344,6 +1347,120 @@
 "test_two_flow_level_scaled.py::test_level_at_base_level_below_critical_is_not_felt[0.2-None]": [
 "fixed"
 ],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case1-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case1-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case2-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_in_bank_is_the_divided_level_junction[case2-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.0-None-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[harness_band-0.3-None-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.0-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y-0.3-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.0-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-3.3333333333333335-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-3.3333333333333335-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-None-plain]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[light_y_raised-0.3-None-scaled]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.0-None-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-3.3333333333333335-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-3.3333333333333335-scaled]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-None-plain]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_jacobian_against_differences[overbank_band-0.3-None-scaled]": [
+"fixed"
+],
 "test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.002]": [
 "dynamic"
 ],
@@ -1351,6 +1468,33 @@
 "dynamic"
 ],
 "test_two_flow_level_scaled.py::test_level_just_over_the_banks_is_felt_by_the_channel[0.02]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[100.0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[100.0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[1000.0-3.3333333333333335]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_on_identical_tributaries_in_normal_flow_is_the_energy_junction[1000.0-None]": [
+"fixed"
+],
+"test_two_flow_level_scaled.py::test_level_options_not_written_are_refused": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_creek_ends_as_an_outlet_does_on_the_trunk_water_surface[0.1]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_creek_ends_as_an_outlet_does_on_the_trunk_water_surface[0.5]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_creek_ends_as_an_outlet_does_on_the_trunk_water_surface[1.0]": [
+"dynamic"
+],
+"test_two_flow_level_scaled.py::test_level_the_light_y_converges_and_the_creek_rises_with_the_trunk": [
 "dynamic"
 ],
 "test_two_flow_level_scaled.py::test_scaled_coupled_jacobian_against_differences": [
