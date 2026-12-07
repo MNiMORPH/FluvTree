@@ -1163,6 +1163,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         a_f = (W / b) * yh
         k_c = rc ** (2 / 3.0)
         k_f = (self._Kfp / self._K) * a_f * rf ** (2 / 3.0)
+        s = self._floodplain_relief
+        if s > 0:
+            # a floodplain with relief (``_flow``): the bands' mean depth and
+            # conveyance over the channel's depth, each a ratio of lengths. At
+            # a depth of zero (no discharge) the floodplain's ratios are taken
+            # as zero, the flat floodplain's limit; a bank lower than the
+            # relief would otherwise leave water on the floodplain there.
+            x = h - Hp
+            up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+            y = (up ** 2 - dn ** 2) / (4.0 * s)
+            m53 = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
+            on = h > 0
+            hs = np.where(on, h, 1.0)
+            wet = on & (y > 0)
+            ys = np.where(wet, y, 1.0)
+            a_f = np.where(wet, (W / b) * ys / hs, 0.0)
+            rf = np.where(wet, (m53 / ys) ** 1.5 / hs, 0.0)
+            k_f = np.where(wet, (self._Kfp / self._K) * (W / b) * m53 / hs ** (5 / 3.0), 0.0)
         k_c0, k_f0 = k_c, k_f
         if self.floodplain_interaction == "debord":
             k_c, k_f = debord_conveyances(k_c, k_f, np.ones(np.shape(a_f)), a_f, rc, rf,
@@ -1187,10 +1205,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         h_ref = 0: eta is taken as 1 and sigma as 0, and each quantity is its
         limit as it stands (no friction slope, velocity or velocity head;
         lam = 0, the fitted weight's limit along the flow). ``dry`` is not
-        used. A floodplain with relief (the trial ``_floodplain_relief``) is
-        not written in this form: its hydraulics are the plain form's."""
-        if self._floodplain_relief > 0:
-            return self._hydraulics_plain(h, Hp, b, Q, B, dry, full)
+        used. A floodplain with relief (the trial ``_floodplain_relief``)
+        enters through the shape ratios alone (:meth:`_conveyance_scaled`)."""
         c = self._conveyance_scaled(h, Hp, b, B)
         h_ref = self._reference_depth(Q, b)
         on = h_ref > 0                         # there is discharge
