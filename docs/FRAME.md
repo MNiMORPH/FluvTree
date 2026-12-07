@@ -80,6 +80,17 @@ and in git; nothing lives only in the conversation.
   number (Blalock and Sturm) and where the divided-channel energy falls just over the banks; then
   consider judging criticality by the compound criterion; start whole networks by AW's backwater
   march; small creeks in deep backwater as point inflows or fans.
+- AW (2026-12-07): "If we have channel and floodplain separated, we should also separate the Froude
+  numbers for both channel and floodplain ... combining them creates an unnatural supercritical
+  inference." And: "bankfull in the network should mean that the bankfull flood is the same
+  everywhere ... we find out what the bankful is ... where the channel is. That sets the channel
+  depth." LINKS FOUND (mine, from the records): the same just-over-the-banks artifact is (a) the
+  floor's UPPER range of n < mu "just over the banks" (two-bands REPORT; the 0.55-m offset at a
+  bankfull node; the anchor work), (b) the fifth-step failure after a discharge cut (nodes 12 to 17
+  just over bank, in-bank Froude 0.67 to 0.78, flagged supercritical; small-discharge NOTES l.136),
+  (c) the Beaver junction (1 cm over, channel Froude 0.44). PROPOSED: criticality and the velocity
+  head of the energy row by subsection (channel and floodplain each), and a start whose bank height
+  is the depth of ONE bankfull discharge solved with backwater through the network. Awaiting AW.
 - WAITING ON AW: (1) the four open questions of the three-level draft; (2) which open dataset to
   download, if any (`docs/analysis-aggradation-observations/BRAIDED-DATA.md`: Trento 2.6 MB, Savi
   NC2 767 MB, Johannot and Recking first look 0.57 GB); (3) the Tofelde laser scans of an
