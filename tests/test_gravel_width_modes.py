@@ -11,9 +11,10 @@ S = 2e-3 and started steeper than that. What each test reads:
 - at steady state, each face's slope against the slope at which that face's own law
   (Wickert and Schildgen's fixed-width law on B, or the threshold-width law) passes
   the supply.
-The last test is a known failure, kept visible: in "valley", where the valley is wide
-enough that the flow spread over it is below the threshold of motion, the solve breaks
-down (docs/analysis-diffusion-decisions/NOTES.md, item 4).
+The last test is a known breakdown, made loud: in "valley", where the valley is wide
+enough that the flow spread over it is below the threshold of motion, the solve leaves
+the bed NaN; the solver now raises NonFiniteBedError and writes nothing
+(docs/analysis-diffusion-decisions/NOTES.md, item 4; the physical fixes are proposals).
 """
 
 import warnings
@@ -23,7 +24,7 @@ import pytest
 from scipy.optimize import brentq
 
 from fluvtree.processes import build_network
-from fluvtree.solvers.diffusion import DiffusionSolver
+from fluvtree.solvers.diffusion import DiffusionSolver, NonFiniteBedError
 from fluvtree.closures.gravel import GravelClosure
 
 G = GravelClosure(D=0.03)
@@ -84,10 +85,16 @@ def test_valley_gravel_is_wall_bound_and_carries_its_supply():
     assert np.all(np.diff(fs["S"]) < 0)
 
 
-@pytest.mark.xfail(strict=True, reason="valley mode below the threshold of motion: "
-                   "Picard swings by tens of meters, Newton's p_eff is 0/0 (NaN)")
-def test_valley_gravel_below_the_threshold_of_motion():
+def test_valley_gravel_below_the_threshold_of_motion_raises_and_keeps_the_bed():
+    # Picard does not converge (changes of 68 m) and the Newton retake's p_eff is 0/0
+    # on faces with no transport: before the error, the bed became NaN with a warning.
+    B = np.linspace(3.0, 0.3, X.size) * B_THR
+    rn = build_network([[]], [[]], x=[X.copy()], z=[1.5 * S * (X_BL - X)],
+                       Q=[np.full(X.size, Q)], B=[B], x_bl=X_BL, z_bl=0.0, Q_s_0=QS0)
+    z0 = rn.get_segment_field(0, "z").copy()
+    sv = DiffusionSolver(rn, G, width_mode="valley")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        sv, fs = _run("valley", 3.0, 1)
-    assert np.all(np.isfinite(fs["S"]))
+        with pytest.raises(NonFiniteBedError, match="carried no sediment"):
+            sv.evolve(nt=1, dt=DT, tol=1e-8, max_iter=500)
+    assert np.array_equal(rn.get_segment_field(0, "z"), z0)

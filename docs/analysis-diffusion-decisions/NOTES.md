@@ -210,3 +210,15 @@ closures), and the R_h narrow valley (Q 10, S 2e-4, B 0.63 b_thr) held at the wa
 at B, which is smaller than the self-formed one; width == B). Bite, the fold stashed: 5 failed (all); with it: 5
 passed. Related files (closures, width modes, network width modes, finite volume, width, hanging junction, backwater):
 99 passed. Docs reframed: finite_volume module and `_width_and_flux` docstrings, width.py, the design note, CHANGELOG.
+
+### Item 4 follow-up: the gravel NaN now raises
+
+`DiffusionSolver.evolve` raises `NonFiniteBedError` (a FloatingPointError) when a step leaves any node not finite, before
+writing the step to the network. Message on the gravel case: "the Newton solve of a step of 1.57788e+10 s left the bed
+not finite at 41 of 41 nodes (first: segment 0, node 0); the step is not written to the network. At the start of the
+step 12 of 41 downhill faces carried no sediment (below the threshold of motion of GravelClosure in
+width_mode='valley'?); the slope derivative of the Newton retake is 0/0 there."
+The strict xfail is now `test_valley_gravel_below_the_threshold_of_motion_raises_and_keeps_the_bed` (the error, and
+the network's bed unchanged). Bite, the raise replaced by `pass`: "DID NOT RAISE", 1 failed; restored (`cmp`): 3 passed.
+`step_hash.py`: identical to 369fc2b. Physical fixes stay proposals (above: no tangent on a zero-flux face; and the
+Picard swing below threshold is not addressed).
