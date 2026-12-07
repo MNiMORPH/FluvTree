@@ -172,6 +172,11 @@ and in git; nothing lives only in the conversation.
   fail within 20 yr) failed; 0.2 m flickering cells; what failed on 2026-12-04 ("this caused errors")
   is NOT stated. OUT: Opus agent a2654464c742aa326 in worktree ~/models/FluvTree-relief, branch
   feature/floodplain-relief (docs/analysis-floodplain-relief/NOTES.md).
+- STABILITY FLOOR PER PART (AW, 2026-12-07: "Try splitting the stability floor"). OUT: Opus agent
+  a64d9ca79a5f1bd48 in worktree ~/models/FluvTree-floor-parts, branch feature/floor-per-part
+  (each part's energy row under flow_parts="two" gets its own floor from its own stability quantity,
+  part's discharge held; anchored as the divided floor; docs/analysis-floor-per-part/NOTES.md).
+  Both it and the relief agent edit evolving_channel.py: merge one after the other.
   OUT: Opus agent a4c71e9119cafd412 building (2) in worktree ~/models/FluvTree-bankfull-start,
   branch feature/bankfull-start (option initial_channel="bankfull", tests, Whitewater reruns;
   docs/analysis-bankfull-start/NOTES.md). Opus agent a3ca2f5949f439397 on the compound-channel
