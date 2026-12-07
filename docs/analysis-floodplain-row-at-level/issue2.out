@@ -1,0 +1,13 @@
+
+Issue #2: the light Y at +0.5 m with the modal depth weight (fit 10/3, energy junction) has two flow
+solutions, node 8 over its banks by 1.0455 cm (the solver's start) or in bank by 5.0615 mm (the divided
+channel's solution as the start); tests/test_depth_weight.py pins them. Does the floodplain's row at the
+level (here only the outlet's: the energy junction has no level at the creek) remove one?
+Printed per rows (old: `_floodplain_level_row = False`; new: True) and start: converged, modal passes,
+node 8 over its banks [m], phi at 8 and 9, max |G| of the rows at the solution with the weights held.
+Run from this folder: PYTHONPATH=../../src:../../tests python issue2.py
+
+  old solver   passes 27 | node 8 over banks +1.0455e-02 m | phi8 0.0531 phi9 0.1941 | max|G| 4.2e-09
+  old divided  passes 11 | node 8 over banks -5.0615e-03 m | phi8 0.0000 phi9 0.3486 | max|G| 2.0e-10
+  new solver   passes 26 | node 8 over banks +1.0512e-02 m | phi8 0.0535 phi9 0.1942 | max|G| 7.7e-09
+  new divided  passes 11 | node 8 over banks -4.8820e-03 m | phi8 0.0000 phi9 0.3491 | max|G| 1.9e-10

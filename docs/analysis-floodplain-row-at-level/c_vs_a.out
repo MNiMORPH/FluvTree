@@ -1,0 +1,8 @@
+level None True junction sect of 9 at h10 hL 1.667 Hp 0.427 c 75.42 a 50.0 K_f 23111 K_c 1174 sig_dcm 2.442e-04
+level None True outlet sect hL 2.135 Hp 1.039 c 64.04 a 50.0 K_f 15913 K_c 10664 sig_dcm 3.746e-03
+level fitted True junction sect of 9 at h10 hL 1.667 Hp 0.427 c 75.42 a 50.0 K_f 23111 K_c 1174 sig_dcm 2.442e-04
+level fitted True outlet sect hL 2.135 Hp 1.039 c 64.04 a 50.0 K_f 15913 K_c 10664 sig_dcm 3.746e-03
+energy None True junction sect of 9 at h10 hL 1.665 Hp 0.427 c 75.31 a 50.0 K_f 23072 K_c 1173 sig_dcm 2.446e-04
+energy None True outlet sect hL 2.135 Hp 1.039 c 64.04 a 50.0 K_f 15913 K_c 10664 sig_dcm 3.746e-03
+energy fitted True junction sect of 9 at h10 hL 1.666 Hp 0.427 c 75.40 a 50.0 K_f 23103 K_c 1174 sig_dcm 2.443e-04
+energy fitted True outlet sect hL 2.135 Hp 1.039 c 64.04 a 50.0 K_f 15913 K_c 10664 sig_dcm 3.746e-03

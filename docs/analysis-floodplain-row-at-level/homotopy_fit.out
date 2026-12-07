@@ -1,0 +1,26 @@
+== alone +0.3 fit 10/3
+tau 0.000 max|G| 8.6e-17 phi_end [0.701] sv [0.002] ws_end-lvl +0.0006 minQc +1.771
+tau 0.125 max|G| 1.4e-16 phi_end [0.701] sv [0.002] ws_end-lvl +0.0005 minQc +1.772
+tau 0.250 max|G| 2.2e-16 phi_end [0.701] sv [0.002] ws_end-lvl +0.0005 minQc +1.772
+tau 0.375 max|G| 1.4e-16 phi_end [0.701] sv [0.002] ws_end-lvl +0.0006 minQc +1.770
+tau 0.475: no root found (max|G| 5.84e-06)
+== alone +0.5 fit 10/3
+tau 0.000 max|G| 8.3e-17 phi_end [0.845] sv [0.] ws_end-lvl +0.0000 minQc +0.917
+tau 0.125 max|G| 1.0e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+tau 0.250 max|G| 1.1e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+tau 0.375 max|G| 1.1e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+tau 0.500 max|G| 1.2e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+tau 0.625 max|G| 1.1e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+tau 0.750 max|G| 1.5e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+tau 0.875 max|G| 2.2e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+tau 1.000 max|G| 1.1e-16 phi_end [0.845] sv [0.001] ws_end-lvl +0.0000 minQc +0.917
+== alone +1.0 fit 10/3
+tau 0.000 max|G| 1.7e-16 phi_end [1.187] sv [-0.001] ws_end-lvl -0.0002 minQc -1.111
+tau 0.125 max|G| 1.9e-16 phi_end [1.187] sv [-0.] ws_end-lvl -0.0000 minQc -1.110
+tau 0.250 max|G| 2.7e-16 phi_end [1.187] sv [6.324e-05] ws_end-lvl -0.0000 minQc -1.110
+tau 0.375 max|G| 1.5e-16 phi_end [1.187] sv [0.] ws_end-lvl -0.0000 minQc -1.110
+tau 0.500 max|G| 1.7e-16 phi_end [1.187] sv [0.] ws_end-lvl +0.0000 minQc -1.110
+tau 0.625 max|G| 1.7e-16 phi_end [1.187] sv [0.] ws_end-lvl +0.0000 minQc -1.110
+tau 0.750 max|G| 3.2e-16 phi_end [1.187] sv [0.] ws_end-lvl +0.0000 minQc -1.110
+tau 0.875 max|G| 2.5e-16 phi_end [1.187] sv [0.] ws_end-lvl +0.0000 minQc -1.110
+tau 1.000 max|G| 3.2e-16 phi_end [1.187] sv [0.] ws_end-lvl +0.0000 minQc -1.110
