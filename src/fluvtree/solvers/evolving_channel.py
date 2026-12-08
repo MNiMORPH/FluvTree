@@ -827,7 +827,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._sig = None                       # sigma of the last solve (``flow_parts="two"``)
         self._sig_now = None                   # sigma of the trial state of a solve
         self._fade_kept = {}
-        n = self._n
         self._from_reach()
         self._sources = self._read_sources()
         self._K = closure._resistance_coefficient()
