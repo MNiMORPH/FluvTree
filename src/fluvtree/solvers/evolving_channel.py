@@ -218,7 +218,7 @@ def _gauss_split(fric, lo, span, kink=None):
     ``fric``."""
     xg, wg = _GAUSS_16
     shape = (-1,) + (1,) * np.ndim(lo)
-    if kink is None:
+    if kink is None or (isinstance(kink, list) and not kink):   # (no corner at any node)
         parts = [(lo, span)]
     elif isinstance(kink, list):           # several corners: each outside its interval
         end = lo + span                    # (or zero) gives a part of no length
@@ -1555,7 +1555,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return (Ea - Eb) / (2.0 * d), np.zeros_like(h)
         S2 = Sa + Sb
         X = h                                  # the fitted length's depth (``_fit_length``)
-        if self._fit_exact():
+        if self._fit_section():                # (X / h alone, without its derivative)
+            X = h * self._fit_ratio_section(h, Hp, b, self._Qn, self._Bn)
+        elif self._fit_exact():
             X = h * self._fit_ratio(h, Hp, b, self._Qn, self._Bn)[0]
         rho = np.where(S2 > 0, 2.0 * X / (self._friction_fit * self._Ldown
                                          * np.where(S2 > 0, S2, 1.0)), np.inf)
@@ -1722,19 +1724,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         change = pos[:-1] != pos[1:]
         rank = np.cumsum(change, axis=0)
         cols = np.arange(np.size(Hp))
-        out = []
-        for r in range(1, int(rank.max()) + 1 if change.any() else 1):
-            at = change & (rank == r)
-            has = at.any(axis=0)
-            j = np.argmax(at, axis=0)
-            lo, hi = grid[j, cols], grid[j + 1, cols]
-            p_lo = pos[j, cols]
-            for _ in range(60):
-                mid = 0.5 * (lo + hi)
-                same = (e_of(mid) > 0.0) == p_lo
-                lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
-            out.append(np.where(has, 0.5 * (lo + hi), 0.0))
-        return out
+        if not change.any():
+            return []
+        # every corner of every node at once: (corners, nodes)
+        at = change[None] & (rank[None] == np.arange(1, int(rank.max()) + 1)[:, None, None])
+        has = at.any(axis=1)
+        j = np.argmax(at, axis=1)
+        lo, hi = grid[j, cols], grid[j + 1, cols]
+        p_lo = pos[j, cols]
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            same = (e_of(mid) > 0.0) == p_lo
+            lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+        return list(np.where(has, 0.5 * (lo + hi), 0.0))
 
     def _floor_grid(self, hc, Hp, f=None):
         """The depths (scan, nodes) on which the floor's ranges and corners
