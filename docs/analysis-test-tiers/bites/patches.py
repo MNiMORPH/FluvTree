@@ -135,3 +135,13 @@ def plain_friction_off(factor):
             return out
         return hydraulics
     return lambda: wrap(S, "_hydraulics_plain", make)
+
+
+def width_asks_the_closure():
+    """The width equation asks the closure for its equilibrium width at every trial state."""
+    def make(f):
+        def width(self, *a, **k):
+            self.closure.channel_width(float(self._Qn[0]), 1e-3)
+            return f(self, *a, **k)
+        return width
+    return lambda: wrap(S, "_width", make)
