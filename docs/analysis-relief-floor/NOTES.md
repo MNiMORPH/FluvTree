@@ -631,7 +631,13 @@ a birth sits at the scan's lowest bank, 0.01 of the sheet's depth (item 12, the 
     test_stripped_cells_grow_from_the_floor_with_no_channel_formed). The same at 23ae447 (exported:
     "2 failed, 12 passed in 325.51s"). Alone they pass (8 s). Shared state between test files
     (both import docs/analysis-stage2-benchmark/rivers.py; cause not pinned). The tier runner runs
-    each file in its own job, so the tiers do not meet it. Open, for AW.
+    each file in its own job, so the tiers do not meet it.
+    CAUSE AND FIX (2026-12-09): test_the_law_face_carries_a_width_no_more_than_twice_the_cells_own
+    replaced `_unit_sediment_discharge` on the sand river's closure, which rivers.RIVERS shares
+    across test files, and never put it back. Bisected by pairing each three-cell test with the
+    floor test in one process: only that one failed ("1 failed, 1 passed in 83.89s"); the other
+    four "2 passed". Fixed by removing the replacement in a `finally`; the same three tests in one
+    process: "3 passed in 8.97s".
 20. Known issue recorded (CHANGELOG 1cd5eca), not changed: with relief and the floor off, births
     at the scan's lowest bank (item 12's nucleus numbers).
 21. Final, at 261f797: `python tests/run_tests.py -j 4`, `... long -j 4`:
