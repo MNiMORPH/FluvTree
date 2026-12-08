@@ -10,7 +10,7 @@ s._floodplain_relief = 0.2
 for shape in ("even", "exponential"):
     s._floodplain_shape = shape
     X = np.array([-0.199, -0.19, -0.15, -0.05, 0.0, 0.1, 0.5, 2.0])
-    y, dy, m, dm, d, dd = s._bands(X)
+    y, dy, m, dm, d, dd = s._bands(X)[:6]
     N = 400000
     q = (np.arange(N) + 0.5) / N
     e = -0.2 * np.log1p(-q) - 0.2 if shape == "exponential" else 0.2 * (2 * q - 1)  # ground over bank top

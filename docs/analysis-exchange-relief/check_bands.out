@@ -1,0 +1,10 @@
+even        direct mean over bands: largest relative difference in y, m, F, d: 1.85e-07
+   dy against central differences: largest abs 8.06e-10 (largest value 1.000e+00)
+   dm against central differences: largest abs 1.26e-09 (largest value 2.645e+00)
+   dd against central differences: largest abs 2.88e-11 (largest value 1.000e+00)
+   dF against central differences: largest abs 2.22e-10 (largest value 2.500e+00)
+exponential direct mean over bands: largest relative difference in y, m, F, d: 1.18e-05
+   dy against central differences: largest abs 8.95e-11 (largest value 1.000e+00)
+   dm against central differences: largest abs 2.91e-10 (largest value 2.642e+00)
+   dd against central differences: largest abs 1.66e-10 (largest value 9.998e-01)
+   dF against central differences: largest abs 5.60e-11 (largest value 4.975e+00)
