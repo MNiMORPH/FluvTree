@@ -247,6 +247,21 @@ def test_light_y_one_step_bed_does_not_alternate_with_the_section_length():
     assert abs(R.oe_amp(s.z_t - z0, np.arange(5, 10))) < 0.02
 
 
+def test_light_y_bed_in_short_steps_does_not_alternate_with_the_default_length():
+    # the light Y's creek over 0.1 yr in 20 steps (step-converged within a few mm), the divided
+    # channel with the fitted weight at its default length ("section"): dz_t at nodes 5-9 =
+    # -0.0117 -0.0053 0.0347 0.3629 0.3727, no alternation; with "exact" 0.0332 0.1040 0.2287
+    # 0.1536 0.3716, 2 (main session, 2026-12-08). 20 steps: the fewest at which "section" has none
+    # (10 steps: 1); the creek's five nodes: the head, three interior nodes and the one above the junction
+    net, s = T._beaver_y("divided")
+    s._friction_fit = 10.0 / 3.0
+    z0 = s.z_t.copy()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s.evolve(20, 0.005 * YR)
+    assert _alternations((s.z_t - z0)[5:10]) == 0
+
+
 # ---------------------------------------------------------------------------------------------------
 # Round 3: the march cut at the bank top (``_cut_at_bank_top``, private, off)
 
