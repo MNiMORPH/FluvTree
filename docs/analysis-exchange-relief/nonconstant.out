@@ -1,0 +1,28 @@
+== mode_table_new.out (three weights other than the constant: solves conv phi>1 ws<lvl clean)
+measure_r0.05_even_p0.5.out         210  119    4    4  115
+measure_r0.05_even_p0.out           210  157    3    2  154
+measure_r0.05_even_p1.out           210  101    3    3   98
+measure_r0.05_exponential_p0.5.out  208  117    1    1  116
+measure_r0.05_exponential_p0.out    208  153    3    3  150
+measure_r0.05_exponential_p1.out    208  101    5    5   96
+measure_r0.1_even_p0.5.out          210  171    2    1  169
+measure_r0.1_even_p0.out            210  190    2    0  188
+measure_r0.1_even_p1.out            210  146    3    2  143
+measure_r0.1_exponential_p0.5.out   210  166    3    3  163
+measure_r0.1_exponential_p0.out     210  187    5    3  182
+measure_r0.1_exponential_p1.out     210  136    2    2  134
+measure_r0.2_even_p0.5.out          210  194    3    3  191
+measure_r0.2_even_p0.out            210  190    3    2  187
+measure_r0.2_even_p1.out            210  197    6    4  191
+measure_r0.2_exponential_p0.5.out   209  190    4    4  186
+measure_r0.2_exponential_p0.out     209  193    0    0  193
+measure_r0.2_exponential_p1.out     209  186    3    3  183
+measure_r0_even.out                 210   82    2    2   80
+== mode_table_old.out (three weights other than the constant: solves conv phi>1 ws<lvl clean)
+measure_r0.05_even_p0.out           180  170    8    8  162
+measure_r0.05_exponential_p0.out    180  166    4    4  162
+measure_r0.1_even_p0.out            180  164    4    3  160
+measure_r0.1_exponential_p0.out     180  165    5    5  160
+measure_r0.2_even_p0.out            180  171    5    4  166
+measure_r0.2_exponential_p0.out     180  165    1    1  164
+measure_r0_even.out                 180  166    7    6  159
