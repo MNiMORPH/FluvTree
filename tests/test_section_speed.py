@@ -8,13 +8,19 @@ What each test reads is what the faster code returns, against the same quantity 
   it, plain and scaled forms, with and without Debord's drag, a floodplain's relief and the hydraulic
   radius;
 - there, the geometry without its derivatives (``_geometry_two(..., derivatives=False)``) against the
-  same values from the geometry with them.
+  same values from the geometry with them;
+- the initial channel (thalweg, floodplain, width, depth) of the gravel network of
+  test_scaled_depth.py with the floor 0.1 and the fitted weight 10/3, plain and scaled, whose search
+  over widths reads the width's rate alone and leaves the floor out (``_section(..., floor=False)``)
+  (long tier); and, in the default tier, that initial channel with the floor and with none.
 """
 
 import numpy as np
 import pytest
 
+import test_scaled_depth as SD
 import test_two_flow as T
+from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 
 
 def _both(s, f):
@@ -58,3 +64,28 @@ def test_the_geometry_without_derivatives_is_the_geometrys_values(monkeypatch, f
     assert sorted(part) == ["A_c", "K_c", "K_f", "y"]
     for k in part:
         assert np.array_equal(part[k], full[k])
+
+
+def _initial(form, floor):
+    s = EvolvingChannelSolver(SD._network(100.0, 25.0), SD.GRAVEL, Xi=0.1, k_w=4.880e-4,
+                              junction="level", stability_floor=floor, friction_fit=10.0 / 3.0,
+                              hydraulics_form=form)
+    return s.z_t, s.z_f, s.b, s.h
+
+
+@pytest.mark.long
+@pytest.mark.parametrize("form", ["plain", "scaled"])
+def test_the_initial_channel_is_the_references(monkeypatch, form):
+    # (long: the reference builds the floor's table at each of some 260 trial widths, 9-12 s)
+    out = {}
+    for fast in (True, False):
+        monkeypatch.setattr(EvolvingChannelSolver, "_section_fast", fast)
+        out[fast] = _initial(form, 0.1)
+    for a, b in zip(out[True], out[False]):
+        assert np.array_equal(a, b)
+
+
+def test_the_initial_channel_does_not_hang_on_the_floor():
+    # the search reads the width's rate alone: with the floor 0.1 as with none
+    for a, b in zip(_initial("plain", 0.1), _initial("plain", None)):
+        assert np.array_equal(a, b)
