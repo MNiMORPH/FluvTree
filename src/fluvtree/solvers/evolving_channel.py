@@ -5447,29 +5447,27 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def _width_relaxation(self, h, H, b_old, dt):
         """:meth:`_width_relaxation_reference`, the same answer to the last bit,
         in fewer calls of the rate of the width (docs/analysis-width-speed). At
-        the sizes of the networks run here a call of :meth:`_section` costs its
-        overhead, not its cells (about 30 us a call, 20 ns a cell), so several
-        trial widths of every cell are evaluated in one call, as rows of an
-        array, and the reference's steps are then taken with those values:
+        the sizes of the networks run here a call of :meth:`_section` costs
+        mostly its overhead (case D there, 101 cells: 30 us for one row of
+        widths, 47 us for eight), so where the widths to be tried are known
+        before the rate is, they are tried in one call, as rows of an array:
 
-        - the march: the widths it would visit, a few rows at a time;
-        - each bisection: the tree of the midpoints that ``d`` bisections can
-          visit (2**d - 1 rows), formed with the same arithmetic, then walked;
-        - the two ends of the bracket before the Illinois steps: one call.
+        - the march: the widths it visits, in chunks of 1, 2, 4, ... rows (up
+          to ``_width_batch_cells`` cell-points a call);
+        - the two ends of the bracket before the Illinois steps.
 
-        The Illinois steps and the parts of the relaxation, each of which needs
-        the value before it, are taken one call at a time, as in the reference.
-        Each decision (which end moves, when a loop stops) is the reference's,
-        from the same values, so the result is bitwise the reference's."""
+        Each decision (which end moves, when the march stops) is the
+        reference's, taken from the same values, so the result is bitwise the
+        reference's. The bisections, Illinois steps and parts of the relaxation
+        each need the value before them, and are taken one call at a time, as
+        in the reference. (Trees of the midpoints of several bisections in one
+        call were tried and were slower: their bookkeeping cost more than the
+        calls saved.)"""
         B = self._Bn
         floor = self._least_width(H)
         cap = (1.0 - 1e-9) * B
         x0 = np.clip(b_old, floor, cap)
-        n = np.size(x0)
-        # the rows of one call: about 1000 cell-points (measured, case D of
-        # docs/analysis-width-speed: one row 30 us, 8 rows of 101 cells 47 us)
-        rows = max(1, int(self._width_batch_cells) // max(n, 1))
-        depth = max(1, int(np.log2(rows + 1)))
+        rows = max(1, int(self._width_batch_cells) // max(np.size(x0), 1))
 
         def G(x):
             return self._section(h, H, x, only_width=True)["dbdt"]
@@ -5508,10 +5506,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # (x is now the last width of the chunk, where the next one starts;
             # a chunk left early ends the march)
             chunk *= 2
-        lo, hi = self._width_bisect(G, lo, hi, found, s0, depth, 20, None)
+        for _ in range(20):                                # bisect the bracket
+            mid = 0.5 * (lo + hi)
+            same = np.sign(G(mid)) == s0
+            lo = np.where(found & same, mid, lo)
+            hi = np.where(found & ~same, mid, hi)
         bound = lo.copy()                  # where there is no balance: the bound reached
-        gl = G(np.stack([lo, hi]))
-        g_lo, g_hi = gl[0], gl[1]
+        g_lo, g_hi = G(np.stack([lo, hi]))
         for _ in range(6):                                 # the Illinois form
             with np.errstate(divide="ignore", invalid="ignore"):
                 x = lo - g_lo * (hi - lo) / (g_hi - g_lo)
@@ -5522,9 +5523,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             g_hi = np.where(same, 0.5 * g_hi, gx)
             g_lo = np.where(same, gx, 0.5 * g_lo)
             lo, hi = np.where(same, x, lo), np.where(same, hi, x)
-        lo, hi = self._width_bisect(G, lo, hi, found, s0, depth, 60,
-                                    lambda lo, hi: np.all(
-                                        ~found | (np.abs(hi - lo) <= 4e-16 * np.abs(lo) + 1e-300)))
+        for _ in range(60):
+            if np.all(~found | (np.abs(hi - lo) <= 4e-16 * np.abs(lo) + 1e-300)):
+                break
+            mid = 0.5 * (lo + hi)
+            same = np.sign(G(mid)) == s0
+            lo = np.where(found & same, mid, lo)
+            hi = np.where(found & ~same, mid, hi)
         root = 0.5 * (lo + hi)
         self._last_bracket = np.where(found, np.abs(hi - lo) / np.maximum(root, 1e-300), 0.0)
         b_eq = np.where(found, root, bound)
@@ -5539,50 +5544,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if k < m - 1:
                 g = G(x)
         return x
-
-    @staticmethod
-    def _width_bisect(G, lo, hi, active, s0, depth, steps, done):
-        """Up to ``steps`` bisections of the brackets ``[lo, hi]`` of the cells
-        ``active`` (others are left as they are), each as the reference takes it
-        (:meth:`_width_relaxation_reference`): mid = (lo + hi) / 2, and lo moves
-        to it where the rate there has the sign ``s0``, hi where it has not.
-        ``done(lo, hi)``, if given, is asked before each bisection, which is not
-        taken (nor any after it) once it is true. The rate is evaluated
-        ``depth`` bisections at a time: the 2**depth - 1 midpoints that those
-        bisections can visit, in one call of ``G``, as a tree (node j has the
-        children 2j + 1, lo kept, and 2j + 2, hi kept)."""
-        taken = 0
-        while taken < steps:
-            if done is not None and done(lo, hi):
-                break
-            d = min(depth, steps - taken)
-            N = 2 ** d - 1
-            los, his = np.empty((N,) + lo.shape), np.empty((N,) + lo.shape)
-            mids = np.empty((N,) + lo.shape)
-            los[0], his[0] = lo, hi
-            for j in range(N):
-                mids[j] = 0.5 * (los[j] + his[j])
-                if 2 * j + 2 < N:
-                    # the rate's sign is not known yet: both children are formed
-                    # as the reference would form each (an inactive cell keeps
-                    # its bracket in either)
-                    los[2 * j + 1] = los[j]
-                    his[2 * j + 1] = np.where(active, mids[j], his[j])
-                    los[2 * j + 2] = np.where(active, mids[j], los[j])
-                    his[2 * j + 2] = his[j]
-            same_all = np.sign(G(mids)) == s0
-            node = np.zeros(lo.shape, np.intp)
-            cells = np.arange(lo.size).reshape(lo.shape)
-            for level in range(d):
-                if level > 0 and done is not None and done(lo, hi):
-                    return lo, hi
-                mid = mids[node, cells]
-                same = same_all[node, cells]
-                lo = np.where(active & same, mid, lo)
-                hi = np.where(active & ~same, mid, hi)
-                node = 2 * node + np.where(same, 2, 1)
-                taken += 1
-        return lo, hi
 
     def _width_relaxation_reference(self, h, H, b_old, dt):
         """The width after ``dt`` as a relaxation towards the balance of widening
