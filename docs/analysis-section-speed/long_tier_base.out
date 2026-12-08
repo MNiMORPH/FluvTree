@@ -1,0 +1,2 @@
+long (tier long): 41 passed, 0 failed, 0 skipped or expected to fail, in 164 s (85 files, 41 jobs, 8 workers)
+longest: 123 s test_depth_weight.py::test_the_light_y_evolves_three_years_from_normal_flow; 68 s test_mixed_regime_flow.py::test_jacobian_with_the_fitted_weight; 68 s test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]
