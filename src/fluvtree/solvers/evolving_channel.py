@@ -3986,10 +3986,31 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             S = np.where(on, (Q / Kts) ** 2, 0.0)
         return E, S, on
 
+    # The section length's arithmetic made faster without changing it
+    # (docs/analysis-section-speed/NOTES.md): the depths of the secants taken
+    # in one call of the section, stacked on a first axis (``_section_e_s``,
+    # ``_fit_ratio``). The same arithmetic on each element, so bit-identical
+    # to the three (nine) calls of the reference, which False keeps
+    # (tests/test_section_speed.py).
+    _section_fast = True
+
     def _section_e_s(self, h, Hp, b, Q, B):
         """e = dE/dh and s = -dS/dh of the divided section as the central
         secants of :meth:`_fit_ratio_section` (over h +- 1e-6 h), S, and where
-        there is discharge and depth."""
+        there is discharge and depth. The three depths are taken in one call
+        of :meth:`_section_energy_slope` (``_section_fast``)."""
+        if not self._section_fast:
+            return self._section_e_s_reference(h, Hp, b, Q, B)
+        h = np.asarray(h, float)
+        h = np.broadcast_to(h, np.broadcast_shapes(h.shape, np.shape(Hp), np.shape(b),
+                                                   np.shape(Q), np.shape(B)))
+        d = 1e-6 * np.maximum(h, 1e-9)
+        E, S, on = self._section_energy_slope(np.stack([h + d, h - d, h]), Hp, b, Q, B)
+        return (E[0] - E[1]) / (2.0 * d), -(S[0] - S[1]) / (2.0 * d), S[2], on[2]
+
+    def _section_e_s_reference(self, h, Hp, b, Q, B):
+        """:meth:`_section_e_s` in three calls of the section, as it was
+        written (the reference of ``_section_fast = False``)."""
         d = 1e-6 * np.maximum(h, 1e-9)
         Ep, Sp, _ = self._section_energy_slope(h + d, Hp, b, Q, B)
         Em, Sm, _ = self._section_energy_slope(h - d, Hp, b, Q, B)
@@ -4012,8 +4033,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         With ``_fit_length = "section"`` and the divided channel
         (:meth:`_fit_section`; with two flows "exact"): X / h of :meth:`_fit_ratio_section`,
         its derivative in h by central differences of it over h +- 1e-5 h (it is
-        continuous, with kinks at the bank top and where e reaches zero)."""
+        continuous, with kinks at the bank top and where e reaches zero); the
+        three depths in one call (``_section_fast``)."""
         h = np.asarray(h, float)
+        if self._fit_section() and self._section_fast:
+            h = np.broadcast_to(h, np.broadcast_shapes(h.shape, np.shape(Hp), np.shape(b),
+                                                       np.shape(Q), np.shape(B)))
+            dh = 1e-5 * np.maximum(h, 1e-6)
+            f = self._fit_ratio_section(np.stack([h, h + dh, h - dh]), Hp, b, Q, B)
+            return f[0], (f[1] - f[2]) / (2.0 * dh)
         if self._fit_section():
             f = self._fit_ratio_section(h, Hp, b, Q, B)
             dh = 1e-5 * np.maximum(h, 1e-6)
