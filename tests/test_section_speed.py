@@ -12,12 +12,18 @@ What each test reads is what the faster code returns, against the same quantity 
 - the initial channel (thalweg, floodplain, width, depth) of the gravel network of
   test_scaled_depth.py with the floor 0.1 and the fitted weight 10/3, plain and scaled, whose search
   over widths reads the width's rate alone and leaves the floor out (``_section(..., floor=False)``)
-  (long tier); and, in the default tier, that initial channel with the floor and with none.
+  (long tier); and, in the default tier, that initial channel with the floor and with none;
+- the floor's table (its bounds, E and D at each, where n < mu, and the corners of n), whose corners
+  are halved until a halving moves no bound: TWO_STEEP of test_fixed_channel_flow.py on 20 5-m nodes
+  (both ends of a false control just over the banks) and F_banks_fall on 100-m nodes, plain and
+  scaled.
 """
 
 import numpy as np
 import pytest
 
+import mixed_regime_cases as C
+import test_fixed_channel_flow as F
 import test_scaled_depth as SD
 import test_two_flow as T
 from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
@@ -88,4 +94,25 @@ def test_the_initial_channel_is_the_references(monkeypatch, form):
 def test_the_initial_channel_does_not_hang_on_the_floor():
     # the search reads the width's rate alone: with the floor 0.1 as with none
     for a, b in zip(_initial("plain", 0.1), _initial("plain", None)):
+        assert np.array_equal(a, b)
+
+
+@pytest.mark.parametrize("form", ["plain", "scaled"])
+@pytest.mark.parametrize("case", ["two_steep", "F_banks_fall"])
+def test_the_floors_table_is_the_references(monkeypatch, form, case):
+    if case == "two_steep":
+        monkeypatch.setattr(C, "LENGTH", 100.0)             # (20 nodes, as test_floor_section_length)
+        s, x = C.solver(F.TWO_STEEP, F.DX_TWO)
+    else:
+        s, x = C.solver(C.CASES[case], 100.0)
+    s.hydraulics_form = form
+    s._energy_floor, s._friction_fit = F.FLOOR, F.FIT
+    Hp = np.maximum(s.z_f - s.z_t, 0.0)
+    out = {}
+    for fast in (True, False):
+        s._section_fast, s._floor_key = fast, None
+        t = s._floor_table(Hp, s.b, F.FLOOR)
+        out[fast] = [t[k] for k in ("edges", "E", "D", "unstable")] + list(t["kink"])
+    assert len(out[True]) == len(out[False]) > 5          # (corners: in bank and over the banks)
+    for a, b in zip(out[True], out[False]):
         assert np.array_equal(a, b)
