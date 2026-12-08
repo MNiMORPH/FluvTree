@@ -1908,17 +1908,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # rho C_f u**2 of its mean velocity (with Debord's drag, as above;
             # without it the part's friction slope). A trial state can carry
             # water upstream in a part; the laws are given no negative slope.
-            p = self._parts_two(h, sig, Hp, b, Q, B, self._floor_two())
+            if only_width and self.hydraulics_form != "scaled":
+                # the width law needs the channel's discharge and area alone:
+                # from the geometry, as ``_parts_two`` forms them (Q_c = Q -
+                # K_f sigma), without the parts' levels, slopes, floors and
+                # derivatives (docs/analysis-width-speed: a third of the time
+                # of the width's rate in two flows)
+                geo = self._geometry_two(h, Hp, b, B)
+                p = dict(Qc=Q - geo["K_f"] * sig, A_c=geo["A_c"])
+            else:
+                p = self._parts_two(h, sig, Hp, b, Q, B, self._floor_two())
+                geo = None
             on = p["A_c"] > 0
             with np.errstate(divide="ignore", invalid="ignore"):
                 Rc23 = np.where(on, R_c, 1.0) ** (2 / 3.0)
                 S_c = np.where(on, p["Qc"] * np.abs(p["Qc"])
                                / (self._K * np.where(on, p["A_c"], 1.0) * Rc23) ** 2, 0.0)
                 Rf = np.where(wet, R_f, 1.0)
-                g2 = self._geometry_two(h, Hp, b, B)["g2"]
+                g2 = (self._geometry_two(h, Hp, b, B) if geo is None else geo)["g2"]
                 S_p = np.where(wet, g2 * sig * np.abs(sig) / (self._Kfp ** 2 * Rf ** (4 / 3.0)),
                                sig * np.abs(sig))
             S_c, S_p = np.maximum(S_c, 0.0), np.maximum(S_p, 0.0)
+        if sig is not None and not only_width:
             two = dict(lc=p["lc"], lf=p["lf"], Sc2=p["Sc"], Sf2=p["Sf"], Qw_c=p["Qc"], Qw_f=p["Qf"],
                        h_two=h, sig_two=sig)
             if self.split_weight == "fitted":  # the split's weight: S_bar and lambda
