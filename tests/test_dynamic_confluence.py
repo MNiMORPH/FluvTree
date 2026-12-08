@@ -81,6 +81,7 @@ def test_a_confluence_at_its_steady_state_stays_there(Q0, Q1):
     assert load[NT - 1] + load[2 * NT - 1] == pytest.approx(load[2 * NT], rel=1e-6)
 
 
+@pytest.mark.long
 def test_a_confluence_with_a_doubled_supply_follows_the_base_model():
     """Equal tributaries, full exchange, instant banks, each head at twice its
     equilibrium load, the same number for the base model; 40 steps of 25 yr, the
@@ -173,6 +174,41 @@ def _one_and_two_segments(r, Qs, cut, gap=1.0):
     return one, two
 
 
+@pytest.mark.parametrize("river, Xi, cut", [
+    ("sand", 0.1, 30), ("sand", 0.1, 3), ("gravel", 0.01, 3)])
+def test_two_segments_in_series_are_the_system_of_the_river_they_make(river, Xi, cut):
+    """Unit-like form of the next test, which is in the long tier: at a state off
+    the solution (thalweg, floodplain and depth moved by up to 5 % of a meter, and
+    of themselves, node to node), the river given as two segments joined one to
+    one has the residual, the widths and the Jacobian of the river as one segment,
+    bit for bit; with the distance across the junction stretched by half a cell,
+    they differ."""
+    from fluvtree.closures.gravel import GravelClosure
+    r = RIVERS[river]
+    c = r["c"] if river == "sand" else GravelClosure(D=0.03, transport_law="wong_parker_tapered")
+    k_w = k_w_for_widening_time(r, 0.07)
+    first = EvolvingChannelSolver(_one_and_two_segments(r, 1e-6, cut)[0], c, Xi=Xi, k_w=k_w)
+    sec = first._section(first.h, first.z_f - first.z_t, first.b)
+    Qs = 2.0 * float((sec["Qc"] + sec["Qf"])[0])
+
+    def system(network):
+        s = EvolvingChannelSolver(network, c, Xi=Xi, k_w=k_w)
+        e = 0.05 * np.sin(np.arange(s._n))
+        res, b, J = s._reduced(s.z_t + e, s.z_f + 0.5 * e, s.h * (1 + e), s.b.copy(),
+                               (s.z_t.copy(), s.z_f.copy(), s.b.copy()), 5 * YR, True)
+        return res, b, J.toarray()
+
+    one, two = _one_and_two_segments(r, Qs, cut)
+    assert len(list(one.segment_ids)) == 1 and len(list(two.segment_ids)) == 2
+    a, b = system(one), system(two)
+    assert np.max(np.abs(a[0])) > 0.1                             # a residual worth comparing
+    for x, y in zip(a, b):
+        assert np.array_equal(x, y)
+    far = system(_one_and_two_segments(r, Qs, cut, gap=1.5)[1])
+    assert np.max(np.abs(far[0] - a[0])) > 1e-4
+
+
+@pytest.mark.long
 @pytest.mark.parametrize("river, Xi, factor, dt_yr, steps, cut", [
     ("sand", 0.1, 2.0, 5.0, 20, 30),        # a doubled supply, the join in mid-reach
     ("sand", 0.1, 2.0, 5.0, 20, 3),         # the join near the head
@@ -250,6 +286,7 @@ def _twin_tributaries_one_without_a_channel(ncells):
     return s
 
 
+@pytest.mark.long
 @pytest.mark.parametrize("ncells, steps", [(3, 200), (NT, 40)])
 def test_a_tributary_with_no_channel_at_the_junction_cuts_one_again(ncells, steps):
     """Steps of 5 yr at a steady supply. A valley floor with no channel carries

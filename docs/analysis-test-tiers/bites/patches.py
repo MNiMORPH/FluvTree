@@ -63,3 +63,22 @@ def faces_see_closed_cells():
                 self._closed_fixed = held
         return faces
     return lambda: wrap(S, "_faces", make)
+
+
+def junction_face_load_off(factor):
+    """The channel's load across the face below the last node of every segment
+    that flows into another (a junction) times ``factor``; other faces as they are."""
+    import numpy as np
+
+    def make(f):
+        def faces(self, *a, **k):
+            sf, dF = f(self, *a, **k)
+            ends = np.asarray(self._starts) + np.asarray(self._lengths) - 1
+            ends = ends[self._down[ends] >= 0]
+            sf = dict(sf)
+            q = sf["Qc"].copy()
+            q[ends] = factor * q[ends]
+            sf["Qc"] = q
+            return sf, dF
+        return faces
+    return lambda: wrap(S, "_faces", make)
