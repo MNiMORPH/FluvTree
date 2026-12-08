@@ -23,6 +23,14 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   5. The next evolve cost: diagnose why Newton solves fail (two-thirds of the work in one case); any fix
      that changes results goes to AW first.
      OUT: agent aced1cffafe5e8e14, ~/models/FluvTree-newton-fail, analysis/newton-failures (analysis only).
+     ITEM 5 DONE (notes merged): failed solves = 67-97 % of residual evaluations; every failure converges
+     on a shorter part. Causes: width relaxation's rate zero below gravel's threshold then a 10-m jump
+     within 1e-5 m of depth (92 % of case A); a cell's bank pinned at 1e-13 to 5e-10 m while filling (49 %
+     of D), with the fill forecast not capping the doubled part; sigma at dry floodplain nodes, double root
+     at zero (42 % of C); E near-singular. No Jacobian error. Proposals FOR AW (all but one change
+     results): stop a solve after <10 % progress in 5 iterations (A bitwise same, -78 %; C-E change, z_t
+     up to 6 m at single nodes: CAUTION); cap doubling by the fill forecast; close a pinned cell in the
+     solve; width relaxation seeing the rate between b_old and b_eq (model change); regularize |sigma|.
      Item 4 waits on item 1 (the light-Y test under the new default).
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
