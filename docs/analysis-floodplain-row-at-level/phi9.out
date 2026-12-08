@@ -1,0 +1,4 @@
+level  old: phi9 0.834421 Q_c9 +0.9819 ws9 - ws10 +0.000019 m ws14 - level +0.000900 m
+level  new: phi9 0.834476 Q_c9 +0.9816 ws9 - ws10 +0.000033 m ws14 - level +0.001321 m
+energy old: phi9 0.836016 Q_c9 +0.9724 ws9 - ws10 +0.010216 m ws14 - level +0.000894 m
+energy new: phi9 0.836094 Q_c9 +0.9720 ws9 - ws10 +0.010203 m ws14 - level +0.001320 m

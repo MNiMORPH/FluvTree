@@ -1,0 +1,65 @@
+ every one defined here:
+  dz_t max [m] (node)  max over all nodes of |z_t(K) - z_t(K_REF)| at the end of the
+                       12 steps (60 yr), and the node where it is
+  dz_t med [m]         median over all nodes of the same
+  dz_f max, med        the same for the floodplain z_f
+  db max, med          the same for the width b
+  parts                parts accepted over the run (the solver's last_substeps summed)
+  failed               Newton solves that did not converge (each is retaken shorter)
+  wall [s]             wall time of the run (runs were in parallel, up to 8 at once)
+Growth up the tributary (stripped nodes 31-61; 61 at the junction):
+  t_up [yr]            floor on: end of the first part after which the node's bank
+                       height exceeds 10 s; floor off: the birth time of its channel
+                       (E_birth_times.txt, the reference's events.py)
+  reversals            adjacent pairs (j, j + 1) of stripped nodes in which the upper
+                       node j reaches it before the lower node j + 1 (t_up[j] <
+                       t_up[j + 1]); 0 for a front that moves up node by node; the
+                       alternate-node pattern of the floor-off runs gives many
+  max |t_up - t_up(K_REF)| [yr] over the stripped nodes
+
+
+== floor on, s = 0.05 m, b_r = d, against K = 256
+    K   dz_t max (node)  med    dz_f max (node)  med    db max (node)    med     parts failed  wall  reversals  max|dt_up|
+    1   0.7394 (28) 2.51e-01   0.1292 ( 0) 1.56e-02  417.1214 (122) 1.21e+02      40    28   55.6     1         0.06
+   16   0.7435 (28) 2.53e-01   0.1301 ( 0) 1.67e-02  417.2267 (122) 1.21e+02     210    16   40.3     1         0.02
+  256   0.0000 ( 0) 0.00e+00   0.0000 ( 0) 0.00e+00   0.0000 ( 0) 0.00e+00    3076     4  189.3     1         0.00
+
+== floor off (reference_out, today's code, no relief), against K = 256
+    K   dz_t max (node)  med    dz_f max (node)  med    db max (node)    med     parts failed  wall  reversals  max|dt_up|
+    1   2.7414 (38) 3.59e-01   1.3023 (31) 6.59e-02  403.4809 (37) 1.42e+02      19    -1   20.2     5        34.47
+   16   0.9899 (33) 2.63e-01   0.1899 (31) 2.36e-02  386.4596 (113) 1.19e+02     192    -1   15.6     2         7.97
+  256   0.0000 ( 0) 0.00e+00   0.0000 ( 0) 0.00e+00   0.0000 ( 0) 0.00e+00    3072    -1  164.5     6         0.00
+
+t_up [yr] by stripped node (31 at the top, 61 at the junction):
+node on K1     on K16    on K256   off K1    off K16   off K256 
+  31    0.018    0.018    0.018   52.500   32.812   28.203
+  32    0.018    0.018    0.018   52.500   32.188   28.184
+  33    0.018    0.018    0.018   52.500   31.875   27.188
+  34    0.018    0.018    0.018   52.500   30.000   22.031
+  35    0.018    0.018    0.018   50.000   25.938   21.699
+  36    0.018    0.018    0.018   50.000   25.000   18.398
+  37    0.018    0.018    0.018   50.000   24.062   18.027
+  38    0.018    0.018    0.018   50.000   20.000   15.527
+  39    0.018    0.018    0.018   35.000   19.062   15.039
+  40    0.018    0.018    0.018   35.000   16.562   12.754
+  41    0.018    0.018    0.018   40.000   14.375   12.051
+  42    0.018    0.018    0.018   30.000   13.750   11.211
+  43    0.018    0.018    0.018   30.000   14.375    7.266
+  44    0.018    0.018    0.018   27.500   11.875    9.961
+  45    0.018    0.018    0.018   27.500   10.938    9.395
+  46    0.018    0.018    0.018   25.000   10.312    5.625
+  47    0.018    0.018    0.018   25.000    9.375    8.086
+  48    0.018    0.018    0.018   30.000    8.750    4.746
+  49    0.018    0.018    0.018   20.000    7.812    7.070
+  50    0.018    0.018    0.018   25.000    7.188    3.867
+  51    0.018    0.018    0.018   15.000    6.562    6.113
+  52    0.018    0.018    0.018   27.500    5.625    5.508
+  53    0.018    0.018    0.018   15.000    5.000    2.305
+  54    0.018    0.018    0.018   12.500    4.375    4.355
+  55    0.018    0.018    0.018   12.500    3.750    3.730
+  56    0.018    0.018    0.018   12.500    3.125    2.930
+  57    0.018    0.018    0.018   12.500    3.438    2.109
+  58    0.018    0.018    0.018   10.000    1.562    1.328
+  59    0.018    0.018    0.018    5.000    1.562    0.449
+  60    0.018    0.018    0.018    3.750    0.938    1.211
+  61    0.350    0.312    0.293   12.500    0.625    0.059

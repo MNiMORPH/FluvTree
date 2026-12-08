@@ -1,0 +1,11 @@
+  all_linear, law wilcock_crowe, kappa 0: year 1: parts 4, solves 7, failed 3 (first state refused 0), Newton iterations 165, cells without a channel 0, head H 0.0028 b 93.146, 6 s
+  all_linear, law wilcock_crowe, kappa 0: year 2: parts 5, solves 8, failed 3 (first state refused 0), Newton iterations 170, cells without a channel 0, head H 0.0015 b 18.533, 6 s
+  all_linear, law wilcock_crowe, kappa 0: year 3: parts 6, solves 9, failed 3 (first state refused 0), Newton iterations 187, cells without a channel 1, head H 0.0000 b 0.000, 6 s
+  all_linear, law wilcock_crowe, kappa 0: year 6: parts 9, solves 12, failed 3 (first state refused 0), Newton iterations 201, cells without a channel 1, head H 0.0000 b 0.000, 7 s
+  all_linear, law wilcock_crowe, kappa 0: year 10: parts 13, solves 16, failed 3 (first state refused 0), Newton iterations 215, cells without a channel 1, head H 0.0000 b 0.000, 7 s
+  all_linear, law wilcock_crowe, kappa 0: year 20: parts 28, solves 36, failed 8 (first state refused 0), Newton iterations 482, cells without a channel 1, head H 0.0000 b 0.000, 33 s
+  all_linear, law wilcock_crowe, kappa 0: year 30: parts 38, solves 46, failed 8 (first state refused 0), Newton iterations 585, cells without a channel 2, head H 0.0000 b 0.000, 38 s
+  all_linear, law wilcock_crowe, kappa 0: year 40: parts 63, solves 86, failed 23 (first state refused 0), Newton iterations 1084, cells without a channel 2, head H 0.0000 b 0.000, 79 s
+  all_linear, law wilcock_crowe, kappa 0: year 50: parts 73, solves 96, failed 23 (first state refused 0), Newton iterations 1127, cells without a channel 2, head H 0.0000 b 0.000, 81 s
+  all_linear, law wilcock_crowe, kappa 0: year 60: parts 97, solves 133, failed 36 (first state refused 0), Newton iterations 1547, cells without a channel 4, head H 0.0000 b 0.000, 116 s
+FINAL all_linear, law wilcock_crowe, kappa 0: 60 yr: parts 97, solves 133, failed 36 (first state refused 0), Newton iterations 1547, cells without a channel 4, max z_t 518.4305 m, least face load in any trial state -4.052e-01 m3/s, 116 s

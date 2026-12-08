@@ -1,0 +1,44 @@
+
+The references at the junction where the trunk is shallow (a copy of the
+idea of docs/analysis-confluence-flow/ref_checks.py; NOT an outside model:
+confluence_cases.network_reference, the HEC-RAS mixed-flow method on 2-m
+nodes joined by a stated rule). The stage-rule reference ALREADY takes the
+tributary's section at the junction at no less than its critical depth
+(confluence_cases._trib_from_trunk: hj = max(h_m, h_c of the tributary)),
+which is the fade's ideal form; this prints, for every 4:1 case whose trunk
+at its first node is below the 1.6-m2/s tributary's critical depth, the
+trunk's depth h_m there, the tributary's critical depth, the depth the stage
+rule takes at the junction, and the tributary's last reference node (x =
+9,998 m) under that rule and under a pure stage rule without the hold (the
+section at h_m itself, felt in full: E(h_m) where the step from it has a
+subcritical root, else the tributary held at critical depth). Depths [m].
+
+Run: PYTHONPATH=src:tests python docs/analysis-section-below/ref_checks_fade.py
+
+case                  h_m   h_c,t1      h_j  t1 end hold  t1 end pure
+sub+sub>sup_4:1    0.4672   0.6391   0.6391       0.7196       0.9479
+sub+sub>sm_4:1     0.4672   0.6391   0.6391       0.7196       0.9479
+sup+sub>sup_4:1    0.3028   0.6391   0.6391       0.6391       1.7743
+sup+sub>sm_4:1     0.3028   0.6391   0.6391       0.6391       1.7743
+sup+sup>sup_4:1    0.3028   0.6391   0.6391       0.6391       1.7743
+sup+sup>sm_4:1     0.3028   0.6391   0.6391       0.6391       1.7743
+sup+ms>sup_4:1     0.3028   0.6391   0.6391       0.6391       1.7743
+sup+ms>sm_4:1      0.3028   0.6391   0.6391       0.6391       1.7743
+sup+sm>sup_4:1     0.3028   0.6391   0.6391       0.6391       1.7743
+sup+sm>sm_4:1      0.3028   0.6391   0.6391       0.6391       1.7743
+ms+sub>sup_4:1     0.3028   0.6391   0.6391       0.6391       1.7743
+ms+sub>sm_4:1      0.3028   0.6391   0.6391       0.6391       1.7743
+ms+sup>sup_4:1     0.3028   0.6391   0.6391       0.6391       1.7743
+ms+sup>sm_4:1      0.3028   0.6391   0.6391       0.6391       1.7743
+ms+ms>sup_4:1      0.3028   0.6391   0.6391       0.6391       1.7743
+ms+ms>sm_4:1       0.3028   0.6391   0.6391       0.6391       1.7743
+ms+sm>sup_4:1      0.3028   0.6391   0.6391       0.6391       1.7743
+ms+sm>sm_4:1       0.3028   0.6391   0.6391       0.6391       1.7743
+sm+sub>sup_4:1     0.4672   0.6391   0.6391       0.7196       0.9479
+sm+sub>sm_4:1      0.4672   0.6391   0.6391       0.7196       0.9479
+sm+sup>sup_4:1     0.4672   0.6391   0.6391       0.7196       0.9479
+sm+sup>sm_4:1      0.4672   0.6391   0.6391       0.7196       0.9479
+sm+ms>sup_4:1      0.4672   0.6391   0.6391       0.7196       0.9479
+sm+ms>sm_4:1       0.4672   0.6391   0.6391       0.7196       0.9479
+sm+sm>sup_4:1      0.4672   0.6391   0.6391       0.7196       0.9479
+sm+sm>sm_4:1       0.4672   0.6391   0.6391       0.7196       0.9479

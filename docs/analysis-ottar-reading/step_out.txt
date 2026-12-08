@@ -1,0 +1,53 @@
+
+================================================================================================
+Minnesota River near Jordan: hydrograph length 86.81 yr; NSPIN=3, NRUN=5; b0=69.23 m
+  spin-up loop-mean widths [m]: 92.75 134.81 157.06
+  Q x 2.0: loop-mean widths [m]: 187.35 232.86 263.11 286.71 305.93
+     spun-up mean 157.06 m -> last-loop mean 305.93 m; (last - previous loop mean)/(total change) = 0.129; t63 (1-yr running mean reaches 63.2 % of change) = 171 yr
+  Q x 0.5: loop-mean widths [m]: 169.79 171.88 173.93 175.93 177.82
+     spun-up mean 157.06 m -> last-loop mean 177.82 m; (last - previous loop mean)/(total change) = 0.091; t63 (1-yr running mean reaches 63.2 % of change) = 66.8 yr
+  [17 s]
+
+================================================================================================
+Cannon River at Welch: hydrograph length 27.88 yr; NSPIN=9, NRUN=15; b0=40.72 m
+  spin-up loop-mean widths [m]: 49.08 58.82 63.98 67.20 69.36 71.21 72.71 73.88 74.74
+  Q x 2.0: loop-mean widths [m]: 86.46 100.16 108.42 114.75 119.35 122.89 126.11 128.64 130.56 132.35 134.14 135.68 137.11 138.26 139.41
+     spun-up mean 74.74 m -> last-loop mean 139.41 m; (last - previous loop mean)/(total change) = 0.018; t63 (1-yr running mean reaches 63.2 % of change) = 103 yr
+  Q x 0.5: loop-mean widths [m]: 74.66 72.34 69.86 67.41 64.96 62.39 59.57 56.56 53.40 50.15 47.59 45.63 44.49 43.84 43.72
+     spun-up mean 74.74 m -> last-loop mean 43.72 m; (last - previous loop mean)/(total change) = 0.004; t63 (1-yr running mean reaches 63.2 % of change) = 224 yr
+  [14 s]
+
+================================================================================================
+Green River at Fort Bottom: hydrograph length 85.03 yr; NSPIN=3, NRUN=5; b0=147.69 m
+  spin-up loop-mean widths [m]: 137.91 127.89 127.09
+  Q x 2.0: loop-mean widths [m]: 199.59 240.19 247.28 248.94 249.32
+     spun-up mean 127.09 m -> last-loop mean 249.32 m; (last - previous loop mean)/(total change) = 0.003; t63 (1-yr running mean reaches 63.2 % of change) = 37.5 yr
+  Q x 0.5: loop-mean widths [m]: 82.95 65.98 65.84 65.84 65.84
+     spun-up mean 127.09 m -> last-loop mean 65.84 m; (last - previous loop mean)/(total change) = 0.000; t63 (1-yr running mean reaches 63.2 % of change) = 28.3 yr
+  [16 s]
+
+================================================================================================
+Diamond Fork above Motherlode: hydrograph length 36.90 yr; NSPIN=7, NRUN=11; b0=37.12 m
+  spin-up loop-mean widths [m]: 18.59 10.56 10.56 10.56 10.56 10.56 10.56
+  Q x 2.0: loop-mean widths [m]: 21.88 21.99 21.99 21.99 21.99 21.99 21.99 21.99 21.99 21.99 21.99
+     spun-up mean 10.56 m -> last-loop mean 21.99 m; (last - previous loop mean)/(total change) = 0.000; t63 (1-yr running mean reaches 63.2 % of change) = 0.999 yr
+  Q x 0.5: loop-mean widths [m]: 4.44 4.31 4.31 4.31 4.31 4.31 4.31 4.31 4.31 4.31 4.31
+     spun-up mean 10.56 m -> last-loop mean 4.31 m; (last - previous loop mean)/(total change) = 0.000; t63 (1-yr running mean reaches 63.2 % of change) = 3.96 yr
+  [16 s]
+
+================================================================================================
+Identity check, bed-load narrowing (Green River best fit, b=120 m, Q=154 m3/s):
+  inputs: h=1.6388 m, tau*_bed=0.6621, tau*_bank=0.5518, tau*_c=0.0495, k_n=0.12142, porosity=0.35, h_banks=2.3
+  q_sx(bed)=3.7783e-05 m2/s, q_sx(bank)=3.3436e-05 m2/s, difference=4.347e-06 m2/s
+  OTTAR narrow_bed_load() = 8.826e-08 m/s ; k_n*dq/(4(1-lambda)h_banks) = 8.826e-08 m/s ; ratio = 1.000000
+  => T_n = b/|db/dt| = 4(1-lambda) b h_banks/(k_n dq) = 43.08 yr
+
+Widening rate just inside the threshold width at steady Q (OTTAR widen(), calibrated values):
+  Minnesota River near Jordan, mean Q=149.5: no widening at any width (stress never exceeds thresholds)
+  Minnesota River near Jordan, Q99=1068 m3/s, b_thr=193.7 m: 0.5 b_thr: 11.83 m/yr (noncoh-limited); 0.9 b_thr: 9.752 m/yr (noncoh-limited); 0.99 b_thr: 9.317 m/yr (noncoh-limited); 0.999 b_thr: 9.274 m/yr (noncoh-limited)
+  Cannon River at Welch, mean Q=30.15: no widening at any width (stress never exceeds thresholds)
+  Cannon River at Welch, Q99=184.6 m3/s, b_thr=60.1 m: 0.5 b_thr: 120.4 m/yr (noncoh-limited); 0.9 b_thr: 60.38 m/yr (noncoh-limited); 0.99 b_thr: 48.75 m/yr (noncoh-limited); 0.999 b_thr: 47.75 m/yr (noncoh-limited)
+  Green River at Fort Bottom, mean Q=153.9 m3/s, b_thr=100.2 m: 0.5 b_thr: 15.91 m/yr (noncoh-limited); 0.9 b_thr: 9.106 m/yr (noncoh-limited); 0.99 b_thr: 7.98 m/yr (noncoh-limited); 0.999 b_thr: 7.881 m/yr (noncoh-limited)
+  Green River at Fort Bottom, Q99=792.9 m3/s, b_thr=492.2 m: 0.5 b_thr: 15.49 m/yr (noncoh-limited); 0.9 b_thr: 9.004 m/yr (noncoh-limited); 0.99 b_thr: 7.972 m/yr (noncoh-limited); 0.999 b_thr: 7.88 m/yr (noncoh-limited)
+  Diamond Fork above Motherlode, mean Q=3.449 m3/s, b_thr=4.662 m: 0.5 b_thr: 77.68 m/yr (noncoh-limited); 0.9 b_thr: 15.65 m/yr (noncoh-limited); 0.99 b_thr: 1.559 m/yr (noncoh-limited); 0.999 b_thr: 0.1558 m/yr (noncoh-limited)
+  Diamond Fork above Motherlode, Q99=16.12 m3/s, b_thr=18.65 m: 0.5 b_thr: 156.6 m/yr (noncoh-limited); 0.9 b_thr: 23 m/yr (noncoh-limited); 0.99 b_thr: 2.171 m/yr (noncoh-limited); 0.999 b_thr: 0.2159 m/yr (noncoh-limited)

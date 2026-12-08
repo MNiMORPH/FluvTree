@@ -1,0 +1,25 @@
+residual at the iterate examined: ['2.87e-03', '1.80e-05', '1.46e-03']
+
+differences taken upwards:
+  d R_t / d z_t: largest entry 7.246e-01; largest mismatch 3.172e-01 (4.4e-01 of it) at row node 1, column node 1: solver +5.7902e-01, differenced +2.6178e-01
+  d R_t / d z_f: largest entry 8.785e-01; largest mismatch 3.172e-01 (3.6e-01 of it) at row node 1, column node 1: solver +4.2098e-01, differenced +7.3822e-01
+  d R_t / d h: largest entry 4.910e-01; largest mismatch 2.193e-01 (4.5e-01 of it) at row node 1, column node 1: solver +4.5597e-02, differenced +2.6492e-01
+  d R_f / d z_t: largest entry 3.059e-01; largest mismatch 1.999e-03 (6.5e-03 of it) at row node 1, column node 1: solver -1.1840e-02, differenced -1.3839e-02
+  d R_f / d z_f: largest entry 1.014e+00; largest mismatch 1.999e-03 (2.0e-03 of it) at row node 1, column node 1: solver +1.0118e+00, differenced +1.0138e+00
+  d R_f / d h: largest entry 2.018e-01; largest mismatch 1.466e-03 (7.3e-03 of it) at row node 2, column node 2: solver -1.1427e-02, differenced -1.2894e-02
+  d G / d z_t: largest entry 1.000e+00; largest mismatch 1.615e-01 (1.6e-01 of it) at row node 0, column node 1: solver -1.1527e+00, differenced -9.9121e-01
+  d G / d z_f: largest entry 1.000e+00; largest mismatch 1.615e-01 (1.6e-01 of it) at row node 0, column node 1: solver +1.5272e-01, differenced -8.7913e-03
+  d G / d h: largest entry 1.296e+00; largest mismatch 1.117e-01 (8.6e-02 of it) at row node 0, column node 1: solver -8.3157e-01, differenced -9.4323e-01
+
+differences taken downwards:
+  d R_t / d z_t: largest entry 7.246e-01; largest mismatch 3.172e-01 (4.4e-01 of it) at row node 1, column node 1: solver +5.7902e-01, differenced +2.6178e-01
+  d R_t / d z_f: largest entry 8.785e-01; largest mismatch 3.172e-01 (3.6e-01 of it) at row node 1, column node 1: solver +4.2098e-01, differenced +7.3822e-01
+  d R_t / d h: largest entry 4.910e-01; largest mismatch 2.193e-01 (4.5e-01 of it) at row node 1, column node 1: solver +4.5597e-02, differenced +2.6492e-01
+  d R_f / d z_t: largest entry 3.059e-01; largest mismatch 1.999e-03 (6.5e-03 of it) at row node 1, column node 1: solver -1.1840e-02, differenced -1.3839e-02
+  d R_f / d z_f: largest entry 1.014e+00; largest mismatch 1.999e-03 (2.0e-03 of it) at row node 1, column node 1: solver +1.0118e+00, differenced +1.0138e+00
+  d R_f / d h: largest entry 2.018e-01; largest mismatch 1.466e-03 (7.3e-03 of it) at row node 2, column node 2: solver -1.1427e-02, differenced -1.2894e-02
+  d G / d z_t: largest entry 1.000e+00; largest mismatch 1.615e-01 (1.6e-01 of it) at row node 0, column node 1: solver -1.1527e+00, differenced -9.9121e-01
+  d G / d z_f: largest entry 1.000e+00; largest mismatch 1.615e-01 (1.6e-01 of it) at row node 0, column node 1: solver +1.5272e-01, differenced -8.7912e-03
+  d G / d h: largest entry 1.296e+00; largest mismatch 1.117e-01 (8.6e-02 of it) at row node 0, column node 1: solver -8.3157e-01, differenced -9.4323e-01
+
+state of the first four cells at this iterate: node 0: H 0.6966 h 1.5165 b 3679; node 1: H 3.6604 h 3.7509 b 3281; node 2: H 3.4812 h 3.7270 b 3159; node 3: H 3.8354 h 4.0159 b 2964

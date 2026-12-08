@@ -1,0 +1,32 @@
+The sand backwater (as case bw5 of forms_matrix.py: steps of 5 yr) for a
+variant, with the profile printed at the given years: per node from 80 to 100,
+thalweg, floodplain, water surface, energy line [m], width [m], bank height [m],
+share of the water over the floodplain, and the drop of the energy line to the
+node below [m]; and the bed-material budget error over the throughput.
+Arguments: form, blend weight, friction weight, face rule, upstream weight, years
+(environment KAPPA, LIMITER: of the three-cell face, upwind2).
+Run: PYTHONPATH=../../src python backwater_profile.py step 1 0.5 centers 0.5 500
+variant: step w 1 psi 0.5 faces upwind2 a_u 0.5 kappa 0 limiter none
+500 yr in 10 s; parts 102; erased 2, formed 0; without a channel: [97, 100]; budget error / throughput 2.8e-09
+node  thalweg  floodplain  water   energy   width   bank   phi   drop of energy line
+ 80     2.963     8.839    8.968    9.023   1881.9   5.88  0.02  0.2449
+ 81     2.700     8.595    8.723    8.778   1875.6   5.90  0.02  0.2442
+ 82     2.437     8.352    8.478    8.533   1869.3   5.91  0.02  0.2434
+ 83     2.175     8.110    8.235    8.290   1863.1   5.93  0.01  0.2427
+ 84     1.914     7.868    7.992    8.047   1857.0   5.95  0.01  0.2419
+ 85     1.653     7.627    7.750    7.805   1851.0   5.97  0.01  0.2412
+ 86     1.393     7.388    7.509    7.564   1845.1   5.99  0.01  0.2405
+ 87     1.134     7.149    7.268    7.324   1839.2   6.01  0.01  0.2398
+ 88     0.876     6.911    7.029    7.084   1833.5   6.04  0.01  0.2390
+ 89     0.618     6.674    6.789    6.845   1827.9   6.06  0.01  0.2383
+ 90     0.361     6.438    6.551    6.607   1822.3   6.08  0.01  0.2376
+ 91     0.105     6.203    6.313    6.369   1816.9   6.10  0.01  0.2369
+ 92    -0.150     5.969    6.076    6.132   1811.7   6.12  0.01  0.2362
+ 93    -0.404     5.735    5.840    5.896   1806.6   6.14  0.01  0.2355
+ 94    -0.658     5.503    5.604    5.660   1801.5   6.16  0.01  0.2349
+ 95    -0.909     5.272    5.369    5.425   1797.3   6.18  0.01  0.2341
+ 96    -1.168     5.041    5.135    5.191   1790.2   6.21  0.01  0.4389
+ 97     3.638     3.638    4.737    4.752      0.0   0.00  1.00  0.4381
+ 98    -2.087     4.189    4.258    4.314   1782.9   6.28  0.01  0.2318
+ 99    -2.334     3.964    4.026    4.083   1779.7   6.30  0.00  0.4373
+100     2.531     2.531    3.630    3.645      0.0   0.00  1.00  

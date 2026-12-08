@@ -1,0 +1,9 @@
+start: least dE/dh 0.523 (the channel in bank, every cell)
+  failed: yr  1 part 1.00e+00 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 5.00e-01 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 2.50e-01 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 1.25e-01 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 6.25e-02 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 3.12e-02 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+failed solves: 6; least dE/dh at their start: median 0.523, smallest 0.523, largest 0.523; with a supercritical cell: 0; with least dE/dh below 0.2: 0
+converged solves: 26; least dE/dh at their start: median 0.021, smallest -0.416, largest 0.523; with a supercritical cell: 11; with least dE/dh below 0.2: 21

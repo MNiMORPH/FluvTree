@@ -1,0 +1,25 @@
+(1) in bank, n of the solver against the closed form: largest difference 1.72e-10 (relative above 1)
+(2) uniform cases, fitted weight, no floor: one answer from two starts, and the conditions at normal depth
+  case        dx     Fr^2   1+Ls/2   (r/2)coth(r/2)   exact: pred / solve    depth: pred / solve
+  U_Fr0.2     1000   0.040    1.395     1.051          True  / True           True  / True 
+  U_Fr0.5     1000   0.250    6.573     5.574          True  / True           True  / True 
+  U_Fr0.8     1000   0.640   22.667    21.667          True  / True           True  / True 
+  U_Fr0.95    1000   0.902   36.597    35.597          True  / True           True  / True 
+  U_Fr1.05    1000   1.103   48.531    47.531          True  / True           True  / True 
+  U_Fr1.3     1000   1.690   89.091    88.091          True  / True           True  / True 
+  U_Fr2       1000   4.000  306.778   305.778          True  / True           True  / True 
+  U_Fr0.2      100   0.040    1.039     1.001          True  / True           True  / True 
+  U_Fr0.5      100   0.250    1.557     1.101          True  / True           True  / True 
+  U_Fr0.8      100   0.640    3.167     2.224          True  / True           True  / True 
+  U_Fr0.95     100   0.902    4.560     3.565          True  / True           True  / True 
+  U_Fr1.05     100   1.103    5.753     4.754          True  / True           True  / True 
+  U_Fr1.3      100   1.690    9.809     8.809          True  / True           True  / True 
+  U_Fr2        100   4.000   31.578    30.578          True  / True           True  / True 
+  U_Fr0.2       10   0.040    1.004     1.000          True  / True           True  / True 
+  U_Fr0.5       10   0.250    1.056     1.001          True  / True           True  / True 
+  U_Fr0.8       10   0.640    1.217     1.016          True  / True           True  / True 
+  U_Fr0.95      10   0.902    1.356     1.042          True  / True           True  / True 
+  U_Fr1.05      10   1.103    1.475     1.074          True  / True           False / False
+  U_Fr1.3       10   1.690    1.881     1.246          True  / True           False / False
+  U_Fr2         10   4.000    4.058     3.071          True  / True           False / False
+  prediction right: exact 21 of 21, depth 21 of 21

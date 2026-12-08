@@ -1,0 +1,139 @@
+
+Depths near the junction: solver (floor+fit: _energy_floor 0.1,
+_friction_fit 10/3, _outlet_fit True; start A) against the reference, for the
+runs with the largest errors in matrix_results.csv.
+
+Columns: reach (t1, t2 tributaries; m trunk), x [m], h solver [m], h reference
+[m] (2-m nodes, at the same x), critical depth hc [m], relative error,
+Froude number of the solver's depth (q / sqrt(g h^3)), energy level z + E of
+the solver [m] (E = h + q^2 / (2 g h^2), in bank), and the reference's.
+
+Run: PYTHONPATH=src:tests python docs/analysis-confluence-flow/junction_profiles.py [case dx ...]
+
+Provenance: worktree HEAD ea4712b, src clean, evolving_channel.py sha1 5ffccddd3743
+
+sup+sup>sup_4:1  dx 10  converged True True  (tributaries arrive supercritical in the reference: [np.True_, np.False_])
+  t1 x     9960  h 0.5106  ref 0.5366  hc 0.6391  err  0.0484  Fr 1.400  z+E 209.0777  ref z+E 209.0564
+  t1 x     9970  h 0.5881  ref 0.5366  hc 0.6391  err  0.0960  Fr 1.133  z+E 208.8452  ref z+E 208.8696
+  t1 x     9980  h 0.8842  ref 0.5366  hc 0.6391  err  0.6479  Fr 0.615  z+E 208.7441  ref z+E 208.6829
+  t1 x     9990  h 0.3746  ref 0.5366  hc 0.6391  err  0.3019  Fr 2.229  z+E 208.8111  ref z+E 208.4961
+  t2 x     9960  h 0.2259  ref 0.2129  hc 0.2536  err  0.0610  Fr 1.189  z+E 208.7217  ref z+E 208.7288
+  t2 x     9970  h 0.1981  ref 0.2129  hc 0.2536  err  0.0697  Fr 1.449  z+E 208.4878  ref z+E 208.4747
+  t2 x     9980  h 0.2517  ref 0.2129  hc 0.2536  err  0.1821  Fr 1.012  z+E 208.2081  ref z+E 208.2205
+  t2 x     9990  h 0.5132  ref 0.4242  hc 0.2536  err  0.2099  Fr 0.347  z+E 208.1177  ref z+E 208.0430
+  m  x    10000  h 0.3922  ref 0.2910  hc 0.4672  err  0.3481  Fr 1.300  z+E 208.0431  ref z+E 208.2127
+  m  x    10010  h 0.3922  ref 0.3708  hc 0.4672  err  0.0578  Fr 1.300  z+E 207.8357  ref z+E 207.8537
+  m  x    10020  h 0.3922  ref 0.3902  hc 0.4672  err  0.0053  Fr 1.300  z+E 207.6284  ref z+E 207.6299
+  m  x    10030  h 0.3922  ref 0.3921  hc 0.4672  err  0.0004  Fr 1.300  z+E 207.4211  ref z+E 207.4212
+
+sup+sup>sup_4:1  dx 100  converged True True  (tributaries arrive supercritical in the reference: [np.True_, np.False_])
+  t1 x     9600  h 0.5367  ref 0.5366  hc 0.6391  err  0.0002  Fr 1.300  z+E 215.7796  ref z+E 215.7797
+  t1 x     9700  h 0.5359  ref 0.5366  hc 0.6391  err  0.0013  Fr 1.303  z+E 213.9126  ref z+E 213.9121
+  t1 x     9800  h 0.5408  ref 0.5366  hc 0.6391  err  0.0078  Fr 1.285  z+E 212.0417  ref z+E 212.0445
+  t1 x     9900  h 0.5138  ref 0.5366  hc 0.6391  err  0.0424  Fr 1.387  z+E 210.1952  ref z+E 210.1769
+  t2 x     9600  h 0.2129  ref 0.2129  hc 0.2536  err  0.0000  Fr 1.300  z+E 217.8778  ref z+E 217.8778
+  t2 x     9700  h 0.2130  ref 0.2129  hc 0.2536  err  0.0001  Fr 1.300  z+E 215.3364  ref z+E 215.3364
+  t2 x     9800  h 0.2126  ref 0.2129  hc 0.2536  err  0.0018  Fr 1.303  z+E 212.7953  ref z+E 212.7950
+  t2 x     9900  h 0.2220  ref 0.2129  hc 0.2536  err  0.0427  Fr 1.221  z+E 210.2483  ref z+E 210.2536
+  m  x    10000  h 0.3922  ref 0.2910  hc 0.4672  err  0.3481  Fr 1.300  z+E 208.0431  ref z+E 208.2127
+  m  x    10100  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 205.9699  ref z+E 205.9699
+  m  x    10200  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 203.8967  ref z+E 203.8967
+  m  x    10300  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 201.8235  ref z+E 201.8235
+
+sup+sup>sup_4:1  dx 1000  converged True True  (tributaries arrive supercritical in the reference: [np.True_, np.False_])
+  t1 x     6000  h 0.5366  ref 0.5366  hc 0.6391  err  0.0000  Fr 1.300  z+E 283.0127  ref z+E 283.0127
+  t1 x     7000  h 0.5366  ref 0.5366  hc 0.6391  err  0.0000  Fr 1.300  z+E 264.3369  ref z+E 264.3369
+  t1 x     8000  h 0.5366  ref 0.5366  hc 0.6391  err  0.0001  Fr 1.300  z+E 245.6610  ref z+E 245.6610
+  t1 x     9000  h 0.5344  ref 0.5366  hc 0.6391  err  0.0041  Fr 1.308  z+E 226.9867  ref z+E 226.9852
+  t2 x     6000  h 0.2129  ref 0.2129  hc 0.2536  err  0.0000  Fr 1.300  z+E 309.3678  ref z+E 309.3678
+  t2 x     7000  h 0.2129  ref 0.2129  hc 0.2536  err  0.0000  Fr 1.300  z+E 283.9539  ref z+E 283.9539
+  t2 x     8000  h 0.2129  ref 0.2129  hc 0.2536  err  0.0000  Fr 1.300  z+E 258.5400  ref z+E 258.5400
+  t2 x     9000  h 0.2137  ref 0.2129  hc 0.2536  err  0.0038  Fr 1.293  z+E 233.1256  ref z+E 233.1261
+  m  x    10000  h 0.3922  ref 0.2910  hc 0.4672  err  0.3481  Fr 1.300  z+E 208.0431  ref z+E 208.2127
+  m  x    11000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 187.3111  ref z+E 187.3111
+  m  x    12000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 166.5792  ref z+E 166.5792
+  m  x    13000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 145.8472  ref z+E 145.8472
+
+sub+sub>sup_4:1  dx 10  converged True True  (tributaries arrive supercritical in the reference: [np.False_, np.False_])
+  t1 x     9960  h 0.9568  ref 0.8865  hc 0.6391  err  0.0793  Fr 0.546  z+E 208.5081  ref z+E 208.4614
+  t1 x     9970  h 0.9494  ref 0.8632  hc 0.6391  err  0.0998  Fr 0.552  z+E 208.4806  ref z+E 208.4248
+  t1 x     9980  h 0.9408  ref 0.8311  hc 0.6391  err  0.1319  Fr 0.560  z+E 208.4523  ref z+E 208.3842
+  t1 x     9990  h 0.4552  ref 0.7801  hc 0.6391  err  0.4165  Fr 1.664  z+E 208.4270  ref z+E 208.3363
+  t2 x     9960  h 0.6675  ref 0.5930  hc 0.2536  err  0.1255  Fr 0.234  z+E 208.1268  ref z+E 208.0572
+  t2 x     9970  h 0.6939  ref 0.6174  hc 0.2536  err  0.1240  Fr 0.221  z+E 208.1215  ref z+E 208.0494
+  t2 x     9980  h 0.7209  ref 0.6426  hc 0.2536  err  0.1219  Fr 0.209  z+E 208.1168  ref z+E 208.0425
+  t2 x     9990  h 0.7484  ref 0.6685  hc 0.2536  err  0.1194  Fr 0.197  z+E 208.1127  ref z+E 208.0365
+  m  x    10000  h 0.3922  ref 0.4672  hc 0.4672  err  0.1605  Fr 1.300  z+E 208.0431  ref z+E 208.0202
+  m  x    10010  h 0.3922  ref 0.3941  hc 0.4672  err  0.0046  Fr 1.300  z+E 207.8357  ref z+E 207.8345
+  m  x    10020  h 0.3922  ref 0.3924  hc 0.4672  err  0.0003  Fr 1.300  z+E 207.6284  ref z+E 207.6283
+  m  x    10030  h 0.3922  ref 0.3923  hc 0.4672  err  0.0000  Fr 1.300  z+E 207.4211  ref z+E 207.4211
+
+sub+sub>sup_4:1  dx 1000  converged True True  (tributaries arrive supercritical in the reference: [np.False_, np.False_])
+  t1 x     6000  h 1.0146  ref 1.0146  hc 0.6391  err  0.0000  Fr 0.500  z+E 217.3975  ref z+E 217.3975
+  t1 x     7000  h 1.0145  ref 1.0146  hc 0.6391  err  0.0000  Fr 0.500  z+E 215.1633  ref z+E 215.1633
+  t1 x     8000  h 1.0155  ref 1.0146  hc 0.6391  err  0.0009  Fr 0.499  z+E 212.9298  ref z+E 212.9291
+  t1 x     9000  h 0.9888  ref 1.0146  hc 0.6391  err  0.0254  Fr 0.520  z+E 210.6759  ref z+E 210.6949
+  t2 x     6000  h 0.4026  ref 0.4026  hc 0.2536  err  0.0000  Fr 0.500  z+E 219.9333  ref z+E 219.9333
+  t2 x     7000  h 0.4026  ref 0.4026  hc 0.2536  err  0.0000  Fr 0.500  z+E 216.8931  ref z+E 216.8931
+  t2 x     8000  h 0.4025  ref 0.4026  hc 0.2536  err  0.0004  Fr 0.500  z+E 213.8527  ref z+E 213.8528
+  t2 x     9000  h 0.4220  ref 0.4026  hc 0.2536  err  0.0480  Fr 0.466  z+E 210.8274  ref z+E 210.8126
+  m  x    10000  h 0.3922  ref 0.4672  hc 0.4672  err  0.1605  Fr 1.300  z+E 208.0431  ref z+E 208.0202
+  m  x    11000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 187.3111  ref z+E 187.3111
+  m  x    12000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 166.5792  ref z+E 166.5792
+  m  x    13000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 145.8472  ref z+E 145.8472
+
+sup+sub>sup_4:1  dx 100  converged True True  (tributaries arrive supercritical in the reference: [np.True_, np.False_])
+  t1 x     9600  h 0.5367  ref 0.5366  hc 0.6391  err  0.0002  Fr 1.300  z+E 215.7796  ref z+E 215.7797
+  t1 x     9700  h 0.5359  ref 0.5366  hc 0.6391  err  0.0013  Fr 1.303  z+E 213.9126  ref z+E 213.9121
+  t1 x     9800  h 0.5408  ref 0.5366  hc 0.6391  err  0.0078  Fr 1.285  z+E 212.0417  ref z+E 212.0445
+  t1 x     9900  h 0.5138  ref 0.5366  hc 0.6391  err  0.0424  Fr 1.387  z+E 210.1952  ref z+E 210.1769
+  t2 x     9600  h 0.4026  ref 0.4026  hc 0.2536  err  0.0001  Fr 0.500  z+E 208.9884  ref z+E 208.9884
+  t2 x     9700  h 0.4083  ref 0.4028  hc 0.2536  err  0.0138  Fr 0.490  z+E 208.6887  ref z+E 208.6845
+  t2 x     9800  h 0.4779  ref 0.4068  hc 0.2536  err  0.1747  Fr 0.387  z+E 208.4411  ref z+E 208.3836
+  t2 x     9900  h 0.6806  ref 0.4733  hc 0.2536  err  0.4381  Fr 0.227  z+E 208.3217  ref z+E 208.1331
+  m  x    10000  h 0.3922  ref 0.2910  hc 0.4672  err  0.3481  Fr 1.300  z+E 208.0431  ref z+E 208.2127
+  m  x    10100  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 205.9699  ref z+E 205.9699
+  m  x    10200  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 203.8967  ref z+E 203.8967
+  m  x    10300  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 201.8235  ref z+E 201.8235
+
+sup+sub>sup_4:1  dx 1000  converged True True  (tributaries arrive supercritical in the reference: [np.True_, np.False_])
+  t1 x     6000  h 0.5366  ref 0.5366  hc 0.6391  err  0.0000  Fr 1.300  z+E 283.0127  ref z+E 283.0127
+  t1 x     7000  h 0.5366  ref 0.5366  hc 0.6391  err  0.0000  Fr 1.300  z+E 264.3369  ref z+E 264.3369
+  t1 x     8000  h 0.5366  ref 0.5366  hc 0.6391  err  0.0001  Fr 1.300  z+E 245.6610  ref z+E 245.6610
+  t1 x     9000  h 0.5344  ref 0.5366  hc 0.6391  err  0.0041  Fr 1.308  z+E 226.9867  ref z+E 226.9852
+  t2 x     6000  h 0.4026  ref 0.4026  hc 0.2536  err  0.0000  Fr 0.500  z+E 219.9333  ref z+E 219.9333
+  t2 x     7000  h 0.4026  ref 0.4026  hc 0.2536  err  0.0000  Fr 0.500  z+E 216.8931  ref z+E 216.8931
+  t2 x     8000  h 0.4025  ref 0.4026  hc 0.2536  err  0.0004  Fr 0.500  z+E 213.8527  ref z+E 213.8528
+  t2 x     9000  h 0.4220  ref 0.4026  hc 0.2536  err  0.0480  Fr 0.466  z+E 210.8274  ref z+E 210.8126
+  m  x    10000  h 0.3922  ref 0.2910  hc 0.4672  err  0.3481  Fr 1.300  z+E 208.0431  ref z+E 208.2127
+  m  x    11000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 187.3111  ref z+E 187.3111
+  m  x    12000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 166.5792  ref z+E 166.5792
+  m  x    13000  h 0.3922  ref 0.3922  hc 0.4672  err  0.0000  Fr 1.300  z+E 145.8472  ref z+E 145.8472
+
+sub+sub>sub_4:1  dx 10  converged True True  (tributaries arrive supercritical in the reference: [np.False_, np.False_])
+  t1 x     9960  h 0.9196  ref 0.8865  hc 0.6391  err  0.0373  Fr 0.579  z+E 25.9648  ref z+E 25.9434
+  t1 x     9970  h 0.9051  ref 0.8632  hc 0.6391  err  0.0486  Fr 0.593  z+E 25.9329  ref z+E 25.9069
+  t1 x     9980  h 0.8872  ref 0.8311  hc 0.6391  err  0.0674  Fr 0.611  z+E 25.8991  ref z+E 25.8662
+  t1 x     9990  h 0.5022  ref 0.7801  hc 0.6391  err  0.3563  Fr 1.436  z+E 25.8436  ref z+E 25.8184
+  t2 x     9960  h 0.7218  ref 0.7132  hc 0.2536  err  0.0121  Fr 0.208  z+E 25.6605  ref z+E 25.6523
+  t2 x     9970  h 0.7492  ref 0.7405  hc 0.2536  err  0.0118  Fr 0.197  z+E 25.6564  ref z+E 25.6480
+  t2 x     9980  h 0.7771  ref 0.7682  hc 0.2536  err  0.0115  Fr 0.186  z+E 25.6528  ref z+E 25.6443
+  t2 x     9990  h 0.8052  ref 0.7963  hc 0.2536  err  0.0112  Fr 0.177  z+E 25.6496  ref z+E 25.6410
+  m  x    10000  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.6358  ref z+E 25.6358
+  m  x    10010  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.6110  ref z+E 25.6110
+  m  x    10020  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.5862  ref z+E 25.5862
+  m  x    10030  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.5614  ref z+E 25.5614
+
+sub+sup>sub_1:1  dx 10  converged True True  (tributaries arrive supercritical in the reference: [np.False_, np.False_])
+  t1 x     9960  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.7350  ref z+E 25.7350
+  t1 x     9970  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.7102  ref z+E 25.7102
+  t1 x     9980  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.6854  ref z+E 25.6854
+  t1 x     9990  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.6606  ref z+E 25.6606
+  t2 x     9960  h 0.3709  ref 0.3922  hc 0.4672  err  0.0543  Fr 1.414  z+E 26.3723  ref z+E 26.3544
+  t2 x     9970  h 0.4298  ref 0.3922  hc 0.4672  err  0.0958  Fr 1.133  z+E 26.1292  ref z+E 26.1471
+  t2 x     9980  h 0.3598  ref 0.3922  hc 0.4672  err  0.0826  Fr 1.480  z+E 25.9698  ref z+E 25.9398
+  t2 x     9990  h 0.4676  ref 0.3922  hc 0.4672  err  0.1922  Fr 0.999  z+E 25.7096  ref z+E 25.7324
+  m  x    10000  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.6358  ref z+E 25.6358
+  m  x    10010  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.6110  ref z+E 25.6110
+  m  x    10020  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.5862  ref z+E 25.5862
+  m  x    10030  h 0.7417  ref 0.7417  hc 0.4672  err  0.0000  Fr 0.500  z+E 25.5614  ref z+E 25.5614

@@ -1,0 +1,7 @@
+single_off                   H 4.928 h 4.928 b 1201.5: A_bb -46.82  A_bt 1.284e+04  (H/b)A_bt 52.65  G 5.825 /yr;  A_tt 46.7  A_tb -0.1748;  max Re A 6.398
+single_on                    H 4.928 h 4.928 b 1200.7: A_bb -46.5  A_bt 1.267e+04  (H/b)A_bt 52  G 5.504 /yr;  A_tt 45.94  A_tb -0.1732;  max Re A 6.121
+single_years0.7              H 5.262 h 5.262 b 1077.1: A_bb -4.579  A_bt 1030  (H/b)A_bt 5.034  G 0.4553 /yr;  A_tt -1.545  A_tb 0.0002818;  max Re A -0.006483
+single_dx4000                H 4.928 h 4.928 b 1201.5: A_bb -44.09  A_bt 1.174e+04  (H/b)A_bt 48.17  G 4.079 /yr;  A_tt 44.89  A_tb -0.1716;  max Re A 5.576
+single_dx1000                H 4.928 h 4.928 b 1201.5: A_bb -48.24  A_bt 1.341e+04  (H/b)A_bt 55.01  G 6.773 /yr;  A_tt 43.89  A_tb -0.165;  max Re A 7.171
+single__face_rulecenters     H 4.928 h 4.928 b 1201.5: A_bb -47.06  A_bt 1.291e+04  (H/b)A_bt 52.96  G 5.909 /yr;  A_tt 52.25  A_tb -0.1914;  max Re A 8.747
+single__face_kappa-1         H 4.928 h 4.928 b 1201.5: A_bb -46.6  A_bt 1.276e+04  (H/b)A_bt 52.34  G 5.742 /yr;  A_tt 41.25  A_tb -0.1584;  max Re A 5.618

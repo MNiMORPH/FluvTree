@@ -55,7 +55,8 @@ def test_attrition_matches_grlp_sternberg():
 
     rn_ext, rn_new = _confluence(), _confluence()
     GRLP(rn_ext, configure=_cfg).step(3.15e10, nt=6)
-    GravelBed(rn_new, niter=3, gravel_attrition=_COEFF).step(3.15e10, nt=6)
+    GravelBed(rn_new, niter=3, valley_confined=False,
+              gravel_attrition=_COEFF).step(3.15e10, nt=6)
     for s in rn_new.segment_ids:
         assert np.allclose(rn_ext.get_segment_field(s, "z"),
                            rn_new.get_segment_field(s, "z"), rtol=0, atol=1e-9)
@@ -64,15 +65,17 @@ def test_attrition_matches_grlp_sternberg():
 def test_attrition_is_active_and_off_by_default():
     # off by default: gravel_attrition=None is identical to not passing it
     rn_none, rn_default = _confluence(), _confluence()
-    GravelBed(rn_none, niter=3, gravel_attrition=None).step(3.15e10, nt=6)
-    GravelBed(rn_default, niter=3).step(3.15e10, nt=6)
+    GravelBed(rn_none, niter=3, valley_confined=False,
+              gravel_attrition=None).step(3.15e10, nt=6)
+    GravelBed(rn_default, niter=3, valley_confined=False).step(3.15e10, nt=6)
     for s in rn_none.segment_ids:
         assert np.array_equal(rn_none.get_segment_field(s, "z"),
                               rn_default.get_segment_field(s, "z"))
 
     # turning it on changes the profile (it is a real sink, not a no-op)
     rn_on = _confluence()
-    GravelBed(rn_on, niter=3, gravel_attrition=_COEFF).step(3.15e10, nt=6)
+    GravelBed(rn_on, niter=3, valley_confined=False,
+              gravel_attrition=_COEFF).step(3.15e10, nt=6)
     diff = max(float(np.max(np.abs(rn_on.get_segment_field(s, "z")
                                    - rn_default.get_segment_field(s, "z"))))
                for s in rn_on.segment_ids)

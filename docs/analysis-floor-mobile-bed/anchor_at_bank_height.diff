@@ -1,0 +1,37 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index 716ca81..cdefa0c 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -1220,8 +1220,30 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         return self._floor_kept
+ 
+     def _floor_drop(self, h, E, Hp, b, mu):
+-        """D of :meth:`_floor_table` at the depths ``h``, where the specific
+-        energy with all of its velocity head is ``E``; and whether n < mu there."""
++        """The floor's offset D at the depths ``h``, where the specific energy
++        with all of its velocity head is ``E``; and whether n < mu there.
++
++        E - D has the slope of the floor for any D that differs from
++        :meth:`_floor_drop_from_above` by a constant of the node. Here that
++        constant makes D zero at the bank height (AW, 2026-12-05: "exact in
++        bank"): flow in bank, above the range of n < mu about the channel's
++        critical depth, has its energy untouched, and a bankfull node's does
++        not move with the bank height; flow over the banks, above the range
++        that begins where the water spills, has its energy raised by that
++        range's D. A cell with no banks keeps D zero above every range."""
++        D, under = self._floor_drop_from_above(h, E, Hp, b, mu)
++        Ha = np.broadcast_to(Hp, (self._n,)).astype(float)
++        on = Ha > 0
++        if np.any(on):
++            Hh = np.where(on, Ha, 1.0)
++            DH = self._floor_drop_from_above(Hh, self._floor_raw(Hh, Hp, b)[0], Hp, b, mu)[0]
++            D = D - np.where(on, DH, 0.0)
++        return D, under
++
++    def _floor_drop_from_above(self, h, E, Hp, b, mu):
++        """D of :meth:`_floor_table` at the depths ``h`` (zero above every
++        range of n < mu), where the specific energy with all of its velocity
++        head is ``E``; and whether n < mu there."""
+         t = self._floor_table(Hp, b, mu)
+         above = (t["edges"] > h[:, None]).sum(axis=1)             # bounds above each depth
+         inside = above > 0

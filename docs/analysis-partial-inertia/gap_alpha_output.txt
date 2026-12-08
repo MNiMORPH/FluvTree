@@ -1,0 +1,2 @@
+_alpha_unity=True, supply x 2: gap 1 km 0.0260 m, 500 m 0.0150 m, ratio 0.58; parts 8, 8
+_alpha_unity=True, supply x 0.5: gap 1 km 0.0326 m, 500 m 0.0268 m, ratio 0.82; parts 19, 22

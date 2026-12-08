@@ -1,0 +1,60 @@
+input state_wc_law_k0_y2_s12.npz; dt 0.25429 yr; width law options: _width_relaxed True, _width_substeps 1, _narrowing_explicit False
+
+widths of the accepted state
+cell |  H [m]      b [m]      2H [m]   | own Qc+Qf  | face Qc    face Qf   | face/own | c_B (out - in) [m]
+  0  | 0.001026   45.69361 0.002053 | 1.329e-04 | 8.921e-05 0.000e+00 |    0.671 | -1.052e-01
+  1  | 1.723736   94.56259 3.447472 | 6.159e-04 | 1.887e-03 0.000e+00 |    3.063 | +4.430e-02
+  2  | 0.804844   89.04941 1.609688 | 1.808e-03 | 2.349e-03 2.290e-08 |    1.299 | +1.139e-02
+  3  | 0.497495   93.36013 0.994990 | 2.023e-03 | 2.113e-03 2.632e-09 |    1.044 | -5.822e-03
+  4  | 0.624582  100.68755 1.249163 | 2.151e-03 | 2.191e-03 0.000e+00 |    1.019 | +1.933e-03
+
+widths after _width for this step, same h and H
+cell |  H [m]      b [m]      2H [m]   | own Qc+Qf  | face Qc    face Qf   | face/own | c_B (out - in) [m]
+  0  | 0.001026    0.00967 0.002053 | 1.343e-04 | 1.404e-06 0.000e+00 |    0.010 | -1.074e-01
+  1  | 1.723736   93.76975 3.447472 | 7.008e-04 | 1.752e-02 0.000e+00 |   25.003 | +4.318e-01
+  2  | 0.804844   88.75713 1.609688 | 1.882e-03 | 2.382e-03 2.341e-08 |    1.265 | -3.732e-01
+  3  | 0.497495   93.35302 0.994990 | 2.025e-03 | 2.093e-03 2.596e-09 |    1.034 | -7.105e-03
+  4  | 0.624582  100.68677 1.249163 | 2.151e-03 | 2.191e-03 0.000e+00 |    1.018 | +2.401e-03
+ratio factor of the width in the face below cell 1 at kappa 0, (b_2 / b_0)^(1/4): 9.788
+
+whole-cell residual of the solver at this state, cells 0..4 [m]: -1.073e-01 +4.345e-01 -3.727e-01 -7.098e-03 +2.402e-03
+input state_wc_law_k0_y2_s20.npz; dt 0.063574 yr; width law options: _width_relaxed True, _width_substeps 1, _narrowing_explicit False
+
+widths of the accepted state
+cell |  H [m]      b [m]      2H [m]   | own Qc+Qf  | face Qc    face Qf   | face/own | c_B (out - in) [m]
+  0  | 0.003592    5.10092 0.007185 | 2.255e-04 | 3.506e-05 0.000e+00 |    0.155 | -2.663e-02
+  1  | 1.946272   94.07552 3.892543 | 4.500e-04 | 2.180e-03 0.000e+00 |    4.844 | +1.322e-02
+  2  | 0.868590   85.77907 1.737180 | 1.734e-03 | 2.371e-03 4.269e-08 |    1.368 | +1.176e-03
+  3  | 0.482500   91.51456 0.965000 | 1.968e-03 | 2.074e-03 1.261e-08 |    1.054 | -1.828e-03
+  4  | 0.635696  100.31047 1.271393 | 2.138e-03 | 2.193e-03 0.000e+00 |    1.026 | +7.319e-04
+
+widths after _width for this step, same h and H
+cell |  H [m]      b [m]      2H [m]   | own Qc+Qf  | face Qc    face Qf   | face/own | c_B (out - in) [m]
+  0  | 0.003592    0.00718 0.007185 | 2.264e-04 | 1.335e-06 0.000e+00 |    0.006 | -2.684e-02
+  1  | 1.946272   93.95221 3.892543 | 4.598e-04 | 1.157e-02 0.000e+00 |   25.168 | +7.130e-02
+  2  | 0.868590   85.49785 1.737180 | 1.804e-03 | 2.458e-03 4.521e-08 |    1.362 | -5.617e-02
+  3  | 0.482500   91.42602 0.965000 | 1.987e-03 | 2.074e-03 1.261e-08 |    1.044 | -2.365e-03
+  4  | 0.635696  100.29589 1.271393 | 2.142e-03 | 2.192e-03 0.000e+00 |    1.023 | +7.266e-04
+ratio factor of the width in the face below cell 1 at kappa 0, (b_2 / b_0)^(1/4): 10.445
+
+whole-cell residual of the solver at this state, cells 0..4 [m]: -2.680e-02 +7.178e-02 -5.568e-02 -2.280e-03 +7.451e-04
+input state_wc_law_k0_y3_s30.npz; dt 0.50859 yr; width law options: _width_relaxed True, _width_substeps 1, _narrowing_explicit False
+
+widths of the accepted state
+cell |  H [m]      b [m]      2H [m]   | own Qc+Qf  | face Qc    face Qf   | face/own | c_B (out - in) [m]
+  0  | 0.104367    0.72921 0.208733 | 4.841e-04 | 1.231e-04 0.000e+00 |    0.254 | -2.087e-01
+  1  | 2.334692   93.05311 4.669383 | 5.021e-04 | 1.294e-03 0.000e+00 |    2.577 | +5.771e-02
+  2  | 1.143891   79.12965 2.287782 | 1.442e-03 | 1.975e-03 3.112e-15 |    1.370 | +3.357e-02
+  3  | 0.508572   95.66896 1.017144 | 2.090e-03 | 2.309e-03 1.854e-07 |    1.105 | +1.650e-02
+  4  | 0.623130  100.75880 1.246259 | 2.157e-03 | 2.179e-03 0.000e+00 |    1.010 | -6.453e-03
+
+widths after _width for this step, same h and H
+cell |  H [m]      b [m]      2H [m]   | own Qc+Qf  | face Qc    face Qf   | face/own | c_B (out - in) [m]
+  0  | 0.104367    0.83030 0.208733 | 4.856e-04 | 1.405e-04 0.000e+00 |    0.289 | -2.079e-01
+  1  | 2.334692   92.06082 4.669383 | 5.952e-04 | 1.566e-03 0.000e+00 |    2.631 | +7.028e-02
+  2  | 1.143891   78.27183 2.287782 | 1.649e-03 | 2.169e-03 3.602e-15 |    1.315 | +2.970e-02
+  3  | 0.508572   95.74550 1.017144 | 2.073e-03 | 2.215e-03 1.741e-07 |    1.069 | +2.310e-03
+  4  | 0.623130  100.77348 1.246259 | 2.153e-03 | 2.179e-03 0.000e+00 |    1.012 | -1.782e-03
+ratio factor of the width in the face below cell 1 at kappa 0, (b_2 / b_0)^(1/4): 3.116
+
+whole-cell residual of the solver at this state, cells 0..4 [m]: -2.079e-01 +7.491e-02 +3.166e-02 +2.232e-03 -1.800e-03

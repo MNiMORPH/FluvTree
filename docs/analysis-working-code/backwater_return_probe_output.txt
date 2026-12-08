@@ -1,0 +1,58 @@
+A node's return to its bank threshold in the sand backwater: one that goes
+through (node 82, in the step from 2.75 to 3.00 yr) and the one that sticks (node
+83, in the step from 3.25 yr). Run of backwater_threshold_history.py (steps of
+0.25 yr). For each of the two steps, Newton's iteration is traced as the solver
+does it: per iteration the largest residual [m], its row and node, the damping
+taken (1: the full step), and at the returning node and its two neighbors the
+bank stress over its threshold and the width [m].
+Then, at the iterate where it ends: the solver's Jacobian against central
+differences in the columns of nodes 80 to 86 (largest mismatch over the largest
+entry, by block of rows, and where); and the residual along Newton's step.
+States are saved in backwater_return_states.npz for further probes.
+Run: PYTHONPATH=../../src python backwater_return_probe.py
+
+=== the return of node 82 (from the state at 2.75 yr): step of 0.25 yr; nodes 81, 82, 83
+it   residual     in                 damping | stress/threshold           | width [m]
+ 0  2.172e-02  whole cell node  94  5.0e-01  | 1.00313 1.00312 1.00314 |  2019.54  1968.95  1954.91
+ 1  1.276e-02  whole cell node  83  1.0e+00  | 1.00313 1.00312 0.96946 |  2019.42  1960.60  1944.89
+ 2  6.585e-04  energy     node  82  1.0e+00  | 1.00312 1.00176 0.98043 |  2001.63  1935.92  1943.80
+ 3  1.734e-04  energy     node  82  1.0e+00  | 1.00312 1.00216 0.98051 |  2000.90  1936.64  1943.80
+ 4  1.867e-06  energy     node  82  1.0e+00  | 1.00312 1.00232 0.98057 |  2000.76  1936.98  1943.79
+ 5  3.585e-10  energy     node  82  converged
+
+=== the return of node 83 (from the state at 3.25 yr): step of 0.25 yr; nodes 82, 83, 84
+it   residual     in                 damping | stress/threshold           | width [m]
+ 0  2.053e-02  whole cell node  94  5.0e-01  | 1.00310 1.00313 0.99969 |  1914.61  1886.90  1878.51
+ 1  1.025e-02  whole cell node  94  1.2e-01  | 1.00311 0.99651 0.97980 |  1910.39  1864.46  1878.84
+ 2  8.968e-03  whole cell node  94  6.2e-02  | 1.00311 0.99597 0.97814 |  1908.61  1864.42  1878.95
+ 3  8.407e-03  whole cell node  94  3.1e-02  | 1.00310 0.99574 0.97741 |  1907.83  1864.41  1879.00
+ 4  8.144e-03  whole cell node  94  1.6e-02  | 1.00310 0.99563 0.97707 |  1907.46  1864.40  1879.02
+ 5  8.017e-03  whole cell node  94  2.0e-03  | 1.00310 0.99558 0.97690 |  1907.28  1864.40  1879.04
+ 6  8.001e-03  whole cell node  94  9.8e-04  | 1.00310 0.99557 0.97688 |  1907.26  1864.40  1879.04
+ 7  7.994e-03  whole cell node  94  6.1e-05  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+ 8  7.993e-03  whole cell node  94  3.1e-05  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+ 9  7.993e-03  whole cell node  94  1.5e-05  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+10  7.993e-03  whole cell node  94  7.6e-06  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+11  7.993e-03  whole cell node  94  3.8e-06  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+12  7.993e-03  whole cell node  94  4.8e-07  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+13  7.993e-03  whole cell node  94  2.4e-07  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+14  7.993e-03  whole cell node  94  1.2e-07  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+15  7.993e-03  whole cell node  94  3.0e-08  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+16  7.993e-03  whole cell node  94  1.5e-08  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+17  7.993e-03  whole cell node  94  7.5e-09  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+18  7.993e-03  whole cell node  94  1.9e-09  | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+19  7.993e-03  whole cell node  94  none     | 1.00310 0.99557 0.97687 |  1907.25  1864.40  1879.04
+
+at the iterate where the second trace ends: Jacobian against central differences, columns of nodes 80 to 86
+   whole cell rows: largest mismatch 2.021e-06 (largest entry in these columns 2.617e+00): row node 83, column h of node 83: solver +2.1687e+00, differences +2.1687e+00
+   floodplain rows: largest mismatch 9.739e-09 (largest entry in these columns 9.874e-01): row node 83, column h of node 83: solver +5.9272e-03, differences +5.9272e-03
+   energy     rows: largest mismatch 2.667e-06 (largest entry in these columns 9.894e-01): row node 83, column h of node 83: solver +6.1945e-01, differences +6.1945e-01
+   along Newton's step from there (residual at the start 7.9927e-03):
+      fraction 1e-08: residual refused; node 83 stress/threshold -, width -
+      fraction 1e-06: residual refused; node 83 stress/threshold -, width -
+      fraction 1e-04: residual refused; node 83 stress/threshold -, width -
+      fraction 1e-03: residual refused; node 83 stress/threshold -, width -
+      fraction 1e-02: residual refused; node 83 stress/threshold -, width -
+      fraction 1e-01: residual refused; node 83 stress/threshold -, width -
+      fraction 5e-01: residual refused; node 83 stress/threshold -, width -
+      fraction 1e+00: residual refused; node 83 stress/threshold -, width -

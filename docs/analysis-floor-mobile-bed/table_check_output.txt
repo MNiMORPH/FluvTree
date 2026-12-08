@@ -1,0 +1,32 @@
+held-jump     10/3  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   469.4    98.9
+held-jump     10/3  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   470.4    94.2
+dyn-uniform   10/3  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   335.0    21.7
+dyn-uniform   10/3  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   130.4    57.4
+two-band      10/3  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   559.3    92.4
+two-band      10/3  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   551.9    80.2
+gravel-dyn    None  plain  start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   126.0    54.2
+gravel-dyn    None  plain  moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   156.2    52.1
+sand-dyn      None  plain  start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   161.7    58.2
+sand-dyn      None  plain  moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   135.0    58.6
+held-uniform  None  plain  start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   137.7    47.4
+held-uniform  None  plain  moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   167.4    47.7
+held-jump     None  plain  start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   159.0    35.6
+held-jump     None  plain  moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   125.3    29.8
+dyn-uniform   None  plain  start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    82.2    23.5
+dyn-uniform   None  plain  moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    74.5    10.4
+two-band      None  plain  start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    96.9    12.5
+two-band      None  plain  moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   126.7    38.9
+gravel-dyn    None  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   197.9    67.6
+gravel-dyn    None  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   180.1    55.4
+sand-dyn      None  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    70.6    49.1
+sand-dyn      None  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   148.2    24.6
+held-uniform  None  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    67.0    17.1
+held-uniform  None  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    67.0    17.1
+held-jump     None  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   133.2    42.0
+held-jump     None  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   181.1    35.7
+dyn-uniform   None  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    65.8    16.4
+dyn-uniform   None  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True    65.7    16.5
+two-band      None  scaled start    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   205.1    38.8
+two-band      None  scaled moved    0.0e+00   0.0e+00   0.0e+00  True   0.0e+00  True   202.1    18.9
+
+[exited with code 0]

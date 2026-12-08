@@ -1,0 +1,214 @@
+============================== tests/test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[3-200] 
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[3-200] ____
+
+ncells = 3, steps = 200
+
+    @pytest.mark.parametrize("ncells, steps", [(3, 200), (NT, 40)])
+    def test_a_tributary_with_no_channel_at_the_junction_cuts_one_again(ncells, steps):
+        """Steps of 5 yr at a steady supply. A valley floor with no channel carries
+        less than the supply, so it steepens and then cuts; a channel forms in a cell
+        once it has cut down by as much as the channel holds. Expected, with three
+        cells stripped: a channel forms in each, none is erased, and after 1,000 yr
+        the tributary is its twin again at the junction (floodplain within 1 mm,
+        width and bank height within 0.1 %). With the whole tributary stripped
+        (200 yr): channels form in most of its cells, some of them more than once (a
+        new channel can fill again); at least 25 of the 31 have one at the end. In
+        both: no solve is left unconverged, the budget of bed material closes, and
+        the loads of the two tributaries sum into the trunk."""
+        s = _twin_tributaries_one_without_a_channel(ncells)
+        budget, finish = [0.0], s._finish_step
+    
+        def finished():
+            finish()
+            sec = s._section(s.h, s.z_f - s.z_t, s.b)
+            budget[0] += s.last_substep_lengths[-1] * (
+                s._supply.sum() - float(sec["Qc"][s._out] + sec["Qf"][s._out]))
+        s._finish_step = finished
+        v0, formed, erased, time = s.stored_volume(), 0, 0, 0.0
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)           # NumPy's, in cells with no bank
+            warnings.filterwarnings("error", message=".*did not converge.*")
+            for _ in range(steps):
+                s.evolve(1, 5 * YR)
+                formed += s.last_births
+                erased += s.last_erased
+                time += 5 * YR
+        if ncells == 3:
+>           assert formed == 3 and erased == 0 and not s._closed.any()
+E           assert (3 == 3 and 3 == 0)
+
+tests/test_dynamic_confluence.py:284: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[3-200]
+1 failed in 160.11s (0:02:40)
+
+============================== tests/test_flow_after_edit.py::test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds 
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds _______
+
+    def test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds():
+        """Expected with the flow solved after edits: at the start of every solve
+        that follows a cutting, the energy equation holds to 1e-8 m, the three
+        channels form, and after 200 yr every cell has its channel. With only the
+        water surface kept: the energy equation does not hold at those starts (more
+        than 1 mm somewhere).
+    
+        Until 2026-12-03 (centered energy slope, face sections) the two runs also
+        agreed after 200 yr, to 2 cm in the floodplain and 0.2 % in width: the first
+        guess was corrected by the solve that followed it. With the standard step
+        and the law face the run that only keeps the water surface forms the three
+        channels and loses them again (cells 59 to 61 without a channel at 200 yr,
+        1.19 m from the other run in the floodplain), so that agreement is no longer
+        asserted; the option is not the default."""
+        solved, formed_a, start_a = _run(True)
+        kept, formed_b, start_b = _run(False)
+        assert formed_a == 3 and formed_b == 3
+        assert start_a.size > 0 and start_a.max() < 1e-8
+>       assert not solved._closed.any()
+E       assert not np.True_
+E        +  where np.True_ = <built-in method any of numpy.ndarray object at 0x702efd5b9d70>()
+E        +    where <built-in method any of numpy.ndarray object at 0x702efd5b9d70> = array([False, False, False, False, False, False, False, False, False,\n       False, False, False, False, False, False,...       False, False, False, False, False, False, False, False, False,\n       False, False, False, False, False, False]).any
+E        +      where array([False, False, False, False, False, False, False, False, False,\n       False, False, False, False, False, False,...       False, False, False, False, False, False, False, False, False,\n       False, False, False, False, False, False]) = <fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x702efe9cc200>._closed
+
+tests/test_flow_after_edit.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_flow_after_edit.py::test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds
+1 failed in 153.01s (0:02:33)
+
+============================== tests/test_base_level_fields.py 
+....F...                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would __
+
+    def test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would():
+        # one solver, base level moved on the network after three steps; against a
+        # second solver that takes up the same state with base level already there
+        dt = 50 * YR
+        for move in (lambda net: net.set_z_bl(-3.0), lambda net: net.set_x_bl(100500.0)):
+            net = _valley(2.0)
+            s = _channel(net)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                s.evolve(3, dt)
+                twin = _valley(2.0)
+                for name in ("z", "thalweg", "b", "h"):
+                    twin.set_segment_field(0, name, np.asarray(net.get_segment_field(0, name)).copy())
+                move(net)
+                move(twin)
+                t = _channel(twin, resume=True)
+>               s.evolve(2, dt)
+
+tests/test_base_level_fields.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/fluvtree/solvers/evolving_channel.py:2117: in evolve
+    self._march(dt, tol, max_iter)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x792e9e321040>
+dt = 1575000000.0, tol = 1e-06, max_iter = 50
+
+    def _march(self, dt, tol, max_iter):
+        """One step of length ``dt`` with each cell's state (a channel, or none)
+        held through every solve, in parts whose length is managed here: halved
+        after a failed solve, or cut to just short of the time forecast for a
+        channel to fill (from the rate at which its banks fell over the part
+        before) where that is sooner, doubled
+        after a part that went through; the length in use is kept for the next
+        step. Between parts, channels are erased and formed:
+    
+        - erased, where the channel carries no more bed material per unit width
+          than its floodplain does in the mean (chi below ``_chi_gone``: the point
+          at which taking it away changes no transport; AW, 2026-11-29), where
+          the bank is lower than 0.1 mm, the channel as wide as 0.99
+          of its valley, or as narrow as twice its bank height: thalweg and
+          floodplain are put at their mean over the valley, which conserves the
+          bed material, and the water surface stays;
+        - formed, where a cell with none had more bed material leaving than
+          arriving over the last part, its floodplain balance would deepen a
+          channel, and it has cut down without a break by as much as the channel
+          holds (its area over the valley's width): the smallest channel that
+          does not heal (:meth:`_nucleus`), cut out of the floor with the floor
+          raised by what is cut, which puts the floor back where the cutting
+          began."""
+        B = self._Bn
+        if self._closed is None:
+            self._closed = (self.z_f - self.z_t) <= 0.0
+        if self._cut is None:
+            self._cut = np.zeros(self._n)
+        self._start_flow(tol)
+        left = float(dt)
+        part = min(self._part or dt, dt)
+        while left > 1e-12 * dt:
+            step = min(part, left)         # the last part of a step may be shorter
+            if self._net_accepted is not None and self.width != "fixed":
+                born = np.flatnonzero(self._closed & (self._F_ok < 0)
+                                      & (self._net_accepted > 0))
+                self._net_accepted = None                  # asked once per part
+                if born.size:
+                    S = self._section(self.h, self.z_f - self.z_t, self.b)["S"]
+                    zt, zf, h, b = (a.copy() for a in (self.z_t, self.z_f, self.h, self.b))
+                    cut, closed = self._cut.copy(), self._closed.copy()
+                    for j in born:
+                        nucleus = self._nucleus(j, S[j])
+                        if nucleus is None:
+                            continue
+                        # it forms when the cell has cut down by as much as the
+                        # channel holds (AW, 2026-11-29: "the area associated with
+                        # the amount of material that's eroded"): a floor that
+                        # only wavers between cutting and filling forms none
+                        if cut[j] < nucleus[0] * nucleus[1] / B[j]:
+                            continue
+                        cut[j] = 0.0
+                        H, b[j], _ = nucleus
+                        surface = zt[j] + h[j]
+                        zf[j] += H * b[j] / B[j]
+                        zt[j] = zf[j] - H
+                        # the water surface stays where it was: the solve that
+                        # follows starts from an energy line that still falls
+                        # downstream (the depth of the scan, normal flow at the
+                        # cell's friction slope, can stand below its neighbors')
+                        h[j] = surface - zt[j]
+                        closed[j] = False
+                        self.last_births += 1
+                        self.last_events += 1
+                    self.z_t, self.z_f, self.h, self.b = zt, zf, h, b
+                    self._cut, self._closed = cut, closed
+                    self._fill_rate = None
+                    if self.last_births:
+                        self._settle_flow()
+            H0 = self.z_f - self.z_t
+            zf_before = self.z_f
+            self._closed_fixed = self._closed.copy()
+            zt, zf, h, b, ok, norm = self._newton(step, tol, max_iter)
+            if not ok:
+                if step > dt * 2.0 ** -24:
+                    # to just short of the time forecast for a channel to fill,
+                    # where that is sooner than half the part; else half the part
+                    short = 0.5 * step
+                    if self._fill_rate is not None:
+                        fills = ~self._closed & (self._fill_rate > 0)
+                        if fills.any():
+                            short = min(short, 0.98 * float(np.min(
+                                H0[fills] / self._fill_rate[fills])))
+                    part = max(short, dt * 2.0 ** -25)
+                    continue
+                fast = self._supercritical()
+                if fast.any():
+>                   raise RuntimeError(
+                        "the evolving-channel solver does not converge at any length "
+                        "of step down to %.3g s, and the flow is supercritical in %d "
+                        "cells (first: %d). The energy equation is solved from "
+                        "downstream, for subcritical flow."
+                        % (step, int(fast.sum()), int(np.flatnonzero(fast)[0])))
+E                   RuntimeError: the evolving-channel solver does not converge at any length of step down to 63.9 s, and the flow is supercritical in 11 cells (first: 0). The energy equation is solved from downstream, for subcritical flow.
+
+src/fluvtree/solvers/evolving_channel.py:2711: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_base_level_fields.py::test_the_evolving_channel_follows_base_level_as_a_solver_set_up_there_would
+1 failed, 7 passed in 2215.83s (0:36:55)
+
+all: 646 passed, 3 failed, 0 skipped or expected to fail, in 2218 s (57 files, 104 jobs, 8 workers)
+longest: 2218 s test_base_level_fields.py; 513 s test_scaled_hydraulics.py; 420 s test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]

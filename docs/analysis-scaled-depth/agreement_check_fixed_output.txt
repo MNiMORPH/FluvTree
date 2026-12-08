@@ -1,0 +1,143 @@
+
+The two forms of the hydraulics (``hydraulics_form`` "plain" and "scaled") where
+every node has discharge: the same solve made in each, from the same state.
+
+Groups (each a solve as the suite makes it):
+  fixed    the 36 fixed-channel cases (tests/mixed_regime_cases.py) on nodes
+           1,000, 100 and 10 m apart; the flow alone (``_flow_only``, tol 1e-9 m,
+           200 iterations) from the solver's start, with the suite's settings
+           (tests/test_fixed_channel_flow.py): ``_energy_floor`` 0.1,
+           ``_friction_fit`` 10/3, ``_outlet_fit`` True; plain floodplain
+  floodpl  the 7 over-bank cases (F_) under the floodplain forms "rough"
+           (Manning's n 0.06) and "debord", 1,000, 100 and 10 m, same settings
+  Y        the confluence harness (docs/analysis-confluence-flow/confluence_cases.py):
+           regimes (t1, t2, trunk, ratio) as listed, 100 and 10 m, options
+           "floor+fit", junction "energy" (the harness's) and "level"
+  mobile   three mobile-bed runs (docs/analysis-scaled-depth/mobile_runs.py:
+           gravel x2 supply 20 steps of 50 yr; sand x2 supply 20 steps of 5 yr;
+           sand Y x2 supply 10 steps of 25 yr), each built with the option
+
+Columns
+  conv     whether each form converged (plain/scaled)
+  it       Newton iterations, plain/scaled (flow alone: Jacobians formed less
+           one; mobile: sum over steps of the last part's iterations)
+  parts    mobile only: parts summed over the steps, plain/scaled
+  depth, thalweg, floodplain, width
+           largest |scaled - plain| / max|plain| over the nodes (thalweg and
+           floodplain over max|plain| of that field; mobile only for the three
+           bed fields)
+
+    PYTHONPATH=src:tests python docs/analysis-scaled-depth/agreement_check.py [group ...]
+
+fixed: 36 cases x 3 spacings, plain floodplain
+  U_Fr0.2 dx 1000                          conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.2 dx 100                           conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.2 dx 10                            conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.5 dx 1000                          conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.5 dx 100                           conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.5 dx 10                            conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.8 dx 1000                          conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.8 dx 100                           conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.8 dx 10                            conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.95 dx 1000                         conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.95 dx 100                          conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr0.95 dx 10                           conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr1.05 dx 1000                         conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr1.05 dx 100                          conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr1.05 dx 10                           conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr1.3 dx 1000                          conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr1.3 dx 100                           conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr1.3 dx 10                            conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr2 dx 1000                            conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr2 dx 100                             conv y/y  it   0/  0  depth 0.00e+00
+  U_Fr2 dx 10                              conv y/y  it   0/  0  depth 0.00e+00
+  L_Fr0.5_high dx 1000                     conv y/y  it   3/  3  depth 2.98e-16
+  L_Fr0.5_high dx 100                      conv y/y  it   4/  4  depth 1.12e-14
+  L_Fr0.5_high dx 10                       conv y/y  it   5/  5  depth 2.39e-14
+  L_Fr0.5_low dx 1000                      conv y/y  it   3/  3  depth 2.98e-16
+  L_Fr0.5_low dx 100                       conv y/y  it   2/  2  depth 6.74e-15
+  L_Fr0.5_low dx 10                        conv y/y  it   4/  4  depth 2.71e-14
+  L_Fr0.95_high dx 1000                    conv y/y  it   3/  3  depth 2.30e-16
+  L_Fr0.95_high dx 100                     conv y/y  it   3/  3  depth 2.41e-15
+  L_Fr0.95_high dx 10                      conv y/y  it   6/  6  depth 7.49e-14
+  L_Fr1.3_drowned dx 1000                  conv y/y  it   3/  3  depth 2.82e-16
+  L_Fr1.3_drowned dx 100                   conv y/y  it   4/  4  depth 4.35e-15
+  L_Fr1.3_drowned dx 10                    conv y/y  it  11/ 11  depth 2.96e-13
+  S_Fr0.45_to_1.28 dx 1000                 conv y/y  it   3/  3  depth 4.57e-15
+  S_Fr0.45_to_1.28 dx 100                  conv y/y  it   3/  3  depth 3.84e-14
+  S_Fr0.45_to_1.28 dx 10                   conv y/y  it   4/  4  depth 1.71e-13
+  S_Fr1.28_to_0.45 dx 1000                 conv y/y  it   2/  2  depth 8.37e-16
+  S_Fr1.28_to_0.45 dx 100                  conv y/y  it   3/  3  depth 3.49e-15
+  S_Fr1.28_to_0.45 dx 10                   conv y/y  it   6/  6  depth 2.33e-13
+  S_Fr0.3_to_0.7 dx 1000                   conv y/y  it   3/  3  depth 2.98e-15
+  S_Fr0.3_to_0.7 dx 100                    conv y/y  it   4/  4  depth 2.02e-14
+  S_Fr0.3_to_0.7 dx 10                     conv y/y  it   5/  5  depth 2.98e-14
+  S_Fr1.2_to_2 dx 1000                     conv y/y  it   3/  3  depth 2.00e-15
+  S_Fr1.2_to_2 dx 100                      conv y/y  it   4/  4  depth 2.21e-14
+  S_Fr1.2_to_2 dx 10                       conv y/y  it   7/  7  depth 1.00e-11
+  S_Fr2_to_1.2 dx 1000                     conv y/y  it   3/  3  depth 2.68e-16
+  S_Fr2_to_1.2 dx 100                      conv y/y  it   3/  3  depth 3.09e-15
+  S_Fr2_to_1.2 dx 10                       conv y/y  it   5/  5  depth 9.68e-12
+  S_Fr0.8_to_1.1 dx 1000                   conv y/y  it   3/  3  depth 1.22e-15
+  S_Fr0.8_to_1.1 dx 100                    conv y/y  it   3/  3  depth 9.82e-15
+  S_Fr0.8_to_1.1 dx 10                     conv y/y  it   3/  3  depth 1.29e-13
+  S_Fr1.1_to_0.8 dx 1000                   conv y/y  it   3/  3  depth 6.14e-16
+  S_Fr1.1_to_0.8 dx 100                    conv y/y  it   3/  3  depth 3.17e-15
+  S_Fr1.1_to_0.8 dx 10                     conv y/y  it   4/  4  depth 1.58e-13
+  S_steep_step dx 1000                     conv y/y  it   3/  3  depth 2.07e-15
+  S_steep_step dx 100                      conv y/y  it   4/  4  depth 1.73e-14
+  S_steep_step dx 10                       conv y/y  it   3/  3  depth 1.49e-11
+  S_mild_step dx 1000                      conv y/y  it   3/  3  depth 5.02e-15
+  S_mild_step dx 100                       conv y/y  it   4/  4  depth 8.63e-14
+  S_mild_step dx 10                        conv y/y  it   3/  3  depth 2.07e-11
+  W_narrows_Fr0.5 dx 1000                  conv y/y  it   4/  4  depth 5.93e-16
+  W_narrows_Fr0.5 dx 100                   conv y/y  it   3/  3  depth 2.84e-14
+  W_narrows_Fr0.5 dx 10                    conv y/y  it   3/  3  depth 6.16e-14
+  W_widens_Fr0.5 dx 1000                   conv y/y  it   4/  4  depth 9.86e-16
+  W_widens_Fr0.5 dx 100                    conv y/y  it   3/  3  depth 1.34e-14
+  W_widens_Fr0.5 dx 10                     conv y/y  it   3/  3  depth 6.95e-14
+  W_narrows_Fr1.5 dx 1000                  conv y/y  it   3/  3  depth 4.11e-16
+  W_narrows_Fr1.5 dx 100                   conv y/y  it   3/  3  depth 7.19e-15
+  W_narrows_Fr1.5 dx 10                    conv y/y  it   3/  3  depth 1.11e-12
+  W_widens_Fr1.5 dx 1000                   conv y/y  it   3/  3  depth 4.11e-16
+  W_widens_Fr1.5 dx 100                    conv y/y  it   3/  3  depth 1.81e-14
+  W_widens_Fr1.5 dx 10                     conv y/y  it   3/  3  depth 1.21e-12
+  W_throat_Fr0.7 dx 1000                   conv y/y  it   4/  4  depth 4.47e-16
+  W_throat_Fr0.7 dx 100                    conv y/y  it   4/  4  depth 5.14e-15
+  W_throat_Fr0.7 dx 10                     conv y/y  it   4/  4  depth 4.12e-14
+  W_waves_Fr0.5 dx 1000                    conv y/y  it   3/  3  depth 6.44e-15
+  W_waves_Fr0.5 dx 100                     conv y/y  it   3/  3  depth 2.70e-14
+  W_waves_Fr0.5 dx 10                      conv y/y  it   3/  3  depth 4.27e-14
+  W_waves_Fr1.3 dx 1000                    conv y/y  it   3/  3  depth 6.88e-16
+  W_waves_Fr1.3 dx 100                     conv y/y  it   3/  3  depth 1.87e-14
+  W_waves_Fr1.3 dx 10                      conv y/y  it   3/  3  depth 6.74e-13
+  F_uniform_mild dx 1000                   conv y/y  it   0/  0  depth 0.00e+00
+  F_uniform_mild dx 100                    conv y/y  it   0/  0  depth 0.00e+00
+  F_uniform_mild dx 10                     conv y/y  it   0/  0  depth 0.00e+00
+  F_uniform_steeper dx 1000                conv y/y  it   0/  0  depth 0.00e+00
+  F_uniform_steeper dx 100                 conv y/y  it   0/  0  depth 0.00e+00
+  F_uniform_steeper dx 10                  conv y/y  it   0/  0  depth 0.00e+00
+  F_valley_narrows dx 1000                 conv y/y  it   3/  3  depth 4.98e-15
+  F_valley_narrows dx 100                  conv y/y  it   3/  3  depth 4.81e-15
+  F_valley_narrows dx 10                   conv y/y  it   3/  3  depth 1.47e-14
+  F_banks_fall dx 1000                     conv y/y  it   4/  4  depth 5.96e-15
+  F_banks_fall dx 100                      conv y/y  it   4/  4  depth 1.34e-14
+  F_banks_fall dx 10                       conv y/y  it   4/  4  depth 2.19e-14
+  F_backwater dx 1000                      conv y/y  it   6/  6  depth 3.50e-16
+  F_backwater dx 100                       conv y/y  it   7/  7  depth 1.39e-15
+  F_backwater dx 10                        conv y/y  it   7/  7  depth 1.11e-14
+  F_break dx 1000                          conv y/y  it   4/  4  depth 8.16e-15
+  F_break dx 100                           conv y/y  it   5/  5  depth 1.02e-13
+  F_break dx 10                            conv y/y  it   4/  4  depth 4.24e-13
+  F_jump dx 1000                           conv y/y  it   3/  3  depth 2.80e-16
+  F_jump dx 100                            conv y/y  it   3/  3  depth 3.54e-15
+  F_jump dx 10                             conv y/y  it   4/  4  depth 6.05e-13
+  Q_rises_Fr0.5 dx 1000                    conv y/y  it   4/  4  depth 7.04e-16
+  Q_rises_Fr0.5 dx 100                     conv y/y  it   4/  4  depth 1.30e-14
+  Q_rises_Fr0.5 dx 10                      conv y/y  it   4/  4  depth 6.96e-14
+  Q_rises_Fr1.3 dx 1000                    conv y/y  it   3/  3  depth 3.33e-16
+  Q_rises_Fr1.3 dx 100                     conv y/y  it   4/  4  depth 2.44e-15
+  Q_rises_Fr1.3 dx 10                      conv y/y  it   7/  7  depth 6.93e-13
+fixed: largest relative depth difference 2.070e-11
+
+time 26 s

@@ -1,0 +1,2 @@
+all: 564 passed, 0 failed, 0 skipped or expected to fail, in 138 s (49 files, 96 jobs, 8 workers)
+longest: 102 s test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[31-40]; 81 s test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]; 63 s test_dynamic_against_base.py::test_steady_state_is_the_one_computed_apart_from_the_solver[gravel-0.5-0.001]

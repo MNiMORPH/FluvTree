@@ -1,0 +1,42 @@
+input stuck_wc_law_k0_y2_s12.npz; law wilcock_crowe face law kappa 0; dt 0.25429 yr; max|res| 1.627e-03 m at T2
+
+(a) cells 0..7. phi = Shields stress / reference stress 0.036 (kink of Wilcock and Crowe at 1.35); over = h - H [m] (floodplain wet where > 0)
+cell |   h      H      b     b_old   over   | phi_cell | Qc cell  Qf cell | Qc face  Qf face | face/own (Qc+Qf) | b at floor 2H?
+  0  | 0.1748 0.0000   0.000  45.694 +0.1748 | 1.2026 | 1.213e-12 7.512e-04 | 1.068e-08 0.000e+00 | 0.0000 | False
+  1  | 0.7437 2.6522  94.489  94.563 -1.9085 | 1.1488 | 9.400e-05 0.000e+00 | 7.069e-03 0.000e+00 | 75.2003 | False
+  2  | 0.5843 0.4352  88.853  89.049 +0.1491 | 1.0483 | 3.879e-05 8.231e-10 | 2.780e-05 4.429e-03 | 114.8990 | False
+  3  | 0.2650 0.0692  92.597  93.360 +0.1959 | 0.9930 | 2.481e-05 7.177e-06 | 5.928e-05 2.190e-09 | 1.8536 | False
+  4  | 0.6341 0.9721  98.738 100.688 -0.3380 | 1.5260 | 1.140e-03 0.000e+00 | 2.790e-03 0.000e+00 | 2.4482 | False
+  5  | 0.5987 0.5711  98.630 101.847 +0.0275 | 1.6680 | 2.114e-03 1.051e-14 | 2.455e-03 7.383e-09 | 1.1614 | False
+  6  | 0.5896 0.5657 100.914 101.918 +0.0238 | 1.6683 | 2.166e-03 3.269e-15 | 2.182e-03 1.587e-16 | 1.0075 | False
+  7  | 0.5943 0.5941 101.880 101.905 +0.0002 | 1.6673 | 2.178e-03 1.849e-33 | 2.182e-03 0.000e+00 | 1.0015 | False
+supply at head 4.3572e-03 m3/s
+
+(b) residual along the Newton direction p (max|p| 5.070e-02 m): t | max|res(x+tp)| | max|res(x+tp) - (1-t) res(x)| (zero for an exact Jacobian and a linear system) | row of that max | that / (t max|J p|)
+1e-09 | 1.626968e-03 | 4.035e-11 | T1 | 2.480e+01
+1e-08 | 1.626968e-03 | 4.030e-10 | T1 | 2.477e+01
+1e-07 | 1.626972e-03 | 4.028e-09 | T1 | 2.476e+01
+1e-06 | 1.627006e-03 | 4.029e-08 | T1 | 2.476e+01
+1e-05 | 1.627354e-03 | 4.029e-07 | T1 | 2.476e+01
+1e-04 | 1.630834e-03 | 4.029e-06 | T1 | 2.476e+01
+1e-03 | 1.665624e-03 | 4.028e-05 | T2 | 2.476e+01
+1e-02 | 2.013313e-03 | 4.026e-04 | T2 | 2.475e+01
+1e-01 | 5.469065e-03 | 4.005e-03 | T2 | 2.462e+01
+1e+00 | 3.803824e-02 | 3.804e-02 | T2 | 2.338e+01
+
+(c) Jacobian against central differences, columns of cells 0..7 (z_t, z_f, h): step eps [m] | max|J - D| over those columns | its row, column | J there | D there | max|J| of those columns
+1e-04 | 2.889e+04 | row T1, col zt0 | 2.9548e+04 | 6.5276e+02 | 2.955e+04
+1e-05 | 2.470e+04 | row T1, col zt0 | 2.9548e+04 | 4.8459e+03 | 2.955e+04
+1e-06 | 6.368e+03 | row T2, col zt0 | -2.9548e+04 | -2.3180e+04 | 2.955e+04
+1e-07 | 1.207e+04 | row T1, col zt0 | 2.9548e+04 | 4.1622e+04 | 2.955e+04
+1e-08 | 2.954e+04 | row T1, col zt0 | 2.9548e+04 | 7.4738e+00 | 2.955e+04
+
+worst 6 entries at eps 1e-6: row, col | J | central | forward | backward
+row T2, col zt0 | -2.95476e+04 | -2.31800e+04 | -2.92205e+00 | -4.63570e+04
+row T2, col zf0 | 2.95476e+04 | 2.31800e+04 | 4.63570e+04 | 2.92205e+00
+row T1, col zt0 | 2.95476e+04 | 2.31801e+04 | 2.92206e+00 | 4.63573e+04
+row T1, col zf0 | -2.95476e+04 | -2.31801e+04 | -4.63573e+04 | -2.92206e+00
+row G0, col zt0 | 1.17075e+02 | 8.17293e+01 | 4.63818e+01 | 1.17077e+02
+row G0, col zf0 | -1.16075e+02 | -8.07293e+01 | -1.16077e+02 | -4.53818e+01
+
+condition number (2-norm) of J: 2.465e+11

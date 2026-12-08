@@ -1,0 +1,46 @@
+The candidate laws of laws.py side by side, computed (the agents' tables were
+by hand). Columns: Shields stress over the threshold 0.0495; then for each law
+q* and, in brackets, W* = q* / tau***1.5.
+Also: the closed form of the gamma average against direct quadrature; the join of
+each tail; the reference Shields stress of each law (where W* = 0.002); the
+high-stress limit of the gamma average over Wong and Parker.
+Run: python forms.py
+  tau*/c                   hard                tail7.5               tail14.2              gamma7.49              gamma3.69              smooth0.1             parker1990          wilcock_crowe
+   0.300  0.000e+00 [0.000e+00]  1.492e-08 [8.244e-06]  1.917e-12 [1.059e-09]  8.467e-09 [4.679e-06]  2.148e-06 [1.187e-03]  9.261e-06 [5.118e-03]  5.070e-12 [2.802e-09]  4.724e-09 [2.610e-06]
+   0.467  0.000e+00 [0.000e+00]  8.007e-07 [2.278e-04]  1.995e-09 [5.677e-07]  1.050e-05 [2.987e-03]  1.350e-04 [3.840e-02]  1.386e-05 [3.944e-03]  5.278e-09 [1.502e-06]  2.535e-07 [7.214e-05]
+   0.600  0.000e+00 [0.000e+00]  7.638e-06 [1.492e-03]  1.020e-07 [1.993e-05]  1.458e-04 [2.848e-02]  7.061e-04 [1.380e-01]  2.111e-05 [4.125e-03]  2.699e-07 [5.273e-05]  2.419e-06 [4.725e-04]
+   0.800  0.000e+00 [0.000e+00]  1.017e-04 [1.291e-02]  9.337e-06 [1.185e-03]  1.286e-03 [1.632e-01]  3.097e-03 [3.930e-01]  5.607e-05 [7.115e-03]  2.466e-05 [3.130e-03]  3.221e-05 [4.088e-03]
+   0.900  0.000e+00 [0.000e+00]  2.936e-04 [3.123e-02]  5.934e-05 [6.310e-03]  2.581e-03 [2.745e-01]  5.134e-03 [5.460e-01]  1.303e-04 [1.386e-02]  1.467e-04 [1.561e-02]  9.298e-05 [9.888e-03]
+   1.000  0.000e+00 [0.000e+00]  7.579e-04 [6.882e-02]  3.102e-04 [2.817e-02]  4.464e-03 [4.053e-01]  7.757e-03 [7.043e-01]  4.888e-04 [4.439e-02]  6.316e-04 [5.735e-02]  2.395e-04 [2.175e-02]
+   1.100  1.383e-03 [1.088e-01]  1.787e-03 [1.407e-01]  1.385e-03 [1.090e-01]  6.955e-03 [5.474e-01]  1.095e-02 [8.621e-01]  1.834e-03 [1.443e-01]  1.973e-03 [1.553e-01]  5.169e-04 [4.068e-02]
+   1.200  3.911e-03 [2.701e-01]  3.911e-03 [2.701e-01]  3.911e-03 [2.701e-01]  1.005e-02 [6.939e-01]  1.470e-02 [1.016e+00]  4.262e-03 [2.944e-01]  4.488e-03 [3.100e-01]  9.547e-04 [6.595e-02]
+   1.500  1.546e-02 [7.640e-01]  1.546e-02 [7.640e-01]  1.546e-02 [7.640e-01]  2.261e-02 [1.118e+00]  2.900e-02 [1.433e+00]  1.569e-02 [7.754e-01]  1.728e-02 [8.542e-01]  3.534e-03 [1.747e-01]
+   2.000  4.372e-02 [1.404e+00]  4.372e-02 [1.404e+00]  4.372e-02 [1.404e+00]  5.265e-02 [1.690e+00]  6.151e-02 [1.975e+00]  4.389e-02 [1.409e+00]  6.026e-02 [1.934e+00]  1.336e-02 [4.289e-01]
+   4.000  2.272e-01 [2.579e+00]  2.272e-01 [2.579e+00]  2.272e-01 [2.579e+00]  2.471e-01 [2.805e+00]  2.672e-01 [3.033e+00]  2.273e-01 [2.580e+00]  4.638e-01 [5.264e+00]  1.423e-01 [1.615e+00]
+
+0.467 is the sheet over the filled valley of the gravel test river; 1.2 is the self-formed channel.
+
+closed form of the gamma average against quadrature (shape, tau*/c, closed, quadrature):
+   3.69  0.467 1.3495399098e-04 1.3495399098e-04
+   3.69  1.000 7.7565738777e-03 7.7565738777e-03
+   3.69  2.000 6.1505765356e-02 6.1505765356e-02
+   7.49  0.467 1.0496974947e-05 1.0496974942e-05
+   7.49  1.000 4.4638147818e-03 4.4638147818e-03
+   7.49  2.000 5.2645731343e-02 5.2645731343e-02
+
+join of each tail (exponent m on W*): tau*_j / tau*_c, q*_j, W*_j; value of the tail at the threshold as W*
+  m   7.5: 1.2000, 3.9106e-03, 0.2701; 0.0688
+  m  14.2: 1.1056, 1.5011e-03, 0.1172; 0.0282
+
+reference Shields stress (W* = 0.002) of each law, and over the threshold 0.0495:
+  tail7.5    0.0309  0.624
+  tail14.2   0.0411  0.830
+  gamma7.49  0.0223  0.450
+  gamma3.69  0.0157  0.316
+  smooth0.1  W* stays above 0.002 down to tau* = 1e-4
+  parker1990 0.0384  0.775
+  wilcock_crowe 0.0360  0.727
+
+gamma average over Wong and Parker at the same mean stress:
+  shape 3.69: at 1.2 x threshold 3.760, at 2 x 1.407, at 4 x 1.176, at 20 x 1.108; limit Gamma(a + 1.5) / (Gamma(a) a**1.5) = 1.0978
+  shape 7.49: at 1.2 x threshold 2.569, at 2 x 1.204, at 4 x 1.088, at 20 x 1.054; limit Gamma(a + 1.5) / (Gamma(a) a**1.5) = 1.0491

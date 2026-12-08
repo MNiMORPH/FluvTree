@@ -1,0 +1,95 @@
+
+A5. The two-range offset: in a section with two ranges of depth with n < mu
+(a channel with a floodplain: below critical depth in bank, and just above the
+banks), flow lying in the range between them has E lowered by a constant D,
+the integral of max(mu - n, 0) over the upper range. Where the section changes
+along the reach, D changes from node to node and does not cancel in the
+energy equation between two nodes. Measured here on a FIXED bed (the flow
+alone; a mobile bed changes the section in the same way, through the bank
+height and the width).
+
+Base case (docs/analysis-two-bands/repro_middle_band.py, built as
+tests/mixed_regime_cases.py builds cases): 20-km reach, bed slope of in-bank
+Froude 0.9 (normal depth 1.073 hc = 0.501 m), channel b 100 m, Q 100 m3/s
+(hc 0.4672 m), GravelClosure D 30 mm in channel and floodplain, divided
+channel, water level at base level 1.05 hc. Variants, each linear in x from
+the head to base level:
+  uniform     H 1.2 hc, B 5000 m (the reach of after_fix.py: D the same at
+              every node)
+  H-falls     bank height 1.25 hc at the head to 1.15 hc at base level, B 5000 m
+  H-rises     1.15 hc to 1.25 hc
+  B-narrows   H 1.2 hc, valley 5000 m to 3000 m
+  H-step      bank height 1.25 hc above x = 10 km, 1.15 hc below (a step
+              over 1 mm)
+  B-step      H 1.2 hc, valley 5000 m above x = 10 km, 3000 m below
+  b-step      H 1.2 hc, B 5000 m, channel 100 m above 10 km, 97 m below
+(a channel narrowing along the whole reach to 90 m has no reference: its
+standard step meets dE/dh <= 0.)
+Solves: `_flow_only(tol=1e-9, max_iter=200)` from the solver's starting
+depths, nodes DX = 10 and 100 m apart, `_outlet_fit = True` (the fixed-bed
+setting of tests/test_fixed_channel_flow.py), under
+  floor+fit  `_energy_floor` 0.1, `_friction_fit` 10/3
+  fit        `_friction_fit` 10/3 alone
+  anchored   floor+fit with the floor's offset anchored at the bank height
+             (anchor.py here: a trial, not in the solver), when ANCHOR=1
+  last       floor+fit with the offset zero at the depth of the solve before,
+             or at the top of its range where that depth lies in one
+             (`_floor_anchor_rule = "last"`), when ANCHOR=last
+Reference: docs/analysis-two-bands/gvf_check.ref_profile, the standard step
+from base level upstream on 1-m nodes (the trapezoid rule, the mixed-regime
+suite's section; not an outside model); dE/dh > 0 at every reference depth.
+Columns:
+  conv      converged
+  dh_fl     largest |h(floor+fit) - h(fit)| over the nodes [m], and x of it
+  err       largest |h - h_ref| / h_ref over the nodes
+  err_m     the same in meters (largest |h - h_ref|)
+  at        x [m] of that node
+  D_range   least and greatest D of the floor (`_floor_drop`) at the
+            floor+fit depths over the nodes [m]
+  mid       nodes whose floor+fit depth lies between the two ranges (raw
+            n > mu with a range of n < mu above it: D > 0 and not under)
+Run: PYTHONPATH=src:tests:docs/analysis-two-bands:docs/analysis-floor-mobile-bed [ANCHOR=1] python docs/analysis-floor-mobile-bed/two_range_offset.py
+
+variant       dx setting    conv     dh_fl      at       err     err_m      at               D_range       mid
+uniform       10 fit        True  0.00e+00       0    0.0055    0.0028   19990                                
+uniform       10 floor+fit  True  6.27e-14    6060    0.0055    0.0028   19990     0.09075   0.09075 2000/2000
+uniform       10 last       True  0.00e+00       0    0.0055    0.0028   19990     0.09075   0.09075 2000/2000
+uniform      100 fit        True  0.00e+00       0    0.0033    0.0017   19900                                
+uniform      100 floor+fit  True  1.15e-14     600    0.0033    0.0017   19900     0.01442   0.01442  200/200 
+uniform      100 last       True  0.00e+00       0    0.0033    0.0017   19900     0.01442   0.01442  200/200 
+H-falls       10 fit        True  0.00e+00       0    0.0054    0.0027   19990                                
+H-falls       10 floor+fit  True  2.89e-05   19980    0.0054    0.0027   19990     0.07817   0.10497 2000/2000
+H-falls       10 last       True  0.00e+00       0    0.0054    0.0027   19990     0.07817   0.10497 2000/2000
+H-falls      100 fit        True  0.00e+00       0    0.0032    0.0016   19900                                
+H-falls      100 floor+fit  True  1.69e-05   19800    0.0032    0.0016   19900     0.00582   0.02056  200/200 
+H-falls      100 last       True  0.00e+00       0    0.0032    0.0016   19900     0.00582   0.02056  200/200 
+H-rises       10 fit        True  0.00e+00       0    0.0056    0.0028   19990                                
+H-rises       10 floor+fit  True  2.49e-05       0    0.0056    0.0028   19990     0.07818   0.10499 2000/2000
+H-rises       10 last       True  0.00e+00       0    0.0056    0.0028   19990     0.07818   0.10499 2000/2000
+H-rises      100 fit        True  0.00e+00       0    0.0035    0.0018   19900                                
+H-rises      100 floor+fit  True  1.50e-05    2100    0.0035    0.0018   19900     0.00573   0.02052  200/200 
+H-rises      100 last       True  0.00e+00       0    0.0035    0.0018   19900     0.00573   0.02052  200/200 
+B-narrows     10 fit        True  0.00e+00       0    0.0055    0.0028   19990                                
+B-narrows     10 floor+fit  True  2.28e-05   19980    0.0055    0.0028   19990     0.07385   0.09075 2000/2000
+B-narrows     10 last       True  0.00e+00       0    0.0055    0.0028   19990     0.07385   0.09075 2000/2000
+B-narrows    100 fit        True  0.00e+00       0    0.0033    0.0017   19900                                
+B-narrows    100 floor+fit  True  1.07e-05   19800    0.0033    0.0017   19900     0.00471   0.01442  200/200 
+B-narrows    100 last       True  0.00e+00       0    0.0033    0.0017   19900     0.00471   0.01442  200/200 
+H-step        10 fit        True  0.00e+00       0    0.0055    0.0028   19990                                
+H-step        10 floor+fit  True  5.17e-02   10000    0.1032    0.0517   10000     0.07817   0.10499 1999/2000
+H-step        10 last       True  7.66e-10    9950    0.0055    0.0028   19990     0.07817   0.10499 2000/2000
+H-step       100 fit        True  0.00e+00       0    0.0033    0.0017   19900                                
+H-step       100 floor+fit  True  2.84e-03   10000    0.0057    0.0028   10000     0.00573   0.02056  200/200 
+H-step       100 last       True  0.00e+00       0    0.0033    0.0017   19900     0.00573   0.02056  200/200 
+B-step        10 fit        True  0.00e+00       0    0.0055    0.0028   19990                                
+B-step        10 floor+fit  True  3.07e-02   10000    0.0613    0.0307   10000     0.07383   0.09075 2000/2000
+B-step        10 last       True  0.00e+00       0    0.0055    0.0028   19990     0.07383   0.09075 2000/2000
+B-step       100 fit        True  0.00e+00       0    0.0033    0.0017   19900                                
+B-step       100 floor+fit  True  1.86e-03   10000    0.0037    0.0019   10000     0.00466   0.01442  200/200 
+B-step       100 last       True  0.00e+00       0    0.0033    0.0017   19900     0.00466   0.01442  200/200 
+b-step        10 fit        True  0.00e+00       0    0.0355    0.0194   10000                                
+b-step        10 floor+fit  True  1.74e-02   10000    0.0673    0.0368   10000     0.09075   0.10039 2000/2000
+b-step        10 last       True  0.00e+00       0    0.0355    0.0194   10000     0.09075   0.10039 2000/2000
+b-step       100 fit        True  0.00e+00       0    0.0782    0.0427   10000                                
+b-step       100 floor+fit  True  3.25e-05   10000    0.0782    0.0428   10000     0.01442   0.01459  200/200 
+b-step       100 last       True  0.00e+00       0    0.0782    0.0427   10000     0.01442   0.01459  200/200 

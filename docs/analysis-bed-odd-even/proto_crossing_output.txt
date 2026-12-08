@@ -1,0 +1,24 @@
+Prototype (no change to src): a part of the march is refused, and halved as a part that did not
+converge, where it moves the water at any node across that node's bank top by more than `delta`:
+the depth over the banks y = h - H changing sign from the part's start to its end with
+max(|y_start|, |y_end|) > delta. The light Y's one 0.1-yr step against 0.1 yr in 200 steps.
+Run: python proto_crossing.py
+
+divided fit None  delta None  N   1 (  5 parts) dz_t 4-9 [-0.016   0.3557 -0.1346  0.0732  0.2704  0.18  ] oe -0.0675
+divided fit None  delta None  N 200 (200 parts) dz_t 4-9 [-0.0145  0.0831  0.0902  0.0557  0.3355  0.2638] oe +0.0393
+divided fit None  delta 0.01  N   1 (  3 parts) dz_t 4-9 [-0.0127  0.3002 -0.0993  0.0491  0.1339 -0.0039] oe -0.0489
+divided fit None  delta 0.01  N 200 (200 parts) dz_t 4-9 [-0.0145  0.0831  0.0902  0.0557  0.3355  0.2638] oe +0.0393
+divided fit None  delta 0.003 N   1 ( 19 parts) dz_t 4-9 [-0.0161  0.1433  0.0097  0.177   0.2998 -0.0418] oe +0.0310
+divided fit None  delta 0.003 N 200 (209 parts) dz_t 4-9 [-0.0145  0.083   0.0902  0.0556  0.3355  0.2638] oe +0.0393
+divided fit 10/3  delta None  N   1 (  4 parts) dz_t 4-9 [-0.0166  0.2362 -0.0556  0.2413 -0.0577  0.3836] oe -0.1719
+divided fit 10/3  delta None  N 200 (200 parts) dz_t 4-9 [-0.0154  0.0088  0.0676  0.2247  0.2341  0.3669] oe -0.0247
+divided fit 10/3  delta 0.01  N   1 (  7 parts) dz_t 4-9 [-0.0165  0.1677 -0.0098  0.2572  0.0236  0.383 ] oe -0.1312
+divided fit 10/3  delta 0.01  N 200 (200 parts) dz_t 4-9 [-0.0154  0.0088  0.0676  0.2247  0.2341  0.3669] oe -0.0247
+divided fit 10/3  delta 0.003 N   1 ( 10 parts) dz_t 4-9 [-0.0159  0.0999  0.1137  0.1695 -0.0209  0.3956] oe -0.0876
+divided fit 10/3  delta 0.003 N 200 (209 parts) dz_t 4-9 [-0.0154  0.0087  0.0675  0.2246  0.2341  0.3669] oe -0.0246
+two     fit 10/3  delta None  N   1 (  4 parts) dz_t 4-9 [-0.0158  0.3506 -0.1673  0.0945  0.0926  0.364 ] oe -0.1535
+two     fit 10/3  delta None  N 200 (200 parts) dz_t 4-9 [-0.0137  0.0867  0.1028  0.1992  0.18    0.3007] oe -0.0271
+two     fit 10/3  delta 0.01  N   1 (  9 parts) dz_t 4-9 [-0.0147  0.1924 -0.0222  0.291  -0.0519  0.3729] oe -0.1612
+two     fit 10/3  delta 0.01  N 200 (200 parts) dz_t 4-9 [-0.0137  0.0867  0.1028  0.1992  0.18    0.3007] oe -0.0271
+two     fit 10/3  delta 0.003 N   1 ( 13 parts) dz_t 4-9 [-0.0145  0.1663  0.0042  0.2711 -0.0552  0.3778] oe -0.1486
+two     fit 10/3  delta 0.003 N 200 (209 parts) dz_t 4-9 [-0.0137  0.087   0.1028  0.199   0.1796  0.3006] oe -0.0272

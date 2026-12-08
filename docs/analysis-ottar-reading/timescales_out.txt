@@ -1,0 +1,250 @@
+ottar module: /home/awickert/models/OTTAR/ottar/__init__.py
+
+====================================================================================================
+Minnesota River near Jordan -- /home/awickert/Dropbox/Papers/Submitted/ChannelWidth/Wickert2026-OTTAR-data-examples/Minnesota/run.197
+  Dakota params.in: {'b0': 69.22624903489081, 'tau_crit': 4.985300634417054, 'log__k_d': -1.996909237792599, 'log__k_E': -4.436055670333691, 'log__f_stickiness': -9.99993266947222, 'log__k_n_noncohesive': -6.410831039640099}
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': None}
+Width [m]
+  inputs: S=0.0001, h_banks=5.8 m, D=0.00025 m, tau_crit(cohesive)=4.985300634417054 Pa, tau_crit_sed=0.20024668125000003 Pa, k_d=0.010071421271819793, k_E=3.663906056084172e-05, f_stickiness=1.0001550462880048e-10, k_n_noncohesive=3.8830140356335686e-07, epsilon=0.2, porosity=0.35, n_ch=0.034, k_fp=138.0, P_fp=1.62, use_Rh=True
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+  hydrograph: 1934-10-01 to 2021-07-23 = 86.81 yr, 31647 records; Q mean=149.6, median=63.43, 99th pct=1068, max=3171 m3/s
+  width: b0=69.23, final=127.56, time-mean=92.75, min=69.23, max=127.56 m
+  gross widening total=58.334 m (0.672 m/yr); gross narrowing total=0.000 m (2.614e-06 m/yr) of which bed load 0.000 m, suspended 0.000 m
+  fraction of time steps with widening>0: 0.0634; with bed-load narrowing>0: 1.0000; with suspended narrowing>0: 1.0000
+  of widening steps, fraction limited by cohesive law: 0.000; mean widening rate while widening: 10.62 m/yr (daily steps assumed 86400 s)
+  HYDROGRAPH-AVERAGED TURNOVER TIMES: mean b / mean gross narrowing rate = 3.548e+07 yr; mean b / mean gross widening rate = 138 yr; ratio (widening time / narrowing time) = 3.89e-06
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': None}
+Width [m]
+  reference discharges (my choice): hydrograph mean; hydrograph 99th percentile; in-channel bankfull Q at b0 = 294.5 m3/s
+  [mean Q] Q=149.6 m3/s: no sign change of F on [0.05,100000.0] m (F(lo)=-8.36e-14, F(hi)=-1.08e-23); no unique b_eq
+  [Q99] Q=1068 m3/s  b_eq=193.7 m  b_thr=193.7 m  h=6.1 m (h_banks=5.8)  tau_bank=4.985 Pa  widening control=cohesive (tau_c=4.985 Pa; tau_bank/tau_c=1.0000)
+      at b_eq: W=N=2.76e-06 m/yr; bed-load share of N=0.999; T_lin=0.004179 yr; T_w_lin=0.004179 yr; T_n_turn=b_eq/N=4.819e+07 yr
+      at 2 b_eq: N=3.214e-06 m/yr (bed-load share 1), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=8.227 yr = 3005 d; t_narrow(2->1.05 b_eq)=5.225e+07 yr; ratio t_narrow/t_widen=6.351e+06
+  [Q_bankfull(b0)] Q=294.5 m3/s: no sign change of F on [0.05,100000.0] m (F(lo)=-1.06e-13, F(hi)=-4.05e-23); no unique b_eq
+
+====================================================================================================
+Cannon River at Welch -- /home/awickert/Dropbox/Papers/Submitted/ChannelWidth/Wickert2026-OTTAR-data-examples/Cannon/run.360
+  Dakota params.in: {'b0': 40.72134632303231, 'tau_crit': 13.73218026260041, 'log__k_d': -2.0, 'log__k_E': -2.983224806420937, 'log__f_stickiness': -1.491649367642277, 'log__k_n_noncohesive': -3.491675593975866}
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': 'SD [m]'}
+Width [m]
+  inputs: S=0.0009, h_banks=2.1 m, D=0.0096 m, tau_crit(cohesive)=13.73218026260041 Pa, tau_crit_sed=7.6894725600000005 Pa, k_d=0.01, k_E=0.0010393820051015645, f_stickiness=0.0322367040616818, k_n_noncohesive=0.00032234757398616557, epsilon=0.2, porosity=0.35, n_ch=0.025, k_fp=39.7, P_fp=1.6666666666666667, use_Rh=True
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+  hydrograph: 1991-10-01 to 2019-08-19 = 27.88 yr, 10185 records; Q mean=30.15, median=18.12, 99th pct=184.6, max=569.2 m3/s
+  width: b0=40.72, final=56.45, time-mean=49.08, min=39.55, max=56.90 m
+  gross widening total=39.483 m (1.416 m/yr); gross narrowing total=23.763 m (0.8523 m/yr) of which bed load 0.501 m, suspended 23.261 m
+  fraction of time steps with widening>0: 0.0170; with bed-load narrowing>0: 0.1872; with suspended narrowing>0: 1.0000
+  of widening steps, fraction limited by cohesive law: 0.000; mean widening rate while widening: 83.36 m/yr (daily steps assumed 86400 s)
+  HYDROGRAPH-AVERAGED TURNOVER TIMES: mean b / mean gross narrowing rate = 57.59 yr; mean b / mean gross widening rate = 34.66 yr; ratio (widening time / narrowing time) = 0.6018
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': 'SD [m]'}
+Width [m]
+  reference discharges (my choice): hydrograph mean; hydrograph 99th percentile; in-channel bankfull Q at b0 = 142.9 m3/s
+  [mean Q] Q=30.15 m3/s: no sign change of F on [0.05,100000.0] m (F(lo)=-2.77e-07, F(hi)=-3.83e-15); no unique b_eq
+  [Q99] Q=184.6 m3/s  b_eq=60.1 m  b_thr=60.1 m  h=1.867 m (h_banks=2.1)  tau_bank=13.73 Pa  widening control=cohesive (tau_c=13.73 Pa; tau_bank/tau_c=1.0000)
+      at b_eq: W=N=9.866 m/yr; bed-load share of N=0.0254; T_lin=0.0002523 yr; T_w_lin=0.0002522 yr; T_n_turn=b_eq/N=6.091 yr
+      at 2 b_eq: N=2.242 m/yr (bed-load share 0.0278), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.4191 yr = 153.1 d; t_narrow(2->1.05 b_eq)=14.97 yr; ratio t_narrow/t_widen=35.71
+  [Q_bankfull(b0)] Q=142.9 m3/s  b_eq=47.69 m  b_thr=47.69 m  h=1.867 m (h_banks=2.1)  tau_bank=13.73 Pa  widening control=cohesive (tau_c=13.73 Pa; tau_bank/tau_c=1.0000)
+      at b_eq: W=N=9.866 m/yr; bed-load share of N=0.0254; T_lin=0.0002002 yr; T_w_lin=0.0002002 yr; T_n_turn=b_eq/N=4.834 yr
+      at 2 b_eq: N=2.167 m/yr (bed-load share 0.0276), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.33 yr = 120.5 d; t_narrow(2->1.05 b_eq)=12.19 yr; ratio t_narrow/t_widen=36.94
+
+====================================================================================================
+Green River at Fort Bottom -- /home/awickert/Dropbox/Papers/Submitted/ChannelWidth/Wickert2026-OTTAR-data-examples/Green/run.181
+  Dakota params.in: {'b0': 147.6903945664167, 'tau_crit': 3.010899941234844, 'log__k_d': -0.05916528552118689, 'log__k_E': -4.133770970162931, 'log__f_stickiness': -2.552604487298793, 'log__k_n_noncohesive': -0.9157258237782179}
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': 'SD [m]'}
+Width [m]
+  inputs: S=0.0002, h_banks=2.3 m, D=0.0003 m, tau_crit(cohesive)=3.010899941234844 Pa, tau_crit_sed=0.24029601750000001 Pa, k_d=0.8726391926871567, k_E=7.349013240520005e-05, f_stickiness=0.0028015315175986526, k_n_noncohesive=0.12141551217856478, epsilon=0.2, porosity=0.35, n_ch=0.024, k_fp=26.4, P_fp=1.94, use_Rh=True
+  hydrograph: 1939-01-01 to 2024-01-14 = 85.03 yr, 31060 records; Q mean=154, median=94.3, 99th pct=792.9, max=1337 m3/s
+  width: b0=147.69, final=119.91, time-mean=137.91, min=118.14, max=152.56 m
+  gross widening total=227.345 m (2.674 m/yr); gross narrowing total=255.125 m (3 m/yr) of which bed load 253.732 m, suspended 1.393 m
+  fraction of time steps with widening>0: 0.1822; with bed-load narrowing>0: 1.0000; with suspended narrowing>0: 1.0000
+  of widening steps, fraction limited by cohesive law: 0.000; mean widening rate while widening: 14.68 m/yr (daily steps assumed 86400 s)
+  HYDROGRAPH-AVERAGED TURNOVER TIMES: mean b / mean gross narrowing rate = 45.97 yr; mean b / mean gross widening rate = 51.58 yr; ratio (widening time / narrowing time) = 1.122
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': 'SD [m]'}
+Width [m]
+  reference discharges (my choice): hydrograph mean; hydrograph 99th percentile; in-channel bankfull Q at b0 = 331.4 m3/s
+  [mean Q] Q=154 m3/s  b_eq=100.2 m  b_thr=100.2 m  h=1.842 m (h_banks=2.3)  tau_bank=3.011 Pa  widening control=cohesive (tau_c=3.011 Pa; tau_bank/tau_c=1.0000)
+      at b_eq: W=N=2.978 m/yr; bed-load share of N=0.992; T_lin=0.002547 yr; T_w_lin=0.002547 yr; T_n_turn=b_eq/N=33.66 yr
+      at 2 b_eq: N=2.375 m/yr (bed-load share 0.998), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=5.448 yr = 1990 d; t_narrow(2->1.05 b_eq)=36.62 yr; ratio t_narrow/t_widen=6.722
+  [Q99] Q=792.9 m3/s  b_eq=492.2 m  b_thr=492.2 m  h=1.842 m (h_banks=2.3)  tau_bank=3.011 Pa  widening control=cohesive (tau_c=3.011 Pa; tau_bank/tau_c=1.0000)
+      at b_eq: W=N=2.978 m/yr; bed-load share of N=0.992; T_lin=0.01251 yr; T_w_lin=0.01251 yr; T_n_turn=b_eq/N=165.3 yr
+      at 2 b_eq: N=2.399 m/yr (bed-load share 0.997), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=27.56 yr = 1.007e+04 d; t_narrow(2->1.05 b_eq)=178.6 yr; ratio t_narrow/t_widen=6.481
+  [Q_bankfull(b0)] Q=331.4 m3/s  b_eq=209.2 m  b_thr=209.2 m  h=1.842 m (h_banks=2.3)  tau_bank=3.011 Pa  widening control=cohesive (tau_c=3.011 Pa; tau_bank/tau_c=1.0000)
+      at b_eq: W=N=2.978 m/yr; bed-load share of N=0.992; T_lin=0.005315 yr; T_w_lin=0.005314 yr; T_n_turn=b_eq/N=70.24 yr
+      at 2 b_eq: N=2.391 m/yr (bed-load share 0.997), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=11.59 yr = 4232 d; t_narrow(2->1.05 b_eq)=76.08 yr; ratio t_narrow/t_widen=6.567
+
+====================================================================================================
+Diamond Fork above Motherlode -- /home/awickert/Dropbox/Papers/Submitted/ChannelWidth/Wickert2026-OTTAR-data-examples/DiamondFork/run.1164
+  Dakota params.in: {'b0': 37.118473519825, 'tau_crit': 1.02880658436214, 'log__k_d': -0.8861454046639232, 'log__k_E': -2.468979975576492, 'log__f_stickiness': -1.848688425791047, 'log__k_n_noncohesive': -2.399201930191227}
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': 'SD [m]'}
+Width [m]
+  inputs: S=0.004, h_banks=0.55 m, D=0.027 m, tau_crit(cohesive)=1.02880658436214 Pa, tau_crit_sed=21.626641575 Pa, k_d=0.1299734345525788, k_E=0.0033964093237279936, f_stickiness=0.014168098718498069, k_n_noncohesive=0.003988394142914368, epsilon=0.2, porosity=0.35, n_ch=0.034, k_fp=22.3, P_fp=1.6666666666666667, use_Rh=True
+Note: No water in channel.
+Note: No water in channel.
+Note: No water in channel.
+  hydrograph: 1989-02-18 to 2026-01-14 = 36.90 yr, 13479 records; Q mean=3.449, median=2.139, 99th pct=16.12, max=34.62 m3/s
+  width: b0=37.12, final=12.38, time-mean=18.59, min=5.43, max=37.12 m
+  gross widening total=33.069 m (0.8961 m/yr); gross narrowing total=57.812 m (1.567 m/yr) of which bed load 9.307 m, suspended 48.505 m
+  fraction of time steps with widening>0: 0.0107; with bed-load narrowing>0: 0.0265; with suspended narrowing>0: 1.0000
+  of widening steps, fraction limited by cohesive law: 0.000; mean widening rate while widening: 83.88 m/yr (daily steps assumed 86400 s)
+  HYDROGRAPH-AVERAGED TURNOVER TIMES: mean b / mean gross narrowing rate = 11.87 yr; mean b / mean gross widening rate = 20.75 yr; ratio (widening time / narrowing time) = 1.748
+{'filename': '', 'datetime_column_name': 'Year', 'width_column_name': 'Width [m]', 'widtherror_column_name': 'SD [m]'}
+Width [m]
+  reference discharges (my choice): hydrograph mean; hydrograph 99th percentile; in-channel bankfull Q at b0 = 24.28 m3/s
+  [mean Q] Q=3.449 m3/s  b_eq=3.977 m  b_thr=4.662 m  h=0.7024 m (h_banks=0.55)  tau_bank=22.96 Pa  widening control=noncohesive (tau_c=21.63 Pa; tau_bank/tau_c=1.0616)
+      at b_eq: W=N=23.04 m/yr; bed-load share of N=0.454; T_lin=0.03589 yr; T_w_lin=0.02958 yr; T_n_turn=b_eq/N=0.1726 yr
+      at 2 b_eq: N=5.098 m/yr (bed-load share 0), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.08345 yr = 30.48 d; t_narrow(2->1.05 b_eq)=0.4118 yr; ratio t_narrow/t_widen=4.935
+  [Q99] Q=16.12 m3/s  b_eq=16.78 m  b_thr=18.65 m  h=0.7024 m (h_banks=0.55)  tau_bank=22.96 Pa  widening control=noncohesive (tau_c=21.63 Pa; tau_bank/tau_c=1.0616)
+      at b_eq: W=N=23.04 m/yr; bed-load share of N=0.454; T_lin=0.09228 yr; T_w_lin=0.07606 yr; T_n_turn=b_eq/N=0.7285 yr
+      at 2 b_eq: N=4.735 m/yr (bed-load share 0), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.1897 yr = 69.27 d; t_narrow(2->1.05 b_eq)=1.953 yr; ratio t_narrow/t_widen=10.3
+  [Q_bankfull(b0)] Q=24.28 m3/s  b_eq=24.76 m  b_thr=27.44 m  h=0.7024 m (h_banks=0.55)  tau_bank=22.96 Pa  widening control=noncohesive (tau_c=21.63 Pa; tau_bank/tau_c=1.0616)
+      at b_eq: W=N=23.04 m/yr; bed-load share of N=0.454; T_lin=0.1318 yr; T_w_lin=0.1086 yr; T_n_turn=b_eq/N=1.075 yr
+      at 2 b_eq: N=4.796 m/yr (bed-load share 0), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.2663 yr = 97.25 d; t_narrow(2->1.05 b_eq)=2.872 yr; ratio t_narrow/t_widen=10.79
+
+====================================================================================================
+Schematic gravel example: manuscript Fig. "Width_Feedbacks_Response_Equilibrium" (Wickert2026-OTTAR-plots/gravel_2x_equilibrium_202212__with_cohesion.py)
+  inputs: S=0.01, h_banks=1.0 m, D=0.06 m, tau_crit(cohesive)=5 Pa, tau_crit_sed=48.0592035 Pa, k_d=0.001, k_E=0.008, f_stickiness=0.005, k_n_noncohesive=0.005, epsilon=0.2, porosity=0.35, n_ch=0.025, k_fp=100, P_fp=1.75, use_Rh=True
+  [script Q] Q=12 m3/s  b_eq=8.397 m  b_thr=8.932 m  h=0.6187 m (h_banks=1.0)  tau_bank=50.57 Pa  widening control=noncohesive (tau_c=48.06 Pa; tau_bank/tau_c=1.0522)
+      at b_eq: W=N=42.35 m/yr; bed-load share of N=0.54; T_lin=0.01397 yr; T_w_lin=0.01121 yr; T_n_turn=b_eq/N=0.1983 yr
+      at 2 b_eq: N=3.715 m/yr (bed-load share 0), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.02089 yr = 7.631 d; t_narrow(2->1.05 b_eq)=1.157 yr; ratio t_narrow/t_widen=55.39
+      OTTAR get_equilibriumWidth-style Parker threshold width (code L320-324 formula): 9.875 m
+  [script Q] Q=20 m3/s  b_eq=12.96 m  b_thr=13.87 m  h=0.6187 m (h_banks=1.0)  tau_bank=50.57 Pa  widening control=noncohesive (tau_c=48.06 Pa; tau_bank/tau_c=1.0522)
+      at b_eq: W=N=42.35 m/yr; bed-load share of N=0.54; T_lin=0.02393 yr; T_w_lin=0.0192 yr; T_n_turn=b_eq/N=0.3059 yr
+      at 2 b_eq: N=4.124 m/yr (bed-load share 0), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.03725 yr = 13.6 d; t_narrow(2->1.05 b_eq)=1.628 yr; ratio t_narrow/t_widen=43.71
+      OTTAR get_equilibriumWidth-style Parker threshold width (code L320-324 formula): 16.46 m
+  [script Q] Q=10 m3/s  b_eq=7.239 m  b_thr=7.68 m  h=0.6187 m (h_banks=1.0)  tau_bank=50.57 Pa  widening control=noncohesive (tau_c=48.06 Pa; tau_bank/tau_c=1.0522)
+      at b_eq: W=N=42.35 m/yr; bed-load share of N=0.54; T_lin=0.01152 yr; T_w_lin=0.009243 yr; T_n_turn=b_eq/N=0.1709 yr
+      at 2 b_eq: N=3.547 m/yr (bed-load share 0), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=0.01697 yr = 6.197 d; t_narrow(2->1.05 b_eq)=1.039 yr; ratio t_narrow/t_widen=61.23
+      OTTAR get_equilibriumWidth-style Parker threshold width (code L320-324 formula): 8.229 m
+
+====================================================================================================
+Schematic sand example: ChannelWidth/sand_2x_equilibrium_2026.py
+  inputs: S=0.005, h_banks=1.0 m, D=0.001 m, tau_crit(cohesive)=8 Pa, tau_crit_sed=0.8009867250000001 Pa, k_d=2e-06, k_E=None, f_stickiness=1.05, k_n_noncohesive=0.002, epsilon=0.2, porosity=0.35, n_ch=0.03, k_fp=180, P_fp=1.5, use_Rh=True
+  [script Q] Q=12 m3/s: no sign change of F on [0.05,100000.0] m (F(lo)=-4.83e-06, F(hi)=-5.52e-13); no unique b_eq
+  [script Q] Q=20 m3/s: no sign change of F on [0.05,100000.0] m (F(lo)=-8.15e-06, F(hi)=-1.49e-12); no unique b_eq
+  [script Q] Q=10 m3/s: no sign change of F on [0.05,100000.0] m (F(lo)=-3.97e-06, F(hi)=-3.87e-13); no unique b_eq
+
+====================================================================================================
+OTTAR examples/MinnesotaJordan/config.yaml values (uncalibrated example), steady Q only
+  inputs: S=0.0001, h_banks=5.8 m, D=0.00025 m, tau_crit(cohesive)=5 Pa, tau_crit_sed=0.20024668125000003 Pa, k_d=2e-06, k_E=0.4, f_stickiness=0.01, k_n_noncohesive=2e-05, epsilon=0.2, porosity=0.35, n_ch=0.034, k_fp=138, P_fp=1.62, use_Rh=True
+  [Q chosen by me] Q=150 m3/s: no sign change of F on [0.05,100000.0] m (F(lo)=-7.54e-10, F(hi)=-1.09e-15); no unique b_eq
+  [Q chosen by me] Q=600 m3/s  b_eq=113.8 m  b_thr=113.9 m  h=6.121 m (h_banks=5.8)  tau_bank=5.003 Pa  widening control=cohesive (tau_c=5 Pa; tau_bank/tau_c=1.0005)
+      at b_eq: W=N=0.3324 m/yr; bed-load share of N=0.000623; T_lin=0.4152 yr; T_w_lin=0.4149 yr; T_n_turn=b_eq/N=342.3 yr
+      at 2 b_eq: N=0.08139 m/yr (bed-load share 0.00202), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=1.002 yr = 365.9 d; t_narrow(2->1.05 b_eq)=765.2 yr; ratio t_narrow/t_widen=763.8
+  [Q chosen by me] Q=1500 m3/s  b_eq=264.6 m  b_thr=264.8 m  h=6.121 m (h_banks=5.8)  tau_bank=5.003 Pa  widening control=cohesive (tau_c=5 Pa; tau_bank/tau_c=1.0005)
+      at b_eq: W=N=0.3324 m/yr; bed-load share of N=0.000623; T_lin=0.8008 yr; T_w_lin=0.8002 yr; T_n_turn=b_eq/N=795.9 yr
+      at 2 b_eq: N=0.08825 m/yr (bed-load share 0.00189), W=0 m/yr
+      t_widen(0.5->0.95 b_eq)=1.773 yr = 647.7 d; t_narrow(2->1.05 b_eq)=1690 yr; ratio t_narrow/t_widen=952.9
+
+====================================================================================================
+Noncohesive widening: code vs manuscript Eq. 12 (h<h_banks), D=0.027 m, k_E=1, tau*_bank - tau*_c = 0.01, h/h_banks=1
+  code t_flight (L433-435) = 4.2463 ; manuscript Delta t_m = 0.43299 s ; ratio = 9.807
+  one-bank erosion rate: code 0.00035216 m/s ; manuscript 0.0022449 m/s ; code/manuscript = 0.15687

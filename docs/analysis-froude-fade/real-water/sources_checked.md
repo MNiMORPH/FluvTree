@@ -1,0 +1,20 @@
+# Sources checked
+
+- /home/awickert/Dropbox/references: filename search for Hager, Castro-Orgaz, Chanson, Bos, Clemmens, Villemonte, Rouse, Rajaratnam, Peterka, Montes, Henderson, Chow, Chaudhry, Wahl, Replogle, weir, flume, jump, submerg, drown, overfall, brink, hydraul, critical, undular, crest, spillway, sill: NO open-channel hydraulics texts or papers found (only unrelated Hager geophysics, Wahl groundwater). Dead end.
+- ../literature/REPORT.md (previous h/(D S) search): unrelated to this question; used for format only.
+- /home/awickert/models/HEC-RAS/docs/HEC-RAS_5.0_Reference_Manual.txt grep submergence|villemonte|modular|drowned: hits at lines 8121-8147, 10851-10912, 11006-11066, 20158. READ. Fig. 5-8 rendered from PDF p. 180 and digitized.
+- /home/awickert/models/Delft3D: grep -ril villemonte|drowned|submerg over *.f90/*.tex/*.md. READ FLQHSW.f90 and FLSW.f90 (SOBEK simple weir) and dflowfm .../compute/enloss.f90 (Villemonte/Sieben fixed weir). No .tex manuals with drowned-weir text found in the repo (dead end for docs). Not read: universal_weir.f90, general_structure.f90 (general structure: free/drowned switch formulation; time).
+- WebSearch "Bos 1989 Discharge Measurement Structures ILRI Publication 20 pdf": edepot.wur.nl/333324 (downloaded, 475 pp., READ), also repository.tudelft.nl and wolkersdorfer.info copies (not needed).
+- Bos 1989: grep modular limit / drowned flow reduction / Villemonte (no Villemonte in Bos). Rendered PDF pp. 137 (Fig. 4.2) and 154 (Fig. 4.11). Read sections 1.15, 3 (p. 85-86), 4.1.3, 4.3.3, 4.4, 4.5.2, 6.3.3, 6.4.3, 6.5, 7.1.3.
+- WebSearch "Villemonte 1947 submerged weir equation ...": cassiopee.g-eau.fr villemonte_1947 page READ; openchannelflow technical bulletin (TLS certificate error, dead end); engr.colostate.edu overshot-gate paper, kmae-journal, core.ac.uk not fetched.
+- WebSearch "Hager Schwalt 1994 broad-crested weir ...": ETH research-collection record READ (abstract); ascelibrary (paywall, not tried); yadda.icm.edu.pl "On the Hydraulic Characteristics" PDF (HTTP 403, dead end); reference-global.com johh-2019-0022 landing page then PDF downloaded via /download/article/10.2478/johh-2019-0022.pdf (READ in full).
+- WebSearch Castro-Orgaz Chanson near-critical: Castro-Orgaz and Chanson (2011) Environ. Fluid Mech. 11, 499-516 (typeset.io copy not tried; NOT READ). Chanson undular page staff.civil.uq.edu.au/h.chanson/undular.html READ (link list). Downloaded reprints: jhe_98.pdf (READ), jhe95_2.pdf (Chanson and Montes 1995, downloaded, not read), cjce96.pdf (0-page file, dead end), Castro-Orgaz_Chanson_jide_2016.pdf (READ intro: hydrostatic singular-point and unsteady analysis; no non-hydrostatic band result), jide_06.pdf (READ p. 499).
+- core.ac.uk/download/* : curl returns HTML, WebFetch 403 (dead end).
+- WebSearch free overfall 0.715: Rouse (1936) Civil Engineering 6(4) 257-260, CaltechAUTHORS record metadata only (NOT READ). Nakagawa (1969) Kyoto DPRI Bulletin, downloaded from repository.kulib.kyoto-u.ac.jp (READ). tandfonline cwrj111, nawroz, iitj, scribd not fetched.
+- WebSearch Peterka EM-25: luk.tsipil.ugm.ac.id/USBR/EM25.pdf downloaded (READ pp. 13-17); usbr.gov has no direct EM-25 PDF found; scribd copy not used.
+- WebSearch Carollo Ferro Pampalone 2007: ascelibrary (paywall); iris.unipa.it B_JUMP_JAE.pdf (2013 paper; READ, equations are images); others not fetched.
+- WebSearch Castro-Orgaz Hager 2009 mild-to-steep: IAHR library pid=4937 (abstract only, no free PDF).
+- WebSearch Chanson 2009 EJMB review: core.ac.uk only (blocked); guessed reprint URLs ejmbf_2009/ejmf_2009/ejmb_2009 on staff.civil.uq.edu.au returned HTML (dead end). mdpi Water 13(13) 1733 review: HTTP 403.
+- scispace/typeset.io copy of Castro-Orgaz and Chanson (2011): empty page (dead end).
+- WebSearch Hager Bremen Kawagoshi 1990: IAHR pid=6466 (abstract), EPFL infoscience record (citation), repositorio.usp.br IntechOpen chapter (READ Table 3), EPFL Comm_LCH_3_1.pdf downloaded but not read.
+- Not searched (time): MIKE 11 and Flood Modeller reference manuals; Clemmens et al. 2001 (WinFlume) online; Castro-Orgaz and Hager 2017 book.

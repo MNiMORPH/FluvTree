@@ -1,0 +1,37 @@
+D-Flow FM 1D side of the flow benchmark: writes and runs the SAME cases as the
+MASCARET check (docs/analysis-mascaret-check), read from case_<name>_m1.json
+(written in this directory by ../analysis-mascaret-check/ours.py).
+
+Model (one per case, in work_<name>/):
+- one straight branch from x = 0 to x_bl (base level), computational nodes every
+  DX m (as MASCARET's sections);
+- one tabulated cross-section definition (type zwRiver, the river variant of zw that
+  takes frictionIds per section): a rectangular channel of width b and
+  bank height `bank`, beside a flat floodplain to a total width B with vertical
+  valley walls.  Levels (relative to the thalweg) 0, bank, bank + EPS; flow and
+  total widths b, b, B; main section width b, floodplain-1 section width B - b.
+  D-Flow FM sums the conveyances of the two sections (vertical split, the interface
+  is not wetted perimeter): the divided-channel method.  Two cross-section
+  locations (x = 0 and x = x_bl) with the thalweg as `shift`; linear interpolation
+  between them, as MASCARET's two profiles.
+- Manning n in both sections (roughness-Main.ini, roughness-FloodPlain1.ini).
+- Upstream: constant discharge Q; downstream: constant water level level_bl.
+- Initial condition: water depth = bank height everywhere (bankfull normal flow).
+- Run to TSTOP; output map every MAPINT s.  Steady state is judged afterwards from
+  the change of water level between the last two map times (printed).
+
+Run: python delft_cases.py            (writes, runs, and extracts)
+     python delft_cases.py write      (writes only)
+Writes delft_<name>.json: x [m], water level [m] at the computational nodes at the
+last map time and at the one before.
+
+DX = 100.0 m (node spacing), EPS = 0.001 m (bank-top width step), TSTOP = 2592000.0 s, map every 86400.0 s; executable /home/awickert/models/Delft3D-install/bin/run_dflowfm.sh
+normal_flow: written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-benchmark/work_delft_normal_flow
+drawdown: written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-benchmark/work_delft_drawdown
+backwater_overbank: written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-benchmark/work_delft_backwater_overbank
+normal_flow: dflowfm exit code 0; log /home/awickert/models/FluvTree-backwater/docs/analysis-delft-benchmark/work_delft_normal_flow/run.log
+  water level at the last map time t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm (at x = 0 m)
+drawdown: dflowfm exit code 0; log /home/awickert/models/FluvTree-backwater/docs/analysis-delft-benchmark/work_delft_drawdown/run.log
+  water level at the last map time t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm (at x = 0 m)
+backwater_overbank: dflowfm exit code 0; log /home/awickert/models/FluvTree-backwater/docs/analysis-delft-benchmark/work_delft_backwater_overbank/run.log
+  water level at the last map time t = 2592000 s; largest |change| since t = 2505600 s: 0.0000 mm (at x = 0 m)

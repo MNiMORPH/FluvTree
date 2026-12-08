@@ -1,0 +1,109 @@
+
+Issue #2 on a floodplain with relief: the light Y at +0.5 m, modal depth weight (fit 10/3), energy
+junction (docs/analysis-exchange-cost/issue2.py). Without relief and without the cost it has two flow
+solutions, node 8 over its banks by about 1 cm (the solver's start) or in bank by about 5 mm (the
+divided channel's solution as the start). Per relief, shape, position and cost (off, both terms), from
+four starts (the solver's; the divided channel's; the solver's depths times 1.05 and 0.95): converged,
+modal passes, node 8's water over its bank top [m], phi at 8 and 9, and the wetted share F at 8.
+Run from this folder: PYTHONPATH=../../src:../../tests python issue2_relief.py
+
+relief 0.00 even        p 0.0 cost off
+    solver   passes 27 | node 8 over bank top +1.0455e-02 m | phi8 0.0531 phi9 0.1941 | F8 1.0000
+    divided  passes 11 | node 8 over bank top -5.0615e-03 m | phi8 0.0000 phi9 0.3486 | F8 0.0000
+    h*1.05   passes 25 | node 8 over bank top +1.0455e-02 m | phi8 0.0531 phi9 0.1941 | F8 1.0000
+    h*0.95   passes 26 | node 8 over bank top +1.0455e-02 m | phi8 0.0531 phi9 0.1941 | F8 1.0000
+relief 0.00 even        p 0.0 cost on
+    solver   passes 14 | node 8 over bank top +1.2972e-02 m | phi8 0.0788 phi9 0.2164 | F8 1.0000
+    divided  FAILED (the flow solve did not converge in 200 iterations )
+    h*1.05   FAILED (the flow solve did not converge in 200 iterations )
+    h*0.95   FAILED (the flow solve did not converge in 200 iterations )
+relief 0.05 even        p 0.0 cost off
+    solver   passes 16 | node 8 over bank top -7.0756e-03 m | phi8 0.0957 phi9 0.2922 | F8 0.4292
+    divided  passes 15 | node 8 over bank top -7.0756e-03 m | phi8 0.0957 phi9 0.2922 | F8 0.4292
+    h*1.05   passes 13 | node 8 over bank top -7.0756e-03 m | phi8 0.0957 phi9 0.2922 | F8 0.4292
+    h*0.95   passes 17 | node 8 over bank top -7.0756e-03 m | phi8 0.0957 phi9 0.2922 | F8 0.4292
+relief 0.05 even        p 0.0 cost on
+    solver   passes 12 | node 8 over bank top -4.5984e-03 m | phi8 0.1072 phi9 0.3465 | F8 0.4540
+    divided  passes 11 | node 8 over bank top -4.5984e-03 m | phi8 0.1072 phi9 0.3465 | F8 0.4540
+    h*1.05   passes 11 | node 8 over bank top -4.5984e-03 m | phi8 0.1072 phi9 0.3465 | F8 0.4540
+    h*0.95   passes 12 | node 8 over bank top -4.5984e-03 m | phi8 0.1072 phi9 0.3465 | F8 0.4540
+relief 0.05 even        p 1.0 cost on
+    solver   passes 13 | node 8 over bank top +2.0065e-03 m | phi8 0.1547 phi9 0.4307 | F8 0.5201
+    divided  FAILED (the flow solve did not converge in 200 iterations )
+    h*1.05   FAILED (the flow solve did not converge in 200 iterations )
+    h*0.95   FAILED (the flow solve did not converge in 200 iterations )
+relief 0.10 even        p 0.0 cost off
+    solver   passes 11 | node 8 over bank top -2.7963e-02 m | phi8 0.1848 phi9 0.3701 | F8 0.3602
+    divided  passes 17 | node 8 over bank top -2.7963e-02 m | phi8 0.1848 phi9 0.3701 | F8 0.3602
+    h*1.05   passes 17 | node 8 over bank top -2.7963e-02 m | phi8 0.1848 phi9 0.3701 | F8 0.3602
+    h*0.95   passes 17 | node 8 over bank top -2.7963e-02 m | phi8 0.1848 phi9 0.3701 | F8 0.3602
+relief 0.10 even        p 0.0 cost on
+    solver   passes 11 | node 8 over bank top -2.5735e-02 m | phi8 0.1934 phi9 0.4046 | F8 0.3713
+    divided  passes 12 | node 8 over bank top -2.5735e-02 m | phi8 0.1934 phi9 0.4046 | F8 0.3713
+    h*1.05   passes 12 | node 8 over bank top -2.5735e-02 m | phi8 0.1934 phi9 0.4046 | F8 0.3713
+    h*0.95   passes 12 | node 8 over bank top -2.5735e-02 m | phi8 0.1934 phi9 0.4046 | F8 0.3713
+relief 0.10 even        p 1.0 cost on
+    solver   passes 10 | node 8 over bank top -2.1133e-02 m | phi8 0.2241 phi9 0.4665 | F8 0.3943
+    divided  FAILED (the flow solve did not converge in 200 iterations )
+    h*1.05   passes 11 | node 8 over bank top -2.1133e-02 m | phi8 0.2241 phi9 0.4665 | F8 0.3943
+    h*0.95   passes 11 | node 8 over bank top -2.1133e-02 m | phi8 0.2241 phi9 0.4665 | F8 0.3943
+relief 0.20 even        p 0.0 cost off
+    solver   passes 14 | node 8 over bank top -7.2776e-02 m | phi8 0.3816 phi9 0.5414 | F8 0.3181
+    divided  passes 13 | node 8 over bank top -7.2776e-02 m | phi8 0.3816 phi9 0.5414 | F8 0.3181
+    h*1.05   passes 14 | node 8 over bank top -7.2776e-02 m | phi8 0.3816 phi9 0.5414 | F8 0.3181
+    h*0.95   passes 14 | node 8 over bank top -7.2776e-02 m | phi8 0.3816 phi9 0.5414 | F8 0.3181
+relief 0.20 even        p 0.0 cost on
+    solver   passes 12 | node 8 over bank top -6.9573e-02 m | phi8 0.3895 phi9 0.5549 | F8 0.3261
+    divided  passes 12 | node 8 over bank top -6.9573e-02 m | phi8 0.3895 phi9 0.5549 | F8 0.3261
+    h*1.05   passes 12 | node 8 over bank top -6.9573e-02 m | phi8 0.3895 phi9 0.5549 | F8 0.3261
+    h*0.95   passes 12 | node 8 over bank top -6.9573e-02 m | phi8 0.3895 phi9 0.5549 | F8 0.3261
+relief 0.20 even        p 1.0 cost on
+    solver   passes 11 | node 8 over bank top -6.7716e-02 m | phi8 0.3996 phi9 0.5627 | F8 0.3307
+    divided  passes 11 | node 8 over bank top -6.7716e-02 m | phi8 0.3996 phi9 0.5627 | F8 0.3307
+    h*1.05   passes 11 | node 8 over bank top -6.7716e-02 m | phi8 0.3996 phi9 0.5627 | F8 0.3307
+    h*0.95   passes 11 | node 8 over bank top -6.7716e-02 m | phi8 0.3996 phi9 0.5627 | F8 0.3307
+relief 0.05 exponential p 0.0 cost off
+    solver   passes 20 | node 8 over bank top -1.1310e-02 m | phi8 0.1145 phi9 0.2957 | F8 0.5387
+    divided  passes 20 | node 8 over bank top -1.1310e-02 m | phi8 0.1145 phi9 0.2957 | F8 0.5387
+    h*1.05   passes 19 | node 8 over bank top -1.1310e-02 m | phi8 0.1145 phi9 0.2957 | F8 0.5387
+    h*0.95   passes 21 | node 8 over bank top -1.1310e-02 m | phi8 0.1145 phi9 0.2957 | F8 0.5387
+relief 0.05 exponential p 0.0 cost on
+    solver   passes 13 | node 8 over bank top -9.6429e-03 m | phi8 0.1246 phi9 0.3285 | F8 0.5539
+    divided  FAILED (the flow solve did not converge in 200 iterations )
+    h*1.05   passes 13 | node 8 over bank top -9.6429e-03 m | phi8 0.1246 phi9 0.3285 | F8 0.5539
+    h*0.95   passes 13 | node 8 over bank top -9.6429e-03 m | phi8 0.1246 phi9 0.3285 | F8 0.5539
+relief 0.05 exponential p 1.0 cost on
+    solver   passes 12 | node 8 over bank top -6.6063e-03 m | phi8 0.1526 phi9 0.3593 | F8 0.5802
+    divided  FAILED (the flow solve did not converge in 200 iterations )
+    h*1.05   FAILED (the flow solve did not converge in 200 iterations )
+    h*0.95   passes 13 | node 8 over bank top -6.6063e-03 m | phi8 0.1526 phi9 0.3593 | F8 0.5802
+relief 0.10 exponential p 0.0 cost off
+    solver   passes 18 | node 8 over bank top -3.6310e-02 m | phi8 0.2176 phi9 0.3928 | F8 0.4711
+    divided  passes 18 | node 8 over bank top -3.6310e-02 m | phi8 0.2176 phi9 0.3928 | F8 0.4711
+    h*1.05   passes 18 | node 8 over bank top -3.6310e-02 m | phi8 0.2176 phi9 0.3928 | F8 0.4711
+    h*0.95   passes 18 | node 8 over bank top -3.6310e-02 m | phi8 0.2176 phi9 0.3928 | F8 0.4711
+relief 0.10 exponential p 0.0 cost on
+    solver   passes 15 | node 8 over bank top -3.4768e-02 m | phi8 0.2250 phi9 0.4123 | F8 0.4792
+    divided  passes 15 | node 8 over bank top -3.4768e-02 m | phi8 0.2250 phi9 0.4123 | F8 0.4792
+    h*1.05   passes 15 | node 8 over bank top -3.4768e-02 m | phi8 0.2250 phi9 0.4123 | F8 0.4792
+    h*0.95   passes 15 | node 8 over bank top -3.4768e-02 m | phi8 0.2250 phi9 0.4123 | F8 0.4792
+relief 0.10 exponential p 1.0 cost on
+    solver   passes 11 | node 8 over bank top -3.2930e-02 m | phi8 0.2423 phi9 0.4335 | F8 0.4886
+    divided  passes 11 | node 8 over bank top -3.2930e-02 m | phi8 0.2423 phi9 0.4335 | F8 0.4886
+    h*1.05   passes 11 | node 8 over bank top -3.2930e-02 m | phi8 0.2423 phi9 0.4335 | F8 0.4886
+    h*0.95   passes  9 | node 8 over bank top -3.2930e-02 m | phi8 0.2423 phi9 0.4335 | F8 0.4886
+relief 0.20 exponential p 0.0 cost off
+    solver   passes 15 | node 8 over bank top -8.9003e-02 m | phi8 0.4374 phi9 0.5877 | F8 0.4259
+    divided  passes 14 | node 8 over bank top -8.9003e-02 m | phi8 0.4374 phi9 0.5877 | F8 0.4259
+    h*1.05   passes 15 | node 8 over bank top -8.9003e-02 m | phi8 0.4374 phi9 0.5877 | F8 0.4259
+    h*0.95   passes 14 | node 8 over bank top -8.9003e-02 m | phi8 0.4374 phi9 0.5877 | F8 0.4259
+relief 0.20 exponential p 0.0 cost on
+    solver   passes 13 | node 8 over bank top -8.6486e-02 m | phi8 0.4442 phi9 0.5983 | F8 0.4331
+    divided  passes 13 | node 8 over bank top -8.6486e-02 m | phi8 0.4442 phi9 0.5983 | F8 0.4331
+    h*1.05   passes 13 | node 8 over bank top -8.6486e-02 m | phi8 0.4442 phi9 0.5983 | F8 0.4331
+    h*0.95   passes 13 | node 8 over bank top -8.6486e-02 m | phi8 0.4442 phi9 0.5983 | F8 0.4331
+relief 0.20 exponential p 1.0 cost on
+    solver   passes 12 | node 8 over bank top -8.5487e-02 m | phi8 0.4505 phi9 0.6006 | F8 0.4359
+    divided  passes 12 | node 8 over bank top -8.5487e-02 m | phi8 0.4505 phi9 0.6006 | F8 0.4359
+    h*1.05   passes 12 | node 8 over bank top -8.5487e-02 m | phi8 0.4505 phi9 0.6006 | F8 0.4359
+    h*0.95   passes 12 | node 8 over bank top -8.5487e-02 m | phi8 0.4505 phi9 0.6006 | F8 0.4359

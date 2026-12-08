@@ -1,0 +1,1 @@
+centered w 1.00 psi 0.50 | faces centers a_u 0.75 | breaker      | parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | not converged 0; alternation: width 0.0997, bank 0.1399, energy drop 1.1055 | 3 s

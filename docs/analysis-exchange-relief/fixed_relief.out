@@ -1,0 +1,237 @@
+
+The fixed-channel suite (tests/mixed_regime_cases.py: every F_ case, overbank, and the in-bank U_/L_
+cases; dx 200 m; plain floodplain and rough + Debord; no floor, the floor per part being refused with
+relief) on a floodplain with relief: two flows with the exchange cost (both terms) and without it, and
+the divided channel. Per relief, shape and position. Printed: converged (off, on); max |h_on - h_off|;
+max |h_on - h_divided|; the largest floodplain share on and off; at the node of largest share the water
+surface of each.
+Run from this folder: PYTHONPATH=../../src:../../tests python fixed_relief.py
+
+
+relief 0.10 even p 0.0
+  F_backwater            plain        max|on-off| 4.964e-05 max|on-div| 9.136e-04 max phi on 0.533 off 0.533 | node 99 ws on 2.0045 off 2.0045 div 2.0045
+  F_banks_fall           plain        max|on-off| 7.654e-04 max|on-div| 2.776e-03 max phi on 0.458 off 0.458 | node 61 ws on 6.9425 off 6.9425 div 6.9423
+  F_break                plain        max|on-off| 5.045e-03 max|on-div| 1.529e-01 max phi on 0.614 off 0.614 | node 49 ws on 288.3043 off 288.3093 div 288.4572
+  F_jump                 plain        max|on-off| 6.736e-01 max|on-div| 1.021e+00 max phi on 4.681 off 2.709 | node 51 ws on 20.7671 off 20.1261 div 19.8250
+  F_uniform_mild         plain        max|on-off| 4.441e-16 max|on-div| 3.156e-11 max phi on 0.308 off 0.308 | node 29 ws on 12.1539 off 12.1539 div 12.1539
+  F_uniform_steeper      plain        max|on-off| 3.331e-16 max|on-div| 4.108e-15 max phi on 0.202 off 0.202 | node 16 ws on 33.6639 off 33.6639 div 33.6639
+  F_valley_narrows       plain        max|on-off| 9.412e-04 max|on-div| 1.114e-03 max phi on 0.314 off 0.314 | node 40 ws on 10.4115 off 10.4112 div 10.4115
+  L_Fr0.5_high           plain        max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            plain        max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          plain        max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        plain        off FAILED on FAILED divided ok
+  U_Fr0.2                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+  F_backwater            rough_debord max|on-off| 2.794e-05 max|on-div| 6.408e-04 max phi on 0.446 off 0.446 | node 99 ws on 2.0103 off 2.0103 div 2.0103
+  F_banks_fall           rough_debord max|on-off| 2.255e-03 max|on-div| 5.261e-03 max phi on 0.414 off 0.414 | node 61 ws on 7.0818 off 7.0818 div 7.0817
+  F_break                rough_debord max|on-off| 5.916e-03 max|on-div| 1.021e-01 max phi on 0.516 off 0.516 | node 49 ws on 288.2987 off 288.3046 div 288.4008
+  F_jump                 rough_debord max|on-off| 1.116e+00 max|on-div| 1.575e+00 max phi on 4.946 off 3.186 | node 51 ws on 21.4616 off 20.4196 div 19.9251
+  F_uniform_mild         rough_debord max|on-off| 5.551e-16 max|on-div| 1.008e-12 max phi on 0.303 off 0.303 | node 48 ws on 9.2472 off 9.2472 div 9.2472
+  F_uniform_steeper      rough_debord max|on-off| 1.554e-15 max|on-div| 6.994e-15 max phi on 0.222 off 0.222 | node 24 ws on 30.6095 off 30.6095 div 30.6095
+  F_valley_narrows       rough_debord max|on-off| 7.090e-04 max|on-div| 7.180e-04 max phi on 0.307 off 0.307 | node 40 ws on 10.5377 off 10.5373 div 10.5377
+  L_Fr0.5_high           rough_debord max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            rough_debord max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          rough_debord max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        rough_debord off FAILED on FAILED divided ok
+  U_Fr0.2                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+
+relief 0.10 even p 1.0
+  F_backwater            plain        max|on-off| 4.964e-05 max|on-div| 9.136e-04 max phi on 0.533 off 0.533 | node 99 ws on 2.0045 off 2.0045 div 2.0045
+  F_banks_fall           plain        max|on-off| 1.119e-03 max|on-div| 2.859e-03 max phi on 0.458 off 0.458 | node 61 ws on 6.9425 off 6.9425 div 6.9423
+  F_break                plain        max|on-off| 5.413e-03 max|on-div| 1.533e-01 max phi on 0.614 off 0.614 | node 49 ws on 288.3039 off 288.3093 div 288.4572
+  F_jump                 plain        max|on-off| 6.279e-01 max|on-div| 9.748e-01 max phi on 4.486 off 2.709 | node 51 ws on 20.7175 off 20.1261 div 19.8250
+  F_uniform_mild         plain        max|on-off| 4.441e-16 max|on-div| 3.156e-11 max phi on 0.308 off 0.308 | node 29 ws on 12.1539 off 12.1539 div 12.1539
+  F_uniform_steeper      plain        max|on-off| 3.331e-16 max|on-div| 4.108e-15 max phi on 0.202 off 0.202 | node 16 ws on 33.6639 off 33.6639 div 33.6639
+  F_valley_narrows       plain        max|on-off| 9.412e-04 max|on-div| 1.114e-03 max phi on 0.314 off 0.314 | node 40 ws on 10.4115 off 10.4112 div 10.4115
+  L_Fr0.5_high           plain        max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            plain        max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          plain        max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        plain        off FAILED on FAILED divided ok
+  U_Fr0.2                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+  F_backwater            rough_debord max|on-off| 2.794e-05 max|on-div| 6.408e-04 max phi on 0.446 off 0.446 | node 99 ws on 2.0103 off 2.0103 div 2.0103
+  F_banks_fall           rough_debord max|on-off| 3.283e-03 max|on-div| 5.566e-03 max phi on 0.415 off 0.414 | node 61 ws on 7.0819 off 7.0818 div 7.0817
+  F_break                rough_debord max|on-off| 6.030e-03 max|on-div| 1.022e-01 max phi on 0.516 off 0.516 | node 49 ws on 288.2986 off 288.3046 div 288.4008
+  F_jump                 rough_debord max|on-off| 1.079e+00 max|on-div| 1.542e+00 max phi on 4.853 off 3.186 | node 51 ws on 21.4281 off 20.4196 div 19.9251
+  F_uniform_mild         rough_debord max|on-off| 5.551e-16 max|on-div| 1.008e-12 max phi on 0.303 off 0.303 | node 48 ws on 9.2472 off 9.2472 div 9.2472
+  F_uniform_steeper      rough_debord max|on-off| 1.554e-15 max|on-div| 6.994e-15 max phi on 0.222 off 0.222 | node 24 ws on 30.6095 off 30.6095 div 30.6095
+  F_valley_narrows       rough_debord max|on-off| 7.090e-04 max|on-div| 7.180e-04 max phi on 0.307 off 0.307 | node 40 ws on 10.5377 off 10.5373 div 10.5377
+  L_Fr0.5_high           rough_debord max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            rough_debord max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          rough_debord max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        rough_debord off FAILED on FAILED divided ok
+  U_Fr0.2                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+
+relief 0.20 even p 0.0
+  F_backwater            plain        max|on-off| 4.727e-05 max|on-div| 8.547e-04 max phi on 0.533 off 0.533 | node 99 ws on 2.0045 off 2.0045 div 2.0045
+  F_banks_fall           plain        max|on-off| 4.970e-04 max|on-div| 2.386e-03 max phi on 0.463 off 0.463 | node 61 ws on 6.9379 off 6.9378 div 6.9377
+  F_break                plain        max|on-off| 3.903e-03 max|on-div| 8.341e-02 max phi on 0.615 off 0.615 | node 49 ws on 288.3206 off 288.3245 div 288.4040
+  F_jump                 plain        max|on-off| 2.597e-01 max|on-div| 5.282e-01 max phi on 2.451 off 1.799 | node 51 ws on 20.2350 off 20.0280 div 19.8185
+  F_uniform_mild         plain        max|on-off| 7.772e-16 max|on-div| 2.565e-14 max phi on 0.315 off 0.315 | node 2 ws on 16.4527 off 16.4527 div 16.4527
+  F_uniform_steeper      plain        max|on-off| 1.665e-15 max|on-div| 7.659e-13 max phi on 0.218 off 0.218 | node 19 ws on 32.4779 off 32.4779 div 32.4779
+  F_valley_narrows       plain        max|on-off| 9.274e-04 max|on-div| 1.100e-03 max phi on 0.321 off 0.321 | node 40 ws on 10.4067 off 10.4064 div 10.4068
+  L_Fr0.5_high           plain        max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            plain        max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          plain        max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        plain        off FAILED on FAILED divided ok
+  U_Fr0.2                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+  F_backwater            rough_debord max|on-off| 2.683e-05 max|on-div| 6.175e-04 max phi on 0.446 off 0.446 | node 99 ws on 2.0103 off 2.0103 div 2.0103
+  F_banks_fall           rough_debord max|on-off| 1.348e-03 max|on-div| 3.635e-03 max phi on 0.418 off 0.418 | node 61 ws on 7.0787 off 7.0787 div 7.0786
+  F_break                rough_debord max|on-off| 3.906e-03 max|on-div| 6.841e-02 max phi on 0.516 off 0.516 | node 49 ws on 288.2982 off 288.3022 div 288.3667
+  F_jump                 rough_debord max|on-off| 8.645e-01 max|on-div| 1.272e+00 max phi on 4.067 off 2.419 | node 51 ws on 21.1436 off 20.3252 div 19.9208
+  F_uniform_mild         rough_debord max|on-off| 9.992e-16 max|on-div| 5.884e-15 max phi on 0.307 off 0.307 | node 6 ws on 15.9388 off 15.9388 div 15.9388
+  F_uniform_steeper      rough_debord max|on-off| 2.887e-15 max|on-div| 2.820e-14 max phi on 0.231 off 0.231 | node 19 ws on 32.5664 off 32.5664 div 32.5664
+  F_valley_narrows       rough_debord max|on-off| 7.065e-04 max|on-div| 7.122e-04 max phi on 0.312 off 0.312 | node 40 ws on 10.5345 off 10.5341 div 10.5345
+  L_Fr0.5_high           rough_debord max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            rough_debord max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          rough_debord max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        rough_debord off FAILED on FAILED divided ok
+  U_Fr0.2                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+
+relief 0.10 exponential p 0.0
+  F_backwater            plain        max|on-off| 4.740e-05 max|on-div| 8.693e-04 max phi on 0.533 off 0.533 | node 99 ws on 2.0045 off 2.0045 div 2.0045
+  F_banks_fall           plain        max|on-off| 5.535e-04 max|on-div| 2.562e-03 max phi on 0.462 off 0.462 | node 61 ws on 6.9391 off 6.9390 div 6.9389
+  F_break                plain        max|on-off| 5.169e-03 max|on-div| 1.418e-01 max phi on 0.614 off 0.614 | node 49 ws on 288.2930 off 288.2981 div 288.4348
+  F_jump                 plain        max|on-off| 6.228e-01 max|on-div| 9.653e-01 max phi on 4.425 off 2.597 | node 51 ws on 20.7020 off 20.1123 div 19.8202
+  F_uniform_mild         plain        max|on-off| 1.443e-15 max|on-div| 1.388e-14 max phi on 0.313 off 0.313 | node 6 ws on 15.8164 off 15.8164 div 15.8164
+  F_uniform_steeper      plain        max|on-off| 1.665e-15 max|on-div| 8.016e-14 max phi on 0.212 off 0.212 | node 19 ws on 32.4807 off 32.4807 div 32.4807
+  F_valley_narrows       plain        max|on-off| 9.322e-04 max|on-div| 1.106e-03 max phi on 0.319 off 0.319 | node 40 ws on 10.4080 off 10.4077 div 10.4080
+  L_Fr0.5_high           plain        max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            plain        max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          plain        max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        plain        off FAILED on FAILED divided ok
+  U_Fr0.2                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+  F_backwater            rough_debord max|on-off| 2.703e-05 max|on-div| 6.237e-04 max phi on 0.446 off 0.446 | node 99 ws on 2.0103 off 2.0103 div 2.0103
+  F_banks_fall           rough_debord max|on-off| 1.937e-03 max|on-div| 4.750e-03 max phi on 0.417 off 0.417 | node 61 ws on 7.0796 off 7.0796 div 7.0795
+  F_break                rough_debord max|on-off| 5.196e-03 max|on-div| 9.424e-02 max phi on 0.516 off 0.516 | node 49 ws on 288.2902 off 288.2954 div 288.3845
+  F_jump                 rough_debord max|on-off| 1.094e+00 max|on-div| 1.531e+00 max phi on 4.811 off 3.052 | node 51 ws on 21.4126 off 20.4033 div 19.9220
+  F_uniform_mild         rough_debord max|on-off| 1.110e-15 max|on-div| 3.442e-15 max phi on 0.306 off 0.306 | node 41 ws on 10.3605 off 10.3605 div 10.3605
+  F_uniform_steeper      rough_debord max|on-off| 5.551e-16 max|on-div| 1.388e-14 max phi on 0.229 off 0.229 | node 19 ws on 32.5680 off 32.5680 div 32.5680
+  F_valley_narrows       rough_debord max|on-off| 7.074e-04 max|on-div| 7.143e-04 max phi on 0.310 off 0.310 | node 40 ws on 10.5354 off 10.5350 div 10.5354
+  L_Fr0.5_high           rough_debord max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            rough_debord max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          rough_debord max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        rough_debord off FAILED on FAILED divided ok
+  U_Fr0.2                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+
+relief 0.10 exponential p 1.0
+  F_backwater            plain        max|on-off| 4.761e-05 max|on-div| 8.696e-04 max phi on 0.533 off 0.533 | node 99 ws on 2.0045 off 2.0045 div 2.0045
+  F_banks_fall           plain        max|on-off| 1.150e-03 max|on-div| 2.738e-03 max phi on 0.462 off 0.462 | node 61 ws on 6.9391 off 6.9390 div 6.9389
+  F_break                plain        max|on-off| 5.419e-03 max|on-div| 1.421e-01 max phi on 0.614 off 0.614 | node 49 ws on 288.2927 off 288.2981 div 288.4348
+  F_jump                 plain        max|on-off| 5.851e-01 max|on-div| 9.276e-01 max phi on 4.263 off 2.597 | node 51 ws on 20.6613 off 20.1123 div 19.8202
+  F_uniform_mild         plain        max|on-off| 1.443e-15 max|on-div| 1.388e-14 max phi on 0.313 off 0.313 | node 6 ws on 15.8164 off 15.8164 div 15.8164
+  F_uniform_steeper      plain        max|on-off| 1.665e-15 max|on-div| 8.016e-14 max phi on 0.212 off 0.212 | node 19 ws on 32.4807 off 32.4807 div 32.4807
+  F_valley_narrows       plain        max|on-off| 9.323e-04 max|on-div| 1.106e-03 max phi on 0.319 off 0.319 | node 40 ws on 10.4080 off 10.4077 div 10.4080
+  L_Fr0.5_high           plain        max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            plain        max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          plain        max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        plain        off FAILED on FAILED divided ok
+  U_Fr0.2                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+  F_backwater            rough_debord max|on-off| 2.707e-05 max|on-div| 6.237e-04 max phi on 0.446 off 0.446 | node 99 ws on 2.0103 off 2.0103 div 2.0103
+  F_banks_fall           rough_debord max|on-off| 3.518e-03 max|on-div| 5.746e-03 max phi on 0.417 off 0.417 | node 61 ws on 7.0796 off 7.0796 div 7.0795
+  F_break                rough_debord max|on-off| 5.256e-03 max|on-div| 9.430e-02 max phi on 0.516 off 0.516 | node 49 ws on 288.2902 off 288.2954 div 288.3845
+  F_jump                 rough_debord max|on-off| 1.048e+00 max|on-div| 1.491e+00 max phi on 4.698 off 3.052 | node 51 ws on 21.3719 off 20.4033 div 19.9220
+  F_uniform_mild         rough_debord max|on-off| 1.110e-15 max|on-div| 3.442e-15 max phi on 0.306 off 0.306 | node 41 ws on 10.3605 off 10.3605 div 10.3605
+  F_uniform_steeper      rough_debord max|on-off| 5.551e-16 max|on-div| 1.388e-14 max phi on 0.229 off 0.229 | node 19 ws on 32.5680 off 32.5680 div 32.5680
+  F_valley_narrows       rough_debord max|on-off| 7.075e-04 max|on-div| 7.144e-04 max phi on 0.310 off 0.310 | node 40 ws on 10.5354 off 10.5350 div 10.5354
+  L_Fr0.5_high           rough_debord max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            rough_debord max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          rough_debord max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        rough_debord off FAILED on FAILED divided ok
+  U_Fr0.2                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+
+relief 0.20 exponential p 0.0
+  F_backwater            plain        max|on-off| 3.664e-05 max|on-div| 7.049e-04 max phi on 0.536 off 0.536 | node 99 ws on 2.0044 off 2.0044 div 2.0045
+  F_banks_fall           plain        max|on-off| 3.480e-04 max|on-div| 2.283e-03 max phi on 0.480 off 0.480 | node 61 ws on 6.9241 off 6.9241 div 6.9240
+  F_break                plain        max|on-off| 3.929e-03 max|on-div| 7.159e-02 max phi on 0.616 off 0.616 | node 49 ws on 288.2933 off 288.2973 div 288.3649
+  F_jump                 plain        max|on-off| 1.603e-01 max|on-div| 4.204e-01 max phi on 1.910 off 1.620 | node 51 ws on 20.1014 off 19.9841 div 19.8014
+  F_uniform_mild         plain        max|on-off| 4.441e-16 max|on-div| 3.692e-11 max phi on 0.335 off 0.335 | node 2 ws on 16.4380 off 16.4380 div 16.4380
+  F_uniform_steeper      plain        max|on-off| 1.443e-15 max|on-div| 7.105e-15 max phi on 0.249 off 0.249 | node 5 ws on 37.9559 off 37.9559 div 37.9559
+  F_valley_narrows       plain        max|on-off| 8.935e-04 max|on-div| 1.072e-03 max phi on 0.341 off 0.340 | node 40 ws on 10.3934 off 10.3931 div 10.3935
+  L_Fr0.5_high           plain        max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            plain        max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          plain        max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        plain        off FAILED on FAILED divided ok
+  U_Fr0.2                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  plain        max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800
+  F_backwater            rough_debord max|on-off| 2.224e-05 max|on-div| 5.510e-04 max phi on 0.449 off 0.449 | node 99 ws on 2.0102 off 2.0102 div 2.0102
+  F_banks_fall           rough_debord max|on-off| 1.249e-03 max|on-div| 3.721e-03 max phi on 0.428 off 0.428 | node 61 ws on 7.0695 off 7.0694 div 7.0694
+  F_break                rough_debord max|on-off| 4.041e-03 max|on-div| 6.457e-02 max phi on 0.517 off 0.517 | node 49 ws on 288.2723 off 288.2764 div 288.3369
+  F_jump                 rough_debord max|on-off| 7.944e-01 max|on-div| 1.200e+00 max phi on 3.828 off 2.337 | node 51 ws on 21.0559 off 20.3047 div 19.9087
+  F_uniform_mild         rough_debord max|on-off| 9.992e-16 max|on-div| 1.601e-13 max phi on 0.319 off 0.319 | node 34 ws on 11.4651 off 11.4651 div 11.4651
+  F_uniform_steeper      rough_debord max|on-off| 1.221e-15 max|on-div| 2.487e-11 max phi on 0.253 off 0.253 | node 6 ws on 37.6556 off 37.6556 div 37.6556
+  F_valley_narrows       rough_debord max|on-off| 6.993e-04 max|on-div| 6.985e-04 max phi on 0.324 off 0.324 | node 40 ws on 10.5254 off 10.5250 div 10.5254
+  L_Fr0.5_high           rough_debord max|on-off| 0.000e+00 max|on-div| 1.045e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.5_low            rough_debord max|on-off| 0.000e+00 max|on-div| 2.349e-12 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  L_Fr0.95_high          rough_debord max|on-off| 0.000e+00 max|on-div| 8.456e-13 max phi on 0.000 off 0.000 | node 0 ws on 207.0016 off 207.0016 div 207.0016
+  L_Fr1.3_drowned        rough_debord off FAILED on FAILED divided ok
+  U_Fr0.2                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 7.8405 off 7.8405 div 7.8405
+  U_Fr0.5                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 50.3445 off 50.3445 div 50.3445
+  U_Fr0.8                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 141.5057 off 141.5057 div 141.5057
+  U_Fr0.95               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 207.0021 off 207.0021 div 207.0021
+  U_Fr1.05               rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 258.4107 off 258.4107 div 258.4107
+  U_Fr1.3                rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 415.0310 off 415.0310 div 415.0310
+  U_Fr2                  rough_debord max|on-off| 0.000e+00 max|on-div| 0.000e+00 max phi on 0.000 off 0.000 | node 0 ws on 1080.2800 off 1080.2800 div 1080.2800

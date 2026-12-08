@@ -1,0 +1,16 @@
+harness_band 0.0 None plain hv-hL [0.0311 0.    ], row miss 3.8e-10, all 1.7e-10
+harness_band 0.0 None scaled hv-hL [0.0311 0.    ], row miss 3.7e-10, all 1.7e-10
+harness_band 0.0 3.3333333333333335 plain hv-hL [0.0311 0.    ], row miss 1.9e-10, all 1.7e-10
+harness_band 0.0 3.3333333333333335 scaled hv-hL [0.0311 0.    ], row miss 1.8e-10, all 1.7e-10
+harness_band 0.3 None plain hv-hL [0.0382 0.    ], row miss 3.8e-10, all 1.7e-10
+harness_band 0.3 None scaled hv-hL [0.0382 0.    ], row miss 3.7e-10, all 1.7e-10
+harness_band 0.3 3.3333333333333335 plain hv-hL [0.0382 0.    ], row miss 1.9e-10, all 1.7e-10
+harness_band 0.3 3.3333333333333335 scaled hv-hL [0.0382 0.    ], row miss 1.8e-10, all 1.7e-10
+overbank_band 0.0 None plain hv-hL [0.0204 0.0204], row miss 3.8e-10, all 4.3e-10
+overbank_band 0.0 None scaled hv-hL [0.0204 0.0204], row miss 3.8e-10, all 5.0e-10
+overbank_band 0.0 3.3333333333333335 plain hv-hL [0.0204 0.0204], row miss 2.2e-10, all 4.2e-10
+overbank_band 0.0 3.3333333333333335 scaled hv-hL [0.0204 0.0204], row miss 2.1e-10, all 5.0e-10
+overbank_band 0.3 None plain hv-hL [0.025 0.025], row miss 3.8e-10, all 4.3e-10
+overbank_band 0.3 None scaled hv-hL [0.025 0.025], row miss 3.8e-10, all 5.0e-10
+overbank_band 0.3 3.3333333333333335 plain hv-hL [0.025 0.025], row miss 1.6e-10, all 4.2e-10
+overbank_band 0.3 3.3333333333333335 scaled hv-hL [0.025 0.025], row miss 2.1e-10, all 5.0e-10

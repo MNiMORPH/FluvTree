@@ -1,0 +1,16 @@
+
+The Beaver bank-top node (docs/analysis-subsection-criticality/bank_top_energy.py; b 15 m, banks 0.427 m,
+valley 500 m, Q 5.93 m3/s): the derivative in the depth of each part's energy level as the two-flow rows
+write it (depth plus the part's own velocity head, ``_parts_two``), with the split held at the divided
+channel's split at that depth, against 1 - Fr**2 of the part, and the divided section's dE/dh (alpha form).
+Central differences of 1e-7 m.
+Run: PYTHONPATH=../../src python bank_top_parts.py
+
+   y [m]      phi |    dlc/dh   1-Frc^2 |    dlf/dh   1-Frf^2 | dE/dh DCM
+  0.0005   0.0004 |    0.7962    0.7962 |    0.9785    0.9785 |    0.6137
+  0.0020   0.0042 |    0.7998    0.7998 |    0.9666    0.9666 |    0.3551
+  0.0050   0.0188 |    0.8096    0.8096 |    0.9569    0.9569 |    0.0652
+  0.0100   0.0563 |    0.8299    0.8299 |    0.9517    0.9517 |   -0.1215
+  0.0200   0.1542 |    0.8723    0.8723 |    0.9547    0.9547 |    0.0104
+  0.0500   0.4297 |    0.9522    0.9522 |    0.9775    0.9775 |    0.7255
+  0.1000   0.6695 |    0.9881    0.9881 |    0.9932    0.9932 |    0.9665

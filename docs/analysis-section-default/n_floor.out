@@ -1,0 +1,14 @@
+== exact: bank height 0.7008 m, normal depth 0.3922 m
+  floor edges (node 0): [0.7542506  0.70826186 0.70082361 0.44546006 0.14610247] unstable: [ True False False  True False] kink: 0.4672157422197518
+  raw n < mu changes at depths: [0.1461 0.4454 0.7082 0.7542]
+  least floored n 0.09997 at 0.1484 m
+  the floor's corners (node 0): [0.467216]
+== section: bank height 0.7008 m, normal depth 0.3922 m
+  floor edges (node 0): [0.75336763 0.70860282 0.70082361 0.44546006 0.14610247] unstable: [ True False False  True False] kink: [0.46721574 0.46721574 0.46721574 0.46721574 0.46721574 0.46721574
+ 0.46721574 0.46721574 0.46721574 0.46721574 0.46721574 0.46721574
+ 0.46721574 0.46721574 0.46721574 0.46721574 0.46721574 0.46721574
+ 0.46721574 0.46721574]
+  raw n < mu changes at depths: [0.1461 0.4454 0.7086 0.7533]
+  least floored n 0.09997 at 0.1484 m
+  the floor's corners (node 0): [0.467216 0.710879 0.747394]
+  e of the section = 0 between depths: [(np.float64(0.4672), np.float64(0.4673)), (np.float64(0.7108), np.float64(0.7109)), (np.float64(0.7473), np.float64(0.7474))]

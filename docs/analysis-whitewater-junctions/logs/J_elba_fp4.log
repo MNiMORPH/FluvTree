@@ -1,0 +1,22 @@
+J_elba_fp4: cats [6, 14, 16], 88 nodes; tau_c 8.0 Xi 0.00404 k_w 3.1491e-07 k_n 0.001; floodplain_source 4.0 cm/yr; start b 65.9-101.5 m
+step 1 (1 yr, t 1 yr): ok; wall 4.8 s; parts 3; births 0; erased 0; supercritical 0; max |dz_t| 0.999 m (sign +1) at cat 6 node 0; max |db| 14.87 m at cat 6 node 0; H min 0.003 m; warnings {"the discharge below the junction ('jcn', 2) (Q = 55.1526083476 m3/s, first node of segment": 1}
+step 2 (1 yr, t 2 yr): ok; wall 32.8 s; parts 11; births 1; erased 1; supercritical 0; max |dz_t| 0.953 m (sign +1) at cat 6 node 1; max |db| 35.22 m at cat 6 node 0; H min 0.003 m; warnings -
+step 3 (1 yr, t 3 yr): ok; wall 0.7 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.271 m (sign +1) at cat 6 node 0; max |db| 4.14 m at cat 6 node 0; H min 0.006 m; warnings -
+step 4 (1 yr, t 4 yr): ok; wall 0.8 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.145 m (sign +1) at cat 6 node 0; max |db| 2.71 m at cat 6 node 2; H min 0.011 m; warnings -
+step 5 (1 yr, t 5 yr): ok; wall 0.3 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.087 m (sign +1) at cat 6 node 3; max |db| 1.85 m at cat 6 node 2; H min 0.023 m; warnings -
+step 6 (1 yr, t 6 yr): ok; wall 3.8 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.085 m (sign -1) at cat 6 node 0; max |db| 2.75 m at cat 6 node 0; H min 0.034 m; warnings -
+step 7 (1 yr, t 7 yr): ok; wall 5.4 s; parts 2; births 0; erased 0; supercritical 1; max |dz_t| 0.087 m (sign +1) at cat 6 node 2; max |db| 4.04 m at cat 6 node 0; H min 0.032 m; warnings {'the flow is supercritical in 1 cells. The energy equation is solved from downstream, for s': 1}
+step 8 (1 yr, t 8 yr): ok; wall 69.0 s; parts 14; births 0; erased 0; supercritical 0; max |dz_t| 0.628 m (sign -1) at cat 6 node 0; max |db| 1.94 m at cat 6 node 2; H min 0.009 m; warnings -
+step 9 (1 yr, t 9 yr): ok; wall 1.1 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.133 m (sign +1) at cat 6 node 4; max |db| 2.89 m at cat 6 node 3; H min 0.024 m; warnings -
+step 10 (1 yr, t 10 yr): ok; wall 3.5 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.108 m (sign +1) at cat 6 node 4; max |db| 1.93 m at cat 6 node 3; H min 0.041 m; warnings -
+step 11 (10 yr, t 20 yr): ok; wall 161.8 s; parts 35; births 0; erased 0; supercritical 0; max |dz_t| 0.732 m (sign +1) at cat 6 node 4; max |db| 9.45 m at cat 16 node 0; H min 0.125 m; warnings -
+step 12 (10 yr, t 30 yr): ok; wall 24.5 s; parts 11; births 0; erased 0; supercritical 0; max |dz_t| 0.308 m (sign +1) at cat 6 node 6; max |db| 7.74 m at cat 16 node 0; H min 0.462 m; warnings -
+step 13 (10 yr, t 40 yr): ok; wall 0.2 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.254 m (sign +1) at cat 6 node 2; max |db| 6.32 m at cat 16 node 0; H min 0.525 m; warnings -
+step 14 (10 yr, t 50 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.228 m (sign +1) at cat 6 node 2; max |db| 5.34 m at cat 16 node 6; H min 0.531 m; warnings -
+step 15 (10 yr, t 60 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.213 m (sign +1) at cat 14 node 0; max |db| 4.91 m at cat 16 node 27; H min 0.537 m; warnings -
+step 16 (10 yr, t 70 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.204 m (sign +1) at cat 14 node 0; max |db| 4.58 m at cat 16 node 27; H min 0.543 m; warnings -
+step 17 (10 yr, t 80 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.196 m (sign +1) at cat 14 node 1; max |db| 4.30 m at cat 16 node 27; H min 0.550 m; warnings -
+step 18 (10 yr, t 90 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.187 m (sign +1) at cat 14 node 1; max |db| 4.05 m at cat 16 node 27; H min 0.556 m; warnings -
+step 19 (10 yr, t 100 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.178 m (sign +1) at cat 14 node 1; max |db| 3.83 m at cat 16 node 27; H min 0.563 m; warnings -
+step 20 (10 yr, t 110 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.169 m (sign +1) at cat 14 node 1; max |db| 3.64 m at cat 16 node 27; H min 0.570 m; warnings -
+DONE

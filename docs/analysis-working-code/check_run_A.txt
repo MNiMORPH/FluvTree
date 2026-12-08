@@ -1,0 +1,38 @@
+Two checks of the dynamic-channel solver as it stands by default (no seed,
+bed material divided by capacity, no blend, flat floodplain), on the gravel test
+river with its supply doubled, 2,000 yr.
+
+Inputs: the gravel river of tests/test_dynamic_against_base.py (D 0.03 m, Q 100
+m3/s, valley 500 m, slope 0.005, 101 nodes at 1 km); supply = 2 x the load of the
+initial channel (the network's own doubled supply for case A; for case B twice
+the tapered law's load of the solver's initial section, as in the filling runs).
+
+Case A, the comparison the model was built to meet: Xi = 1, banks of widening
+time 1e-6 yr, Wong and Parker's law (sharp), steps of 25 yr. Against
+FiniteVolumeSolver (one elevation, the closure's equilibrium width, backward
+Euler), same network and steps.
+Case B, the filling case: Xi = 0.01, banks of widening time 0.07 yr, the tapered
+law, width as a relaxation, steps of 1 yr. Against FiniteVolumeSolver with the
+same closure and the same supply [m3/s].
+
+For each case:
+ 1. BUDGET over the whole run: the change of the stored bed material [m3]
+    against the sum over every part of every step of (supply - outflow at the
+    end of the part) x the part's length; their difference as an equivalent
+    thickness over the valley floor of the whole reach [m].
+ 2. AGAINST THE BASE MODEL at the end: the valley-mean elevation of the dynamic
+    model (channel bed and floodplain weighted by their widths) less the base
+    model's bed: at the head, and the largest difference over the nodes [m]; the
+    rise of the head in each [m]; outflow over supply in each.
+Also: parts of steps taken, solves that did not converge, channels erased and
+formed, cells without a channel at the end, wall time.
+Run: PYTHONPATH=../../src python check_run.py A   (or B)
+case A: transport law wong_parker; Xi 1; widening time 1e-06 yr; step 25 yr x 80; width root; partition capacity; blend False; relief 0 m
+supply of the dynamic model 0.016949 m3/s
+
+parts of steps 80 for 80 steps; solves not converged 0; channels erased 0, formed 0; cells without a channel at the end: []; wall 1 s
+1. BUDGET: stored bed material changed by 5.335508e+08 m3; sum of (supply - outflow) x time 5.335508e+08 m3; difference 1.272e-03 m3 = 3.875e-11 m over the valley floor; relative 2.38e-12
+   outflow over supply at the end, dynamic: 0.5006
+2. AGAINST THE BASE MODEL: valley-mean elevation less base bed: at the head -0.283 m; largest over the nodes 0.283 m (node 0)
+   rise of the head: dynamic (valley mean) 90.408 m; base 90.569 m
+   dynamic floodplain less base bed at the head: -0.149 m; bank height at nodes 0, 10, 50, 100: 0.331 0.371 0.554 0.588 m

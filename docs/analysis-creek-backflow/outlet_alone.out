@@ -1,0 +1,115 @@
+
+Step 4: is the reversal a junction effect or an outlet effect? Beaver Creek ALONE (5.93 m3/s, S 0.00238,
+nodes 0-4, cells 100 m, valley 500 m; its normal-flow channel as in beaver_y.build's reach), flow_parts
+"two", no floor, friction_fit None, split_weight None and "fitted", with the water level at base level
+raised above the outlet node's normal water surface by 0.0 to 1.0 m. At the outlet the channel's row
+alone ends on the level (as the level junction's does); the floodplain at the outlet node has only the
+row of the reach above it.
+Printed: converged, phi along the creek, Q_c at the outlet node, the outlet node's water surface less
+the water level given, and the outlet floodplain's energy level less the water level given.
+Run: PYTHONPATH=../../src:../analysis-two-flow python outlet_alone.py
+
+
+split_weight None
+  +0.00 m: phi 0-4 [3.086e-05 0.000e+00 6.311e-03 0.000e+00 2.546e-01] | Q_c4 +4.420 | ws4 - level +0.0648 | floodplain energy 4 - level +0.0649
+  +0.25 m: phi 0-4 [0.    0.008 0.    0.176 1.537] | Q_c4 -3.186 | ws4 - level -0.0218 | floodplain energy 4 - level -0.0214
+  +0.50 m: phi 0-4 [0.000e+00 1.522e-03 0.000e+00 2.580e-01 2.865e+00] | Q_c4 -11.060 | ws4 - level -0.1730 | floodplain energy 4 - level -0.1724
+  +0.75 m FAILED
+  +1.00 m FAILED
+
+split_weight fitted
+  +0.00 m: phi 0-4 [1.154e-04 0.000e+00 1.428e-02 0.000e+00 3.562e-01] | Q_c4 +3.818 | ws4 - level +0.0530 | floodplain energy 4 - level +0.0533
+  +0.25 m: phi 0-4 [0.    0.015 0.    0.328 0.567] | Q_c4 +2.566 | ws4 - level +0.0062 | floodplain energy 4 - level +0.0062
+  +0.50 m: phi 0-4 [0.015 0.    0.344 0.588 0.845] | Q_c4 +0.918 | ws4 - level +0.0002 | floodplain energy 4 - level +0.0003
+  +0.75 m: phi 0-4 [0.    0.215 0.467 0.832 2.83 ] | Q_c4 -10.854 | ws4 - level -0.0527 | floodplain energy 4 - level -0.0526
+  +1.00 m: phi 0-4 [0.523 0.622 0.849 0.902 0.924] | Q_c4 +0.450 | ws4 - level +0.0000 | floodplain energy 4 - level +0.0000
+
+continuation in the level given (each from the last) and from the solver's start:
+  fit None, split None
+    +0.00 m: continued phi4   0.255 Q_c4   +4.420 ws4 - level +0.0648 | solver's start phi4   0.255
+    +0.05 m: continued phi4   0.257 Q_c4   +4.405 ws4 - level +0.0498 | solver's start phi4   0.257
+    +0.10 m: continued phi4   0.283 Q_c4   +4.252 ws4 - level +0.0360 | solver's start phi4   0.283
+    +0.15 m: continued phi4   0.404 Q_c4   +3.537 ws4 - level +0.0199 | solver's start phi4   0.404
+    +0.20 m: continued phi4   0.667 Q_c4   +1.975 ws4 - level +0.0050 | solver's start phi4   0.667
+    +0.25 m: continued phi4   1.537 Q_c4   -3.186 ws4 - level -0.0218 | solver's start phi4   1.537
+    +0.30 m: continued phi4   1.906 Q_c4   -5.372 ws4 - level -0.0583 | solver's start phi4   1.906
+    +0.35 m: continued phi4   2.189 Q_c4   -7.050 ws4 - level -0.0946 | solver's start phi4   2.189
+    +0.40 m: continued phi4   2.436 Q_c4   -8.517 ws4 - level -0.1291 | solver's start FAILED
+    +0.45 m: continued phi4   2.662 Q_c4   -9.854 ws4 - level -0.1584 | solver's start phi4   2.662
+    +0.50 m: continued phi4   2.865 Q_c4  -11.060 ws4 - level -0.1730 | solver's start phi4   2.865
+    +0.55 m: continued FAILED | solver's start FAILED
+    +0.60 m: continued FAILED | solver's start FAILED
+    +0.65 m: continued FAILED | solver's start FAILED
+    +0.70 m: continued FAILED | solver's start FAILED
+    +0.75 m: continued FAILED | solver's start FAILED
+    +0.80 m: continued FAILED | solver's start FAILED
+    +0.85 m: continued FAILED | solver's start FAILED
+    +0.90 m: continued FAILED | solver's start FAILED
+    +0.95 m: continued FAILED | solver's start FAILED
+    +1.00 m: continued FAILED | solver's start FAILED
+  fit None, split fitted
+    +0.00 m: continued phi4   0.356 Q_c4   +3.818 ws4 - level +0.0530 | solver's start phi4   0.356
+    +0.05 m: continued phi4   0.408 Q_c4   +3.513 ws4 - level +0.0352 | solver's start phi4   0.408
+    +0.10 m: continued phi4   0.397 Q_c4   +3.574 ws4 - level +0.0271 | solver's start phi4   0.397
+    +0.15 m: continued phi4   0.408 Q_c4   +3.513 ws4 - level +0.0197 | solver's start phi4   0.408
+    +0.20 m: continued phi4   0.462 Q_c4   +3.193 ws4 - level +0.0124 | solver's start phi4   0.462
+    +0.25 m: continued phi4   0.567 Q_c4   +2.566 ws4 - level +0.0062 | solver's start phi4   0.567
+    +0.30 m: continued phi4   0.707 Q_c4   +1.735 ws4 - level +0.0022 | solver's start phi4   0.707
+    +0.35 m: continued phi4   0.801 Q_c4   +1.177 ws4 - level +0.0008 | solver's start phi4   0.801
+    +0.40 m: continued phi4   0.828 Q_c4   +1.018 ws4 - level +0.0005 | solver's start phi4   0.828
+    +0.45 m: continued phi4   0.832 Q_c4   +0.997 ws4 - level +0.0003 | solver's start phi4   0.832
+    +0.50 m: continued phi4   0.845 Q_c4   +0.918 ws4 - level +0.0002 | solver's start phi4   0.845
+    +0.55 m: continued phi4   0.872 Q_c4   +0.759 ws4 - level +0.0001 | solver's start phi4   0.872
+    +0.60 m: continued phi4   0.890 Q_c4   +0.651 ws4 - level +0.0001 | solver's start phi4   0.890
+    +0.65 m: continued phi4   0.896 Q_c4   +0.616 ws4 - level +0.0001 | solver's start phi4   0.896
+    +0.70 m: continued phi4   0.897 Q_c4   +0.608 ws4 - level +0.0000 | solver's start FAILED
+    +0.75 m: continued phi4   0.903 Q_c4   +0.573 ws4 - level +0.0000 | solver's start phi4   2.830
+    +0.80 m: continued phi4   0.913 Q_c4   +0.515 ws4 - level +0.0000 | solver's start phi4   0.913
+    +0.85 m: continued phi4   0.919 Q_c4   +0.479 ws4 - level +0.0000 | solver's start phi4   0.919
+    +0.90 m: continued phi4   0.921 Q_c4   +0.467 ws4 - level +0.0000 | solver's start phi4   4.579
+    +0.95 m: continued phi4   0.922 Q_c4   +0.464 ws4 - level +0.0000 | solver's start phi4  -0.112
+    +1.00 m: continued phi4   0.924 Q_c4   +0.450 ws4 - level +0.0000 | solver's start phi4   0.924
+  fit 10/3 (split carried)
+    +0.00 m: continued phi4   0.261 Q_c4   +4.382 ws4 - level +0.0338 | solver's start phi4   0.261
+    +0.05 m: continued phi4   0.397 Q_c4   +3.573 ws4 - level +0.0160 | solver's start phi4   0.397
+    +0.10 m: continued phi4   0.416 Q_c4   +3.463 ws4 - level +0.0100 | solver's start phi4   0.416
+    +0.15 m: continued phi4   0.418 Q_c4   +3.450 ws4 - level +0.0066 | solver's start phi4   0.418
+    +0.20 m: continued phi4   0.458 Q_c4   +3.212 ws4 - level +0.0039 | solver's start phi4   0.458
+    +0.25 m: continued phi4   0.557 Q_c4   +2.625 ws4 - level +0.0017 | solver's start phi4   0.557
+    +0.30 m: continued phi4   0.701 Q_c4   +1.771 ws4 - level +0.0006 | solver's start phi4   0.701
+    +0.35 m: continued phi4   0.800 Q_c4   +1.184 ws4 - level +0.0002 | solver's start phi4   0.800
+    +0.40 m: continued phi4   0.830 Q_c4   +1.010 ws4 - level +0.0001 | solver's start phi4   0.830
+    +0.45 m: continued phi4   0.833 Q_c4   +0.988 ws4 - level +0.0001 | solver's start phi4   0.833
+    +0.50 m: continued phi4   0.845 Q_c4   +0.917 ws4 - level +0.0000 | solver's start phi4   0.845
+    +0.55 m: continued phi4   0.872 Q_c4   +0.761 ws4 - level +0.0000 | solver's start phi4   0.872
+    +0.60 m: continued phi4   0.890 Q_c4   +0.651 ws4 - level +0.0000 | solver's start FAILED
+    +0.65 m: continued phi4   0.896 Q_c4   +0.614 ws4 - level +0.0000 | solver's start phi4   0.896
+    +0.70 m: continued phi4   0.898 Q_c4   +0.606 ws4 - level +0.0000 | solver's start phi4   0.898
+    +0.75 m: continued phi4   0.903 Q_c4   +0.573 ws4 - level +0.0000 | solver's start phi4   1.558
+    +0.80 m: continued phi4   0.913 Q_c4   +0.515 ws4 - level +0.0000 | solver's start phi4   0.913
+    +0.85 m: continued phi4   0.919 Q_c4   +0.478 ws4 - level +0.0000 | solver's start phi4   0.919
+    +0.90 m: continued phi4   0.921 Q_c4   +0.466 ws4 - level +0.0000 | solver's start phi4   1.234
+    +0.95 m: continued phi4   0.922 Q_c4   +0.463 ws4 - level -0.0000 | solver's start phi4   0.922
+    +1.00 m: continued phi4   0.924 Q_c4   +0.450 ws4 - level -0.0000 | solver's start phi4   1.187
+  fit 10/3, depth modal
+    +0.00 m: continued phi4   0.228 Q_c4   +4.579 ws4 - level +0.0359 | solver's start phi4   0.228
+    +0.05 m: continued phi4   0.336 Q_c4   +3.936 ws4 - level +0.0188 | solver's start phi4   0.336
+    +0.10 m: continued phi4   0.207 Q_c4   +4.702 ws4 - level +0.0171 | solver's start phi4   0.207
+    +0.15 m: continued phi4   0.255 Q_c4   +4.419 ws4 - level +0.0104 | solver's start phi4   0.255
+    +0.20 m: continued phi4   0.358 Q_c4   +3.808 ws4 - level +0.0053 | solver's start phi4   0.358
+    +0.25 m: continued phi4   0.532 Q_c4   +2.778 ws4 - level +0.0019 | solver's start phi4   0.532
+    +0.30 m: continued phi4   0.746 Q_c4   +1.504 ws4 - level +0.0004 | solver's start phi4   0.875
+    +0.35 m: continued FAILED | solver's start FAILED
+    +0.40 m: continued phi4   0.898 Q_c4   +0.608 ws4 - level +0.0001 | solver's start phi4   0.898
+    +0.45 m: continued phi4   0.853 Q_c4   +0.873 ws4 - level +0.0001 | solver's start phi4   0.853
+    +0.50 m: continued phi4   0.854 Q_c4   +0.868 ws4 - level +0.0000 | solver's start phi4   0.854
+    +0.55 m: continued phi4   0.884 Q_c4   +0.688 ws4 - level +0.0000 | solver's start FAILED
+    +0.60 m: continued FAILED | solver's start FAILED
+    +0.65 m: continued phi4   0.909 Q_c4   +0.539 ws4 - level +0.0000 | solver's start phi4   0.909
+    +0.70 m: continued phi4   0.903 Q_c4   +0.578 ws4 - level +0.0000 | solver's start phi4   0.903
+    +0.75 m: continued phi4   0.907 Q_c4   +0.554 ws4 - level +0.0000 | solver's start phi4   0.907
+    +0.80 m: continued FAILED | solver's start FAILED
+    +0.85 m: continued FAILED | solver's start FAILED
+    +0.90 m: continued phi4   0.926 Q_c4   +0.440 ws4 - level +0.0000 | solver's start phi4   0.926
+    +0.95 m: continued phi4   0.924 Q_c4   +0.453 ws4 - level +0.0000 | solver's start phi4   0.924
+    +1.00 m: continued phi4   0.925 Q_c4   +0.446 ws4 - level -0.0000 | solver's start phi4   0.925

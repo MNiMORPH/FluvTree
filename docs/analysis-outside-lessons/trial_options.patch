@@ -1,0 +1,133 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index f6b8e10..8ddd662 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -431,6 +431,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         # (load)^2 [m^6 s^-2] below which the van Albada mean of a and b goes
+         # over to their plain mean, and the bounded one to nothing
+         self._face_limiter_eps = 1e-24
++        # trial (2026-12-03, from the reading of SOBEK-RE): dampings of the
++        # least-squares step tried where Newton's step finds no better state;
++        # empty: none. ``last_rescues`` counts the steps so found.
++        self._damped_rescue = ()
++        self.last_rescues = 0
++        # trial, the same day: factors of a pseudo-time term in the energy rows,
++        # tried in turn where Newton's step finds no better state; empty: none
++        self._flow_pseudo_time = ()
++        # trial (from the reading of D-Flow FM, which sets a cell that would dry
++        # dry and solves the same step again): where a solve fails and Newton's
++        # step put an open channel's bank at or below zero, that channel is
++        # erased and the same part is solved again, once, before the part is
++        # shortened. ``last_forced`` counts the channels so erased.
++        self._close_and_resolve = False
++        self.last_forced = 0
+         self._face_log = False
+         self._face_ratio = "bounded_width"          # of the rule "law": "power" | "bounded" | "bounded_width" (the widths alone)
+         self._face_log_floor = 1e-12
+@@ -1621,6 +1636,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         if self._cut is None:
+             self._cut = np.zeros(self._n)
+         left = float(dt)
++        resolved = False
+         part = min(self._part or dt, dt)
+         while left > 1e-12 * dt:
+             step = min(part, left)         # the last part of a step may be shorter
+@@ -1662,6 +1678,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             zf_before = self.z_f
+             self._closed_fixed = self._closed.copy()
+             zt, zf, h, b, ok, norm = self._newton(step, tol, max_iter)
++            if (not ok and self._close_and_resolve and self.width != "fixed"
++                    and not resolved and self._wants_closed.size):
++                j = self._wants_closed
++                mean = (self.b * self.z_t + (B - self.b) * self.z_f) / B
++                surface = self.z_t + self.h
++                gone = np.zeros(self._n, bool)
++                gone[j] = True
++                self.z_t = np.where(gone, mean, self.z_t)
++                self.z_f = np.where(gone, mean, self.z_f)
++                self.h = np.where(gone, np.maximum(surface - mean, 1e-6), self.h)
++                self.b = np.where(gone, np.minimum(self.b, 0.99 * B), self.b)
++                self._closed = self._closed | gone
++                self.last_forced += int(j.size)
++                self.last_events += int(j.size)
++                self._settle_flow()
++                resolved = True
++                continue
++            resolved = False
+             if not ok:
+                 if step > dt * 2.0 ** -24:
+                     # to just short of the time forecast for a channel to fill,
+@@ -1981,6 +2015,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         old = (self.z_t, self.z_f, self.b)
+         res, b, J = self._reduced(zt, zf, h, self.b.copy(), old, dt, True)
+         self.last_iterations = 0
++        self._wants_closed = np.zeros(0, int)
+         if res is None:
+             return zt, zf, h, self.b.copy(), False, np.inf
+         norm = np.max(np.abs(res))
+@@ -2004,6 +2039,65 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+                         improved = True
+                         break
+                 damp *= 0.5
++            if not improved and self._closed_fixed is not None:
++                # the open channels whose banks Newton's own step puts at or
++                # below zero (for ``_close_and_resolve``)
++                self._wants_closed = np.flatnonzero(
++                    ~self._closed_fixed & ((zf + step[n:2 * n]) - (zt + step[:n]) <= 0))
++            if not improved and self._flow_pseudo_time:
++                # trial: a pseudo-time term in the energy rows alone (the flow
++                # has no storage term of its own; SOBEK-RE's steady solver adds
++                # one and lets it go as the iteration converges): the diagonal
++                # of the depth's own block raised by the factor 1 + c
++                diag = J.diagonal()
++                for c_pt in self._flow_pseudo_time:
++                    add = np.zeros(3 * n)
++                    add[2 * n:] = c_pt * diag[2 * n:]
++                    step = spsolve((J + sparse.diags(add)).tocsc(), -res)
++                    if not np.all(np.isfinite(step)):
++                        continue
++                    damp = 1.0
++                    for _ in range(6):
++                        zt2, zf2, h2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
++                                        h + damp * step[2 * n:])
++                        if np.all(h2 > 0) and (self._closed_fixed is None or np.all(
++                                (zf2 - zt2)[~self._closed_fixed] > 0)):
++                            res2, b2, _ = self._reduced(zt2, zf2, h2, b, old, dt, False)
++                            if res2 is not None and np.all(np.isfinite(res2)) \
++                                    and np.max(np.abs(res2)) < norm:
++                                improved = True
++                                break
++                        damp *= 0.5
++                    if improved:
++                        self.last_rescues += 1
++                        break
++            if not improved and self._damped_rescue:
++                # trial: where Newton's own step finds no better state (a
++                # Jacobian close to singular gives a step of kilometers), the
++                # step of the damped least-squares problem, with the damping
++                # raised until one is found (Levenberg and Marquardt; the
++                # pseudo-time terms of SOBEK-RE's steady solver have this role)
++                JtJ = (J.T @ J).tocsc()
++                g, dg = J.T @ res, (J.T @ J).diagonal()
++                for lam in self._damped_rescue:
++                    step = spsolve(JtJ + sparse.diags(lam * dg).tocsc(), -g)
++                    if not np.all(np.isfinite(step)):
++                        continue
++                    damp = 1.0
++                    for _ in range(6):
++                        zt2, zf2, h2 = (zt + damp * step[:n], zf + damp * step[n:2 * n],
++                                        h + damp * step[2 * n:])
++                        if np.all(h2 > 0) and (self._closed_fixed is None or np.all(
++                                (zf2 - zt2)[~self._closed_fixed] > 0)):
++                            res2, b2, _ = self._reduced(zt2, zf2, h2, b, old, dt, False)
++                            if res2 is not None and np.all(np.isfinite(res2)) \
++                                    and np.max(np.abs(res2)) < norm:
++                                improved = True
++                                break
++                        damp *= 0.5
++                    if improved:
++                        self.last_rescues += 1
++                        break
+             if not improved:
+                 break
+             zt, zf, h = zt2, zf2, h2

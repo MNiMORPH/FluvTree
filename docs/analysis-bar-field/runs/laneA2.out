@@ -1,0 +1,104 @@
+WARNING: Could not import mpi4py - defining sequential interface
+Steady shallow-water flow over a bar field with ANUGA (version printed at run time).
+
+Run: /home/awickert/anaconda3/envs/anuga/bin/python -I run_anuga.py --bed schematic --Q 95e-6 --ks 6.8         --dx 0.005 --tend 60 --tag NAME   [--scale 100] [--hmin 1e-5] [--nL 3] [--init runs/OTHER.npz]
+(--init: hot start from another run's last output, used for the mesh check on the finer mesh.)
+Output: runs/NAME.npz (centroid fields at every output time; small) and runs/NAME.log (this printout).
+
+GEOMETRY
+  schematic: bars.bar_field with bars.LAB (or scaled by --scale, undistorted Froude scaling), domain
+             x 0 to 3 L, y 0 to W; walls (reflective) at y = 0, W and at the upstream end.
+  scan:      DEM ~/Dropbox/151210_T_and_MC_IW_DW_01__DEM__0008.tif (read only), x 0.40 to 1.55 m,
+             y 0.80 to 1.70 m (the valley and its walls); the DEM is smoothed by a Gaussian of
+             sigma = dx / 2 (PROPOSED: removes 1-mm pixel noise below the mesh scale) and sampled at
+             the triangle centroids; reflective edges except the downstream end.
+MESH: anuga.rectangular_cross_domain, square cells of side dx, each cut into 4 triangles (triangle
+  legs dx / sqrt(2), area dx^2 / 4).
+INFLOW: anuga.Inlet_operator, discharge Q, on a line across the valley 2 dx inside the upstream edge
+  (schematic: the whole width; scan: where the DEM column is within 15 mm of its lowest point,
+  PROPOSED, i.e. the valley floor between the wall feet).
+OUTFLOW: anuga.Transmissive_boundary at the downstream end (supercritical flow: nothing to set).
+FRICTION: Manning n from Manning-Strickler. u = 8.1 (h/k_s)^(1/6) sqrt(g h S) is identical to
+  Manning's u = h^(2/3) S^(1/2) / n with n = k_s^(1/6) / (8.1 sqrt(g)): the conversion holds at
+  every depth (no 'typical depth' needed). k_s = KS_D * D, D = 144e-6 m (times --scale).
+  ANUGA's friction term is g n^2 |u| u / h^(4/3) (depth-averaged momentum).
+WET/DRY: domain.set_minimum_allowed_height(hmin): below hmin a cell's velocity is set to zero
+  (default here 1e-5 m = 0.07 D at lab scale, PROPOSED; ANUGA's own default is 1e-3 m, which is
+  a whole thread depth here). Minimum storable height hmin / 10.
+ALGORITHM: ANUGA 'DE0' (default of the DE family, first order in time), CFL from ANUGA.
+CONVERGENCE (printed at each output): water volume; discharge through cross-sections at 1/4, 1/2,
+  3/4 of the length and 3 dx above the outlet (domain.get_flow_through_cross_section); the change
+  of depth between outputs (max and mean over wet cells, wet = h > 10 hmin); MASS BALANCE from ANUGA's
+  own integrals: inflow rate = change of the fractional-step (inlet) volume integral over the output
+  interval / interval; boundary rate = the same for the boundary flux integral (negative = out);
+  imbalance = volume - initial volume - (both integrals).
+
+anuga version 4.1.0
+ARGS {'bed': 'schematic', 'Q': 0.000143, 'ks': 6.8, 'dx': 0.005, 'tend': 40.0, 'yield_': 5.0, 'scale': 1.0, 'hmin': 1e-05, 'nL': 3.0, 'init': '', 'tag': 'sch_Q143_ks6.8'}
+D = 0.000144 m; k_s = 0.0009792 m (6.8 D); Manning n = 0.01242; Q = 0.000143 m3/s; hmin = 1e-05 m (x scale 1)
+bar parameters: {'W': 0.48, 'm': 2, 'L': 1.0, 'H': 0.005, 'HS': 0.003, 'b': 0.17, 'taper': 0.75, 'a_s': 0.3, 'a_l': 0.25, 'S_MARGIN': 0.04, 'S_STOSS': 0.02, 'S_LEE': 0.2, 'FRONT_RECESS': 0.12, 'crown': 0.15, 'sx_s': 0.1, 'sy_s': 0.05, 'S_V': 0.077, 'z0': 0.0}
+mesh: 600 x 96 cells of 0.005 m, 230400 triangles; domain 3.000 x 0.480 m (local coords; origin at x0=0.000, y0=0.000)
+inlet line x = 0.0100, y 0.0000 to 0.4800 (local)
+t    0.00 s (wall    0.8 s) vol 1.9827e-18 m3  Q(x=1/4,1/2,3/4,out) 0 0 0 0 / Q_in 0.000143  inlet rate 0 boundary rate 0 imbalance 1.95e-18 m3  wet 0.000  
+t    5.00 s (wall    1.5 s) vol 0.000715 m3  Q(x=1/4,1/2,3/4,out) 0 0 0 0 / Q_in 0.000143  inlet rate 0.000143 boundary rate 0 imbalance 3.79e-18 m3  wet 0.001  dh max 0.601 mean 0.596 m
+t   10.00 s (wall  491.4 s) vol 0.00143 m3  Q(x=1/4,1/2,3/4,out) 0.000145 0.000152 0.0002245 0 / Q_in 0.000143  inlet rate 0.000143 boundary rate -3.435e-24 imbalance 6.51e-18 m3  wet 0.755  dh max 0.593 mean 0.00196 m
+t   15.00 s (wall  854.7 s) vol 0.0016944 m3  Q(x=1/4,1/2,3/4,out) 0.0001434 0.0001437 0.000144 0.0001458 / Q_in 0.000143  inlet rate 0.000143 boundary rate -9.011e-05 imbalance 3.2e-18 m3  wet 0.958  dh max 0.00362 mean 0.000326 m
+t   20.00 s (wall 1178.6 s) vol 0.0016903 m3  Q(x=1/4,1/2,3/4,out) 0.0001433 0.000143 0.0001433 0.0001433 / Q_in 0.000143  inlet rate 0.000143 boundary rate -0.0001438 imbalance 1.82e-17 m3  wet 0.958  dh max 0.000122 mean 3.17e-06 m
+t   25.00 s (wall 1567.6 s) vol 0.0016897 m3  Q(x=1/4,1/2,3/4,out) 0.0001432 0.000143 0.0001432 0.000143 / Q_in 0.000143  inlet rate 0.000143 boundary rate -0.0001431 imbalance 2.04e-17 m3  wet 0.958  dh max 3.63e-05 mean 4.09e-07 m
+t   30.00 s (wall 2164.8 s) vol 0.0016895 m3  Q(x=1/4,1/2,3/4,out) 0.0001432 0.000143 0.0001432 0.0001431 / Q_in 0.000143  inlet rate 0.000143 boundary rate -0.000143 imbalance 3.6e-17 m3  wet 0.958  dh max 4.11e-05 mean 3.22e-07 m
+t   35.00 s (wall 2688.5 s) vol 0.0016894 m3  Q(x=1/4,1/2,3/4,out) 0.0001432 0.000143 0.0001432 0.0001431 / Q_in 0.000143  inlet rate 0.000143 boundary rate -0.000143 imbalance 3.38e-17 m3  wet 0.958  dh max 4.57e-05 mean 1.66e-07 m
+t   40.00 s (wall 3116.7 s) vol 0.0016894 m3  Q(x=1/4,1/2,3/4,out) 0.0001432 0.000143 0.0001432 0.0001431 / Q_in 0.000143  inlet rate 0.000143 boundary rate -0.000143 imbalance 2.52e-17 m3  wet 0.958  dh max 4.92e-05 mean 1.42e-07 m
+saved runs/sch_Q143_ks6.8.npz; wall time 3117.4 s
+WARNING: Could not import mpi4py - defining sequential interface
+Steady shallow-water flow over a bar field with ANUGA (version printed at run time).
+
+Run: /home/awickert/anaconda3/envs/anuga/bin/python -I run_anuga.py --bed schematic --Q 95e-6 --ks 6.8         --dx 0.005 --tend 60 --tag NAME   [--scale 100] [--hmin 1e-5] [--nL 3] [--init runs/OTHER.npz]
+(--init: hot start from another run's last output, used for the mesh check on the finer mesh.)
+Output: runs/NAME.npz (centroid fields at every output time; small) and runs/NAME.log (this printout).
+
+GEOMETRY
+  schematic: bars.bar_field with bars.LAB (or scaled by --scale, undistorted Froude scaling), domain
+             x 0 to 3 L, y 0 to W; walls (reflective) at y = 0, W and at the upstream end.
+  scan:      DEM ~/Dropbox/151210_T_and_MC_IW_DW_01__DEM__0008.tif (read only), x 0.40 to 1.55 m,
+             y 0.80 to 1.70 m (the valley and its walls); the DEM is smoothed by a Gaussian of
+             sigma = dx / 2 (PROPOSED: removes 1-mm pixel noise below the mesh scale) and sampled at
+             the triangle centroids; reflective edges except the downstream end.
+MESH: anuga.rectangular_cross_domain, square cells of side dx, each cut into 4 triangles (triangle
+  legs dx / sqrt(2), area dx^2 / 4).
+INFLOW: anuga.Inlet_operator, discharge Q, on a line across the valley 2 dx inside the upstream edge
+  (schematic: the whole width; scan: where the DEM column is within 15 mm of its lowest point,
+  PROPOSED, i.e. the valley floor between the wall feet).
+OUTFLOW: anuga.Transmissive_boundary at the downstream end (supercritical flow: nothing to set).
+FRICTION: Manning n from Manning-Strickler. u = 8.1 (h/k_s)^(1/6) sqrt(g h S) is identical to
+  Manning's u = h^(2/3) S^(1/2) / n with n = k_s^(1/6) / (8.1 sqrt(g)): the conversion holds at
+  every depth (no 'typical depth' needed). k_s = KS_D * D, D = 144e-6 m (times --scale).
+  ANUGA's friction term is g n^2 |u| u / h^(4/3) (depth-averaged momentum).
+WET/DRY: domain.set_minimum_allowed_height(hmin): below hmin a cell's velocity is set to zero
+  (default here 1e-5 m = 0.07 D at lab scale, PROPOSED; ANUGA's own default is 1e-3 m, which is
+  a whole thread depth here). Minimum storable height hmin / 10.
+ALGORITHM: ANUGA 'DE0' (default of the DE family, first order in time), CFL from ANUGA.
+CONVERGENCE (printed at each output): water volume; discharge through cross-sections at 1/4, 1/2,
+  3/4 of the length and 3 dx above the outlet (domain.get_flow_through_cross_section); the change
+  of depth between outputs (max and mean over wet cells, wet = h > 10 hmin); MASS BALANCE from ANUGA's
+  own integrals: inflow rate = change of the fractional-step (inlet) volume integral over the output
+  interval / interval; boundary rate = the same for the boundary flux integral (negative = out);
+  imbalance = volume - initial volume - (both integrals).
+
+anuga version 4.1.0
+ARGS {'bed': 'schematic', 'Q': 9.5e-05, 'ks': 2.5, 'dx': 0.005, 'tend': 40.0, 'yield_': 5.0, 'scale': 1.0, 'hmin': 1e-05, 'nL': 3.0, 'init': '', 'tag': 'sch_Q95_ks2.5'}
+D = 0.000144 m; k_s = 0.00036 m (2.5 D); Manning n = 0.01051; Q = 9.5e-05 m3/s; hmin = 1e-05 m (x scale 1)
+bar parameters: {'W': 0.48, 'm': 2, 'L': 1.0, 'H': 0.005, 'HS': 0.003, 'b': 0.17, 'taper': 0.75, 'a_s': 0.3, 'a_l': 0.25, 'S_MARGIN': 0.04, 'S_STOSS': 0.02, 'S_LEE': 0.2, 'FRONT_RECESS': 0.12, 'crown': 0.15, 'sx_s': 0.1, 'sy_s': 0.05, 'S_V': 0.077, 'z0': 0.0}
+mesh: 600 x 96 cells of 0.005 m, 230400 triangles; domain 3.000 x 0.480 m (local coords; origin at x0=0.000, y0=0.000)
+inlet line x = 0.0100, y 0.0000 to 0.4800 (local)
+t    0.00 s (wall    0.7 s) vol 1.9827e-18 m3  Q(x=1/4,1/2,3/4,out) 0 0 0 0 / Q_in 9.5e-05  inlet rate 0 boundary rate 0 imbalance 1.95e-18 m3  wet 0.000  
+t    5.00 s (wall    1.4 s) vol 0.000475 m3  Q(x=1/4,1/2,3/4,out) 0 0 0 0 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate 0 imbalance 3.47e-18 m3  wet 0.001  dh max 0.401 mean 0.396 m
+t   10.00 s (wall  446.2 s) vol 0.00095 m3  Q(x=1/4,1/2,3/4,out) 9.679e-05 0.0001048 4.98e-05 0 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate 1.563e-24 imbalance 2.49e-18 m3  wet 0.691  dh max 0.394 mean 0.00142 m
+t   15.00 s (wall  802.2 s) vol 0.0011898 m3  Q(x=1/4,1/2,3/4,out) 9.555e-05 9.564e-05 9.438e-05 9.756e-05 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate -4.705e-05 imbalance 5.15e-18 m3  wet 0.941  dh max 0.00299 mean 0.000282 m
+t   20.00 s (wall 1154.8 s) vol 0.0011836 m3  Q(x=1/4,1/2,3/4,out) 9.529e-05 9.505e-05 9.499e-05 9.243e-05 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate -9.624e-05 imbalance 1.08e-19 m3  wet 0.941  dh max 0.000637 mean 2.32e-05 m
+t   25.00 s (wall 1549.7 s) vol 0.0011828 m3  Q(x=1/4,1/2,3/4,out) 9.527e-05 9.498e-05 9.416e-05 9.26e-05 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate -9.516e-05 imbalance 4.34e-18 m3  wet 0.940  dh max 0.000669 mean 1.58e-05 m
+t   30.00 s (wall 2139.5 s) vol 0.0011828 m3  Q(x=1/4,1/2,3/4,out) 9.524e-05 9.557e-05 9.519e-05 9.481e-05 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate -9.5e-05 imbalance -5.85e-18 m3  wet 0.940  dh max 0.000416 mean 9.22e-06 m
+t   35.00 s (wall 2650.2 s) vol 0.0011826 m3  Q(x=1/4,1/2,3/4,out) 9.524e-05 9.542e-05 9.518e-05 9.419e-05 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate -9.505e-05 imbalance -2.21e-17 m3  wet 0.940  dh max 0.000264 mean 1.8e-06 m
+t   40.00 s (wall 3019.7 s) vol 0.0011825 m3  Q(x=1/4,1/2,3/4,out) 9.524e-05 9.533e-05 9.51e-05 9.425e-05 / Q_in 9.5e-05  inlet rate 9.5e-05 boundary rate -9.502e-05 imbalance -1.13e-17 m3  wet 0.940  dh max 0.000145 mean 1.27e-06 m
+saved runs/sch_Q95_ks2.5.npz; wall time 3020.5 s
+WARNING: Could not import mpi4py - defining sequential interface
+skipped sch2L_Q95_ks6.8_dx2.5mm

@@ -1,0 +1,60 @@
+
+8 steps of 250 yr
+gravel x2   Xi=1      dt=250 : finished           sub-steps    8 iters  5 | closed   0 H/h 0.9981..1.000 b 104..204.1 | head: z_f +88.26 z_t +88.52 | budget error 5.2e-14
+gravel x2   Xi=0.3    dt=250 : finished           sub-steps    8 iters  5 | closed   0 H/h 0.9938..1.000 b 104..204.2 | head: z_f +88.38 z_t +88.64 | budget error 3.9e-14
+gravel x2   Xi=0.1    dt=250 : finished           sub-steps    8 iters  6 | closed   0 H/h 0.9814..1.000 b 104..204.3 | head: z_f +88.65 z_t +88.92 | budget error 3.2e-14
+gravel x2   Xi=0.03   dt=250 : finished           sub-steps    8 iters  6 | closed   0 H/h 0.9380..1.000 b 104..204.3 | head: z_f +90.63 z_t +90.92 | budget error 4.5e-14
+gravel x2   Xi=0.01   dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 0.3480..1.333 b 97.8..103.7 | head: z_f +0.00 z_t +0.48
+gravel x2   Xi=0.001  dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+gravel x2   Xi=0      dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+gravel x5   Xi=1      dt=250 : valley-wide, step 3 sub-steps    2 iters  9 | closed   0 H/h 0.9937..1.000 b 104..496 | head: z_f +199.58 z_t +200.02
+gravel x5   Xi=0.3    dt=250 : valley-wide, step 3 sub-steps    2 iters 10 | closed   0 H/h 0.9791..1.000 b 104..496.9 | head: z_f +199.83 z_t +200.26
+gravel x5   Xi=0.1    dt=250 : valley-wide, step 3 sub-steps    2 iters  9 | closed   0 H/h 0.9367..1.000 b 104..497.2 | head: z_f +200.46 z_t +200.90
+gravel x5   Xi=0.03   dt=250 : valley-wide, step 3 sub-steps    2 iters 13 | closed   0 H/h 0.7692..1.000 b 104..497.6 | head: z_f +205.51 z_t +205.95
+gravel x5   Xi=0.01   dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+gravel x5   Xi=0.001  dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+gravel x5   Xi=0      dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+sand   x2   Xi=1      dt=250 : finished           sub-steps    8 iters  5 | closed   0 H/h 0.9905..1.000 b 4.1e+03..6375 | head: z_f +24.86 z_t +27.64 | budget error 1.8e-10
+sand   x2   Xi=0.3    dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   4 H/h 0.0005..1.000 b 0.001..5934 | head: z_f +4.72 z_t +8.45
+sand   x2   Xi=0.1    dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x2   Xi=0.03   dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x2   Xi=0.01   dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x2   Xi=0.001  dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 0.3775..1.000 b 2.43e+03..3770 | head: z_f +0.40 z_t +4.77
+sand   x2   Xi=0      dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=1      dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0.3    dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0.1    dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0.03   dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0.01   dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0.001  dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0      dt=250 : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+
+80 steps of 25 yr
+gravel x2   Xi=1      dt=25  : finished           sub-steps   80 iters  5 | closed   0 H/h 0.9982..1.000 b 104..204.2 | head: z_f +89.53 z_t +89.79 | budget error 3.8e-12
+gravel x2   Xi=0.3    dt=25  : finished           sub-steps   80 iters  6 | closed   0 H/h 0.9940..1.000 b 104..204.4 | head: z_f +89.64 z_t +89.91 | budget error 2.2e-12
+gravel x2   Xi=0.1    dt=25  : finished           sub-steps   80 iters  6 | closed   0 H/h 0.9821..1.000 b 104..204.4 | head: z_f +89.92 z_t +90.18 | budget error 1.1e-12
+gravel x2   Xi=0.03   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.1470..2.495 b 0.06..103.7 | head: z_f +1.12 z_t +1.68
+gravel x2   Xi=0.01   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.1321..1.859 b 91.4..103.7 | head: z_f +0.19 z_t +0.75
+gravel x2   Xi=0.001  dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+gravel x2   Xi=0      dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+gravel x5   Xi=1      dt=25  : valley-wide, step 22 sub-steps   21 iters  7 | closed   0 H/h 0.9928..1.000 b 104..495.3 | head: z_f +175.73 z_t +176.16
+gravel x5   Xi=0.3    dt=25  : valley-wide, step 20 sub-steps   19 iters  6 | closed   0 H/h 0.9747..1.000 b 104..495.1 | head: z_f +167.24 z_t +167.67
+gravel x5   Xi=0.1    dt=25  : valley-wide, step 20 sub-steps   19 iters 11 | closed   0 H/h 0.9233..1.000 b 104..495.4 | head: z_f +168.05 z_t +168.49
+gravel x5   Xi=0.03   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.1639..1.170 b 98.8..130.2 | head: z_f +5.42 z_t +5.98
+gravel x5   Xi=0.01   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.1375..1.945 b 90.5..103.7 | head: z_f +0.69 z_t +1.24
+gravel x5   Xi=0.001  dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 104..103.7 | head: z_f +0.00 z_t +0.00
+gravel x5   Xi=0      dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.1561..2.725 b 104..103.7 | head: z_f +3.01 z_t +3.57
+sand   x2   Xi=1      dt=25  : finished           sub-steps   80 iters  5 | closed   0 H/h 0.9910..1.000 b 4.18e+03..6377 | head: z_f +25.42 z_t +28.20 | budget error 1.1e-09
+sand   x2   Xi=0.3    dt=25  : stopped in step 2  sub-steps    1 iters  8 | closed   4 H/h 0.0005..1.000 b 0.001..5848 | head: z_f +4.14 z_t +7.97
+sand   x2   Xi=0.1    dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.0005..1.000 b 0.001..3986 | head: z_f +0.53 z_t +4.80
+sand   x2   Xi=0.03   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   2 H/h 0.0005..1.000 b 0.001..4080 | head: z_f +1.60 z_t +6.10
+sand   x2   Xi=0.01   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.0005..1.000 b 0.001..3927 | head: z_f +1.49 z_t +6.11
+sand   x2   Xi=0.001  dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   2 H/h 0.0005..1.000 b 0.001..4340 | head: z_f +2.02 z_t +6.85
+sand   x2   Xi=0      dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   2 H/h 0.0005..1.000 b 2.43e+03..4014 | head: z_f +1.61 z_t +6.36
+sand   x5   Xi=1      dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 0.3063..1.000 b 2.43e+03..1.298e+04 | head: z_f +2.44 z_t +7.01
+sand   x5   Xi=0.3    dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   1 H/h 0.0005..1.000 b 0.001..1.058e+04 | head: z_f +2.97 z_t +7.75
+sand   x5   Xi=0.1    dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0.03   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   4 H/h 0.0005..1.000 b 0.001..8246 | head: z_f +4.42 z_t +9.22
+sand   x5   Xi=0.01   dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0.001  dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00
+sand   x5   Xi=0      dt=25  : stopped in step 1  sub-steps    0 iters  0 | closed   0 H/h 1.0000..1.000 b 2.43e+03..2430 | head: z_f +0.00 z_t +0.00

@@ -1,0 +1,6 @@
+ec_default             identical: True   thalweg 0.00e+00  floodplain 0.00e+00  width 0.00e+00  depth 0.00e+00
+ec_fit                 identical: False  thalweg 1.85e-15  floodplain 1.56e-15  width 3.47e-14  depth 7.95e-14
+ec_fit_dry_tributary   identical: False  thalweg 1.16e-07  floodplain 1.16e-07  width 1.07e-04  depth 4.70e-07
+ec_fit_level           identical: False  thalweg 5.71e-16  floodplain 4.27e-16  width 1.45e-14  depth 2.22e-14
+ec_sand_level_fit      identical: False  thalweg 9.70e-13  floodplain 1.72e-13  width 1.98e-12  depth 6.26e-13
+largest relative change over all runs and fields: 1.07e-04

@@ -1,0 +1,8 @@
+rel 0.0 over 1e-06: Fr_f max 0.01118, Fr_c max 0.1456
+rel 0.0 over 1e-04: Fr_f max 0.02408, Fr_c max 0.1456
+rel 0.0 over 1e-02: Fr_f max 0.05168, Fr_c max 0.1451
+rel 0.0 over 1e-01: Fr_f max 0.07283, Fr_c max 0.1398
+rel 0.1 over 1e-06: Fr_f max 5.301, Fr_c max 0.1456
+rel 0.1 over 1e-04: Fr_f max 1.142, Fr_c max 0.1456
+rel 0.1 over 1e-02: Fr_f max 0.2452, Fr_c max 0.1452
+rel 0.1 over 1e-01: Fr_f max 0.1102, Fr_c max 0.141

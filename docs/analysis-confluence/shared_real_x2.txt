@@ -1,0 +1,28 @@
+First look at a confluence in the dynamic-channel solver (defaults: no seed,
+capacity rule, width relaxed, flat floodplain). Sand river of the tests: two equal
+tributaries (Q 6,000 m3/s each, 31 nodes at 2 km, valley BT) join a trunk
+(Q 12,000 m3/s, 70 nodes at 2 km, valley BM) with a 1-km gap at the junction;
+slope 1.5e-4 everywhere at the start; base level 2 km below the last node.
+Supply at each head: `factor` x the closure's load of a tributary at that slope
+(the network's Q_s_0, the same for the base model).
+Case "grlp": Xi = 1, banks of widening time 1e-6 yr; "real": Xi = 0.1, 0.07 yr.
+Steps of 25 yr x 40 (1,000 yr); base model (FiniteVolumeSolver) in the same parts.
+Printed: parts, warnings, budget (change of stored bed material against the sum
+over parts of (supply - outflow) x time, as a fraction of the larger of the change
+and 1e-6 of the stored volume above the lowest bed), erased and formed; then at
+the last tributary node, the first trunk node and the head: channel width, bank
+height, depth, floodplain elevation less the base model's bed; the largest such
+difference over all nodes; and what crosses the junction: the two tributary faces'
+loads and the trunk's first face's load [m3/s].
+Run: PYTHONPATH=../../src python first_look.py grlp 1
+case real; supply factor 2; valleys 10000 and 20000 m; Xi 0.1; widening time 0.07 yr; supply per head 0.57725 m3/s (solver holds [0.57725, 0.57725])
+initial: tributary width 1201.5 m, bank 4.928 m; trunk width 2403.0 m, bank 4.928 m
+parts 47 for 40 steps; 10 s; warnings: []; erased 0 formed 0; outflow/supply 0.5750
+budget: change 1.724019e+10 m3, sum 1.724019e+10 m3, difference/scale 3.57e-10
+head of tributary 0        width  3069.57 m  bank 2.003 m  depth 2.152 m  floodplain - base +1.1497 m
+last node of tributary 0   width  2372.14 m  bank 2.496 m  depth 2.669 m  floodplain - base +0.7567 m
+last node of tributary 1   width  2372.14 m  bank 2.496 m  depth 2.669 m  floodplain - base +0.7567 m
+first node of the trunk    width  4562.02 m  bank 2.243 m  depth 2.584 m  floodplain - base +0.5761 m
+second node of the trunk   width  4610.78 m  bank 2.229 m  depth 2.565 m  floodplain - base +0.5299 m
+largest |floodplain - base| 1.1497 m at node 31
+loads through the junction: tributary faces 0.46533 + 0.46533 = 0.93067; trunk's first face 0.92558 m3/s

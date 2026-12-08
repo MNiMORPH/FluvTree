@@ -1,0 +1,39 @@
+start: least dE/dh 0.523 (the channel in bank, every cell)
+  failed: yr  1 part 1.00e+00 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 5.00e-01 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 2.50e-01 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 1.25e-01 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  1 part 6.25e-02 yr; least dE/dh +0.523 at cell 0 (channel); supercritical cells 0
+  failed: yr  4 part 1.00e+00 yr; least dE/dh +0.031 at cell 0 (no channel); supercritical cells 0
+  failed: yr  4 part 5.00e-01 yr; least dE/dh -0.160 at cell 1 (channel); supercritical cells 1
+  failed: yr  4 part 2.50e-01 yr; least dE/dh -0.160 at cell 1 (channel); supercritical cells 1
+  failed: yr  4 part 1.25e-01 yr; least dE/dh -0.160 at cell 1 (channel); supercritical cells 1
+  failed: yr  4 part 6.25e-02 yr; least dE/dh -0.160 at cell 1 (channel); supercritical cells 1
+  failed: yr  4 part 3.12e-02 yr; least dE/dh -0.160 at cell 1 (channel); supercritical cells 1
+  failed: yr  4 part 3.12e-02 yr; least dE/dh -0.128 at cell 1 (channel); supercritical cells 1
+  failed: yr 19 part 1.00e+00 yr; least dE/dh -0.016 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 5.00e-01 yr; least dE/dh -0.016 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 2.50e-01 yr; least dE/dh -0.016 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 1.25e-01 yr; least dE/dh -0.016 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 1.25e-01 yr; least dE/dh -0.019 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 1.25e-01 yr; least dE/dh -0.022 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 6.25e-02 yr; least dE/dh -0.022 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 6.25e-02 yr; least dE/dh -0.025 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 3.12e-02 yr; least dE/dh -0.025 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 3.12e-02 yr; least dE/dh -0.027 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 3.12e-02 yr; least dE/dh -0.028 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 3.12e-02 yr; least dE/dh -0.028 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 1.56e-02 yr; least dE/dh -0.028 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 7.81e-03 yr; least dE/dh -0.028 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 7.81e-03 yr; least dE/dh -0.028 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 7.81e-03 yr; least dE/dh -0.027 at cell 0 (no channel); supercritical cells 1
+  failed: yr 19 part 7.81e-03 yr; least dE/dh -0.030 at cell 2 (channel); supercritical cells 2
+  failed: yr 19 part 3.91e-03 yr; least dE/dh -0.030 at cell 2 (channel); supercritical cells 2
+  failed: yr 19 part 3.91e-03 yr; least dE/dh -0.228 at cell 2 (channel); supercritical cells 2
+  failed: yr 19 part 2.50e-01 yr; least dE/dh -0.200 at cell 0 (channel); supercritical cells 2
+  failed: yr 19 part 1.60e-01 yr; least dE/dh -0.329 at cell 0 (channel); supercritical cells 1
+  failed: yr 19 part 8.01e-02 yr; least dE/dh -0.329 at cell 0 (channel); supercritical cells 1
+  failed: yr 19 part 8.01e-02 yr; least dE/dh -1.036 at cell 0 (channel); supercritical cells 1
+  failed: yr 19 part 4.00e-02 yr; least dE/dh -1.036 at cell 0 (channel); supercritical cells 1
+failed solves: 36; least dE/dh at their start: median -0.028, smallest -1.036, largest 0.523; with a supercritical cell: 30; with least dE/dh below 0.2: 31
+converged solves: 57; least dE/dh at their start: median -0.025, smallest -1.492, largest 0.523; with a supercritical cell: 40; with least dE/dh below 0.2: 55

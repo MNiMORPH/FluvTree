@@ -1,0 +1,28 @@
+DT = 3600.0 s, NSTEP = 10 (implicit1d); executable /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/bin/run_fm1dsre.sh
+sre_normal_flow: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 11
+  last map t = 36010 s; largest |change| per map interval [mm]: 4.6329 5.6701 5.7325 2.2578 21.5816 12.6572 11.9934 12.6400 6.9237 4.0855
+sre_drawdown: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 11
+  last map t = 36010 s; largest |change| per map interval [mm]: 1500.0000 11.7245 2.3451 1.8215 26.9775 8.1329 4.2076 8.5850 4.0035 9.1858
+sre_backwater_overbank: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 11
+  last map t = 36010 s; largest |change| per map interval [mm]: 3000.0000 1.4706 1.6270 0.9155 10.5095 5.7163 5.2071 0.6676 0.6447 8.8425
+sre_normal_flow+it1000: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 11.9848 10.9525 31.1470 31.4484 0.8602 0.3182 3.4561 4.8714 3.9310 9.7961
+sre_normal_flow+gui: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 8
+  last map t = 36010 s; largest |change| per map interval [mm]: 0.2595 0.2461 1.5278 0.2918 2.7313 2.4948 0.2861 0.7763 1.4803 1.2052
+sre_normal_flow+om02: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 1.8539 0.8850 1.1382 0.8640 1.6470 1.2562 2.7246 4.0488 6.6156 5.6604
+sre_normal_flow+epsq01it1000: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 11
+  last map t = 36010 s; largest |change| per map interval [mm]: 11.9848 10.9525 31.1470 31.4484 0.8602 0.3182 3.4561 4.8714 3.9310 9.7961
+sre_backwater_overbank+it1000: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 3000.0000 0.5665 12.2719 7.9727 17.5686 10.6049 15.5125 0.6561 0.8602 9.9716
+sre_drawdown+it1000: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 1500.0000 23.0732 8.8792 11.3406 42.7704 42.1085 7.8259 15.6212 20.3900 8.9803

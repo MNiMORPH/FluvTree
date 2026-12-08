@@ -1,0 +1,3 @@
+step kappa 0 upwind2 plain, 3 cells stripped, 1000 yr: formed 3, erased 0; without a channel at the end: []
+    5 yr: +3 -0 (parts 2) 
+    junction cells of the twins: floodplain 21.1506 21.1506 m, width 1201.48 1201.65 m

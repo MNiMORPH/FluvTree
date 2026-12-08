@@ -1,0 +1,49 @@
+Summary lines of scorecard.py for 'fade' and 'both' under six choices of FADE = m,F_T (2026-12-03), and the row of L_Fr0.95_high at 10 m under 'both'
+FADE 4,0.8
+  dx  1000 fade     one answer 36   < 0.01: 15   < 0.05: 24
+  dx  1000 both     one answer 36   < 0.01: 28   < 0.05: 36
+  dx   100 fade     one answer 36   < 0.01: 24   < 0.05: 29
+  dx   100 both     one answer 36   < 0.01: 33   < 0.05: 36
+  dx    10 fade     one answer 36   < 0.01: 34   < 0.05: 34
+  dx    10 both     one answer 36   < 0.01: 34   < 0.05: 34
+  dx    10 both     conv yy  a-b 1.2e-13  max 0.1924  med 0.0000  far 0.1924  >5% 0.003
+FADE 10,1
+  dx  1000 fade     one answer 36   < 0.01: 15   < 0.05: 23
+  dx  1000 both     one answer 36   < 0.01: 27   < 0.05: 36
+  dx   100 fade     one answer 36   < 0.01: 24   < 0.05: 30
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 fade     one answer 36   < 0.01: 34   < 0.05: 35
+  dx    10 both     one answer 36   < 0.01: 35   < 0.05: 35
+  dx    10 both     conv yy  a-b 7.8e-10  max 0.0829  med 0.0000  far 0.0829  >5% 0.002
+FADE 32,1
+  dx  1000 fade     one answer 36   < 0.01: 15   < 0.05: 23
+  dx  1000 both     one answer 36   < 0.01: 27   < 0.05: 36
+  dx   100 fade     one answer 36   < 0.01: 24   < 0.05: 31
+  dx   100 both     one answer 36   < 0.01: 35   < 0.05: 36
+  dx    10 fade     one answer 33   < 0.01: 32   < 0.05: 33
+  dx    10 both     one answer 33   < 0.01: 32   < 0.05: 33
+  dx    10 both     conv yy  a-b 6.4e-14  max 0.0292  med 0.0000  far 0.0292  >5% 0.000
+FADE 10,1.2
+  dx  1000 fade     one answer 36   < 0.01: 15   < 0.05: 23
+  dx  1000 both     one answer 36   < 0.01: 27   < 0.05: 36
+  dx   100 fade     one answer 36   < 0.01: 23   < 0.05: 31
+  dx   100 both     one answer 36   < 0.01: 35   < 0.05: 36
+  dx    10 fade     one answer 34   < 0.01: 33   < 0.05: 34
+  dx    10 both     one answer 34   < 0.01: 33   < 0.05: 34
+  dx    10 both     conv yy  a-b 4.2e-14  max 0.0304  med 0.0000  far 0.0304  >5% 0.000
+FADE 20,1.1
+  dx  1000 fade     one answer 36   < 0.01: 15   < 0.05: 23
+  dx  1000 both     one answer 36   < 0.01: 27   < 0.05: 36
+  dx   100 fade     one answer 36   < 0.01: 24   < 0.05: 31
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 fade     one answer 33   < 0.01: 32   < 0.05: 33
+  dx    10 both     one answer 32   < 0.01: 31   < 0.05: 32
+  dx    10 both     conv yy  a-b 8.5e-10  max 0.0165  med 0.0000  far 0.0165  >5% 0.000
+FADE 32,1.2
+  dx  1000 fade     one answer 36   < 0.01: 15   < 0.05: 23
+  dx  1000 both     one answer 36   < 0.01: 27   < 0.05: 36
+  dx   100 fade     one answer 36   < 0.01: 25   < 0.05: 31
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 fade     one answer 32   < 0.01: 31   < 0.05: 32
+  dx    10 both     one answer 32   < 0.01: 31   < 0.05: 32
+  dx    10 both     conv yy  a-b 4.4e-13  max 0.0109  med 0.0000  far 0.0109  >5% 0.000

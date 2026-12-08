@@ -1,0 +1,8 @@
+D = 0.03 m, Q = 100.0 m3/s, B = 500.0 m, tau_star_c = 0.0495, K = 33.04
+sheet reaches threshold at S = 0.01484, depth 0.1651 m
+seed bank height [grains]  [m]   S_thr wide  ratio to sheet   S_thr radius  ratio to sheet
+     1         0.03      0.01186      0.799          0.02992      2.016
+     2         0.06      0.00996      0.671          0.02419      1.630
+     5         0.15      0.00684      0.461          0.01569      1.057
+    10         0.30      0.00458      0.309          0.01010      0.680
+    30         0.90      0.00204      0.138          0.00430      0.290

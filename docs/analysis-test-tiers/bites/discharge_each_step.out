@@ -1,0 +1,34 @@
+==============================================================================
+broken: a dry node's width: 1e-9 m/s of widening where there is no discharge
+   test: tests/test_discharge_each_step.py::test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on[steps_0.1yr]
+   as it stands:  exit 0  (1 passed in 0.92s)
+   broken:        exit 1  (1 failed in 1.22s
+      why: assert False)
+   BITES
+   restored:      exit 0  (1 passed in 0.93s)
+==============================================================================
+broken: the limit at a very small discharge: 1e-9 m/s of widening where 0 < Q < 1e-6 m3/s
+   test: tests/test_discharge_each_step.py::test_the_result_at_a_very_small_discharge_is_the_result_at_none[steps_0.1yr]
+   as it stands:  exit 0  (1 passed in 1.09s)
+   broken:        exit 1  (1 failed in 1.17s
+      why: AssertionError: assert np.float64(0.01749151300762719) < 1e-06)
+   BITES
+   restored:      exit 0  (1 passed in 1.13s)
+==============================================================================
+broken: conservation across the faces: what arrives at every cell x1.1
+   test: tests/test_discharge_each_step.py::test_sediment_is_conserved_with_a_tributary_switched_off[steps_0.1yr]
+   as it stands:  exit 0  (1 passed in 0.94s)
+   broken:        exit 1  (1 failed in 1.48s
+      why: assert 524.0106550008045 < (1e-09 * 600562887.8732688))
+   BITES
+   restored:      exit 0  (1 passed in 0.94s)
+==============================================================================
+broken: a state not carried by the network: a continuing solver's depth x1.001 at each step after its first
+   test: tests/test_discharge_each_step.py::test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_it[after_0.1yr]
+   as it stands:  exit 0  (1 passed in 0.44s)
+   broken:        exit 1  (1 failed in 0.45s
+      why: AssertionError: assert np.float64(2.2876472257848945e-05) < (1e-06 * np.float64(0.21121615716640463)))
+   BITES
+   restored:      exit 0  (1 passed in 0.44s)
+==============================================================================
+ALL BITE

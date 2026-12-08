@@ -1,0 +1,90 @@
+variant w_own, Wong and Parker, at year 30: cells without a channel [0 1 2]
+phi = Shields stress / reference stress 0.050 (Wilcock and Crowe: branches meet at 1.35); over = h - H [m]; yF = floodplain depth carried to the face [m]; _F = at the face below the cell (my recomputa
+cell |    h       H        b     over  |  Rc     S_ch    phi  | phi_F   yF    | Qc cell   Qf cell  | Qc face   Qf face  | (face)/(own)
+  0  | 0.1571 0.0000   89.556 +0.1571 | 0.1571 0.01753 1.1235 | 1.1098 +0.1579 | 3.551e-03 1.627e-02 | 3.551e-03 1.627e-02 | 1.0000
+  1  | 0.1587 0.0000    0.262 +0.1587 | 0.1587 0.01692 1.0962 | 1.0834 +0.1595 | 7.145e-06 1.364e-02 | 7.145e-06 1.364e-02 | 1.0000
+  2  | 0.1603 0.0000    0.485 +0.1603 | 0.1603 0.01639 1.0717 | 1.2373 +0.1643 | 8.515e-06 8.764e-03 | 8.515e-06 8.764e-03 | 1.0000
+  3  | 0.4229 0.2480    6.237 +0.1749 | 0.4229 0.01128 1.9476 | 2.0446 +0.0448 | 5.257e-03 0.000e+00 | 5.257e-03 0.000e+00 | 1.0000
+  4  | 0.5973 0.9574   97.759 -0.3601 | 0.5973 0.00534 1.3016 | 1.1680 -0.6616 | 1.480e-02 0.000e+00 | 6.150e-03 0.000e+00 | 0.4156
+  5  | 0.8434 1.8746   66.365 -1.0312 | 0.8434 0.00367 1.2626 | 1.2543 -1.1300 | 8.161e-03 0.000e+00 | 7.776e-03 0.000e+00 | 0.9529
+  6  | 0.7957 1.5513   70.896 -0.7556 | 0.7957 0.00390 1.2677 | 1.2706 -0.6301 | 8.972e-03 0.000e+00 | 9.118e-03 0.000e+00 | 1.0162
+  7  | 0.7441 1.2731   76.461 -0.5290 | 0.7441 0.00420 1.2742 | 1.2771 -0.4333 | 1.003e-02 0.000e+00 | 1.019e-02 0.000e+00 | 1.0160
+  8  | 0.7090 1.0819   80.741 -0.3729 | 0.7090 0.00442 1.2793 | 1.2816 -0.3066 | 1.089e-02 0.000e+00 | 1.102e-02 0.000e+00 | 1.0122
+  solve 1 dt 1 yr: iterations 5, converged True, residual 5.23e-07
+year 31: parts 1, closed [0 1 2]
+  solve 2 dt 1 yr: iterations 12, converged False, residual 1.58e-02
+  solve 3 dt 0.5 yr: iterations 9, converged False, residual 4.77e-03
+  solve 4 dt 0.25 yr: iterations 21, converged False, residual 9.67e-04
+  solve 5 dt 0.125 yr: iterations 47, converged True, residual 1.02e-07
+  solve 6 dt 0.25 yr: iterations 13, converged False, residual 9.62e-03
+  solve 7 dt 0.125 yr: iterations 50, converged False, residual 3.98e-03
+  solve 8 dt 0.0625 yr: iterations 10, converged True, residual 2.96e-09
+  solve 9 dt 0.125 yr: iterations 8, converged False, residual 2.51e-02
+  solve 10 dt 0.0625 yr: iterations 12, converged False, residual 4.09e-03
+  solve 11 dt 0.03125 yr: iterations 3, converged True, residual 9.35e-07
+  solve 12 dt 0.0625 yr: iterations 5, converged True, residual 2.98e-11
+  solve 13 dt 0.125 yr: iterations 6, converged True, residual 4.98e-07
+  solve 14 dt 0.25 yr: iterations 8, converged True, residual 2.44e-07
+  solve 15 dt 0.3438 yr: iterations 10, converged True, residual 2.67e-09
+year 32: parts 7, closed [0 1 2 3]
+  solve 16 dt 0.5 yr: iterations 21, converged True, residual 2.39e-09
+  solve 17 dt 0.5 yr: iterations 17, converged False, residual 4.24e+00
+  solve 18 dt 0.25 yr: iterations 33, converged False, residual 2.16e-01
+  solve 19 dt 0.125 yr: iterations 26, converged True, residual 6.31e-07
+  solve 20 dt 0.25 yr: iterations 20, converged False, residual 4.13e+00
+  solve 21 dt 0.125 yr: iterations 41, converged True, residual 6.39e-07
+  solve 22 dt 0.25 yr: iterations 50, converged False, residual 7.61e-01
+  solve 23 dt 0.125 yr: iterations 15, converged False, residual 2.44e-01
+  solve 24 dt 0.0625 yr: iterations 38, converged False, residual 1.34e-01
+  solve 25 dt 0.03125 yr: iterations 50, converged False, residual 4.25e-02
+  solve 26 dt 0.01562 yr: iterations 3, converged True, residual 3.09e-09
+  solve 27 dt 0.03125 yr: iterations 46, converged False, residual 9.04e-02
+  solve 28 dt 0.01562 yr: iterations 17, converged True, residual 1.33e-07
+  solve 29 dt 0.03125 yr: iterations 35, converged False, residual 3.07e-01
+  solve 30 dt 0.01562 yr: iterations 50, converged False, residual 2.90e-01
+  solve 31 dt 0.007812 yr: iterations 20, converged False, residual 1.34e-01
+  solve 32 dt 0.003906 yr: iterations 50, converged False, residual 5.26e-02
+  solve 33 dt 0.001953 yr: iterations 50, converged False, residual 3.33e-02
+  solve 34 dt 0.0009766 yr: iterations 50, converged False, residual 3.36e-03
+  solve 35 dt 0.0004883 yr: iterations 28, converged True, residual 1.09e-07
+  solve 36 dt 0.0009766 yr: iterations 27, converged True, residual 2.22e-12
+  solve 37 dt 0.001953 yr: iterations 23, converged False, residual 3.05e-02
+  solve 38 dt 0.0009766 yr: iterations 8, converged True, residual 3.30e-12
+  solve 39 dt 0.001953 yr: iterations 11, converged False, residual 3.89e-02
+  solve 40 dt 0.0009766 yr: iterations 15, converged False, residual 1.67e-02
+  solve 41 dt 0.0004883 yr: iterations 6, converged True, residual 1.48e-12
+  solve 42 dt 0.0009766 yr: iterations 14, converged False, residual 2.02e-02
+  solve 43 dt 0.0004883 yr: iterations 14, converged False, residual 9.45e-03
+  solve 44 dt 0.0002441 yr: iterations 17, converged False, residual 4.29e-03
+  solve 45 dt 0.0001221 yr: iterations 15, converged False, residual 1.67e-03
+  solve 46 dt 6.104e-05 yr: iterations 2, converged True, residual 4.73e-08
+  solve 47 dt 0.0001221 yr: iterations 13, converged False, residual 2.56e-03
+  solve 48 dt 6.104e-05 yr: iterations 10, converged False, residual 1.20e-03
+  solve 49 dt 3.052e-05 yr: iterations 11, converged False, residual 5.14e-04
+  solve 50 dt 1.526e-05 yr: iterations 20, converged False, residual 1.73e-04
+  solve 51 dt 7.629e-06 yr: iterations 50, converged False, residual 1.81e-06
+  solve 52 dt 3.815e-06 yr: iterations 2, converged True, residual 2.61e-12
+  solve 53 dt 7.629e-06 yr: iterations 17, converged False, residual 8.73e-05
+  solve 54 dt 3.815e-06 yr: iterations 50, converged False, residual 1.82e-06
+  solve 55 dt 1.907e-06 yr: iterations 1, converged True, residual 6.09e-07
+  solve 56 dt 3.815e-06 yr: iterations 18, converged False, residual 4.45e-05
+  solve 57 dt 1.907e-06 yr: iterations 50, converged False, residual 1.82e-06
+  solve 58 dt 9.537e-07 yr: iterations 1, converged True, residual 1.52e-07
+  solve 59 dt 1.907e-06 yr: iterations 1, converged True, residual 7.61e-09
+  solve 60 dt 3.815e-06 yr: iterations 1, converged True, residual 3.03e-08
+  solve 100 dt 6.104e-05 yr: iterations 17, converged False, residual 9.40e-04
+year 33: parts 50, closed [1 4]
+  solve 150 dt 0.06145 yr: iterations 50, converged False, residual 5.41e-01
+  solve 200 dt 0.002429 yr: iterations 2, converged True, residual 1.26e-08
+budget reached after 204 solves; closed [1 3 4]; least H among open cells 2.502e-01 at cell 2
+phi = Shields stress / reference stress 0.050 (Wilcock and Crowe: branches meet at 1.35); over = h - H [m]; yF = floodplain depth carried to the face [m]; _F = at the face below the cell (my recomputa
+cell |    h       H        b     over  |  Rc     S_ch    phi  | phi_F   yF    | Qc cell   Qf cell  | Qc face   Qf face  | (face)/(own)
+  0  | 0.2945 2.2856  210.188 -1.9911 | 0.2945 0.01220 1.4663 | 1.1540 -0.9095 | 6.116e-02 0.000e+00 | 6.116e-02 0.000e+00 | 1.0000
+  1  | 0.1720 0.0000  166.559 +0.1720 | 0.1720 0.01293 0.9082 | 0.9726 +0.6754 | 0.000e+00 0.000e+00 | 0.000e+00 0.000e+00 | nan
+  2  | 0.2726 0.2502  195.825 +0.0224 | 0.2726 0.01733 1.9284 | 1.8788 +0.0244 | 1.601e-01 0.000e+00 | 1.601e-01 0.000e+00 | 1.0000
+  3  | 0.1799 0.0000  182.563 +0.1799 | 0.1799 0.01115 0.8184 | 0.6455 +0.2211 | 0.000e+00 0.000e+00 | 0.000e+00 0.000e+00 | nan
+  4  | 0.1872 0.0000   70.029 +0.1872 | 0.1872 0.00977 0.7463 | 0.8188 -0.3071 | 0.000e+00 0.000e+00 | 0.000e+00 0.000e+00 | nan
+  5  | 0.9650 2.7620   58.527 -1.7971 | 0.9650 0.00301 1.1859 | 1.3446 -2.1002 | 4.286e-03 0.000e+00 | 4.286e-03 0.000e+00 | 1.0000
+  6  | 0.8733 1.8988   64.474 -1.0255 | 0.8733 0.00346 1.2334 | 1.2526 -0.7139 | 6.645e-03 0.000e+00 | 7.480e-03 0.000e+00 | 1.1257
+  7  | 0.7679 1.3189   74.080 -0.5510 | 0.7679 0.00402 1.2614 | 1.2718 -0.3790 | 9.045e-03 0.000e+00 | 9.590e-03 0.000e+00 | 1.0603
+  8  | 0.7158 1.0534   79.992 -0.3377 | 0.7158 0.00436 1.2747 | 1.2797 -0.2590 | 1.052e-02 0.000e+00 | 1.081e-02 0.000e+00 | 1.0276

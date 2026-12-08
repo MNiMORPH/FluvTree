@@ -1,0 +1,8 @@
+== alone +0.0 fit None
+tau 0.000 max|G| 1.7e-16 phi_end [0.255] sv [0.026] ws_end-lvl +0.0648 minQc +4.420
+tau 0.125 max|G| 2.9e-15 phi_end [0.256] sv [0.027] ws_end-lvl +0.0687 minQc +4.413
+tau 0.250 max|G| 9.2e-16 phi_end [0.257] sv [0.035] ws_end-lvl +0.1059 minQc +4.409
+tau 0.375: no root found (max|G| 3.77e-05)
+== alone +0.5 fit None
+tau 0.000 max|G| 1.7e-16 phi_end [2.865] sv [-0.041] ws_end-lvl -0.1730 minQc -11.060
+tau 0.050: no root found (max|G| 3.98e-04)

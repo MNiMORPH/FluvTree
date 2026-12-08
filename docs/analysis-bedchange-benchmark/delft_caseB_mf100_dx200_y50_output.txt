@@ -1,0 +1,31 @@
+D-Flow FM 1D side of the bed-change benchmark: fixed width, no floodplain.
+
+One straight branch from x = 0 to x_bl = 202 km, nodes every DX.  At every node its
+own cross-section definition (D-Flow FM requires this for morphological updating):
+type zwRiver, two levels, the initial bed and TOP above it, width B_CH at both, main
+section width B_CH, no floodplain (vertical walls to TOP, and above it the table is
+extended at the same width).  The levels are absolute and the shift 0, because the 1D
+bed update (m_fm_update_crosssections.f90) sets the bed to the table's lowest level and
+ignores the shift (its own TODO); with a shift it set the bed to 0 everywhere in a trial.  Manning n on the main section.  Initial bed z =
+S0 (x_bl - x), z = 0 at x_bl.
+Flow: upstream discharge Q; downstream water level (case0 and caseB: normal depth
+h_n of the initial slope above z = 0; caseA: h_n + RISE), held from t = 0.
+Sediment: one bed-load fraction, D50 0.5 mm, RhoSol 2650, CDryB = (1 - 0.35) 2650
+(porosity 0.35), Engelund-Hansen (TraFrm 1, ACal = ACAL, SusFac 0), bed-slope effect off
+(ISlope 1), IniSedThick 100 m.  Upstream bed boundary: IBedCond 5, transport excl.
+pores per unit width = supply / B_CH from a .bcm table (case0, caseA: Q_s,eq; caseB:
+2 Q_s,eq); water density uniform at Rhomean = 1000 (Idensform = 0; the default, UNESCO with
+background salinity 30 psu and 20 deg C, put the transport 6.1 % above FluvTree's); downstream: the default (IBedCond 1, which D-Flow FM turns into a free bed
+where the transport leaves the domain, m_fm_bott3d.f90).
+Time: hydrodynamic spin-up SPIN (MorStt, in Tunit = seconds as D-Flow FM reads it) without
+bed change, then MorFac; map output every model year of morphological time.  MorCFL = 0:
+the default morphological time-step limit (fm_mor_maxtimestep.f90) divides by the flow
+cell area ba, which for 1D nodes is dx times Uniformwidth1D (2 m), not dx times the
+channel width, and cut the step to 0.0126 s in a trial (see REPORT.md).
+Run: python delft_bedchange.py <case> morfac=<M> dx=<DX> [years=<T>] [spin_days=<d>] [tag=<t>] [write | extract]
+Writes work_<case>_mf<M>_dx<DX>/ and, after the run, delft_<case>_mf<M>_dx<DX>.json.
+
+case caseB, MorFac 100.0, DX 200.0 m, 50.0 yr; B_CH 2419.839098914469, RISE 3.0, TOP 50.0, SPIN 2590878.96 s, year 31557600.0 s, H_N 4.915351832199288, QS_EQ 0.574913821103347
+written /home/awickert/models/FluvTree-backwater/docs/analysis-bedchange-benchmark/work_caseB_mf100_dx200_y50 {'level': 4.915351832199288, 'supply': 1.149827642206694, 'tstop': 18369678.96}
+dflowfm exit code 0
+map times (morphological yr): [-8.21, -0.0, 1.0] ... [49.0, 50.0]

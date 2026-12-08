@@ -1,0 +1,13 @@
+bw2_trout_down: Q 103.31+6.13=109.44 m3/s; graded down: S 0.00030 0.00144 trunk 0.00036; supplies 1.2253e-03 2.6569e-04 m3/s; b 25.0 8.8 32.1 m; h 3.24 0.70 2.75 m; bed step at the junction -0.497 and 2.106 m above the trunk's slope
+t    1 yr: ok; wall 76.6 s; parts 15; births 0 erased 0; max |dz_t|/dt 95.22 cm/yr (sign -1) at node 6; total change max 0.952 m; H min 0.004 m
+t    2 yr: ok; wall 0.4 s; parts 2; births 0 erased 0; max |dz_t|/dt 21.70 cm/yr (sign +1) at node 5; total change max 1.130 m; H min 0.018 m
+t    3 yr: ok; wall 1.6 s; parts 1; births 0 erased 1; max |dz_t|/dt 34.44 cm/yr (sign -1) at node 6; total change max 1.406 m; H min 0.000 m
+t    4 yr: ok; wall 7.7 s; parts 2; births 1 erased 0; max |dz_t|/dt 212.96 cm/yr (sign +1) at node 6; total change max 1.363 m; H min 0.012 m
+t    5 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 57.39 cm/yr (sign +1) at node 9; total change max 1.490 m; H min 0.004 m
+t    6 yr: ok; wall 0.7 s; parts 1; births 0 erased 0; max |dz_t|/dt 79.96 cm/yr (sign +1) at node 0; total change max 1.629 m; H min 0.001 m
+t    7 yr: ok; wall 0.8 s; parts 1; births 0 erased 1; max |dz_t|/dt 148.84 cm/yr (sign +1) at node 0; total change max 2.437 m; H min 0.000 m
+t    8 yr: ok; wall 1.0 s; parts 1; births 0 erased 0; max |dz_t|/dt 174.30 cm/yr (sign +1) at node 7; total change max 3.038 m; H min 0.000 m
+t    9 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 64.00 cm/yr (sign +1) at node 3; total change max 3.270 m; H min 0.000 m
+t   10 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 47.88 cm/yr (sign +1) at node 4; total change max 3.393 m; H min 0.000 m
+t   20 yr: FAILED RuntimeError: the evolving-channel solver does not converge at any length of step down to 11.9 s, and the flow is supercritical in 1 cells (first: 8). The energy equation is solved from downstream, for subcritical ; wall 706.3 s; parts 40; births 0 erased 0; max |dz_t|/dt 32.64 cm/yr (sign -1) at node 0; total change max 2.172 m; H min 0.000 m
+DONE

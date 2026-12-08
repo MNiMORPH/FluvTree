@@ -1,0 +1,26 @@
+the flow solve did not converge in 200 iterations (stability_floor=None, friction_fit=3.3333333333333335)
+it   0 max|G| 7.856e-01 row c4
+it   1 max|G| 7.465e-01 row c4
+it   2 max|G| 6.360e-01 row c4
+it   3 max|G| 3.341e-01 row c4
+it   4 max|G| 2.342e-01 row f4
+it   5 max|G| 1.908e-01 row f4
+it   6 max|G| 9.835e-02 row f4
+it   7 max|G| 7.257e-02 row c1
+it   8 max|G| 2.303e-02 row c0
+it   9 max|G| 4.955e-03 row c0
+it  10 max|G| 1.270e-03 row c4
+it  11 max|G| 1.181e-03 row c4
+it  20 max|G| 1.168e-03 row c4
+it  35 max|G| 1.168e-03 row c4
+it  36 max|G| 1.168e-03 row c4
+it  37 max|G| 1.168e-03 row c4
+it  38 max|G| 1.168e-03 row c4
+it  39 max|G| 1.168e-03 row c4
+node  over bank top [m]   F        phi
+  0   -0.0326            0.3368   0.1762
+  1   +0.0481            0.7404   0.5317
+  2   +0.2713            1.0000   0.6641
+  3   +0.5087            1.0000   0.8265
+  4   +0.7464            1.0000   1.6963
+dQ by reach: [2.108 0.785 0.964 5.158]

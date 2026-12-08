@@ -1,0 +1,1 @@
+form plain  f 0.5    dt    1 yr  start scaled  converged True  parts  14  fail  15  iters   710  smallest part 9.84e+05 s  373.4 s

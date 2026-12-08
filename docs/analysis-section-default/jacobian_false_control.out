@@ -1,0 +1,8 @@
+section  central over 1e-05 h: max |J - Jn| / max |J| = 7.33e-06
+section  central over 1e-06 h: max |J - Jn| / max |J| = 7.06e-06
+section  central over 1e-07 h: max |J - Jn| / max |J| = 6.93e-06
+section  central 1e-5 against 1e-6: 2.74e-07
+exact    central over 1e-05 h: max |J - Jn| / max |J| = 2.38e-07
+exact    central over 1e-06 h: max |J - Jn| / max |J| = 2.30e-07
+exact    central over 1e-07 h: max |J - Jn| / max |J| = 2.32e-07
+exact    central 1e-5 against 1e-6: 7.63e-09

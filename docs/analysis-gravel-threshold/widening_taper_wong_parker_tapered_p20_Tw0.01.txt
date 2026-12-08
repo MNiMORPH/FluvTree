@@ -1,0 +1,11 @@
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 2727582 (working tree)
+law wong_parker_tapered; bank taper 20.0; widening time 0.01 yr (k_w 1.142e-05 m/(Pa s)); k_n 0.08
+initial channel: width 120.792 m (GRLP's 103.687), depth 0.5366 m, bank stress over its threshold 0.9125, load 0.00432849 m3/s; supply 0.00865698 m3/s
+  t 1.938 yr: head width 113.44 m, bank height 1.2 grains, depth 0.2427 m, bank stress / threshold 0.508; narrowest channel 113.44 m (cell 0); cells with bank at one grain 0, width at its floor 0
+  t 2.938 yr: head width 107.19 m, bank height 1.2 grains, depth 0.2396 m, bank stress / threshold 0.536; narrowest channel 107.19 m (cell 0); cells with bank at one grain 0, width at its floor 0
+  t 5.938 yr: head width 53.02 m, bank height 2.0 grains, depth 0.2540 m, bank stress / threshold 0.671; narrowest channel 53.02 m (cell 0); cells with bank at one grain 0, width at its floor 0
+  t 20.688 yr: head width 16.95 m, bank height 3.0 grains, depth 0.2619 m, bank stress / threshold 1.068; narrowest channel 16.49 m (cell 1); cells with bank at one grain 0, width at its floor 0
+  t 100.688 yr: head width 48.60 m, bank height 3.2 grains, depth 0.2606 m, bank stress / threshold 1.061; narrowest channel 22.89 m (cell 3); cells with bank at one grain 0, width at its floor 0
+  t 490.078 yr: head width 178.80 m, bank height 23.3 grains, depth 0.3785 m, bank stress / threshold 0.940; narrowest channel 0.06 m (cell 11); cells with bank at one grain 1, width at its floor 1
+wall-time budget spent at 490.078 yr after 668 steps and 216 failed solves, 200 s; first failed solve at 0.000 yr; narrowest channel of the run 0.06 m

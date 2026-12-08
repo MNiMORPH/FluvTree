@@ -1,0 +1,11 @@
+  default, law wilcock_crowe, kappa 0: year 1: parts 5, solves 9, failed 4 (first state refused 0), Newton iterations 172, cells without a channel 0, head H 0.0056 b 98.107, 7 s
+  default, law wilcock_crowe, kappa 0: year 2: parts 6, solves 10, failed 4 (first state refused 0), Newton iterations 176, cells without a channel 0, head H 0.0006 b 80.424, 7 s
+  default, law wilcock_crowe, kappa 0: year 3: parts 7, solves 11, failed 4 (first state refused 0), Newton iterations 179, cells without a channel 0, head H 0.0002 b 25.308, 7 s
+  default, law wilcock_crowe, kappa 0: year 6: parts 10, solves 14, failed 4 (first state refused 0), Newton iterations 191, cells without a channel 1, head H 0.0000 b 0.000, 7 s
+  default, law wilcock_crowe, kappa 0: year 10: parts 14, solves 18, failed 4 (first state refused 0), Newton iterations 203, cells without a channel 1, head H 0.0000 b 0.000, 8 s
+  default, law wilcock_crowe, kappa 0: year 20: parts 24, solves 28, failed 4 (first state refused 0), Newton iterations 233, cells without a channel 1, head H 0.0000 b 0.000, 9 s
+  default, law wilcock_crowe, kappa 0: year 30: parts 34, solves 38, failed 4 (first state refused 0), Newton iterations 263, cells without a channel 1, head H 0.0000 b 0.000, 10 s
+  default, law wilcock_crowe, kappa 0: year 40: parts 44, solves 48, failed 4 (first state refused 0), Newton iterations 293, cells without a channel 1, head H 0.0000 b 0.000, 11 s
+  default, law wilcock_crowe, kappa 0: year 50: parts 57, solves 63, failed 6 (first state refused 0), Newton iterations 441, cells without a channel 1, head H 0.0000 b 0.000, 23 s
+  default, law wilcock_crowe, kappa 0: year 60: parts 67, solves 73, failed 6 (first state refused 0), Newton iterations 466, cells without a channel 1, head H 0.0000 b 0.000, 24 s
+FINAL default, law wilcock_crowe, kappa 0: 60 yr: parts 67, solves 73, failed 6 (first state refused 0), Newton iterations 466, cells without a channel 1, max z_t 517.2259 m, least face load in any trial state 1.012e-04 m3/s, 24 s

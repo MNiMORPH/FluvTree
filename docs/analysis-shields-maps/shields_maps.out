@@ -1,0 +1,10 @@
+case                          wet | Shields q10 q50 q90      | tau / tau_ds q10 q50 q90 | share>tc | Shields on transporting | depth q50 [mm|m]
+lab schematic, 95 mL/s      54844 |  0.191  0.284  0.423       |   0.71   1.18   1.37       |     0.99 |  0.195  0.285  0.424     | 0.82 mm
+lab scan, 95 mL/s           19757 |  0.000  0.222  0.478       |   0.00   1.00   1.38       |     0.74 |  0.080  0.305  0.504     | 0.79 mm
+field, 50 m3/s              17414 |  0.004  0.012  0.036       |   0.16   1.12   3.30       |     0.04 |  0.052  0.059  0.067     | 0.25 m
+field, 100 m3/s             17978 |  0.007  0.023  0.048       |   0.24   1.11   2.64       |     0.09 |  0.052  0.066  0.085     | 0.40 m
+field, 200 m3/s             18000 |  0.015  0.041  0.066       |   0.34   1.04   2.40       |     0.27 |  0.051  0.060  0.096     | 0.61 m
+field, 400 m3/s             18000 |  0.033  0.062  0.095       |   0.42   1.00   2.09       |     0.69 |  0.054  0.072  0.101     | 0.92 m
+field, 800 m3/s             18000 |  0.060  0.095  0.136       |   0.41   1.05   1.85       |     0.94 |  0.071  0.098  0.137     | 1.41 m
+
+figures: fig_shields_maps.png (theta), fig_shields_ratio_maps.png (theta / theta_c, theta_c = 0.0495); gray lines: bed contours; white: dry

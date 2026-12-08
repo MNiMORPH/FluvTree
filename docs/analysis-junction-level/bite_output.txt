@@ -1,0 +1,23 @@
+
+Item 6: each test of tests/test_junction_level.py run (0) as it is, (1) with
+the option off (every EvolvingChannelSolver built with junction="energy",
+whatever it is given) and (2) with the new terms removed (junction="level"
+kept, but the section below each tributary's last node gives nothing: its
+part of the row and its derivatives zero, and the weight of that reach left
+as _fitted_weight forms it from the trunk's node). A test that bites fails
+in (1) or (2). The patches are applied in this process only, through a pytest
+plugin; the source is not edited.
+
+Run: PYTHONPATH=src:tests python docs/analysis-junction-level/bite.py
+
+test                                                                             as-is   off     removed
+test_the_row_of_a_tributary_ends_on_its_own_section_at_the_trunk_water_surface   passed  failed  failed 
+test_a_tributary_ends_as_an_outlet_does_at_a_water_level_given_there             passed  failed  failed 
+test_jacobian_of_the_flow_rows_at_a_junction[case0]                              passed  failed  failed 
+test_jacobian_of_the_flow_rows_at_a_junction[case1]                              passed  failed  failed 
+test_jacobian_of_the_flow_rows_at_a_junction[case2]                              passed  failed  failed 
+test_jacobian_of_the_coupled_system_at_a_junction                                passed  failed  failed 
+test_identical_tributaries_give_the_energy_rule[1000.0]                          passed  passed  failed 
+test_identical_tributaries_give_the_energy_rule[100.0]                           passed  passed  failed 
+test_the_rule_is_an_argument_of_the_process_and_is_checked                       passed  failed  passed 
+test_a_mobile_bed_with_the_level_rule_closes_its_budget_and_holds_the_row        passed  failed  failed 

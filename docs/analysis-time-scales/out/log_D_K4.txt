@@ -1,0 +1,1 @@
+D_floor_s0.05_K4: 2.8 s, 21 parts, 1 failed, shortest part 0.0625 yr

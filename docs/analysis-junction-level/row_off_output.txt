@@ -1,0 +1,13 @@
+
+The quantities the first two tests of tests/test_junction_level.py read,
+under both rules: (a) the level rule's row of each tributary's last node,
+written out from single sections (psi 1/2, no floor), at the flow solution
+(sub+sub>sub 4:1, 1,000-m nodes, solve_flow without floor or fit); (b)
+tributary 0's water surface against tributary 0 alone with the water level
+of the network's solution at the trunk's first node (sub+sub>sup 4:1,
+100-m nodes, solve_flow defaults: floor 0.1, fit 10/3), largest |difference|.
+
+Run: PYTHONPATH=src:tests python docs/analysis-junction-level/row_off.py
+
+junction level  (a) level rows by hand -8.882e-16, -1.776e-15 m   (b) largest |water surface - alone| 2.842e-14 m
+junction energy (a) level rows by hand -2.079e+00, 1.120e+00 m   (b) largest |water surface - alone| 3.961e-01 m

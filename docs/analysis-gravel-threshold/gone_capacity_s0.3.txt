@@ -1,0 +1,5 @@
+bed material divided within a cell by: capacity
+width over a step: relaxation towards the balance of widening and narrowing
+The gravel fill case through the solver's own time stepping (evolve, steps of
+solver: git 46fcc4e (working tree); relief 0.3 m; switch; widening time 0.07 yr
+wall-time budget spent: 54 yr in 295 s; 151 parts of steps in all (97 beyond one per year); channels erased 6, formed 1; steps accepted unconverged 0; head: width 21.4 m, bank height 4.122 m; narrowest channel of the cells that have one 13.90 m; cells closed 5

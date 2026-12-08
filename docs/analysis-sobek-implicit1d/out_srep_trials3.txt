@@ -1,0 +1,13 @@
+DT = 3600.0 s, NSTEP = 10 (implicit1d); executable /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/bin/run_fm1dsre.sh
+srep_drawdown+dhtyp0cfl10: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  per solve (patched log): iterations / last max|dh| [m] / last max|dQ| [m3/s] / converged: 1000/2.0e-05/1.1e-01/0; 1000/1.0e-05/5.3e-02/0; 1000/7.2e-05/1.3e+00/0; 1000/1.3e-05/1.2e-01/0; 1000/1.3e-04/2.4e+00/0; 1000/2.2e-04/5.1e+00/0; 1000/7.3e-04/1.0e+01/0; 1000/6.5e-05/9.6e-01/0; 1000/3.6e-05/4.8e-01/0; 1000/8.3e-05/1.4e+00/0; 1000/2.9e-04/5.2e+00/0
+  last map t = 36010 s; largest |change| per map interval [mm]: 1500.0000 6.9723 5.1804 1.1582 0.7153 0.8993 0.8774 0.1402 0.1135 0.6084
+srep_drawdown+dhtyp0cfl100: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  per solve (patched log): iterations / last max|dh| [m] / last max|dQ| [m3/s] / converged: 1000/3.0e-03/2.3e+01/0; 1000/1.1e-04/8.4e-01/0; 1000/4.9e-04/5.2e+00/0; 1000/1.1e-04/9.2e-01/0; 1000/6.1e-04/4.6e+00/0; 1000/1.7e-04/2.5e+00/0; 1000/1.3e-03/2.7e+00/0; 1000/9.7e-05/8.1e-01/0; 1000/2.3e-04/2.8e+00/0; 1000/3.4e-05/1.2e-01/0; 1000/1.6e-04/2.2e+00/0
+  last map t = 36010 s; largest |change| per map interval [mm]: 1500.0000 0.8202 0.8087 0.9899 1.0109 1.2436 1.1482 0.2766 0.2947 0.2966
+srep_drawdown+dhtyp0cfl1000: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  per solve (patched log): iterations / last max|dh| [m] / last max|dQ| [m3/s] / converged: 2/1.4e+04/1.2e+06/0; 1/5.5e+04/1.3e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0; 1/5.3e+04/1.2e+06/0
+  last map t = 36010 s; largest |change| per map interval [mm]: 4250.0076 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000

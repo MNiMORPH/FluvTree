@@ -1,0 +1,77 @@
+Does floodplain relief remove the bank-top false control of the divided method at the
+Beaver Creek junction? The small Y of docs/analysis-whitewater-junctions/ybw_flow_diag.py
+with its arguments 93.63 0.00088 5.93 0.00238 0.00096 up (trunk-side tributary Q 93.63 at
+S 0.00088, Beaver Creek Q 5.93 at S 0.00238, trunk S 0.00096, graded up; N = M = 5), its state
+built exactly as there and handed to the solver (resume=True), with a floodplain relief
+given to the constructor (the beds, banks and widths are the same for every relief).
+
+Part 1, one section (the Beaver Creek junction node: b 15.0 m, bank 0.427 m, valley 500 m,
+Q 5.93 m3/s): dE/dh of the solver's specific energy (all of the velocity head, the divided
+section's coefficient; ``_floor_raw``) by central differences of 1e-6 m, at depths over the
+bank top y from -0.25 to +0.4 m; and the least dE/dh with the y where it lies.
+Part 2, the flow solve on the Y by three methods: "floor" (solve_flow's defaults: floor 0.1,
+fitted weight 10/3), "nofloor" (fitted weight, no floor), "two" (two flows, fitted weight):
+at the Beaver node (9) the depth, the depth over the bank top, the Froude numbers of channel
+and floodplain (each of its own flow) and the solver's flags.
+Run from the worktree root.
+Part 1: dE/dh at the Beaver node's section
+  y [m] s=0      s=0.02   s=0.05   s=0.1    s=0.2   
+-0.2500   -1.841   -1.841   -1.841   -1.841   -1.841
+-0.2400   -1.410   -1.410   -1.410   -1.410   -1.410
+-0.2300   -1.062   -1.062   -1.062   -1.062   -1.062
+-0.2200   -0.778   -0.778   -0.778   -0.778   -0.778
+-0.2100   -0.544   -0.544   -0.544   -0.544   -0.544
+-0.2000   -0.349   -0.349   -0.349   -0.349   -0.349
+-0.1900   -0.186   -0.186   -0.186   -0.186   -0.347
+-0.1800   -0.048   -0.048   -0.048   -0.048   -0.449
+-0.1700    0.070    0.070    0.070    0.070   -0.529
+-0.1600    0.170    0.170    0.170    0.170   -0.539
+-0.1500    0.257    0.257    0.257    0.257   -0.470
+-0.1400    0.332    0.332    0.332    0.332   -0.337
+-0.1300    0.397    0.397    0.397    0.397   -0.165
+-0.1200    0.454    0.454    0.454    0.454    0.018
+-0.1100    0.504    0.504    0.504    0.504    0.195
+-0.1000    0.548    0.548    0.548    0.548    0.354
+-0.0900    0.587    0.587    0.587    0.496    0.489
+-0.0800    0.622    0.622    0.622    0.382    0.599
+-0.0700    0.653    0.653    0.653    0.277    0.688
+-0.0600    0.680    0.680    0.680    0.217    0.757
+-0.0500    0.705    0.705    0.705    0.217    0.811
+-0.0400    0.727    0.727    0.617    0.270    0.853
+-0.0300    0.747    0.747    0.459    0.359    0.885
+-0.0200    0.765    0.765    0.324    0.463    0.910
+-0.0100    0.782    0.575    0.267    0.568    0.929
+-0.0050    0.790    0.425    0.272    0.616    0.936
+-0.0020    0.794    0.337    0.285    0.644    0.941
+ 0.0005    0.617    0.271    0.300    0.665    0.944
+ 0.0020    0.361    0.236    0.312    0.678    0.946
+ 0.0050    0.074    0.178    0.338    0.702    0.949
+ 0.0100   -0.111    0.122    0.390    0.740    0.955
+ 0.0200    0.018    0.168    0.511    0.803    0.964
+ 0.0500    0.727    0.742    0.809    0.917    0.980
+ 0.1000    0.966    0.967    0.970    0.979    0.992
+ 0.2000    0.997    0.997    0.998    0.998    0.998
+ 0.4000    1.000    1.000    1.000    1.000    1.000
+local minima of E (y from -0.3 to 0.4 m in steps of 0.1 mm; the channel's critical depth is y = -0.1757 m), and the ranges of y where dE/dh < 0:
+  relief 0.00 m: minima at y = -0.1761 (E 0.37687 m), +0.0193 (E 0.47147 m); dE/dh < 0 over -0.3000 to -0.1762, +0.0063 to +0.0193
+  relief 0.02 m: minima at y = -0.1761 (E 0.37687 m); dE/dh < 0 over -0.3000 to -0.1762
+  relief 0.05 m: minima at y = -0.1761 (E 0.37687 m); dE/dh < 0 over -0.3000 to -0.1762
+  relief 0.10 m: minima at y = -0.1761 (E 0.37687 m); dE/dh < 0 over -0.3000 to -0.1762
+  relief 0.20 m: minima at y = -0.1210 (E 0.35069 m); dE/dh < 0 over -0.3000 to -0.1211
+
+Part 2: the flow solve on the Y
+  relief 0.00 floor    node 9: h 0.4371 m, over the bank +0.0097 m, Fr channel 0.413, floodplain 0.219, supercritical nodes [], floored nodes []
+  relief 0.00 nofloor  node 9: h 0.4371 m, over the bank +0.0097 m, Fr channel 0.413, floodplain 0.219, supercritical nodes [], floored nodes []
+  relief 0.00 two      node 9: h 0.4364 m, over the bank +0.0090 m, Fr channel 0.415, floodplain 0.223, supercritical nodes [], floored nodes []
+  relief 0.02 floor    node 9: h 0.4348 m, over the bank +0.0074 m, Fr channel 0.406, floodplain 0.328, supercritical nodes [], floored nodes []
+  relief 0.02 nofloor  node 9: h 0.4348 m, over the bank +0.0074 m, Fr channel 0.406, floodplain 0.328, supercritical nodes [], floored nodes []
+  relief 0.02 two      node 9: h 0.4337 m, over the bank +0.0063 m, Fr channel 0.409, floodplain 0.347, supercritical nodes [], floored nodes []
+  relief 0.05 floor    node 9: h 0.4274 m, over the bank +0.0000 m, Fr channel 0.385, floodplain 0.404, supercritical nodes [], floored nodes []
+  relief 0.05 nofloor  node 9: h 0.4274 m, over the bank +0.0000 m, Fr channel 0.385, floodplain 0.404, supercritical nodes [], floored nodes []
+  relief 0.05 two      node 9: h 0.4255 m, over the bank -0.0019 m, Fr channel 0.390, floodplain 0.439, supercritical nodes [], floored nodes []
+  relief 0.10 floor    node 9: h 0.4120 m, over the bank -0.0153 m, Fr channel 0.349, floodplain 0.436, supercritical nodes [], floored nodes []
+  relief 0.10 nofloor  node 9: h 0.4120 m, over the bank -0.0153 m, Fr channel 0.349, floodplain 0.436, supercritical nodes [], floored nodes []
+  relief 0.10 two      node 9: h 0.4084 m, over the bank -0.0190 m, Fr channel 0.352, floodplain 0.503, supercritical nodes [], floored nodes []
+  relief 0.20 floor    node 9: h 0.3763 m, over the bank -0.0511 m, Fr channel 0.278, floodplain 0.414, supercritical nodes [], floored nodes []
+  relief 0.20 nofloor  node 9: h 0.3763 m, over the bank -0.0511 m, Fr channel 0.278, floodplain 0.414, supercritical nodes [], floored nodes []
+  relief 0.20 two      node 9: h 0.3672 m, over the bank -0.0602 m, Fr channel 0.256, floodplain 0.560, supercritical nodes [], floored nodes []

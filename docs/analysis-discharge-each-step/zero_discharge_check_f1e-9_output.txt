@@ -1,0 +1,20 @@
+f = 1e-09 (tributary 1 at 1e-07 m3/s for 4 steps of 20 yr)
+  step phase Newton parts  sec    cond(J)    min h trib [m]  max u trib [m/s]  max|dz_t| trib  max|dz_f| trib  max|db| trib
+     0 on         2     1    0.0
+     1 on         2     1    0.0
+     2 off        4    31   22.2  1.659e+10   2.085361e-06   4.650770e-04   8.037372e-08   0.000000e+00  0.000000e+00
+     3 off        4     2    0.1  1.955e+10   2.084935e-06   4.651727e-04   1.607480e-07   0.000000e+00  0.000000e+00
+     4 off        4     2    2.5  2.564e+10   2.084630e-06   4.652414e-04   2.411221e-07   0.000000e+00  0.000000e+00
+     5 off       10     1    0.1  1.906e+14   2.083427e-06   4.655117e-04   3.214962e-07   0.000000e+00  0.000000e+00
+Traceback (most recent call last):
+  File "/home/awickert/models/FluvTree-backwater/docs/analysis-discharge-each-step/zero_discharge_check.py", line 101, in <module>
+    run(f)
+  File "/home/awickert/models/FluvTree-backwater/docs/analysis-discharge-each-step/zero_discharge_check.py", line 81, in run
+    s.evolve(1, DT)
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 1803, in evolve
+    self.last_flow_solves = 0
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 2327, in _march
+    if step > dt * 2.0 ** -24:
+        ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: the evolving-channel solver does not converge at any length of step down to 37.6 s, and the flow is supercritical in 47 cells (first: 12). The energy equation is solved from downstream, for subcritical flow.

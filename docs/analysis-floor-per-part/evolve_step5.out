@@ -1,0 +1,29 @@
+====================================================================================================
+In evolve (width mode "dynamic"; no fitted weight, evolve's default and what two (step5; 2026-12-07 15:20)
+divided_floor: flow_parts='divided', stability_floor=0.1
+  before the cut 1 parts   1  failed solves   0      0.1 s  born 0 erased 0  supercritical 0  over the banks 0
+  before the cut 2 parts   1  failed solves   0      0.2 s  born 0 erased 0  supercritical 0  over the banks 0
+  after the cut 1  parts  18  failed solves  18    163.3 s  born 0 erased 0  supercritical 0  over the banks 14
+  after the cut 2  parts   2  failed solves   0      0.8 s  born 0 erased 0  supercritical 0  over the banks 16
+  after the cut 3  parts   2  failed solves   1     27.3 s  born 0 erased 0  supercritical 1  over the banks 18
+  after the cut 4  parts   1  failed solves   0      1.1 s  born 0 erased 1  supercritical 1  over the banks 21
+  after the cut 5  failed solves 40 in it, 163.3 s; FAILED at after the cut 5: RuntimeError: the evolving-channel solver does not converge at any length of step down to 37.6 s, and the flow is supercritical in 1 cells (first: 19). The energy equation is solved from downstream, for subcritical flow.
+  divided_floor: FAILED at after the cut 5: RuntimeError: the evolving-channel solver does not converge at any length of step down to 37.6 s, and the flow is supercritical in 1 cells (first: 19). The energy equation is solved from downstream, for subcritical flow.; total 356.2 s
+two_nofloor: flow_parts='two', stability_floor=None
+  before the cut 1 parts   1  failed solves   0      0.4 s  born 0 erased 0  supercritical 0  over the banks 0
+  before the cut 2 parts   1  failed solves   0      0.4 s  born 0 erased 0  supercritical 0  over the banks 0
+  after the cut 1  parts  31  failed solves  31    151.8 s  born 0 erased 0  supercritical 0  over the banks 14
+  after the cut 2  parts   4  failed solves   3      9.8 s  born 0 erased 0  supercritical 0  over the banks 16
+  after the cut 3  parts   2  failed solves   0      0.7 s  born 0 erased 0  supercritical 1  over the banks 18
+  after the cut 4  parts   2  failed solves   1      5.5 s  born 0 erased 1  supercritical 1  over the banks 21
+  after the cut 5  failed solves 186 in it, 80.4 s; FAILED at after the cut 5: StepStalledError: the step of 19.96 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.408 yr (0.0204 of it), the part in use is 2.34e-06 yr long, and 186 solves failed on the way. The state on the network is that o
+  two_nofloor: FAILED at after the cut 5: StepStalledError: the step of 19.96 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.408 yr (0.0204 of it), the part in use is 2.34e-06 yr long, and 186 solves failed on the way. The state on the network is that o; total 249.0 s
+two_floor: flow_parts='two', stability_floor=0.1
+  before the cut 1 parts   1  failed solves   0      0.2 s  born 0 erased 0  supercritical 0  over the banks 0
+  before the cut 2 parts   1  failed solves   0      0.2 s  born 0 erased 0  supercritical 0  over the banks 0
+  after the cut 1  parts  31  failed solves  31    139.1 s  born 0 erased 0  supercritical 0  over the banks 14
+  after the cut 2  parts   4  failed solves   3      9.7 s  born 0 erased 0  supercritical 0  over the banks 16
+  after the cut 3  parts   2  failed solves   0      0.6 s  born 0 erased 0  supercritical 1  over the banks 18
+  after the cut 4  parts   2  failed solves   1      5.6 s  born 0 erased 1  supercritical 1  over the banks 21
+  after the cut 5  failed solves 187 in it, 159.0 s; FAILED at after the cut 5: StepStalledError: the step of 19.96 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.4076 yr (0.0204 of it), the part in use is 1.71e-06 yr long, and 187 solves failed on the way. The state on the network is that 
+  two_floor: FAILED at after the cut 5: StepStalledError: the step of 19.96 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.4076 yr (0.0204 of it), the part in use is 1.71e-06 yr long, and 187 solves failed on the way. The state on the network is that ; total 314.4 s

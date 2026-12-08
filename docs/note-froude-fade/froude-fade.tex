@@ -1,0 +1,352 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{How a downstream water level is felt near critical flow, and the scales of bed relief that smooth it: the grain backwater number}
+\author{Note for A.~Wickert, FluvTree dynamic-channel model}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Purpose.} Where a reach ends on a water level given from below (a trunk river at a
+junction, a lake at base level), the level must be felt in full by subcritical flow and not at all by supercritical
+flow, with no switch between the two. This note derives how it is felt as a function of the Froude number, shows
+that the smoothing of the transition is an average over the Froude numbers that one section holds, ties its width
+to bed relief, and names the dimensionless group that A.~Wickert proposed for it on 5 December 2026,
+$h/(D\,S)$. Nothing here is built into the solver yet.
+
+\section{What the reach feels}
+
+The section at the lower end of a reach carries the unit discharge $q$. The water below offers it a level, which
+gives it the depth $h_L$. Its specific energy is
+\begin{equation}
+  E(h) = h + \frac{q^2}{2 g h^2}, \qquad \frac{\mathrm{d}E}{\mathrm{d}h} = 1 - \mathrm{Fr}^2, \qquad
+  \mathrm{Fr}^2 = \frac{q^2}{g h^3} = \left(\frac{h_c}{h}\right)^3 ,
+  \label{eq:E}
+\end{equation}
+with a minimum $E_c = \tfrac{3}{2} h_c$ at the critical depth $h_c = (q^2/g)^{1/3}$. Only the subcritical branch
+carries a level upstream. Below it the section is a control at critical depth. The energy head that the level
+imposes on the reach is therefore
+\begin{equation}
+  E_\mathrm{felt}(h_L) = \begin{cases} E(h_L), & h_L \ge h_c \\ E_c, & h_L < h_c \end{cases}
+  \qquad\Longrightarrow\qquad
+  \frac{\mathrm{d}E_\mathrm{felt}}{\mathrm{d}h_L} = \max\left(1 - \mathrm{Fr}_L^2,\; 0\right) .
+  \label{eq:felt}
+\end{equation}
+The sensitivity of the reach to the level is 1 at a low Froude number, falls as $1 - \mathrm{Fr}^2$, and is zero
+from critical flow on (Figure~\ref{fig:fade}). $E_\mathrm{felt}$ is continuous, and so is its slope, which is zero
+on both sides of $h_c$. Its curvature steps from $3/h_c$ to zero. For any section,
+\begin{equation}
+  E_\mathrm{felt}(h_L) = E(h_L) - \int_{h_L}^{\infty} \max\left(-\frac{\mathrm{d}E}{\mathrm{d}h},\; 0\right) \mathrm{d}h ,
+  \label{eq:general}
+\end{equation}
+which holds for a section with a floodplain and two minima of specific energy as well.
+
+A case from the confluence tests (\texttt{docs/analysis-junction-level}): a tributary with $q = 1.6$~m$^2$/s
+($h_c = 0.639$~m, $E_c = 0.959$~m) joins a trunk that stands at 0.392~m. Equation~\eqref{eq:E} at that depth gives
+1.241~m, and the tributary's end was drowned to 1.27~m. Equation~\eqref{eq:felt} gives 0.959~m; the reference depth
+there was 0.958~m.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fade.pdf}
+  \caption{Left: the energy head felt by a reach against the depth that the water below offers its lower end.
+  Right: its sensitivity to that level against the Froude number at the level. Gray: smoothed over the band
+  $|1 - \mathrm{Fr}^2| < \delta$ (Equation~\ref{eq:w}).}
+  \label{fig:fade}
+\end{figure}
+
+\section{Three cases of a crossing of critical flow}
+\label{sec:three}
+
+The length of a crossing, and so what smooths it, differs among three cases, and they are kept apart here.
+\begin{enumerate}
+  \item \emph{Theory.} In one-dimensional flow with hydrostatic pressure a hydraulic jump is a discontinuity,
+        and a control is a point: the crossing has no length. This is Equation~\eqref{eq:felt}, $\delta = 0$,
+        and the baseline that the other two depart from.
+  \item \emph{Real water over a smooth bed.} The crossing has a length of a few depths, through which the flow
+        itself integrates. The roller of a strong jump in a flume is some four to six downstream depths long; a
+        weak jump (an upstream Froude number below about 1.7) has no roller and is a train of standing waves over
+        many depths; a control felt from below responds only once the level reaches a share of the head above it
+        (the modular limit of a weir). These are recalled, not read from a source for this note. They act
+        without any relief, and they are set by the flow.
+  \item \emph{A natural rough bed.} Relief changes the depth from place to place, and with it the local Froude
+        number: the flow goes in and out of critical flow at places that the bed decides. This is a spread of
+        Froude numbers within one section of the model, and Sections~\ref{sec:average} to~\ref{sec:sum} are
+        about it.
+\end{enumerate}
+The first drops out as the baseline. The second and the third both smooth the crossing, and they differ in kind:
+the second is set by the flow and would be there over glass; the third is a matter of chance, set by the relief
+against the depth.
+
+\section{The smoothing is an average over the Froude numbers of one section}
+\label{sec:average}
+
+A section of a river does not have one Froude number. Write $x = 1 - \mathrm{Fr}^2$ for its mean and let the local
+value be spread evenly over $x \pm \delta$. The mean of the sensitivity of Equation~\eqref{eq:felt} over that
+spread is
+\begin{equation}
+  w(x) = \frac{1}{2\delta}\int_{x-\delta}^{x+\delta} \max(\xi, 0)\,\mathrm{d}\xi =
+  \begin{cases} x, & x \ge \delta \\[2pt] \dfrac{(x + \delta)^2}{4\delta}, & |x| < \delta \\[6pt] 0, & x \le -\delta . \end{cases}
+  \label{eq:w}
+\end{equation}
+It is the ideal rule outside the band and a parabola inside it, with a continuous slope, and it leaves a
+sensitivity of $\delta/4$ at critical flow. The width $\delta$ is then a property of the river: the half-range of
+the local $1 - \mathrm{Fr}^2$ within what the model treats as one section.
+
+\section{Bed relief sets the width}
+
+At a fixed unit discharge, Equation~\eqref{eq:E} gives $\mathrm{Fr}^2 \propto h^{-3}$. Relief of the bed along the
+flow, $\zeta$, changes the depth by as much, so that near critical flow the local $1 - \mathrm{Fr}^2$ varies by
+$3\zeta/h$. An even spread of half-width $\delta$ has the standard deviation $\delta/\sqrt{3}$, so
+\begin{equation}
+  \delta = 3\sqrt{3}\;\frac{\zeta_\mathrm{rms}}{h} .
+  \label{eq:delta}
+\end{equation}
+(Relief across the channel counts for less: a deeper thread also carries more water, and at one friction slope
+$\mathrm{Fr}^2 \propto h^{1/3}$.)
+
+Not all relief counts. Two lengths bound it:
+\begin{enumerate}
+  \item \emph{Shorter than a few depths}, $\lambda < c_s h$, the free surface does not follow the bed, and the
+        relief is roughness.
+  \item \emph{Longer than the backwater length}, $\lambda > h/S$ (Paola and Mohrig, 1996), the transition sits on
+        one part of the form. The form is then geometry that the model must resolve, and not a spread.
+\end{enumerate}
+The relief between them, $c_s h < \lambda < h/S$, is what $\zeta_\mathrm{rms}$ in Equation~\eqref{eq:delta} holds.
+
+\section{The grain backwater number}
+
+The upper bound of that band, measured in grains, is the group that A.~Wickert proposed:
+\begin{equation}
+  B_D = \frac{h}{D\,S} ,
+  \label{eq:BD}
+\end{equation}
+the backwater length in grain diameters: how many grains the flow passes in the distance over which it adjusts.
+The name proposed here is the \emph{grain backwater number}. It is one of a family. Shaw and McElroy (2016)
+define the backwater number $B_w = H/(S\lambda)$ with $\lambda$ the wavelength of a bedform; with
+$B_\lambda = h/(S\lambda)$ for relief of any wavelength, $B_D$ is its member for $\lambda = D$. A search of the
+literature on 5 December 2026 (\texttt{docs/analysis-froude-fade/literature}) found no earlier use of $h/(D\,S)$ in
+any equivalent form.
+
+At a Shields stress $\tau^*$ the relative submergence is $h/D = R\tau^*/S$ (Grant, 1997, his Equation~5, at
+incipient motion; $R = 1.65$), and so
+\begin{equation}
+  B_D = \frac{R\,\tau^*}{S^2}, \qquad \frac{h}{D} = \sqrt{R\,\tau^*\,B_D} .
+  \label{eq:threshold}
+\end{equation}
+With Grant's $\tau^*_{cr} = 0.06$, a gravel-bed channel at the threshold of motion has $B_D \approx 0.1/S^2$:
+110 grains at a slope of 0.03, and 11,000 at 0.003.
+
+\section{Grains}
+
+The relief of a gravel surface has a scatter $\sigma_z = c_\sigma D$ and loses its correlation over a few grains,
+$\ell = c_\ell D$. Over wavelengths much longer than $\ell$ its spectrum is flat: for an exponential
+correlation, $2\sigma_z^2\ell/\pi$ per unit wavenumber. Its variance within the band of Section~3 is
+\begin{equation}
+  \zeta_\mathrm{rms}^2 = 4\,\sigma_z^2\,\ell\left(\frac{1}{c_s h} - \frac{S}{h}\right) ,
+\end{equation}
+and with Equation~\eqref{eq:delta},
+\begin{equation}
+  \delta_g^2 = 108\,c_\sigma^2\,c_\ell \left(\frac{D}{h}\right)^2 \left[\frac{D}{c_s h} - \frac{1}{B_D}\right] ,
+  \qquad
+  \delta_g \approx 6\sqrt{3}\,c_\sigma \sqrt{\frac{c_\ell}{c_s}} \left(\frac{D}{h}\right)^{3/2} \quad (c_s S \ll 1) .
+  \label{eq:grains}
+\end{equation}
+
+The bracket of Equation~\eqref{eq:grains} is the leading term times a kernel between 0 and 1,
+\begin{equation}
+  K_g = \frac{\delta_g^2}{\delta_g^2\,(S \to 0)} = 1 - \frac{c_s\,h/D}{B_D} = 1 - c_s S ,
+  \label{eq:Kg}
+\end{equation}
+the share of the grains' relief that the band holds (Figure~\ref{fig:kernels}, right). It is zero where the
+backwater length is no longer than the short cutoff, $B_D \le c_s h/D$, and rises to 1 as the grain backwater
+number grows. With cutoffs that are not sharp its foot would be rounded. At the threshold of motion it is
+already 0.80 at $h/D = 3$ and 0.94 at $h/D = 10$.
+
+\textbf{Why the relative submergence leads and the slope follows.} A flat spectrum has as much variance in each
+unit of wavenumber, so the short end of the band holds nearly all of it. The short end is set by the depth, and
+with the grain's own scatter that gives $(D/h)^{3/2}$. The slope sets only the long end, where little is left: it
+enters as the subtraction $1/B_D$, which is $c_s S$ of the leading term (6~\% at a slope of 0.01 with $c_s = 6$).
+For relief with a wavelength of its own (dunes, bars) the reverse holds: whether it lies within the band at all is
+decided by its backwater number, and so by the slope.
+
+In a channel at a given Shields stress the two are tied by Equation~\eqref{eq:threshold}, and $\delta_g$ is a
+function of $B_D$ alone, $\delta_g \propto B_D^{-3/4}$ (Figure~\ref{fig:kernels}). With $c_\sigma = 0.5$,
+$c_\ell = 2$, and $c_s = 6$, which are assumed here and not measured:
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Slope & $h/D$ & $B_D$ & $\delta_g$ \\
+\midrule
+0.030 & 3.3 & 110 & 0.45 \\
+0.020 & 5.0 & 247 & 0.26 \\
+0.010 & 9.9 & 990 & 0.093 \\
+0.005 & 19.8 & 3,960 & 0.034 \\
+0.003 & 33.0 & 11,000 & 0.016 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{grain_kernel.pdf}
+  \caption{Left: the width of the fade that grains give (Equation~\ref{eq:grains}) against the grain backwater
+  number, for a channel at one, two, and four times the Shields stress of incipient motion; the upper axis is the
+  slope of the first. Right: the grains' kernel (Equation~\ref{eq:Kg}), the share of their relief that lies
+  between the short cutoff and the backwater length, for three relative submergences; the dot on each curve is
+  that depth at the threshold of motion.}
+  \label{fig:kernels}
+\end{figure}
+
+\section{Grains, bedforms, bars: scales of roughness}
+\label{sec:sum}
+
+Each scale of relief $j$ has an amplitude $a_j$, a wavelength $\lambda_j$, and a kernel $K_j$ between 0 and 1 that
+says how much of it lies in the band. Independent scales add in their variances:
+\begin{equation}
+  \delta^2 = \sum_j \delta_j^2 , \qquad \delta_j = 3\sqrt{3}\;\frac{a_j}{h}\;K_j^{1/2} , \qquad
+  K_j = K_\mathrm{short}\!\left(\frac{\lambda_j}{c_s h}\right) K_\mathrm{long}\!\left(B_{\lambda_j}\right) .
+  \label{eq:sum}
+\end{equation}
+The sum passes smoothly from one scale to the next as the kernels do. $K_\mathrm{long}$ is a function of the
+backwater number of the relief (Figure~\ref{fig:scales}): near 1 for dunes ($B_w > 140$ in Shaw and
+McElroy's data), in between for braid bars (13 to 37) and meanders (13 to 18), and small for avulsions (about 1).
+Grains lie far to the right, at $B_D$ of $10^2$ to $10^4$: they are always within the band at its long end, and
+it is the short end that removes them. The two kernels' shapes are not derived here.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.6\textwidth]{scales.pdf}
+  \caption{Other scales of relief on the same axis. Curve: the weight $K_\mathrm{long}$ given to a relief of
+  backwater number $B_\lambda$, 1 where many of the form lie within one backwater length and 0 where the form is
+  longer than it (a shape assumed here, $B_\lambda^2/(1 + B_\lambda^2)$; it is not a cumulative curve of the
+  bars). Bars: the ranges of $B_\lambda$ that Shaw and McElroy report for avulsions, meanders, braid bars, and
+  dunes, and that of gravel at the threshold of motion on slopes of 0.03 to 0.003, at heights chosen only to keep
+  them apart.}
+  \label{fig:scales}
+\end{figure}
+
+Two cautions for the bars. Redolfi (2021) shows that free bars, which vary across the channel, barely deform the
+free surface, and that relief which spans the channel does; $3\sqrt{3}\,a/h$ therefore overstates what bars add in
+a one-dimensional model. And where the backwater length is shorter than a bar, the bar is geometry.
+
+\section{From the width to a length, and the transfer function}
+
+The width $\delta$ lies in $1 - \mathrm{Fr}^2$, not along the river. Within the band the smoothed profile
+follows $w\,\mathrm{d}h/\mathrm{d}s = \Delta S$, with $s$ the distance along the channel and $\Delta S$ the bed
+slope less the friction slope. The distance over which it crosses the band is
+\begin{equation}
+  L_\mathrm{fade} = \frac{h}{3\,\Delta S}\int_{-\delta}^{\delta} w\,\mathrm{d}x = \frac{2}{9}\,\delta^2\,\frac{h}{\Delta S} ,
+  \label{eq:length}
+\end{equation}
+a share $\tfrac{2}{9}\delta^2$ of the backwater length where $\Delta S$ is of the order of the slope (within 7~\%
+of a numerical integration for $\delta \le 0.1$, and 28~\% low at 0.3: \texttt{fade\_length.py}). For grains
+alone, with the constants above, $L_\mathrm{fade}/D = 2\,(D/h)^3\,B_D\,(1 - c_s S)$: 5.0, 1.9, and 0.6 grain
+diameters at slopes of 0.03, 0.01, and 0.003 at the threshold of motion, less than one depth but for the first.
+
+\textbf{The transfer function} from the grains to the width of the fade is therefore
+Equation~\eqref{eq:grains} alone,
+\begin{equation}
+  \delta = \delta_g = 3\left(\frac{D}{h}\right)^{3/2}\sqrt{1 - c_s S}
+  \label{eq:transfer}
+\end{equation}
+with the constants assumed above, and other scales of relief add to it by Equation~\eqref{eq:sum}. This is
+the third case of Section~\ref{sec:three}. In distance along the river the grains' fade is shorter than a real
+crossing on all but the steepest slopes; what the grains change is the energy head that the reach feels, by
+about $\delta^2 h/18$.
+
+\textbf{The second case, looked up.} A search of 5 December 2026 found (it was read by an agent, whose
+conversions are its own algebra; the record is the folder \texttt{real-water} of
+\texttt{docs/analysis-froude-fade}) that real water over a smooth bed shifts the
+limit and does not round it.
+\begin{enumerate}
+  \item \emph{Where a control begins to feel the water below it.} The ideal rule puts it where the depth offered
+        reaches $h_c$, two thirds of the head above. In Bos (1989, his Equation 1-117) the measured limit follows
+        from the head lost below the control, and it is the ideal two thirds where none of the velocity head is
+        recovered; a sharp-cornered broad-crested weir measures 0.66. Structures that recover velocity head feel
+        the water later (0.75 to 0.96), and strongly curved crests sooner. A reach of a river that ends on a
+        level recovers none.
+  \item \emph{How it comes on.} Turned into the sensitivity of Equation~\eqref{eq:felt}, the measured
+        drowned-flow curves of broad-crested weirs switch on abruptly, fitted best by $\delta \to 0$, and return
+        to within about 0.15 of $1 - \mathrm{Fr}^2$.
+  \item \emph{The band in which the pressure is not hydrostatic}, from the agent's scaling of the Serre
+        equations (not a published result): $\delta \sim (|S - S_f|/\sqrt{3})^{2/3}$, 0.007 at a difference of
+        slopes of 0.001 and 0.03 at 0.01.
+  \item \emph{Lengths.} A free overfall has its control 3.7 critical depths above the brink and draws down
+        over 7 to 8 (Nakagawa, 1969); an undular jump's first wave is 5.5 to 8.5 critical depths long for
+        upstream Froude numbers of 1.05 to 1.5 (Montes and Chanson, 1998); a jump with a roller is 4 to 6
+        downstream depths long (Peterka, 1958).
+\end{enumerate}
+So the flow's own width is small, 0.03 or less, against the grains' 0.02 to 0.45 at slopes of 0.003 to 0.03, and
+the ideal rule with the grains' width stands as the transfer function. (A first draft of this section had put the
+flow's width at 0.13 to 0.73 by asking that Equation~\eqref{eq:length} be four depths long. That was wrong by an
+order of magnitude and is withdrawn: the length of a crossing does not fix its width in Froude space.)
+
+\section{What Grant (1997) adds}
+
+\begin{enumerate}
+  \item \emph{Steep channels sit in the band.} At incipient motion the Froude number rises towards 1 as the slope
+        reaches 0.02 to 0.03 (his Equation~6 and Figure~4), and above a slope of about 0.01 all but one of his
+        data sets have a mean Froude number of $1.0 \pm 0.2$. There $x \approx 0$ along the whole reach, and not
+        only at its lower end: the smoothing of Equation~\eqref{eq:w} acts everywhere.
+  \item \emph{The spread is observed.} In a sand-bed channel with a section mean of 0.87, the Froude number at
+        the thalweg moved between 0.7 and 1.3 over 20 to 30~s (his Figure~2). That is $\mathrm{Fr}^2$ between 0.5
+        and 1.7, a half-range of 0.6: a measured $\delta$, and one that holds in time as well as along the bed.
+  \item \emph{Where grains hand over to bars.} He puts the change from step-pool to plane-bed channels at a slope
+        of about 0.03, where the slope no longer brings the flow to critical and ``bed form roughness is replaced
+        by bar roughness''. At that slope Equation~\eqref{eq:threshold} gives $B_D \approx 110$ and
+        Equation~\eqref{eq:grains} $\delta_g \approx 0.45$. Alternate bars are found mostly below a slope of 0.02
+        (Montgomery and Buffington, 1997; Palucis and Lamb, 2017), where $\delta_g < 0.26$.
+\end{enumerate}
+
+\section{Limits}
+
+\begin{enumerate}
+  \item The three constants of Equation~\eqref{eq:grains} are assumed. The form $(D/h)^{3/2}$ follows from a flat
+        spectrum and a short cutoff in proportion to the depth; the factor in front of it is good to no better
+        than a factor of a few.
+  \item The even spread of Equation~\eqref{eq:w} is the simplest that is symmetric. Another distribution gives
+        another curve inside the band and the same rule outside it.
+  \item The kernels of Equation~\eqref{eq:sum} are stated, not derived, and the bars' part is not measured.
+  \item Equation~\eqref{eq:felt} takes a rectangular section; Equation~\eqref{eq:general} is the form for others.
+  \item The papers were read by a search agent on 5 December 2026, and not by the writer of this note. Shaw and
+        McElroy (2016) was reached in abstract only; the ranges of $B_w$ are from their 2014 abstract.
+  \item None of this is in the solver, and none of it is tested against a flow.
+\end{enumerate}
+
+\section*{References}
+\begin{description}\setlength{\itemsep}{0pt}
+  \item Bos, M.~G. (ed.) (1989). \emph{Discharge Measurement Structures}, 3rd ed. ILRI Publication 20,
+        Wageningen.
+  \item Grant, G.~E. (1997). Critical flow constrains flow hydraulics in mobile-bed streams: a new hypothesis.
+        \emph{Water Resources Research} 33(2), 349--358. doi:10.1029/96WR03134
+  \item Montes, J.~S., and Chanson, H. (1998). Characteristics of undular hydraulic jumps: experiments and
+        analysis. \emph{Journal of Hydraulic Engineering} 124(2), 192--205.
+  \item Montgomery, D.~R., and Buffington, J.~M. (1997). Channel-reach morphology in mountain drainage basins.
+        \emph{GSA Bulletin} 109(5), 596--611.
+  \item Nakagawa, H. (1969). Flow behaviours near the brink of free overfall. \emph{Bulletin of the Disaster
+        Prevention Research Institute, Kyoto University} 18(4), 65--77.
+  \item Palucis, M.~C., and Lamb, M.~P. (2017). What controls channel form in steep mountain streams?
+        \emph{Geophysical Research Letters} 44, 7245--7255. doi:10.1002/2017GL074198
+  \item Paola, C., and Mohrig, D. (1996). Palaeohydraulics revisited: palaeoslope estimation in coarse-grained
+        braided rivers. \emph{Basin Research} 8, 243--254. doi:10.1046/j.1365-2117.1996.00253.x
+  \item Peterka, A.~J. (1958). \emph{Hydraulic Design of Stilling Basins and Energy Dissipators}. Engineering
+        Monograph 25, U.S.\ Bureau of Reclamation.
+  \item Redolfi, M. (2021). Free alternate bars in rivers: key physical mechanisms and simple formation
+        criterion. \emph{Water Resources Research} 57, e2021WR030617. doi:10.1029/2021WR030617
+  \item Shaw, J.~B., and McElroy, B. (2016). Backwater number scaling of alluvial bed forms. \emph{Journal of
+        Geophysical Research: Earth Surface} 121(8), 1436--1455. doi:10.1002/2016JF003861
+\end{description}
+
+\end{document}

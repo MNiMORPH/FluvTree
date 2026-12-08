@@ -1,0 +1,13 @@
+trout_down_beds: Q 103.31+6.13=109.44 m3/s; S 0.0003048320324751188 0.0014436384934199023 trunk 0.00036 (down); junction beds; N 5 M 5; start: arriving 1.5128e-03, trunk top capacity 1.5092e-03 m3/s (ratio 1.00); h trib ends 3.24 0.70, trunk top 2.75 m; b 25.0 8.8 32.1 m
+t    1 yr: ok; wall 29.1 s; parts 7; births 0 erased 0; max |dz_t|/dt 89.20 cm/yr (sign -1) at node 6; total change max 0.892 m; H min 0.003 m
+t    2 yr: ok; wall 0.9 s; parts 2; births 0 erased 1; max |dz_t|/dt 41.68 cm/yr (sign -1) at node 6; total change max 1.309 m; H min 0.000 m
+t    3 yr: ok; wall 0.9 s; parts 1; births 0 erased 0; max |dz_t|/dt 165.76 cm/yr (sign +1) at node 6; total change max 1.107 m; H min 0.000 m
+t    4 yr: ok; wall 2.4 s; parts 1; births 0 erased 0; max |dz_t|/dt 43.23 cm/yr (sign +1) at node 8; total change max 1.182 m; H min 0.000 m
+t    5 yr: ok; wall 0.9 s; parts 1; births 0 erased 0; max |dz_t|/dt 80.23 cm/yr (sign +1) at node 7; total change max 1.260 m; H min 0.000 m
+t    6 yr: ok; wall 273.2 s; parts 34; births 0 erased 0; max |dz_t|/dt 47.03 cm/yr (sign -1) at node 9; total change max 1.359 m; H min 0.000 m
+t    7 yr: ok; wall 2.9 s; parts 3; births 0 erased 1; max |dz_t|/dt 69.26 cm/yr (sign +1) at node 9; total change max 1.430 m; H min 0.000 m
+t    8 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 25.80 cm/yr (sign +1) at node 8; total change max 1.512 m; H min 0.000 m
+t    9 yr: ok; wall 855.5 s; parts 96; births 2 erased 0; max |dz_t|/dt 156.85 cm/yr (sign -1) at node 5; total change max 0.966 m; H min 0.001 m
+t   10 yr: ok; wall 33.3 s; parts 7; births 0 erased 1; max |dz_t|/dt 148.87 cm/yr (sign +1) at node 5; total change max 1.432 m; H min 0.000 m
+t   20 yr: FAILED RuntimeError: the evolving-channel solver does not converge at any length of step down to 12.2 s, and the flow is supercritical in 1 cells (first: 7). The energy equation is solved from downstream, for subcritical ; wall 208.1 s; parts 19; births 1 erased 0; max |dz_t|/dt 4.02 cm/yr (sign -1) at node 7; total change max 1.497 m; H min 0.033 m
+DONE

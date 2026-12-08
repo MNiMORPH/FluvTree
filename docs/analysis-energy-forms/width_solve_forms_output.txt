@@ -1,0 +1,22 @@
+The width over a step by its three forms, and the conditioning of the solve.
+Condition number of the reduced Jacobian (unknowns z_t, z_f, h; the width on
+its own law inside it) at the starting state of the sand river (supply x 2,
+Xi 0.1, banks 0.07 yr), under the standard step.
+Width forms: relax16 = the exponential approach to the balance of widening and
+narrowing in 16 parts of the step (_width_relaxed, the default since
+2026-11-29); relax1 = the same as one exponential over the whole step;
+euler = the backward-Euler root of the width law (_width_relaxed = False).
+Face rules: mean = law face at kappa 1 (the two cells beside the face);
+three = law face at kappa 0 (three cells).
+Run: PYTHONPATH=../../src python width_solve_forms.py
+
+            mean of two cells                three cells
+step [yr] | relax16   relax1    euler      relax16   relax1    euler
+0.01      | 1.14e+02  1.14e+02  1.04e+02   1.11e+02  1.11e+02  1.02e+02
+0.03      | 4.02e+02  4.02e+02  1.62e+02   2.52e+02  2.52e+02  1.48e+02
+0.1       | 4.83e+17  2.49e+17  1.27e+03   1.45e+03  1.45e+03  1.99e+02
+0.25      | 6.17e+14  6.18e+14  1.99e+11   3.40e+02  3.40e+02  1.71e+02
+1         | 1.90e+09  1.90e+09  5.06e+07   1.35e+02  1.35e+02  1.32e+02
+5         | 4.20e+03  4.20e+03  3.64e+03   1.48e+02  1.48e+02  1.47e+02
+25        | 3.28e+02  3.28e+02  3.27e+02   2.31e+02  2.31e+02  2.31e+02
+100       | 4.44e+02  4.44e+02  4.44e+02   7.17e+02  7.17e+02  7.18e+02

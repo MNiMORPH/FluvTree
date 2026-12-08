@@ -1,0 +1,13 @@
+FIGURE 1 inputs: complete scan tracks with >= 3 scans; upstream 75 downstream 308
+  w mean by bin downstream (x 2000-3200 mm): 168.8 180.6 177.0 155.4 108.8 (bins 337 174 271 150 361 obs)
+  w mean by bin upstream (x 200-1100 mm): 199.5 185.5 156.9 184.4 95.4 (bins 79 27 76 23 83 obs)
+  relief mean by bin downstream (x 2000-3200 mm): 9.2 9.4 9.4 9.0 7.4 (bins 337 174 271 150 361 obs)
+  relief mean by bin upstream (x 200-1100 mm): 6.5 9.0 6.6 7.7 5.4 (bins 79 27 76 23 83 obs)
+figcheck: clean (30 texts, 88 lines and spines tested)
+FIGURE 2 scan 7: thalweg points of threads present before 105, new at this scan 113
+FIGURE 2 scan 8: thalweg points of threads present before 109, new at this scan 130
+FIGURE 2 scan 9: thalweg points of threads present before 118, new at this scan 114
+figcheck: clean (35 texts, 12 lines and spines tested)
+FIGURE 3 frame 58: wet fraction 0.274, deep fraction 0.170
+FIGURE 3 frame 238: wet fraction 0.319, deep fraction 0.169
+FIGURE 3 frame 418: wet fraction 0.297, deep fraction 0.104

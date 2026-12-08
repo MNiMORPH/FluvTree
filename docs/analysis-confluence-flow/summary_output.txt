@@ -1,0 +1,842 @@
+
+Summary of matrix_results.csv (written by matrix.py).
+
+Inputs: matrix_results.csv, one row per run and reach (0, 1 tributaries; 2
+trunk). Case names: <tributary 1>+<tributary 2>><trunk>_<ratio>, regimes sub
+(normal-flow Froude 0.5), sup (1.3), ms (0.5 then 1.3 from the reach's
+midpoint), sm (1.3 then 0.5); ratio 1:1 (100 + 100 m3/s, widths 100 + 100 m)
+or 4:1 (160 + 40 m3/s, widths 100 + 100 m); trunk 200 m3/s in 200 m.
+Options: floor+fit = _energy_floor 0.1, _friction_fit 10/3, _outlet_fit True;
+defaults = all three off.
+
+Columns of the run table:
+  conv   both starts (A: normal depth at the local bed slope; B: 1.3 times A)
+         converged (tol 1e-9 m, 200 Newton iterations): "yes", or which failed
+  dAB    largest |h_A - h_B| over all nodes [m]
+  far    largest relative depth error |h_A - h_ref| / h_ref over far nodes
+         (more than 500 m from the junction, the reach's slope break and every
+         jump of the reference in that reach), the largest of the three
+         reaches, and which reach (t1, t2, m)
+  all    the same over all nodes, and the x [m] where it is
+Counts use the single-reach suite's far tolerances (tests/test_fixed_channel_
+flow.py: 0.05, 0.03, 0.01 on 1,000, 100, 10 m) and "one answer" = both
+converged and dAB < 1e-6 m (the suite's). These are that suite's numbers,
+used here unchanged; not tuned to this matrix.
+
+Run: python docs/analysis-confluence-flow/summarize.py [filter]
+
+Counts: runs that reach one answer / of those, far error within the suite's tolerance / runs
+  floor+fit 1:1  dx 1000: 64 / 64 / 64   dx  100: 64 / 64 / 64   dx   10: 64 / 64 / 64
+  floor+fit 4:1  dx 1000: 64 / 64 / 64   dx  100: 64 / 64 / 64   dx   10: 64 / 64 / 64
+  defaults  1:1  dx 1000: 64 /  2 / 64   dx  100: 22 /  3 / 64   dx   10:  1 /  1 / 64
+  defaults  4:1  dx 1000: 64 /  1 / 64   dx  100: 26 /  3 / 64   dx   10:  0 /  0 / 64
+
+Run table (sorted by case, option, spacing)
+case             opt          dx conv           dAB   far (reach)     all (reach, x)
+ms+ms>ms_1:1     defaults   1000 yes        2.9e-13   22.4750 (t1)  22.4750 (t1, 4000)  <-
+ms+ms>ms_1:1     defaults    100 A fail     7.6e-01    0.0052 (t1)   0.1605 (m, 15000)  <-
+ms+ms>ms_1:1     defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+ms>ms_1:1     floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+ms>ms_1:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+ms>ms_1:1     floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+ms>sm_1:1     defaults   1000 yes        4.1e-11    0.8703 (m)   0.8703 (m, 13000)  <-
+ms+ms>sm_1:1     defaults    100 A fail     3.1e-01    0.0000 (t1)   0.1605 (t1, 5000)  <-
+ms+ms>sm_1:1     defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+ms>sm_1:1     floor+fit  1000 yes        3.2e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+ms>sm_1:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+ms>sm_1:1     floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (m, 14990)
+ms+ms>sub_1:1    defaults   1000 yes        1.7e-10   22.8940 (t1)  22.8940 (t1, 4000)  <-
+ms+ms>sub_1:1    defaults    100 A fail     3.1e-01    0.0052 (t1)   0.1491 (t1, 5000)  <-
+ms+ms>sub_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+ms>sub_1:1    floor+fit  1000 yes        4.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+ms>sub_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+ms>sub_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+ms>sup_1:1    defaults   1000 yes        5.3e-14   10.6080 (t1)  10.6080 (t1, 4000)  <-
+ms+ms>sup_1:1    defaults    100 yes        2.2e-05    0.0187 (t1)   1.0887 (t1, 4900)  <-
+ms+ms>sup_1:1    defaults     10 AB fail    6.9e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+ms>sup_1:1    floor+fit  1000 yes        9.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+ms>sup_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+ms>sup_1:1    floor+fit    10 yes        2.4e-09    0.0000 (t1)   0.1605 (t1, 5000)
+ms+sm>ms_1:1     defaults   1000 yes        2.9e-13   22.4750 (t1)  22.4750 (t1, 4000)  <-
+ms+sm>ms_1:1     defaults    100 A fail     7.6e-01    0.0135 (t2)   0.1605 (m, 15000)  <-
+ms+sm>ms_1:1     defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sm>ms_1:1     floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sm>ms_1:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sm>ms_1:1     floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+sm>sm_1:1     defaults   1000 yes        3.6e-14   22.8940 (t2)  22.8940 (t2, 9000)  <-
+ms+sm>sm_1:1     defaults    100 A fail     3.1e-01    0.0000 (t1)   0.1605 (t1, 5000)  <-
+ms+sm>sm_1:1     defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sm>sm_1:1     floor+fit  1000 yes        3.2e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sm>sm_1:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sm>sm_1:1     floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t2, 4990)
+ms+sm>sub_1:1    defaults   1000 yes        1.7e-10   22.8940 (t1)  22.8940 (t1, 4000)  <-
+ms+sm>sub_1:1    defaults    100 A fail     3.1e-01    0.0135 (t2)   0.1491 (t1, 5000)  <-
+ms+sm>sub_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sm>sub_1:1    floor+fit  1000 yes        4.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sm>sub_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sm>sub_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+sm>sup_1:1    defaults   1000 yes        5.3e-14   10.6080 (t1)  10.6080 (t1, 4000)  <-
+ms+sm>sup_1:1    defaults    100 yes        1.8e-05    0.7926 (t2)   1.0887 (t1, 4900)  <-
+ms+sm>sup_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sm>sup_1:1    floor+fit  1000 yes        9.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sm>sup_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sm>sup_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t2, 4990)
+ms+sub>ms_1:1    defaults   1000 yes        2.9e-13   22.4750 (t1)  22.4750 (t1, 4000)  <-
+ms+sub>ms_1:1    defaults    100 A fail     7.6e-01    0.0052 (t1)   0.1605 (m, 15000)  <-
+ms+sub>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sub>ms_1:1    floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sub>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sub>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+sub>sm_1:1    defaults   1000 yes        2.0e-14   22.8940 (t2)  22.8940 (t2, 9000)  <-
+ms+sub>sm_1:1    defaults    100 A fail     3.1e-01    0.0000 (t1)   0.1605 (t1, 5000)  <-
+ms+sub>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sub>sm_1:1    floor+fit  1000 yes        4.2e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sub>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sub>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (m, 14990)
+ms+sub>sub_1:1   defaults   1000 yes        1.7e-10   22.8940 (t1)  22.8940 (t1, 4000)  <-
+ms+sub>sub_1:1   defaults    100 A fail     3.1e-01    0.0052 (t1)   0.1491 (t1, 5000)  <-
+ms+sub>sub_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sub>sub_1:1   floor+fit  1000 yes        4.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sub>sub_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sub>sub_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+sub>sup_1:1   defaults   1000 yes        3.8e-14   10.6080 (t1)  10.6080 (t1, 4000)  <-
+ms+sub>sup_1:1   defaults    100 yes        2.2e-05    0.0187 (t1)   1.0887 (t1, 4900)  <-
+ms+sub>sup_1:1   defaults     10 AB fail    6.9e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sub>sup_1:1   floor+fit  1000 yes        9.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sub>sup_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sub>sup_1:1   floor+fit    10 yes        2.4e-09    0.0000 (t1)   0.1605 (t1, 5000)
+ms+sup>ms_1:1    defaults   1000 yes        2.9e-13   22.4750 (t1)  22.4750 (t1, 4000)  <-
+ms+sup>ms_1:1    defaults    100 A fail     7.6e-01    0.9449 (t2)   0.9449 (t2, 0)  <-
+ms+sup>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sup>ms_1:1    floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sup>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sup>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+sup>sm_1:1    defaults   1000 yes        4.1e-11    0.8703 (m)   0.8703 (m, 13000)  <-
+ms+sup>sm_1:1    defaults    100 A fail     3.1e-01    0.0000 (t1)   0.1605 (t1, 5000)  <-
+ms+sup>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sup>sm_1:1    floor+fit  1000 yes        3.2e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sup>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sup>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (m, 14990)
+ms+sup>sub_1:1   defaults   1000 yes        1.7e-10   22.8940 (t1)  22.8940 (t1, 4000)  <-
+ms+sup>sub_1:1   defaults    100 A fail     3.1e-01    0.9449 (t2)   0.9449 (t2, 0)  <-
+ms+sup>sub_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sup>sub_1:1   floor+fit  1000 yes        4.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sup>sub_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sup>sub_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 9990)
+ms+sup>sup_1:1   defaults   1000 yes        5.3e-14   10.6080 (t1)  10.6080 (t1, 4000)  <-
+ms+sup>sup_1:1   defaults    100 AB fail    2.9e-01    0.0187 (t1)   1.0887 (t1, 4900)  <-
+ms+sup>sup_1:1   defaults     10 AB fail    6.9e-02    0.0001 (t1)   0.2361 (t1, 4990)  <-
+ms+sup>sup_1:1   floor+fit  1000 yes        9.1e-15    0.0099 (t1)   0.1605 (t1, 5000)
+ms+sup>sup_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t1, 5000)
+ms+sup>sup_1:1   floor+fit    10 yes        2.4e-09    0.0000 (t1)   0.1605 (t1, 5000)
+sm+ms>ms_1:1     defaults   1000 yes        2.9e-13   22.4750 (t2)  22.4750 (t2, 4000)  <-
+sm+ms>ms_1:1     defaults    100 A fail     7.6e-01    0.0135 (t1)   0.1605 (m, 15000)  <-
+sm+ms>ms_1:1     defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sm+ms>ms_1:1     floor+fit  1000 yes        4.7e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sm+ms>ms_1:1     floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sm+ms>ms_1:1     floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t1, 4990)
+sm+ms>sm_1:1     defaults   1000 yes        3.6e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sm+ms>sm_1:1     defaults    100 A fail     3.1e-01    0.0000 (t1)   0.1605 (t2, 5000)  <-
+sm+ms>sm_1:1     defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+ms>sm_1:1     floor+fit  1000 yes        3.2e-15    0.0099 (t1)   0.1605 (t2, 5000)
+sm+ms>sm_1:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sm+ms>sm_1:1     floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sm+ms>sub_1:1    defaults   1000 yes        1.7e-10   22.8940 (t2)  22.8940 (t2, 4000)  <-
+sm+ms>sub_1:1    defaults    100 A fail     3.1e-01    0.0135 (t1)   0.1491 (t2, 5000)  <-
+sm+ms>sub_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sm+ms>sub_1:1    floor+fit  1000 yes        4.1e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sm+ms>sub_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sm+ms>sub_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t1, 4990)
+sm+ms>sup_1:1    defaults   1000 yes        5.3e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sm+ms>sup_1:1    defaults    100 yes        1.8e-05    0.7926 (t1)   1.0887 (t1, 9900)  <-
+sm+ms>sup_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+ms>sup_1:1    floor+fit  1000 yes        9.1e-15    0.0099 (t1)   0.1605 (t2, 5000)
+sm+ms>sup_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sm+ms>sup_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sm>ms_1:1     defaults   1000 yes        1.3e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sm+sm>ms_1:1     defaults    100 yes        1.4e-11    0.7926 (t1)   1.0887 (m, 14900)  <-
+sm+sm>ms_1:1     defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sm+sm>ms_1:1     floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sm+sm>ms_1:1     floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sm+sm>ms_1:1     floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t1, 4990)
+sm+sm>sm_1:1     defaults   1000 yes        3.6e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sm+sm>sm_1:1     defaults    100 A fail     3.1e-01    0.0135 (t1)   0.1491 (m, 10000)  <-
+sm+sm>sm_1:1     defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+sm>sm_1:1     floor+fit  1000 yes        3.0e-15    0.0099 (t1)   0.1605 (m, 10000)
+sm+sm>sm_1:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (m, 10000)
+sm+sm>sm_1:1     floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sm>sub_1:1    defaults   1000 yes        9.3e-12    0.8703 (t1)   0.8703 (t1, 3000)  <-
+sm+sm>sub_1:1    defaults    100 yes        1.4e-11    0.7926 (t1)   0.7926 (t1, 4400)  <-
+sm+sm>sub_1:1    defaults     10 AB fail    1.2e-01    0.0000 (t1)   0.0000 (t1, 60)  <-
+sm+sm>sub_1:1    floor+fit  1000 yes        1.0e-15    0.0012 (t1)   0.0012 (t1, 4000)
+sm+sm>sub_1:1    floor+fit   100 yes        2.7e-14    0.0000 (t1)   0.0122 (t1, 4900)
+sm+sm>sub_1:1    floor+fit    10 yes        1.3e-09    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sm>sup_1:1    defaults   1000 yes        2.5e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sm+sm>sup_1:1    defaults    100 yes        1.9e-08    0.7926 (t1)   1.0887 (t1, 9900)  <-
+sm+sm>sup_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+sm>sup_1:1    floor+fit  1000 yes        1.9e-15    0.0099 (t1)   0.1605 (m, 10000)
+sm+sm>sup_1:1    floor+fit   100 yes        7.0e-12    0.0001 (t1)   0.1605 (m, 10000)
+sm+sm>sup_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sub>ms_1:1    defaults   1000 yes        1.3e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sm+sub>ms_1:1    defaults    100 yes        1.4e-11    0.7926 (t1)   1.0887 (m, 14900)  <-
+sm+sub>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sm+sub>ms_1:1    floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sm+sub>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sm+sub>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t1, 4990)
+sm+sub>sm_1:1    defaults   1000 yes        2.0e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sm+sub>sm_1:1    defaults    100 A fail     3.1e-01    0.0135 (t1)   0.1491 (m, 10000)  <-
+sm+sub>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+sub>sm_1:1    floor+fit  1000 yes        4.2e-15    0.0099 (t1)   0.1605 (m, 10000)
+sm+sub>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (m, 10000)
+sm+sub>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sub>sub_1:1   defaults   1000 yes        9.3e-12    0.8703 (t1)   0.8703 (t1, 3000)  <-
+sm+sub>sub_1:1   defaults    100 yes        1.4e-11    0.7926 (t1)   0.7926 (t1, 4400)  <-
+sm+sub>sub_1:1   defaults     10 AB fail    1.2e-01    0.0000 (t1)   0.0000 (t1, 60)  <-
+sm+sub>sub_1:1   floor+fit  1000 yes        1.0e-15    0.0012 (t1)   0.0012 (t1, 4000)
+sm+sub>sub_1:1   floor+fit   100 yes        2.7e-14    0.0000 (t1)   0.0122 (t1, 4900)
+sm+sub>sub_1:1   floor+fit    10 yes        1.3e-09    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sub>sup_1:1   defaults   1000 yes        2.0e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sm+sub>sup_1:1   defaults    100 yes        1.9e-08    0.7926 (t1)   1.0887 (t1, 9900)  <-
+sm+sub>sup_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+sub>sup_1:1   floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.1605 (m, 10000)
+sm+sub>sup_1:1   floor+fit   100 yes        7.0e-12    0.0001 (t1)   0.1605 (m, 10000)
+sm+sub>sup_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sup>ms_1:1    defaults   1000 yes        1.3e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sm+sup>ms_1:1    defaults    100 yes        1.4e-11    0.7926 (t1)   1.0887 (m, 14900)  <-
+sm+sup>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sm+sup>ms_1:1    floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sm+sup>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sm+sup>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t1, 4990)
+sm+sup>sm_1:1    defaults   1000 yes        3.6e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sm+sup>sm_1:1    defaults    100 A fail     3.1e-01    0.0000 (t1)   0.0543 (m, 10000)  <-
+sm+sup>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+sup>sm_1:1    floor+fit  1000 yes        3.0e-15    0.0099 (t1)   0.0543 (m, 10000)
+sm+sup>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1060 (t1, 9900)
+sm+sup>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sup>sub_1:1   defaults   1000 yes        6.7e-13    0.8703 (t1)   0.8703 (t1, 3000)  <-
+sm+sup>sub_1:1   defaults    100 yes        1.4e-11    0.7926 (t1)   0.7926 (t1, 4400)  <-
+sm+sup>sub_1:1   defaults     10 AB fail    1.2e-01    0.0000 (t2)   0.0000 (t2, 50)  <-
+sm+sup>sub_1:1   floor+fit  1000 yes        1.0e-15    0.0012 (t1)   0.0012 (t1, 4000)
+sm+sup>sub_1:1   floor+fit   100 yes        2.7e-14    0.0000 (t1)   0.0122 (t1, 4900)
+sm+sup>sub_1:1   floor+fit    10 yes        1.3e-09    0.0000 (t1)   0.1921 (t1, 4990)
+sm+sup>sup_1:1   defaults   1000 yes        2.5e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sm+sup>sup_1:1   defaults    100 AB fail    8.5e-02    0.7926 (t1)   1.0887 (t1, 9900)  <-
+sm+sup>sup_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sm+sup>sup_1:1   floor+fit  1000 yes        1.9e-15    0.0099 (t1)   0.0543 (m, 10000)
+sm+sup>sup_1:1   floor+fit   100 yes        7.0e-12    0.0001 (t1)   0.1060 (t1, 9900)
+sm+sup>sup_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t1, 4990)
+sub+ms>ms_1:1    defaults   1000 yes        2.9e-13   22.4750 (t2)  22.4750 (t2, 4000)  <-
+sub+ms>ms_1:1    defaults    100 A fail     7.6e-01    0.0052 (t2)   0.1605 (m, 15000)  <-
+sub+ms>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sub+ms>ms_1:1    floor+fit  1000 yes        4.7e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sub+ms>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sub+ms>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t2, 9990)
+sub+ms>sm_1:1    defaults   1000 yes        2.0e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sub+ms>sm_1:1    defaults    100 A fail     3.1e-01    0.0000 (t1)   0.1605 (t2, 5000)  <-
+sub+ms>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+ms>sm_1:1    floor+fit  1000 yes        4.2e-15    0.0099 (t1)   0.1605 (t2, 5000)
+sub+ms>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sub+ms>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (m, 14990)
+sub+ms>sub_1:1   defaults   1000 yes        1.7e-10   22.8940 (t2)  22.8940 (t2, 4000)  <-
+sub+ms>sub_1:1   defaults    100 A fail     3.1e-01    0.0052 (t2)   0.1491 (t2, 5000)  <-
+sub+ms>sub_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sub+ms>sub_1:1   floor+fit  1000 yes        4.1e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sub+ms>sub_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sub+ms>sub_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t2, 9990)
+sub+ms>sup_1:1   defaults   1000 yes        3.8e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sub+ms>sup_1:1   defaults    100 yes        2.2e-05    0.0187 (t2)   1.0887 (t1, 9900)  <-
+sub+ms>sup_1:1   defaults     10 AB fail    6.9e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+ms>sup_1:1   floor+fit  1000 yes        9.1e-15    0.0099 (t1)   0.1605 (t2, 5000)
+sub+ms>sup_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sub+ms>sup_1:1   floor+fit    10 yes        2.4e-09    0.0000 (t1)   0.1605 (t2, 5000)
+sub+sm>ms_1:1    defaults   1000 yes        1.3e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sub+sm>ms_1:1    defaults    100 yes        1.4e-11    0.7926 (t2)   1.0887 (m, 14900)  <-
+sub+sm>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sub+sm>ms_1:1    floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sub+sm>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sub+sm>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t2, 4990)
+sub+sm>sm_1:1    defaults   1000 yes        2.0e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sub+sm>sm_1:1    defaults    100 A fail     3.1e-01    0.0135 (t2)   0.1491 (m, 10000)  <-
+sub+sm>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+sm>sm_1:1    floor+fit  1000 yes        4.2e-15    0.0099 (t1)   0.1605 (m, 10000)
+sub+sm>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (m, 10000)
+sub+sm>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t2, 4990)
+sub+sm>sub_1:1   defaults   1000 yes        9.3e-12    0.8703 (t2)   0.8703 (t2, 3000)  <-
+sub+sm>sub_1:1   defaults    100 yes        1.4e-11    0.7926 (t2)   0.7926 (t2, 4400)  <-
+sub+sm>sub_1:1   defaults     10 AB fail    1.2e-01    0.0000 (t2)   0.0000 (t2, 60)  <-
+sub+sm>sub_1:1   floor+fit  1000 yes        1.0e-15    0.0012 (t2)   0.0012 (t2, 4000)
+sub+sm>sub_1:1   floor+fit   100 yes        2.7e-14    0.0000 (t2)   0.0122 (t2, 4900)
+sub+sm>sub_1:1   floor+fit    10 yes        1.3e-09    0.0000 (t2)   0.1921 (t2, 4990)
+sub+sm>sup_1:1   defaults   1000 yes        2.0e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sub+sm>sup_1:1   defaults    100 yes        1.9e-08    0.7926 (t2)   1.0887 (t1, 9900)  <-
+sub+sm>sup_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+sm>sup_1:1   floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.1605 (m, 10000)
+sub+sm>sup_1:1   floor+fit   100 yes        7.0e-12    0.0001 (t1)   0.1605 (m, 10000)
+sub+sm>sup_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (t2, 4990)
+sub+sub>ms_1:1   defaults   1000 yes        1.1e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sub+sub>ms_1:1   defaults    100 yes        6.4e-12    0.0187 (m)   1.0887 (m, 14900)
+sub+sub>ms_1:1   defaults     10 AB fail    6.9e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sub+sub>ms_1:1   floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sub+sub>ms_1:1   floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sub+sub>ms_1:1   floor+fit    10 yes        2.4e-09    0.0000 (m)   0.1605 (m, 15000)
+sub+sub>sm_1:1   defaults   1000 yes        2.0e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sub+sub>sm_1:1   defaults    100 A fail     3.1e-01    0.0052 (m)   0.1491 (m, 10000)  <-
+sub+sub>sm_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+sub>sm_1:1   floor+fit  1000 yes        4.2e-15    0.0099 (t1)   0.1605 (m, 10000)
+sub+sub>sm_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (m, 10000)
+sub+sub>sm_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (m, 14990)
+sub+sub>sub_1:1  defaults   1000 yes        5.7e-11    0.0000 (t1)   0.0000 (t1, 7000)
+sub+sub>sub_1:1  defaults    100 yes        5.7e-11    0.0000 (t1)   0.0000 (t1, 3200)
+sub+sub>sub_1:1  defaults     10 yes        5.7e-11    0.0000 (t1)   0.0000 (t1, 60)
+sub+sub>sub_1:1  floor+fit  1000 yes        5.7e-11    0.0000 (t1)   0.0000 (t1, 7000)
+sub+sub>sub_1:1  floor+fit   100 yes        5.7e-11    0.0000 (t1)   0.0000 (t1, 3200)
+sub+sub>sub_1:1  floor+fit    10 yes        5.7e-11    0.0000 (t1)   0.0000 (t1, 60)
+sub+sub>sup_1:1  defaults   1000 yes        2.0e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sub+sub>sup_1:1  defaults    100 yes        1.6e-08    0.0187 (t1)   1.0887 (t1, 9900)
+sub+sub>sup_1:1  defaults     10 AB fail    6.9e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+sub>sup_1:1  floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.1605 (m, 10000)
+sub+sub>sup_1:1  floor+fit   100 yes        7.0e-12    0.0001 (t1)   0.1605 (m, 10000)
+sub+sub>sup_1:1  floor+fit    10 yes        2.4e-09    0.0000 (t1)   0.1605 (m, 10000)
+sub+sup>ms_1:1   defaults   1000 yes        1.1e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sub+sup>ms_1:1   defaults    100 yes        1.4e-11    0.7926 (t2)   1.0887 (m, 14900)  <-
+sub+sup>ms_1:1   defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sub+sup>ms_1:1   floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sub+sup>ms_1:1   floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sub+sup>ms_1:1   floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t2, 9990)
+sub+sup>sm_1:1   defaults   1000 yes        2.0e-14   22.8940 (t1)  22.8940 (t1, 9000)  <-
+sub+sup>sm_1:1   defaults    100 A fail     3.1e-01    0.0000 (t1)   0.0543 (m, 10000)  <-
+sub+sup>sm_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+sup>sm_1:1   floor+fit  1000 yes        4.2e-15    0.0099 (t1)   0.0543 (m, 10000)
+sub+sup>sm_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1060 (t1, 9900)
+sub+sup>sm_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t1)   0.1921 (m, 14990)
+sub+sup>sub_1:1  defaults   1000 yes        6.7e-13    0.8703 (t2)   0.8703 (t2, 8000)  <-
+sub+sup>sub_1:1  defaults    100 yes        1.4e-11    0.7926 (t2)   0.7926 (t2, 9400)  <-
+sub+sup>sub_1:1  defaults     10 AB fail    1.2e-01    0.0000 (t2)   0.0000 (t2, 50)  <-
+sub+sup>sub_1:1  floor+fit  1000 yes        1.0e-15    0.0012 (t2)   0.0012 (t2, 9000)
+sub+sup>sub_1:1  floor+fit   100 yes        2.7e-14    0.0000 (t2)   0.0122 (t2, 9900)
+sub+sup>sub_1:1  floor+fit    10 yes        1.3e-09    0.0000 (t2)   0.1921 (t2, 9990)
+sub+sup>sup_1:1  defaults   1000 yes        2.0e-14   10.6080 (t1)  10.6080 (t1, 9000)  <-
+sub+sup>sup_1:1  defaults    100 AB fail    2.9e-01    0.0187 (t1)   1.0887 (t1, 9900)  <-
+sub+sup>sup_1:1  defaults     10 AB fail    6.9e-02    0.0001 (t1)   0.2361 (t1, 9990)  <-
+sub+sup>sup_1:1  floor+fit  1000 yes        4.7e-15    0.0099 (t1)   0.0543 (m, 10000)
+sub+sup>sup_1:1  floor+fit   100 yes        7.0e-12    0.0001 (t1)   0.1060 (t1, 9900)
+sub+sup>sup_1:1  floor+fit    10 yes        2.4e-09    0.0000 (t1)   0.1202 (t1, 9990)
+sup+ms>ms_1:1    defaults   1000 yes        2.9e-13   22.4750 (t2)  22.4750 (t2, 4000)  <-
+sup+ms>ms_1:1    defaults    100 A fail     7.6e-01    0.9449 (t1)   0.9449 (t1, 0)  <-
+sup+ms>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sup+ms>ms_1:1    floor+fit  1000 yes        4.7e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sup+ms>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sup+ms>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t1, 9990)
+sup+ms>sm_1:1    defaults   1000 yes        4.1e-11    0.8703 (m)   0.8703 (m, 13000)  <-
+sup+ms>sm_1:1    defaults    100 A fail     3.1e-01    0.0000 (t2)   0.1605 (t2, 5000)  <-
+sup+ms>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sup+ms>sm_1:1    floor+fit  1000 yes        3.2e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sup+ms>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sup+ms>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (m, 14990)
+sup+ms>sub_1:1   defaults   1000 yes        1.7e-10   22.8940 (t2)  22.8940 (t2, 4000)  <-
+sup+ms>sub_1:1   defaults    100 A fail     3.1e-01    0.9449 (t1)   0.9449 (t1, 0)  <-
+sup+ms>sub_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sup+ms>sub_1:1   floor+fit  1000 yes        4.1e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sup+ms>sub_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sup+ms>sub_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t1, 9990)
+sup+ms>sup_1:1   defaults   1000 yes        5.3e-14   10.6080 (t2)  10.6080 (t2, 4000)  <-
+sup+ms>sup_1:1   defaults    100 AB fail    2.9e-01    0.0187 (t2)   1.0887 (t2, 4900)  <-
+sup+ms>sup_1:1   defaults     10 AB fail    6.9e-02    0.0001 (t2)   0.2361 (t2, 4990)  <-
+sup+ms>sup_1:1   floor+fit  1000 yes        9.1e-15    0.0099 (t2)   0.1605 (t2, 5000)
+sup+ms>sup_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1605 (t2, 5000)
+sup+ms>sup_1:1   floor+fit    10 yes        2.4e-09    0.0000 (t2)   0.1605 (t2, 5000)
+sup+sm>ms_1:1    defaults   1000 yes        1.3e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sup+sm>ms_1:1    defaults    100 yes        1.4e-11    0.7926 (t1)   1.0887 (m, 14900)  <-
+sup+sm>ms_1:1    defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sup+sm>ms_1:1    floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sup+sm>ms_1:1    floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sup+sm>ms_1:1    floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t1, 9990)
+sup+sm>sm_1:1    defaults   1000 yes        3.6e-14   22.8940 (t2)  22.8940 (t2, 9000)  <-
+sup+sm>sm_1:1    defaults    100 A fail     3.1e-01    0.0000 (t2)   0.0543 (m, 10000)  <-
+sup+sm>sm_1:1    defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 9990)  <-
+sup+sm>sm_1:1    floor+fit  1000 yes        3.0e-15    0.0099 (t2)   0.0543 (m, 10000)
+sup+sm>sm_1:1    floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1060 (t2, 9900)
+sup+sm>sm_1:1    floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t2, 4990)
+sup+sm>sub_1:1   defaults   1000 yes        6.7e-13    0.8703 (t1)   0.8703 (t1, 8000)  <-
+sup+sm>sub_1:1   defaults    100 yes        1.4e-11    0.7926 (t1)   0.7926 (t1, 9400)  <-
+sup+sm>sub_1:1   defaults     10 AB fail    1.2e-01    0.0000 (t1)   0.0000 (t1, 50)  <-
+sup+sm>sub_1:1   floor+fit  1000 yes        1.0e-15    0.0012 (t1)   0.0012 (t1, 9000)
+sup+sm>sub_1:1   floor+fit   100 yes        2.7e-14    0.0000 (t1)   0.0122 (t1, 9900)
+sup+sm>sub_1:1   floor+fit    10 yes        1.3e-09    0.0000 (t1)   0.1921 (t1, 9990)
+sup+sm>sup_1:1   defaults   1000 yes        2.5e-14   10.6080 (t2)  10.6080 (t2, 9000)  <-
+sup+sm>sup_1:1   defaults    100 AB fail    8.5e-02    0.7926 (t2)   1.0887 (t2, 9900)  <-
+sup+sm>sup_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 9990)  <-
+sup+sm>sup_1:1   floor+fit  1000 yes        1.9e-15    0.0099 (t2)   0.0543 (m, 10000)
+sup+sm>sup_1:1   floor+fit   100 yes        7.0e-12    0.0001 (t2)   0.1060 (t2, 9900)
+sup+sm>sup_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (t2, 4990)
+sup+sub>ms_1:1   defaults   1000 yes        1.1e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sup+sub>ms_1:1   defaults    100 yes        1.4e-11    0.7926 (t1)   1.0887 (m, 14900)  <-
+sup+sub>ms_1:1   defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sup+sub>ms_1:1   floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sup+sub>ms_1:1   floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sup+sub>ms_1:1   floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t1, 9990)
+sup+sub>sm_1:1   defaults   1000 yes        2.0e-14   22.8940 (t2)  22.8940 (t2, 9000)  <-
+sup+sub>sm_1:1   defaults    100 A fail     3.1e-01    0.0000 (t2)   0.0543 (m, 10000)  <-
+sup+sub>sm_1:1   defaults     10 AB fail    7.4e-02    0.0001 (t2)   0.2361 (t2, 9990)  <-
+sup+sub>sm_1:1   floor+fit  1000 yes        4.2e-15    0.0099 (t2)   0.0543 (m, 10000)
+sup+sub>sm_1:1   floor+fit   100 yes        7.1e-12    0.0001 (t2)   0.1060 (t2, 9900)
+sup+sub>sm_1:1   floor+fit    10 yes        3.6e-10    0.0000 (t2)   0.1921 (m, 14990)
+sup+sub>sub_1:1  defaults   1000 yes        6.7e-13    0.8703 (t1)   0.8703 (t1, 8000)  <-
+sup+sub>sub_1:1  defaults    100 yes        1.4e-11    0.7926 (t1)   0.7926 (t1, 9400)  <-
+sup+sub>sub_1:1  defaults     10 AB fail    1.2e-01    0.0000 (t1)   0.0000 (t1, 50)  <-
+sup+sub>sub_1:1  floor+fit  1000 yes        1.0e-15    0.0012 (t1)   0.0012 (t1, 9000)
+sup+sub>sub_1:1  floor+fit   100 yes        2.7e-14    0.0000 (t1)   0.0122 (t1, 9900)
+sup+sub>sub_1:1  floor+fit    10 yes        1.3e-09    0.0000 (t1)   0.1921 (t1, 9990)
+sup+sub>sup_1:1  defaults   1000 yes        2.0e-14   10.6080 (t2)  10.6080 (t2, 9000)  <-
+sup+sub>sup_1:1  defaults    100 AB fail    2.9e-01    0.0187 (t2)   1.0887 (t2, 9900)  <-
+sup+sub>sup_1:1  defaults     10 AB fail    6.9e-02    0.0001 (t2)   0.2361 (t2, 9990)  <-
+sup+sub>sup_1:1  floor+fit  1000 yes        4.7e-15    0.0099 (t2)   0.0543 (m, 10000)
+sup+sub>sup_1:1  floor+fit   100 yes        7.0e-12    0.0001 (t2)   0.1060 (t2, 9900)
+sup+sub>sup_1:1  floor+fit    10 yes        2.4e-09    0.0000 (t2)   0.1202 (t2, 9990)
+sup+sup>ms_1:1   defaults   1000 yes        2.1e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sup+sup>ms_1:1   defaults    100 yes        1.4e-11    0.7926 (t1)   1.0887 (m, 14900)  <-
+sup+sup>ms_1:1   defaults     10 AB fail    7.4e-02    0.0001 (m)   0.2361 (m, 14990)  <-
+sup+sup>ms_1:1   floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sup+sup>ms_1:1   floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sup+sup>ms_1:1   floor+fit    10 yes        3.6e-10    0.0000 (m)   0.1921 (t1, 9990)
+sup+sup>sm_1:1   defaults   1000 yes        6.7e-13    0.8703 (m)   0.8703 (m, 13000)  <-
+sup+sup>sm_1:1   defaults    100 A fail     3.1e-01    0.0000 (t1)   0.0000 (t1, 4400)  <-
+sup+sup>sm_1:1   defaults     10 AB fail    1.2e-01    0.0000 (t1)   0.0000 (t1, 3320)  <-
+sup+sup>sm_1:1   floor+fit  1000 yes        2.2e-16    0.0012 (m)   0.0012 (m, 14000)
+sup+sup>sm_1:1   floor+fit   100 yes        2.7e-14    0.0000 (m)   0.0122 (m, 14900)
+sup+sup>sm_1:1   floor+fit    10 yes        1.3e-09    0.0000 (m)   0.1921 (m, 14990)
+sup+sup>sub_1:1  defaults   1000 yes        6.7e-13    0.8703 (t1)   0.8703 (t1, 8000)  <-
+sup+sup>sub_1:1  defaults    100 yes        1.4e-11    0.7926 (t1)   0.7926 (t1, 9400)  <-
+sup+sup>sub_1:1  defaults     10 AB fail    1.2e-01    0.0000 (t1)   0.0000 (t1, 50)  <-
+sup+sup>sub_1:1  floor+fit  1000 yes        3.3e-16    0.0012 (t1)   0.0012 (t1, 9000)
+sup+sup>sub_1:1  floor+fit   100 yes        2.7e-14    0.0000 (t1)   0.0122 (t1, 9900)
+sup+sup>sub_1:1  floor+fit    10 yes        1.3e-09    0.0000 (t1)   0.1921 (t1, 9990)
+sup+sup>sup_1:1  defaults   1000 yes        2.1e-15    0.0000 (m)   0.0000 (m, 13000)
+sup+sup>sup_1:1  defaults    100 B fail     9.9e-03    0.0000 (t1)   0.0000 (t1, 7800)  <-
+sup+sup>sup_1:1  defaults     10 B fail     1.1e-02    0.0000 (t1)   0.0000 (t1, 7740)  <-
+sup+sup>sup_1:1  floor+fit  1000 yes        2.8e-16    0.0000 (m)   0.0000 (m, 13000)
+sup+sup>sup_1:1  floor+fit   100 yes        3.0e-11    0.0000 (t1)   0.0000 (t1, 7800)
+sup+sup>sup_1:1  floor+fit    10 yes        4.3e-11    0.0000 (t1)   0.0000 (t1, 7740)
+ms+ms>ms_4:1     defaults   1000 yes        2.4e-12   50.5830 (t2)  50.5830 (t2, 4000)  <-
+ms+ms>ms_4:1     defaults    100 A fail     7.8e-01    0.1239 (t1)   0.4610 (t1, 4900)  <-
+ms+ms>ms_4:1     defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.6211 (t2, 9990)  <-
+ms+ms>ms_4:1     floor+fit  1000 yes        1.2e-13    0.0148 (t1)   0.1605 (t1, 5000)
+ms+ms>ms_4:1     floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1605 (t1, 5000)
+ms+ms>ms_4:1     floor+fit    10 yes        2.3e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+ms>sm_4:1     defaults   1000 yes        1.6e-12    5.9112 (t2)   5.9112 (t2, 4000)  <-
+ms+ms>sm_4:1     defaults    100 A fail     7.9e-01    0.0003 (t1)   0.3481 (m, 10000)  <-
+ms+ms>sm_4:1     defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4980 (t2, 9990)  <-
+ms+ms>sm_4:1     floor+fit  1000 yes        1.3e-13    0.0148 (t1)   0.3481 (m, 10000)
+ms+ms>sm_4:1     floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.3481 (m, 10000)
+ms+ms>sm_4:1     floor+fit    10 yes        2.5e-10    0.0001 (t1)   0.6479 (t1, 9980)
+ms+ms>sub_4:1    defaults   1000 yes        2.6e-11   51.5220 (t2)  51.5220 (t2, 4000)  <-
+ms+ms>sub_4:1    defaults    100 A fail     7.8e-01    0.1239 (t1)   0.4610 (t1, 4900)  <-
+ms+ms>sub_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.6211 (t2, 9990)  <-
+ms+ms>sub_4:1    floor+fit  1000 yes        1.2e-13    0.0148 (t1)   0.1605 (t1, 5000)
+ms+ms>sub_4:1    floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1605 (t1, 5000)
+ms+ms>sub_4:1    floor+fit    10 yes        1.7e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+ms>sup_4:1    defaults   1000 yes        1.8e-13   29.1530 (t2)  29.1530 (t2, 4000)  <-
+ms+ms>sup_4:1    defaults    100 AB fail    4.4e-01    0.1818 (t1)   0.5982 (t1, 5200)  <-
+ms+ms>sup_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4980 (t2, 9990)  <-
+ms+ms>sup_4:1    floor+fit  1000 yes        1.1e-13    0.0148 (t1)   0.3481 (m, 10000)
+ms+ms>sup_4:1    floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.3481 (m, 10000)
+ms+ms>sup_4:1    floor+fit    10 yes        2.5e-10    0.0001 (t1)   0.6479 (t1, 9980)
+ms+sm>ms_4:1     defaults   1000 yes        3.6e-11   14.9320 (t1)  14.9320 (t1, 4000)  <-
+ms+sm>ms_4:1     defaults    100 A fail     7.8e-01    0.1239 (t1)   0.4610 (t1, 4900)  <-
+ms+sm>ms_4:1     defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4943 (t2, 9990)  <-
+ms+sm>ms_4:1     floor+fit  1000 yes        5.3e-15    0.0382 (t2)   0.1605 (t1, 5000)
+ms+sm>ms_4:1     floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1638 (t2, 9900)
+ms+sm>ms_4:1     floor+fit    10 yes        2.3e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+sm>sm_4:1     defaults   1000 yes        1.2e-14   41.6220 (t2)  41.6220 (t2, 9000)  <-
+ms+sm>sm_4:1     defaults    100 A fail     7.9e-01    0.0003 (t1)   0.3481 (m, 10000)  <-
+ms+sm>sm_4:1     defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.3977 (t2, 9990)  <-
+ms+sm>sm_4:1     floor+fit  1000 yes        7.8e-15    0.0480 (t2)   0.3481 (m, 10000)
+ms+sm>sm_4:1     floor+fit   100 yes        2.3e-10    0.0012 (t1)   0.4381 (t2, 9900)
+ms+sm>sm_4:1     floor+fit    10 yes        7.8e-12    0.0001 (t1)   0.6479 (t1, 9980)
+ms+sm>sub_4:1    defaults   1000 yes        3.0e-14   15.1630 (t1)  15.1630 (t1, 4000)  <-
+ms+sm>sub_4:1    defaults    100 A fail     7.8e-01    0.1239 (t1)   0.4610 (t1, 4900)  <-
+ms+sm>sub_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4943 (t2, 9990)  <-
+ms+sm>sub_4:1    floor+fit  1000 yes        2.0e-15    0.0382 (t2)   0.1605 (t1, 5000)
+ms+sm>sub_4:1    floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1638 (t2, 9900)
+ms+sm>sub_4:1    floor+fit    10 yes        4.3e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+sm>sup_4:1    defaults   1000 yes        6.9e-14   18.9920 (t2)  18.9920 (t2, 9000)  <-
+ms+sm>sup_4:1    defaults    100 yes        3.9e-08    0.7978 (t2)   2.0732 (t2, 9900)  <-
+ms+sm>sup_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.3977 (t2, 9990)  <-
+ms+sm>sup_4:1    floor+fit  1000 yes        1.2e-14    0.0480 (t2)   0.3481 (m, 10000)
+ms+sm>sup_4:1    floor+fit   100 yes        2.3e-10    0.0012 (t1)   0.4381 (t2, 9900)
+ms+sm>sup_4:1    floor+fit    10 yes        7.1e-12    0.0001 (t1)   0.6479 (t1, 9980)
+ms+sub>ms_4:1    defaults   1000 yes        4.0e-11   14.9320 (t1)  14.9320 (t1, 4000)  <-
+ms+sub>ms_4:1    defaults    100 A fail     7.8e-01    0.0749 (t1)   0.4333 (t1, 4900)  <-
+ms+sub>ms_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4943 (t2, 9990)  <-
+ms+sub>ms_4:1    floor+fit  1000 yes        5.3e-15    0.0382 (t2)   0.1605 (t1, 5000)
+ms+sub>ms_4:1    floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1638 (t2, 9900)
+ms+sub>ms_4:1    floor+fit    10 yes        2.3e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+sub>sm_4:1    defaults   1000 yes        3.2e-11   41.6220 (t2)  41.6220 (t2, 9000)  <-
+ms+sub>sm_4:1    defaults    100 A fail     7.9e-01    0.0003 (t1)   0.3481 (m, 10000)  <-
+ms+sub>sm_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.3977 (t2, 9990)  <-
+ms+sub>sm_4:1    floor+fit  1000 yes        7.8e-15    0.0480 (t2)   0.3481 (m, 10000)
+ms+sub>sm_4:1    floor+fit   100 yes        2.3e-10    0.0012 (t1)   0.4381 (t2, 9900)
+ms+sub>sm_4:1    floor+fit    10 yes        7.8e-12    0.0001 (t1)   0.6479 (t1, 9980)
+ms+sub>sub_4:1   defaults   1000 yes        3.0e-10   15.1630 (t1)  15.1630 (t1, 4000)  <-
+ms+sub>sub_4:1   defaults    100 A fail     7.8e-01    0.0749 (t1)   0.4333 (t1, 4900)  <-
+ms+sub>sub_4:1   defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4943 (t2, 9990)  <-
+ms+sub>sub_4:1   floor+fit  1000 yes        2.0e-15    0.0382 (t2)   0.1605 (t1, 5000)
+ms+sub>sub_4:1   floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1638 (t2, 9900)
+ms+sub>sub_4:1   floor+fit    10 yes        4.3e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+sub>sup_4:1   defaults   1000 yes        3.1e-12   18.9920 (t2)  18.9920 (t2, 9000)  <-
+ms+sub>sup_4:1   defaults    100 yes        1.2e-08    0.7951 (t1)   2.0732 (t2, 9900)  <-
+ms+sub>sup_4:1   defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.3977 (t2, 9990)  <-
+ms+sub>sup_4:1   floor+fit  1000 yes        1.2e-14    0.0480 (t2)   0.3481 (m, 10000)
+ms+sub>sup_4:1   floor+fit   100 yes        2.3e-10    0.0012 (t1)   0.4381 (t2, 9900)
+ms+sub>sup_4:1   floor+fit    10 yes        7.1e-12    0.0001 (t1)   0.6479 (t1, 9980)
+ms+sup>ms_4:1    defaults   1000 yes        3.6e-11   14.9320 (t1)  14.9320 (t1, 4000)  <-
+ms+sup>ms_4:1    defaults    100 A fail     7.8e-01    0.0749 (t1)   0.4333 (t1, 4900)  <-
+ms+sup>ms_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.6211 (t2, 9990)  <-
+ms+sup>ms_4:1    floor+fit  1000 yes        1.2e-13    0.0148 (t1)   0.1605 (t1, 5000)
+ms+sup>ms_4:1    floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1605 (t1, 5000)
+ms+sup>ms_4:1    floor+fit    10 yes        2.3e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+sup>sm_4:1    defaults   1000 yes        8.5e-13    2.1408 (t1)   2.1408 (t1, 9000)  <-
+ms+sup>sm_4:1    defaults    100 A fail     7.9e-01    0.0003 (t1)   0.3481 (m, 10000)  <-
+ms+sup>sm_4:1    defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4980 (t2, 9990)  <-
+ms+sup>sm_4:1    floor+fit  1000 yes        1.3e-13    0.0148 (t1)   0.3481 (m, 10000)
+ms+sup>sm_4:1    floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.3481 (m, 10000)
+ms+sup>sm_4:1    floor+fit    10 yes        2.5e-10    0.0001 (t1)   0.6479 (t1, 9980)
+ms+sup>sub_4:1   defaults   1000 yes        3.0e-14   15.1630 (t1)  15.1630 (t1, 4000)  <-
+ms+sup>sub_4:1   defaults    100 A fail     7.8e-01    0.0749 (t1)   0.4333 (t1, 4900)  <-
+ms+sup>sub_4:1   defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.6211 (t2, 9990)  <-
+ms+sup>sub_4:1   floor+fit  1000 yes        1.2e-13    0.0148 (t1)   0.1605 (t1, 5000)
+ms+sup>sub_4:1   floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.1605 (t1, 5000)
+ms+sup>sub_4:1   floor+fit    10 yes        1.7e-13    0.0001 (t1)   0.5340 (t1, 9980)
+ms+sup>sup_4:1   defaults   1000 yes        1.6e-14    6.1322 (t1)   6.1322 (t1, 4000)  <-
+ms+sup>sup_4:1   defaults    100 AB fail    2.0e-01    0.0003 (t1)   0.3481 (m, 10000)  <-
+ms+sup>sup_4:1   defaults     10 AB fail    1.9e-01    0.0008 (t1)   0.4980 (t2, 9990)  <-
+ms+sup>sup_4:1   floor+fit  1000 yes        1.1e-13    0.0148 (t1)   0.3481 (m, 10000)
+ms+sup>sup_4:1   floor+fit   100 yes        2.0e-11    0.0012 (t1)   0.3481 (m, 10000)
+ms+sup>sup_4:1   floor+fit    10 yes        2.5e-10    0.0001 (t1)   0.6479 (t1, 9980)
+sm+ms>ms_4:1     defaults   1000 yes        2.0e-12   50.5830 (t2)  50.5830 (t2, 4000)  <-
+sm+ms>ms_4:1     defaults    100 yes        4.0e-13    0.7933 (t1)   1.0887 (m, 14900)  <-
+sm+ms>ms_4:1     defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sm+ms>ms_4:1     floor+fit  1000 yes        2.0e-15    0.0353 (t1)   0.1605 (t2, 5000)
+sm+ms>ms_4:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sm+ms>ms_4:1     floor+fit    10 yes        1.9e-13    0.0002 (t1)   0.4115 (t2, 9980)
+sm+ms>sm_4:1     defaults   1000 yes        1.1e-13   16.7090 (t1)  16.7090 (t1, 9000)  <-
+sm+ms>sm_4:1     defaults    100 A fail     4.3e-01    0.0004 (t1)   0.1605 (t2, 5000)  <-
+sm+ms>sm_4:1     defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sm+ms>sm_4:1     floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (t2, 5000)
+sm+ms>sm_4:1     floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (t2, 5000)
+sm+ms>sm_4:1     floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sm+ms>sub_4:1    defaults   1000 yes        1.1e-11   51.5220 (t2)  51.5220 (t2, 4000)  <-
+sm+ms>sub_4:1    defaults    100 yes        4.2e-13    0.7933 (t1)   0.8015 (t1, 4600)  <-
+sm+ms>sub_4:1    defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sm+ms>sub_4:1    floor+fit  1000 yes        1.6e-15    0.0353 (t1)   0.1605 (t2, 5000)
+sm+ms>sub_4:1    floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sm+ms>sub_4:1    floor+fit    10 yes        1.5e-13    0.0002 (t1)   0.4115 (t2, 9980)
+sm+ms>sup_4:1    defaults   1000 yes        1.8e-13   29.1530 (t2)  29.1530 (t2, 4000)  <-
+sm+ms>sup_4:1    defaults    100 yes        2.1e-08    1.4453 (t2)   5.2141 (t2, 4900)  <-
+sm+ms>sup_4:1    defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sm+ms>sup_4:1    floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (t2, 5000)
+sm+ms>sup_4:1    floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (t2, 5000)
+sm+ms>sup_4:1    floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sm+sm>ms_4:1     defaults   1000 yes        8.9e-15   10.6080 (m)  10.6080 (m, 14000)  <-
+sm+sm>ms_4:1     defaults    100 yes        3.0e-11    0.7978 (t2)   1.0887 (m, 14900)  <-
+sm+sm>ms_4:1     defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4943 (t2, 9990)  <-
+sm+sm>ms_4:1     floor+fit  1000 yes        2.0e-15    0.0382 (t2)   0.1605 (m, 15000)
+sm+sm>ms_4:1     floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sm+sm>ms_4:1     floor+fit    10 yes        2.6e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sm+sm>sm_4:1     defaults   1000 yes        2.0e-14   41.6220 (t2)  41.6220 (t2, 9000)  <-
+sm+sm>sm_4:1     defaults    100 A fail     4.3e-01    0.8087 (t1)   0.8087 (t1, 0)  <-
+sm+sm>sm_4:1     defaults     10 AB fail    2.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sm+sm>sm_4:1     floor+fit  1000 yes        1.6e-15    0.0480 (t2)   0.1605 (m, 10000)
+sm+sm>sm_4:1     floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sm+sm>sm_4:1     floor+fit    10 yes        1.8e-13    0.0004 (t1)   0.4165 (t1, 9990)
+sm+sm>sub_4:1    defaults   1000 yes        6.0e-12    0.9008 (t2)   0.9008 (t2, 3000)  <-
+sm+sm>sub_4:1    defaults    100 yes        3.0e-11    0.7978 (t2)   0.8254 (t2, 4800)  <-
+sm+sm>sub_4:1    defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4943 (t2, 9990)  <-
+sm+sm>sub_4:1    floor+fit  1000 yes        6.7e-16    0.0382 (t2)   0.0382 (t2, 9000)
+sm+sm>sub_4:1    floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sm+sm>sub_4:1    floor+fit    10 yes        2.6e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sm+sm>sup_4:1    defaults   1000 yes        2.1e-11   18.9920 (t2)  18.9920 (t2, 9000)  <-
+sm+sm>sup_4:1    defaults    100 yes        1.1e-08    0.7978 (t2)   2.0732 (t2, 9900)  <-
+sm+sm>sup_4:1    defaults     10 AB fail    2.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sm+sm>sup_4:1    floor+fit  1000 yes        5.8e-15    0.0480 (t2)   0.1605 (m, 10000)
+sm+sm>sup_4:1    floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sm+sm>sup_4:1    floor+fit    10 yes        2.3e-13    0.0004 (t1)   0.4165 (t1, 9990)
+sm+sub>ms_4:1    defaults   1000 yes        8.9e-15   10.6080 (m)  10.6080 (m, 14000)  <-
+sm+sub>ms_4:1    defaults    100 yes        5.6e-12    0.7933 (t1)   1.0887 (m, 14900)  <-
+sm+sub>ms_4:1    defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4943 (t2, 9990)  <-
+sm+sub>ms_4:1    floor+fit  1000 yes        2.0e-15    0.0382 (t2)   0.1605 (m, 15000)
+sm+sub>ms_4:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sm+sub>ms_4:1    floor+fit    10 yes        2.6e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sm+sub>sm_4:1    defaults   1000 yes        2.4e-11   41.6220 (t2)  41.6220 (t2, 9000)  <-
+sm+sub>sm_4:1    defaults    100 A fail     4.3e-01    0.8087 (t1)   0.8087 (t1, 0)  <-
+sm+sub>sm_4:1    defaults     10 AB fail    2.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sm+sub>sm_4:1    floor+fit  1000 yes        1.6e-15    0.0480 (t2)   0.1605 (m, 10000)
+sm+sub>sm_4:1    floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sm+sub>sm_4:1    floor+fit    10 yes        1.8e-13    0.0004 (t1)   0.4165 (t1, 9990)
+sm+sub>sub_4:1   defaults   1000 yes        8.0e-14    0.8519 (t1)   0.8519 (t1, 3000)  <-
+sm+sub>sub_4:1   defaults    100 yes        1.4e-12    0.7933 (t1)   0.8015 (t1, 4600)  <-
+sm+sub>sub_4:1   defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4943 (t2, 9990)  <-
+sm+sub>sub_4:1   floor+fit  1000 yes        6.7e-16    0.0382 (t2)   0.0382 (t2, 9000)
+sm+sub>sub_4:1   floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sm+sub>sub_4:1   floor+fit    10 yes        2.6e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sm+sub>sup_4:1   defaults   1000 yes        3.4e-12   18.9920 (t2)  18.9920 (t2, 9000)  <-
+sm+sub>sup_4:1   defaults    100 yes        1.3e-09    0.7933 (t1)   2.0732 (t2, 9900)  <-
+sm+sub>sup_4:1   defaults     10 AB fail    2.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sm+sub>sup_4:1   floor+fit  1000 yes        5.8e-15    0.0480 (t2)   0.1605 (m, 10000)
+sm+sub>sup_4:1   floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sm+sub>sup_4:1   floor+fit    10 yes        2.3e-13    0.0004 (t1)   0.4165 (t1, 9990)
+sm+sup>ms_4:1    defaults   1000 yes        1.8e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sm+sup>ms_4:1    defaults    100 yes        1.8e-10    0.7933 (t1)   1.0887 (m, 14900)  <-
+sm+sup>ms_4:1    defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sm+sup>ms_4:1    floor+fit  1000 yes        2.0e-15    0.0353 (t1)   0.1605 (m, 15000)
+sm+sup>ms_4:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (m, 15000)
+sm+sup>ms_4:1    floor+fit    10 yes        1.9e-13    0.0002 (t1)   0.4115 (t2, 9980)
+sm+sup>sm_4:1    defaults   1000 yes        1.1e-13   16.7090 (t1)  16.7090 (t1, 9000)  <-
+sm+sup>sm_4:1    defaults    100 A fail     5.2e-01    1.3232 (t2)   1.3232 (t2, 3200)  <-
+sm+sup>sm_4:1    defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sm+sup>sm_4:1    floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (m, 10000)
+sm+sup>sm_4:1    floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (m, 10000)
+sm+sup>sm_4:1    floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sm+sup>sub_4:1   defaults   1000 yes        5.9e-12    0.8519 (t1)   0.8519 (t1, 3000)  <-
+sm+sup>sub_4:1   defaults    100 yes        1.8e-10    0.7933 (t1)   0.8015 (t1, 4600)  <-
+sm+sup>sub_4:1   defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sm+sup>sub_4:1   floor+fit  1000 yes        6.7e-16    0.0353 (t1)   0.0353 (t1, 9000)
+sm+sup>sub_4:1   floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1592 (t1, 9900)
+sm+sup>sub_4:1   floor+fit    10 yes        1.5e-13    0.0002 (t1)   0.4115 (t2, 9980)
+sm+sup>sup_4:1   defaults   1000 yes        4.5e-11    7.7275 (t1)   7.7275 (t1, 9000)  <-
+sm+sup>sup_4:1   defaults    100 yes        2.1e-08    0.7933 (t1)   0.8015 (t1, 4600)  <-
+sm+sup>sup_4:1   defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sm+sup>sup_4:1   floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (m, 10000)
+sm+sup>sup_4:1   floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (m, 10000)
+sm+sup>sup_4:1   floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sub+ms>ms_4:1    defaults   1000 yes        2.0e-12   50.5830 (t2)  50.5830 (t2, 4000)  <-
+sub+ms>ms_4:1    defaults    100 yes        9.4e-12    0.7926 (t2)   1.0887 (m, 14900)  <-
+sub+ms>ms_4:1    defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sub+ms>ms_4:1    floor+fit  1000 yes        3.6e-15    0.0353 (t1)   0.1605 (t2, 5000)
+sub+ms>ms_4:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sub+ms>ms_4:1    floor+fit    10 yes        3.3e-13    0.0002 (t1)   0.4115 (t2, 9980)
+sub+ms>sm_4:1    defaults   1000 yes        1.5e-10   16.7090 (t1)  16.7090 (t1, 9000)  <-
+sub+ms>sm_4:1    defaults    100 A fail     3.1e-01    0.0004 (t1)   0.1605 (t2, 5000)  <-
+sub+ms>sm_4:1    defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sub+ms>sm_4:1    floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (t2, 5000)
+sub+ms>sm_4:1    floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (t2, 5000)
+sub+ms>sm_4:1    floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sub+ms>sub_4:1   defaults   1000 yes        1.1e-11   51.5220 (t2)  51.5220 (t2, 4000)  <-
+sub+ms>sub_4:1   defaults    100 yes        1.1e-12    0.7926 (t2)   0.7926 (t2, 5200)  <-
+sub+ms>sub_4:1   defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sub+ms>sub_4:1   floor+fit  1000 yes        2.0e-15    0.0353 (t1)   0.1605 (t2, 5000)
+sub+ms>sub_4:1   floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1605 (t2, 5000)
+sub+ms>sub_4:1   floor+fit    10 yes        8.0e-14    0.0002 (t1)   0.4115 (t2, 9980)
+sub+ms>sup_4:1   defaults   1000 yes        1.8e-13   29.1530 (t2)  29.1530 (t2, 4000)  <-
+sub+ms>sup_4:1   defaults    100 yes        1.3e-08    1.4453 (t2)   5.2141 (t2, 4900)  <-
+sub+ms>sup_4:1   defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sub+ms>sup_4:1   floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (t2, 5000)
+sub+ms>sup_4:1   floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (t2, 5000)
+sub+ms>sup_4:1   floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sub+sm>ms_4:1    defaults   1000 yes        1.3e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sub+sm>ms_4:1    defaults    100 yes        3.7e-12    0.7978 (t2)   1.0887 (m, 14900)  <-
+sub+sm>ms_4:1    defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4943 (t2, 9990)  <-
+sub+sm>ms_4:1    floor+fit  1000 yes        3.6e-15    0.0382 (t2)   0.1605 (m, 15000)
+sub+sm>ms_4:1    floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sub+sm>ms_4:1    floor+fit    10 yes        5.1e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sub+sm>sm_4:1    defaults   1000 yes        4.0e-13   41.6220 (t2)  41.6220 (t2, 9000)  <-
+sub+sm>sm_4:1    defaults    100 A fail     3.1e-01    0.0052 (m)   0.1972 (t2, 9900)  <-
+sub+sm>sm_4:1    defaults     10 AB fail    2.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sub+sm>sm_4:1    floor+fit  1000 yes        5.8e-15    0.0480 (t2)   0.1605 (m, 10000)
+sub+sm>sm_4:1    floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sub+sm>sm_4:1    floor+fit    10 yes        2.6e-13    0.0004 (t1)   0.4165 (t1, 9990)
+sub+sm>sub_4:1   defaults   1000 yes        6.0e-12    0.9008 (t2)   0.9008 (t2, 3000)  <-
+sub+sm>sub_4:1   defaults    100 yes        1.7e-12    0.7978 (t2)   0.8254 (t2, 4800)  <-
+sub+sm>sub_4:1   defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4943 (t2, 9990)  <-
+sub+sm>sub_4:1   floor+fit  1000 yes        2.0e-15    0.0382 (t2)   0.0382 (t2, 9000)
+sub+sm>sub_4:1   floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sub+sm>sub_4:1   floor+fit    10 yes        5.1e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sub+sm>sup_4:1   defaults   1000 yes        8.3e-11   18.9920 (t2)  18.9920 (t2, 9000)  <-
+sub+sm>sup_4:1   defaults    100 yes        1.0e-08    0.7978 (t2)   2.0732 (t2, 9900)  <-
+sub+sm>sup_4:1   defaults     10 AB fail    2.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sub+sm>sup_4:1   floor+fit  1000 yes        6.0e-15    0.0480 (t2)   0.1605 (m, 10000)
+sub+sm>sup_4:1   floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sub+sm>sup_4:1   floor+fit    10 yes        2.5e-13    0.0004 (t1)   0.4165 (t1, 9990)
+sub+sub>ms_4:1   defaults   1000 yes        1.3e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sub+sub>ms_4:1   defaults    100 yes        1.7e-10    0.0187 (m)   1.0887 (m, 14900)
+sub+sub>ms_4:1   defaults     10 AB fail    5.2e-01    0.0009 (t1)   0.4943 (t2, 9990)  <-
+sub+sub>ms_4:1   floor+fit  1000 yes        3.6e-15    0.0382 (t2)   0.1605 (m, 15000)
+sub+sub>ms_4:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sub+sub>ms_4:1   floor+fit    10 yes        2.6e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sub+sub>sm_4:1   defaults   1000 yes        1.2e-11   41.6220 (t2)  41.6220 (t2, 9000)  <-
+sub+sub>sm_4:1   defaults    100 A fail     3.1e-01    0.0052 (m)   0.1972 (t2, 9900)  <-
+sub+sub>sm_4:1   defaults     10 AB fail    2.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sub+sub>sm_4:1   floor+fit  1000 yes        5.8e-15    0.0480 (t2)   0.1605 (m, 10000)
+sub+sub>sm_4:1   floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sub+sub>sm_4:1   floor+fit    10 yes        2.6e-13    0.0004 (t1)   0.4165 (t1, 9990)
+sub+sub>sub_4:1  defaults   1000 yes        4.0e-15    0.0383 (t1)   0.0383 (t1, 9000)
+sub+sub>sub_4:1  defaults    100 yes        1.7e-10    0.0004 (t1)   0.1818 (t2, 9900)
+sub+sub>sub_4:1  defaults     10 AB fail    3.6e-01    0.0016 (t1)   0.2893 (t1, 9960)  <-
+sub+sub>sub_4:1  floor+fit  1000 yes        2.0e-15    0.0382 (t2)   0.0382 (t2, 9000)
+sub+sub>sub_4:1  floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1638 (t2, 9900)
+sub+sub>sub_4:1  floor+fit    10 yes        2.6e-10    0.0002 (t1)   0.3563 (t1, 9990)
+sub+sub>sup_4:1  defaults   1000 yes        1.3e-10   18.9920 (t2)  18.9920 (t2, 9000)  <-
+sub+sub>sup_4:1  defaults    100 yes        1.0e-08    0.0170 (t1)   2.0732 (t2, 9900)
+sub+sub>sup_4:1  defaults     10 AB fail    4.2e-01    0.0009 (t1)   0.3977 (t2, 9990)  <-
+sub+sub>sup_4:1  floor+fit  1000 yes        6.0e-15    0.0480 (t2)   0.1605 (m, 10000)
+sub+sub>sup_4:1  floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.4381 (t2, 9900)
+sub+sub>sup_4:1  floor+fit    10 yes        7.4e-09    0.0004 (t1)   0.4165 (t1, 9990)
+sub+sup>ms_4:1   defaults   1000 yes        1.2e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sub+sup>ms_4:1   defaults    100 yes        4.2e-11    0.7926 (t2)   1.0887 (m, 14900)  <-
+sub+sup>ms_4:1   defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sub+sup>ms_4:1   floor+fit  1000 yes        3.6e-15    0.0353 (t1)   0.1605 (m, 15000)
+sub+sup>ms_4:1   floor+fit   100 yes        7.1e-12    0.0001 (t1)   0.1605 (m, 15000)
+sub+sup>ms_4:1   floor+fit    10 yes        3.3e-13    0.0002 (t1)   0.4115 (t2, 9980)
+sub+sup>sm_4:1   defaults   1000 yes        1.5e-10   16.7090 (t1)  16.7090 (t1, 9000)  <-
+sub+sup>sm_4:1   defaults    100 A fail     5.2e-01    1.3232 (t2)   1.3232 (t2, 3200)  <-
+sub+sup>sm_4:1   defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sub+sup>sm_4:1   floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (m, 10000)
+sub+sup>sm_4:1   floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (m, 10000)
+sub+sup>sm_4:1   floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sub+sup>sub_4:1  defaults   1000 yes        5.9e-12    0.8471 (t2)   0.8471 (t2, 8000)  <-
+sub+sup>sub_4:1  defaults    100 yes        4.1e-11    0.7926 (t2)   0.7926 (t2, 200)  <-
+sub+sup>sub_4:1  defaults     10 AB fail    1.1e-01    0.0009 (t1)   0.6211 (t2, 9990)  <-
+sub+sup>sub_4:1  floor+fit  1000 yes        2.0e-15    0.0353 (t1)   0.0353 (t1, 9000)
+sub+sup>sub_4:1  floor+fit   100 yes        4.7e-12    0.0001 (t1)   0.1592 (t1, 9900)
+sub+sup>sub_4:1  floor+fit    10 yes        6.0e-14    0.0002 (t1)   0.4115 (t2, 9980)
+sub+sup>sup_4:1  defaults   1000 yes        4.5e-11    7.7275 (t1)   7.7275 (t1, 9000)  <-
+sub+sup>sup_4:1  defaults    100 yes        2.3e-09    0.7926 (t2)   0.7926 (t2, 100)  <-
+sub+sup>sup_4:1  defaults     10 AB fail    1.7e-01    0.0009 (t1)   0.4980 (t2, 9990)  <-
+sub+sup>sup_4:1  floor+fit  1000 yes        2.2e-11    0.0254 (t1)   0.1605 (m, 10000)
+sub+sup>sup_4:1  floor+fit   100 yes        7.4e-10    0.0001 (t1)   0.1605 (m, 10000)
+sub+sup>sup_4:1  floor+fit    10 yes        5.5e-11    0.0004 (t1)   0.4165 (t1, 9990)
+sup+ms>ms_4:1    defaults   1000 yes        2.0e-12   50.5830 (t2)  50.5830 (t2, 4000)  <-
+sup+ms>ms_4:1    defaults    100 A fail     7.8e-01    0.0000 (m)   0.1605 (t2, 5000)  <-
+sup+ms>ms_4:1    defaults     10 AB fail    1.5e-01    0.0001 (m)   0.6211 (t2, 9990)  <-
+sup+ms>ms_4:1    floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (t2, 5000)
+sup+ms>ms_4:1    floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (t2, 5000)
+sup+ms>ms_4:1    floor+fit    10 yes        2.3e-13    0.0000 (m)   0.5340 (t1, 9980)
+sup+ms>sm_4:1    defaults   1000 yes        8.5e-11    5.9112 (t2)   5.9112 (t2, 4000)  <-
+sup+ms>sm_4:1    defaults    100 A fail     7.9e-01    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+ms>sm_4:1    defaults     10 AB fail    1.2e-01    0.0000 (t2)   0.4980 (t2, 9990)  <-
+sup+ms>sm_4:1    floor+fit  1000 yes        2.1e-15    0.0045 (t2)   0.3481 (m, 10000)
+sup+ms>sm_4:1    floor+fit   100 yes        1.6e-14    0.0000 (t1)   0.3481 (m, 10000)
+sup+ms>sm_4:1    floor+fit    10 yes        2.5e-10    0.0000 (m)   0.6479 (t1, 9980)
+sup+ms>sub_4:1   defaults   1000 yes        1.4e-11   51.5220 (t2)  51.5220 (t2, 4000)  <-
+sup+ms>sub_4:1   defaults    100 A fail     7.8e-01    0.0000 (t2)   0.1605 (t2, 5000)  <-
+sup+ms>sub_4:1   defaults     10 AB fail    1.2e-01    0.0000 (t2)   0.6211 (t2, 9990)  <-
+sup+ms>sub_4:1   floor+fit  1000 yes        1.7e-15    0.0065 (t1)   0.1605 (t2, 5000)
+sup+ms>sub_4:1   floor+fit   100 yes        1.5e-12    0.0000 (t1)   0.1605 (t2, 5000)
+sup+ms>sub_4:1   floor+fit    10 yes        1.7e-13    0.0000 (t2)   0.5340 (t1, 9980)
+sup+ms>sup_4:1   defaults   1000 yes        1.8e-13   29.1530 (t2)  29.1530 (t2, 4000)  <-
+sup+ms>sup_4:1   defaults    100 AB fail    4.4e-01    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+ms>sup_4:1   defaults     10 AB fail    1.1e-01    0.0000 (t2)   0.4980 (t2, 9990)  <-
+sup+ms>sup_4:1   floor+fit  1000 yes        3.3e-15    0.0045 (t2)   0.3481 (m, 10000)
+sup+ms>sup_4:1   floor+fit   100 yes        4.4e-14    0.0000 (t1)   0.3481 (m, 10000)
+sup+ms>sup_4:1   floor+fit    10 yes        2.5e-10    0.0000 (t2)   0.6479 (t1, 9980)
+sup+sm>ms_4:1    defaults   1000 yes        6.0e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sup+sm>ms_4:1    defaults    100 A fail     7.8e-01    0.0000 (m)   0.2839 (t2, 9900)  <-
+sup+sm>ms_4:1    defaults     10 AB fail    1.5e-01    0.0001 (m)   0.4943 (t2, 9990)  <-
+sup+sm>ms_4:1    floor+fit  1000 yes        1.6e-15    0.0382 (t2)   0.1605 (m, 15000)
+sup+sm>ms_4:1    floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1638 (t2, 9900)
+sup+sm>ms_4:1    floor+fit    10 yes        2.0e-13    0.0000 (m)   0.5340 (t1, 9980)
+sup+sm>sm_4:1    defaults   1000 yes        1.2e-14   41.6220 (t2)  41.6220 (t2, 9000)  <-
+sup+sm>sm_4:1    defaults    100 A fail     7.9e-01    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+sm>sm_4:1    defaults     10 AB fail    1.7e-01    0.0000 (t2)   0.3977 (t2, 9990)  <-
+sup+sm>sm_4:1    floor+fit  1000 yes        1.2e-15    0.0480 (t2)   0.3481 (m, 10000)
+sup+sm>sm_4:1    floor+fit   100 yes        2.3e-10    0.0000 (t1)   0.4381 (t2, 9900)
+sup+sm>sm_4:1    floor+fit    10 yes        7.8e-12    0.0000 (m)   0.6479 (t1, 9980)
+sup+sm>sub_4:1   defaults   1000 yes        6.0e-12    0.9431 (t1)   0.9431 (t1, 8000)  <-
+sup+sm>sub_4:1   defaults    100 A fail     7.8e-01    0.0000 (t2)   0.2839 (t2, 9900)  <-
+sup+sm>sub_4:1   defaults     10 AB fail    1.5e-01    0.0000 (t2)   0.4943 (t2, 9990)  <-
+sup+sm>sub_4:1   floor+fit  1000 yes        5.6e-16    0.0382 (t2)   0.0382 (t2, 9000)
+sup+sm>sub_4:1   floor+fit   100 yes        1.5e-12    0.0000 (t1)   0.1638 (t2, 9900)
+sup+sm>sub_4:1   floor+fit    10 yes        4.3e-13    0.0000 (t2)   0.5340 (t1, 9980)
+sup+sm>sup_4:1   defaults   1000 yes        1.5e-11   18.9920 (t2)  18.9920 (t2, 9000)  <-
+sup+sm>sup_4:1   defaults    100 A fail     1.1e+00    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+sm>sup_4:1   defaults     10 AB fail    1.7e-01    0.0000 (t2)   0.3977 (t2, 9990)  <-
+sup+sm>sup_4:1   floor+fit  1000 yes        1.3e-15    0.0480 (t2)   0.3481 (m, 10000)
+sup+sm>sup_4:1   floor+fit   100 yes        2.3e-10    0.0000 (t1)   0.4381 (t2, 9900)
+sup+sm>sup_4:1   floor+fit    10 yes        7.1e-12    0.0000 (t2)   0.6479 (t1, 9980)
+sup+sub>ms_4:1   defaults   1000 yes        6.0e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sup+sub>ms_4:1   defaults    100 A fail     7.8e-01    0.0000 (m)   0.2839 (t2, 9900)  <-
+sup+sub>ms_4:1   defaults     10 AB fail    1.5e-01    0.0001 (m)   0.4943 (t2, 9990)  <-
+sup+sub>ms_4:1   floor+fit  1000 yes        1.6e-15    0.0382 (t2)   0.1605 (m, 15000)
+sup+sub>ms_4:1   floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1638 (t2, 9900)
+sup+sub>ms_4:1   floor+fit    10 yes        2.0e-13    0.0000 (m)   0.5340 (t1, 9980)
+sup+sub>sm_4:1   defaults   1000 yes        3.2e-11   41.6220 (t2)  41.6220 (t2, 9000)  <-
+sup+sub>sm_4:1   defaults    100 A fail     7.9e-01    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+sub>sm_4:1   defaults     10 AB fail    1.7e-01    0.0000 (t2)   0.3977 (t2, 9990)  <-
+sup+sub>sm_4:1   floor+fit  1000 yes        1.2e-15    0.0480 (t2)   0.3481 (m, 10000)
+sup+sub>sm_4:1   floor+fit   100 yes        2.3e-10    0.0000 (t1)   0.4381 (t2, 9900)
+sup+sub>sm_4:1   floor+fit    10 yes        7.8e-12    0.0000 (m)   0.6479 (t1, 9980)
+sup+sub>sub_4:1  defaults   1000 yes        1.5e-12    0.9431 (t1)   0.9431 (t1, 8000)  <-
+sup+sub>sub_4:1  defaults    100 A fail     7.8e-01    0.0000 (t2)   0.2839 (t2, 9900)  <-
+sup+sub>sub_4:1  defaults     10 AB fail    1.5e-01    0.0000 (t2)   0.4943 (t2, 9990)  <-
+sup+sub>sub_4:1  floor+fit  1000 yes        5.6e-16    0.0382 (t2)   0.0382 (t2, 9000)
+sup+sub>sub_4:1  floor+fit   100 yes        1.5e-12    0.0000 (t1)   0.1638 (t2, 9900)
+sup+sub>sub_4:1  floor+fit    10 yes        4.3e-13    0.0000 (t2)   0.5340 (t1, 9980)
+sup+sub>sup_4:1  defaults   1000 yes        3.1e-12   18.9920 (t2)  18.9920 (t2, 9000)  <-
+sup+sub>sup_4:1  defaults    100 AB fail    4.7e-01    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+sub>sup_4:1  defaults     10 AB fail    1.7e-01    0.0000 (t2)   0.3977 (t2, 9990)  <-
+sup+sub>sup_4:1  floor+fit  1000 yes        1.3e-15    0.0480 (t2)   0.3481 (m, 10000)
+sup+sub>sup_4:1  floor+fit   100 yes        2.3e-10    0.0000 (t1)   0.4381 (t2, 9900)
+sup+sub>sup_4:1  floor+fit    10 yes        7.1e-12    0.0000 (t2)   0.6479 (t1, 9980)
+sup+sup>ms_4:1   defaults   1000 yes        1.1e-14   10.6080 (m)  10.6080 (m, 14000)  <-
+sup+sup>ms_4:1   defaults    100 A fail     7.8e-01    0.0000 (m)   0.1605 (m, 15000)  <-
+sup+sup>ms_4:1   defaults     10 AB fail    1.5e-01    0.0001 (m)   0.6211 (t2, 9990)  <-
+sup+sup>ms_4:1   floor+fit  1000 yes        3.0e-15    0.0099 (m)   0.1605 (m, 15000)
+sup+sup>ms_4:1   floor+fit   100 yes        7.1e-12    0.0001 (m)   0.1605 (m, 15000)
+sup+sup>ms_4:1   floor+fit    10 yes        2.3e-13    0.0000 (m)   0.5340 (t1, 9980)
+sup+sup>sm_4:1   defaults   1000 yes        2.7e-14    2.1408 (t1)   2.1408 (t1, 9000)  <-
+sup+sup>sm_4:1   defaults    100 A fail     7.9e-01    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+sup>sm_4:1   defaults     10 AB fail    1.2e-01    0.0000 (t2)   0.4980 (t2, 9990)  <-
+sup+sup>sm_4:1   floor+fit  1000 yes        4.4e-16    0.0041 (t1)   0.3481 (m, 10000)
+sup+sup>sm_4:1   floor+fit   100 yes        5.7e-15    0.0000 (t1)   0.3481 (m, 10000)
+sup+sup>sm_4:1   floor+fit    10 yes        2.5e-10    0.0000 (m)   0.6479 (t1, 9980)
+sup+sup>sub_4:1  defaults   1000 yes        1.5e-12    0.9431 (t1)   0.9431 (t1, 8000)  <-
+sup+sup>sub_4:1  defaults    100 A fail     7.8e-01    0.0000 (t2)   0.0000 (t2, 500)  <-
+sup+sup>sub_4:1  defaults     10 AB fail    1.2e-01    0.0000 (t2)   0.6211 (t2, 9990)  <-
+sup+sup>sub_4:1  floor+fit  1000 yes        1.7e-15    0.0065 (t1)   0.0065 (t1, 9000)
+sup+sup>sub_4:1  floor+fit   100 yes        1.5e-12    0.0000 (t1)   0.0608 (t1, 9900)
+sup+sup>sub_4:1  floor+fit    10 yes        1.7e-13    0.0000 (t2)   0.5340 (t1, 9980)
+sup+sup>sup_4:1  defaults   1000 yes        8.5e-15    0.0571 (t2)   0.3481 (m, 10000)  <-
+sup+sup>sup_4:1  defaults    100 AB fail    4.1e-02    0.0000 (t2)   0.3481 (m, 10000)  <-
+sup+sup>sup_4:1  defaults     10 AB fail    1.1e-01    0.0000 (t2)   0.4980 (t2, 9990)  <-
+sup+sup>sup_4:1  floor+fit  1000 yes        1.0e-15    0.0041 (t1)   0.3481 (m, 10000)
+sup+sup>sup_4:1  floor+fit   100 yes        4.9e-15    0.0000 (t1)   0.3481 (m, 10000)
+sup+sup>sup_4:1  floor+fit    10 yes        2.5e-10    0.0000 (t1)   0.6479 (t1, 9980)
+
+Compact table. floor+fit: far / all-node error at 1,000 | 100 | 10 m (every run here reached
+one answer from both starts unless marked '!'); defaults: one answer (Y/N) at 1,000 / 100 / 10 m
+followed by + where the far error is also within the suite's tolerance, - where not.
+case             floor+fit far / all                              defaults
+sub+sub>sub_1:1  0.0000/0.000 | 0.0000/0.000 | 0.0000/0.000       Y+ Y+ Y+ 
+sub+sup>sub_1:1  0.0012/0.001 | 0.0000/0.012 | 0.0000/0.192       Y- Y- N- 
+sub+sup>sup_1:1  0.0099/0.054 | 0.0001/0.106 | 0.0000/0.120       Y- N- N- 
+sup+sup>sub_1:1  0.0012/0.001 | 0.0000/0.012 | 0.0000/0.192       Y- Y- N- 
+sup+sup>sup_1:1  0.0000/0.000 | 0.0000/0.000 | 0.0000/0.000       Y+ N- N- 
+sub+sub>sup_1:1  0.0099/0.160 | 0.0001/0.160 | 0.0000/0.160       Y- Y+ N- 
+ms+sub>sub_1:1   0.0099/0.160 | 0.0001/0.160 | 0.0000/0.192       Y- N- N- 
+ms+sup>sub_1:1   0.0099/0.160 | 0.0001/0.160 | 0.0000/0.192       Y- N- N- 
+ms+ms>sub_1:1    0.0099/0.160 | 0.0001/0.160 | 0.0000/0.192       Y- N- N- 
+sm+sub>sub_1:1   0.0012/0.001 | 0.0000/0.012 | 0.0000/0.192       Y- Y- N- 
+sm+sup>sub_1:1   0.0012/0.001 | 0.0000/0.012 | 0.0000/0.192       Y- Y- N- 
+sm+sm>sub_1:1    0.0012/0.001 | 0.0000/0.012 | 0.0000/0.192       Y- Y- N- 
+ms+sub>sup_1:1   0.0099/0.160 | 0.0001/0.160 | 0.0000/0.160       Y- N- N- 
+sm+sub>sup_1:1   0.0099/0.160 | 0.0001/0.160 | 0.0000/0.192       Y- Y- N- 
+sub+sub>ms_1:1   0.0099/0.160 | 0.0001/0.160 | 0.0000/0.160       Y- Y+ N- 
+sub+sub>sm_1:1   0.0099/0.160 | 0.0001/0.160 | 0.0000/0.192       Y- N- N- 
+sup+sup>sm_1:1   0.0012/0.001 | 0.0000/0.012 | 0.0000/0.192       Y- N- N- 
+sub+sub>sub_4:1  0.0382/0.038 | 0.0001/0.164 | 0.0002/0.356       Y+ Y+ N- 
+sub+sup>sub_4:1  0.0353/0.035 | 0.0001/0.159 | 0.0002/0.411       Y- Y- N- 
+sub+sup>sup_4:1  0.0254/0.160 | 0.0001/0.160 | 0.0004/0.416       Y- Y- N- 
+sup+sup>sub_4:1  0.0065/0.007 | 0.0000/0.061 | 0.0000/0.534       Y- N- N- 
+sup+sup>sup_4:1  0.0041/0.348 | 0.0000/0.348 | 0.0000/0.648       Y- N- N- 
+sub+sub>sup_4:1  0.0480/0.160 | 0.0001/0.438 | 0.0004/0.416       Y- Y+ N- 
+ms+sub>sub_4:1   0.0382/0.160 | 0.0012/0.164 | 0.0001/0.534       Y- N- N- 
+ms+sup>sub_4:1   0.0148/0.160 | 0.0012/0.160 | 0.0001/0.534       Y- N- N- 
+ms+ms>sub_4:1    0.0148/0.160 | 0.0012/0.160 | 0.0001/0.534       Y- N- N- 
+sm+sub>sub_4:1   0.0382/0.038 | 0.0001/0.164 | 0.0002/0.356       Y- Y- N- 
+sm+sup>sub_4:1   0.0353/0.035 | 0.0001/0.159 | 0.0002/0.411       Y- Y- N- 
+sm+sm>sub_4:1    0.0382/0.038 | 0.0001/0.164 | 0.0002/0.356       Y- Y- N- 
+ms+sub>sup_4:1   0.0480/0.348 | 0.0012/0.438 | 0.0001/0.648       Y- Y- N- 
+sm+sub>sup_4:1   0.0480/0.160 | 0.0001/0.438 | 0.0004/0.416       Y- Y- N- 
+sub+sub>ms_4:1   0.0382/0.160 | 0.0001/0.164 | 0.0002/0.356       Y- Y+ N- 
+sub+sub>sm_4:1   0.0480/0.160 | 0.0001/0.438 | 0.0004/0.416       Y- N- N- 
+sup+sup>sm_4:1   0.0041/0.348 | 0.0000/0.348 | 0.0000/0.648       Y- N- N- 

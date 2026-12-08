@@ -1,0 +1,3 @@
+trunk discharge over that of its held width at the Shields ratio 1: (1/1.2)**(1/0.6) = 0.7379573397101467
+tributary 1 at f of its discharge gives the trunk (1+f)/2: at threshold f = 0.4759146794202933
+(assumes the channel at 1.2 of critical at the start and depth as Q**0.6 at a held width and slope)

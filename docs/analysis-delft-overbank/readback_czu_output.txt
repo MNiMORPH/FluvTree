@@ -1,0 +1,6 @@
+links with -1 < hu-H <= 0.001: n=1344, max |czu ratio - 1| = 8.56e-04
+links with 0.001 < hu-H <= 0.01: n=184, max |czu ratio - 1| = 5.42e-07
+links with 0.01 < hu-H <= 0.05: n=122, max |czu ratio - 1| = 5.25e-07
+links with 0.05 < hu-H <= 10: n=370, max |czu ratio - 1| = 4.30e-07
+netCDF dtype of hu:
+float32

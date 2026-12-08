@@ -1,0 +1,9 @@
+case                                 h0/D  stage     m |        R | excess stress at which the bank stands: theta_0/theta_c - 1
+Tofelde reference, laminar estimate    8.0    5.7   1.5 |   0.0273 | 0.0230
+Tofelde reference, laminar estimate    8.0    5.7   1.0 |   0.0182 | 0.0152
+scan thread relief 4.4 mm            30.6    5.7   1.5 |   0.0071 | 0.0059
+scan thread relief 4.4 mm            30.6    5.7   1.0 |   0.0048 | 0.0039
+same depth, Parker's 1.2              8.0    1.2   1.5 |   0.1350 | 0.0230
+same depth, Parker's 1.2              8.0    1.2   1.0 |   0.0900 | 0.0152
+retreat of one bank 4.4 mm high at q_x = 3.21e-06 m2/s: 0.00073 m/s = 4.4 cm/min; both banks widen a 30-cm channel by half in 1.7 min
+retreat of one bank 44.0 mm high at q_x = 3.21e-06 m2/s: 7.3e-05 m/s = 0.4 cm/min; both banks widen a 30-cm channel by half in 17.1 min

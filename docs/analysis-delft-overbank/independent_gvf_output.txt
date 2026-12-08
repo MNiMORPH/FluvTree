@@ -1,0 +1,53 @@
+Independent integration of steady gradually varied flow for the overbank backwater
+case, written for this diagnosis (it uses no FluvTree or D-Flow FM code).
+
+Geometry and flow from ../analysis-delft-benchmark/case_backwater_overbank_m1.json
+(the same numbers both models were given): rectangular channel width b, bank height H,
+flat floodplain to valley width B with vertical walls, Manning n in both parts,
+discharge Q, thalweg linear from x = 0 to the base level at x_bl, water level level_bl
+imposed at x_bl.  g = 9.805 m/s2 (FluvTree's g and D-Flow FM's Ag in these cases).
+
+Section (divided channel, the interface not wetted):
+  channel     A_c = b h,  P_c = b + 2 min(h, H),  K_c = A_c R_c^(2/3) / n
+  floodplain  y = h - H.  eps = 0: A_f = W y, P_f = W + 2 y  (W = B - b; FluvTree's `_flow`)
+              eps > 0: D-Flow FM's table (levels 0, H, H + eps; widths b, b, B), per
+              GetTabulatedSizes: for 0 < y < eps the floodplain is a trapezoid widening from
+              0 to W, A_f = w y / 2 with w = W y / eps, P_f = 2 sqrt(w^2 / 4 + y^2); above,
+              A_f = W (y - eps / 2), P_f = 2 sqrt(W^2 / 4 + eps^2) + 2 (y - eps);
+              a floodplain counts only with P_f > 1e-3 m (cross_helper.f90 getConveyance).
+  K = K_c + K_f;  S_f = (Q / K)^2
+  alpha (Coriolis, energy)    = (K_c^3 / A_c^2 + K_f^3 / A_f^2) / (K^3 / A^2)
+  beta  (Boussinesq, momentum) = (K_c^2 / A_c + K_f^2 / A_f) A / K^2
+
+Two continuous formulations, each integrated upstream from x_bl in a conserved variable
+(no derivative of the section is taken, so the kink at the bank top is handled exactly):
+  energy   (coefficient c):  d/dx [z_t + h + c Q^2 / (2 g A^2)] = -S_f
+  momentum (coefficient c):  d/dx [c Q^2 / (g A) + I1(h)] = A (S0 - S_f),  I1 = int_0^h A dh'
+                             (prismatic section; equivalent to
+                             (1/(g A)) d(c Q^2 / A)/dx + d(zeta)/dx + S_f = 0)
+  c = 1 gives the same equation in both forms (a check of the integrator).
+Inversion of the conserved variable for h on the subcritical branch by brentq;
+integration by scipy solve_ivp (DOP853, rtol 1e-12, atol 1e-12, max_step 25 m).
+
+Also a DISCRETE emulation of D-Flow FM's steady equations WITHOUT advection
+(AdvecType = 0): nodes every dx; on the link from node i to node i + 1,
+  g (zeta_{i+1} - zeta_i) / dx + g Q^2 / K(hu)^2 = 0,  hu = zeta_i - z_t,i
+(water depth at the link from the upwind node, `sethu.f90` with limtyphu 0, and the bed at
+the link = the upstream node's, `getblu_from_bob.f90`), started at the last node from a
+given level.
+
+Run: python independent_gvf.py      (prints a summary and writes gvf_profiles.json)
+
+inputs: b = 2419.839099 m, B = 20000.0 m, H = 4.915352 m, Q = 12000.0 m3/s, n = 0.035, x_bl = 202000.0 m, level_bl = 3.0000 m, thalweg slope S0 = 1.500000e-04
+           energy_alpha_eps0: level at x = 0: 30.300000 m; at x = 181.5 km: 3.575501 m
+             energy_one_eps0: level at x = 0: 30.300000 m; at x = 181.5 km: 3.584561 m
+           momentum_one_eps0: level at x = 0: 30.300000 m; at x = 181.5 km: 3.584561 m
+          momentum_beta_eps0: level at x = 0: 30.300000 m; at x = 181.5 km: 3.580757 m
+            energy_beta_eps0: level at x = 0: 30.300000 m; at x = 181.5 km: 3.581198 m
+            energy_zero_eps0: level at x = 0: 30.300000 m; at x = 181.5 km: 3.593983 m
+       momentum_one_eps0.001: level at x = 0: 30.300000 m; at x = 181.5 km: 3.584734 m
+       energy_alpha_eps0.001: level at x = 0: 30.300000 m; at x = 181.5 km: 3.575673 m
+        energy_zero_eps0.001: level at x = 0: 30.300000 m; at x = 181.5 km: 3.594160 m
+        momentum_one_eps0.01: level at x = 0: 30.300000 m; at x = 181.5 km: 3.586289 m
+         momentum_one_eps0.1: level at x = 0: 30.300000 m; at x = 181.5 km: 3.601877 m
+wrote gvf_profiles.json

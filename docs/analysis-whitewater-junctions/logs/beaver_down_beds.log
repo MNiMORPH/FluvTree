@@ -1,0 +1,14 @@
+beaver_down_beds: Q 93.63+5.93=99.56 m3/s; S 0.000484908593033362 0.001311457331158411 trunk 0.00053 (down); junction beds; N 5 M 5; start: arriving 1.9038e-03, trunk top capacity 1.9021e-03 m3/s (ratio 1.00); h trib ends 2.05 0.77, trunk top 1.87 m; b 38.7 7.7 45.6 m
+t    1 yr: ok; wall 7.5 s; parts 3; births 0 erased 0; max |dz_t|/dt 8.62 cm/yr (sign +1) at node 5; total change max 0.086 m; H min 0.680 m
+t    2 yr: ok; wall 16.1 s; parts 9; births 0 erased 0; max |dz_t|/dt 92.10 cm/yr (sign -1) at node 6; total change max 0.918 m; H min 0.003 m
+t    3 yr: ok; wall 1.4 s; parts 2; births 0 erased 0; max |dz_t|/dt 22.87 cm/yr (sign -1) at node 9; total change max 1.125 m; H min 0.010 m
+t    4 yr: ok; wall 0.5 s; parts 1; births 0 erased 0; max |dz_t|/dt 18.41 cm/yr (sign +1) at node 5; total change max 1.309 m; H min 0.030 m
+t    5 yr: ok; wall 1.3 s; parts 1; births 0 erased 1; max |dz_t|/dt 41.19 cm/yr (sign -1) at node 6; total change max 1.576 m; H min 0.000 m
+t    6 yr: ok; wall 2.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 213.10 cm/yr (sign +1) at node 6; total change max 1.500 m; H min 0.000 m
+t    7 yr: ok; wall 2.3 s; parts 1; births 1 erased 1; max |dz_t|/dt 95.82 cm/yr (sign +1) at node 0; total change max 1.567 m; H min 0.000 m
+t    8 yr: ok; wall 1.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 101.36 cm/yr (sign +1) at node 7; total change max 1.877 m; H min 0.000 m
+t    9 yr: ok; wall 0.6 s; parts 1; births 0 erased 0; max |dz_t|/dt 55.54 cm/yr (sign +1) at node 3; total change max 2.179 m; H min 0.000 m
+t   10 yr: ok; wall 0.5 s; parts 1; births 0 erased 0; max |dz_t|/dt 41.21 cm/yr (sign +1) at node 4; total change max 2.341 m; H min 0.000 m
+t   20 yr: ok; wall 140.8 s; parts 19; births 3 erased 6; max |dz_t|/dt 37.51 cm/yr (sign -1) at node 0; total change max 2.319 m; H min 0.000 m
+t   30 yr: FAILED StepStalledError: the step of 10 yr has been taken in 100 parts (max_parts) and is not done: it has come 7.704 yr (0.77 of it), the part in use is 0.002 yr long, and 107 solves failed on the way. The state on the netwo; wall 796.3 s; parts 100; births 13 erased 9; max |dz_t|/dt 5.48 cm/yr (sign -1) at node 7; total change max 2.106 m; H min 0.150 m
+DONE

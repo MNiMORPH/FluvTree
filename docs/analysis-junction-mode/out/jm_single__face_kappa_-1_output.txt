@@ -1,0 +1,5 @@
+single__face_kappa-1: n = 31; rate of the state itself [per yr]: max |dz_t/dt| 0 m (node 0), |dz_f/dt| 0 m, |db/dt| 0 m
+single__face_kappa-1: D in 7 s, worst residual 5.7e-13; 16 of 93 with Re > 0 (14 > 0.5/yr); largest: 5.618-13.91i, 5.618+13.91i, 5.497+14.25i, 5.497-14.25i, 5.242+14.8i, 5.242-14.8i
+single__face_kappa-1: thalweg block alone (width, floodplain frozen): 30 Re > 0, top 52.95+19.24i; A_tt diagonal at node 15: 41.25 /yr
+single__face_kappa-1: leading vector: |z_t| 0.0116, |z_f| 1.11e-05, |b| 2.72 (norms, b scaled to 1 at max); b largest at nodes [22, 23, 24, 25, 26, 27, 28, 29]
+single__face_kappa-1: H at those nodes [4.928 4.928 4.928 4.928 4.928 4.928 4.928 4.928]; b [1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5]

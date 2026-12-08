@@ -1,0 +1,8 @@
+  w_floor100, law wong_parker, kappa 0: year 1: parts 17, solves 25, failed 8 (first state refused 0), Newton iterations 291, cells without a channel 1, head H 0.0000 b 89.565, 7 s
+  w_floor100, law wong_parker, kappa 0: year 2: parts 19, solves 27, failed 8 (first state refused 0), Newton iterations 297, cells without a channel 1, head H 0.0000 b 89.565, 7 s
+  w_floor100, law wong_parker, kappa 0: year 3: parts 20, solves 28, failed 8 (first state refused 0), Newton iterations 301, cells without a channel 1, head H 0.0000 b 89.565, 7 s
+  w_floor100, law wong_parker, kappa 0: year 6: parts 48, solves 72, failed 24 (first state refused 0), Newton iterations 739, cells without a channel 2, head H 0.0000 b 89.565, 27 s
+  w_floor100, law wong_parker, kappa 0: year 10: parts 52, solves 76, failed 24 (first state refused 0), Newton iterations 751, cells without a channel 2, head H 0.0000 b 89.565, 27 s
+  w_floor100, law wong_parker, kappa 0: year 20: parts 64, solves 90, failed 26 (first state refused 0), Newton iterations 918, cells without a channel 3, head H 0.0000 b 89.565, 35 s
+  w_floor100, law wong_parker, kappa 0: year 30: parts 75, solves 102, failed 27 (first state refused 0), Newton iterations 1027, cells without a channel 3, head H 0.0000 b 89.565, 40 s
+FINAL w_floor100, law wong_parker, kappa 0: 30 yr: parts 75, solves 102, failed 27 (first state refused 0), Newton iterations 1027, cells without a channel 3, max z_t 535.7999 m, least face load in any trial state 0.000e+00 m3/s, 40 s

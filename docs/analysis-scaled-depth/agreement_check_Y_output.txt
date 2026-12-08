@@ -1,0 +1,63 @@
+
+The two forms of the hydraulics (``hydraulics_form`` "plain" and "scaled") where
+every node has discharge: the same solve made in each, from the same state.
+
+Groups (each a solve as the suite makes it):
+  fixed    the 36 fixed-channel cases (tests/mixed_regime_cases.py) on nodes
+           1,000, 100 and 10 m apart; the flow alone (``_flow_only``, tol 1e-9 m,
+           200 iterations) from the solver's start, with the suite's settings
+           (tests/test_fixed_channel_flow.py): ``_energy_floor`` 0.1,
+           ``_friction_fit`` 10/3, ``_outlet_fit`` True; plain floodplain
+  floodpl  the 7 over-bank cases (F_) under the floodplain forms "rough"
+           (Manning's n 0.06) and "debord", 1,000, 100 and 10 m, same settings
+  Y        the confluence harness (docs/analysis-confluence-flow/confluence_cases.py):
+           regimes (t1, t2, trunk, ratio) as listed, 100 and 10 m, options
+           "floor+fit", junction "energy" (the harness's) and "level"
+  mobile   three mobile-bed runs (docs/analysis-scaled-depth/mobile_runs.py:
+           gravel x2 supply 20 steps of 50 yr; sand x2 supply 20 steps of 5 yr;
+           sand Y x2 supply 10 steps of 25 yr), each built with the option
+
+Columns
+  conv     whether each form converged (plain/scaled)
+  it       Newton iterations, plain/scaled (flow alone: Jacobians formed less
+           one; mobile: sum over steps of the last part's iterations)
+  parts    mobile only: parts summed over the steps, plain/scaled
+  depth, thalweg, floodplain, width
+           largest |scaled - plain| / max|plain| over the nodes (thalweg and
+           floodplain over max|plain| of that field; mobile only for the three
+           bed fields)
+
+    PYTHONPATH=src:tests python docs/analysis-scaled-depth/agreement_check.py [group ...]
+
+Y: confluence harness, floor+fit, junction energy and level
+  sub+sub>sub_1:1 dx 100 energy            conv y/y  it   0/  0  depth 0.00e+00
+  sub+sub>sub_1:1 dx 100 level             conv y/y  it   0/  0  depth 0.00e+00
+  sub+sub>sub_1:1 dx 10 energy             conv y/y  it   0/  0  depth 0.00e+00
+  sub+sub>sub_1:1 dx 10 level              conv y/y  it   0/  0  depth 0.00e+00
+  sub+sub>sub_4:1 dx 100 energy            conv y/y  it   5/  5  depth 5.91e-15
+  sub+sub>sub_4:1 dx 100 level             conv y/y  it   5/  5  depth 7.44e-15
+  sub+sub>sub_4:1 dx 10 energy             conv y/y  it   6/  6  depth 4.61e-14
+  sub+sub>sub_4:1 dx 10 level              conv y/y  it   5/  5  depth 2.23e-14
+  sup+sup>sup_4:1 dx 100 energy            conv y/y  it   4/  4  depth 5.54e-15
+  sup+sup>sup_4:1 dx 100 level             conv y/y  it   4/  4  depth 5.56e-15
+  sup+sup>sup_4:1 dx 10 energy             conv y/y  it   7/  7  depth 1.49e-12
+  sup+sup>sup_4:1 dx 10 level              conv y/y  it   7/  7  depth 2.63e-13
+  sub+sup>sub_1:1 dx 100 energy            conv y/y  it   3/  3  depth 6.74e-15
+  sub+sup>sub_1:1 dx 100 level             conv y/y  it   3/  3  depth 6.74e-15
+  sub+sup>sub_1:1 dx 10 energy             conv y/y  it   4/  4  depth 3.22e-11
+  sub+sup>sub_1:1 dx 10 level              conv y/y  it   4/  4  depth 3.22e-11
+  sub+sub>sup_4:1 dx 100 energy            conv y/y  it   5/  5  depth 5.27e-14
+  sub+sub>sup_4:1 dx 100 level             conv y/y  it   4/  4  depth 3.46e-14
+  sub+sub>sup_4:1 dx 10 energy             conv y/y  it   8/  8  depth 2.04e-13
+  sub+sub>sup_4:1 dx 10 level              conv y/y  it   3/  3  depth 3.97e-13
+  ms+sm>sub_1:1 dx 100 energy              conv y/y  it   4/  4  depth 3.25e-14
+  ms+sm>sub_1:1 dx 100 level               conv y/y  it   4/  4  depth 3.25e-14
+  ms+sm>sub_1:1 dx 10 energy               conv y/y  it   4/  4  depth 3.22e-11
+  ms+sm>sub_1:1 dx 10 level                conv y/y  it   4/  4  depth 3.22e-11
+  sm+ms>sup_4:1 dx 100 energy              conv y/y  it   4/  4  depth 3.11e-14
+  sm+ms>sup_4:1 dx 100 level               conv y/y  it   4/  4  depth 3.46e-14
+  sm+ms>sup_4:1 dx 10 energy               conv y/y  it   8/  8  depth 2.50e-13
+  sm+ms>sup_4:1 dx 10 level                conv y/y  it   6/  6  depth 1.92e-13
+Y: largest relative depth difference 3.216e-11
+
+time 16 s

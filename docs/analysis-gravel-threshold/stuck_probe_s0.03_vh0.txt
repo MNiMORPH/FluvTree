@@ -1,0 +1,43 @@
+share of the velocity head kept in the energy equation: 0
+Where do the runs that do not finish spend their time?
+Gravel test river, tapered transport, Xi = 0.01, banks 0.07 yr, the width over a
+step as a relaxation (AW, 2026-11-29), each cell's state switched between steps;
+the loop of EvolvingChannelSolver._march repeated here so that every failed solve
+and every retaken step can be described.
+Arguments: floodplain relief [m]; wall-time budget [s]; year from which to log.
+Per 5 simulated years: wall time spent in them, parts of steps, failed solves,
+steps retaken to a forecast closing, switches of state, the shortest part [yr].
+From the logging year on, for each failed solve (at most 60 printed): time, the
+part tried [yr], iterations, the residual at the end [m], the row and cell of its
+largest entry, and that cell and its neighbors: closed or open, bank height less
+the seed's [m], width [m] and its least, share of water over the floodplain, bank
+stress over its threshold, rate of change of the width [m/yr].
+At the end: failed solves by cell and by row; retaken steps by cell.
+Run: PYTHONPATH=../../src python stuck_probe.py 0 250 60
+solver: git 8bc5324 (working tree); relief 0.03 m
+years | wall s | parts | failed solves | retaken to a closing | switches | shortest part
+   0-5    |   15.5 |    25 |     6 |     5 |    1 | 2.5e-04
+   5-10   |    0.7 |     7 |     0 |     0 |    1 | 2.3e-01
+  10-15   |    0.4 |     5 |     0 |     0 |    0 | 1.0e+00
+  15-20   |    0.4 |     5 |     0 |     0 |    0 | 1.0e+00
+  20-25   |    1.5 |     6 |     1 |     0 |    0 | 5.0e-01
+  25-30   |    0.5 |     5 |     0 |     0 |    0 | 1.0e+00
+  30-35   |    4.0 |     7 |     2 |     0 |    0 | 5.0e-01
+  35-40   |    3.4 |     6 |     1 |     0 |    0 | 5.0e-01
+  40-45   |    1.8 |     8 |     2 |     0 |    0 | 2.5e-01
+  45-50   |    0.3 |     5 |     0 |     0 |    0 | 1.0e+00
+  50-55   |    0.3 |     5 |     0 |     0 |    0 | 1.0e+00
+  55-60   |    0.3 |     5 |     0 |     0 |    0 | 1.0e+00
+  60-65   |    1.6 |     6 |     1 |     0 |    0 | 5.0e-01
+  65-70   |    2.1 |     6 |     1 |     0 |    0 | 5.0e-01
+  70-75   |   29.4 |    40 |    13 |    14 |    6 | 9.2e-05
+  75-80   |   44.0 |    92 |    16 |    31 |   21 | 2.6e-05
+  80-85   |    0.4 |     5 |     0 |     0 |    0 | 1.0e+00
+  85-90   |   69.6 |    78 |    41 |    16 |    7 | 1.7e-05
+  90-95   |   35.7 |    58 |    22 |     6 |    4 | 2.5e-05
+  95-100  |   56.5 |    69 |    32 |    16 |    7 | 2.3e-05
+
+stopped at 101.00 yr after 284 s
+failed solves by cell of the largest residual: {0: 29, 1: 15, 2: 23, 3: 18, 4: 19, 5: 23, 6: 11, 7: 9, 8: 3}
+failed solves by row: {'cell': 32, 'energy': 118}
+steps retaken to a forecast closing, by cell: {np.int64(0): 20, np.int64(2): 30, np.int64(3): 4, np.int64(4): 35, np.int64(5): 2, np.int64(6): 4, np.int64(7): 3, np.int64(8): 3, np.int64(9): 10, np.int64(10): 4}

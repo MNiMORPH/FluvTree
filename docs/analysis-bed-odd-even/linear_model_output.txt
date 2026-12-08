@@ -1,0 +1,65 @@
+The linear model of DERIVATION.md evaluated: the odd-even bed mode's rate sigma and its
+backward-Euler amplification G = 1 / (1 + sigma dt), and the step's real-space roots (how a forced
+change at one node is passed to its neighbors in one step: a negative root alternates).
+
+    sigma(r) = -q m (1 - 1/r)(1 - r) Phi(r) / ((1 - lambda) L D(r)),
+    D(r) = e (1 - r) + L s (psi + (1 - psi) r),
+    Phi(r) = 1 + (w_a / 2)(1 - 1/r) + (w_b / 2)(r - 1),
+    w_a = theta (1 - kappa) / 2, w_b = theta (1 + kappa) / 2, theta = 1 (no fit) or 2 (1 - psi),
+    e = dE/dh, s = -dS/dh, m = d ln q / dh at fixed discharge, q the load per unit channel width.
+
+Real-space roots of one step of dt: rho^2 (1 - lambda) L D(rho) / dt = -q m (rho - 1)^2 rho Phi(rho)
+(a quartic). Part 1: Beaver Creek in bank (wide channel, Manning, Engelund-Hansen: m = -5/h,
+s = (10/3) S / h, e = 1 - Fr^2) over dt, L and Froude number (the Froude number varied at the
+creek's h, S by the velocity head alone). Part 2: the creek's section over its banks with e, s, m
+from diag_kink_output.txt.
+Run: python linear_model.py
+
+Part 1: in bank, h 0.4274 m, S 0.00238, q 2.660e-05 m2/s
+ friction_fit None
+  L    25 Fr^2 0.2 psi 0.500  sigma 4.788e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.3983 0.0621 0.0066 0.0007  flow A +0.550  negative roots at dt 0.1 yr [-4.269]
+  L    25 Fr^2 0.5 psi 0.500  sigma 7.660e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.2926 0.0397 0.0041 0.0004  flow A +0.366  negative roots at dt 0.1 yr [-4.254]
+  L    25 Fr^2 0.9 psi 0.500  sigma 3.830e-04 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.0764 0.0082 0.0008 0.0001  flow A -0.398  negative roots at dt 0.1 yr [-4.234]
+  L    50 Fr^2 0.2 psi 0.500  sigma 2.394e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.5697 0.1169 0.0131 0.0013  flow A +0.266  negative roots at dt 0.1 yr [-4.288]
+  L    50 Fr^2 0.5 psi 0.500  sigma 3.830e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.4528 0.0764 0.0082 0.0008  flow A +0.037  negative roots at dt 0.1 yr [-4.258]
+  L    50 Fr^2 0.9 psi 0.500  sigma 1.915e-04 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.1420 0.0163 0.0017 0.0002  flow A -0.645  negative roots at dt 0.1 yr [-4.217]
+  L   100 Fr^2 0.2 psi 0.500  sigma 1.197e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.7258 0.2093 0.0258 0.0026  flow A -0.074  negative roots at dt 0.1 yr [-4.281]
+  L   100 Fr^2 0.5 psi 0.500  sigma 1.915e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.6233 0.1420 0.0163 0.0017  flow A -0.300  negative roots at dt 0.1 yr [-4.221]
+  L   100 Fr^2 0.9 psi 0.500  sigma 9.575e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.2487 0.0320 0.0033 0.0003  flow A -0.805  negative roots at dt 0.1 yr [-4.142]
+  L   200 Fr^2 0.2 psi 0.500  sigma 5.984e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.8411 0.3462 0.0503 0.0053  flow A -0.398  negative roots at dt 0.1 yr [-4.104]
+  L   200 Fr^2 0.5 psi 0.500  sigma 9.575e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.7680 0.2487 0.0320 0.0033  flow A -0.576  negative roots at dt 0.1 yr [-3.991]
+  L   200 Fr^2 0.9 psi 0.500  sigma 4.788e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.3983 0.0621 0.0066 0.0007  flow A -0.898  negative roots at dt 0.1 yr [-3.844]
+  L   400 Fr^2 0.2 psi 0.500  sigma 2.992e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.9137 0.5143 0.0958 0.0105  flow A -0.645  negative roots at dt 0.1 yr [-3.327]
+  L   400 Fr^2 0.5 psi 0.500  sigma 4.788e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.8687 0.3983 0.0621 0.0066  flow A -0.763  negative roots at dt 0.1 yr [-3.165]
+  L   400 Fr^2 0.9 psi 0.500  sigma 2.394e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.5697 0.1169 0.0131 0.0013  flow A -0.948  negative roots at dt 0.1 yr [-2.962]
+ friction_fit 3.3333333333333335
+  L    25 Fr^2 0.2 psi 0.539  sigma 4.683e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.4036 0.0634 0.0067 0.0007  flow A +0.558  negative roots at dt 0.1 yr [-4.591]
+  L    25 Fr^2 0.5 psi 0.539  sigma 7.396e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.3000 0.0411 0.0043 0.0004  flow A +0.381  negative roots at dt 0.1 yr [-4.574]
+  L    25 Fr^2 0.9 psi 0.539  sigma 3.249e-04 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.0889 0.0097 0.0010 0.0001  flow A -0.326  negative roots at dt 0.1 yr [-4.552]
+  L    50 Fr^2 0.2 psi 0.576  sigma 2.199e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.5903 0.1259 0.0142 0.0014  flow A +0.305  negative roots at dt 0.1 yr [-4.993]
+  L    50 Fr^2 0.5 psi 0.576  sigma 3.355e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.4857 0.0863 0.0094 0.0009  flow A +0.103  negative roots at dt 0.1 yr [-4.956]
+  L    50 Fr^2 0.9 psi 0.576  sigma 1.121e-04 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.2203 0.0275 0.0028 0.0003  flow A -0.462  negative roots at dt 0.1 yr [-4.906]
+  L   100 Fr^2 0.2 psi 0.646  sigma 8.933e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.7801 0.2618 0.0343 0.0035  flow A +0.072  negative roots at dt 0.1 yr [-5.957]
+  L   100 Fr^2 0.5 psi 0.646  sigma 1.240e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.7187 0.2035 0.0249 0.0025  flow A -0.092  negative roots at dt 0.1 yr [-5.864]
+  L   100 Fr^2 0.9 psi 0.646  sigma 2.575e-05 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.5517 0.1096 0.0122 0.0012  flow A -0.428  negative roots at dt 0.1 yr [-5.742]
+  L   200 Fr^2 0.2 psi 0.756  sigma 2.737e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.9205 0.5366 0.1038 0.0114  flow A -0.030  negative roots at dt 0.1 yr [-8.574]
+  L   200 Fr^2 0.5 psi 0.756  sigma 3.304e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.9056 0.4896 0.0875 0.0095  flow A -0.123  negative roots at dt 0.1 yr [-8.298]
+  L   200 Fr^2 0.9 psi 0.756  sigma 4.563e-06 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.8741 0.4098 0.0649 0.0069  flow A -0.278  negative roots at dt 0.1 yr [-7.935]
+  L   400 Fr^2 0.2 psi 0.866  sigma 6.806e-07 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.9790 0.8232 0.3177 0.0445  flow A -0.027  negative roots at dt 0.1 yr [-15.886]
+  L   400 Fr^2 0.5 psi 0.866  sigma 7.441e-07 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.9771 0.8098 0.2987 0.0408  flow A -0.072  negative roots at dt 0.1 yr [-14.88]
+  L   400 Fr^2 0.9 psi 0.866  sigma 8.498e-07 /s  G(dt 1e-3, 1e-2, 0.1, 1 yr) 0.9739 0.7885 0.2716 0.0359  flow A -0.137  negative roots at dt 0.1 yr [-13.57]
+Part 2: over the banks (diag_kink_output.txt), L 100 m, no fit (psi 1/2) and psi 0.65
+  y -0.010 psi 0.500  e +0.782  sigma +1.601e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.664 +0.165 +0.019  flow A -0.136  depth per odd-even bed -1.3
+  y -0.010 psi 0.646  e +0.782  sigma +1.156e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.733 +0.215 +0.027  flow A +0.026  depth per odd-even bed -0.9
+  y +0.001 psi 0.500  e +0.515  sigma +3.784e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.456 +0.077 +0.008  flow A -0.472  depth per odd-even bed -1.9
+  y +0.001 psi 0.646  e +0.515  sigma +2.084e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.603 +0.132 +0.015  flow A -0.211  depth per odd-even bed -1.1
+  y +0.003 psi 0.500  e +0.244  sigma +1.112e-04 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.222 +0.028 +0.003  flow A -0.774  depth per odd-even bed -4.1
+  y +0.003 psi 0.646  e +0.244  sigma +3.372e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.484 +0.086 +0.009  flow A -0.408  depth per odd-even bed -1.2
+  y +0.010 psi 0.500  e -0.111  sigma -2.885e-04 /s  G(dt 1e-3, 1e-2, 0.1 yr) -0.123 -0.011 -0.001  flow A -1.091  depth per odd-even bed +9.0
+  y +0.010 psi 0.646  e -0.111  sigma +5.044e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.386 +0.059 +0.006  flow A -0.601  depth per odd-even bed -1.6
+  y +0.020 psi 0.500  e +0.018  sigma +1.132e-03 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.027 +0.003 +0.000  flow A -0.985  depth per odd-even bed -54.9
+  y +0.020 psi 0.646  e +0.018  sigma +2.933e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.519 +0.098 +0.011  flow A -0.538  depth per odd-even bed -1.4
+  y +0.030 psi 0.500  e +0.316  sigma +3.242e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.494 +0.089 +0.010  flow A -0.698  depth per odd-even bed -3.2
+  y +0.030 psi 0.646  e +0.316  sigma +1.224e-05 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.721 +0.206 +0.025  flow A -0.360  depth per odd-even bed -1.2
+  y +0.050 psi 0.500  e +0.727  sigma +2.919e-06 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.916 +0.520 +0.098  flow A -0.093  depth per odd-even bed -1.4
+  y +0.050 psi 0.646  e +0.727  sigma +2.158e-06 /s  G(dt 1e-3, 1e-2, 0.1 yr) +0.936 +0.595 +0.128  flow A +0.058  depth per odd-even bed -1.0

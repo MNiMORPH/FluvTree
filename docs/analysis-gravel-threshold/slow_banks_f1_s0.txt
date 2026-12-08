@@ -1,0 +1,12 @@
+Does the gravel run go through at 1-yr steps when widening and narrowing are both
+solver: git 37a0079 (working tree)
+factor 1: k_n 0.08, widening time 0.07 yr (k_w 1.631e-06 m/(Pa s)); floodplain relief 0 m
+initial channel: width 93.037 m, bank height 0.6276 m, bank stress over its threshold 1.0672; widening 165.878 m/yr, narrowing 165.878 m/yr; supply 0.0252773 m3/s
+  t 1.11 yr: head width 52.45 m, bank height 0.205 m, depth 0.389 m, water over the floodplain 0.711, bank stress / threshold 0.858; narrowest channel 52.45 m (cell 0); cells with bank within 1 mm of the seed's 1
+  t 2.98 yr: head width 4.09 m, bank height 0.205 m, depth 0.397 m, water over the floodplain 0.973, bank stress / threshold 1.152; narrowest channel 4.09 m (cell 0); cells with bank within 1 mm of the seed's 1
+  t 5.98 yr: head width 4.09 m, bank height 0.205 m, depth 0.381 m, water over the floodplain 0.971, bank stress / threshold 1.479; narrowest channel 4.09 m (cell 0); cells with bank within 1 mm of the seed's 1
+  t 10.98 yr: head width 10.49 m, bank height 0.238 m, depth 0.400 m, water over the floodplain 0.912, bank stress / threshold 1.866; narrowest channel 10.49 m (cell 0); cells with bank within 1 mm of the seed's 0
+  t 20.98 yr: head width 19.35 m, bank height 0.240 m, depth 0.398 m, water over the floodplain 0.842, bank stress / threshold 1.791; narrowest channel 13.05 m (cell 1); cells with bank within 1 mm of the seed's 0
+  t 50.98 yr: head width 68.14 m, bank height 0.269 m, depth 0.400 m, water over the floodplain 0.497, bank stress / threshold 1.439; narrowest channel 4.09 m (cell 1); cells with bank within 1 mm of the seed's 0
+  t 78.25 yr: head width 139.53 m, bank height 1.304 m, depth 0.426 m, water over the floodplain 0.000, bank stress / threshold 1.169; narrowest channel 4.09 m (cell 2); cells with bank within 1 mm of the seed's 1
+wall-time budget spent at 78.250 yr after 319 steps and 260 failed solves, 241 s; first failed solve at 0.000 yr

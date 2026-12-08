@@ -77,20 +77,31 @@ class RiverNetwork(object):
 
     @classmethod
     def from_arrays(cls, upstream_segment_IDs, downstream_segment_IDs,
-                    x, z, Q, B, S0, x_bl, z_bl, Q_s_0=None):
+                    x, z, Q, B, S0=None, x_bl=None, z_bl=None, Q_s_0=None,
+                    water_surface_bl=None):
         """
         Construct a network from explicit per-segment arrays and boundary values.
 
         The topology comes from the upstream/downstream ID lists (as in
         :meth:`from_segment_lists`); ``x, z, Q, B`` are per-segment interior arrays
-        stamped onto the edges, and ``S0`` (a scalar applied at every channel head,
-        or one value per head in ascending head-segment-ID order), ``x_bl``/``z_bl``
-        (outlet base level), and optional network-level ``Q_s_0`` set the boundaries.
+        stamped onto the edges; ``x_bl``/``z_bl`` set base level at the outlet
+        (``x_bl`` may be left out: one node spacing below the last node). Each
+        channel head takes one boundary: a slope ``S0`` (a scalar applied at
+        every channel head, or one value per head in ascending head-segment-ID
+        order), or a sediment supply ``Q_s_0`` [m3/s], the network's, which
+        stands for every head that carries no supply of its own (see
+        :meth:`set_Q_s_0`). Given both, a head is overconstrained: the supply is
+        used, and the solvers say so (:class:`OverconstrainedHeadWarning`).
 
         This is the *explicit* constructor: the caller provides the values. Synthetic
         networks belong in ``fluvtree.generate``, DEM/measured loading in an ``io``
         layer -- see docs/DESIGN-structure-and-naming.md.
         """
+        if z_bl is None:
+            raise TypeError("from_arrays needs z_bl, the bed elevation at base level")
+        if S0 is None and Q_s_0 is None:
+            raise TypeError("from_arrays needs a boundary at the channel heads: a "
+                            "slope S0 or a sediment supply Q_s_0")
         rn = cls.from_segment_lists(upstream_segment_IDs, downstream_segment_IDs)
         for i, s in enumerate(rn.segment_ids):
             # copy, so the graph holds independent arrays: guards against a caller
@@ -101,18 +112,26 @@ class RiverNetwork(object):
             rn.set_segment_field(s, "Q", np.array(Q[i], dtype=float))
             rn.set_segment_field(s, "B", np.array(B[i], dtype=float))
         heads = sorted(rn.head_segments())
-        try:
-            iter(S0)
-            S0_per_head = list(S0)
-        except TypeError:
-            S0_per_head = [S0] * len(heads)
-        for head, _S0 in zip(heads, S0_per_head):
-            rn.set_node_field(rn.edge_of(head)[0], "S0", _S0)
+        if S0 is not None:
+            try:
+                iter(S0)
+                S0_per_head = list(S0)
+            except TypeError:
+                S0_per_head = [S0] * len(heads)
+            for head, _S0 in zip(heads, S0_per_head):
+                rn.set_node_field(rn.edge_of(head)[0], "S0", _S0)
         outlet = rn.edge_of(rn.mouth_segments()[0])[1]
-        rn.set_node_field(outlet, "x_bl", x_bl)
+        if x_bl is not None:
+            rn.set_node_field(outlet, "x_bl", x_bl)
         rn.set_node_field(outlet, "z_bl", z_bl)
         if Q_s_0 is not None:
             rn.graph.graph["Q_s_0"] = Q_s_0
+        if isinstance(water_surface_bl, str):
+            if water_surface_bl != "normal":
+                raise ValueError("water_surface_bl must be an elevation or 'normal'")
+            rn.set_normal_flow_bl()
+        elif water_surface_bl is not None:
+            rn.set_water_surface_bl(water_surface_bl)
         return rn
 
     # ------------------------------------------------------------------ #
@@ -215,6 +234,130 @@ class RiverNetwork(object):
     def remove_node_field(self, node, name):
         """Remove the scalar ``name`` from junction ``node``."""
         del self.graph.nodes[node][name]
+
+    # ------------------------------------------------------------------ #
+    # Channel heads: a sediment supply or a slope
+    # ------------------------------------------------------------------ #
+
+    def head_node(self, seg):
+        """The channel head at the top of head segment ``seg``."""
+        if seg not in self.head_segments():
+            raise ValueError("segment %r does not start at a channel head" % (seg,))
+        return self.edge_of(seg)[0]
+
+    def set_Q_s_0(self, Q_s_0, head=None):
+        """Sediment supply [m3/s] at the channel head of head segment ``head``
+        (default: every head), as the node field ``Q_s_0``. The head then
+        carries a supply and not a slope: its field ``S0``, if any, is removed.
+        Read by the solvers before every step."""
+        heads = sorted(self.head_segments()) if head is None else [head]
+        for seg in heads:
+            node = self.head_node(seg)
+            self.set_node_field(node, "Q_s_0", float(Q_s_0))
+            self.graph.nodes[node].pop("S0", None)
+
+    # ------------------------------------------------------------------ #
+    # Sources and sinks of bed material inside the network
+    # ------------------------------------------------------------------ #
+
+    def _rate_on_segments(self, name, rate, seg):
+        """Write ``rate`` as the segment field ``name`` on segment ``seg``
+        (default: every segment). ``rate``: a scalar; with ``seg`` None, one
+        value or array per segment (in ``segment_ids`` order), else one value
+        or array for ``seg``; or a function of ``x`` [m]."""
+        segs = self.segment_ids if seg is None else [seg]
+        for i, s in enumerate(segs):
+            x = np.asarray(self.get_segment_field(s, "x"), float)
+            if callable(rate):
+                value = rate(x)
+            elif np.isscalar(rate) or seg is not None:
+                value = rate
+            else:
+                value = rate[i]
+            self.set_segment_field(
+                s, name, np.broadcast_to(np.asarray(value, float), x.shape).copy())
+
+    def set_source(self, rate, seg=None, channel_fraction=None):
+        """Rate of change of bed elevation over the whole valley floor of each
+        node [m/s] (positive up; negative, a sink), as the segment field
+        ``source``, on segment ``seg`` (default: every segment). ``rate``: a
+        scalar, one value or array per segment (or for ``seg``), or a
+        function of ``x``. Read by every long-profile solver before every
+        step; it adds to any ``uplift`` or ``source_sink`` of a process.
+
+        Where the channel and its floodplain are two stores (the evolving
+        channel), ``channel_fraction`` [-] is the share of this material that
+        goes to the channel, the rest to the floodplain (the segment field
+        ``source_channel_fraction``, in the same forms as ``rate``). The
+        channel's bed then rises at ``rate f B / b`` and the floodplain at
+        ``rate (1 - f) B / (B - b)`` (``b`` channel width, ``B`` valley
+        width). None (default) removes the field: the material is shared by
+        width, ``f = b / B``, and both rise at ``rate``. The solvers with one
+        store of bed material use ``rate`` alone, which is the mean rise of
+        the valley floor whatever the share.
+
+        From a volume rate of sediment delivered to a node, ``V`` [m3/s] of
+        grains, the rate is ``V / ((1 - lambda_p) A)``, ``A`` [m2] the area it
+        is spread over: here the valley floor of the node, ``B`` times its
+        length (:func:`fluvtree.common.rates.elevation_rate`)."""
+        self._rate_on_segments("source", rate, seg)
+        segs = self.segment_ids if seg is None else [seg]
+        if channel_fraction is None:
+            for s in segs:
+                u, v = self._edge_of[s]
+                self.graph.edges[u, v].pop("source_channel_fraction", None)
+        else:
+            self._rate_on_segments("source_channel_fraction", channel_fraction, seg)
+
+    def set_channel_source(self, rate, seg=None):
+        """Rate of rise of the channel bed from material added to the channel
+        alone [m/s] (negative: taken from it), as the segment field
+        ``channel_source``, on segment ``seg`` (default: every segment), in
+        the forms of :meth:`set_source`. Used by the evolving channel, where a
+        cell with no channel spreads it over the valley floor (it rises at
+        ``rate b / B``). A volume rate of grains ``V`` [m3/s] delivered to the
+        channel of a node is ``V / ((1 - lambda_p) b L)``, ``L`` the node's
+        length."""
+        self._rate_on_segments("channel_source", rate, seg)
+
+    def set_floodplain_source(self, rate, seg=None):
+        """Rate of rise of the floodplain from material added to the
+        floodplain alone [m/s] (negative: taken from it), as the segment field
+        ``floodplain_source``, on segment ``seg`` (default: every segment), in
+        the forms of :meth:`set_source`. Used by the evolving channel, where a
+        cell with no channel spreads it over the valley floor (it rises at
+        ``rate (B - b) / B``). A volume rate of grains ``V`` [m3/s] delivered
+        to the floodplain of a node is ``V / ((1 - lambda_p) (B - b) L)``,
+        ``L`` the node's length."""
+        self._rate_on_segments("floodplain_source", rate, seg)
+
+    # ------------------------------------------------------------------ #
+    # Base level: the boundary at the outlet
+    # ------------------------------------------------------------------ #
+
+    def outlet_node(self):
+        """The node at the downstream end of the network, which carries base
+        level."""
+        return self.edge_of(self.mouth_segments()[0])[1]
+
+    def set_x_bl(self, x_bl):
+        """Position of base level along the river [m]."""
+        self.set_node_field(self.outlet_node(), "x_bl", float(x_bl))
+
+    def set_z_bl(self, z_bl):
+        """Bed elevation at base level [m]: where the valley floor ends."""
+        self.set_node_field(self.outlet_node(), "z_bl", float(z_bl))
+
+    def set_water_surface_bl(self, elevation):
+        """Water-surface elevation at base level [m]: a lake, a sea, or the
+        stage of the river below. Read by the processes that solve for a
+        backwater."""
+        self.set_node_field(self.outlet_node(), "water_surface_bl", float(elevation))
+
+    def set_normal_flow_bl(self):
+        """Normal flow at base level: the water surface there is that of
+        uniform flow in the last reach, and no backwater enters from below."""
+        self.set_node_field(self.outlet_node(), "water_surface_bl", "normal")
 
     def reach_profile(self, seg, name):
         """

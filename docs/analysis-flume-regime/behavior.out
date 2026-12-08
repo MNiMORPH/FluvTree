@@ -1,0 +1,53 @@
+Thread behavior between the hourly dry-bed DEMs H1..H4 of run UC1_C1_SF_02 (Johannot & Recking 2026).
+
+Run: /home/awickert/anaconda3/bin/python -I behavior.py > behavior.out
+
+Threads at each section are picked exactly as in regime.py (same smoothing, prominence 3.1 mm, chain filter).
+Linking in time: lifecycle.link_time (docs/analysis-thread-lifecycle), a thread continues if the next DEM has a
+thread at the same section within MATCH x its width (0.5, as for Trento and Savi), one-to-one, nearest first.
+Quantities per interval (1 h of flow each; the flow was stopped and restarted between):
+- CONTINUING: lateral shift |dy| of the thalweg in units of the thread's width at half relief; change of
+  thalweg elevation; change of relief.
+- ENDED (no match in the next DEM): fill at the old thalweg position = z_next(y_old) - z_old(y_old) (smoothed
+  sections), in units of the old relief; distance from the old thalweg to the nearest thread in the next DEM,
+  in old widths ("moved" if <= 1.5 widths, PROPOSED, else "abandoned or switched").
+- The deepest thread of each section (MAIN, largest relief) followed the same way.
+- DoD over the reach: fraction of cells with |dz| > 2 x sqrt(SDE1^2 + SDE2^2) (PROPOSED level of detection).
+Same comparisons as docs/analysis-thread-lifecycle (Savi: death fill / max relief, nearest thread in the
+next scan in widths), but intervals here are 60 min against 30 min there.
+
+H1: sections 310, threads 1176
+H2: sections 310, threads 1035
+H3: sections 310, threads 1160
+H4: sections 310, threads 1074
+frame offset H1->H2 [mm] at x 0.6, 2, 3.5, 5, 6.9 m: 18.9 12.1 5.1 -2.9 -14.6
+frame offset H2->H3 [mm] at x 0.6, 2, 3.5, 5, 6.9 m: -15.4 -4.8 -1.6 -0.7 -8.1
+frame offset H3->H4 [mm] at x 0.6, 2, 3.5, 5, 6.9 m: -7.1 -10.6 -8.9 0.0 15.4
+
+TRACKS (thread at a section followed in time): 2085; seen in 1/2/3/4 DEMs: 987 365 204 529
+
+INTERVAL H1 -> H2 (60 min of flow): threads 1176; continue 760 (0.65); end 416 (0.35); born in H2 275
+  continuing: lateral shift / width  0.10 [0.04-0.21] (n 760);  thalweg dz [mm] -0.21 [-1.23-1.04] (n 760);  d relief [mm] -0.11 [-2.20-1.00] (n 760)
+  ended: fill at old thalweg / relief 0.29 [-0.04-0.57] (n 416);  fraction filled >= 0.5: 0.30, >= 1: 0.09; scoured (fill < 0): 0.31
+  ended: nearest thread in next DEM / old width 2.62 [0.98-4.80] (n 416); <= 1.5 widths ("moved", PROPOSED) 0.35
+  ended and moved: fill 0.41 [0.22-0.55] (n 144);  ended and not moved: fill 0.16 [-0.08-0.59] (n 272)
+  MAIN (deepest) thread of each section: shift of the deepest thalweg / width 4.79 [0.24-10.15] (n 310); same thread (shift <= 0.5) 0.30; > 3 widths 0.61; fill at old main thalweg / relief 0.08 [-0.05-0.29] (n 310)
+  DoD: median dz after frame correction -0.14 mm; |dz| > 4.2 mm (LoD) in 0.147 of cells; erosion 0.085, deposition 0.062; net volume -5.19 L (bulk)
+
+INTERVAL H2 -> H3 (60 min of flow): threads 1035; continue 766 (0.74); end 269 (0.26); born in H3 394
+  continuing: lateral shift / width  0.07 [0.03-0.18] (n 766);  thalweg dz [mm] 0.02 [-1.19-0.58] (n 766);  d relief [mm] 0.02 [-0.74-1.88] (n 766)
+  ended: fill at old thalweg / relief 0.70 [-0.02-1.36] (n 269);  fraction filled >= 0.5: 0.55, >= 1: 0.39; scoured (fill < 0): 0.27
+  ended: nearest thread in next DEM / old width 1.96 [0.92-3.59] (n 269); <= 1.5 widths ("moved", PROPOSED) 0.41
+  ended and moved: fill 0.62 [-0.10-1.23] (n 110);  ended and not moved: fill 0.77 [0.02-1.49] (n 159)
+  MAIN (deepest) thread of each section: shift of the deepest thalweg / width 0.54 [0.10-4.19] (n 310); same thread (shift <= 0.5) 0.49; > 3 widths 0.35; fill at old main thalweg / relief 0.03 [-0.06-0.36] (n 310)
+  DoD: median dz after frame correction -0.05 mm; |dz| > 3.7 mm (LoD) in 0.223 of cells; erosion 0.097, deposition 0.125; net volume -0.71 L (bulk)
+
+INTERVAL H3 -> H4 (60 min of flow): threads 1160; continue 834 (0.72); end 326 (0.28); born in H4 240
+  continuing: lateral shift / width  0.06 [0.03-0.14] (n 834);  thalweg dz [mm] 0.98 [-0.62-3.40] (n 834);  d relief [mm] -0.19 [-2.13-0.98] (n 834)
+  ended: fill at old thalweg / relief 0.44 [-0.03-1.10] (n 326);  fraction filled >= 0.5: 0.46, >= 1: 0.29; scoured (fill < 0): 0.26
+  ended: nearest thread in next DEM / old width 2.39 [1.08-4.39] (n 326); <= 1.5 widths ("moved", PROPOSED) 0.36
+  ended and moved: fill 0.50 [0.21-1.22] (n 118);  ended and not moved: fill 0.42 [-0.06-1.05] (n 208)
+  MAIN (deepest) thread of each section: shift of the deepest thalweg / width 0.28 [0.05-4.79] (n 310); same thread (shift <= 0.5) 0.58; > 3 widths 0.31; fill at old main thalweg / relief 0.24 [0.05-0.32] (n 310)
+  DoD: median dz after frame correction 0.91 mm; |dz| > 3.1 mm (LoD) in 0.323 of cells; erosion 0.080, deposition 0.243; net volume 8.51 L (bulk)
+
+ALL INTERVALS: continuing shift / width 0.07 [0.03-0.17] (n 2360); ended fill / relief 0.38 [-0.03-0.94] (n 1011); nearest next thread / width 2.32 [0.99-4.48] (n 1011)

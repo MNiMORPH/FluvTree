@@ -1,0 +1,20 @@
+What holds the head's shallow channel? Gravel fill case as fill_through_probe.py
+(no relief), the solver's own stepping to 1 yr, then half a year more. For the
+head cell (0), at 1 yr: the supply and how the head section divides it between
+channel and floodplain; what leaves through the face below in the channel and
+over the floodplain; the exchange from channel to floodplain over the cell,
+L X (positive: to the floodplain) [all m3/s]; Shields stress of the channel and
+of the floodplain flow over the critical value; rate of change of the width
+[m/yr]. Then, over the half year after: rise of the thalweg and of the floodplain
+[m/yr], and the rise that the supply alone would give if spread over the valley
+floor of the cell.
+Run: PYTHONPATH=../../src python head_shallow_channel_probe.py
+at 1 yr, head cell: bank height 0.0410 m, width 86.67 m of 500 m, depth in channel 0.2437 m, over floodplain 0.2027 m, friction slope 0.00664
+supply 0.02528 m3/s: to the channel 0.01323, to the floodplain 0.01204 (floodplain's share 0.4764)
+leaving through the face below: channel 0.01073, floodplain 0.00000 (together 0.424 of the supply)
+section at the cell's center: channel load 0.000033, floodplain load 0.000030 m3/s
+exchange channel to floodplain over the cell, L X: +0.000003 m3/s
+Shields stress over critical: channel 0.660, floodplain 0.549
+rate of change of width: -7.17 m/yr (widening 0.000e+00, narrowing 2.844e-06 per unit coefficient)
+over the next half year: thalweg rises 1.4060 m/yr, floodplain 1.4073 m/yr; bank height then 0.0416 m
+the supply spread over the cell's valley floor would raise it 2.4499 m/yr

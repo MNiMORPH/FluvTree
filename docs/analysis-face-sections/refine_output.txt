@@ -1,0 +1,24 @@
+Grid refinement of a transient: gravel river, supply x 2, 8 steps of 250 yr, on
+cells of 1 km, 500 m and 250 m.  Three models: 'upstream cell', the evolving-channel
+solver of commit 45848f9 (sediment of a face from the cell above it alone; trapezoid
+rule in the energy equation); 'face', the solver of this tree; 'FV', the self-formed
+finite-volume solver on backward Euler.  Xi = 1, banks responding in 1e-6 yr.
+Printed: floodplain (FV: bed) elevation [m] at x = 0, 1, ..., 5 km, per model and
+cell length; then the head elevation extrapolated to zero cell length from the two
+finest grids, taking the error as proportional to the cell length, and each model's
+difference from its own extrapolation on the 1-km grid.
+this tree: git 5045a44 
+
+upstream cell   1000 m:  593.262  584.384  575.620  566.971  558.436  550.015
+upstream cell    500 m:  594.728  585.793  576.973  568.267  559.675  551.198
+upstream cell    250 m:  595.473  586.509  577.660  568.926  560.306  551.800
+         face   1000 m:  590.293  581.606  573.031  564.568  556.216  547.973
+         face    500 m:  593.122  584.285  575.562  566.952  558.456  550.072
+         face    250 m:  594.639  585.724  576.924  568.239  559.667  551.209
+           FV   1000 m:  594.300  585.358  576.531  567.819  559.222  550.739
+           FV    500 m:  595.303  586.332  577.476  568.736  560.110  551.599
+           FV    250 m:  595.808  586.822  577.952  569.197  560.557  552.032
+
+upstream cell: head extrapolated  596.218 m; on 1-km cells  -2.956 m
+         face: head extrapolated  596.156 m; on 1-km cells  -5.863 m
+           FV: head extrapolated  596.312 m; on 1-km cells  -2.012 m

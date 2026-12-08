@@ -1,0 +1,23 @@
+Prototype (no change to src): the fitted friction weight's length taken from the energy row's own
+section. The standard step passes a departure of the depth node to node with
+A = (e - (1 - psi) L s)/(e + psi L s), e = dE/dh, s = -dS/dh of the section in that row (the divided
+section: one energy with its velocity-distribution coefficient). The fitted weight makes the decay
+exact for the length X / (kappa S); the decay length of the row itself is e / s, so
+    X = kappa S max(e, 0) / s .
+In a wide Manning channel in bank s = (10/3) S / h and X = (1 - Fr^2) h: the "exact" length of
+`_fit_ratio` now. Over the banks the two part: `_fit_ratio` takes the channel's Froude number
+(1 - Fr_c^2 near 0.8 on Beaver Creek), the section's e falls to 0 and below (diag_kink.py), where the
+weight should go to 1 (A >= 0) and stays near 0.65. Here `_fit_ratio` is replaced by this X / h, its
+derivative in h by central differences (the Jacobian approximate: a prototype).
+Cases: the light Y's one 0.1-yr step and 0.1 yr in 200 steps; the lone reach's bankfull fill
+(diag_d_fill.py), 0.2 yr in 200 steps and in one.
+Run: python proto_fit_length.py
+
+Y     fit 10/3 as is     N   1 (  4 parts) dz_t 4-9 [-0.0166  0.2362 -0.0556  0.2413 -0.0577  0.3836] oe -0.1719
+Y     fit 10/3 as is     N 200 (200 parts) dz_t 4-9 [-0.0154  0.0088  0.0676  0.2247  0.2341  0.3669] oe -0.0247
+Y     fit 10/3 section X N   1 ( 10 parts) dz_t 4-9 [-0.0163 -0.0107 -0.0044  0.1517  0.3525  0.3365] oe +0.0075
+Y     fit 10/3 section X N 200 (200 parts) dz_t 4-9 [-0.0161 -0.0125 -0.0061  0.0176  0.3563  0.3885] oe +0.0219
+fill  fit 10/3 as is     N 200 (200 parts) dz_t 22-29 [ 0.281   0.1374 -0.0343  0.3909  0.2221 -0.126   0.294   0.3693] oe +0.0283
+fill  fit 10/3 as is     N   1 (  5 parts) dz_t 22-29 [0.1121 0.1101 0.1486 0.1223 0.1969 0.0661 0.1219 0.3704] oe +0.0227
+fill  fit 10/3 section X N 200 (200 parts) dz_t 22-29 [0.0245 0.049  0.0971 0.2086 0.3718 0.3859 0.3988 0.228 ] oe +0.0043
+fill  fit 10/3 section X N   1 ( 14 parts) dz_t 22-29 [ 0.1452  0.0025  0.3539 -0.0244  0.3661  0.3531  0.3549  0.1775] oe +0.0973

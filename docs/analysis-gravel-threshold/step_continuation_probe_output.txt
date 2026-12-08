@@ -1,0 +1,27 @@
+One backward-Euler step of length T through the collapse of the head channel,
+reached by continuation in the step's length. Same case as fill_through_probe.py
+(no relief, first step after the supply doubles); every cell keeps its channel.
+The step of length T is solved from the state at the start; where Newton fails
+from the starting state as its first guess, the same step is solved for a shorter
+length (T/4, T/16, ...) FROM THE SAME STARTING STATE, and each solution is the
+first guess for the next longer one, up to T. The result is the one-step
+backward-Euler solution for T, not a sum of short steps.
+Printed: the lengths solved, in order, with converged or not and iterations; the
+solves in all; then bank height and change of mean elevation of cells 0 to 3
+against the solver's own stepping (reference, many parts).
+Run: PYTHONPATH=../../src python step_continuation_probe.py 1 5 25
+
+==== T = 1 yr: reached; 11 solves (reference: 8 parts)
+   1 yr FAILED (49), 0.25 yr FAILED (15), 0.0625 yr FAILED (50), 0.0156 yr FAILED (23), 0.00391 yr ok (14), 0.0156 yr FAILED (14), 0.00977 yr ok (8), 0.0391 yr ok (44), 0.156 yr ok (5), 0.625 yr ok (4), 1 yr ok (3)
+   bank height, cells 0 to 3 [m]: reference 0.041 0.654 0.877 0.795 | one step 0.044 0.657 0.856 0.782
+   change of mean elevation [m]:   reference +1.476 -0.081 -0.091 -0.049 | one step +1.441 -0.050 -0.079 -0.048
+
+==== T = 5 yr: reached; 9 solves (reference: 13 parts)
+   5 yr FAILED (34), 1.25 yr FAILED (10), 0.312 yr FAILED (50), 0.0781 yr FAILED (50), 0.0195 yr ok (25), 0.0781 yr ok (19), 0.312 yr ok (5), 1.25 yr ok (4), 5 yr ok (8)
+   bank height, cells 0 to 3 [m]: reference 0.249 0.295 0.636 0.734 | one step 0.092 0.325 0.594 0.679
+   change of mean elevation [m]:   reference +6.413 +0.331 -0.208 -0.178 | one step +5.714 +0.643 -0.012 -0.073
+
+==== T = 25 yr: reached; 22 solves (reference: 34 parts)
+   25 yr FAILED (13), 6.25 yr FAILED (19), 1.56 yr FAILED (12), 0.391 yr FAILED (50), 0.0977 yr FAILED (50), 0.0244 yr ok (36), 0.0977 yr ok (36), 0.391 yr ok (5), 1.56 yr ok (5), 6.25 yr ok (8), 25 yr FAILED (31), 15.6 yr FAILED (17), 10.9 yr FAILED (30), 8.59 yr ok (6), 25 yr FAILED (10), 21.5 yr FAILED (27), 15 yr ok (22), 25 yr FAILED (13), 25 yr FAILED (13), 25 yr FAILED (13), 20.7 yr ok (8), 25 yr ok (9)
+   bank height, cells 0 to 3 [m]: reference 0.241 0.242 0.262 0.374 | one step 0.243 0.257 0.264 0.403
+   change of mean elevation [m]:   reference +18.253 +10.332 +3.059 +0.221 | one step +15.218 +8.412 +3.772 +1.497

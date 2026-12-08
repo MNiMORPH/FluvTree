@@ -1,0 +1,13 @@
+relief 0 path: log floor 1e-12 -> 1.1e-12               test_relief_zero_is_bit_identical_to_4143c3c                                     -> 1 failed in 9.56s | E           AssertionError: 
+load by 16 points over the whole range (before 7fdaab1) test_conveyance_and_load_rise_from_the_lowest_band_as_a_direct_mean_over_the_ban -> 1 failed, 4 warnings in 0.90s | E               AssertionError: (np.float64(-0.499), np.float64(0.0), np.float64(3.009263549820202e-09))
+face applies the flat floodplain's law                  test_the_law_face_carries_the_cells_loads_in_a_uniform_reach                     -> 2 failed in 1.39s | E           AssertionError: Qf
+face's partial in the depth dropped                     test_the_jacobian_with_relief_matches_differences                                -> 1 failed in 3.04s | E                   AssertionError: (0, 0)
+start at the rectangular depth (before add49bc)         test_the_start_with_relief_is_at_the_width_laws_balance_in_normal_flow           -> 2 failed in 0.67s | E       AssertionError: assert np.float64(0.07434862666485298) < 1e-09
+scaled ratios without relief                            test_scaled_and_plain_hydraulics_agree_with_relief                               -> 2 failed in 1.52s | E           AssertionError: 
+two-flow dg2 halved                                     test_the_two_flow_rows_with_relief_match_differences                             -> 4 failed in 0.71s | E       AssertionError: assert np.float64(0.025547447922486866) < (1e-06 * np.float64(29.85287963062427))
+two-flow geometry without relief                        test_two_flows_in_normal_flow_over_banks_with_relief_split_by_conveyance         -> 1 failed in 0.46s | E       AssertionError: assert np.float64(0.0073477339687569865) < 1e-12
+face refuses relief (before 70a23fa)                    test_a_run_with_relief_takes_its_steps_and_conserves_bed_material                -> 1 failed in 1.14s | E               NotImplementedError: _face_rule 'law' with floodplain relief
+(added by hand, the same procedure, for the test added after the table above:)
+face's partial in the depth dropped    test_the_coupled_two_flow_jacobian_with_relief_matches_differences -> 1 failed
+face's partial in the slope dropped    test_the_coupled_two_flow_jacobian_with_relief_matches_differences -> 1 failed
+dK_f of the bands halved; dg2 halved   test_the_coupled_two_flow_jacobian_with_relief_matches_differences -> 1 passed each (not what it reads)

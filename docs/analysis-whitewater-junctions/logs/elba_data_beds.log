@@ -1,0 +1,13 @@
+elba_data_beds: Q 18.64+36.5=55.14 m3/s; S 0.00321 0.00258 trunk 0.00161 (data); junction beds; N 5 M 5; start: arriving 4.3517e-03, trunk top capacity 2.7076e-03 m3/s (ratio 1.61); h trib ends 0.32 0.40, trunk top 0.63 m; b 66.0 101.3 90.0 m
+t    1 yr: ok; wall 4.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 77.84 cm/yr (sign +1) at node 0; total change max 0.778 m; H min 0.015 m
+t    2 yr: ok; wall 10.1 s; parts 6; births 0 erased 0; max |dz_t|/dt 37.57 cm/yr (sign +1) at node 0; total change max 1.154 m; H min 0.001 m
+t    3 yr: ok; wall 9.4 s; parts 3; births 0 erased 0; max |dz_t|/dt 24.99 cm/yr (sign +1) at node 0; total change max 1.404 m; H min 0.001 m
+t    4 yr: ok; wall 1.1 s; parts 2; births 0 erased 0; max |dz_t|/dt 22.38 cm/yr (sign +1) at node 4; total change max 1.623 m; H min 0.001 m
+t    5 yr: ok; wall 1.8 s; parts 2; births 0 erased 1; max |dz_t|/dt 19.34 cm/yr (sign +1) at node 0; total change max 1.817 m; H min 0.000 m
+t    6 yr: ok; wall 12.7 s; parts 3; births 0 erased 0; max |dz_t|/dt 17.08 cm/yr (sign +1) at node 1; total change max 1.979 m; H min 0.000 m
+t    7 yr: ok; wall 16.8 s; parts 3; births 0 erased 0; max |dz_t|/dt 74.29 cm/yr (sign +1) at node 11; total change max 2.139 m; H min 0.000 m
+t    8 yr: ok; wall 0.6 s; parts 1; births 0 erased 0; max |dz_t|/dt 19.47 cm/yr (sign +1) at node 12; total change max 2.299 m; H min 0.000 m
+t    9 yr: ok; wall 1.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 15.92 cm/yr (sign +1) at node 0; total change max 2.458 m; H min 0.000 m
+t   10 yr: ok; wall 0.9 s; parts 1; births 0 erased 0; max |dz_t|/dt 15.39 cm/yr (sign +1) at node 0; total change max 2.612 m; H min 0.000 m
+t   20 yr: FAILED StepStalledError: the step of 10 yr has been taken in 100 parts (max_parts) and is not done: it has come 4.616 yr (0.462 of it), the part in use is 7.63e-06 yr long, and 117 solves failed on the way. The state on the n; wall 999.0 s; parts 100; births 0 erased 0; max |dz_t|/dt 16.46 cm/yr (sign -1) at node 5; total change max 3.165 m; H min 0.000 m
+DONE

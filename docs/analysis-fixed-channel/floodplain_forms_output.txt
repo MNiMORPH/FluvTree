@@ -1,0 +1,117 @@
+
+The seven floodplain cases (F_) of tests/mixed_regime_cases.py under the
+floodplain's four forms (FLOODPLAINS: plain; rough, Manning's n 0.06 against
+the channel's 0.0303; debord; rough_debord. No relief), on nodes 1,000, 100
+and 10 m apart: the flow-only solve of the evolving-channel solver with
+`_energy_floor = 0.1`, `_friction_fit = 10/3`, `_outlet_fit = True`.
+
+Reference: tests/golden/mixed_regime_reference.npz (plain) and
+floodplain_reference.npz (the others): the method of HEC-RAS for mixed flow on
+2-m nodes with each form's section; not an outside model.
+
+Columns
+  conv   whether Newton converged from the normal depths and from 1.3 times them
+  a-b    largest difference of depth between the two answers [m]
+  max    largest |h - h_ref| / h_ref over all nodes
+  far    the same over nodes more than 500 m from every change of the case
+         and every jump of the reference (- where no node is that far)
+Run: PYTHONPATH=src:tests python docs/analysis-fixed-channel/floodplain_forms.py
+
+plain        F_uniform_mild     dx  1000 conv yy  a-b 2.0e-14  max 0.0000  far 0.0000
+plain        F_uniform_mild     dx   100 conv yy  a-b 2.6e-14  max 0.0000  far 0.0000
+plain        F_uniform_mild     dx    10 conv yy  a-b 7.4e-14  max 0.0000  far 0.0000
+plain        F_uniform_steeper  dx  1000 conv yy  a-b 1.6e-14  max 0.0000  far 0.0000
+plain        F_uniform_steeper  dx   100 conv yy  a-b 2.2e-14  max 0.0000  far 0.0000
+plain        F_uniform_steeper  dx    10 conv yy  a-b 8.2e-14  max 0.0000  far 0.0000
+plain        F_valley_narrows   dx  1000 conv yy  a-b 1.7e-10  max 0.0054  far 0.0054
+plain        F_valley_narrows   dx   100 conv yy  a-b 2.8e-11  max 0.0001  far 0.0001
+plain        F_valley_narrows   dx    10 conv yy  a-b 2.7e-11  max 0.0000  far 0.0000
+plain        F_banks_fall       dx  1000 conv yy  a-b 6.3e-11  max 0.0148  far 0.0148
+plain        F_banks_fall       dx   100 conv yy  a-b 6.7e-11  max 0.0002  far 0.0002
+plain        F_banks_fall       dx    10 conv yy  a-b 1.9e-09  max 0.0000  far 0.0000
+plain        F_backwater        dx  1000 conv yy  a-b 3.8e-13  max 0.0331  far 0.0331
+plain        F_backwater        dx   100 conv yy  a-b 7.6e-14  max 0.0007  far 0.0007
+plain        F_backwater        dx    10 conv yy  a-b 5.3e-13  max 0.0000  far 0.0000
+plain        F_break            dx  1000 conv yy  a-b 8.0e-15  max 0.2429  far 0.0287
+plain        F_break            dx   100 conv yy  a-b 6.8e-14  max 0.2826  far 0.0000
+plain        F_break            dx    10 conv yy  a-b 2.6e-11  max 0.2429  far 0.0000
+plain        F_jump             dx  1000 conv yy  a-b 8.9e-16  max 0.0019  far 0.0019
+plain        F_jump             dx   100 conv yy  a-b 3.1e-12  max 0.0193  far 0.0000
+plain        F_jump             dx    10 conv yy  a-b 4.6e-13  max 0.0660  far 0.0003
+rough        F_uniform_mild     dx  1000 conv yy  a-b 6.0e-13  max 0.0000  far 0.0000
+rough        F_uniform_mild     dx   100 conv yy  a-b 6.0e-13  max 0.0000  far 0.0000
+rough        F_uniform_mild     dx    10 conv yy  a-b 6.8e-13  max 0.0000  far 0.0000
+rough        F_uniform_steeper  dx  1000 conv yy  a-b 3.5e-12  max 0.0000  far 0.0000
+rough        F_uniform_steeper  dx   100 conv yy  a-b 3.5e-12  max 0.0000  far 0.0000
+rough        F_uniform_steeper  dx    10 conv yy  a-b 3.6e-12  max 0.0000  far 0.0000
+rough        F_valley_narrows   dx  1000 conv yy  a-b 7.1e-12  max 0.0025  far 0.0025
+rough        F_valley_narrows   dx   100 conv yy  a-b 1.8e-12  max 0.0000  far 0.0000
+rough        F_valley_narrows   dx    10 conv yy  a-b 1.9e-12  max 0.0000  far 0.0000
+rough        F_banks_fall       dx  1000 conv yy  a-b 6.6e-11  max 0.0103  far 0.0103
+rough        F_banks_fall       dx   100 conv yy  a-b 7.0e-11  max 0.0002  far 0.0002
+rough        F_banks_fall       dx    10 conv yy  a-b 7.1e-11  max 0.0000  far 0.0000
+rough        F_backwater        dx  1000 conv yy  a-b 1.1e-11  max 0.0267  far 0.0267
+rough        F_backwater        dx   100 conv yy  a-b 8.1e-11  max 0.0005  far 0.0005
+rough        F_backwater        dx    10 conv yy  a-b 2.4e-10  max 0.0000  far 0.0000
+rough        F_break            dx  1000 conv yy  a-b 3.9e-11  max 0.2564  far 0.0258
+rough        F_break            dx   100 conv yy  a-b 1.6e-10  max 0.2564  far 0.0001
+rough        F_break            dx    10 conv yy  a-b 1.4e-11  max 0.2564  far 0.0001
+rough        F_jump             dx  1000 conv yy  a-b 1.7e-14  max 0.0018  far 0.0018
+rough        F_jump             dx   100 conv yy  a-b 1.3e-12  max 0.0180  far 0.0000
+rough        F_jump             dx    10 conv yy  a-b 5.3e-11  max 0.0270  far 0.0001
+debord       F_uniform_mild     dx  1000 conv yy  a-b 1.2e-14  max 0.0000  far 0.0000
+debord       F_uniform_mild     dx   100 conv yy  a-b 1.7e-14  max 0.0000  far 0.0000
+debord       F_uniform_mild     dx    10 conv yy  a-b 9.8e-14  max 0.0000  far 0.0000
+debord       F_uniform_steeper  dx  1000 conv yy  a-b 2.2e-13  max 0.0000  far 0.0000
+debord       F_uniform_steeper  dx   100 conv yy  a-b 2.3e-13  max 0.0000  far 0.0000
+debord       F_uniform_steeper  dx    10 conv yy  a-b 2.6e-13  max 0.0000  far 0.0000
+debord       F_valley_narrows   dx  1000 conv yy  a-b 1.5e-14  max 0.0060  far 0.0060
+debord       F_valley_narrows   dx   100 conv yy  a-b 5.0e-11  max 0.0001  far 0.0001
+debord       F_valley_narrows   dx    10 conv yy  a-b 4.9e-11  max 0.0000  far 0.0000
+debord       F_banks_fall       dx  1000 conv yy  a-b 6.4e-11  max 0.0123  far 0.0123
+debord       F_banks_fall       dx   100 conv yy  a-b 6.8e-11  max 0.0002  far 0.0002
+debord       F_banks_fall       dx    10 conv yy  a-b 6.0e-09  max 0.0000  far 0.0000
+debord       F_backwater        dx  1000 conv yy  a-b 4.5e-13  max 0.0309  far 0.0309
+debord       F_backwater        dx   100 conv yy  a-b 1.7e-14  max 0.0006  far 0.0006
+debord       F_backwater        dx    10 conv yy  a-b 1.9e-13  max 0.0000  far 0.0000
+debord       F_break            dx  1000 conv yy  a-b 6.6e-15  max 0.2164  far 0.0251
+debord       F_break            dx   100 conv yy  a-b 3.9e-10  max 0.2452  far 0.0000
+debord       F_break            dx    10 conv yy  a-b 3.9e-10  max 0.2164  far 0.0000
+debord       F_jump             dx  1000 conv yy  a-b 2.1e-15  max 0.0019  far 0.0019
+debord       F_jump             dx   100 conv yy  a-b 7.4e-13  max 0.0197  far 0.0000
+debord       F_jump             dx    10 conv yy  a-b 9.8e-12  max 0.0478  far 0.0001
+rough_debord F_uniform_mild     dx  1000 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000
+rough_debord F_uniform_mild     dx   100 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000
+rough_debord F_uniform_mild     dx    10 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000
+rough_debord F_uniform_steeper  dx  1000 conv yy  a-b 2.5e-14  max 0.0000  far 0.0000
+rough_debord F_uniform_steeper  dx   100 conv yy  a-b 4.8e-10  max 0.0000  far 0.0000
+rough_debord F_uniform_steeper  dx    10 conv yy  a-b 4.8e-10  max 0.0000  far 0.0000
+rough_debord F_valley_narrows   dx  1000 conv yy  a-b 3.3e-11  max 0.0037  far 0.0037
+rough_debord F_valley_narrows   dx   100 conv yy  a-b 3.3e-11  max 0.0001  far 0.0001
+rough_debord F_valley_narrows   dx    10 conv yy  a-b 3.3e-11  max 0.0000  far 0.0000
+rough_debord F_banks_fall       dx  1000 conv yy  a-b 8.2e-11  max 0.0066  far 0.0066
+rough_debord F_banks_fall       dx   100 conv yy  a-b 9.3e-11  max 0.0003  far 0.0003
+rough_debord F_banks_fall       dx    10 conv yy  a-b 9.4e-11  max 0.0000  far 0.0000
+rough_debord F_backwater        dx  1000 conv yy  a-b 1.1e-12  max 0.0209  far 0.0209
+rough_debord F_backwater        dx   100 conv yy  a-b 3.0e-12  max 0.0004  far 0.0004
+rough_debord F_backwater        dx    10 conv yy  a-b 1.0e-11  max 0.0000  far 0.0000
+rough_debord F_break            dx  1000 conv yy  a-b 1.6e-11  max 0.1918  far 0.0156
+rough_debord F_break            dx   100 conv yy  a-b 1.7e-12  max 0.1918  far 0.0002
+rough_debord F_break            dx    10 conv yy  a-b 1.3e-11  max 0.1918  far 0.0001
+rough_debord F_jump             dx  1000 conv yy  a-b 3.0e-13  max 0.0016  far 0.0016
+rough_debord F_jump             dx   100 conv yy  a-b 3.1e-13  max 0.0168  far 0.0000
+rough_debord F_jump             dx    10 conv yy  a-b 1.3e-10  max 0.0552  far 0.0000
+
+Summary: of 7 cases, those with one answer from both starts; largest far (or max) error; largest max error
+  plain        dx  1000  one answer 7   far 0.0331   max 0.2429
+  plain        dx   100  one answer 7   far 0.0007   max 0.2826
+  plain        dx    10  one answer 7   far 0.0003   max 0.2429
+  rough        dx  1000  one answer 7   far 0.0267   max 0.2564
+  rough        dx   100  one answer 7   far 0.0005   max 0.2564
+  rough        dx    10  one answer 7   far 0.0001   max 0.2564
+  debord       dx  1000  one answer 7   far 0.0309   max 0.2164
+  debord       dx   100  one answer 7   far 0.0006   max 0.2452
+  debord       dx    10  one answer 7   far 0.0001   max 0.2164
+  rough_debord dx  1000  one answer 7   far 0.0209   max 0.1918
+  rough_debord dx   100  one answer 7   far 0.0004   max 0.1918
+  rough_debord dx    10  one answer 7   far 0.0001   max 0.1918

@@ -1,0 +1,3 @@
+wong_parker_tapered; cells 1000 m on 25000 m: 20 yr in 108 s; parts 57; failed solves 36 (5 yr: 12, 10 yr: 12, 20 yr: 36); closings 13; rescued steps 0; channels closed to solve again 0; head floodplain 149.8639 m; accepted unconverged 0
+wong_parker_tapered; cells 250 m on 25000 m: 20 yr in 109 s; parts 55; failed solves 30 (5 yr: 18, 10 yr: 21, 20 yr: 30); closings 6; rescued steps 0; channels closed to solve again 0; head floodplain 150.1679 m; accepted unconverged 0
+wong_parker_tapered; cells 100 m on 25000 m: 20 yr in 319 s; parts 107; failed solves 75 (5 yr: 31, 10 yr: 53, 20 yr: 75); closings 25; rescued steps 0; channels closed to solve again 0; head floodplain 149.8448 m; accepted unconverged 0

@@ -1,0 +1,33 @@
+Why trial states are refused in the stuck step of the sand backwater (the step
+from 3.25 yr; state from backwater_return_states.npz). Newton's iteration as the
+solver does it; per iteration: the residual; the damping taken; the smallest
+energy slope between two nodes over the starting bed slope and the node above
+that face; and, for the full Newton step and for a hundredth of it, why the
+trial state is refused if it is: a depth not positive, a bank below zero, a
+width with no value, or flow up the energy line (with the face and its slope).
+At the end: the energy line (thalweg + specific energy) [m], the water surface
+[m], the velocity head [m], the width [m] and the share of water over the
+floodplain at nodes 90 to 100 for the last iterate.
+Run: PYTHONPATH=../../src python backwater_refusal_probe.py
+
+it  residual    damping   least energy slope/S0 (below node) | the full step | a hundredth of it
+ 0  2.172e-02  5.0e-01   0.02788 (99) | allowed, residual 3.815e-02 | allowed, residual 2.150e-02
+ 1  1.276e-02  1.0e+00   0.02187 (99) | allowed, residual 6.585e-04 | allowed, residual 1.263e-02
+ 2  6.585e-04  1.0e+00   0.01542 (99) | allowed, residual 1.734e-04 | allowed, residual 6.519e-04
+ 3  1.734e-04  1.0e+00   0.01529 (99) | allowed, residual 1.867e-06 | allowed, residual 1.717e-04
+ 4  1.867e-06  1.0e+00   0.01529 (99) | allowed, residual 3.585e-10 | allowed, residual 1.848e-06
+ 5  3.585e-10  converged
+
+last iterate, nodes 90 to 100
+node  energy line  water surface  velocity head   width   phi    depth   bank
+ 90   4.04233     4.01241       0.02992       2120.5  0.249  4.864  4.165
+ 91   3.81867     3.79244       0.02624       2169.8  0.292  4.679  3.901
+ 92   3.60379     3.58138       0.02241       2230.8  0.337  4.499  3.635
+ 93   3.40442     3.38603       0.01839       2302.6  0.379  4.418  3.452
+ 94   3.24064     3.22676       0.01388       2368.3  0.392  4.807  3.699
+ 95   3.15655     3.14726       0.00929       2398.6  0.377  5.995  4.653
+ 96   3.11907     3.11242       0.00665       2407.4  0.423  6.385  4.777
+ 97   3.07275     3.06773       0.00501       2411.8  0.464  6.703  4.838
+ 98   3.05765     3.05387       0.00378       2413.9  0.503  7.038  4.886
+ 99   3.02795     3.02497       0.00297       2415.0  0.536  7.314  4.890
+100   3.02336     3.02101       0.00235       2415.6  0.566  7.629  4.909

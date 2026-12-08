@@ -1,0 +1,11 @@
+  step centers 0 a_u 1:    5 yr at   15 s: parts 11, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:   10 yr at   16 s: parts 16, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:   20 yr at   19 s: parts 26, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:   40 yr at   26 s: parts 46, closings 3, failed solves 6; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:   60 yr at   34 s: parts 67, closings 3, failed solves 7; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:   80 yr at   39 s: parts 87, closings 3, failed solves 7; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:  100 yr at   48 s: parts 108, closings 3, failed solves 8; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:  150 yr at   58 s: parts 158, closings 3, failed solves 8; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1:  300 yr at   77 s: parts 308, closings 3, failed solves 8; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.624e-42
+  step centers 0 a_u 1: 1000 yr at  136 s: parts 1008, closings 3, failed solves 8; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state 1.624e-42
+step centers 0 a_u 1, relief 0 m: 2000 yr in 178 s; parts 2008; closings 3; failed solves 8

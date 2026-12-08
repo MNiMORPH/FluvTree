@@ -1,0 +1,4 @@
+rule    parts    unconv    d thalweg      d width   under     sec
+off        10         0    0.000e+00    0.000e+00             0.6
+None       10         0    7.453e-04    5.306e-02       0     0.7
+last       10         0    7.453e-04    5.306e-02       0     0.8

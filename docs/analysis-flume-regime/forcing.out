@@ -1,0 +1,75 @@
+Forcing of run UC1_C1_SF_02 (Johannot & Recking 2026, doi:10.57745/QM4ZOO) from its 1-s log, and
+the grain size of the sediment caught at the outlet (Metadata_Msout_TransportedGSD.txt).
+
+Log columns (ESSD preprint essd-2026-197, Sect. 3.1.1): date, time, Q operated [L/s], Q measured
+(electromagnetic flowmeter) [L/s], Qs_in [g/s]; the 6th column is not named there; it looks like the
+outlet force-sensor tension [V] (Sect. 3.5: 'tension in V at 1 s'), UNVERIFIED.
+Channel discharge for SF runs = Q_in - 0.027 L/s (preprint Sect. 3.1.2, groundwater loss).
+Run: /home/awickert/anaconda3/bin/python -I forcing.py > forcing.out
+
+rows 16345, 2024-04-09 09:42:16 to 2024-04-10 16:29:34 (110838 s wall clock)
+
+FLOW SEGMENTS (operated Q > 0); between segments the flow was stopped for the dry survey
+  seg 1: 09:42:26 to 10:42:38,  60.2 min of flow (cumulative   0.0 to  60.2 min); Q_op 1.20-1.38 L/s; Q_meas median 1.286, 5th-95th pct 1.190-1.379, max 1.436 L/s; Qs_in max 0.00 g/s
+  seg 2: 14:35:05 to 15:35:16,  60.2 min of flow (cumulative  60.2 to 120.4 min); Q_op 1.40-1.58 L/s; Q_meas median 1.486, 5th-95th pct 1.390-1.580, max 1.645 L/s; Qs_in max 0.00 g/s
+  seg 3: 11:07:26 to 12:07:30,  60.1 min of flow (cumulative 120.4 to 180.5 min); Q_op 1.42-1.60 L/s; Q_meas median 1.502, 5th-95th pct 1.403-1.597, max 1.684 L/s; Qs_in max 0.00 g/s
+  seg 4: 15:26:10 to 16:26:21,  60.2 min of flow (cumulative 180.5 to 240.7 min); Q_op 1.22-1.40 L/s; Q_meas median 1.302, 5th-95th pct 1.206-1.396, max 1.471 L/s; Qs_in max 0.00 g/s
+
+OPERATED HYDROGRAPH: each step of Q_op with its flow-time span [min] and median measured Q [L/s]
+  Q_op 1.20 L/s: flow time   0.0-  5.0 min, Q_meas median 1.193 L/s
+  Q_op 1.22 L/s: flow time   5.0- 10.0 min, Q_meas median 1.213 L/s
+  Q_op 1.23 L/s: flow time  10.1- 15.1 min, Q_meas median 1.225 L/s
+  Q_op 1.25 L/s: flow time  15.1- 20.1 min, Q_meas median 1.244 L/s
+  Q_op 1.27 L/s: flow time  20.1- 25.1 min, Q_meas median 1.266 L/s
+  Q_op 1.28 L/s: flow time  25.1- 30.1 min, Q_meas median 1.275 L/s
+  Q_op 1.30 L/s: flow time  30.1- 35.1 min, Q_meas median 1.295 L/s
+  Q_op 1.32 L/s: flow time  35.1- 40.1 min, Q_meas median 1.312 L/s
+  Q_op 1.33 L/s: flow time  40.1- 45.1 min, Q_meas median 1.324 L/s
+  Q_op 1.35 L/s: flow time  45.2- 50.2 min, Q_meas median 1.344 L/s
+  Q_op 1.37 L/s: flow time  50.2- 55.2 min, Q_meas median 1.363 L/s
+  Q_op 1.38 L/s: flow time  55.2- 60.2 min, Q_meas median 1.374 L/s
+  Q_op 1.40 L/s: flow time  60.2- 65.2 min, Q_meas median 1.393 L/s
+  Q_op 1.42 L/s: flow time  65.2- 70.2 min, Q_meas median 1.413 L/s
+  Q_op 1.43 L/s: flow time  70.2- 75.2 min, Q_meas median 1.424 L/s
+  Q_op 1.45 L/s: flow time  75.3- 80.3 min, Q_meas median 1.443 L/s
+  Q_op 1.47 L/s: flow time  80.3- 85.3 min, Q_meas median 1.464 L/s
+  Q_op 1.48 L/s: flow time  85.3- 90.3 min, Q_meas median 1.474 L/s
+  Q_op 1.50 L/s: flow time  90.3- 95.3 min, Q_meas median 1.493 L/s
+  Q_op 1.52 L/s: flow time  95.3-100.3 min, Q_meas median 1.513 L/s
+  Q_op 1.53 L/s: flow time 100.3-105.3 min, Q_meas median 1.524 L/s
+  Q_op 1.55 L/s: flow time 105.4-110.4 min, Q_meas median 1.544 L/s
+  Q_op 1.57 L/s: flow time 110.4-115.4 min, Q_meas median 1.563 L/s
+  Q_op 1.58 L/s: flow time 115.4-120.4 min, Q_meas median 1.573 L/s
+  Q_op 1.60 L/s: flow time 120.4-125.3 min, Q_meas median 1.591 L/s
+  Q_op 1.58 L/s: flow time 125.3-130.3 min, Q_meas median 1.573 L/s
+  Q_op 1.57 L/s: flow time 130.3-135.3 min, Q_meas median 1.564 L/s
+  Q_op 1.55 L/s: flow time 135.3-140.3 min, Q_meas median 1.542 L/s
+  Q_op 1.53 L/s: flow time 140.4-145.4 min, Q_meas median 1.523 L/s
+  Q_op 1.52 L/s: flow time 145.4-150.4 min, Q_meas median 1.514 L/s
+  Q_op 1.50 L/s: flow time 150.4-155.4 min, Q_meas median 1.494 L/s
+  Q_op 1.48 L/s: flow time 155.4-160.4 min, Q_meas median 1.472 L/s
+  Q_op 1.47 L/s: flow time 160.4-165.4 min, Q_meas median 1.463 L/s
+  Q_op 1.45 L/s: flow time 165.4-170.4 min, Q_meas median 1.444 L/s
+  Q_op 1.43 L/s: flow time 170.5-175.5 min, Q_meas median 1.421 L/s
+  Q_op 1.42 L/s: flow time 175.5-180.5 min, Q_meas median 1.415 L/s
+  Q_op 1.40 L/s: flow time 180.5-185.5 min, Q_meas median 1.390 L/s
+  Q_op 1.38 L/s: flow time 185.5-190.5 min, Q_meas median 1.374 L/s
+  Q_op 1.37 L/s: flow time 190.5-195.5 min, Q_meas median 1.363 L/s
+  Q_op 1.35 L/s: flow time 195.6-200.6 min, Q_meas median 1.344 L/s
+  Q_op 1.33 L/s: flow time 200.6-205.6 min, Q_meas median 1.325 L/s
+  Q_op 1.32 L/s: flow time 205.6-210.6 min, Q_meas median 1.316 L/s
+  Q_op 1.30 L/s: flow time 210.6-215.6 min, Q_meas median 1.294 L/s
+  Q_op 1.28 L/s: flow time 215.6-220.6 min, Q_meas median 1.271 L/s
+  Q_op 1.27 L/s: flow time 220.6-225.6 min, Q_meas median 1.263 L/s
+  Q_op 1.25 L/s: flow time 225.7-230.7 min, Q_meas median 1.247 L/s
+  Q_op 1.23 L/s: flow time 230.7-235.7 min, Q_meas median 1.224 L/s
+  Q_op 1.22 L/s: flow time 235.7-240.7 min, Q_meas median 1.213 L/s
+
+RUN TOTALS: flow time 240.7 min; Q_meas over flow time: mean 1.392, max 1.684 L/s; time-mean channel Q (minus 0.027) 1.365 L/s; Qs_in total 0.0 g
+
+OUTLET GRAIN SIZE (sieved sample of the sediment caught at the outlet in each hour; classes are the sieve the mass was retained on: 5.6, 2.8, 2, 1.4, 1, 0.71, 0.355 mm and pan < 0.355 mm). Percentiles by log-linear interpolation of the cumulative percent finer between sieve sizes. This is TRANSPORTED sediment, not the bed surface.
+  UC1_C1_SF_02_H1: Ms out 1.16 kg; sample 227.1 g; % finer than 2.8/2/1.4/1/0.71/0.355 mm: 87 80 52 30 21 4; D16 0.59 D50 1.36 D84 2.43 mm
+  UC1_C1_SF_02_H2: Ms out 4.24 kg; sample 395.6 g; % finer than 2.8/2/1.4/1/0.71/0.355 mm: 91 85 60 39 30 8; D16 0.46 D50 1.20 D84 1.98 mm
+  UC1_C1_SF_02_H3: Ms out 3.47 kg; sample 258.3 g; % finer than 2.8/2/1.4/1/0.71/0.355 mm: 88 80 53 32 24 7; D16 0.51 D50 1.34 D84 2.35 mm
+  UC1_C1_SF_02_H4: Ms out 1.44 kg; sample 327.2 g; % finer than 2.8/2/1.4/1/0.71/0.355 mm: 82 72 45 28 22 7; D16 0.54 D50 1.50 D84 3.05 mm
+  ALL FOUR HOURS pooled by sample mass: D16 0.51 D50 1.34 D84 2.45 mm

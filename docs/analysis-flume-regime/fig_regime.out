@@ -1,0 +1,10 @@
+Froude number against transport stage of the main threads: Grenoble gravel flume (this run, four DEMs,
+each DEM's own slope, Manning-Strickler k_s 2.5 D84; per-section values from regime_main_<H>_S<S>.csv),
+against the numbers given for the Tofelde/Savi sand flume and field gravel braided rivers.
+Run: python -I fig_regime.py > fig_regime.out
+H1 S 0.0070: n 394, Fr median 0.85, Shields(hbar)/0.0495 median 0.55
+H2 S 0.0121: n 429, Fr median 1.05, Shields(hbar)/0.0495 median 0.88
+H3 S 0.0107: n 375, Fr median 1.00, Shields(hbar)/0.0495 median 0.95
+H4 S 0.0070: n 464, Fr median 0.80, Shields(hbar)/0.0495 median 0.54
+field: Fr = 1.09 / sqrt(9.81 * 0.38) = 0.56 (primary anabranch at 7.3 m3/s, FIELD-REPEAT-TOPOGRAPHY.md l. 296-298)
+all four DEMs: n 1662, Fr median 0.95 [0.81-1.03], ratio median 0.69 [0.52-0.92]

@@ -1,0 +1,13 @@
+DT = 3600.0 s, NSTEP = 10 (implicit1d); executable /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/bin/run_fm1dsre.sh
+srep_normal_flow: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 2.6684 2.0142 2.2812 1.3313 38.1088 30.1247 26.8269 24.5171 15.2779 9.3651
+srep_drawdown: dflowfm exit code 0
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 1500.0000 4.1542 2.8610 4.7493 2.7866 19.8803 16.4795 13.0501 0.8869 2.2049
+srep_backwater_overbank: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 3000.0000 9.6455 1.1272 0.6475 1.1120 1.7376 0.2785 9.1896 14.7209 12.7163
+srep_normal_flow+it1000: dflowfm exit code -11
+  steps reported 'SOFLOW No convergence' in FM1DIMP.dia: 0
+  last map t = 36010 s; largest |change| per map interval [mm]: 2.1458 6.5579 5.1045 1.7133 4.1971 4.2343 26.5675 25.8083 4.7140 9.0399

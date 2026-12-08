@@ -1,0 +1,52 @@
+Water-surface profiles over a fixed bed: D-Flow FM with FlowSolver = implicit1d (SRE)
+against D-Flow FM's default solver, FluvTree, and continuous reference integrations.
+
+Inputs:
+  <run>.json in this directory (sre_flow.py), the implicit1d runs; the run names are given
+      on the command line (default: the srep_<case>+dhtyp0cfl10 and +dhtyp0cfl100 runs).
+      The implicit1d solution never meets its own convergence criteria here (REPORT.md Q1),
+      and the level wanders from step to step, so the SRE profile used is the MEAN over the
+      last NLAST maps, and its spread is reported: band = max over nodes of
+      (max - min over those maps).
+  ../analysis-delft-benchmark/delft_<case>.json   default D-Flow FM solver, nodes every 100 m,
+      last map of 30 days (the flow benchmark's stored result)
+  sre_fm_pernode_<case>.json (if present)        default solver on the per-node geometry used
+      for implicit1d (sre_flow.py), a control of that input change
+  ../analysis-delft-benchmark/case_<case>_m<m>.json  FluvTree, divided channel with Coriolis
+      alpha, cells of 2 km (m = 1) and 500 m (m = 4)
+  continuous references (backwater_overbank only), from ../analysis-delft-overbank/independent_gvf.py
+      (imported read-only; no FluvTree or D-Flow FM code): EA = energy equation with alpha, sharp
+      bank (FluvTree converged); M1 = momentum (= energy) with coefficient 1 on D-Flow FM's bank
+      step eps = 0.001 m; MB = momentum with the Boussinesq beta on eps = 0.001 m (beta =
+      A sum(K_i^2 / A_i) / K^2, the same expression as SRE's alpha_B, FLBOCH.f90:764-776).
+Comparison method, as ../analysis-delft-benchmark/compare.py: at FluvTree's cell centers
+(x = 0 to 200 km; 101 points for 2-km cells, 404 for 500-m cells; the D-Flow FM profiles are
+interpolated linearly in x to them); D-Flow FM against D-Flow FM and against the continuous
+references at the D-Flow FM nodes with x <= 200 km (2001 nodes), as ../analysis-delft-overbank/
+compare_variants.py.
+Columns:
+  case   : flow case (normal 0, drawdown -1.5 m, backwater_overbank +3.0 m at base level)
+  A - B  : profiles differenced. S = implicit1d (mean of last NLAST maps), D = default D-Flow FM
+           (benchmark), Dp = default D-Flow FM on the per-node geometry, FT = FluvTree
+           (2 km) or (500 m), EA, M1, MB as above
+  n      : number of comparison points
+  max|d| : largest |A - B| [m];  at x [km];  d(181.5): signed A - B at x = 181.5 km [m] (linear
+           interpolation); med|d| : median |A - B| [m]
+Run: python compare_sre_flow.py [run ...]
+
+NLAST = 20
+              case                      A - B     n   max|d|    at x  d(181.5)   med|d|
+-- sre_backwater_overbank+dhtyp0cfl10: 41 maps, last t = 144010 s; band over the last 20 maps: max 0.0012 m at 25.2 km, median 0.0001 m
+backwater_overbank                      S - D  2001   0.0064  181.50   -0.0064   0.0004
+backwater_overbank              S - FT (2 km)   101   0.0085  182.00    0.0082   0.0003
+backwater_overbank              D - FT (2 km)   101   0.0149  182.00    0.0145   0.0000
+backwater_overbank             S - FT (500 m)   404   0.0057  181.00    0.0057   0.0004
+backwater_overbank             D - FT (500 m)   404   0.0121  181.50    0.0121   0.0000
+backwater_overbank                     S - EA  2001   0.0056  180.80    0.0055   0.0004
+backwater_overbank                     D - EA  2001   0.0119  181.20    0.0119   0.0000
+backwater_overbank                     S - M1  2001   0.0049  163.70   -0.0037   0.0004
+backwater_overbank                     D - M1  2001   0.0028  179.30    0.0027   0.0000
+backwater_overbank                     S - MB  2001   0.0004   71.70    0.0001   0.0003
+backwater_overbank                     D - MB  2001   0.0065  181.50    0.0065   0.0000
+backwater_overbank                    MB - M1  2001   0.0046  163.80   -0.0038   0.0000
+backwater_overbank                    MB - EA  2001   0.0055  180.90    0.0054   0.0000

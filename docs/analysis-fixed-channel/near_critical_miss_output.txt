@@ -1,0 +1,44 @@
+Why the backwater at Froude 0.95 on 10-m nodes is off under the fading.
+
+Case L_Fr0.95_high (uniform bed, normal flow at Froude 0.95, water level at
+base level 1.5 times the normal depth), nodes 10 m apart, fitted friction
+weight (kappa 10/3), second-order outlet reach. Three flow-only solves: no
+fading; the fading (m 10, F_T 1); that fading ending at the cell's limit.
+Reference depths: tests/golden/mixed_regime_reference.npz.
+
+Columns of the first table
+  error        largest |h - h_ref| / h_ref over all nodes
+  at [m]       distance above base level of that node
+  length [m]   distance above base level at which the depth's excess over
+               the normal depth has fallen to 1/e of its excess at the node
+               nearest base level
+Second table: the seven nodes nearest base level. Depths [m]; Fr and sigma
+are those of the reference depth, Fr = 0.95 (h_n / h)^1.5, sigma = 1 - Fr^10.
+Third table, at the normal flow of the case (F = Fr^2 = 0.9025), from the
+formulas of docs/NOTE-velocity-head-fade.md for a rectangular section in bank:
+  sigma        share of the velocity head kept, 1 - (F / Psi)^(m/2), F_T = 1
+  dE/dh        1 - F + (3k - 1)/2 F^k / Psi^(m/2), k = m/2 + 1 (Psi held fixed)
+  e h/(k S)    decay length of a departure from normal depth that the
+               linearized step gives, with kappa = 10/3 [m]
+Run: PYTHONPATH=src:tests python docs/analysis-fixed-channel/near_critical_miss.py
+
+form                    converged      error   at [m]  length [m]
+no fading                    True     0.0109       20          20
+fading (10, 1)               True     0.0829       30          30
+fading to the limit          True     0.0789       30          30
+reference                                                      20
+
+   x [m] reference no fading    fading  to limit     Fr  sigma
+      10    0.6218    0.6235    0.6256    0.6255  0.651  0.986
+      20    0.5259    0.5316    0.5530    0.5521  0.837  0.830
+      30    0.4837    0.4790    0.5238    0.5218  0.949  0.405
+      40    0.4835    0.4856    0.5112    0.5088  0.950  0.401
+      50    0.4835    0.4826    0.5040    0.5015  0.950  0.401
+      60    0.4835    0.4839    0.4994    0.4969  0.950  0.401
+      70    0.4835    0.4833    0.4961    0.4937  0.950  0.401
+
+normal depth 0.4835 m, bed slope 0.010326, r 0.7119, Psi(r) 1.0419
+form                      sigma    dE/dh  e h/(k S)
+no fading                1.0000   0.0975          1
+fading (10, 1)           0.4013   4.6906         66
+fading to the limit      0.5123   3.8386         54

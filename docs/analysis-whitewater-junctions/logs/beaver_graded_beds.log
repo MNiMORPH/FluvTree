@@ -1,0 +1,14 @@
+beaver_graded_beds: Q 93.63+5.93=99.56 m3/s; S 0.00088 0.00238 trunk 0.00096 (graded); junction beds; N 5 M 5; start: arriving 3.1549e-03, trunk top capacity 3.1503e-03 m3/s (ratio 1.00); h trib ends 1.13 0.43, trunk top 1.04 m; b 76.8 15.0 90.4 m
+t    1 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 1.78 cm/yr (sign -1) at node 8; total change max 0.018 m; H min 0.419 m
+t    2 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 1.96 cm/yr (sign +1) at node 9; total change max 0.027 m; H min 0.399 m
+t    3 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 1.38 cm/yr (sign +1) at node 9; total change max 0.041 m; H min 0.384 m
+t    4 yr: ok; wall 13.8 s; parts 5; births 0 erased 0; max |dz_t|/dt 5.02 cm/yr (sign +1) at node 5; total change max 0.050 m; H min 0.377 m
+t    5 yr: ok; wall 18.9 s; parts 9; births 0 erased 0; max |dz_t|/dt 89.76 cm/yr (sign -1) at node 6; total change max 0.903 m; H min 0.002 m
+t    6 yr: ok; wall 0.3 s; parts 2; births 0 erased 0; max |dz_t|/dt 34.49 cm/yr (sign +1) at node 5; total change max 1.056 m; H min 0.012 m
+t    7 yr: ok; wall 1.2 s; parts 1; births 0 erased 1; max |dz_t|/dt 40.76 cm/yr (sign +1) at node 5; total change max 1.463 m; H min 0.000 m
+t    8 yr: ok; wall 17.7 s; parts 3; births 1 erased 0; max |dz_t|/dt 195.52 cm/yr (sign +1) at node 6; total change max 1.454 m; H min 0.003 m
+t    9 yr: ok; wall 0.2 s; parts 1; births 0 erased 0; max |dz_t|/dt 19.14 cm/yr (sign +1) at node 5; total change max 1.646 m; H min 0.000 m
+t   10 yr: ok; wall 129.4 s; parts 14; births 1 erased 2; max |dz_t|/dt 108.44 cm/yr (sign +1) at node 7; total change max 1.153 m; H min 0.000 m
+t   20 yr: ok; wall 408.7 s; parts 49; births 3 erased 4; max |dz_t|/dt 13.30 cm/yr (sign +1) at node 8; total change max 2.450 m; H min 0.000 m
+t   30 yr: FAILED RuntimeError: the evolving-channel solver does not converge at any length of step down to 10.9 s, and the flow is supercritical in 1 cells (first: 8). The energy equation is solved from downstream, for subcritical ; wall 533.7 s; parts 35; births 8 erased 6; max |dz_t|/dt 8.52 cm/yr (sign -1) at node 7; total change max 2.536 m; H min 0.000 m
+DONE

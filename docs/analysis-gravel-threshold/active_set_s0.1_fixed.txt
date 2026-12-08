@@ -1,0 +1,13 @@
+Forecast the closing of a channel and switch its state between steps, not inside
+solver: git 37a0079 (working tree); floodplain relief 0.1 m; state of each cell fixed through a solve
+  t 1.00 yr at 0 s: 1 steps, 0 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 7.9 m, bank 0.395 m; narrowest 7.90 m
+  t 2.00 yr at 13 s: 10 steps, 9 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 4.1 m, bank 0.332 m; narrowest 4.09 m
+  t 5.42 yr at 53 s: 35 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 5.7 m, bank 0.381 m; narrowest 5.71 m
+  t 10.42 yr at 53 s: 40 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 13.1 m, bank 0.359 m; narrowest 13.12 m
+  t 20.42 yr at 54 s: 50 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 53.6 m, bank 0.374 m; narrowest 35.74 m
+  t 50.42 yr at 57 s: 80 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 96.1 m, bank 0.543 m; narrowest 36.96 m
+  t 100.42 yr at 61 s: 130 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 93.1 m, bank 0.563 m; narrowest 66.06 m
+  t 200.42 yr at 68 s: 230 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 92.0 m, bank 0.558 m; narrowest 86.12 m
+  t 500.42 yr at 81 s: 530 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 93.4 m, bank 0.565 m; narrowest 89.29 m
+  t 1000.42 yr at 103 s: 1030 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state; cells closed 0; head width 94.3 m, bank 0.571 m; narrowest 89.42 m
+reached the end at 2000.000 yr after 2030 steps, 32 failed solves, 0 steps retaken to an event, 0 switches of state, 146 s; head: width 95.0 m, bank height 0.575 m; narrowest channel 89.51 m

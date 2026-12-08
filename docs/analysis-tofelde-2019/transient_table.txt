@@ -1,0 +1,26 @@
+Run IQs,in_DQs,in, Tofelde et al. (2019). Qs,in doubled 1.3 -> 2.6 mL/s at 240 min, Qw = 95 mL/s.
+Slope, inlet and outlet heights, Qs,out: MEASURED (supplement table), 10-min samples.
+Width: READ FROM FIG. 6e (wetted width, mean of 1200 cross sections), 10-min bin means.
+BEFORE window (180, 240) min, LATE window (420, 480) min (my choice). Mean, 1 s.d. of samples, n.
+
+quantity                                       BEFORE               LATE LATE/BEFORE
+slope S [m/m]                         0.070 (0.001, 6)    0.077 (0.001, 6)       1.103
+inlet bed height [cm]                30.267 (0.437, 6)   33.017 (0.160, 6)       1.091
+outlet bed height [cm]                2.300 (0.245, 6)    2.183 (0.214, 6)       0.949
+Qs,out [mL/s]                         6.433 (2.676, 6)    3.750 (1.244, 6)       0.583
+wetted width (Fig. 6e) [cm]          26.767 (2.688, 6)   48.067 (7.350, 6)       1.796
+
+Single samples at the switch (supplement): t=240: inlet 30.0 cm, outlet 2.0 cm, S 0.0700;
+   t=480: inlet 33.0 cm, outlet 2.0 cm, S 0.0775;  ratio S(480)/S(240) = 1.107; inlet rise 3.0 cm
+Width peak (10-min bins, 240-480 min): 58.8 cm at t = 415 min (read from figure)
+Width drops > 10 cm between consecutive 10-min bins (any time), t_mid of the later bin:
+   185 min (-17.2 cm), 425 min (-17.7 cm), 485 min (-27.1 cm)
+
+Half-response time after 240 min (first 10-min sample past half of BEFORE->LATE change):
+   slope: 40 min (from S(240) to LATE mean)
+   inlet bed height: 40 min (from z(240) to LATE mean)
+   wetted width: 35 min (from BEFORE mean to LATE mean; bin t_mid)
+
+GRLP ratios for Qs x2 at constant Qw (as stated by AW: Qs ~ Q S ; b ~ Q S^(7/6)):
+   S2/S1 = 2.000 ; b2/b1 = 2^(7/6) = 2.245
+   b ratio GRLP would give for the OBSERVED slope ratio 1.103: 1.103^(7/6) = 1.121

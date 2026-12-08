@@ -1,0 +1,11 @@
+beaver_data_beds: Q 93.63+5.93=99.56 m3/s; S 0.00088 0.00238 trunk 0.00053 (data); junction beds; N 5 M 5; start: arriving 3.1549e-03, trunk top capacity 1.9021e-03 m3/s (ratio 1.66); h trib ends 1.13 0.43, trunk top 1.87 m; b 76.8 15.0 45.6 m
+t    1 yr: ok; wall 4.1 s; parts 1; births 0 erased 0; max |dz_t|/dt 110.90 cm/yr (sign +1) at node 0; total change max 1.109 m; H min 0.015 m
+t    2 yr: ok; wall 0.9 s; parts 1; births 0 erased 0; max |dz_t|/dt 76.53 cm/yr (sign +1) at node 10; total change max 1.572 m; H min 0.001 m
+t    3 yr: ok; wall 15.1 s; parts 6; births 0 erased 0; max |dz_t|/dt 58.29 cm/yr (sign +1) at node 12; total change max 2.018 m; H min 0.000 m
+t    4 yr: ok; wall 9.1 s; parts 5; births 0 erased 0; max |dz_t|/dt 59.25 cm/yr (sign +1) at node 7; total change max 2.205 m; H min 0.001 m
+t    5 yr: ok; wall 0.3 s; parts 2; births 0 erased 0; max |dz_t|/dt 14.74 cm/yr (sign +1) at node 5; total change max 2.294 m; H min 0.000 m
+t    6 yr: ok; wall 0.2 s; parts 1; births 0 erased 1; max |dz_t|/dt 14.47 cm/yr (sign +1) at node 5; total change max 2.340 m; H min 0.000 m
+t    7 yr: ok; wall 5.5 s; parts 2; births 0 erased 0; max |dz_t|/dt 13.04 cm/yr (sign +1) at node 6; total change max 2.359 m; H min 0.000 m
+t    8 yr: ok; wall 150.3 s; parts 13; births 0 erased 0; max |dz_t|/dt 90.00 cm/yr (sign -1) at node 10; total change max 2.142 m; H min 0.000 m
+t    9 yr: FAILED RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.88 s, and the flow is supercritical in 1 cells (first: 6). The energy equation is solved from downstream, for subcritical ; wall 550.9 s; parts 38; births 1 erased 0; max |dz_t|/dt 171.37 cm/yr (sign -1) at node 0; total change max 1.843 m; H min 0.001 m
+DONE

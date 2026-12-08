@@ -1,0 +1,633 @@
+"""
+Finite-volume solver for the Exner balance, on the shared network.
+
+Each node is a cell that stores sediment; each face between neighboring cells
+carries one sediment flux; a cell changes by what crosses its faces,
+
+    d V_i / dt = sum(Q_s in) - sum(Q_s out) + source_i .
+
+This is the conservative (flux) form of the same sediment balance that
+:class:`~fluvtree.solvers.diffusion.DiffusionSolver` solves by finite differences
+after substituting and expanding the power law ``Q_s = k_Qs I Q S**p``. Keeping the
+flux explicit is what lets it take *any* closure, and any mix of self-formed and
+wall-bound faces: whatever leaves one cell enters the next, so sediment is conserved
+whatever the flux law is.
+
+**Channel width against valley width.** On every face the channel width is the
+width the closure would form on its own, limited to the valley width ``B`` (or a width
+imposed from outside), and the flux is that of the regime this puts the channel in:
+the closure's self-formed law, or its fixed-width law at ``b`` where the channel is
+wall-bound or its width imposed. The rule is the closures' own
+(``TransportClosure.width_and_flux_in_valley``, the width from ``fluvtree.width``),
+the same one that :class:`~fluvtree.solvers.diffusion.DiffusionSolver` uses in its
+width modes. With ``valley_confined=True`` (the default) a channel that would outgrow
+its valley becomes wall-bound.
+
+**One nonlinear method.** The residual of a cell is its sediment imbalance over the
+step. Newton iteration drives it to zero: each face flux is linearized by its
+tangent, ``F + (dF/dS)(S - S*)``, which couples the same two cells as the flux
+itself, and the update is damped (shortened) whenever the full step would not reduce
+the imbalance. Every nonlinearity -- the slope exponent, the switch between
+self-formed and wall-bound, a transport threshold -- enters through the flux
+function and its slope derivative, which is taken numerically from the closure's own
+flux so that the closure needs no extra method.
+
+No sediment moves up an adverse bed slope: normal flow has no solution there, so
+such a face carries nothing and a pool behind a sill traps sediment and fills.
+
+Time integration is second-order BDF2 on the stored volume (self-started with one
+first-order step), as in ``DiffusionSolver``. See docs/DESIGN-general-width.md.
+"""
+
+import warnings
+
+import numpy as np
+from scipy import sparse
+from scipy.sparse.linalg import spsolve
+
+from fluvtree.solvers.base import LongProfileSolver
+
+#: optional segment field: a channel width imposed from outside, whatever the
+#: cause [m] (nan = none)
+IMPOSED_WIDTH_FIELD = "b_engineered"
+
+
+class FiniteVolumeSolver(LongProfileSolver):
+    """
+    Implicit finite-volume solver of the Exner balance on a :class:`RiverNetwork`.
+
+    Parameters
+    ----------
+    network, closure, intermittency, sinuosity, geometry
+        As for :class:`~fluvtree.solvers.base.LongProfileSolver`. The closure must
+        supply ``sediment_discharge_fixed_width`` (and ``channel_width`` if it is
+        ``self_formed``) when ``valley_confined`` is true or a width is imposed.
+        The optional segment field ``b_engineered`` imposes a channel width.
+    valley_confined : bool, optional
+        ``True`` (default): the channel honors its valley width. ``False``: the
+        self-formed width is used unlimited (the GRLP and SRLP behavior).
+    hydraulics : GraduallyVariedFlow, optional
+        ``None`` (default): normal flow, the friction slope equal to the bed slope.
+        A :class:`~fluvtree.hydraulics.GraduallyVariedFlow`: backwater; the
+        water-surface profile is recomputed on every iterate of the bed, and the
+        closure is given the friction slope. The segment fields ``h`` (flow depth)
+        and ``water_surface`` are then written to the network as well.
+
+    After each :meth:`evolve` the segment fields ``b`` (channel width) and
+    ``wall_bound`` are written to the network, each node carrying the value on its
+    downstream face.
+    """
+
+    def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
+                 geometry=None, valley_confined=True, hydraulics=None):
+        super().__init__(network, closure, intermittency, sinuosity, geometry)
+        self.valley_confined = bool(valley_confined)
+        self._build_faces()
+        self.hydraulics = hydraulics
+        if hydraulics is not None:
+            hydraulics.bind(self)
+
+    # ------------------------------------------------------------------ #
+    # One-time setup
+    # ------------------------------------------------------------------ #
+
+    def _build_faces(self):
+        """Index every face: its upstream and downstream global nodes (``-1`` at
+        a head or the outlet), discharge, length, and the two nodes whose valley
+        widths it averages; and each cell's length. Built at construction, and
+        again before a step where the discharge, the valley width, a head's
+        boundary or the position of base level has changed."""
+        starts, lengths = self._starts, self._lengths
+        up_n, dn_n, Qf, dxf, wa, wb = [], [], [], [], [], []
+
+        junction = []                 # faces from a tributary into a confluence
+
+        def face(u, d, Q, dx, a, b, at_junction=False):
+            up_n.append(u); dn_n.append(d); Qf.append(Q); dxf.append(dx)
+            wa.append(a); wb.append(b); junction.append(at_junction)
+
+        head_of = {}                  # head face -> its segment
+        for si in range(len(self._segs)):
+            g0, L = starts[si], lengths[si]
+            x, Q = self.x[si], self.Q[si]
+            for i in range(L - 1):
+                face(g0 + i, g0 + i + 1, 0.5 * (Q[i] + Q[i + 1]),
+                     x[i + 1] - x[i], g0 + i, g0 + i + 1)
+            ups = self._up[si]
+            if not ups:                                   # channel head: supply
+                head_of[len(up_n)] = si
+                face(-1, g0, Q[0], x[1] - x[0], g0, g0)
+            for j in ups:                                 # links into this segment
+                gj = starts[j] + lengths[j] - 1
+                gap = x[0] - self.x[j][-1]
+                if len(ups) > 1:                          # confluence: trib values
+                    face(gj, g0, self.Q[j][-1], gap, gj, gj, at_junction=True)
+                else:
+                    face(gj, g0, 0.5 * (self.Q[j][-1] + Q[0]), gap, gj, g0)
+            if self._segment_below[si] is None:           # outlet: base level
+                x_down = self.x_bl if self.x_bl is not None else 2 * x[-1] - x[-2]
+                face(g0 + L - 1, -1, Q[-1], x_down - x[-1], g0 + L - 1,
+                     g0 + L - 1)
+
+        self._fu = np.array(up_n); self._fd = np.array(dn_n)
+        self._fQ = np.abs(np.array(Qf, float)); self._fdx = np.array(dxf, float)
+        self._fwa = np.array(wa); self._fwb = np.array(wb)
+        self._fjunction = np.array(junction)
+        # a face with no water (a switched-off branch) carries no sediment
+        self._wet = self._fQ > 0
+        self._Q_safe = np.where(self._wet, self._fQ, 1.0)
+        self._head = self._fu < 0
+        self._outlet = self._fd < 0
+        self._inner = ~self._head & ~self._outlet
+        self._head_of = head_of
+
+        # Cell length: half the distance to each neighbor (the ghost spacing at a
+        # head, the base-level distance at the outlet). A cell below a confluence
+        # is fed by several tributaries of different width; GRLP's land area there
+        # is sum(half gap x tributary end width) + half first cell x own width,
+        # and dividing by the cell's own width expresses it as a length.
+        B_flat = np.concatenate(self.B)
+        half = 0.5 * self._fdx
+        Lcell = np.zeros(self._n)
+        np.add.at(Lcell, self._fd[~self._outlet], half[~self._outlet])
+        np.add.at(Lcell, self._fu[~self._head], half[~self._head])
+        for si in range(len(self._segs)):
+            ups = self._up[si]
+            if len(ups) > 1:
+                g0 = starts[si]
+                above = sum(0.5 * (self.x[si][0] - self.x[j][-1]) * self.B[j][-1]
+                            for j in ups)
+                below = 0.5 * (self.x[si][1] - self.x[si][0]) * self.B[si][0]
+                Lcell[g0] = (above + below) / B_flat[g0]
+        self._Lcell = Lcell
+
+        # the downstream face of every node (each node has exactly one)
+        self._face_below = np.empty(self._n, dtype=int)
+        self._face_below[self._fu[~self._head]] = np.nonzero(~self._head)[0]
+
+        # an imposed channel width per face (nan = none), averaged like B
+        imposed = None
+        for si, s in enumerate(self._segs):
+            try:
+                bi = np.asarray(self.network.get_segment_field(
+                    s, IMPOSED_WIDTH_FIELD), float)
+            except KeyError:
+                continue
+            if imposed is None:
+                imposed = np.full(self._n, np.nan)
+            imposed[starts[si]:starts[si] + lengths[si]] = bi
+        self._imposed_node = imposed
+        self._imposed = (None if imposed is None
+                         else 0.5 * (imposed[self._fwa] + imposed[self._fwb]))
+
+    # ------------------------------------------------------------------ #
+    # The flux on a face
+    # ------------------------------------------------------------------ #
+
+    def _width_and_flux(self, Q, S, B_valley, imposed):
+        """Channel width, wall-bound flag and sediment flux at channel slope ``S``
+        (``S > 0``): the closures' valley-wall rule
+        (``TransportClosure.width_and_flux_in_valley``)."""
+        c = self.closure
+        if not self.valley_confined and imposed is None:
+            # the self-formed channel everywhere: the closure's own power law
+            b = c.channel_width(Q, S) if _proposes(c) else None
+            return b, np.zeros(np.shape(S), dtype=bool), \
+                c.sediment_discharge(Q, S, self.intermittency)
+        return c.width_and_flux_in_valley(Q, S, B_valley, self.intermittency, imposed,
+                                          self.valley_confined)
+
+    def _face_flux(self, S, B_valley):
+        """Sediment flux on every face at channel slope ``S`` (signed); zero up an
+        adverse slope. Head faces are not meaningful here (they carry the supply)."""
+        ok = (S > 0) & self._wet
+        S_safe = np.where(ok, S, 1.0)
+        _, _, F = self._width_and_flux(self._Q_safe, S_safe, B_valley, self._imposed)
+        return np.where(ok, F, 0.0)
+
+    def _slopes(self, z):
+        """The slope that drives the flow, and the valley width, on every face (head
+        faces: nan slope). Normal flow: the channel bed slope. With ``hydraulics``:
+        the friction slope of the water-surface profile over the bed ``z``."""
+        Bnode = np.asarray(self.geometry.valley_width(z), float) + np.zeros(self._n)
+        Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+        if self.hydraulics is not None:      # the friction slope of the section
+            S_f = self.hydraulics.solve(z, Bnode)[1]["S_f"]      # above each face
+            return np.where(self._head, np.nan, S_f[np.maximum(self._fu, 0)]), Bv
+        zu = np.where(self._head, np.nan, z[np.maximum(self._fu, 0)])
+        zd = np.where(self._outlet, self.z_bl, z[np.maximum(self._fd, 0)])
+        return (zu - zd) / (self._fdx * self.sinuosity), Bv
+
+    def _head_supply(self, Bv):
+        """Sediment supply through each head face: the head's supply ``Q_s_0``,
+        else the closure's flux at the head slope ``S0`` (:meth:`_supply_at_slope`)."""
+        F = np.zeros(len(self._fu))
+        for f, si in self._head_of.items():
+            if self._Q_s_0_head[si] is not None:
+                F[f] = self._Q_s_0_head[si]
+            else:
+                S0 = self._S0_field[si]
+                if S0 is None:
+                    raise ValueError("a channel head needs S0 or Q_s_0")
+                F[f] = self._supply_at_slope(f, S0, Bv)
+        return F
+
+    def _take_reach(self):
+        """Before a step: base level, the discharge, the valley width and the
+        heads as they stand on the network, and the faces built again where
+        any of them has changed."""
+        moved = self._read_base_level()         # base level along the river
+        if self._read_reach() or moved:         # discharge, valley width, heads
+            self._build_faces()
+            if self.hydraulics is not None:
+                self.hydraulics.bind_geometry()
+
+    def _head_valley_width(self):
+        """Valley width at every face, as the head supply is taken at it [m]."""
+        return self._slopes(np.concatenate(self._pull_z()))[1]
+
+    def _supply_at_head_slope(self, si, S0):
+        f = next(f for f, sj in self._head_of.items() if sj == si)
+        return self._supply_at_slope(f, S0, self._head_valley_width())
+
+    def _supply_at_slope(self, f, S0, Bv):
+        """Sediment flux through head face ``f`` at the head slope ``S0``: the
+        closure's, in normal flow at the head's discharge and valley width
+        ``Bv[f]``; zero where the head has no discharge or no slope."""
+        if not self._wet[f] or S0 == 0:
+            return 0.0
+        imposed = None if self._imposed is None else self._imposed[f:f + 1]
+        return float(self._width_and_flux(
+            self._fQ[f:f + 1], np.array([S0 / self.sinuosity]),
+            Bv[f:f + 1], imposed)[2][0])
+
+    # ------------------------------------------------------------------ #
+    # Residual and Jacobian
+    # ------------------------------------------------------------------ #
+
+    def _fluxes(self, z, derivative=False):
+        """Flux on every face at bed ``z`` and, on request, its derivative with
+        respect to channel slope (forward difference of the closure's own flux)."""
+        if self.hydraulics is not None and not derivative:
+            Bnode = self._valley_width(z)
+            Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+            return self._capacity_flux(self.hydraulics.solve(z, Bnode)[1], Bv)
+        S, Bv = self._slopes(z)
+        S = np.where(self._head, 0.0, S)
+        F = np.where(self._head, self._head_supply(Bv), self._face_flux(S, Bv))
+        if not derivative:
+            return F
+        dS = 1e-7 * np.abs(S)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            dFdS = np.where(dS > 0, (self._face_flux(S + dS, Bv) - F) / dS, 0.0)
+        return F, np.where(self._head, 0.0, dFdS)
+
+    def _net_outflow(self, F):
+        """Per cell: flux out through its downstream face minus flux in."""
+        out = np.zeros(self._n)
+        np.add.at(out, self._fu[~self._head], F[~self._head])
+        np.subtract.at(out, self._fd[~self._outlet], F[~self._outlet])
+        return out
+
+    def _stored_volume(self, z):
+        """Sediment volume stored in every cell [m^3]."""
+        return self._Lcell * self.geometry.storage_volume(z)
+
+    def _residual(self, z, a, Vhist, dt, src):
+        """Sediment imbalance of every cell over the step [m^3/s]: zero when the
+        change in stored volume equals what crossed the faces plus the source."""
+        return ((a * self._stored_volume(z) - Vhist) / dt
+                + self._net_outflow(self._fluxes(z)) - src(z))
+
+    def _jacobian(self, z, a, dt):
+        Jstore = self._Lcell * self.geometry.storage_jacobian(z)
+        _, dFdS = self._fluxes(z, derivative=True)
+        g = dFdS / (self._fdx * self.sinuosity)          # dF/dz_u = -dF/dz_d
+        fu, fd = self._fu, self._fd
+        inner, out = self._inner, self._outlet
+        nodes = np.arange(self._n)
+        rows = np.concatenate([nodes, fu[inner], fu[inner], fd[inner], fd[inner],
+                               fu[out]])
+        cols = np.concatenate([nodes, fu[inner], fd[inner], fu[inner], fd[inner],
+                               fu[out]])
+        vals = np.concatenate([a * Jstore / dt, g[inner], -g[inner], -g[inner],
+                               g[inner], g[out]])
+        return sparse.csr_matrix((vals, (rows, cols)), shape=(self._n, self._n)), \
+            Jstore
+
+    # ------------------------------------------------------------------ #
+    # Time stepping
+    # ------------------------------------------------------------------ #
+
+    #: step-size control: cells that the wall-bound transition may cross in one
+    #: step, the most a step may grow over the one before it, and how many times a
+    #: step that does not converge is halved before it is accepted with a warning
+    transition_cells_per_step = 1
+    max_step_growth = 1.1
+    max_step_halvings = 12
+
+    def evolve(self, nt, dt, tol=1e-6, max_iter=50, source_rate=None,
+               dynamic_source=None, step_control=True):
+        """
+        Advance ``nt`` steps of ``dt`` [s], writing ``z``, ``b`` and ``wall_bound``
+        back to the network.
+
+        Each step is solved by damped Newton iteration to a sediment imbalance below
+        ``tol``, expressed as the bed-elevation change it would cause in the cell
+        [m]; a warning is issued if ``max_iter`` iterations do not reach it. The
+        imbalance cannot be driven below rounding error on the fluxes, which is
+        about ``1e-13`` of the sediment a cell passes on in one step (expressed as
+        bed elevation), so a very small ``tol`` with a long step is unreachable.
+
+        **Step-size control** (``step_control=True``, the default). Each ``dt`` may
+        be covered in several shorter steps; the time advanced is always ``dt``.
+
+        - With ``hydraulics``, the length of a step is chosen ahead from one trial
+          linear solve: where a channel meets its valley walls, that place moves as
+          the bed evolves, and the iteration converges well only if it crosses about
+          one grid cell in a step. The trial solve shows how many cells it would
+          cross, and the step is shortened in proportion.
+        - A step that does not converge is retaken at half its length.
+        - A step grows by at most 10 % over the one before it.
+
+        ``step_control=False`` takes exactly one step per ``dt``. ``last_substeps``
+        holds the number of steps taken for the last ``dt``.
+
+        ``source_rate`` and ``dynamic_source`` are as in
+        :meth:`fluvtree.solvers.diffusion.DiffusionSolver.evolve`: a static
+        per-segment rate [m/s] (scalar or list), and a callable ``dynamic_source(Z)``
+        re-evaluated on every iterate.
+        """
+        self._take_reach()
+        self._name_unused_sources()
+        static = np.concatenate([np.zeros(L) + r for L, r in zip(
+            self._lengths, self._static_source_rate(source_rate))])
+
+        def src(z):
+            """Source as a volume rate per cell [m^3/s]."""
+            rate = static
+            if dynamic_source is not None:
+                rate = rate + np.concatenate(dynamic_source(self._split(z)))
+            return rate * self._Lcell * self.geometry.storage_jacobian(z)
+
+        z = np.concatenate(self._pull_z())
+        self._restart_where_changed(self._split(z), static)
+        hyd, h, eq = self.hydraulics, None, None
+        if hyd is not None:                     # the water surface over the start bed
+            h, eq = hyd.solve(z, self._valley_width(z))
+
+        def attempt(z, h, sub):
+            """One step of length ``sub`` from ``(z, h)``."""
+            a, b, c = self._bdf2_weights(sub)
+            Vhist = b * self._stored_volume(z)
+            if c:
+                Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
+            if hyd is None:
+                z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol, max_iter)
+                return z1, None, None, ok, imbalance
+            return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
+
+        for _ in range(int(nt)):
+            left, self.last_substeps = dt, 0
+            sub = dt if not step_control else min(dt, getattr(self, "_sub_next", dt))
+            while left > 0:
+                sub = min(sub, left)
+                if left - sub < 1e-9 * dt:               # do not leave a sliver
+                    sub = left
+                if step_control and hyd is not None:
+                    sub = self._step_for_transition(z, h, sub, src)
+                halvings = 0
+                while True:
+                    z1, h1, eq1, converged, imbalance = attempt(z, h, sub)
+                    if converged or not step_control \
+                            or halvings >= self.max_step_halvings:
+                        break
+                    sub, halvings = 0.5 * sub, halvings + 1
+                if not converged:
+                    warnings.warn(
+                        "Newton did not converge to tol=%g m in %d iterations "
+                        "(sediment imbalance equivalent to %g m); result may be "
+                        "under-converged." % (tol, max_iter, imbalance),
+                        RuntimeWarning)
+                self._zold2, self._dt_prev = self._split(z), sub
+                z, h, eq = z1, h1, eq1
+                left -= sub
+                self.last_substeps += 1
+                sub = sub * self.max_step_growth
+                self._sub_next = sub
+        self._push_z(self._split(z))
+        if hyd is not None:
+            hyd.store(h, eq)
+        self._write_width_fields(z)
+        self._advance_clock(int(nt) * dt)
+
+    def _step_for_transition(self, z, h, sub, src):
+        """Shorten a step of length ``sub`` so that the place where the channel
+        meets its valley walls crosses about ``transition_cells_per_step`` grid
+        cells in it. One trial linear solve (a single Newton iterate, undamped)
+        shows how many sections would change between self-formed and wall-bound
+        over the step; that count scales with the length of the step."""
+        hyd = self.hydraulics
+        if not (hyd.has_width_transition and self.closure.self_formed
+                and self.valley_confined):
+            return sub
+        Bnode = self._valley_width(z)
+        Qn = np.where(hyd._wet, hyd._Q, 1.0)
+        free = hyd._wet.copy()                           # width not engineered
+        if self._imposed_node is not None:
+            free &= ~np.isfinite(self._imposed_node)
+        before = hyd._self_formed_excess(h, Qn, Bnode) > 0
+        if before[free].all() or not before[free].any():  # no transition anywhere
+            return sub
+        a, b, c = self._bdf2_weights(sub)
+        Vhist = b * self._stored_volume(z)
+        if c:
+            Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
+        res, _, J = self._coupled_system(z, h, a, Vhist, sub, src, True)
+        step = spsolve(sparse.csc_matrix(J), -res)
+        h_trial = np.maximum(h + step[self._n:], 1e-3 * h)
+        after = hyd._self_formed_excess(h_trial, Qn, Bnode) > 0
+        crossed = int(np.sum((before != after) & free))
+        if crossed <= self.transition_cells_per_step:
+            return sub
+        return sub * self.transition_cells_per_step / crossed
+
+    def _newton(self, z, a, Vhist, dt, src, tol, max_iter):
+        """Solve one step. Returns ``(z, converged, imbalance)``, the imbalance as
+        the largest equivalent bed-elevation change [m]."""
+        R = self._residual(z, a, Vhist, dt, src)
+        self.last_iterations = 0
+        for k in range(int(max_iter)):
+            J, Jstore = self._jacobian(z, a, dt)
+            scale = dt / (a * Jstore)                   # imbalance -> elevation [m]
+            norm = np.max(np.abs(R * scale))
+            if norm < tol:
+                return z, True, norm
+            step = spsolve(J, -R)
+            damp, improved = 1.0, False
+            for _ in range(30):                         # shorten until it improves
+                z_try = z + damp * step
+                R_try = self._residual(z_try, a, Vhist, dt, src)
+                if np.max(np.abs(R_try * scale)) < norm:
+                    improved = True
+                    break
+                damp *= 0.5
+            if not improved:                            # at the rounding floor
+                break
+            z, R = z_try, R_try
+            self.last_iterations = k + 1
+        norm = np.max(np.abs(R * dt / (a * self._Lcell
+                                       * self.geometry.storage_jacobian(z))))
+        return z, norm < tol, norm
+
+    # ------------------------------------------------------------------ #
+    # Bed and water surface together (with ``hydraulics``)
+    # ------------------------------------------------------------------ #
+    #
+    # With varied flow the friction slope on a face depends on the water-surface
+    # profile, which depends on the bed everywhere downstream. The flow depths are
+    # therefore carried as unknowns beside the bed elevations: the sediment balance
+    # of every cell and the step-backwater equation of every node form one system,
+    # and the same damped Newton iteration solves it. Every equation involves only
+    # a node and its neighbors, so the Jacobian stays sparse. Sediment leaves each
+    # cell at the transport capacity of its own section (see fluvtree.hydraulics).
+
+    def _valley_width(self, z):
+        return np.asarray(self.geometry.valley_width(z), float) + np.zeros(self._n)
+
+    def _capacity_flux(self, eq, Bv):
+        """Flux on every face with varied flow: the supply at the heads, and below
+        each node the transport capacity of that node's section."""
+        return np.where(self._head, self._head_supply(Bv),
+                        eq["Q_s"][np.maximum(self._fu, 0)])
+
+    def _coupled_system(self, z, h, a, Vhist, dt, src, jacobian):
+        """Residuals of the coupled system at bed ``z`` and depths ``h``: the
+        sediment imbalance of every cell as the bed-elevation change it would cause
+        [m], then the energy-equation residual of every node [m]; and, on request,
+        the Jacobian with respect to ``(z, h)``."""
+        n = self._n
+        Bnode = self._valley_width(z)
+        Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+        eq = self.hydraulics.step_equations(z, h, Bnode)
+        F = self._capacity_flux(eq, Bv)
+        Jstore = self._Lcell * self.geometry.storage_jacobian(z)
+        scale = dt / (a * Jstore)
+        R = ((a * self._stored_volume(z) - Vhist) / dt + self._net_outflow(F)
+             - src(z)) * scale
+        res = np.concatenate([R, eq["G"]])
+        if not jacobian:
+            return res, eq, None
+        # the flux below node u depends on the depth at u alone
+        nodes = np.arange(n)
+        i_in, d_in = eq["i_in"], eq["d_in"]
+        u_nh, u_in, d_f = self._fu[~self._head], self._fu[self._inner], \
+            self._fd[self._inner]
+        dF = eq["dQs_dh"]
+        rows = np.concatenate([nodes, u_nh, d_f])
+        cols = np.concatenate([nodes, n + u_nh, n + u_in])
+        vals = np.concatenate([a * Jstore / dt, dF[u_nh], -dF[u_in]])
+        vals = vals * scale[rows]                       # sediment rows in meters
+        rows = np.concatenate([rows, n + nodes, n + i_in, n + nodes, n + i_in])
+        cols = np.concatenate([cols, nodes, d_in, n + nodes, n + d_in])
+        vals = np.concatenate([vals, eq["dG_dz"], eq["dG_dzd"], eq["dG_dh"],
+                               eq["dG_dhd"]])
+        return res, eq, sparse.csr_matrix((vals, (rows, cols)), shape=(2 * n, 2 * n))
+
+    def _newton_coupled(self, z, h, a, Vhist, dt, src, tol, max_iter):
+        """Solve one step for the bed and the depths together. Returns
+        ``(z, h, step equations, converged, imbalance)``."""
+        n = self._n
+        res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
+        self.last_iterations = 0
+        norm = np.max(np.abs(res))
+        for k in range(int(max_iter)):
+            if norm < tol:
+                break
+            step = spsolve(sparse.csc_matrix(J), -res)
+            damp, improved = 1.0, False
+            for _ in range(30):                         # shorten until it improves
+                z_try, h_try = z + damp * step[:n], h + damp * step[n:]
+                if np.all(h_try > 0):
+                    res_try, eq_try, _ = self._coupled_system(
+                        z_try, h_try, a, Vhist, dt, src, False)
+                    if np.max(np.abs(res_try)) < norm:
+                        improved = True
+                        break
+                damp *= 0.5
+            if not improved:                            # at the rounding floor
+                break
+            z, h = z_try, h_try
+            res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
+            norm = np.max(np.abs(res))
+            self.last_iterations = k + 1
+        return z, h, eq, norm < tol, norm
+
+    # ------------------------------------------------------------------ #
+    # Output
+    # ------------------------------------------------------------------ #
+
+    def face_state(self, z=None):
+        """Diagnostic state of every face below a node (interior, link and outlet
+        faces; heads excluded): discharge ``Q``, signed channel slope ``S``, valley
+        width ``B_valley``, channel width ``b``, ``wall_bound`` and sediment flux
+        ``Q_s``. ``z`` (flat) defaults to the network's current elevation."""
+        z = np.concatenate(self._pull_z()) if z is None else np.asarray(z, float)
+        S, Bv = self._slopes(z)
+        ok = (S > 0) & ~self._head & self._wet
+        S_safe = np.where(ok, S, 1.0)
+        b, wall_bound, _ = self._width_and_flux(self._Q_safe, S_safe, Bv,
+                                                self._imposed)
+        keep = ~self._head
+        nan = np.full(len(S), np.nan)
+        b = nan if b is None else np.where(ok, b, np.nan)
+        if self.hydraulics is not None:      # the widths of the sections themselves
+            b = self.hydraulics.solve(z, self._valley_width(z))[1]["b"][
+                np.maximum(self._fu, 0)]
+            wall_bound = b >= Bv
+        return dict(Q=self._fQ[keep], S=S[keep], B_valley=Bv[keep], b=b[keep],
+                    wall_bound=(wall_bound & ok)[keep],
+                    Q_s=self._fluxes(z)[keep],          # as the solve uses it
+                    upstream_node=self._fu[keep])
+
+    def boundary_fluxes(self, z=None):
+        """Sediment entering through the channel heads (summed) and leaving through
+        the outlet [m^3/s] at bed ``z`` (default: the network's current bed)."""
+        z = np.concatenate(self._pull_z()) if z is None else np.asarray(z, float)
+        F = self._fluxes(z)
+        return float(F[self._head].sum()), float(F[self._outlet].sum())
+
+    def stored_volume(self, z=None):
+        """Total sediment volume stored above ``z = 0`` [m^3]."""
+        z = np.concatenate(self._pull_z()) if z is None else np.asarray(z, float)
+        return float(self._stored_volume(z).sum())
+
+    def _write_width_fields(self, z):
+        """Each node carries the channel width and wall-bound flag of its
+        downstream face."""
+        S, Bv = self._slopes(z)
+        ok = (S > 0) & ~self._head & self._wet
+        b, wall_bound, _ = self._width_and_flux(
+            self._Q_safe, np.where(ok, S, 1.0), Bv, self._imposed)
+        b = np.full(len(S), np.nan) if b is None else np.where(ok, b, np.nan)
+        wall_bound = wall_bound & ok
+        for si, s in enumerate(self._segs):
+            sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
+            self.network.set_segment_field(s, "b", b[self._face_below[sl]])
+            self.network.set_segment_field(s, "wall_bound",
+                                           wall_bound[self._face_below[sl]])
+            if self.hydraulics is not None:
+                for name, values in self.hydraulics.fields(z).items():
+                    self.network.set_segment_field(s, name, values[sl].copy())
+
+
+def _proposes(closure):
+    """Whether an unconfined closure can report its self-formed width (a gravel
+    closure cannot without a grain size)."""
+    if not closure.self_formed:
+        return False
+    try:
+        closure.channel_width(1.0, 1e-3)
+    except (NotImplementedError, ValueError):
+        return False
+    return True

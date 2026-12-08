@@ -1,0 +1,4 @@
+closed cells carry the width of the channel with banks at threshold on the floor's slope; no bank laws
+The gravel fill case through the solver's own time stepping (evolve, steps of
+solver: git e49731c (working tree); relief 0.03 m; switch; widening time 0.07 yr
+wall-time budget spent: 61 yr in 284 s; 431 parts of steps in all (370 beyond one per year); closings met 352; steps accepted unconverged 0; head: width 288.1 m, bank height 0.205 m; narrowest channel 12.15 m; cells closed 4

@@ -1,0 +1,18 @@
+plain  divided relief 0.0 plain : ran, h range 0.838-1.844 m
+plain  divided relief 0.0 debord: ran, h range 0.850-1.845 m
+plain  divided relief 0.1 plain : ran, h range 0.836-1.844 m
+plain  divided relief 0.1 debord: ran, h range 0.848-1.845 m
+plain  two     relief 0.0 plain : ran, h range 0.838-1.844 m
+plain  two     relief 0.0 debord: ran, h range 0.850-1.844 m
+plain  two     relief 0.1 plain : RAISED ValueError('the floor per part (flow_parts="two") is not written for a floodplain with relief: its floodplain is not a rectangle (docs/analysis-floor-per-part/NOTES.md)')
+plain  two     relief 0.1 debord: RAISED ValueError('the floor per part (flow_parts="two") is not written for a floodplain with relief: its floodplain is not a rectangle (docs/analysis-floor-per-part/NOTES.md)')
+scaled divided relief 0.0 plain : ran, h range 0.838-1.844 m
+scaled divided relief 0.0 debord: ran, h range 0.850-1.845 m
+scaled divided relief 0.1 plain : ran, h range 0.836-1.844 m
+scaled divided relief 0.1 debord: ran, h range 0.848-1.845 m
+scaled two     relief 0.0 plain : ran, h range 0.838-1.844 m
+scaled two     relief 0.0 debord: ran, h range 0.850-1.844 m
+scaled two     relief 0.1 plain : RAISED ValueError('the floor per part (flow_parts="two") is not written for a floodplain with relief: its floodplain is not a rectangle (docs/analysis-floor-per-part/NOTES.md)')
+scaled two     relief 0.1 debord: RAISED ValueError('the floor per part (flow_parts="two") is not written for a floodplain with relief: its floodplain is not a rectangle (docs/analysis-floor-per-part/NOTES.md)')
+Beaver Y divided evolve: ran
+Beaver Y two evolve: RAISED ValueError('flow_parts="two" in evolve is written for no fitted friction weight (or the modal depth weight, depth_weight="modal"), the face rule "law" and junction="energy"')

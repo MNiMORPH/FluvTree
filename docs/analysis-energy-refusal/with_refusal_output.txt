@@ -1,0 +1,24 @@
+
+The refusal of a state whose energy line rises across a face (`_system`
+returned no residual where the energy slope between two nodes was not
+positive; the solve then took a shorter step), switched off: what it changes.
+
+Three mobile-bed runs of the evolving-channel solver, each made twice from
+the same start: as the solver stands (run with the argument "write" before
+the refusal was removed, and again after), and compared.
+  gravel  tests/test_evolving_channel.py's river at twice the supply, width on
+          its own law (Xi 0.1, k_w 4.88e-4), 20 steps of 50 yr
+  sand    tests/test_dynamic_against_base.py's sand river at twice the supply,
+          width on its own law (Xi 0.1), 20 steps of 5 yr
+  Y       tests/test_dynamic_confluence.py's sand Y (two tributaries of 6,000
+          m3/s into a trunk), supply doubled, 10 steps of 25 yr
+Printed per run: the number of calls of `_system`; the number of those in
+which some face's energy slope was not positive (counted here by wrapping
+`_face_slope`; "write" only, where the refusal still stood); the parts the
+steps were taken in; and with "compare" the largest absolute difference of
+thalweg, floodplain and width from the stored run [m].
+Run: PYTHONPATH=src:tests python docs/analysis-energy-refusal/with_and_without.py write|compare
+
+gravel calls of _system   129; with a rising energy line    3; 20 steps in 20 parts
+sand   calls of _system   846; with a rising energy line    2; 20 steps in 22 parts
+Y      calls of _system   377; with a rising energy line    3; 10 steps in 13 parts

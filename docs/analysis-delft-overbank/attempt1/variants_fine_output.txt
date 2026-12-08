@@ -1,0 +1,9 @@
+TSTOP = 10 days; executable /home/awickert/models/Delft3D-install/bin/run_dflowfm.sh
+dx25: {'DX': 25.0, 'EPS': 0.001, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_dx25
+noadv25: {'DX': 25.0, 'EPS': 0.001, 'numerics': 'AdvecType               = 0\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_noadv25
+dx50: {'DX': 50.0, 'EPS': 0.001, 'numerics': ''} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_dx50
+noadv50: {'DX': 50.0, 'EPS': 0.001, 'numerics': 'AdvecType               = 0\n'} written to /home/awickert/models/FluvTree-backwater/docs/analysis-delft-overbank/work_noadv50
+dx25: dflowfm exit code -15
+noadv25: dflowfm exit code -15
+dx50: dflowfm exit code -15
+noadv50: dflowfm exit code -15

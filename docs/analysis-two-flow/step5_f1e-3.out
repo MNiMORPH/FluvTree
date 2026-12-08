@@ -1,0 +1,23 @@
+
+Stage 2 on the fifth step after a discharge cut (docs/analysis-small-discharge/step5_diag.py: the
+network of zero_discharge_check.py, gravel, width mode "dynamic", Xi 0.1; two steps of 20 yr, then
+tributary 1 at f times its discharge and steps of 20 yr on; with the divided channel the fifth step
+after the cut fails at f = 1e-3). Divided and two flows, the same steps; parts per step and failures.
+Run: PYTHONPATH=../../src:../analysis-small-discharge python step5.py <f> <steps after the cut>
+
+f = 0.001
+  divided: two steps before the cut: parts 1
+  divided: step 1 after the cut: parts 20; 18.2 s; born 0 erased 0; supercritical cells 0
+  divided: step 2 after the cut: parts 2; 0.1 s; born 0 erased 0; supercritical cells 0
+  divided: step 3 after the cut: parts 2; 1.9 s; born 0 erased 0; supercritical cells 1
+  divided: step 4 after the cut: parts 1; 0.1 s; born 0 erased 1; supercritical cells 1
+  divided FAILED: StepStalledError: the step of 19.96 yr has been taken in 100 parts (max_parts) and is not done: it has come 1.572 yr (0.0788 of it), the part in use is 0.0157 yr long, and 90 solves failed on the way. The state on the network is that of the last part. What changes it: shorter steps; a larger max_parts (None: no limit
+  divided total 86.7 s
+  two: two steps before the cut: parts 1
+  two: step 1 after the cut: parts 31; 86.9 s; born 0 erased 0; supercritical cells 0
+  two: step 2 after the cut: parts 4; 6.5 s; born 0 erased 0; supercritical cells 0
+  two: step 3 after the cut: parts 2; 0.4 s; born 0 erased 0; supercritical cells 1
+  two: step 4 after the cut: parts 2; 3.6 s; born 0 erased 1; supercritical cells 1
+  two FAILED: StepStalledError: the step of 19.96 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.408 yr (0.0204 of it), the part in use is 2.34e-06 yr long, and 186 solves failed on the way. The state on the network is that of the last part. What changes it: shorter steps; a larger max_parts (None: no li
+  two total 156.4 s
+  floodplain share, max 0.6344; nodes over the banks 20

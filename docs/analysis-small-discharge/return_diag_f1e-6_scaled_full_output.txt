@@ -1,0 +1,37 @@
+
+What holds the residual when tributary 1 comes back in one step. Network of
+parts_table.py; two steps of 20 yr on, two with tributary 1 at f times its
+discharge (the trunk carrying the sum), then tributary 1 back to its whole
+discharge. Newton's iteration (a copy of ``_newton`` with prints, as in
+stall_diag.py) on the first part of the return, of length dt [s] ("full": 20
+yr), from the solver's own start or from the rescaled one (start "scaled":
+h (Q_new / Q_old)^(3/5) where the discharge changed; the solver's start from
+critical depth where it had none).
+
+Printed at the start: for tributaries 0 and 1, the largest Froude number
+(u / sqrt(g h), in bank), the cells that ``_supercritical`` flags, and the
+smallest and largest depth [m]. Per iteration: largest residual [m], its
+block and node, damping accepted, the five largest rows at the end.
+
+    PYTHONPATH=<src>:. python return_diag.py <f> own|scaled full|<seconds>
+
+f = 1e-06, start scaled, part 6.3e+08 s
+  tributary 0: largest Froude 1.97; supercritical at [np.int64(13), np.int64(14), np.int64(15), np.int64(16), np.int64(17), np.int64(19)]; depth 0.2148 to 1.163 m
+  tributary 1: largest Froude 0.815; supercritical at []; depth 0.5237 to 0.7238 m
+  it   max|res| [m]  block   seg idx  damp
+   0    7.4215e+01  bed       2   1  1.562e-02
+   1    7.3375e+01  bed       2   1  3.906e-03
+   2    7.3108e+01  bed       2   1  3.906e-03
+   3    7.2841e+01  bed       2   1  1.221e-04
+   4    7.2832e+01  bed       2   1  3.052e-05
+   5    7.2829e+01  bed       2   1  1.526e-05
+   6    7.2828e+01  bed       2   1  7.629e-06
+   7    7.2828e+01  bed       2   1  1.907e-06
+   8    7.2828e+01  bed       2   1  9.537e-07
+   9    7.2828e+01  bed       2   1  1.192e-07
+  10    7.2828e+01  bed       2   1  5.960e-08
+  11    7.2828e+01  bed       2   1  2.980e-08
+  12    7.2828e+01  bed       2   1  3.725e-09
+  13    7.2828e+01  bed       2   1  0.000e+00
+  stopped: no damping lowers the largest residual
+  largest rows at the end: bed (2,1) 72.8, bed (2,2) 40.3, bed (1,3) 18.8, bed (1,2) 18.7, bed (1,5) 18.7

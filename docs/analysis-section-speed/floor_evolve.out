@@ -1,0 +1,6 @@
+plain  fast=True  set-up 0.10 s, evolve 2.40 s
+plain  fast=False set-up 10.45 s, evolve 3.95 s
+plain  bitwise equal: True (max |difference| 0.0e+00)
+scaled fast=True  set-up 0.12 s, evolve 3.37 s
+scaled fast=False set-up 13.57 s, evolve 5.19 s
+scaled bitwise equal: True (max |difference| 0.0e+00)

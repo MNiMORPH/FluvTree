@@ -1,0 +1,62 @@
+
+The floor's table and drop of the solver as it stands against those of a
+given commit (default 6b1a714, before this branch's changes), on the states of
+table_check.py (six solvers, fit 10/3 and none, plain and scaled, at the start
+and moved by 1e-7), and the time of one build of each (median of 5) [ms].
+The old methods are taken from `git show <commit>:src/.../evolving_channel.py`
+and bound to the same solver.
+Printed per state: whether edges, E, D, unstable and the drop at three depths
+are equal to the bit, the largest difference of D [m], and the times.
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/table_vs_commit.py [commit]
+
+commit 6b1a714
+solver        fit   form   state   table   drop    D_diff   t_old   t_new
+gravel-dyn    10/3  plain  start    True   True   0.0e+00    55.7     6.9
+gravel-dyn    10/3  plain  moved    True   True   0.0e+00    54.8     7.1
+sand-dyn      10/3  plain  start    True   True   0.0e+00   145.2    16.7
+sand-dyn      10/3  plain  moved    True   True   0.0e+00   151.7    17.1
+held-uniform  10/3  plain  start   False  False   8.2e-13   246.4    27.2
+held-uniform  10/3  plain  moved   False  False   6.9e-13   210.1    15.6
+held-jump     10/3  plain  start   False  False   8.2e-13   238.9    24.3
+held-jump     10/3  plain  moved   False  False   6.9e-13   133.5    18.9
+dyn-uniform   10/3  plain  start   False  False   7.0e-12   268.1    27.9
+dyn-uniform   10/3  plain  moved   False  False   4.4e-12   271.2    31.4
+two-band      10/3  plain  start   False  False   8.2e-13   332.9    36.9
+two-band      10/3  plain  moved   False  False   6.9e-13   276.1    24.3
+gravel-dyn    10/3  scaled start    True   True   0.0e+00   193.2    19.3
+gravel-dyn    10/3  scaled moved    True   True   0.0e+00   215.1    20.9
+sand-dyn      10/3  scaled start    True   True   0.0e+00   218.9    19.4
+sand-dyn      10/3  scaled moved    True   True   0.0e+00   166.2    21.4
+held-uniform  10/3  scaled start   False  False   1.3e-12   355.0    37.7
+held-uniform  10/3  scaled moved   False  False   6.3e-13   335.2    30.8
+held-jump     10/3  scaled start   False  False   1.3e-12   324.7    34.5
+held-jump     10/3  scaled moved   False  False   6.3e-13   314.8    41.6
+dyn-uniform   10/3  scaled start   False  False   4.6e-12   329.3    37.2
+dyn-uniform   10/3  scaled moved   False  False   1.6e-12   210.0    36.3
+two-band      10/3  scaled start   False  False   1.3e-12   380.7    30.6
+two-band      10/3  scaled moved   False  False   6.3e-13   294.4    16.2
+gravel-dyn    None  plain  start   False  False   0.0e+00    51.3     9.9
+gravel-dyn    None  plain  moved   False  False   0.0e+00    70.7    19.3
+sand-dyn      None  plain  start   False   True   0.0e+00   112.5    22.0
+sand-dyn      None  plain  moved   False   True   0.0e+00    50.1    11.2
+held-uniform  None  plain  start   False  False   0.0e+00    64.0    14.6
+held-uniform  None  plain  moved   False  False   0.0e+00    47.0     7.4
+held-jump     None  plain  start   False  False   0.0e+00    46.9     7.5
+held-jump     None  plain  moved   False  False   0.0e+00    48.0     7.1
+dyn-uniform   None  plain  start   False  False   2.8e-16   115.8    16.8
+dyn-uniform   None  plain  moved   False  False   2.2e-16   119.7    15.8
+two-band      None  plain  start   False  False   1.8e-16   138.7     9.9
+two-band      None  plain  moved   False  False   1.3e-16    94.3    17.4
+gravel-dyn    None  scaled start   False  False   0.0e+00   119.6    24.8
+gravel-dyn    None  scaled moved   False  False   0.0e+00    78.5    12.9
+sand-dyn      None  scaled start   False   True   0.0e+00   179.5    15.4
+sand-dyn      None  scaled moved   False   True   0.0e+00   100.5    44.9
+held-uniform  None  scaled start   False  False   0.0e+00   171.5    22.3
+held-uniform  None  scaled moved   False  False   0.0e+00   166.7    24.5
+held-jump     None  scaled start   False  False   0.0e+00   162.8    29.2
+held-jump     None  scaled moved   False  False   0.0e+00   164.8    19.9
+dyn-uniform   None  scaled start   False  False   1.7e-16   211.6    22.0
+dyn-uniform   None  scaled moved   False  False   1.7e-16   193.1    20.3
+two-band      None  scaled start   False  False   1.6e-16   298.9    35.9
+two-band      None  scaled moved   False  False   2.1e-16   284.1    23.2
+states not equal to the bit: 40
