@@ -15,8 +15,8 @@ What each test reads is what the faster code returns, against the same quantity 
   (long tier); and, in the default tier, that initial channel with the floor and with none;
 - the floor's table (its bounds, E and D at each, where n < mu, and the corners of n), whose corners
   are halved until a halving moves no bound: TWO_STEEP of test_fixed_channel_flow.py on 20 5-m nodes
-  (both ends of a false control just over the banks) and F_banks_fall on 100-m nodes, plain and
-  scaled;
+  (both ends of a false control just over the banks) and F_banks_fall on 100-m nodes (no range of
+  n < mu) and on 200 10-m nodes, plain and scaled;
 - the floor's drop D and where it acts (``_floor_drop_from_above``), whose quadrature is taken at the
   nodes where it acts alone, on TWO_STEEP and F_banks_fall (200 10-m nodes; on 100-m nodes its
   floor does not act) at 41 depths from 0.3 to 2 times the starting depth, with the
@@ -102,13 +102,16 @@ def test_the_initial_channel_does_not_hang_on_the_floor():
 
 
 @pytest.mark.parametrize("form", ["plain", "scaled"])
-@pytest.mark.parametrize("case", ["two_steep", "F_banks_fall"])
+@pytest.mark.parametrize("case", ["two_steep", "F_banks_fall-100", "F_banks_fall-10"])
 def test_the_floors_table_is_the_references(monkeypatch, form, case):
     if case == "two_steep":
         monkeypatch.setattr(C, "LENGTH", 100.0)             # (20 nodes, as test_floor_section_length)
         s, x = C.solver(F.TWO_STEEP, F.DX_TWO)
+    elif case == "F_banks_fall-10":
+        monkeypatch.setattr(C, "LENGTH", 2000.0)            # (200 nodes)
+        s, x = C.solver(C.CASES["F_banks_fall"], 10.0)
     else:
-        s, x = C.solver(C.CASES[case], 100.0)
+        s, x = C.solver(C.CASES["F_banks_fall"], 100.0)
     s.hydraulics_form = form
     s._energy_floor, s._friction_fit = F.FLOOR, F.FIT
     Hp = np.maximum(s.z_f - s.z_t, 0.0)
@@ -117,7 +120,7 @@ def test_the_floors_table_is_the_references(monkeypatch, form, case):
         s._section_fast, s._floor_key = fast, None
         t = s._floor_table(Hp, s.b, F.FLOOR)
         out[fast] = [t[k] for k in ("edges", "E", "D", "unstable")] + list(t["kink"])
-    assert len(out[True]) == len(out[False]) > 5          # (corners: in bank and over the banks)
+    assert len(out[True]) == len(out[False]) >= 5         # (and at least one corner)
     for a, b in zip(out[True], out[False]):
         assert np.array_equal(a, b)
 
