@@ -409,6 +409,28 @@ class StepStalledError(RuntimeError):
     on the network is that of the last part."""
 
 
+def _band_min(a, f, eps):
+    """min(a, f) rounded over a band ``eps`` in a - f by a quadratic that is
+    continuous in value and slope and exact outside the band (the relief floor,
+    ``_relief_floor``): f where a - f >= eps, a where f - a >= eps. Returns the
+    value and its derivative with respect to ``a`` (that with respect to ``f``
+    is one less it). The root inside the band has a = (u - eps)^2 / (4 eps)
+    >= 0, u = f - a, so a = 0 is never passed below."""
+    u = a - f
+    blend = 0.5 * (a + f) - (u * u + eps * eps) / (4.0 * eps)
+    value = np.where(u >= eps, f, np.where(u <= -eps, a, blend))
+    da = np.where(u >= eps, 0.0, np.where(u <= -eps, 1.0, 0.5 - u / (2.0 * eps)))
+    return value, da
+
+
+def _band_max(x, r, eps):
+    """max(x, r) rounded over a band ``eps`` in x - r as :func:`_band_min`:
+    x where x - r >= eps, r where r - x >= eps."""
+    u = x - r
+    blend = 0.5 * (x + r) + (u * u + eps * eps) / (4.0 * eps)
+    return np.where(u >= eps, x, np.where(u <= -eps, r, blend))
+
+
 def _state_field(name, kind=float, optional=False):
     """A property of the solver that is the segment field ``name`` of its
     network: read as one array over the solver's nodes, written back segment
@@ -828,6 +850,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self.last_bed_cuts = 0
         self._fill_rate = None
         self._net_accepted = None
+        # A trial, off (AW, 2026-12-08; docs/analysis-relief-floor/NOTES.md): small-
+        # scale topography softens the forming of a channel, and its vertical scale
+        # is the floodplain's relief s (``floodplain_relief``). With
+        # ``_relief_floor`` True and s > 0, no cell is without a channel: the bank
+        # height is held at H >= s and the width at b >= ``_relief_floor_width``,
+        # both inside the solve (the floodplain's row is min(H - s, F), F its
+        # balance; the width a smooth max with the floor in ``_width``), each
+        # rounded over a band of ``_relief_floor_band`` times its floor and exact
+        # outside it. Cells with none, or with H < s, are put at the floor at the
+        # start of a part, the bed material and the water surface kept; no
+        # channel is erased or formed. With s = 0, or the switch off, the code is
+        # today's to the bit.
+        self._relief_floor = False
+        # The width floor b_r [m]; None: 20 s. AW, 2026-12-08: "None of these
+        # decisions seems particularly meaningful, so as a default, which is
+        # arbitrary but intentionally so, have the width be 20 times the depth."
+        self._relief_floor_width = None
+        self._relief_floor_band = 0.01
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
         # the balance of widening and narrowing (``_width_relaxation``).
         self._width_relaxed = True
@@ -2199,6 +2239,41 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """The least width of a channel with bank height ``H``: twice that height."""
         return 2.0 * np.maximum(H, 0.0)
 
+    def _floor_on(self):
+        """Whether the relief floor acts (``_relief_floor``, and a relief s > 0)."""
+        return bool(self._relief_floor) and self._floodplain_relief > 0
+
+    def _floor_width(self):
+        """The relief floor's width b_r [m]: ``_relief_floor_width``, or 20 s."""
+        if self._relief_floor_width is None:
+            return 20.0 * self._floodplain_relief
+        return float(self._relief_floor_width)
+
+    def _lift_to_floor(self):
+        """Put every cell with no channel, or with banks lower than the relief s,
+        at the floor (``_relief_floor``): bank height s, width the larger of its
+        own and b_r (b_r where it had none), the mean of thalweg and floodplain
+        over the valley kept (the bed material) and the water surface kept; then
+        no cell is marked as having none. Returns the number of cells moved."""
+        s = self._floodplain_relief
+        B = self._Bn
+        H = self.z_f - self.z_t
+        closed = (np.zeros(self._n, bool) if self._closed is None
+                  else np.asarray(self._closed, bool))
+        low = closed | (H < s * (1.0 - 1e-9))   # (rounding at the floor is not moved)
+        if low.any():
+            b = np.where(closed, self._floor_width(), np.maximum(self.b, self._floor_width()))
+            mean = (self.b * self.z_t + (B - self.b) * self.z_f) / B
+            surface = self.z_t + self.h
+            zf = mean + s * b / B
+            zt = zf - s
+            self.z_f = np.where(low, zf, self.z_f)
+            self.z_t = np.where(low, zt, self.z_t)
+            self.b = np.where(low, b, self.b)
+            self.h = np.where(low & (self._Qn > 0), np.maximum(surface - self.z_t, 0.0), self.h)
+        self._closed = np.zeros(self._n, bool)
+        return int(low.sum())
+
     def _nucleus(self, j, S):
         """The smallest channel that does not heal in cell ``j``, which has none:
         a rectangular channel cut into the valley floor, with its share of the
@@ -2842,6 +2917,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         closed = (a < F) if self._closed_fixed is None else self._closed_fixed
         R_f = np.where(closed, a, F)
         w_a = closed.astype(float)
+        if self._floor_on():
+            # the relief floor (``_relief_floor``): every cell has a channel, and
+            # its floodplain's row is min(H - s, F), rounded over a band; w_a is
+            # its slope in H - s, the share of the bound in the rows below
+            s_r = self._floodplain_relief
+            R_f, w_a = _band_min(H - s_r, F, self._relief_floor_band * s_r)
         self._last_F, self._last_a = F, a
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         o = self._out
