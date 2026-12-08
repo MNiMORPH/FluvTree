@@ -29,3 +29,22 @@ bitwise equal to the same row evaluated alone.
 Consequence: at these sizes the time is the number of calls, not the cells per call.
 Evaluating only unfinished cells would not help; evaluating several trial widths in one
 call does.
+
+### 2. The batched width relaxation (48c9b9d; test c0b8750)
+`_width_relaxation` now evaluates the rate at several trial widths per call (rows of
+an (m, n) array; `_width_batch_cells` = 1024 cell-points a call, a speed setting
+alone, proposed from the cost measured above): the march in chunks of 1, 2, 4, ...
+rows; each bisection phase as a tree of 2**d - 1 midpoints (d = 3 at n = 101), walked
+with the reference's own decisions, including its stopping test before each
+bisection; the bracket's two ends in one call. Illinois steps and the 15 parts stay
+one call each. The old routine is kept as `_width_relaxation_reference`.
+Identity: bitwise, by construction and by check:
+- test `test_the_width_relaxation_is_its_reference_to_the_last_bit` (48 comparisons:
+  gravel river, the same with 67 of 101 cells without a balance, Beaver Y in two flows;
+  1e-4 to 5e4 yr; 1, 64, 1024, 1e6 cell-points a call). Bites: children of the tree
+  swapped, the stopping test inside a tree dropped, lo moved for crossed cells in the
+  march, each march chunk restarted from x0: each fails. (Chunk sizes changed: passes,
+  as it should; they do not enter the answer.)
+- every width relaxation of cases B and D computed both ways and compared bitwise
+  (4,389 calls, all equal); end states of B and D bitwise equal to the baseline's.
+- default tier: 1100 passed in 88 s (load from two background checks).
