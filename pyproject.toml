@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fluvtree"
-version = "0.0.1.dev0"
+version = "0.1.0"
 description = "Directed convergent graph framework for river-network evolution: a network substrate + scheduler, plus the alluvial-river long-profile engine (power-law nonlinear-diffusion / transport-limited) with swappable gravel- and sand-bed closures"
 readme = "README.md"
 requires-python = ">=3.9"
