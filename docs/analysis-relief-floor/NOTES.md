@@ -162,3 +162,21 @@ flat floodplain, no floor, to the bit. Combinations the floor is not written for
 error naming what to set. Tests, both tiers, lint.
 
 Baseline: fbf857b exported (git archive) to the scratchpad, default tier at -j 5.
+
+### P1. Baseline at fbf857b (exported, scratchpad), -j 5
+`python tests/run_tests.py -j 5`: "every file (tier default): 1190 passed, 0 failed, 0 skipped
+or expected to fail, in 115 s (87 files, 92 jobs, 5 workers)". (1190, not 1183: the 7 tests
+of test_relief_floor.py are in.) Long tier: see below.
+
+### P2. A correction to "K = 1, 4, 16, 64 agree to 4 mm" (section 4, FRAME)
+That 4 mm is the spread of their END differences FROM K = 256 (0.7394 to 0.7438 m), not
+their difference from each other. Pairwise, from out/E/*.npz (z_t at the end of each 5-yr
+step; python inline, max over nodes):
+  end:  K1 vs K4 0.0143 m (node 41), K1 vs K16 0.0173 (42), K1 vs K64 0.0148 (43),
+        K4 vs K16 0.0036 (55), K4 vs K64 0.0057 (61), K16 vs K64 0.0034 (35)
+  per step, K1 vs K64:  0.135 0.117 0.174 0.304 0.486 0.382 0.201 0.076 0.019 0.008 0.013 0.015
+  per step, K4 vs K64:  0.120 0.082 0.116 0.172 0.211 0.140 0.061 0.026 0.010 0.006 0.006 0.006
+  per step, K16 vs K64: 0.066 0.028 0.050 0.059 0.063 0.037 0.020 0.011 0.007 0.005 0.004 0.003
+So K = 1 to 64 end within 17 mm of each other, and on the way they converge with K (K16
+vs K64 at most 0.066 m, K1 vs K64 0.49 m at 25 yr). The floor's growth, births and erasures
+results stand; "4 mm" should not be quoted as agreement between step lengths.
