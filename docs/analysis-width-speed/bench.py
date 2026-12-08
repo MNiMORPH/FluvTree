@@ -17,7 +17,7 @@ Cases:
      docs/analysis-test-tiers/NOTES.md); the two steps are timed alone
 
 Each case writes OUT_DIR/<case>.npz (z_t, z_f, b, h of every solver it runs)
-and prints its wall time. With --profile, OUT_DIR/<case>.prof as well.
+and prints its wall and CPU times. With --profile, OUT_DIR/<case>.prof as well.
 """
 
 import cProfile
@@ -107,18 +107,18 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     for name in names:
         p = cProfile.Profile() if prof else None
-        t0 = time.perf_counter()
+        t0, c0 = time.perf_counter(), time.process_time()
         if p:
             p.enable()
         states, extra = CASES[name]()
         if p:
             p.disable()
             p.dump_stats(os.path.join(out_dir, name + ".prof"))
-        wall = time.perf_counter() - t0
+        wall, cpu = time.perf_counter() - t0, time.process_time() - c0
         flat = {"%s_%s" % (k, f): a for k, v in states.items()
                 for f, a in zip(("z_t", "z_f", "b", "h"), v)}
         np.savez(os.path.join(out_dir, name + ".npz"), **flat)
-        print("case %s: %.2f s%s" % (name, wall, "".join(
+        print("case %s: %.2f s (cpu %.2f s)%s" % (name, wall, cpu, "".join(
             ", %s %s" % (k, ("%.2f" % v) if isinstance(v, float) else v)
             for k, v in extra.items())), flush=True)
 
