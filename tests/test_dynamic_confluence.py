@@ -66,7 +66,7 @@ def test_a_confluence_at_its_steady_state_stays_there(Q0, Q1):
     1 mm), and the two loads that arrive at the junction sum to what the trunk's
     first face carries on."""
     rn = _network(Q0, Q1)
-    s = EvolvingChannelSolver(rn, SAND, Xi=1.0, k_w=_k_w(1e-6))
+    s = EvolvingChannelSolver(rn, SAND, Xi=1.0, k_w=_k_w(1e-6), floodplain_relief=0.0)
     b0, H0, zf0 = s.b.copy(), (s.z_f - s.z_t).copy(), s.z_f.copy()
     assert b0[NT - 1] + b0[2 * NT - 1] == pytest.approx(b0[2 * NT], rel=1e-6)   # widths as Q
     with warnings.catch_warnings():
@@ -90,7 +90,7 @@ def test_a_confluence_with_a_doubled_supply_follows_the_base_model():
     more than 10 m; and the floodplain stays within 0.15 m of the base model's
     bed at every node of the three segments (0.081 m when written)."""
     rn, rb = _network(6000.0, 6000.0, 2.0), _network(6000.0, 6000.0, 2.0)
-    s = EvolvingChannelSolver(rn, SAND, Xi=1.0, k_w=_k_w(1e-6))
+    s = EvolvingChannelSolver(rn, SAND, Xi=1.0, k_w=_k_w(1e-6), floodplain_relief=0.0)
     fv = FiniteVolumeSolver(rb, SAND)
     assert np.allclose(s._supply[s._supply > 0], rn.graph.graph["Q_s_0"], rtol=1e-12)
     assert np.count_nonzero(s._supply) == 2
@@ -224,12 +224,15 @@ def test_two_segments_in_series_are_the_river_they_make(river, Xi, factor, dt_yr
     r = RIVERS[river]
     c = r["c"] if river == "sand" else GravelClosure(D=0.03, transport_law="wong_parker_tapered")
     k_w = k_w_for_widening_time(r, 0.07)
-    first = EvolvingChannelSolver(_one_and_two_segments(r, 1e-6, cut)[0], c, Xi=Xi, k_w=k_w)
+    # the gravel case carries the series through the erasing of a channel,
+    # which needs a flat floodplain (the relief floor erases none)
+    flat = dict(floodplain_relief=0.0) if river == "gravel" else {}
+    first = EvolvingChannelSolver(_one_and_two_segments(r, 1e-6, cut)[0], c, Xi=Xi, k_w=k_w, **flat)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
     Qs = factor * float((sec["Qc"] + sec["Qf"])[0])
 
     def run(network):
-        s = EvolvingChannelSolver(network, c, Xi=Xi, k_w=k_w)
+        s = EvolvingChannelSolver(network, c, Xi=Xi, k_w=k_w, **flat)
         parts = erased = 0
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
@@ -257,13 +260,16 @@ def test_two_segments_in_series_are_the_river_they_make(river, Xi, factor, dt_yr
 # A tributary with no channel where it meets the trunk (AW, 2026-11-30)
 # ---------------------------------------------------------------------- #
 
-def _twin_tributaries_one_without_a_channel(ncells):
+def _twin_tributaries_one_without_a_channel(ncells, floodplain_relief=0.0, **kw):
     """Two equal sand tributaries and their trunk at Xi = 0.1 and banks of
     widening time 0.07 yr, each head at the load of the solver's own initial
     tributary channel (a steady state); then the channel of tributary 1 is taken
     away over its last ``ncells`` cells: thalweg and floodplain at their mean over
-    the valley, the water surface kept, the cells marked as having none."""
+    the valley, the water surface kept, the cells marked as having none. A flat
+    floodplain unless ``floodplain_relief`` is given (the long test's births need
+    one); ``kw``: further arguments of the solver."""
     k_w = _k_w(0.07)
+    kw = dict(kw, floodplain_relief=floodplain_relief)
 
     def network(Qs):
         zm = S * (XM_BL - XM)
@@ -273,9 +279,9 @@ def _twin_tributaries_one_without_a_channel(ncells):
             [[], [], [0, 1]], [[2], [2], []], x=[XT.copy(), XT.copy(), XM.copy()],
             z=[zt.copy(), zt.copy(), zm.copy()], Q=Q, B=[q * 5.0 / 3.0 for q in Q],
             x_bl=XM_BL, z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
-    first = EvolvingChannelSolver(network(1e-6), SAND, Xi=0.1, k_w=k_w)
+    first = EvolvingChannelSolver(network(1e-6), SAND, Xi=0.1, k_w=k_w, **kw)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
-    s = EvolvingChannelSolver(network(float((sec["Qc"] + sec["Qf"])[0])), SAND, Xi=0.1, k_w=k_w)
+    s = EvolvingChannelSolver(network(float((sec["Qc"] + sec["Qf"])[0])), SAND, Xi=0.1, k_w=k_w, **kw)
     gone = np.zeros(s._n, bool)
     gone[2 * NT - ncells:2 * NT] = True
     mean = (s.b * s.z_t + (s._Bn - s.b) * s.z_f) / s._Bn

@@ -121,7 +121,8 @@ def _to_steady(solver, dt=2e4 * YR, max_steps=400):
 def _steady_state(name, factor, years):
     r = RIVERS[name]
     solver = EvolvingChannelSolver(net(r, factor), r["c"], Xi=1.0,
-                                   k_w=k_w_for_widening_time(r, years))
+                                   k_w=k_w_for_widening_time(r, years),
+                                   floodplain_relief=0.0)     # the base models' flat floodplain
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         assert _to_steady(solver) < 1e-7
@@ -136,7 +137,8 @@ def _started_at_steady(name, factor, years):
     after one step as long as those of the spin-up (2e4 yr)."""
     r = RIVERS[name]
     solver = EvolvingChannelSolver(net(r, factor), r["c"], Xi=1.0,
-                                   k_w=k_w_for_widening_time(r, years))
+                                   k_w=k_w_for_widening_time(r, years),
+                                   floodplain_relief=0.0)     # the base models' flat floodplain
     steady = dynamic_steady(r, load(r, factor), solver.k_w / solver.k_n)
     S_p, b_p, h_p = steady
     X = r["X"]
@@ -239,7 +241,8 @@ def test_fast_banks_do_not_shorten_the_step(name, factor, dt_yr, steps):
     1 to 25 yr could be taken."""
     r = RIVERS[name]
     solver = EvolvingChannelSolver(net(r, factor), r["c"], Xi=1.0,
-                                   k_w=k_w_for_widening_time(r, 1e-6))
+                                   k_w=k_w_for_widening_time(r, 1e-6),
+                                   floodplain_relief=0.0)     # the base models' flat floodplain
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         for _ in range(steps):

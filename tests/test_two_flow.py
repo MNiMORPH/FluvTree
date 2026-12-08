@@ -81,7 +81,7 @@ def _beaver_reach():
         warnings.simplefilter("ignore")
         return EvolvingChannelSolver(net, SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0),
                                      Xi=0.00404, k_w=3.1491e-7, k_n=1e-3, intermittency=0.0502,
-                                     flow_parts="two")
+                                     flow_parts="two", floodplain_relief=0.0)    # the flat bank top
 
 
 @pytest.mark.parametrize("y", [0.002, 0.005, 0.01, 0.02])
@@ -258,7 +258,8 @@ def test_evolve_in_bank_is_the_divided_channel():
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             s = EvolvingChannelSolver(net, SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0), Xi=0.00404,
-                                      k_w=3.1491e-7, k_n=1e-3, intermittency=0.0502, flow_parts=parts)
+                                      k_w=3.1491e-7, k_n=1e-3, intermittency=0.0502, flow_parts=parts,
+                                      floodplain_relief=0.0)
             s.evolve(2, 3.15576e7)
         assert np.all(s.h < s.z_f - s.z_t)             # in bank
         out[parts] = np.concatenate([s.z_t, s.z_f, s.h, s.b])

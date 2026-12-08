@@ -41,11 +41,11 @@ def _held():
                        water_surface_bl="normal")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(nw, GRAVEL, Xi=0.1, k_w=4.880e-4)
+        s = EvolvingChannelSolver(nw, GRAVEL, Xi=0.1, k_w=4.880e-4, floodplain_relief=0.0)
         for si, seg in enumerate(s._segs):
             sl = slice(s._starts[si], s._starts[si] + s._lengths[si])
             s.network.set_segment_field(seg, "b_engineered", s.b[sl].copy())
-        s = EvolvingChannelSolver(s.network, GRAVEL, Xi=0.1, width="fixed", resume=True)
+        s = EvolvingChannelSolver(s.network, GRAVEL, Xi=0.1, width="fixed", floodplain_relief=0.0, resume=True)
     sec = s._section(s.h, s.z_f - s.z_t, s.b)
     supply = {}
     for si, seg in enumerate(s._segs[:2]):

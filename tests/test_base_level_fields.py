@@ -106,11 +106,11 @@ def test_the_flow_needs_the_water_surface_at_base_level_and_follows_it():
     net = _net()
     net.set_segment_field(0, "b_engineered", np.full(10, 40.0))
     with pytest.raises(ValueError) as told:
-        EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed")       # no silent default
+        EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed", floodplain_relief=0.0)       # no silent default
     for way in ("set_normal_flow_bl()", "set_z_bl(", "set_water_surface_bl("):
         assert way in str(told.value)                  # the error says how to fix it
     net.set_normal_flow_bl()
-    s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed")
+    s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed", floodplain_relief=0.0)
     normal = s.solve_flow()["water_surface"][-1]
     net.set_water_surface_bl(normal + 1.0)             # a lake rises at base level
     ponded = s.solve_flow()["water_surface"]
@@ -162,7 +162,7 @@ def _sand_backwater(outlet_fit):
     net.set_segment_field(0, "b_engineered", np.full(X.size, 2400.0))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(net, r["c"], Xi=0.1, width="fixed", friction_fit=10.0 / 3.0)
+        s = EvolvingChannelSolver(net, r["c"], Xi=0.1, width="fixed", floodplain_relief=0.0, friction_fit=10.0 / 3.0)
         s._outlet_fit = outlet_fit
         s.h = s._flow_only(tol=1e-9, max_iter=200)[0]
     return s

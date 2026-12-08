@@ -22,7 +22,8 @@ def _solver(relief, blend=True):
     r = RIVERS["gravel"]
     c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
     s = EvolvingChannelSolver(net(r, 1.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 0.07),
-                              channel_blend=blend)
+                              channel_blend=blend, floodplain_relief=0.0,
+                              relief_floor=False)     # built flat as before; no floor with the blend
     s._floodplain_relief = relief
     return s
 
@@ -33,18 +34,19 @@ def _sections(s, H):
 
 
 def test_the_bank_seen_is_the_mean_height_of_the_floodplain_above_the_bed():
-    """Relief 0.1 m: the floodplain's ground from 0.1 m below the bank top to 0.1 m
-    above. Read: the bank height in the bank laws. Expected: the mean, over 200,001
-    elevations spread evenly, of each one's height above the bed where it is
-    above; the bank height itself from 0.1 m up; and, with no relief, the bank
-    height itself."""
-    H = np.array([-0.05, 0.0, 0.045, 0.1, 0.2, 0.6])
-    zeta = np.linspace(-0.1, 0.1, 200001)
+    """Relief 0.1 m: the floodplain's ground from the bank top to 0.2 m above it
+    (AW, 2026-12-08). Read: the bank height in the bank laws. Expected: the
+    mean, over 200,001 elevations spread evenly, of each one's height above the
+    bed where it is above; the bank height plus 0.1 m from a bank of 0 up; and,
+    with no relief, the bank height itself."""
+    H = np.array([-0.15, -0.1, -0.055, 0.0, 0.1, 0.5])
+    zeta = np.linspace(0.0, 0.2, 200001)
     expected = np.array([np.maximum(Hk + zeta, 0.0).mean() for Hk in H])
     seen = _sections(_solver(0.1), H)["bank_seen"]
     np.testing.assert_allclose(seen, expected, rtol=1e-4)      # the sum over elevations
-    np.testing.assert_allclose(seen[3:], H[3:], rtol=1e-12)
-    np.testing.assert_allclose(_sections(_solver(0.0), H[2:])["bank_seen"], H[2:], rtol=1e-12)
+    np.testing.assert_allclose(seen[3:], H[3:] + 0.1, rtol=1e-12)
+    flat = np.array([0.045, 0.1, 0.2, 0.6])
+    np.testing.assert_allclose(_sections(_solver(0.0), flat)["bank_seen"], flat, rtol=1e-12)
 
 
 def test_the_bank_laws_act_as_the_channel_out_carries_its_floodplain():

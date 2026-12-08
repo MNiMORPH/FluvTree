@@ -7,10 +7,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- `EvolvingChannelSolver(floodplain_relief=...)`: relief of the floodplain in
-  meters, its elevations spread evenly over that height above and below the bank
-  top (default 0, a flat floodplain). It was the private trial
-  `_floodplain_relief`.
+- `EvolvingChannelSolver(relief_floor=True)`, the relief floor, on by default
+  (AW, 2026-12-08: "I believe that we found our answer in this relief floor";
+  `docs/analysis-relief-floor/NOTES.md`): small-scale topography softens the
+  forming of a channel, and its vertical scale is the floodplain's relief s.
+  No cell is ever without a channel: the bank height is held at `H >= s` and
+  the width at `b >= 20 s` (AW: "arbitrary but intentionally so"), both inside
+  the Newton solve, rounded over a band of 1 % of each floor and exact outside
+  it; a channel that fills stops at the floor, and none is erased or formed.
+  On the twin-tributary case with one tributary stripped of its channel (31
+  cells, 60 yr in 5-yr steps, s = 0.05 m), the stripped channels grow from
+  the floor, their banks passing 10 s by the end of the first part (0.018 yr;
+  the junction's by 0.35 yr) at every step length tried (1 to 256 parts per step), in place of births that
+  moved with the step length (at 5-yr steps up to 34 yr later than at 256
+  parts per step). The floor
+  is not written for `width="fixed"`, `channel_blend`, or a valley narrower
+  than about 20 s; these raise a ValueError that names `floodplain_relief=0`
+  or `relief_floor=False`.
+- `EvolvingChannelSolver(floodplain_relief=...)`: relief of the floodplain s
+  in meters, its ground spread evenly from the bank top to 2 s above it, so
+  that water leaves the channel only above the bank top (AW, 2026-12-08:
+  "Ground above bank top makes sense"), and the vertical scale of the relief
+  floor. Default 0.1 m (AW, 2026-12-08); `0` is a flat floodplain with no
+  floor, the model before the floor to the bit. It was the private trial
+  `_floodplain_relief`, whose ground was spread over the bank top plus and
+  minus s: at bankfull half of it was wet, and it carried 55 % of the water of
+  a Beaver-scale sand reach, which started half as wide as on a flat
+  floodplain and stalled (`docs/analysis-relief-floor/NOTES.md`, P8 and P9).
+  Known issue: the relief is not counted as bed material. The model conserves
+  its own count, (1 - lambda_p) L (b z_t + (B - b) z_f) with z_f the bank top
+  (`stored_volume`), but a width change moves a strip of bank H high, not
+  H + s, so the ground's own volume drifts by s per unit of width change:
+  7.687 m3 on the Beaver-scale reach over 2 yr, about 0.05 % of the bed
+  material that left it (AW, 2026-12-08: left as it is).
+  Known issue: with the relief and the floor off (`relief_floor=False`), a
+  cell with no channel forms one at the scan's lowest bank, a hundredth of the
+  depth of the water over it (1.8 mm under a sheet of 0.18 m on a gravel test
+  reach, against 0.11 m with the ground over the bank top plus and minus s and
+  0.09 m on a flat floodplain): with the ground above the bank top, every bank
+  scanned has banks that retreat and widening no less than narrowing. The
+  default floor forms no channel (AW, 2026-12-08: left as it is).
 - `DiffusionSolver.step_weights` (read-only): the per-node time weights
   `(a, b, c)` of the last step, BDF2 or backward Euler node by node. BDF2
   conserves `a V^{n+1} - b V^n + c V^{n-1} = dt F`, not `V^{n+1} - V^n = dt F`,
@@ -167,6 +203,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Fixed
+- `EvolvingChannelSolver`: the floodplain's own Froude number with relief
+  takes the standard hydraulic depth, wetted area over wetted top width (the
+  wetted bands' mean depth), not the mean depth over the whole floodplain,
+  with which it grew without bound at the onset of overbank flow (5.3 at
+  1e-6 m over the bank top of a sand junction case, against 0.011 flat; now
+  0.012) and called every node just over bankfull supercritical. It feeds the
+  "supercritical" warning and output fields alone; flat floodplains are
+  unchanged to the bit (`docs/analysis-relief-floor/NOTES.md`, P9).
 - `DiffusionSolver.evolve` raises `NonFiniteBedError` when a step leaves the bed
   NaN or infinite, and writes nothing to the network; before, the bed was written
   as NaN with only a convergence warning. Met with gravel in `width_mode="valley"`
