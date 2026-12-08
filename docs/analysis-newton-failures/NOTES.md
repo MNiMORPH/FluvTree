@@ -188,3 +188,28 @@ and E under load from four parallel runs (C 340 -> 238 s); counts are the measur
 - Proposal 1 for the whole suite: measured on A to D only.
 
 STATUS: COMPLETE (2026-12-08)
+
+## 7. Which end state is right: a reference by step length (2026-12-08, main session)
+`reference.py` takes each step of C, D, E as K equal steps (K = 1 to 256; E to 1024 in
+`events.py`), today's code ("section" default); `reference_compare.py`; tables in
+`reference_out/compare_K64.txt`, `compare_K256.txt`. Largest |z_t - z_t(K=256)|:
+C: solver's rule 0.025 m, stall rule 0.93 m (K = 4, 16 within 0.010, 0.004 m; K = 64
+alone lands on another branch at node 7, 0.78 m). D: solver's rule 1.94 m (node 1's
+channel filled, kept in the reference), stall rule 2.57 m (K = 16, 64 within 0.10, 0.035
+m). E: solver's rule 2.74 m, stall rule 6.51 m: the stall rule leaves 10 cells of the
+stripped tributary (31-39, 47) without a channel; every other run, at every K, forms all
+31 and erases none.
+E has no reference: K = 256 against K = 1024, z_t max 0.70 m, median 0.24 m.
+`events.py` (birth time of each node's channel, `E_birth_times.txt`, `E_birth_gate.txt`):
+- the cut's reset to zero acts rarely (0 or 1 resets before a birth), so it is not the
+  cause;
+- node 61 (at the junction) forms after 2-3 parts at every K (12.5, 2.5, 0.63, 0.16, 0.06,
+  0.015 yr): its birth time is the part length, converging to 0;
+- the front of births moving up the tributary advances by alternate nodes (K = 1024:
+  51, 49, 47 form at 2.9, 3.8, 4.6 yr; 52, 50 at 5.0, 6.0), and which node of a pair goes
+  first changes with K: nodes 44-52 do not converge (K = 256 vs 1024 up to 4 yr apart);
+  nodes 31-40 converge slowly (within 0.7 yr);
+- with 5-yr steps the births come 10 to 35 yr late (node 31: 52.5 yr against 27.5).
+Conclusion: the stall rule is wrong where it differs by meters (channels not formed or
+erased); not to be adopted as is. The solver's own rule is right in kind but late, by up
+to one part per birth; channel forming is resolved only with short parts.
