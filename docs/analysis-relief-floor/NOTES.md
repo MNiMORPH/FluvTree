@@ -297,3 +297,114 @@ STATUS: COMPLETE (precision work on the defaults). Open, for AW: P4 (the default
 stalls on small rivers: Beaver Creek's reach, and the gravel confluence with the fitted
 weight); the switch's exposure (public `relief_floor`, a proposal); the 147 analysis scripts
 that now run on the defaults.
+
+### P8. The default relief's stall on the Beaver-scale reach
+STATUS: COMPLETE (see the end of P8)
+Task (2026-12-08, via the coordinator): find why two_evolve.py stalls at s = 0.1 m (H = 0.43 m,
+B = 500 m); AW: 0.1 m of relief on 0.43-m banks is ordinary, so treat the stall as a defect.
+
+1. Starting state (`python scratchpad/p8/start.py`, the reach of two_evolve.py, flow_parts
+   "divided", hydraulics "plain", no Debord). Both starts are uniform normal flow AT BANKFULL
+   (h = H = 0.42739 m everywhere, h - H ~ 1e-16), S = 0.00238.
+     relief 0  : b 15.0377 m, phi (floodplain share of the conveyance) 1.07e-25, y 5.6e-17,
+                 Qc 0.00041, Qf 1.3e-47
+     relief 0.1: b 6.82224 m, phi 0.54632, y 0.025 (= s/4), Qc 0.00018, Qf 2.85e-05
+   So with relief the floodplain carries 55 % of the water AT bankfull: the "even" bands put
+   half the floodplain below the bank top, wet to depths 0..s, over W = B - b = 493 m (W/b
+   = 72); the channel carries 45 %, and the width law's balance at the smaller channel
+   discharge is the narrower channel. That is why the start is half as wide.
+   The start is a solution of the relief model: the residual of a zero-length part is 0 to
+   round-off except node 0 (the head's supply Q_s_0 = 1e-4 against a capacity Qc + Qf), at
+   relief 0 and 0.1 alike: dt = 1 s, |res| max 9.5e-09 (0) and 3.5e-09 (0.1), all at node 0;
+   at dt = 1 yr, 0.299 m (0) and 0.110 m (0.1), node 0 alone.
+
+2. Where the first solve fails (`python scratchpad/p8/trace.py 0.1 1 5`: every Newton solve of
+   two_evolve's first step, with the largest residual's block and node). The 1-yr part: the first
+   Newton step puts every node 1.7-2.7 cm over its banks; the max residual then stalls at
+   9.206e-03 (block 2, node 9, the outlet) after 43 iterations, the line search refusing the
+   rest (262 trial states). Halving: 0.5 yr stalls at 2.351e-02, 0.25 yr at 2.550e-02, ...;
+   0.0039-yr parts converge in 3-11 iterations, 0.0078-yr parts fail (norms 3.4e-04 to
+   1.2e-03, block 2 node 7). No warnings beyond the stall. After 0.0195 yr the reach holds an
+   ODD-EVEN mode in bank height and in stage:
+     H     0.6075 0.3485 0.5878 0.3092 0.5608 0.3323 0.5073 0.3704 0.468 0.4018 (start 0.42739)
+     h - H -0.0295 0.009 -0.0241 0.0116 -0.0188 0.0094 -0.0102 0.0058 -0.0048 0.0027
+   Odd nodes over their banks with low banks, even nodes in bank with high banks.
+
+3. The divided section's single energy across the bank top (`python scratchpad/p8/energy.py 0
+   0.1 0.043`: E and e = dE/dh by central difference, 1e-6 m, at node 5's start H and b, h - H
+   from -0.10 to +0.20 m). e = dE/dh = 1 - Fr^2 of the compound section (Blalock and Sturm form).
+     relief 0  : e +0.7960 at bankfull; -0.1108 at +1 cm, +0.0182 at +2 cm (the "false control
+                 of the bank top" of docs/analysis-bed-odd-even, 1 cm OVER the banks)
+     relief 0.1: e -1.1959 (-10 cm), -3.7179 (-5 cm), -0.8984 (-2 cm), -0.2762 (-1 cm),
+                 +0.1556 (bankfull), +0.4435 (+1 cm); E min near h - H = -0.5 cm
+     relief 0.043: e -0.0302 (-1 cm), -0.0355 (bankfull), +0.0917 (+1 cm)
+   And the channel's load at the start's section: relief 0.1, Qc 8.334e-04 (-2 cm), 1.849e-04
+   (bankfull), 4.237e-05 (+2 cm): 4.5-fold per 2 cm of stage.
+   So the relief spreads the bank top's false control over the band H +- s and moves it to and
+   below bankfull: at s = 0.1 m the start (bankfull) is 0.5 cm above the turning point of E(h),
+   with e = 0.156; at s = 0.043 m the start sits IN it (e = -0.0355).
+
+4. The coordinator's data point, relief 0.043 m (10 % of H), floor on (`scratchpad/scripts/
+   two_evolve.py divided 0.043 1 5`, and `scratchpad/p8/var.py 0.043 1 5 2 1` for the counts):
+   it does NOT stall at max_parts 5, but only just: "step 0 8.2 s parts 5 solves 10 failed 5",
+   "step 1 11.9 s parts 5 solves 18 failed 8" (cumulative). Start b 13.05 m. The end state
+   (2 yr) has max |H - H0| 0.8712 m and banks at the floor at nodes 6-7 (H 0.0432, 0.0431).
+   So smaller relief eases it (the start's e is -0.0355 but sigma is small, item 6), and the
+   defect is there too: 8 failed solves in 18, against 0 in 2 at relief 0.
+
+5. Variants (`scratchpad/p8/var.py relief floor max_parts nsteps dt_yr [opts]`, 4 at once):
+   - supply matched to the start's capacity (qs0=cap, Q_s_0 = 0.000213374): 1 part per step,
+     0 failed, nothing moves. The trigger is the head's deficit (Q_s_0 = 1e-4 against
+     2.13e-4): node 0 cuts, its stage falls below its bank top, into the band where e < 0.
+   - short steps (20 x 0.001 yr, every part converging in 1 solve): the odd-even mode grows
+     anyway, from the head down, decaying node to node with a sign flip: at 0.02 yr
+     H 0.613 0.3544 0.5202 0.3646 0.4662 0.405 0.4382 0.4222 0.4296 0.4266. So it is the
+     discretized flow's own response, not a long-part artifact; long parts only fail on it.
+   - flow_parts "two": stalls too (14 solves, 9 failed, 0.1406 yr), without the clean
+     odd-even pattern; not followed.
+   - alpha = 1 in the velocity head (monkeypatch of _hydraulics_plain): still stalls on 1-yr
+     parts (0.3438 yr, 9 of 14 failed, odd-even at nodes 3-9); with 0.001-yr steps the
+     alternation decays faster (h - H -1.6e-02, 1.9e-03, -1.3e-03, 5.3e-04 ...). Helps, not
+     the whole cause.
+   - friction_fit 10/3 with _fit_length "section" (the odd-even fix of
+     docs/analysis-bed-odd-even): worse, 11 of 16 failed by 0.0273 yr, H 0.8937 0.2072 0.8727
+     0.2084 ... (a full odd-even).
+   - relief 0, same script: 1 part per step, 0 failed.
+   Killed (scratchpad/p8/exner.py): an anti-diffusive bed. At a fixed water surface and
+   floodplain, a rising thalweg carries MORE (dQc/dz_t > 0) at every stage from -5 to +2 cm,
+   relief 0, 0.043 and 0.1 (relief 0.1 at bankfull +4.0987e-04, d(Qc+Qf)/dz_t +6.6156e-04).
+   Killed: an inconsistent Jacobian. The short parts converge in 1-3 Newton iterations
+   (quadratic); the Jacobian is differences of _section, so it carries whatever the rows do.
+
+6. The standard step's node-to-node factor, from item 3's e and sigma = -dS/dh (python inline;
+   trapezoidal friction, the default: A = (e - k)/(e + k), k = dx sigma / 2):
+     flat       e 0.7960 sigma 1.8594e-02: e/sigma 42.81 m; dx 100: A -0.0775
+     relief 0.1 e 0.1556 sigma 7.7768e-02: e/sigma 2.00 m;  dx 100: A -0.9230; dx 25: -0.7240
+     relief 0.1, alpha = 1, e 0.7435:     e/sigma 9.56 m;  dx 100: A -0.6790
+     relief 0.043 e -0.0355:              dx 100: A -1.0261 (grows)
+   The relief shortens the flow's decay length 20-fold at the start, so a depth departure
+   passes node to node nearly undamped and turned over. BUT refining the grid, which by this
+   factor should cure it, makes it worse (`scratchpad/p8/varn.py 0.1 1 5 2 1 n=40` / `n=200`):
+   n = 40 (dx 25 m) stalls at 0.004395 yr (14 of 19 solves failed), n = 200 (dx 5 m) at
+   0.0002556 yr (22 of 27). A cure by refinement is killed; worse with refinement is the
+   signature of a regime whose shortest modes grow fastest (ill-posed, anti-diffusive), which
+   e < 0 would give the quasi-steady bed (its diffusivity carries 1 / (1 - Fr^2) = 1 / e).
+   Not yet shown directly (see open items).
+7. Against "e < 0 is enough": with the supply moved (`varn.py 0.1 1 5 2 1 qs0=<factor of the
+   start's capacity 0.000213374>`), 2.0 x, 1.2 x and 0.8 x all run in 1 part per 1-yr step,
+   0 failed; 2.0 x and 1.2 x END at h - H -0.0061..-0.0107 and -0.0073..-0.0086 m, inside
+   the band where e < 0 at the start's section. Only the test's deficit (Q_s_0 = 1e-4, 0.47 x)
+   stalls. So the stall needs a large deficit at the head, i.e. a fast cut, as well as the
+   relief's band.
+8. Tried and not curing (each `varn.py 0.1 1 5 2 1 ...`): ctor.stability_floor=0.1 (stalls at
+   0.01953 yr, 13 of 18 failed; at relief 0.043 it changes the result in the 4th digit only,
+   so it is connected but not acting on this), fit=10/3 with the default length (stalls at
+   0.02734 yr, 11 of 16), and the variants of item 5. No src change made.
+
+Open, in order (none run): (a) the growth rate of an imposed small odd-even z_t departure on the
+uniform reach with matched supply, at stages h - H of +2, 0, -1, -3, -5 cm and dx 100 and 25 m:
+ill-posedness predicts growth rising with wavenumber where e < 0 and decay where e > 0;
+(b) node 0's h - H and e through the 0.001-yr run, to see when the mode starts relative to
+e = 0; (c) whether the "even" bands below the bank top should convey at bankfull at all (55 %
+of the water at the start; a modeling choice for AW, not a bug).
+STATUS: COMPLETE (time-boxed at 30 min; cause narrowed, not pinned; no fix)
