@@ -78,11 +78,11 @@ def _terms_against_differences(s, h, sig):
 def test_exponential_bands_against_a_direct_mean():
     s, x = T._case("F_backwater", 500.0)
     _relief(s, 0.2, "exponential")
-    X_ = np.array([-0.199, -0.19, -0.15, 0.0, 0.1, 0.5, 2.0])     # over the bank top
+    X_ = np.array([0.001, 0.01, 0.05, 0.2, 0.3, 0.7, 2.2])        # over the bank top
     y, F, m, dm, d, dd, dF = s._bands(X_)
     N = 200000
     q = (np.arange(N) + 0.5) / N
-    e = -0.2 * np.log1p(-q) - 0.2                     # the ground over the bank top
+    e = -0.2 * np.log1p(-q)                           # the ground over the bank top
     c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
     dk, wk = s._wet_band_points(X_, 0.2)
     load = (wk * np.where(wk > 0, c._unit_sediment_discharge(dk, np.full(dk.shape, 0.005)), 0.0)
@@ -187,13 +187,14 @@ def test_the_route_is_that_of_the_wetted_bands(shape, rel, pos):
 
 def test_the_position_acts_only_where_the_bands_are_partly_wet():
     T_ = {}
-    for rel in (0.2, 0.5):                 # every node over its highest band at 0.2, not at 0.5
+    # every node over its highest band (2 rel above the bank top) at 0.1, not at 0.5
+    for rel in (0.1, 0.5):
         for pos in (0.0, 1.0):
             s, x = X._case("F_backwater", 500.0, "plain")
             _relief(s, rel, "even", pos)
             h, sig = X._state(s, ramp=0.4)
             T_[rel, pos] = _terms(s, h, sig, ("route",))[1].v
-    assert np.array_equal(T_[0.2, 0.0], T_[0.2, 1.0])
+    assert np.array_equal(T_[0.1, 0.0], T_[0.1, 1.0])
     assert np.min(T_[0.5, 1.0] / T_[0.5, 0.0]) > 1.01   # scattered depressions: a longer route
 
 
@@ -219,7 +220,7 @@ def test_uniform_flow_over_the_banks_with_relief_is_unchanged(shape):
     out = []
     for ex in (None, "dissipative"):
         s, x = T._case("F_uniform_mild", 200.0, "plain")
-        _relief(s, 0.2, shape, 0.5)
+        _relief(s, 0.1, shape, 0.5)        # (the ground from the bank top up)
         s.flow_parts, s.exchange_cost = "two", ex
         out.append(s.solve_flow(stability_floor=None, friction_fit=None, store=False))
     assert out[0]["floodplain_share"].max() > 0.2
