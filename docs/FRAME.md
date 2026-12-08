@@ -144,6 +144,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      the floodplain elevation variability." Ground over [bank top, bank top + 2s], s = 0.1 m, floor kept.
      Being built on feature/relief-floor (NOTES P9); phase 1 = decisive runs (Beaver, gravel confluence
      with fit, case E), then tiers and re-pins, then the merge order resumes.
+     DONE (2026-12-09): shape built (c6ef32f), stalls gone (Beaver 1 part per 1-yr step, b 15.0377;
+     gravel confluence with fit 1 part); floodplain Froude number on the hydraulic depth (cd05271);
+     test-order coupling fixed (467733d); relief not counted as sediment (AW: left as it is). Merged
+     relief-floor and the three analysis branches (5b3b723..d25a191); both tiers on the merge: 1194
+     passed in 117 s, 43 in 240 s (-j 6). CHANGELOG known issues (bf789d4); door-3 handoff
+     docs/HANDOFF-door3-coupled-engine.md (c7130ad). AW (2026-12-09) renewed: "You retain my
+     permission to push and tag." Next: push, PR, merge to main (no squash), bump 0.1.0, tag v0.1.0.
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
