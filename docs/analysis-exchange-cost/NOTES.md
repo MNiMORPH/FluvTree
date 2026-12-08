@@ -1,6 +1,6 @@
 # A dissipative lateral exchange in two flows (flow_parts="two")
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (built behind a switch, off; measured; suite 1080 passed)
 
 Branch feature/exchange-cost (worktree ~/models/FluvTree-exchange-cost), from feature/dynamic-width at
 493d785. Asked (AW, 2026-12-08): "Try your idea. Also consider the full drag along the integrated
@@ -99,7 +99,7 @@ solves (old 12 of 70); energy junction 0 of 21 (old 12 of 67); the creek alone 1
   fit None split None 5 / 3; fit None split fitted 8 / 8; fit 10/3 10 / 10; fit 10/3 modal 10 / 10.
   The two not clean are the constant weight (energy +1.00 m phi9 1.723; creek alone +0.50 m phi4
   1.643). Every root reached with a fitted or split weight is clean, the creek's last water surface on
-  or above its level (to 1e-4 m), phi at the last node 0.199 to 0.923.
+  or above its level (to 1e-4 m), phi at the last node 0.199 to 0.924.
   Interpretation (HYPOTHESIS): with the route the clean roots exist where the direct solves fail; the
   failures are the basin (the film onsets), not the absence of a root.
 
@@ -126,3 +126,36 @@ uniform overbank flow is from the interface shear, which this term does not carr
 shear (item 3 of the brief, one coefficient: psi_t 0.16 in the EDM, Bousmar 2002; 0.02 in the ISM,
 Kaddi et al. 2024; LITERATURE.md) would move it. Non-uniform: the stage at the node of largest share
 moves by at most 0.4 mm (F_valley_narrows 10.4130 on against 10.4127 off).
+
+## 4. Tests, bites, defaults
+tests/test_exchange_cost.py, 23 cases, 3.6 s: the Jacobian against central differences within 1e-6 of
+its largest entry where each term acts (the receiving channel's deficit, the receiving floodplain's,
+the route; plain and scaled; fit None and 10/3; the Beaver Y junction at normal flow and +0.5 m; the
+level junction; the modal weights held; the floor per part acting on F_break); in bank the divided
+channel to 1e-10 m; uniform flow over the banks unchanged to 1e-12 m; the light Y's circulation (level,
++0.75 m, constant weight, phi9 > 1.2 without the cost) is not a root with it (max|G| > 1e-3) and the
+solve continued in the cost's strength ends clean (phi <= 1, Q_c > 0, the creek's water surface not
+below the trunk's); off by default; refused: an unknown value, a floodplain with relief, evolve.
+Bites (bite.py -> bite.out, each on a scratch copy of the tree): route derivatives left out 16 fail;
+the channel's head derivatives 13; the floodplain's head derivatives 2; the cost not charged 1 (the
+circulation); a route charged without crossing water 8 (in bank, uniform, Jacobian, circulation); the
+relief refusal removed 1. Control 23 pass.
+Defaults: hashes A, B, C equal at 493d785 and here (hash_before.out, hash_after.out). Full suite:
+1080 passed, 0 failed (1057 before plus the 23 new).
+
+## 5. Proposals and open items for AW
+1. Keep `exchange_cost` off by default. What it shows: the velocity-head deficit (no regain) is not
+   what pays for the mouth's circulation (head alone: phi > 1 in 51 converged solves); the route drag
+   is (phi > 1 in 8 of 100, route alone). PROPOSAL: if it is to be used, solve it by homotopy in its
+   strength from the solve without it (homotopy.py: every case with a fitted or split weight reached
+   a clean root, 7 to 12 solves each).
+2. The route as derived (even spreading over the whole floodplain width) is stiff at film onsets in a
+   wide valley (W / 2L about 2.4 on the light Y): the uniform-across-width floodplain is what is wrong
+   there, not the drag. A narrower active width at onset would soften it but is a new assumption (not
+   built; needs AW).
+3. The structural special cases stay (section 2); an exchange LAW with two water surfaces would set the
+   split locally but adds an unknown per node (not built).
+4. Stage-discharge in uniform flow is untouched (no crossing); the DCM's over-prediction needs the
+   interface shear (one coefficient, psi_t, whose read values differ eightfold: 0.16 EDM, 0.02 ISM).
+5. Not done: arc-length continuation to prove the fold in issue #2; F_jump's two-flow roots with phi up
+   to 5 (with and without the cost) not chased; the cost in evolve's coupled system (refused).
