@@ -1,0 +1,4 @@
+single_dx4000: n = 16; rate of the state itself [per yr]: max |dz_t/dt| 0 m (node 0), |dz_f/dt| 0 m, |db/dt| 0 m
+single_dx4000: D in 2 s, worst residual 4e-14; 12 of 48 with Re > 0 (12 > 0.5/yr); largest: 5.576+11.96i, 5.576-11.96i, 5.077+11.81i, 5.077-11.81i, 4.26-11.5i, 4.26+11.5i
+single_dx4000: leading vector: |z_t| 0.0117, |z_f| 1.26e-05, |b| 2.81 (norms, b scaled to 1 at max); b largest at nodes [2, 3, 4, 5, 6, 7, 8, 9]
+single_dx4000: H at those nodes [4.928 4.928 4.928 4.928 4.928 4.928 4.928 4.928]; b [1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5]
