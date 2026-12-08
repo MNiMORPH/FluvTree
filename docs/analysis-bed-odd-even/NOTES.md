@@ -228,7 +228,7 @@ The one-step pattern is the error of backward Euler across the bank top, where t
 falls 30-fold in 5 cm and the step's energy (divided through its velocity-distribution coefficient,
 two flows through sigma) falls with depth: a node that ends a part over its banks traps what
 arrives, the node below is starved. It falls with the part length slowly (Y fit, N = 1, 20, 200:
-odd-even -0.172, about -0.09, -0.025) and no criterion on the weights or on the part I tried removes
+second-difference measure of diag_dt_convergence.py 0.321, 0.091, 0.062) and no criterion on the weights or on the part I tried removes
 it at the step lengths the march chooses. What does: short steps (N = 200), or a start past the
 bank top (round 1 (c)).
 
