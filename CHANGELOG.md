@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
 ### Known issues
 - `EvolvingChannelSolver`: a reach whose banks respond fast grows waves of
   width and bed that travel downstream (the twin-tributary case E, banks of
@@ -426,3 +428,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `docs/NOTE-bankfull-stage-and-intermittency.md`.
 - `README.md`: an introduction, a first run, and sections on channel width
   against valley width and on the two solvers. This changelog.
+
+[Unreleased]: https://github.com/MNiMORPH/FluvTree/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/MNiMORPH/FluvTree/tree/v0.1.0
