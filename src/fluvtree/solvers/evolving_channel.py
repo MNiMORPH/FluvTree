@@ -866,6 +866,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # The width floor b_r [m]; None: 20 s. AW, 2026-12-08: "None of these
         # decisions seems particularly meaningful, so as a default, which is
         # arbitrary but intentionally so, have the width be 20 times the depth."
+        # And: "Note that these decisions in general will break down when the
+        # valleys are extremely narrow. The valleys. However, this might not be
+        # so important because it's probably relatively straightforward to create
+        # deep enough flow in a very narrow valley. In this case, it would be 1
+        # meter." No cap is put on b_r: where it reaches 0.99 of a node's valley
+        # the floor refuses to act (``_floor_width``, ValueError); the treatment
+        # of such valleys is AW's.
         self._relief_floor_width = None
         self._relief_floor_band = 0.01
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
@@ -2244,10 +2251,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return bool(self._relief_floor) and self._floodplain_relief > 0
 
     def _floor_width(self):
-        """The relief floor's width b_r [m]: ``_relief_floor_width``, or 20 s."""
-        if self._relief_floor_width is None:
-            return 20.0 * self._floodplain_relief
-        return float(self._relief_floor_width)
+        """The relief floor's width b_r [m]: ``_relief_floor_width``, or 20 s.
+        A ValueError where it reaches 0.99 of a node's valley (the width at which
+        a channel is erased today): no cap is put on it (AW, 2026-12-08: the
+        treatment of very narrow valleys is his)."""
+        s = self._floodplain_relief
+        r = 20.0 * s if self._relief_floor_width is None else float(self._relief_floor_width)
+        wide = np.flatnonzero(r >= 0.99 * self._Bn)
+        if wide.size:
+            j = int(wide[0])
+            raise ValueError(
+                "the relief floor's width b_r = %.4g m (s = %.4g m) reaches 0.99 of the "
+                "valley at node %d (B = %.4g m; %d nodes in all): the floor is not "
+                "written for valleys this narrow, and is not capped" % (r, s, j, float(self._Bn[j]),
+                                                                     wide.size))
+        return r
 
     def _lift_to_floor(self):
         """Put every cell with no channel, or with banks lower than the relief s,
