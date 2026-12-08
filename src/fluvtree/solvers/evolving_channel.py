@@ -5702,6 +5702,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     % (dt / 3.15576e7, taken, (dt - left) / 3.15576e7, (dt - left) / dt,
                        part / 3.15576e7, failed))
             step = min(part, left)         # the last part of a step may be shorter
+            if self._floor_on() and self._lift_to_floor():
+                # the relief floor (``_relief_floor``): cells with no channel, or
+                # with banks below s, are put at the floor, and none is closed
+                self._fill_rate = None
+                self._settle_flow()
             if self._net_accepted is not None and self.width != "fixed":
                 born = np.flatnonzero(self._closed & (self._F_ok < 0)
                                       & (self._net_accepted > 0))
@@ -5775,7 +5780,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     # to just short of the time forecast for a channel to fill,
                     # where that is sooner than half the part; else half the part
                     short = 0.5 * step
-                    if self._fill_rate is not None:
+                    if self._fill_rate is not None and not self._floor_on():
+                        # (with the relief floor a channel cannot fill)
                         fills = ~self._closed & (self._fill_rate > 0)
                         if fills.any():
                             short = min(short, 0.98 * float(np.min(
@@ -5841,6 +5847,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 if self.channel_blend:
                     erase = erase | (~self._closed & (self._section(
                         h, H1, b, only_width=True)["chi"] < self._chi_gone))
+                if self._floor_on():       # the relief floor: no cell loses its channel
+                    erase[:] = False
                 if erase.any():
                     mean = (b * zt + (B - b) * zf) / B
                     surface = zt + h
