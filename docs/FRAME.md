@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  AW 2026-12-08: "Generate the diagnostics and come up with the solution as best you can." + "Try to work
+  autonomously." BED ODD-EVEN (the light-Y alternation is in the BED, also under the divided method,
+  cleanest with fit 10/3): agent ae1208e96a851b078, ~/models/FluvTree-bed-oddeven, analysis/bed-odd-even.
+  WIDTH-ROOT SPEED (76 % of evolve time; results identical to rounding): agent aaa5afe041636eabc,
+  ~/models/FluvTree-width-speed, feature/width-root-speed. Conservation test tightened (3939466, bites).
   TEST TIERS MERGED: `python tests/run_tests.py` = default tier, 1099 tests in 72 s (8 workers; was ~245-500 s
   for all); `long` = 40 rare runs; `--all` both. Runner sets one BLAS thread per worker. Agent's findings
   for AW: (1) the light-Y evolve test barely tests alternation (share ~0 at nodes 5-8 at 3 yr; after one
