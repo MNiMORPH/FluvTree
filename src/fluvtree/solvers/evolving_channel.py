@@ -3763,12 +3763,63 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # damps a departure at any cell length, n = (L s / 2) coth(L s / (2 e)),
     # and above it where Fr**2 < 1 + L s / 2, the floor acting beyond.
     # "depth": h / (kappa S), the length as it was.
+    # "section" (a trial, off; docs/analysis-bed-odd-even/NOTES.md): the decay
+    # length of the energy row's own section, e / s with e = dE/dh and
+    # s = -dS/dh of the divided section (one energy, its velocity-distribution
+    # coefficient), written as X / (kappa S) with kappa = 10/3,
+    #     X = (10/3) S max(e, 0) / s ,
+    # e and s as secants over a millionth of the depth (``_fit_ratio_section``).
+    # In bank it is "exact" (e = 1 - Fr**2 there, and (10/3) S / s = h_K); over the banks it follows the section's own e,
+    # which falls to zero and below just over the bank top of a wide flat
+    # floodplain (the false control), where the weight then goes to 1 and the
+    # step stops passing departures of the depth node to node turned over.
+    # Written for the divided channel in the plain form.
     _fit_length = "exact"
 
     def _fit_exact(self):
         """Whether the divided channel's fitted length is X / (kappa S) of
-        :meth:`_fit_ratio` (``_fit_length = "exact"``), else h / (kappa S)."""
-        return self._fit_length == "exact"
+        :meth:`_fit_ratio` (``_fit_length = "exact"`` or ``"section"``), else
+        h / (kappa S)."""
+        return self._fit_length in ("exact", "section")
+
+    def _fit_ratio_section(self, h, Hp, b, Q, B):
+        """X / h of ``_fit_length = "section"``: X = (10/3) S max(e, 0) / s,
+        e = dE/dh and s = -dS/dh of the divided section, E = h + Q**2 N /
+        (2 g K**3) with N = K_c**3 / A_c**2 + K_f**3 / A_f**2 (the velocity head
+        of :meth:`_hydraulics_plain`), S = (Q / K)**2, K = K_c + K_f; 1 where
+        there is no discharge or depth. e and s are the central secants of E and
+        S over h +- 1e-6 h: dE/dh just over the bank top falls as the floodplain's
+        depth to the 2/3 (its slope there is without bound), and the secant
+        holds that onset to a millionth of the depth (docs/analysis-bed-odd-even:
+        with the exact derivative a bankfull start does not converge)."""
+        if self.hydraulics_form != "plain" or self.flow_parts != "divided":
+            raise ValueError('_fit_length = "section" is written for the divided channel '
+                             '(flow_parts="divided") in the plain form (hydraulics_form="plain")')
+        h = np.asarray(h, float)
+        Q = np.asarray(Q, float)
+
+        def ES(hh):
+            g = self._geometry_two(hh, Hp, b, B)
+            Kt = g["K_c"] + g["K_f"]
+            on = (Q > 0) & (Kt > 0) & (hh > 0)
+            wet = g["A_f"] > 0
+            with np.errstate(divide="ignore", invalid="ignore"):
+                Kts = np.where(on, Kt, 1.0)
+                N = (g["K_c"] ** 3 / np.where(on, g["A_c"], 1.0) ** 2
+                     + np.where(wet, g["K_f"] ** 3 / np.where(wet, g["A_f"], 1.0) ** 2, 0.0))
+                E = hh + np.where(on, Q * Q * N / (2.0 * self.g * Kts ** 3), 0.0)
+                S = np.where(on, (Q / Kts) ** 2, 0.0)
+            return E, S, on
+        d = 1e-6 * np.maximum(h, 1e-9)
+        Ep, Sp, _ = ES(h + d)
+        Em, Sm, _ = ES(h - d)
+        _, S0, on = ES(h)
+        e = (Ep - Em) / (2.0 * d)
+        sl = -(Sp - Sm) / (2.0 * d)
+        on = on & (sl > 0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            f = (10.0 / 3.0) * S0 * np.maximum(e, 0.0) / (np.where(on, sl, 1.0) * np.where(on, h, 1.0))
+        return np.where(on, f, 1.0)
 
     def _fit_ratio(self, h, Hp, b, Q, B):
         """X / h of the divided channel's fitted length X / (kappa S)
@@ -3781,8 +3832,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Fr_c**2 = Q_c**2 / (g b**2 h**3), Q_c = Q K_c / (K_c + K_f) (Debord's
         conveyances where asked), and h_K / h = 1 for a wide channel and
         1 / (1 - (4/5) h / (b + 2 h)) with the hydraulic radius, in bank.
-        Where there is no discharge or depth, Fr_c = 0."""
+        Where there is no discharge or depth, Fr_c = 0.
+
+        With ``_fit_length = "section"``: X / h of :meth:`_fit_ratio_section`,
+        its derivative in h by central differences of it over h +- 1e-5 h (it is
+        continuous, with kinks at the bank top and where e reaches zero)."""
         h = np.asarray(h, float)
+        if self._fit_length == "section":
+            f = self._fit_ratio_section(h, Hp, b, Q, B)
+            dh = 1e-5 * np.maximum(h, 1e-6)
+            df = (self._fit_ratio_section(h + dh, Hp, b, Q, B)
+                  - self._fit_ratio_section(h - dh, Hp, b, Q, B)) / (2.0 * dh)
+            return f, df
         g = self._geometry_two(h, Hp, b, B)
         Kt, dKt = g["K_c"] + g["K_f"], g["dK_c"] + g["dK_f"]
         on = (np.asarray(Q) > 0) & (Kt > 0) & (h > 0)
@@ -3895,7 +3956,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 dK_c, K_c = dA * K_c + A * dK_c, A * K_c
                 dK_f, K_f = dGd / (2.0 * gain) * K_f + gain * dK_f, gain * K_f
                 dg2, g2 = dGd * g2 + (1.0 + Gd) * dg2, (1.0 + Gd) * g2
-        return dict(A_c=A_c, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=y)
+        return dict(A_c=A_c, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=y,
+                    A_f=np.where(wet, A_f, 0.0), dA_f=np.where(wet, dA_f, 0.0))
 
     def _parts_two(self, h, sig, Hp, b, Q, B, floor=None):
         """Each part's energy level above the thalweg (``lc``, ``lf``: the depth
