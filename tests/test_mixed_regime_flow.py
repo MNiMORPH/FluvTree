@@ -150,10 +150,14 @@ def test_jacobian_with_the_fitted_weight_on_26_nodes(monkeypatch):
     # unit-like form of the next test (101 nodes, in the long tier): the same
     # river on 26 nodes (4-km cells), the same tolerances; measured 3.7e-7, and
     # 1.4e-2 without the weight's derivative (21 nodes gave 1.5e-5, near the
-    # tolerance; 11 nodes, 1.4e-4 without the derivative, under the bite's line)
+    # tolerance; 11 nodes, 1.4e-4 without the derivative, under the bite's line).
+    # On a flat floodplain: with the default relief, whose ground lies above the
+    # bank top (2026-12-08), fewer of the scattered nodes are over their banks,
+    # and the bite falls to 1.6e-4 (docs/analysis-relief-floor/NOTES.md, P9)
     r = dict(RIVERS["gravel"])
     r["X"] = np.linspace(0.0, 100e3, 26)
-    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
+    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
+                              floodplain_relief=0.0)     # (the flat floodplain it was measured on)
     s._energy_floor, s._friction_fit = FADE, FIT
     assert _jacobian_miss(s) < 2e-5
     # the test bites: without the derivative of the weight the Jacobian is off.
@@ -174,7 +178,8 @@ def test_jacobian_with_the_fitted_weight_on_26_nodes(monkeypatch):
 @pytest.mark.long
 def test_jacobian_with_the_fitted_weight(monkeypatch):
     r = RIVERS["gravel"]
-    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
+    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
+                              floodplain_relief=0.0)     # (the flat floodplain it was measured on)
     s._energy_floor, s._friction_fit = FADE, FIT
     assert _jacobian_miss(s) < 2e-5
     # the test bites: without the derivative of the weight the Jacobian is off
