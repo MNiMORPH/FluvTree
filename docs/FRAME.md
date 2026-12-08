@@ -11,6 +11,9 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      weight, with "section", remove it?) in ~/models/FluvTree-bankfull-rerun (analysis/bankfull-rerun, today's
      code merged in at 6a8d097, bankfull tests 15 pass); (b) the F_jump floor anchor with relief. Report
      each before proposing a change.
+     DONE 2026-12-08: (a) bankfull rerun (analysis/bankfull-rerun, notes there): fitted weight cuts the
+     alternation to a quarter; relief 0.1 m + "section" smooth (0 flips); -0.3 m level raises (old too).
+     (b) F_jump with relief: resolved by the floor's anchor change (all reliefs converge, right branch).
   3. A cap on bed change per step (HEC-6 1 ft or 10 % of depth; Delft3D 0.1 m) behind a switch, off;
      measured against the 200-step answers on the Y and the short fills, with cost; result to AW before
      any default.
