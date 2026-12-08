@@ -1,4 +1,4 @@
-"""Step 1, the diagnostic (no change of results). 0.1 yr reached in N equal steps (N = 1, 4, 20, 200)
+"""Step 1, the diagnostic (no change of results). 0.1 yr reached in N equal steps (N = 1, 4, 20, 50, 100, 200)
 on the light Y (divided with the fitted weight, "exact"; two flows modal) and the lone 5- and 8-node
 bankfull fills at +0.1 and +0.3 m (docs/analysis-bed-odd-even/reach.py) under the same two methods.
 For every converged part (instrument.py): per node the channel bed's change dz, dz / h0, and the bed
@@ -18,7 +18,7 @@ import instrument as I
 np.set_printoptions(precision=4, suppress=True, linewidth=220)
 CASES = ["Y", (5, 0.1), (5, 0.3), (8, 0.1), (8, 0.3)]
 METHODS = ["exact", "modal"]
-NS = [1, 4, 20, 200]
+NS = [1, 4, 20, 50, 100, 200]
 OUT = os.path.join(HERE, "results")
 
 
