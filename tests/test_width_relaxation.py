@@ -86,3 +86,39 @@ def test_the_relaxed_width_has_one_value_whatever_the_guess():
     one = s._width(h, H, b0.copy(), b0, dt)
     for guess in (0.2 * b0, 3.0 * b0, np.full_like(b0, 400.0)):
         np.testing.assert_array_equal(s._width(h, H, guess, b0, dt), one)
+
+
+def _two_flow_case():
+    """The Beaver Y in two flows (tests/test_two_flow.py), its floodplain state sigma
+    that of the start of a solve, depths 0.9 to 1.2 of the normal flow's."""
+    import test_two_flow as T
+    net, s = T._beaver_y("two")
+    h = s.h * np.linspace(0.9, 1.2, s._n)
+    s._sig_now = s._sigma_start(h)
+    return s, h, (s.z_f - s.z_t).copy(), s.b.copy()
+
+
+def test_the_width_relaxation_is_its_reference_to_the_last_bit():
+    """The width relaxation evaluates the rate of the width at several trial widths
+    in one call (docs/analysis-width-speed); the reference takes one at a time.
+    Expected: the same widths and brackets, bitwise, over steps from 1e-4 to
+    5e4 yr, in one flow (cells that narrow and widen to a balance; and, with
+    depths of 0.3 to 3 times the normal flow's, 67 of 101 with no balance, which
+    go to their bounds) and in two, and at any number of cell-points to a call (1: one at a time, as the
+    reference; 10**6: every bisection of a phase in one call)."""
+    s1, h1, H1, b1, _ = _case()
+    s2, h2, H2, b2 = _two_flow_case()
+    checked = 0
+    h3 = s1.h * np.linspace(0.3, 3.0, s1._n)
+    for s, h, H, b0 in ((s1, h1, H1, b1), (s1, h3, H1, b1), (s2, h2, H2, b2)):
+        for years in (1e-4, 0.5, 5.0, 5.0e4):
+            ref = s._width_relaxation_reference(h, H, b0, years * YR)
+            bracket = s._last_bracket.copy()
+            for cells in (1, 64, 1024, 10 ** 6):
+                s._width_batch_cells = cells
+                new = s._width_relaxation(h, H, b0, years * YR)
+                assert np.array_equal(new.view(np.int64), ref.view(np.int64))
+                assert np.array_equal(s._last_bracket.view(np.int64), bracket.view(np.int64))
+                checked += 1
+            s._width_batch_cells = 1024
+    assert checked == 48
