@@ -23,6 +23,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      a growing mode at any step length. Error falls with the cap but no better than equal steps of the same
      count; sand long run 6.5x parts, closer to converged; filling gravel 76-148x parts, no gain. NOT a
      default (agent's and my recommendation). Note: the tests' year is 3.15e7 s, scripts' 3.15576e7.
+     ITEM 1 DONE: "section" merged as the default (both tiers pass: 1131 in 140 s, 41 in 178 s). Two flows keep
+     "exact". n > 0 is the exact linear condition for damped depth departures and the odd-even bed mode;
+     over the banks it is necessary, not sufficient ("exact" turns the bed mode over at 0.8 and 1.6 cm with
+     n > 0; "section" G 0.47-0.87). Floor fixed (quadrature split at every e = 0; scan finds the 2.7-mm range).
+     COST: default tier 80 -> 140 s (section's secants; test_scaled_hydraulics 65 s, fixed-channel jobs 50-57 s).
   4. Re-pin the light-Y test where the alternation shows: 20 short steps, at most one reversal along the
      creek; fails under the old weighting; no larger than needed.
   5. The next evolve cost: diagnose why Newton solves fail (two-thirds of the work in one case); any fix
