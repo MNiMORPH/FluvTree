@@ -796,6 +796,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the parts of a step in which the relaxation of the width is taken
         # (``_width_relaxation``)
         self._width_relax_parts = 16
+        # the cell-points (cells times trial widths) of one call of the width's
+        # rate in ``_width_relaxation``: a speed setting alone (the answer is
+        # the same at any value; docs/analysis-width-speed)
+        self._width_batch_cells = 1024
         # the margin of the floor on the step's stability quantity (see
         # _floor_table); None: no floor
         self._energy_floor = stability_floor
@@ -5441,6 +5445,146 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return out
 
     def _width_relaxation(self, h, H, b_old, dt):
+        """:meth:`_width_relaxation_reference`, the same answer to the last bit,
+        in fewer calls of the rate of the width (docs/analysis-width-speed). At
+        the sizes of the networks run here a call of :meth:`_section` costs its
+        overhead, not its cells (about 30 us a call, 20 ns a cell), so several
+        trial widths of every cell are evaluated in one call, as rows of an
+        array, and the reference's steps are then taken with those values:
+
+        - the march: the widths it would visit, a few rows at a time;
+        - each bisection: the tree of the midpoints that ``d`` bisections can
+          visit (2**d - 1 rows), formed with the same arithmetic, then walked;
+        - the two ends of the bracket before the Illinois steps: one call.
+
+        The Illinois steps and the parts of the relaxation, each of which needs
+        the value before it, are taken one call at a time, as in the reference.
+        Each decision (which end moves, when a loop stops) is the reference's,
+        from the same values, so the result is bitwise the reference's."""
+        B = self._Bn
+        floor = self._least_width(H)
+        cap = (1.0 - 1e-9) * B
+        x0 = np.clip(b_old, floor, cap)
+        n = np.size(x0)
+        # the rows of one call: about 1000 cell-points (measured, case D of
+        # docs/analysis-width-speed: one row 30 us, 8 rows of 101 cells 47 us)
+        rows = max(1, int(self._width_batch_cells) // max(n, 1))
+        depth = max(1, int(np.log2(rows + 1)))
+
+        def G(x):
+            return self._section(h, H, x, only_width=True)["dbdt"]
+
+        g0 = G(x0)
+        up = g0 > 0
+        moving = g0 != 0
+        s0 = np.sign(g0)
+        # march from x0 in the direction of motion until the rate changes sign
+        lo, hi = x0.copy(), x0.copy()
+        found = np.zeros(x0.shape, bool)
+        at_bound = ~moving
+        x = x0.copy()
+        k, chunk = 0, 1
+        while k < 80:
+            todo = moving & ~found & ~at_bound
+            if not todo.any():
+                break
+            m = min(chunk, rows, 80 - k)
+            xs = np.empty((m,) + x.shape)
+            for i in range(m):
+                x = np.where(up, np.minimum(x * 1.25, cap), np.maximum(x / 1.25, floor))
+                xs[i] = x
+            gs = G(xs)
+            for i in range(m):
+                todo = moving & ~found & ~at_bound
+                if not todo.any():
+                    break
+                crossed = todo & (np.sign(gs[i]) != s0)
+                hi = np.where(crossed, xs[i], hi)
+                found |= crossed
+                still = todo & ~crossed
+                lo = np.where(still, xs[i], lo)
+                at_bound |= still & ((xs[i] >= cap) | (xs[i] <= floor))
+                k += 1
+            # (x is now the last width of the chunk, where the next one starts;
+            # a chunk left early ends the march)
+            chunk *= 2
+        lo, hi = self._width_bisect(G, lo, hi, found, s0, depth, 20, None)
+        bound = lo.copy()                  # where there is no balance: the bound reached
+        gl = G(np.stack([lo, hi]))
+        g_lo, g_hi = gl[0], gl[1]
+        for _ in range(6):                                 # the Illinois form
+            with np.errstate(divide="ignore", invalid="ignore"):
+                x = lo - g_lo * (hi - lo) / (g_hi - g_lo)
+            x = np.where(np.isfinite(x) & (x >= np.minimum(lo, hi))
+                         & (x <= np.maximum(lo, hi)), x, 0.5 * (lo + hi))
+            gx = G(x)
+            same = np.sign(gx) == s0
+            g_hi = np.where(same, 0.5 * g_hi, gx)
+            g_lo = np.where(same, gx, 0.5 * g_lo)
+            lo, hi = np.where(same, x, lo), np.where(same, hi, x)
+        lo, hi = self._width_bisect(G, lo, hi, found, s0, depth, 60,
+                                    lambda lo, hi: np.all(
+                                        ~found | (np.abs(hi - lo) <= 4e-16 * np.abs(lo) + 1e-300)))
+        root = 0.5 * (lo + hi)
+        self._last_bracket = np.where(found, np.abs(hi - lo) / np.maximum(root, 1e-300), 0.0)
+        b_eq = np.where(found, root, bound)
+        m = max(int(self._width_relax_parts), 1)
+        x, g = x0, g0
+        for k in range(m):
+            gap = b_eq - x
+            with np.errstate(divide="ignore", invalid="ignore"):
+                arg = np.where(gap != 0, (dt / m) * g / np.where(gap != 0, gap, 1.0), 0.0)
+            on = moving & (gap != 0) & (arg > 0)
+            x = np.where(on, b_eq - gap * np.exp(-np.where(on, arg, 0.0)), x)
+            if k < m - 1:
+                g = G(x)
+        return x
+
+    @staticmethod
+    def _width_bisect(G, lo, hi, active, s0, depth, steps, done):
+        """Up to ``steps`` bisections of the brackets ``[lo, hi]`` of the cells
+        ``active`` (others are left as they are), each as the reference takes it
+        (:meth:`_width_relaxation_reference`): mid = (lo + hi) / 2, and lo moves
+        to it where the rate there has the sign ``s0``, hi where it has not.
+        ``done(lo, hi)``, if given, is asked before each bisection, which is not
+        taken (nor any after it) once it is true. The rate is evaluated
+        ``depth`` bisections at a time: the 2**depth - 1 midpoints that those
+        bisections can visit, in one call of ``G``, as a tree (node j has the
+        children 2j + 1, lo kept, and 2j + 2, hi kept)."""
+        taken = 0
+        while taken < steps:
+            if done is not None and done(lo, hi):
+                break
+            d = min(depth, steps - taken)
+            N = 2 ** d - 1
+            los, his = np.empty((N,) + lo.shape), np.empty((N,) + lo.shape)
+            mids = np.empty((N,) + lo.shape)
+            los[0], his[0] = lo, hi
+            for j in range(N):
+                mids[j] = 0.5 * (los[j] + his[j])
+                if 2 * j + 2 < N:
+                    # the rate's sign is not known yet: both children are formed
+                    # as the reference would form each (an inactive cell keeps
+                    # its bracket in either)
+                    los[2 * j + 1] = los[j]
+                    his[2 * j + 1] = np.where(active, mids[j], his[j])
+                    los[2 * j + 2] = np.where(active, mids[j], los[j])
+                    his[2 * j + 2] = his[j]
+            same_all = np.sign(G(mids)) == s0
+            node = np.zeros(lo.shape, np.intp)
+            cells = np.arange(lo.size).reshape(lo.shape)
+            for level in range(d):
+                if level > 0 and done is not None and done(lo, hi):
+                    return lo, hi
+                mid = mids[node, cells]
+                same = same_all[node, cells]
+                lo = np.where(active & same, mid, lo)
+                hi = np.where(active & ~same, mid, hi)
+                node = 2 * node + np.where(same, 2, 1)
+                taken += 1
+        return lo, hi
+
+    def _width_relaxation_reference(self, h, H, b_old, dt):
         """The width after ``dt`` as a relaxation towards the balance of widening
         and narrowing (AW, 2026-11-29; docs/note-width-relaxation):
 
