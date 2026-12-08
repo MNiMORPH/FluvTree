@@ -173,7 +173,7 @@ After: default tier 1126 passed, 0 failed (default_tier.out; 1121 + 5 new).
 
 Profiled (the scaled form's Jacobian test with the floor, "energy"): the floor's table is rebuilt at
 every change of the bank heights, and under "section" its n took the length's derivative it does not
-use, its corners were bisected one at a time, and its golden section took 60 steps. 38015b4 (bit-
+use, its corners were bisected one at a time, and its golden section took 60 steps. 5a5b531 (bit-
 identical) and 43c297c (30 steps): 32.5 s -> 18.3 s -> 14.2 s ("exact" at 94186aa 14.1 s). The 36 cases
 under "section" at 43c297c against the run before these: 0 of 108 rows differ (cases36_final_compare.out);
 light Y and the hash the same.
