@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  LITERATURE AGENTS OUT (AW: read HEC-RAS and other manuals/code on the leapfrog pattern): Opus
+  a77f72582fdd900ce (HEC-RAS, HEC-6, MASCARET/Courlis), Sonnet ae11947b597ae2b57 (Delft3D source, BASEMENT,
+  TELEMAC, 1D morphodynamic numerics papers); output docs/analysis-bed-odd-even/literature/ (uncommitted
+  until they report). AW asked whether time accuracy is part of it: yes (one step vs 200 steps differ
+  0.14-0.37 m), but not all (exact and two-flow modal alternate even at 200 steps on short fills).
   ROUND 4 MERGED. RECOMMENDATION (agent's) FOR AW: divided channel with `_fit_length = "section"` for overbank
   morphodynamics (only method smooth at 200 steps in every case; identical to "exact" in bank), after three
   fixes: floor re-derived for it (least n 0.089 < 0.1), a gravel Jacobian bite moved in bank, the half-meter
