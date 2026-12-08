@@ -1,0 +1,20 @@
+Prototype (no change to src): the modal weight's projector at a reach formed from its two ends'
+projectors weighted as the harmonic mean of the depth mode's lengths weights them,
+    P = a_u P_h(up) + a_d P_h(down),  a_u = lam_d / (lam_u + lam_d), a_d = lam_u / (lam_u + lam_d)
+(the shorter length's end dominates; 1/2 each on a uniform reach, the build as it is; 1/2 each where
+both lengths are zero), against the build ((P_h(up) + P_h(down)) / 2) and P_h(down) alone. Light Y,
+two flows, modal weight, fit 10/3: one 0.1-yr step and 0.1 yr in 200 steps (dz_t 5-9, odd-even
+amplitude, alternations as in tests/test_bed_odd_even.py), departure ratios at the end of the one
+step; the lone bankfull fill (diag_d_fill.py), 0.2 yr, one step and 200.
+Run: python proto_projector.py
+
+Y    built    N   1 (  4 parts) dz_t 5-9 [ 0.3506 -0.1673  0.0945  0.0926  0.364 ] oe -0.1535 flips 3  A_9..6 [-0.4678  0.0061 -1.6731  0.0321]
+Y    built    N 200 (200 parts) dz_t 5-9 [0.0867 0.1028 0.1992 0.18   0.3007] oe -0.0271 flips 2
+Y    harmonic N   1 (  2 parts) dz_t 5-9 [ 0.1329 -0.0427  0.0665 -0.1085 -0.0863] oe -0.0566 flips 3  A_9..6 [-0.5471  0.0161  0.6014  0.0375]
+Y    harmonic N 200 FAILED the evolving-channel solver does not converge at any length of step do
+Y    down     N   1 (  4 parts) dz_t 5-9 [ 0.3632 -0.2359 -0.0798 -0.0268  0.1007] oe -0.1297 flips 1  A_9..6 [-2.7057  0.1657  0.2563  0.0274]
+Y    down     N 200 (200 parts) dz_t 5-9 [0.1175 0.1076 0.2244 0.2172 0.2859] oe -0.0234 flips 3
+fill built    N   1 dz_t 22-29 [0.1024 0.1148 0.1297 0.1484 0.1717 0.2161 0.2424 0.2848] oe +0.0009
+fill built    N 200 dz_t 22-29 [0.1584 0.1852 0.2117 0.239  0.2686 0.3044 0.3615 0.2023] oe +0.0036
+fill harmonic N   1 dz_t 22-29 [0.1024 0.1148 0.1297 0.1484 0.1717 0.2161 0.2424 0.2848] oe +0.0009
+fill harmonic N 200 dz_t 22-29 [0.1576 0.1842 0.2104 0.2374 0.2666 0.3029 0.3552 0.1756] oe +0.0030

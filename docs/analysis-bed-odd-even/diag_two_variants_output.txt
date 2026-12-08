@@ -1,0 +1,11 @@
+Variants of the modal weight at the end state of the two-flow modal one-step run (as
+diag_two_modes.py): the departure ratios A_9..6 (diag_two_march.ratios) with Psi formed as
+  as built: (1 - psi_s) I + (psi_h + psi_s - 1) (P_h(up) + P_h(down)) / 2
+  P up:     ... P_h(up) alone;   P down: ... P_h(down) alone
+  psi_h I:  (1 - psi_s) I + (psi_h + psi_s - 1) I (each part's own slope, the depth mode's weight)
+Run: python diag_two_variants.py
+
+as built  [-0.4678  0.0061 -1.6731  0.0321]
+up        [-0.7881  0.0009 -0.1774  0.0331]
+down      [-0.5338  0.0119  0.343   0.0323]
+I         flow failed: the flow solve did not converge in 200 iterations 

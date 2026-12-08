@@ -1,0 +1,13 @@
+dE/dh of the divided section (with its velocity-distribution coefficient, as the solver's
+`_hydraulics_plain` gives it) at Beaver Creek's section through the bank top, with floodplain relief
+0, 0.05, 0.1, 0.2 m (shapes even and exponential): the smallest e over y in [-0.15, 0.3] m and where.
+Does relief remove the false control (e <= 0)? And the fitted weight's "exact" ratio X/h there.
+Run: python diag_kink_relief.py
+
+even        relief 0.00: min e -0.122 at y +0.012 m; e <= 0 over y +0.006 to +0.019 m; exact X/h there 0.839
+even        relief 0.05: min e +0.257 at y -0.150 m; e <= 0 over y none; exact X/h there 0.257
+even        relief 0.10: min e +0.210 at y -0.055 m; e <= 0 over y none; exact X/h there 0.737
+even        relief 0.20: min e -0.470 at y -0.150 m; e <= 0 over y -0.150 to -0.121 m; exact X/h there 0.371
+exponential relief 0.05: min e +0.138 at y -0.017 m; e <= 0 over y none; exact X/h there 0.811
+exponential relief 0.10: min e +0.016 at y -0.063 m; e <= 0 over y none; exact X/h there 0.723
+exponential relief 0.20: min e -0.713 at y -0.150 m; e <= 0 over y -0.150 to -0.126 m; exact X/h there 0.450
