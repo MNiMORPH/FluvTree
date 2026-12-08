@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Known issues
+- `EvolvingChannelSolver`: a reach whose banks respond fast grows waves of
+  width and bed that travel downstream (the twin-tributary case E, banks of
+  0.07 yr: 6.40 +- 13.8i /yr, a period of about 0.44 yr). Widening puts bank
+  material on the bed, the water surface barely follows, the channel
+  shallows, and bank stress rises. Backward Euler damps the waves only for
+  parts of a step longer than 2 Re(lambda) / |lambda|^2 (0.050 yr in case E),
+  and they grow faster on finer grids; banks of 0.7 yr are stable. Steps must
+  therefore be long enough to damp them. AW (2026-12-08) reads this as a real
+  behavior of rivers, kept for the paper (`docs/NOTES-for-publication.md`),
+  and FluvTree is to model the forced response across it: a stated minimum
+  part length, a warning below it, and a switch to resolve the waves on
+  purpose are planned (`docs/analysis-junction-mode/NOTES.md`).
+- `EvolvingChannelSolver(flow_parts="two")`: two depths solve the same step
+  at two nodes of a stripped tributary (case C, nodes 6 and 7), and the march
+  can jump between them with the step length.
+- The analysis scripts under `docs/` that predate the relief floor build the
+  solver with its defaults; to reproduce their recorded outputs, pass
+  `floodplain_relief=0`.
+- Not in this version: the error-controlled part length
+  (`feature/part-error`; on case E it resolved the waves above and landed
+  0.8 to 1.1 m from the long-part answer) and the start at bankfull
+  (`feature/bankfull-start`; to become the default after a rerun with the
+  relief floor).
+
 ### Added
 - `EvolvingChannelSolver(relief_floor=True)`, the relief floor, on by default
   (AW, 2026-12-08: "I believe that we found our answer in this relief floor";
