@@ -7,16 +7,28 @@ gives the channel a bed of its own. Each cell has
 
 - a **thalweg** ``z_t`` (the channel bed, continuous along the river, which the water
   flows over), a **floodplain** ``z_f``, and a **channel width** ``b``; the bank
-  height is ``H = z_f - z_t`` and the valley width ``B`` is given. A cell need
-  not have a channel (AW, 2026-11-29): one whose channel has filled, has become
-  as wide as its valley, or has become as narrow as twice its bank height is one
-  surface (``z_t = z_f``), and what it cannot pass on is spread over the valley
-  by the whole-cell balance. A channel forms in such a cell where more bed
-  material leaves it than arrives, as the smallest channel that does not heal
-  there: the lowest bank at which, with the channel's own share of the water,
-  some width has widening no less than narrowing, at the widest such width
-  (``_nucleus``). It is cut out of the floor, and the floor raised by what is
-  cut, between two steps. There is no seed channel;
+  height is ``H = z_f - z_t`` and the valley width ``B`` is given. The
+  floodplain has relief: its ground is spread evenly from the bank top to 2 s
+  above it (``floodplain_relief``, default 0.1 m; AW, 2026-12-08: "Ground above
+  bank top makes sense"), so that water leaves the channel only above the bank
+  top, and s is the
+  vertical scale of the small-scale topography that softens the forming of a
+  channel. So every cell keeps a channel, with its bank height held at
+  ``H >= s`` and its width at ``b >= 20 s`` inside the solve (the relief floor,
+  ``relief_floor``, default on; AW, 2026-12-08: "I believe that we found our
+  answer in this relief floor"; docs/analysis-relief-floor/NOTES.md): a channel
+  that fills stops at the floor, and its floodplain takes what would have filled
+  it below; one that would narrow past 20 s stays at that width; none is erased
+  or formed. With a flat floodplain (``floodplain_relief=0``), or the floor off,
+  a cell need not have a channel (AW, 2026-11-29): one whose channel has filled,
+  has become as wide as its valley, or has become as narrow as twice its bank
+  height is one surface (``z_t = z_f``), and what it cannot pass on is spread
+  over the valley by the whole-cell balance. A channel forms in such a cell
+  where more bed material leaves it than arrives, as the smallest channel that
+  does not heal there: the lowest bank at which, with the channel's own share of
+  the water, some width has widening no less than narrowing, at the widest such
+  width (``_nucleus``). It is cut out of the floor, and the floor raised by what
+  is cut, between two steps. There is no seed channel;
 - **two stores of bed material**, the channel over ``b`` and the floodplain over
   ``B - b``, each with its own sediment discharge from the closure at its own depth
   of flow. The state of a cell is that of its center, and the channel changes
@@ -60,9 +72,10 @@ channel lives inside its floodplain: it incises alone, and when it aggrades it f
 its own bed first. In a backwater the channel's sediment discharge falls, so the
 exchange falls with it whatever ``Xi`` is, and the deposit stays in the channel.
 
-The flow is a step backwater on the channel and its flat floodplain together (the
+The flow is a step backwater on the channel and its floodplain together (the
 divided-channel method of ``fluvtree.hydraulics.CompoundChannelFlow``), here with a
-channel that changes. The energy equation is that of the standard step method
+channel that changes and a floodplain whose bands of relief each flow and carry
+load at their own depth (a flat floodplain with ``floodplain_relief=0``). The energy equation is that of the standard step method
 (``_energy_form = "step"``, the default since 2026-12-03; AW's decision of
 2026-12-02): the drop of the energy line from a node to the node below is the
 length of the reach times the mean of the two nodes' friction slopes, each node's
@@ -127,17 +140,17 @@ at the channel's expense or to its gain, so that the bed material of the cell is
 conserved.
 
 A step is taken in parts where a solve does not converge (``_march``): the part is
-halved, or cut to just short of the time forecast for a channel to fill. Between
-parts, channels are erased and formed (first bullet above); the smallest channel's
-own share of the water is by conveyance at the cell's present friction slope.
-Confluences are taken as any other faces, with the share described above
-(tests/test_dynamic_confluence.py). Set aside for later (AW,
+halved. With the relief floor, cells with banks below s are put at the floor at
+the start of a part (the bed material and the water surface kept). Without it,
+a failed part may instead be cut to just short of the time forecast for a
+channel to fill, and between parts channels are erased and formed (first bullet
+above); the smallest channel's own share of the water is by conveyance at the
+cell's present friction slope. Confluences are taken as any other faces, with
+the share described above (tests/test_dynamic_confluence.py). The relief is
+carried through the start, the faces, the scaled form and the two flows
+(docs/analysis-floodplain-relief/NOTES.md). Set aside for later (AW,
 2026-11-29), in the code and off: the blend of a channel into its floodplain
-(``channel_blend``). Relief of the floodplain (``floodplain_relief``, its
-ground spread evenly over the bank top plus and minus a height in meters) is
-off by default; it is carried through the start, the faces, the scaled form and
-the two flows (docs/analysis-floodplain-relief/NOTES.md; public since
-2026-12-08, AW). Trials that failed were removed on 2026-12-04;
+(``channel_blend``; not with the relief floor). Trials that failed were removed on 2026-12-04;
 their record is docs/analysis-gravel-threshold/DIAGNOSIS.md and
 docs/CHECKLIST-gravel-river.md.
 """
@@ -266,10 +279,11 @@ def _anchor_below_lowest(edges, unstable, ha):
 
 def _wet_bands(over, rel):
     """The floodplain's bands for the mean of a function of their depths: with
-    the ground spread evenly over the bank top plus and minus ``rel`` and the
+    the ground spread evenly from the bank top to ``2 rel`` above it and the
     water ``over`` above the bank top (an array), the band at x in [-1, 1]
-    lies ``rel x`` above the bank top and is ``over - rel x`` deep, and the
-    wet ones are those with x < over / rel. Returns the depths ``d`` and the
+    lies ``rel (1 + x)`` above the bank top and is ``over - rel (1 + x)``
+    deep, and the wet ones are those with x < over / rel - 1: none below the
+    bank top (AW, 2026-12-08). Returns the depths ``d`` and the
     weights ``w`` of 16 Gauss points over the wet part alone (arrays of
     (16, nodes)), so that the mean over all the bands of f(depth), the dry
     ones counting zero, is ``sum(w f(d))`` for any f with f(0) = 0. Where no
@@ -278,10 +292,10 @@ def _wet_bands(over, rel):
     16 points over the whole range missed the mean by up to a third in the
     first centimeter of water (docs/analysis-floodplain-relief/NOTES.md)."""
     xg, wg = _GAUSS_16
-    xw = np.clip(over / rel, -1.0, 1.0)                 # the edge of the water
+    xw = np.clip(over / rel - 1.0, -1.0, 1.0)           # the edge of the water
     half = 0.5 * (xw + 1.0)
     x = -1.0 + half[None, :] * (xg[:, None] + 1.0)
-    d = over[None, :] - rel * x
+    d = over[None, :] - rel * (1.0 + x)
     wet = (half > 0)[None, :] & (d > 0)
     return np.where(wet, d, 1.0), np.where(wet, 0.5 * half[None, :] * wg[:, None], 0.0)
 
@@ -289,9 +303,9 @@ def _wet_bands(over, rel):
 def _wet_bands_exponential(over, rel):
     """The bands of :func:`_wet_bands` for the exponential shape
     (``_floodplain_shape = "exponential"``): the ground's height e above its
-    lowest point (``rel`` below the bank top) has the density exp(-e / rel) /
-    rel, and the band at e is ``over + rel - e`` deep, wet for e < xs = over +
-    rel. Six pieces of 16 Gauss points each, cut at e = 0.5, 1, 2, 4 and 8 rel
+    lowest point (the bank top, AW, 2026-12-08) has the density exp(-e / rel)
+    / rel, and the band at e is ``over - e`` deep, wet for e < xs = over.
+    Six pieces of 16 Gauss points each, cut at e = 0.5, 1, 2, 4 and 8 rel
     (each cut at most xs), so that the points follow the density where it is
     large; the water's edge is an end of a piece. A transport law's own
     corner (its threshold) inside a piece is not resolved: with the tapered
@@ -300,7 +314,7 @@ def _wet_bands_exponential(over, rel):
     docs/analysis-exchange-relief/NOTES.md). Returns depths and weights
     (arrays of (96, nodes)) as :func:`_wet_bands` does."""
     xg, wg = _GAUSS_16
-    xs = np.maximum(over + rel, 0.0)
+    xs = np.maximum(over, 0.0)
     edges = [np.zeros_like(xs)] + [np.minimum(xs, k * rel) for k in (0.5, 1, 2, 4, 8)] + [xs]
     ds, ws = [], []
     for lo, hi in zip(edges[:-1], edges[1:]):
@@ -409,6 +423,28 @@ class StepStalledError(RuntimeError):
     on the network is that of the last part."""
 
 
+def _band_min(a, f, eps):
+    """min(a, f) rounded over a band ``eps`` in a - f by a quadratic that is
+    continuous in value and slope and exact outside the band (the relief floor,
+    ``_relief_floor``): f where a - f >= eps, a where f - a >= eps. Returns the
+    value and its derivative with respect to ``a`` (that with respect to ``f``
+    is one less it). The root inside the band has a = (u - eps)^2 / (4 eps)
+    >= 0, u = f - a, so a = 0 is never passed below."""
+    u = a - f
+    blend = 0.5 * (a + f) - (u * u + eps * eps) / (4.0 * eps)
+    value = np.where(u >= eps, f, np.where(u <= -eps, a, blend))
+    da = np.where(u >= eps, 0.0, np.where(u <= -eps, 1.0, 0.5 - u / (2.0 * eps)))
+    return value, da
+
+
+def _band_max(x, r, eps):
+    """max(x, r) rounded over a band ``eps`` in x - r as :func:`_band_min`:
+    x where x - r >= eps, r where r - x >= eps."""
+    u = x - r
+    blend = 0.5 * (x + r) + (u * u + eps * eps) / (4.0 * eps)
+    return np.where(u >= eps, x, np.where(u <= -eps, r, blend))
+
+
 def _state_field(name, kind=float, optional=False):
     """A property of the solver that is the segment field ``name`` of its
     network: read as one array over the solver's nodes, written back segment
@@ -481,6 +517,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         initial channel is in normal flow at that width on the initial bed,
         bankfull, or with the bed of the segment field ``thalweg``. The
         exchange with the floodplain (``Xi``) acts as in the dynamic model.
+        Not written for the relief floor: pass ``floodplain_relief=0`` (or
+        ``relief_floor=False``).
     bank_taper_exponent : float, optional
         Default (``None``): the banks do not retreat at or below their critical
         stress. With an exponent ``p > 1`` the excess bank stress, in place of
@@ -512,7 +550,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         channel's bed; widening and narrowing act in the measure ``chi`` in which
         the channel carries more bed material per unit width than its floodplain
         does in the mean; and a channel is removed where ``chi`` has come to zero
-        (below 0.01).
+        (below 0.01). Not written for the relief floor: pass
+        ``floodplain_relief=0`` (or ``relief_floor=False``).
     k_n : float, optional
         Narrowing coefficient: the fraction of the sideways bed-load flux reaching
         a bank that stays there (OTTAR). Default: ``8 Xi``, so that one coefficient
@@ -642,21 +681,46 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         usual ones. ``None``: no limit; a step may then go on in very many
         short parts without an error.
     floodplain_relief : float, optional
-        Relief of the floodplain [m]: its elevations spread evenly over this
-        height above and below the bank top, each band flowing and carrying
-        load at its own depth (docs/analysis-floodplain-relief/NOTES.md).
+        Relief of the floodplain, s [m]: its elevations spread evenly from
+        the bank top to 2 s above it (the mean s above the bank top; AW,
+        2026-12-08: "Ground above bank top makes sense"), each band flowing
+        and carrying load at its own depth, so that water leaves the channel
+        only above the bank top (docs/analysis-floodplain-relief/NOTES.md;
+        docs/analysis-relief-floor/NOTES.md, P8 and P9).
         It removes the false control that a flat floodplain makes at bank
-        top. Default 0: a flat floodplain. Not written for the stability
-        floor per part (``flow_parts="two"`` with ``stability_floor``).
+        top, and it is the vertical scale of the relief floor
+        (``relief_floor``). Default 0.1 m (AW, 2026-12-08: "Let's default to
+        0.1 m floodplain elevation variability."). ``0``: a flat floodplain
+        and no floor, the model as it was before the floor. Not written for
+        the stability floor per part (``flow_parts="two"`` with
+        ``stability_floor``): there, pass ``floodplain_relief=0``.
+    relief_floor : bool, optional
+        Default ``True`` (AW, 2026-12-08: "I believe that we found our answer
+        in this relief floor"; docs/analysis-relief-floor/NOTES.md): small-scale
+        topography softens the forming of a channel, and its vertical scale is
+        the floodplain's relief s. With s > 0 no cell is ever without a
+        channel: the bank height is held at ``H >= s`` and the width at
+        ``b >= 20 s`` (AW: "None of these decisions seems particularly
+        meaningful, so as a default, which is arbitrary but intentionally so,
+        have the width be 20 times the depth."), both inside the solve, and
+        no channel is erased or formed. With s = 0 it does nothing. ``False``
+        with s > 0: the relief alone, with channels that fill, are erased and
+        form as on a flat floodplain. The floor is not written for
+        ``width="fixed"`` nor for ``channel_blend``, and refuses a valley
+        narrower than about 20 s; for these pass ``floodplain_relief=0`` (or
+        ``relief_floor=False``).
 
     The initial channel is at the equilibrium of the width law (``W = N``) for normal
     flow on the initial bed, and bankfull; the optional segment field ``thalweg``
     gives the channel bed instead. If the width law has no equilibrium there wider
     than twice its depth (the banks cannot retreat as fast as ``k_n`` builds them),
     the solver refuses to start, and says what ``k_w`` or ``k_n`` would have to be.
-    Widening and narrowing act for the fraction of time ``intermittency``. A cell
-    with no channel has ``thalweg`` equal to ``z`` and a ``bank_height`` of zero; its
-    ``b`` is then a label and not a channel's width. After each :meth:`evolve` the
+    Widening and narrowing act for the fraction of time ``intermittency``. With the
+    relief floor (the default) every cell keeps a channel, with banks at least s high
+    and at least 20 s wide. Without it (``floodplain_relief=0`` or
+    ``relief_floor=False``) a cell may have no channel: it then has ``thalweg`` equal
+    to ``z`` and a ``bank_height`` of zero, and its ``b`` is a label and not a
+    channel's width. After each :meth:`evolve` the
     fields ``z`` (floodplain),
     ``thalweg``, ``b``, ``bank_height``, ``h``, ``water_surface``, ``overbank`` and
     ``Q_s_channel`` are written to the network.
@@ -710,7 +774,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                  width="dynamic", resume=False, stability_floor=None,
                  friction_fit=None, junction="energy", hydraulics_form="plain",
                  froude_fade_width=0.0, max_parts=100, flow_parts="divided",
-                 floodplain_relief=0.0):
+                 floodplain_relief=0.1, relief_floor=True):
         super().__init__(network, closure, intermittency, sinuosity,
                          valley_confined=True)
         if not Xi >= 0:
@@ -769,18 +833,44 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._sig = None                       # sigma of the last solve (``flow_parts="two"``)
         self._sig_now = None                   # sigma of the trial state of a solve
         self._fade_kept = {}
-        n = self._n
         self._from_reach()
         self._sources = self._read_sources()
         self._K = closure._resistance_coefficient()
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
-        # A trial (docs/analysis-doublemanning-irregularity): relief of the
-        # floodplain, its elevations spread evenly over this height [m] above and
-        # below the bank top (0: a flat floodplain).
+        # Relief of the floodplain (docs/analysis-doublemanning-irregularity,
+        # docs/analysis-floodplain-relief): its elevations spread evenly from
+        # the bank top to 2 s [m] above it (``_bands``); 0: a flat floodplain.
         if not floodplain_relief >= 0:
             raise ValueError("floodplain_relief must be zero or positive")
         self._floodplain_relief = float(floodplain_relief)
+        # The relief floor (AW, 2026-12-08; docs/analysis-relief-floor/NOTES.md):
+        # small-scale topography softens the forming of a channel, and its
+        # vertical scale is the floodplain's relief s. With ``_relief_floor``
+        # and s > 0 (``_floor_on``), no cell is without a channel: the bank
+        # height is held at H >= s and the width at b >= ``_relief_floor_width``,
+        # both inside the solve (the floodplain's row is min(H - s, F), F its
+        # balance; the width a smooth max with the floor in ``_width``), each
+        # rounded over a band of ``_relief_floor_band`` times its floor and exact
+        # outside it. Cells with none, or with H < s, are put at the floor at the
+        # start of a part, the bed material and the water surface kept; no
+        # channel is erased or formed. With s = 0, or the floor off, the code is
+        # that of the flat floodplain before the floor, to the bit.
+        self._relief_floor = bool(relief_floor)
+        # The width floor b_r [m]; None: 20 s. AW, 2026-12-08: "None of these
+        # decisions seems particularly meaningful, so as a default, which is
+        # arbitrary but intentionally so, have the width be 20 times the depth."
+        # And: "Note that these decisions in general will break down when the
+        # valleys are extremely narrow. The valleys. However, this might not be
+        # so important because it's probably relatively straightforward to create
+        # deep enough flow in a very narrow valley. In this case, it would be 1
+        # meter." No cap is put on b_r: where it reaches 0.99 of a node's valley
+        # the floor refuses to act (``_floor_width``, ValueError); the treatment
+        # of such valleys is AW's.
+        self._relief_floor_width = None
+        self._relief_floor_band = 0.01
+        if self._floor_on():
+            self._check_floor(width, self.channel_blend, flow_parts, stability_floor)
         # Which cells are closed (no channel: one surface, bank height zero) is decided
         # between steps and held through each solve (``_march``; AW, 2026-11-29),
         # and a step that meets a closing ends at the time forecast for it.
@@ -1185,9 +1275,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         def section(b):
             h = c.flow_depth_fixed_width(self._Qn, S, b)
             if self._floodplain_relief > 0:
-                # a floodplain with relief carries water below the bank top:
+                # a floodplain with relief (its ground from the bank top up):
                 # the depth is that at which the whole section carries the
-                # discharge at the bed's slope, bankfull or under the given bed
+                # discharge at the bed's slope, bankfull (the floodplain dry)
+                # or under the given bed
                 h = self._normal_depth_relief(S, b, np.where(given, zf - zt, np.nan), h)
             return self._section(h, np.where(given, zf - zt, h), b,
                                  floor=not self._section_fast), h
@@ -1258,7 +1349,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         discharge of every node at the friction slope ``S`` (normal flow), for
         channel widths ``b``: under the bank height ``H`` where it is given,
         and bankfull (the bank height equal to the depth, the water surface at
-        the floodplain's mean elevation) where ``H`` is NaN. ``h_rect`` is the
+        the bank top, the floodplain's lowest ground) where ``H`` is NaN. ``h_rect`` is the
         depth of the rectangular channel alone, which bounds it from above
         (the floodplain only adds conveyance). Bisection in the logarithm of
         the depth."""
@@ -1283,12 +1374,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # 2026-12-08: "Ich glaube, wir koennen dafuer diese Aue parametrisieren";
     # docs/analysis-exchange-relief/NOTES.md). The relief ``s``
     # (``floodplain_relief``) is the scale of a distribution of the ground's
-    # elevations whose mean is the bank top, each band flowing at its own
-    # depth as a wide flow:
-    #   "even" (default): spread evenly over the bank top plus and minus s
-    #       (the uniform CDF: wetted share linear in the stage, from H - s);
+    # elevations whose LOWEST point is the bank top and whose mean is s above
+    # it (AW, 2026-12-08: "Ground above bank top makes sense. Keep the channel
+    # min seed. And keep the floodplain elevation variability."), each band
+    # flowing at its own depth as a wide flow, so that water leaves the
+    # channel only above the bank top. Before, the mean was the bank top and
+    # half the ground lay below it: at bankfull that half was wet and carried
+    # 55 % of the water of the Beaver-scale reach, the starting channel was
+    # 6.82 m wide against 15.04 m flat, and the reach stalled
+    # (docs/analysis-relief-floor/NOTES.md, P8, P9).
+    #   "even" (default): spread evenly from the bank top to 2 s above it
+    #       (the uniform CDF: wetted share linear in the stage, from H up);
     #   "exponential": the ground's height above its lowest point (the
-    #       depressions, s below the bank top) exponentially distributed with
+    #       depressions, at the bank top) exponentially distributed with
     #       mean s (the CDF of the bedrock floor's cover factor, 1 - exp(-h/H),
     #       docs/HANDOFF-valley-network-floor-backwater.md 3.2: the
     #       maximum-entropy distribution of a positive height of known mean).
@@ -1310,7 +1408,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the wetted share ``dF`` (the wetted share is ``dy``)."""
         s = self._floodplain_relief
         if self._floodplain_shape == "even":
-            up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+            # the ground from the bank top (x = 0) to 2 s above it
+            up, dn = np.maximum(x, 0.0), np.maximum(x - 2.0 * s, 0.0)
             y = (up ** 2 - dn ** 2) / (4.0 * s)
             dy = (up - dn) / (2.0 * s)
             m = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
@@ -1321,7 +1420,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return y, dy, m, dm, d, dd, dF
         if self._floodplain_shape != "exponential":
             raise ValueError('_floodplain_shape must be "even" or "exponential"')
-        xs = np.maximum(x + s, 0.0)
+        xs = np.maximum(x, 0.0)                # the depth over the lowest ground
         a = xs / s
         F = -np.expm1(-a)
         small = a < 1e-3
@@ -1375,8 +1474,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         K_f = self._Kfp * A_f * R_f ** (2 / 3.0)
         s = self._floodplain_relief
         if s > 0:
-            # a floodplain with relief: its elevations spread evenly over the
-            # height s above and below the bank top, each band flowing at its own
+            # a floodplain with relief: its elevations spread evenly from the
+            # bank top to 2 s above it, each band flowing at its own
             # depth (wide flow). y is then the mean depth over the floodplain, and
             # R_f the depth that gives its conveyance at that area.
             # (``_bands``: the shape ``_floodplain_shape``)
@@ -1465,8 +1564,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # a floodplain with relief (``_flow``): the bands' mean depth and
             # conveyance over the channel's depth, each a ratio of lengths. At
             # a depth of zero (no discharge) the floodplain's ratios are taken
-            # as zero, the flat floodplain's limit; a bank lower than the
-            # relief would otherwise leave water on the floodplain there.
+            # as zero, the flat floodplain's limit (with the ground above the
+            # bank top it is dry there anyway wherever the banks stand >= 0).
             y, _, m53 = self._bands(h - Hp)[:3]          # (the shape: ``_bands``)
             on = h > 0
             hs = np.where(on, h, 1.0)
@@ -2117,15 +2216,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # by the bed load that the bank zone does not carry. With ``channel_blend``
         # a channel blends into its floodplain (AW, 2026-11-29), in two ways. The bank that these laws
         # see is the mean height of the floodplain above the channel's bed, over
-        # the ground that is higher than the bed: the bank height itself where the
-        # channel is deeper than the relief (1e-9 m: a guard for the division
-        # where there is none). And both laws act in the measure chi in which the
+        # the ground that is higher than the bed: the bank height plus s where
+        # the bed lies below the bank top, the floodplain's lowest ground (1e-9
+        # m: a guard for the division where there is none). And both laws act in the measure chi in which the
         # channel carries more bed material per unit width than its floodplain
         # does in the mean: 1 where the floodplain carries none, 0 where the two
         # carry alike, which is where the channel has vanished into it.
         if rel > 0 and self.channel_blend:
             self._even_bands_only()
-            Hb = (np.maximum(H + rel, 0.0) ** 2 - np.maximum(H - rel, 0.0) ** 2) / (4.0 * rel)
+            # (the ground from H to H + 2 s above the bed: H + s where H >= 0)
+            Hb = (np.maximum(H + 2.0 * rel, 0.0) ** 2 - np.maximum(H, 0.0) ** 2) / (4.0 * rel)
         else:
             Hb = Hp
         Hb = np.maximum(Hb, 1e-9)
@@ -2198,6 +2298,79 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     def _least_width(self, H):
         """The least width of a channel with bank height ``H``: twice that height."""
         return 2.0 * np.maximum(H, 0.0)
+
+    def _floor_on(self):
+        """Whether the relief floor acts (``_relief_floor``, and a relief s > 0)."""
+        return bool(self._relief_floor) and self._floodplain_relief > 0
+
+    def _check_floor(self, width, channel_blend, flow_parts, stability_floor):
+        """What the relief floor is written for, and a clear error elsewhere,
+        naming what to set: it is never quietly left off."""
+        s = self._floodplain_relief
+        off = ("pass floodplain_relief=0 (a flat floodplain, no floor) or "
+               "relief_floor=False (the relief alone)")
+        if width == "fixed":
+            raise ValueError(
+                'the relief floor (relief_floor=True, the default; floodplain_relief = '
+                '%.4g m) is not written for width="fixed": it holds the width at 20 s and '
+                'would change the declared widths. To fix this, %s.' % (s, off))
+        if channel_blend:
+            raise ValueError(
+                "the relief floor (relief_floor=True, the default; floodplain_relief = "
+                "%.4g m) is not written for channel_blend: it erases no channel, and the "
+                "blend removes them where chi comes to zero. To fix this, %s." % (s, off))
+        if flow_parts == "two" and stability_floor is not None:
+            raise ValueError(
+                'the floor per part (flow_parts="two" with stability_floor) is not '
+                "written for a floodplain with relief (floodplain_relief = %.4g m, the "
+                "default is 0.1 m): its floodplain is not a rectangle "
+                "(docs/analysis-floor-per-part/NOTES.md). To fix this, pass "
+                "floodplain_relief=0, or stability_floor=None." % s)
+        self._floor_width()
+
+    def _floor_width(self):
+        """The relief floor's width b_r [m]: ``_relief_floor_width``, or 20 s.
+        A ValueError where it reaches 0.99 of a node's valley (the width at which
+        a channel is erased without the floor): no cap is put on it (AW,
+        2026-12-08: the treatment of very narrow valleys is his)."""
+        s = self._floodplain_relief
+        r = 20.0 * s if self._relief_floor_width is None else float(self._relief_floor_width)
+        wide = np.flatnonzero(r >= 0.99 * self._Bn)
+        if wide.size:
+            j = int(wide[0])
+            raise ValueError(
+                "the relief floor's width b_r = %.4g m (s = %.4g m) reaches 0.99 of the "
+                "valley at node %d (B = %.4g m; %d nodes in all): the floor is not "
+                "written for valleys this narrow, and is not capped. To fix this, pass "
+                "a smaller floodplain_relief (b_r is 20 times it), floodplain_relief=0 "
+                "(a flat floodplain, no floor) or relief_floor=False (the relief alone)."
+                % (r, s, j, float(self._Bn[j]), wide.size))
+        return r
+
+    def _lift_to_floor(self):
+        """Put every cell with no channel, or with banks lower than the relief s,
+        at the floor (``_relief_floor``): bank height s, width the larger of its
+        own and b_r (b_r where it had none), the mean of thalweg and floodplain
+        over the valley kept (the bed material) and the water surface kept; then
+        no cell is marked as having none. Returns the number of cells moved."""
+        s = self._floodplain_relief
+        B = self._Bn
+        H = self.z_f - self.z_t
+        closed = (np.zeros(self._n, bool) if self._closed is None
+                  else np.asarray(self._closed, bool))
+        low = closed | (H < s * (1.0 - 1e-9))   # (rounding at the floor is not moved)
+        if low.any():
+            b = np.where(closed, self._floor_width(), np.maximum(self.b, self._floor_width()))
+            mean = (self.b * self.z_t + (B - self.b) * self.z_f) / B
+            surface = self.z_t + self.h
+            zf = mean + s * b / B
+            zt = zf - s
+            self.z_f = np.where(low, zf, self.z_f)
+            self.z_t = np.where(low, zt, self.z_t)
+            self.b = np.where(low, b, self.b)
+            self.h = np.where(low & (self._Qn > 0), np.maximum(surface - self.z_t, 0.0), self.h)
+        self._closed = np.zeros(self._n, bool)
+        return int(low.sum())
 
     def _nucleus(self, j, S):
         """The smallest channel that does not heal in cell ``j``, which has none:
@@ -2577,7 +2750,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     Sk = np.broadcast_to(SF, ds.shape)
                     qk = np.where(on_k, c._unit_sediment_discharge(ds, Sk), 0.0)
                     q = (wk * qk).sum(axis=0)
-                    wet = yF > -rel
+                    wet = yF > 0.0
                     sf[k][i] = self.intermittency * wF * q
                     if d is not None:
                         on = wet & (self._Qn[i] > 0)
@@ -2842,6 +3015,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         closed = (a < F) if self._closed_fixed is None else self._closed_fixed
         R_f = np.where(closed, a, F)
         w_a = closed.astype(float)
+        if self._floor_on():
+            # the relief floor (``_relief_floor``): every cell has a channel, and
+            # its floodplain's row is min(H - s, F), rounded over a band; w_a is
+            # its slope in H - s, the share of the bound in the rows below
+            s_r = self._floodplain_relief
+            R_f, w_a = _band_min(H - s_r, F, self._relief_floor_band * s_r)
         self._last_F, self._last_a = F, a
         kind, bc_a, bc_b = self._boundary(zt, H, b)
         o = self._out
@@ -3625,8 +3804,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """The Froude numbers of the channel and of the floodplain, each of its
         own flow: Fr = u / sqrt(g A / T) with the part's discharge (the
         section's, divided by conveyance as in the energy rows), its area and
-        its width at the water surface (b for the channel, B - b for the
-        floodplain); zero where the part carries no water.
+        its width at the water surface (b for the channel; for the
+        floodplain its wetted width, B - b on a flat floodplain and the
+        wetted bands' share of it with relief, so that its hydraulic depth
+        A / T is the wetted bands' own mean depth d = y / F, ``_bands``);
+        zero where the part carries no water. (With relief, the mean depth
+        over the whole floodplain y in its place made Fr grow without bound
+        at the onset of overbank flow, as x**(-1/3) in the stage x over the
+        lowest ground; docs/analysis-relief-floor/NOTES.md, P9.)
 
         Criticality is judged part by part (AW, 2026-12-07: "split
         criticality between channel and floodplain, and calculate them per
@@ -3637,7 +3822,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         (docs/analysis-subsection-criticality)."""
         Q, B = self._Qn, self._Bn
         h = np.asarray(h, float)
-        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, np.maximum(H, 0.0), b, Q, B)
+        Hp = np.maximum(H, 0.0)
+        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
+        D_f = y                                # the floodplain's hydraulic depth A / T
+        if self._floodplain_relief > 0:        # the wetted bands' mean depth
+            D_f = self._bands(h - Hp)[4]
         Kt = K_c + K_f
         on = (Q > 0) & (Kt > 0) & (h > 0)
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -3652,7 +3841,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                             / np.sqrt(self.g * np.where(A_c > 0, A_c, 1.0) / b), 0.0)
             wet = on & (y > 0) & (W > 0) & (A_f > 0)
             Fr_f = np.where(wet, (Q_f / np.where(wet, A_f, 1.0))
-                            / np.sqrt(self.g * np.where(wet, y, 1.0)), 0.0)
+                            / np.sqrt(self.g * np.where(wet, D_f, 1.0)), 0.0)
         return Fr_c, Fr_f
 
     def _supercritical(self, h=None, sig=None):
@@ -4188,13 +4377,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             s = self._floodplain_relief
             if s > 0:
                 # a floodplain with relief (``_flow``): bands spread evenly
-                # over the bank top plus and minus s, each a wide flow at its
-                # own depth, wet from h = H - s up. With the mean depth y and
+                # from the bank top to 2 s above it, each a wide flow at its
+                # own depth, wet from h = H up. With the mean depth y and
                 # m = mean of the bands' depths to the 5/3: K_f = K_fp W m,
                 # A_f = W y, R_f = (m / y)**(3/2), g2 = K_fp**2 (m / y)**2;
                 # dm/dh is the mean of the depths to the 2/3, dy/dh the
                 # flooded share of the bands. They go to zero with up = h -
-                # H + s (K_f as up**(8/3), g2 as up**(4/3)).
+                # H (K_f as up**(8/3), g2 as up**(4/3)).
                 # (the shape: ``_bands``)
                 y, dy, m, dm = self._bands(h - Hp)[:4]
                 wet = y > 0
@@ -4526,7 +4715,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if self._floodplain_relief > 0:
                 raise ValueError('the floor per part (flow_parts="two") is not written for a '
                                  'floodplain with relief: its floodplain is not a rectangle '
-                                 '(docs/analysis-floor-per-part/NOTES.md)')
+                                 '(docs/analysis-floor-per-part/NOTES.md). To fix this, '
+                                 'build the solver with floodplain_relief=0 (the default '
+                                 'is 0.1 m), or give stability_floor=None')
             if self.split_weight is not None:
                 raise ValueError('the floor per part (flow_parts="two") is not written for '
                                  'split_weight="fitted": its weights are not those the floor '
@@ -5584,7 +5775,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         channel to fill (from the rate at which its banks fell over the part
         before) where that is sooner, doubled
         after a part that went through; the length in use is kept for the next
-        step. Between parts, channels are erased and formed:
+        step. With the relief floor (``_floor_on``) every cell with no channel or
+        with banks below s is put at the floor at the start of each part, and
+        none is erased or formed; without it, between parts, channels are erased
+        and formed:
 
         - erased, where the channel carries no more bed material per unit width
           than its floodplain does in the mean (chi below ``_chi_gone``: the point
@@ -5601,6 +5795,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
           raised by what is cut, which puts the floor back where the cutting
           began."""
         B = self._Bn
+        if self._floor_on():
+            # set after construction (private attributes) or not: the floor
+            # refuses what it is not written for here too, never quietly
+            self._check_floor(self.width, self.channel_blend, self.flow_parts,
+                              self._energy_floor)
         if self._closed is None:
             self._closed = (self.z_f - self.z_t) <= 0.0
         if self._cut is None:
@@ -5621,6 +5820,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     % (dt / 3.15576e7, taken, (dt - left) / 3.15576e7, (dt - left) / dt,
                        part / 3.15576e7, failed))
             step = min(part, left)         # the last part of a step may be shorter
+            if self._floor_on() and self._lift_to_floor():
+                # the relief floor (``_relief_floor``): cells with no channel, or
+                # with banks below s, are put at the floor, and none is closed
+                self._fill_rate = None
+                self._settle_flow()
             if self._net_accepted is not None and self.width != "fixed":
                 born = np.flatnonzero(self._closed & (self._F_ok < 0)
                                       & (self._net_accepted > 0))
@@ -5694,7 +5898,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     # to just short of the time forecast for a channel to fill,
                     # where that is sooner than half the part; else half the part
                     short = 0.5 * step
-                    if self._fill_rate is not None:
+                    if self._fill_rate is not None and not self._floor_on():
+                        # (with the relief floor a channel cannot fill)
                         fills = ~self._closed & (self._fill_rate > 0)
                         if fills.any():
                             short = min(short, 0.98 * float(np.min(
@@ -5760,6 +5965,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 if self.channel_blend:
                     erase = erase | (~self._closed & (self._section(
                         h, H1, b, only_width=True)["chi"] < self._chi_gone))
+                if self._floor_on():       # the relief floor: no cell loses its channel
+                    erase[:] = False
                 if erase.any():
                     mean = (b * zt + (B - b) * zf) / B
                     surface = zt + h
@@ -5852,6 +6059,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             out = self._width_relaxation(h, H, b_old, dt)
         else:
             out = self._width_root(h, H, b, b_old, dt)
+        if self._floor_on():
+            # the relief floor's width (``_relief_floor``), rounded over a band
+            r = self._floor_width()
+            out = _band_max(out, r, self._relief_floor_band * r)
         if self._closed_fixed is not None:
             # a cell with no channel has no banks to retreat or to build: its
             # width is a label, kept, and the bank laws are not asked

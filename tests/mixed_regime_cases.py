@@ -304,7 +304,7 @@ def solver(case, dx, floodplain="plain"):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         f = FLOODPLAINS[floodplain]
-        s = EvolvingChannelSolver(nw, GravelClosure(D=D), Xi=0.1, width="fixed", g=G,
+        s = EvolvingChannelSolver(nw, GravelClosure(D=D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=G,
                                   floodplain_manning_n=f["n"],
                                   floodplain_interaction="debord" if f["debord"] else None,
                                   water_level="normal" if case.level is None else float(case.level))

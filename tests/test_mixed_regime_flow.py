@@ -150,10 +150,14 @@ def test_jacobian_with_the_fitted_weight_on_26_nodes(monkeypatch):
     # unit-like form of the next test (101 nodes, in the long tier): the same
     # river on 26 nodes (4-km cells), the same tolerances; measured 3.7e-7, and
     # 1.4e-2 without the weight's derivative (21 nodes gave 1.5e-5, near the
-    # tolerance; 11 nodes, 1.4e-4 without the derivative, under the bite's line)
+    # tolerance; 11 nodes, 1.4e-4 without the derivative, under the bite's line).
+    # On a flat floodplain: with the default relief, whose ground lies above the
+    # bank top (2026-12-08), fewer of the scattered nodes are over their banks,
+    # and the bite falls to 1.6e-4 (docs/analysis-relief-floor/NOTES.md, P9)
     r = dict(RIVERS["gravel"])
     r["X"] = np.linspace(0.0, 100e3, 26)
-    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
+    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
+                              floodplain_relief=0.0)     # (the flat floodplain it was measured on)
     s._energy_floor, s._friction_fit = FADE, FIT
     assert _jacobian_miss(s) < 2e-5
     # the test bites: without the derivative of the weight the Jacobian is off.
@@ -174,7 +178,8 @@ def test_jacobian_with_the_fitted_weight_on_26_nodes(monkeypatch):
 @pytest.mark.long
 def test_jacobian_with_the_fitted_weight(monkeypatch):
     r = RIVERS["gravel"]
-    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
+    s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
+                              floodplain_relief=0.0)     # (the flat floodplain it was measured on)
     s._energy_floor, s._friction_fit = FADE, FIT
     assert _jacobian_miss(s) < 2e-5
     # the test bites: without the derivative of the weight the Jacobian is off
@@ -196,7 +201,7 @@ def test_incision_at_fixed_width_at_froude_1_37_follows_normal_flow():
     z0 = np.asarray(nw.get_segment_field(0, "z")).copy()
     nw2 = net(r, 0.8)
     nw2.set_segment_field(0, "b_engineered", np.full(r["X"].size, b))
-    s = EvolvingChannelSolver(nw2, r["c"], Xi=0.1, width="fixed")
+    s = EvolvingChannelSolver(nw2, r["c"], Xi=0.1, width="fixed", floodplain_relief=0.0)
     s._energy_floor, s._friction_fit = FADE, FIT
     zt0 = s.z_t.copy()
     parts = 0
@@ -221,7 +226,7 @@ def _gap_to_the_self_formed_solver(face_follows):
     test_full_exchange_and_fast_widening_follow_the_self_formed_solver)."""
     import test_evolving_channel as T
     rn, rn1 = T._net(2.0), T._net(2.0)
-    s = EvolvingChannelSolver(rn, T.GRAVEL, Xi=1.0, k_w=1.0)
+    s = EvolvingChannelSolver(rn, T.GRAVEL, Xi=1.0, k_w=1.0, floodplain_relief=0.0)   # as the self-formed solver
     s._friction_fit, s._face_fit = FIT, face_follows
     fv = FiniteVolumeSolver(rn1, T.GRAVEL)
     with warnings.catch_warnings():

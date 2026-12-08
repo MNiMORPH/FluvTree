@@ -18,11 +18,16 @@ evidence behind each item is in `analysis-gravel-threshold/DIAGNOSIS.md` and
 - [ ] **2. A test that runs a filling river.** The suite has none; the wrong first form of the relaxed exchange
   (adb8b3a) passed it and slowed the filling runs eightfold.
 - [ ] **3. The two floodplain reliefs that fail.** 0.03 m (stalls near 100 yr); 0.3 m (banks grow to about 5 m;
-  fails within 20 yr; not examined).
+  fails within 20 yr; not examined). Both were measured with the ground spread over the bank top plus and minus
+  s, before 2026-12-08. The default 0.1 m stalled on small rivers with that shape (P4); with the ground from the
+  bank top to 2 s above it, Beaver Creek's reach and the gravel confluence with the fitted friction weight each
+  take one part per step (docs/analysis-relief-floor/NOTES.md, P9).
 - [ ] **4. The starting channel with relief.** It is found as for a flat floodplain, so a run with relief starts
   out of balance (bank stress 0.99 of its threshold; narrowing and no widening).
-- [ ] **5. Relief as an option.** Now a trial switch (`_floodplain_relief`). Needs AW's choice of its shape (an even
-  spread was used) and of how its size is set, and tests.
+- [x] **5. Relief as an option.** Decided (AW, 2026-12-08): the public `floodplain_relief`, the even spread
+  from the bank top to 2 s above it (AW, 2026-12-08: "Ground above bank top makes sense"), default 0.1 m, with the relief floor on by default (`relief_floor`; bank height >= s, width >= 20 s);
+  `floodplain_relief=0` is the flat floodplain. Tests: tests/test_floodplain_relief.py, tests/test_relief_floor.py
+  (docs/analysis-relief-floor/NOTES.md).
 - [ ] **6. Cleanup of trials that failed** (in the solver, off): the bank-height bound rounded over a height; the
   narrowing fade; narrowing at the start-of-step width; the width in parts of a step. Also the older ways kept
   for comparison (`_switch_between_steps = False`, `_exchange_relaxed = False`): keep or remove.

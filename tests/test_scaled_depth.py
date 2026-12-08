@@ -38,10 +38,10 @@ def _network(q0, q1):
                          S0=S, x_bl=40e3, z_bl=0.0, water_surface_bl="normal")
 
 
-def _solver(q0=100.0, q1=100.0):
+def _solver(q0=100.0, q1=100.0, **kw):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return EvolvingChannelSolver(_network(q0, q1), GRAVEL, Xi=0.1, k_w=4.880e-4)
+        return EvolvingChannelSolver(_network(q0, q1), GRAVEL, Xi=0.1, k_w=4.880e-4, **kw)
 
 
 @pytest.fixture
@@ -148,7 +148,7 @@ def test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h():
     bit, those of the solver before the scaled depth (2726f1f), as regenerated
     after the one valley-wall cap (the head supply of a self-formed head by the
     power law, which moved them by rounding: z_t up to 2.6e-13 m)."""
-    s = _solver(100.0, 30.0)
+    s = _solver(100.0, 30.0, floodplain_relief=0.0)     # the solver before, on its flat floodplain
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         s.evolve(3, 20 * YR)

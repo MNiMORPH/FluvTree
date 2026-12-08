@@ -26,7 +26,8 @@ from test_evolving_channel import GRAVEL, YR, _net
 
 def _state(Xi, relaxed):
     """A solver and a state off equilibrium, set by hand (every cell held open)."""
-    s = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=Xi, k_w=1.0)
+    s = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=Xi, k_w=1.0,
+                              floodplain_relief=0.0)     # the row read is F, which the floor replaces
     s._exchange_relaxed = relaxed
     s._closed_fixed = np.zeros(s._n, bool)
     k = np.arange(s._n)

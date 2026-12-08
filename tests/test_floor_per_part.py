@@ -62,7 +62,7 @@ def _reach(dx, length, S, Q, b, B, H, n_fp, S2=None):
     nw.set_segment_field(0, "thalweg", zt)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(nw, GravelClosure(D=0.03), Xi=0.1, width="fixed",
+        s = EvolvingChannelSolver(nw, GravelClosure(D=0.03), Xi=0.1, width="fixed", floodplain_relief=0.0,
                                   floodplain_manning_n=n_fp, water_level="normal")
     s._outlet_fit = True
     return s, x

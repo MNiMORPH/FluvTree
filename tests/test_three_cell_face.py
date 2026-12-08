@@ -144,14 +144,19 @@ def test_the_law_face_carries_a_width_no_more_than_twice_the_cells_own():
     for ratio in ("power", "bounded_width"):
         s = _sand(_energy_form="step", _face_rule="law", _face_kappa=0.0,
                   _face_ratio=ratio)
+        # The closure is shared through rivers.RIVERS with other test files
+        # run in the same process: replace its law only for this read.
         s.closure._unit_sediment_discharge = lambda R, S: np.ones_like(R * S)
-        s._closed = np.zeros(s._n, bool)
-        s._closed_fixed = s._closed.copy()
-        b = s.b.copy()
-        b[5] = 1e-3
-        H = s.z_f - s.z_t
-        sec = s._section(s.h, H, b)
-        faces = s._faces(s.h, H, b, sec, s._face_slope(s.z_t, sec))[0]
-        carried[ratio] = faces["Qc"][6] / s.intermittency / b[6]
+        try:
+            s._closed = np.zeros(s._n, bool)
+            s._closed_fixed = s._closed.copy()
+            b = s.b.copy()
+            b[5] = 1e-3
+            H = s.z_f - s.z_t
+            sec = s._section(s.h, H, b)
+            faces = s._faces(s.h, H, b, sec, s._face_slope(s.z_t, sec))[0]
+            carried[ratio] = faces["Qc"][6] / s.intermittency / b[6]
+        finally:
+            del s.closure._unit_sediment_discharge
     assert carried["power"] > 10.0
     assert 1.0 < carried["bounded_width"] <= 2.0

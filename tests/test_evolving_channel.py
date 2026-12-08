@@ -42,7 +42,7 @@ def test_equilibrium_river_stays_put_and_bankfull():
     """Widening alone (k_n = 0): the width law's equilibrium is the closure's width,
     and the river that starts there does not move."""
     rn = _net()
-    solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0, k_w=K_W_FAST, k_n=0.0)
+    solver = EvolvingChannelSolver(rn, GRAVEL, floodplain_relief=0.0, Xi=1.0, k_w=K_W_FAST, k_n=0.0)
     z_f, z_t, b = solver.z_f.copy(), solver.z_t.copy(), solver.b.copy()
     assert np.allclose(b, GRAVEL.channel_width(Q, S0))
     assert np.allclose(z_f - z_t, GRAVEL.channel_depth(S0))     # bankfull at the start
@@ -58,8 +58,8 @@ def test_river_at_the_width_laws_own_equilibrium_stays_put():
     closure's width and carries more than the closure's equilibrium load. A river
     that starts there, supplied with what that channel carries, does not move."""
     kw = dict(Xi=0.0545, k_w=K_W_FAST)
-    carried = EvolvingChannelSolver(_net(), GRAVEL, **kw).boundary_fluxes()[1]
-    solver = EvolvingChannelSolver(_net(carried / QS_EQ), GRAVEL, **kw)
+    carried = EvolvingChannelSolver(_net(), GRAVEL, floodplain_relief=0.0, **kw).boundary_fluxes()[1]
+    solver = EvolvingChannelSolver(_net(carried / QS_EQ), GRAVEL, floodplain_relief=0.0, **kw)
     z_f, z_t, b = solver.z_f.copy(), solver.z_t.copy(), solver.b.copy()
     assert 0.99 < b[0] / GRAVEL.channel_width(Q, S0) < 0.9999    # narrower, slightly
     assert carried > QS_EQ
@@ -164,7 +164,7 @@ def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
     for m in (1, 2):
         x = np.arange(0.0, X_BL - 0.5 * (X[1] - X[0]) / m, (X[1] - X[0]) / m)
         rn, rn1 = _net(factor, x=x), _net(factor, x=x)
-        solver = EvolvingChannelSolver(rn, GRAVEL, Xi=1.0, k_w=1.0)
+        solver = EvolvingChannelSolver(rn, GRAVEL, floodplain_relief=0.0, Xi=1.0, k_w=1.0)
         case1 = FiniteVolumeSolver(rn1, GRAVEL)
         with warnings.catch_warnings():
             warnings.simplefilter("error")
@@ -320,7 +320,7 @@ def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
     import re
     Xi = 0.0344
     with pytest.raises(ValueError, match="no equilibrium") as refusal:
-        EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.142e-7)
+        EvolvingChannelSolver(_net(), GRAVEL, floodplain_relief=0.0, Xi=Xi, k_w=1.142e-7)
     text = str(refusal.value)
     k_w_min = float(re.search(r"give k_w above ([0-9.e+-]+)", text).group(1))
     k_n_max = float(re.search(r"or k_n below ([0-9.e+-]+)", text).group(1))
@@ -328,15 +328,15 @@ def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
         r"needs k_w / k_n of ([0-9.e+-]+) m/\(Pa s\), and one at 99 %, ([0-9.e+-]+)",
         text).groups())
     with pytest.raises(ValueError, match="no equilibrium"):
-        EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=0.98 * k_w_min)
-    started = EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.02 * k_w_min)
+        EvolvingChannelSolver(_net(), GRAVEL, floodplain_relief=0.0, Xi=Xi, k_w=0.98 * k_w_min)
+    started = EvolvingChannelSolver(_net(), GRAVEL, floodplain_relief=0.0, Xi=Xi, k_w=1.02 * k_w_min)
     assert 2.0 < started.b[0] / started.h[0] < 2.5
     with pytest.raises(ValueError, match="no equilibrium"):
-        EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.142e-7, k_n=1.02 * k_n_max)
-    EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=1.142e-7, k_n=0.98 * k_n_max)
+        EvolvingChannelSolver(_net(), GRAVEL, floodplain_relief=0.0, Xi=Xi, k_w=1.142e-7, k_n=1.02 * k_n_max)
+    EvolvingChannelSolver(_net(), GRAVEL, floodplain_relief=0.0, Xi=Xi, k_w=1.142e-7, k_n=0.98 * k_n_max)
     b_self = GRAVEL.channel_width(Q, S0)
     for ratio, share in ((r90, 0.90), (r99, 0.99)):
-        solver = EvolvingChannelSolver(_net(), GRAVEL, Xi=Xi, k_w=ratio * 8 * Xi)
+        solver = EvolvingChannelSolver(_net(), GRAVEL, floodplain_relief=0.0, Xi=Xi, k_w=ratio * 8 * Xi)
         assert solver.b[0] / b_self == pytest.approx(share, abs=2e-3)
 
 
@@ -350,7 +350,7 @@ def test_a_filling_channel_is_erased_and_the_run_goes_on():
     the channel is erased included (thalweg and floodplain are put at their mean
     over the valley). Every step sums to the length asked for, and no solve is
     left unconverged."""
-    solver = EvolvingChannelSolver(_net(2.0), GRAVEL, Xi=0.0, k_w=0.1)
+    solver = EvolvingChannelSolver(_net(2.0), GRAVEL, floodplain_relief=0.0, Xi=0.0, k_w=0.1)
     dt = 0.02 * YR
     head, erased = [], []
     with warnings.catch_warnings():
@@ -389,8 +389,12 @@ def test_the_channel_that_forms_is_the_smallest_that_does_not_heal():
     that forms there (AW, 2026-11-29) has, with its own share of the water,
     banks that retreat and widening no less than narrowing; it is no narrower
     than twice its bank height and narrower than its valley; and with a bank four
-    fifths as high, no width has both: a smaller channel does not hold."""
-    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=0.1)
+    fifths as high, no width has both: a smaller channel does not hold. On a flat
+    floodplain: channels form only without the relief floor (the default floor
+    forms none), and with the ground above the bank top the relief alone puts
+    the nucleus at the scan's lowest bank (docs/analysis-relief-floor/NOTES.md,
+    P9)."""
+    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=0.1, floodplain_relief=0.0)
     j, S = 3, 0.011
     h = solver.h.copy()
     h[j] = 0.18                                            # the sheet of water there
@@ -414,7 +418,7 @@ def test_forming_and_erasing_a_channel_conserve_bed_material():
     cut; a channel as wide as its valley is erased, thalweg and floodplain put at
     their mean. Expected: each step's change of the stored bed material is its
     budget, supply less outflow, as for any other step."""
-    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=1e-6)
+    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, floodplain_relief=0.0, Xi=0.01, k_w=1e-6)
     dt = 1e-3 * YR
     solver.evolve(nt=1, dt=dt)
     n = solver._n

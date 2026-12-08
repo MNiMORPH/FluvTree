@@ -100,12 +100,15 @@ def test_a_source_over_the_valley_raises_thalweg_and_floodplain_alike():
 
 
 def test_a_source_given_to_the_channel_raises_the_thalweg_alone():
-    dzt, dzf, db, b, B = _dry(lambda net: net.set_source(U, channel_fraction=1.0))
-    assert np.allclose(dzt, U * 100 * YR * B / b, rtol=1e-11, atol=0)
+    # 10 yr: the channel fills by 0.05 m and its banks stay above the relief
+    # floor (in 100 yr it would fill to the floor, and the floodplain take the rest)
+    T = 10 * YR
+    dzt, dzf, db, b, B = _dry(lambda net: net.set_source(U, channel_fraction=1.0), T)
+    assert np.allclose(dzt, U * T * B / b, rtol=1e-11, atol=0)
     assert np.all(dzf == 0) and np.all(db == 0)
-    dzt, dzf, _, b, B = _dry(lambda net: net.set_source(U, channel_fraction=0.3))
-    assert np.allclose(dzt, U * 100 * YR * 0.3 * B / b, rtol=1e-11, atol=0)
-    assert np.allclose(dzf, U * 100 * YR * 0.7 * B / (B - b), rtol=1e-11, atol=0)
+    dzt, dzf, _, b, B = _dry(lambda net: net.set_source(U, channel_fraction=0.3), T)
+    assert np.allclose(dzt, U * T * 0.3 * B / b, rtol=1e-11, atol=0)
+    assert np.allclose(dzf, U * T * 0.7 * B / (B - b), rtol=1e-11, atol=0)
 
 
 @pytest.mark.parametrize("sign", [1.0, -1.0])

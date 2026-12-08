@@ -17,7 +17,11 @@ from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
 
 class EvolvingChannel(Process):
     """
-    A channel that evolves inside its floodplain.
+    A channel that evolves inside its floodplain. By default the floodplain has
+    relief (``floodplain_relief``, 0.1 m) and every cell keeps a channel at least
+    that deep and 20 times as wide (the relief floor, ``relief_floor``);
+    ``floodplain_relief=0`` gives a flat floodplain, on which channels fill, are
+    erased and form.
 
     Parameters
     ----------
@@ -60,7 +64,7 @@ class EvolvingChannel(Process):
         (``k_n``, ``water_level``, ``intermittency``, ``sinuosity``,
         ``floodplain_manning_n``, ``floodplain_interaction``,
         ``stability_floor``, ``friction_fit``, ``junction``, ``hydraulics_form``,
-        ``resume``, ``max_parts``, ...).
+        ``resume``, ``max_parts``, ``floodplain_relief``, ``relief_floor``, ...).
     """
 
     reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl", "Q_s_0",
