@@ -1747,7 +1747,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         for _ in range(60):
             mid = 0.5 * (lo + hi)
             same = (e_of(mid) > 0.0) == p_lo
-            lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+            lo_n, hi_n = np.where(same, mid, lo), np.where(same, hi, mid)
+            # a halving that moves no bound moves none after it (the step is a
+            # function of the bounds alone): stopped there, the bounds are those
+            # of all 60 (``_section_fast``; most corners stand still after 44-48)
+            if self._section_fast and np.array_equal(lo_n, lo) and np.array_equal(hi_n, hi):
+                break
+            lo, hi = lo_n, hi_n
         return list(np.where(has, 0.5 * (lo + hi), 0.0))
 
     def _floor_grid(self, hc, Hp, f=None):
