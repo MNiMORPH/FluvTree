@@ -1,0 +1,8 @@
+exact    depths x1.0: 14 of 26 nodes over the banks; miss 3.69e-07, without the weight's derivative 1.43e-02
+exact    depths x0.8:  0 of 26 nodes over the banks; miss 2.17e-07, without the weight's derivative 2.17e-07
+section  depths x1.0: 14 of 26 nodes over the banks; miss 3.69e-07, without the weight's derivative 3.69e-07
+section  depths x0.8:  0 of 26 nodes over the banks; miss 2.17e-07, without the weight's derivative 2.17e-07
+section  26 nodes over 25 km: miss 3.26e-07, without the weight's derivative 3.26e-07 (44.3 s)
+section  11 nodes over 10 km: miss 2.09e-07, without the weight's derivative 2.09e-07 (28.3 s)
+section  16 nodes over 15 km: miss 6.30e-06, without the weight's derivative 1.21e-02 (28.3 s)
+section  26 nodes over 50 km: miss 3.56e-07, without the weight's derivative 3.56e-07 (31.3 s)

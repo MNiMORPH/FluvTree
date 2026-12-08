@@ -95,11 +95,18 @@ def _table_by_rows(s, Hp, b, mu):
 # nodes it is 0.146-0.446 m (docs/analysis-floor-exact/n_profiles.out)
 DX = 5.0
 CASES = [("U_Fr1.3", DX, "plain"), ("U_Fr1.3", DX, "scaled"), ("two", DX, "plain")]
+# The next two tests take the table by rows as it was built at 6b1a714 (the scan of
+# ``_floor_scan`` and one Gauss rule per range, split at critical depth): the table
+# of ``_fit_length = "exact"``. They are pinned to it since "section" became the
+# default (2026-12-08): its table adds depths over the bank top to the scan and splits
+# the quadrature at every e = 0 (``_floor_grid``, ``_floor_kink``), which the
+# reference by rows does not; those are tested in test_floor_section_length.py.
 
 
 @pytest.mark.parametrize("name, dx, form", CASES)
 def test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values(name, dx, form):
     s = _solver(name, dx, form)
+    s._fit_length = "exact"                    # (see above CASES)
     Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
     calls = [0]
     raw = s._floor_raw
@@ -128,6 +135,7 @@ def test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_va
 @pytest.mark.parametrize("name, dx, form", CASES)
 def test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point(name, dx, form):
     s = _solver(name, dx, form)
+    s._fit_length = "exact"                    # (see above CASES)
     Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
     t = s._floor_table(Hp, b, 0.1)
     xg, wg = ec._GAUSS_16

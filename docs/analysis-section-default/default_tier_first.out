@@ -1,0 +1,337 @@
+============================== tests/test_bed_odd_even.py 
+..F..................                                                    [100%]
+=================================== FAILURES ===================================
+_________________________ test_default_length_is_exact _________________________
+
+    def test_default_length_is_exact():
+        s, *_ = _creek()
+>       assert s._fit_length == "exact"
+E       AssertionError: assert 'section' == 'exact'
+E         
+E         - exact
+E         + section
+
+tests/test_bed_odd_even.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_bed_odd_even.py::test_default_length_is_exact - AssertionEr...
+1 failed, 20 passed, 1 deselected in 18.92s
+
+============================== tests/test_depth_weight.py 
+...................................................F..................   [100%]
+=================================== FAILURES ===================================
+_ test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start _
+
+    def test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start():
+        """The risk AW noted (2026-12-07): at +0.5 m the discrete rows with the modal weight have two
+        solutions, one on each side of node 8's bank top. Pinned: from the solver's own start the solve
+        returns node 8 over its banks by 1.05 cm; started from the divided channel's solution, in bank by
+        5.1 mm. Both hold the rows at their own weights."""
+        H = None
+        found = {}
+        for start in ("solver", "divided"):
+            net, s = _light_y(0.5)
+            H = s.z_f - s.z_t
+            if start == "divided":
+                s.flow_parts = "divided"
+                s.solve_flow(stability_floor=None)
+                s.flow_parts, s._sig = "two", None
+            s.depth_weight = "modal"
+            o = s.solve_flow(stability_floor=None, store=False)
+            s._friction_fit, s._outlet_fit = 10.0 / 3.0, True
+            s._Psi_held = s._modal_weights(o["h"], s._sig_trial, H, s.b)[2]
+            G = s._energy_rows_two(s.z_t, s.z_f, o["h"], s._sig_trial, s.b)[0]
+            assert np.max(np.abs(G)) < 1e-8
+            found[start] = o["h"][8] - H[8]
+        assert abs(found["solver"] - 1.0455e-2) < 1e-5
+>       assert abs(found["divided"] + 5.0615e-3) < 1e-5
+E       assert np.float64(0.015516229662675688) < 1e-05
+E        +  where np.float64(0.015516229662675688) = abs((np.float64(0.010454729662675688) + 0.0050615))
+
+tests/test_depth_weight.py:424: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_depth_weight.py::test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start
+1 failed, 69 passed, 1 deselected in 53.80s
+
+============================== tests/test_floor_exact_length.py 
+.............F..                                                         [100%]
+=================================== FAILURES ===================================
+__ test_the_floors_offset_where_its_range_spans_the_corner_at_critical_depth ___
+
+    def test_the_floors_offset_where_its_range_spans_the_corner_at_critical_depth():
+        # reaches 1 m long: n < mu from below critical depth to 0.483 m, across the
+        # corner of n at critical depth (0.467 m). D against scipy's quad with the
+        # corner as a break point: within 1e-10 m with the quadrature split there;
+        # off by up to 6.1e-05 m with one Gauss rule across it
+        # (docs/analysis-floor-exact/kink_quadrature.out)
+        from scipy.integrate import quad
+        s, x = _quiet(C.solver, C.CASES["U_Fr1.3"], 100.0)
+        s._friction_fit, s._energy_floor = FIT, MU
+        n = s._n
+        H = np.full(n, C.DEEP)
+        s._Ldown = np.full(n, 1.0)
+        kink = s._floor_kink(H, s.b, s._Qn, s._Bn)[0]
+        t = s._floor_table(H, s.b, MU)
+        top = t["edges"][0][t["unstable"][0]].max()
+>       assert 0.25 < kink < top
+E       ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+
+tests/test_floor_exact_length.py:184: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_floor_exact_length.py::test_the_floors_offset_where_its_range_spans_the_corner_at_critical_depth
+1 failed, 15 passed in 23.29s
+
+============================== tests/test_floor_on_a_mobile_bed.py 
+FFFFFF...                                                                [100%]
+=================================== FAILURES ===================================
+_ test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-5.0-plain] _
+
+name = 'U_Fr1.3', dx = 5.0, form = 'plain'
+
+    @pytest.mark.parametrize("name, dx, form", CASES)
+    def test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values(name, dx, form):
+        s = _solver(name, dx, form)
+        Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
+        calls = [0]
+        raw = s._floor_raw
+    
+        def counted(*a):
+            calls[0] += 1
+            return raw(*a)
+        s._floor_raw = counted
+        s._floor_key = None
+        t = s._floor_table(Hp, b, 0.1)
+        built = calls[0]
+        del s._floor_raw
+        ref = _table_by_rows(s, Hp, b, 0.1)
+        assert t["unstable"].any()                                     # the floor acts here
+        assert t["unstable"].sum(axis=1).max() == (2 if name == "two" else 1)
+>       assert np.array_equal(t["unstable"], ref["unstable"])
+E       assert False
+E        +  where False = <function array_equal at 0x75a24f524270>(array([[False,  True, False],\n       [False,  True, False],\n       [False,  True, False],\n       ...,\n       [False,  True, False],\n       [False,  True, False],\n       [False,  True, False]], shape=(4000, 3)), array([[ True, False, False],\n       [ True, False, False],\n       [ True, False, False],\n       ...,\n       [ True, False, False],\n       [ True, False, False],\n       [ True, False, False]], shape=(4000, 3)))
+E        +    where <function array_equal at 0x75a24f524270> = np.array_equal
+
+tests/test_floor_on_a_mobile_bed.py:118: AssertionError
+_ test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-5.0-scaled] _
+
+name = 'U_Fr1.3', dx = 5.0, form = 'scaled'
+
+    @pytest.mark.parametrize("name, dx, form", CASES)
+    def test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values(name, dx, form):
+        s = _solver(name, dx, form)
+        Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
+        calls = [0]
+        raw = s._floor_raw
+    
+        def counted(*a):
+            calls[0] += 1
+            return raw(*a)
+        s._floor_raw = counted
+        s._floor_key = None
+        t = s._floor_table(Hp, b, 0.1)
+        built = calls[0]
+        del s._floor_raw
+        ref = _table_by_rows(s, Hp, b, 0.1)
+        assert t["unstable"].any()                                     # the floor acts here
+        assert t["unstable"].sum(axis=1).max() == (2 if name == "two" else 1)
+>       assert np.array_equal(t["unstable"], ref["unstable"])
+E       assert False
+E        +  where False = <function array_equal at 0x75a24f524270>(array([[False,  True, False],\n       [False,  True, False],\n       [False,  True, False],\n       ...,\n       [False,  True, False],\n       [False,  True, False],\n       [False,  True, False]], shape=(4000, 3)), array([[ True, False, False],\n       [ True, False, False],\n       [ True, False, False],\n       ...,\n       [ True, False, False],\n       [ True, False, False],\n       [ True, False, False]], shape=(4000, 3)))
+E        +    where <function array_equal at 0x75a24f524270> = np.array_equal
+
+tests/test_floor_on_a_mobile_bed.py:118: AssertionError
+_ test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[two-5.0-plain] _
+
+name = 'two', dx = 5.0, form = 'plain'
+
+    @pytest.mark.parametrize("name, dx, form", CASES)
+    def test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values(name, dx, form):
+        s = _solver(name, dx, form)
+        Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
+        calls = [0]
+        raw = s._floor_raw
+    
+        def counted(*a):
+            calls[0] += 1
+            return raw(*a)
+        s._floor_raw = counted
+        s._floor_key = None
+        t = s._floor_table(Hp, b, 0.1)
+        built = calls[0]
+        del s._floor_raw
+        ref = _table_by_rows(s, Hp, b, 0.1)
+        assert t["unstable"].any()                                     # the floor acts here
+        assert t["unstable"].sum(axis=1).max() == (2 if name == "two" else 1)
+        assert np.array_equal(t["unstable"], ref["unstable"])
+        assert np.all(np.abs(t["edges"] - ref["edges"]) <= 1e-10 * ref["edges"])
+>       assert np.max(np.abs(t["E"] - ref["E"])) < 1e-10 and np.max(np.abs(t["D"] - ref["D"])) < 1e-10
+E       AssertionError: assert (np.float64(1.2093437362636905e-11) < 1e-10 and np.float64(2.373159476265485e-06) < 1e-10)
+E        +  where np.float64(1.2093437362636905e-11) = <function max at 0x75a24f5182f0>(array([[1.29896094e-14, 5.44009282e-15, 0.00000000e+00, 1.57651669e-14,\n        1.20934374e-11],\n       [1.29896094e-1...11],\n       [3.57491814e-14, 1.17683641e-14, 0.00000000e+00, 1.57651669e-14,\n        1.20934374e-11]], shape=(4000, 5)))
+E        +    where <function max at 0x75a24f5182f0> = np.max
+E        +    and   array([[1.29896094e-14, 5.44009282e-15, 0.00000000e+00, 1.57651669e-14,\n        1.20934374e-11],\n       [1.29896094e-1...11],\n       [3.57491814e-14, 1.17683641e-14, 0.00000000e+00, 1.57651669e-14,\n        1.20934374e-11]], shape=(4000, 5)) = <ufunc 'absolute'>((array([[0.80261548, 0.80708833, 0.80464933, 0.70244334, 2.53505375],\n       [0.80261548, 0.80708833, 0.80464933, 0.702..., 0.70244334, 2.53505375],\n       [0.80261548, 0.80708833, 0.80464933, 0.70244334, 2.53505375]],\n      shape=(4000, 5)) - array([[0.80261548, 0.80708833, 0.80464933, 0.70244334, 2.53505375],\n       [0.80261548, 0.80708833, 0.80464933, 0.702..., 0.70244334, 2.53505375],\n       [0.80261548, 0.80708833, 0.80464933, 0.70244334, 2.53505375]],\n      shape=(4000, 5))))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(2.373159476265485e-06) = <function max at 0x75a24f5182f0>(array([[0.00000000e+00, 2.37315582e-06, 2.37315582e-06, 2.37315582e-06,\n        2.37315915e-06],\n       [0.00000000e+0...06],\n       [0.00000000e+00, 2.37315615e-06, 2.37315615e-06, 2.37315615e-06,\n        2.37315948e-06]], shape=(4000, 5)))
+E        +    where <function max at 0x75a24f5182f0> = np.max
+E        +    and   array([[0.00000000e+00, 2.37315582e-06, 2.37315582e-06, 2.37315582e-06,\n        2.37315915e-06],\n       [0.00000000e+0...06],\n       [0.00000000e+00, 2.37315615e-06, 2.37315615e-06, 2.37315615e-06,\n        2.37315948e-06]], shape=(4000, 5)) = <ufunc 'absolute'>((array([[0.        , 0.00605799, 0.00605799, 0.00605799, 0.50859681],\n       [0.        , 0.00605799, 0.00605799, 0.006..., 0.00605799, 0.50859681],\n       [0.        , 0.00605799, 0.00605799, 0.00605799, 0.50859681]],\n      shape=(4000, 5)) - array([[0.        , 0.00606036, 0.00606036, 0.00606036, 0.50859918],\n       [0.        , 0.00606036, 0.00606036, 0.006..., 0.00606036, 0.50859918],\n       [0.        , 0.00606036, 0.00606036, 0.00606036, 0.50859918]],\n      shape=(4000, 5))))
+E        +      where <ufunc 'absolute'> = np.abs
+
+tests/test_floor_on_a_mobile_bed.py:120: AssertionError
+_ test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-5.0-plain] _
+
+name = 'U_Fr1.3', dx = 5.0, form = 'plain'
+
+    @pytest.mark.parametrize("name, dx, form", CASES)
+    def test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point(name, dx, form):
+        s = _solver(name, dx, form)
+        Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
+        t = s._floor_table(Hp, b, 0.1)
+        xg, wg = ec._GAUSS_16
+        acts = False
+        for f in (0.7, 1.0, 1.3):
+            h = f * s.h
+            E = s._floor_raw(h, Hp, b)[0]
+            calls = [0]
+            raw = s._floor_raw
+    
+            def counted(*a):
+                calls[0] += 1
+                return raw(*a)
+            s._floor_raw = counted
+            D, under = s._floor_drop(h, E, Hp, b, 0.1)             # the table is kept
+            del s._floor_raw
+            acts = acts or under.any()
+            # point by point: 32 calls where the floor acts; the 16 points together: 2
+            assert calls[0] <= 2
+            # the same, point by point
+            above = (t["edges"] > h[:, None]).sum(axis=1)
+            rows, k = np.arange(s._n), np.maximum(above - 1, 0)
+            top = t["edges"][rows, k]
+            span = np.where(under, top - h, 0.0)
+            # with the corrected fitted length the rule is split at the corner of n
+            # where it lies inside (t["kink"], ``_floor_kink``): here it does not
+            kink = t["kink"]
+            inside = np.zeros(s._n, bool) if kink is None else (kink > h) & (kink < h + span)
+>           assert not inside[under].any()
+                       ^^^^^^^^^^^^^
+E           IndexError: boolean index did not match indexed array along axis 0; size of axis is 1 but size of corresponding boolean axis is 4000
+
+tests/test_floor_on_a_mobile_bed.py:159: IndexError
+_ test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-5.0-scaled] _
+
+name = 'U_Fr1.3', dx = 5.0, form = 'scaled'
+
+    @pytest.mark.parametrize("name, dx, form", CASES)
+    def test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point(name, dx, form):
+        s = _solver(name, dx, form)
+        Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
+        t = s._floor_table(Hp, b, 0.1)
+        xg, wg = ec._GAUSS_16
+        acts = False
+        for f in (0.7, 1.0, 1.3):
+            h = f * s.h
+            E = s._floor_raw(h, Hp, b)[0]
+            calls = [0]
+            raw = s._floor_raw
+    
+            def counted(*a):
+                calls[0] += 1
+                return raw(*a)
+            s._floor_raw = counted
+            D, under = s._floor_drop(h, E, Hp, b, 0.1)             # the table is kept
+            del s._floor_raw
+            acts = acts or under.any()
+            # point by point: 32 calls where the floor acts; the 16 points together: 2
+            assert calls[0] <= 2
+            # the same, point by point
+            above = (t["edges"] > h[:, None]).sum(axis=1)
+            rows, k = np.arange(s._n), np.maximum(above - 1, 0)
+            top = t["edges"][rows, k]
+            span = np.where(under, top - h, 0.0)
+            # with the corrected fitted length the rule is split at the corner of n
+            # where it lies inside (t["kink"], ``_floor_kink``): here it does not
+            kink = t["kink"]
+            inside = np.zeros(s._n, bool) if kink is None else (kink > h) & (kink < h + span)
+>           assert not inside[under].any()
+                       ^^^^^^^^^^^^^
+E           IndexError: boolean index did not match indexed array along axis 0; size of axis is 1 but size of corresponding boolean axis is 4000
+
+tests/test_floor_on_a_mobile_bed.py:159: IndexError
+_ test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[two-5.0-plain] _
+
+name = 'two', dx = 5.0, form = 'plain'
+
+    @pytest.mark.parametrize("name, dx, form", CASES)
+    def test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point(name, dx, form):
+        s = _solver(name, dx, form)
+        Hp, b = np.maximum(s.z_f - s.z_t, 0.0), s.b.copy()
+        t = s._floor_table(Hp, b, 0.1)
+        xg, wg = ec._GAUSS_16
+        acts = False
+        for f in (0.7, 1.0, 1.3):
+            h = f * s.h
+            E = s._floor_raw(h, Hp, b)[0]
+            calls = [0]
+            raw = s._floor_raw
+    
+            def counted(*a):
+                calls[0] += 1
+                return raw(*a)
+            s._floor_raw = counted
+            D, under = s._floor_drop(h, E, Hp, b, 0.1)             # the table is kept
+            del s._floor_raw
+            acts = acts or under.any()
+            # point by point: 32 calls where the floor acts; the 16 points together: 2
+            assert calls[0] <= 2
+            # the same, point by point
+            above = (t["edges"] > h[:, None]).sum(axis=1)
+            rows, k = np.arange(s._n), np.maximum(above - 1, 0)
+            top = t["edges"][rows, k]
+            span = np.where(under, top - h, 0.0)
+            # with the corrected fitted length the rule is split at the corner of n
+            # where it lies inside (t["kink"], ``_floor_kink``): here it does not
+            kink = t["kink"]
+            inside = np.zeros(s._n, bool) if kink is None else (kink > h) & (kink < h + span)
+>           assert not inside[under].any()
+                       ^^^^^^^^^^^^^
+E           IndexError: boolean index did not match indexed array along axis 0; size of axis is 3 but size of corresponding boolean axis is 4000
+
+tests/test_floor_on_a_mobile_bed.py:159: IndexError
+=========================== short test summary info ============================
+FAILED tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-5.0-plain]
+FAILED tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[U_Fr1.3-5.0-scaled]
+FAILED tests/test_floor_on_a_mobile_bed.py::test_one_build_of_the_floor_table_takes_its_depths_together_and_keeps_its_values[two-5.0-plain]
+FAILED tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-5.0-plain]
+FAILED tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[U_Fr1.3-5.0-scaled]
+FAILED tests/test_floor_on_a_mobile_bed.py::test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point[two-5.0-plain]
+6 failed, 3 passed in 87.38s (0:01:27)
+
+============================== tests/test_mixed_regime_flow.py 
+......F..                                                                [100%]
+=================================== FAILURES ===================================
+_______________ test_jacobian_with_the_fitted_weight_on_26_nodes _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7250ef16dfd0>
+
+    def test_jacobian_with_the_fitted_weight_on_26_nodes(monkeypatch):
+        # unit-like form of the next test (101 nodes, in the long tier): the same
+        # river on 26 nodes (4-km cells), the same tolerances; measured 3.7e-7, and
+        # 1.4e-2 without the weight's derivative (21 nodes gave 1.5e-5, near the
+        # tolerance; 11 nodes, 1.4e-4 without the derivative, under the bite's line)
+        r = dict(RIVERS["gravel"])
+        r["X"] = np.linspace(0.0, 100e3, 26)
+        s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
+        s._energy_floor, s._friction_fit = FADE, FIT
+        assert _jacobian_miss(s) < 2e-5
+        # the test bites: without the derivative of the weight the Jacobian is off
+        fitted = ec._fitted_psi
+        monkeypatch.setattr(ec, "_fitted_psi", lambda r: (fitted(r)[0], 0.0 * fitted(r)[1]))
+>       assert _jacobian_miss(s) > 2e-4
+E       assert np.float64(3.6946627878230463e-07) > 0.0002
+E        +  where np.float64(3.6946627878230463e-07) = _jacobian_miss(<fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x7250ef16dca0>)
+
+tests/test_mixed_regime_flow.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mixed_regime_flow.py::test_jacobian_with_the_fitted_weight_on_26_nodes
+1 failed, 8 passed, 1 deselected in 110.77s (0:01:50)
+
+every file (tier default): 1116 passed, 10 failed, 0 skipped or expected to fail, in 433 s (84 files, 89 jobs, 6 workers)
+longest: 202 s test_scaled_hydraulics.py; 181 s test_fixed_channel_flow.py (46 tests from test_flow_converges_to_the_reference[U_F); 150 s test_fixed_channel_flow.py (47 tests from test_flow_converges_to_the_reference[U_F)

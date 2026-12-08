@@ -403,14 +403,17 @@ def test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_
     """The risk AW noted (2026-12-07): at +0.5 m the discrete rows with the modal weight have two
     solutions, one on each side of node 8's bank top. Pinned: from the solver's own start the solve
     returns node 8 over its banks by 1.05 cm; started from the divided channel's solution, in bank by
-    5.1 mm. Both hold the rows at their own weights."""
+    5.1 mm. Both hold the rows at their own weights. The divided start takes the length "exact":
+    since "section" became the default (2026-12-08) the divided solution has node 8 over its banks
+    (+7.7 mm, against -22.0 mm under "exact"), and from there the solve reaches the same root as
+    from the solver's start (+1.045 cm), so that the test would no longer see the second one."""
     H = None
     found = {}
     for start in ("solver", "divided"):
         net, s = _light_y(0.5)
         H = s.z_f - s.z_t
         if start == "divided":
-            s.flow_parts = "divided"
+            s.flow_parts, s._fit_length = "divided", "exact"     # an in-bank start (see above)
             s.solve_flow(stability_floor=None)
             s.flow_parts, s._sig = "two", None
         s.depth_weight = "modal"
