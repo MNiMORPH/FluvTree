@@ -183,3 +183,70 @@ two flows and the scaled form (not written for them).
    lone-reach bankfull fill (diag_d_fill.py) isolates the mechanism without the junction.
 4. Open, next: the two-flow modal weight on the Y's one step (the fix here is for the divided
    channel), and the lone fill's long step with "section".
+
+## Round 2 (2026-12-08): two flows with the modal weight, and the relief check
+
+STATUS of round 2: COMPLETE; no fix built (none of four prototypes removes the pattern).
+
+### Measured
+
+- Two-flow march log (diag_two_march.py): the one step's converged parts alternate from the
+  first (0.05 yr: node 5 +0.107, y over the banks at all of 5-9). Departure ratio of the reach from
+  in-bank node 6 to over-bank node 7, from a 1-mm rise at node 9 on the solver's own flow:
+  A_7 = -0.99, -1.23, -1.53, -1.67 after successive parts (|A| > 1: passed upstream amplified and
+  turned over). Divided with "section" at the same stage: -0.003 to -0.19.
+- At the end state (diag_two_ratios.py) A_7 = -1.67 (modal), -5.76 (two flows, no fit), -2.39
+  (two flows, fit, no modal), -2.66 (divided exact), -0.24 (divided section). The t = 0 balance is
+  the same under two flows as divided (head -0.058 m per 0.1 yr in the channel, junction +0.63).
+- Why two flows have a false control too (diag_two_modes.py): the rows are in (h, sigma),
+  sigma = Q_f / K_f. At sigma held a deeper flow sends more discharge to the floodplain, so the
+  channel's energy level falls with depth: dl_c/dh = -0.88, -0.78, -2.95, -5.21 at y = 2.6, 2.5,
+  5.1, 4.1 cm (nodes 7, 8, 9, 5). Per part 1 - Fr^2 holds only with the part's discharge held.
+- The modal weight at the in-bank/over-bank reach 6-7: psi_h 0.92, psi_s 1, but the projector
+  averaged over the two ends (in bank [[1,0],[0,0]]) leaves the channel row near the trapezoid,
+  Psi_cc 0.53. With one end's projector A_7 = -0.18 (upper) or +0.34 (lower) (diag_two_variants.py).
+- Lone short reaches (diag_short_fill.py), bankfull, water level at base level +0.1 or +0.3 m,
+  one 0.1-yr step: the pattern appears under every method on 5 nodes, the head node over its banks
+  and filling (+0.33 to +0.40 m) and the node below cut (-0.15 to -0.31 m). "section" removes it at
+  +0.3 m (-0.005 0.098 0.362 0.329 0.116) but NOT at +0.1 m (0.212 -0.074 0.255 -0.079 0.383) nor on
+  8 nodes at +0.1 m. So the round-1 fix is not general: a correction to round 1.
+  200 steps: two flows modal smooth or nearly (5 nodes +0.1: 0.101 0.107 0.209 0.189 0.247).
+
+### Prototypes that did not remove it (each run on the light Y one step, odd-even, flips)
+
+- projector of the reach weighted as the harmonic mean weights its ends (proto_projector.py):
+  0.133 -0.043 0.067 -0.109 -0.086, flips 3; its 200-step run failed;
+- lower end's projector alone: flips 1, but head +0.363 and node 6 -0.236;
+- channel row on its upper node's slope where dl_c/dh <= 0 at either end (proto_channel_row.py):
+  0.364 -0.230 -0.069 0.135 0.138;
+- refusing a part in which any node's channel load changes by more than e^c (proto_load_control.py):
+  c = 1: flips 3; c = 0.5 (9-20 parts): flips 2-3, on the Y and the 5-node fill, both methods.
+
+### Reading (hypothesis, marked)
+
+The one-step pattern is the error of backward Euler across the bank top, where the channel's load
+falls 30-fold in 5 cm and the step's energy (divided through its velocity-distribution coefficient,
+two flows through sigma) falls with depth: a node that ends a part over its banks traps what
+arrives, the node below is starved. It falls with the part length slowly (Y fit, N = 1, 20, 200:
+second-difference measure of diag_dt_convergence.py 0.321, 0.091, 0.062) and no criterion on the weights or on the part I tried removes
+it at the step lengths the march chooses. What does: short steps (N = 200), or a start past the
+bank top (round 1 (c)).
+
+### Relief (AW's main session, relief_cure.py) against this cause (diag_kink_relief.py)
+
+It fits. Relief 0.05 and 0.1 m remove e <= 0 near the bank top (min e +0.26/+0.14 at 0.05 m even/
+exponential, +0.21/+0.016 at 0.1 m) but leave e small while the "exact" weight's X/h stays 0.72-0.81
+(the channel's Froude number), so A stays negative; at 0.2 m e <= 0 moves to 12-15 cm below the bank
+top. And it does nothing for the head node's trap, which dominates every relief row of relief_cure.out
+(node 5 +0.22 to +0.37, node 6 negative).
+
+### Proposals
+
+1. Do not make "section" the default on round 1's evidence alone: it cures the light Y and the
+   5-node fill at +0.3 m, not at +0.1 m.
+2. The test assertion of round 1 (alternations <= 1 after one 0.1-yr step) asks for something no
+   method gives on short reaches; propose instead the same assertion after 0.1 yr in 20 steps of the
+   march (part length 0.005 yr), which the step-converged runs approach, or on a start past the bank top.
+3. Next candidate (not tried): a part-length rule from the time a node takes to fill its remaining
+   bank height at its present net rate (the march's channel-closing forecast, applied to the water
+   reaching the bank top: H - h over the rate of rise of the bed), cutting a part at the crossing.
