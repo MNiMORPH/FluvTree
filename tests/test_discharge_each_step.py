@@ -94,10 +94,14 @@ def _channel(net, **kw):
     return _quiet(EvolvingChannelSolver, net, GRAVEL, Xi=0.1, k_w=K_W_FAST, **kw)
 
 
-def test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_it():
+@pytest.mark.parametrize("after", [
+    pytest.param(0.1, id="after_0.1yr"), pytest.param(50.0, id="after_50yr", marks=pytest.mark.long)])
+def test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_it(after):
     # one solver, the discharge doubled on the network after three steps; against
     # a second solver that takes up the same state with the doubled discharge
-    # already in place
+    # already in place. The two steps after the doubling are of 50 yr in the long
+    # tier (the first is taken in 10 parts) and of 0.1 yr in the default (one
+    # part each; the bed moves 0.21 m)
     dt = 50 * YR
     net = _valley(2.0)
     s = _channel(net)
@@ -109,8 +113,8 @@ def test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_
     _double(twin)
     t = _channel(twin, resume=True)
     before = s.z_t.copy()
-    _quiet(s.evolve, 2, dt)
-    _quiet(t.evolve, 2, dt)
+    _quiet(s.evolve, 2, after * YR)
+    _quiet(t.evolve, 2, after * YR)
     assert np.array_equal(s._Qn, t._Qn) and s._Qn[0] == 200.0
     moved = np.max(np.abs(s.z_t - before))
     assert moved > 0.01
@@ -254,9 +258,14 @@ def _switched_off(f, dt=20 * YR):
     return s, trib, states
 
 
-@pytest.fixture(scope="module")
-def off_runs():
-    return {0.0: _switched_off(0.0)}
+@pytest.fixture(scope="module", params=[
+    pytest.param(0.1, id="steps_0.1yr"),
+    pytest.param(20.0, id="steps_20yr", marks=pytest.mark.long)])
+def off_runs(request):
+    """Steps of 20 yr (the long tier: the first step off is taken in 8 parts,
+    and the fixture took 78 s under load), and of 0.1 yr (each in one part,
+    1 s), the unit-like form of the three tests that read it."""
+    return {0.0: _switched_off(0.0, dt=request.param * YR)}
 
 
 def test_a_tributary_with_no_discharge_does_not_change_and_the_trunk_carries_on(off_runs):
