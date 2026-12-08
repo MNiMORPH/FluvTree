@@ -1569,8 +1569,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if nodes is not None:
             Q, B, L = Q[nodes], B[nodes], L[nodes]
         d = 1e-5 * h
-        Ea, Sa = self._floor_raw(h + d, Hp, b, nodes)
-        Eb, Sb = self._floor_raw(h - d, Hp, b, nodes)
+        if self._section_fast:                 # (the two depths in one call)
+            h = np.asarray(h, float)
+            h = np.broadcast_to(h, np.broadcast_shapes(h.shape, np.shape(Hp), np.shape(b), np.shape(Q)))
+            d = np.broadcast_to(d, h.shape)
+            (Ea, Eb), (Sa, Sb) = self._floor_raw(np.stack([h + d, h - d]), Hp, b, nodes)
+        else:
+            Ea, Sa = self._floor_raw(h + d, Hp, b, nodes)
+            Eb, Sb = self._floor_raw(h - d, Hp, b, nodes)
         if self._friction_fit is None:         # the mean of two friction slopes: psi = 1/2
             return (Ea - Eb) / (2.0 * d), np.zeros_like(h)
         S2 = Sa + Sb
