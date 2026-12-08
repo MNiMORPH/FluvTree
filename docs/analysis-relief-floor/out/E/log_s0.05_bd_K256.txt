@@ -1,0 +1,1 @@
+E_s0.05_bd_K256_n31: 189.3 s, 3076 parts, 4 failed, 0 births, 0 erased; stripped cells at the end: H 4.13-4.98 m, b 1.19e+03-1.54e+03 m; 31 of 31 above 0.5 m
