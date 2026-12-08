@@ -60,6 +60,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  MERGED 2026-12-08: wall caps folded onto the width rule (both solvers; NonFiniteBedError); floor
+  re-derived for the corrected length, which IS NOW THE DEFAULT (`_fit_length = "exact"`; one line to
+  revert). Suite 1057 passed. Trade-off (agent's 36 cases, floor 0.1, fit 10/3): all converge under
+  both; floored nodes at 10 m 27,995 -> 13,599; worst node 0.595 -> 0.492; far max 1000 m 0.033 ->
+  0.044, 10 m 0.0109 -> 0.0157 (near-critical outlet: backwater decays over ~20 m vs linear 1.37 m);
+  6 cases worse, 5 better. Test bounds moved: L_Fr0.95_high 0.012 -> 0.016; floor tests to 5-m cells.
   OPTION B (floodplain row ends on the level) BUILT BEHIND A SWITCH, OFF, NOT MERGED (code on
   feature/floodplain-row-at-level; notes merged 2b63cd3): it does not remove the spurious roots (phi > 1
   roots 48 -> 38, water surface below level 31 -> 9, converged 220/240 -> 169/278; 0 of 28 at the level
