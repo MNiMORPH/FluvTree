@@ -1,0 +1,3 @@
+sand cap off: parts 20 (per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), cuts 0, 2.2 s, head valley-mean rise 3.7034 m, cells with no channel 0
+sand cap 0.1: parts 70 (per step [17, 8, 5, 5, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1]), cuts 4, 7.6 s, head valley-mean rise 3.7092 m, cells with no channel 0
+sand cap 0.05: parts 130 (per step [34, 16, 10, 10, 7, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 2]), cuts 6, 12.6 s, head valley-mean rise 3.7134 m, cells with no channel 0
