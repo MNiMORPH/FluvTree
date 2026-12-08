@@ -22,7 +22,6 @@ OUT_DIR/E_s<S>_b<B_R>_K<K>_n<NCELLS>.npz:
   wall             wall time [s]
 and prints one line.
 """
-import functools
 import os
 import sys
 import time
@@ -39,7 +38,6 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 import numpy as np                                             # noqa: E402
 
-from fluvtree.solvers.evolving_channel import EvolvingChannelSolver as ECS  # noqa: E402
 import test_dynamic_confluence as T                            # noqa: E402
 
 YR = 3.15576e7
@@ -53,7 +51,6 @@ def main():
     K = int(sys.argv[4])
     ncells = int(sys.argv[5]) if len(sys.argv) > 5 else T.NT
     os.makedirs(out, exist_ok=True)
-    T.EvolvingChannelSolver = functools.partial(ECS, floodplain_relief=s_r)
     stripped = np.arange(2 * T.NT - ncells, 2 * T.NT)
     level = 10.0 * s_r if s_r > 0 else 0.5
     t_up = np.full(ncells, np.nan)
@@ -62,9 +59,11 @@ def main():
     counts = dict(parts=0, failed=0, births=0, erased=0)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = T._twin_tributaries_one_without_a_channel(ncells)
+        # (the helper's floodplain is flat unless the relief is given; the floor
+        # is on by default with s > 0 since dfe6314, and set here as before)
+        s = T._twin_tributaries_one_without_a_channel(ncells, floodplain_relief=s_r)
+        s._relief_floor = s_r > 0
         if s_r > 0:
-            s._relief_floor = True
             s._relief_floor_width = None if b_arg == "d" else float(b_arg)
         finish, newton = s._finish_step, s._newton
 

@@ -21,7 +21,6 @@ Printed columns, per state and column:
   maxrel    the largest |analytic - forward| over every row of the column, over
             max |forward| of the column
 """
-import functools
 import os
 import sys
 import warnings
@@ -37,7 +36,6 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 import numpy as np                                             # noqa: E402
 
-from fluvtree.solvers.evolving_channel import EvolvingChannelSolver as ECS  # noqa: E402
 import test_dynamic_confluence as T                            # noqa: E402
 
 YR = 3.15576e7
@@ -51,10 +49,9 @@ def u_of(s, zt, zf, h, b, old, dt, j, s_r):
 
 def main():
     s_r = float(sys.argv[1]) if len(sys.argv) > 1 else 0.05
-    T.EvolvingChannelSolver = functools.partial(ECS, floodplain_relief=s_r)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = T._twin_tributaries_one_without_a_channel(3)
+        s = T._twin_tributaries_one_without_a_channel(3, floodplain_relief=s_r)
         s._relief_floor = True
         s._take_state()
         s._lift_to_floor()
