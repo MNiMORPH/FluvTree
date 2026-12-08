@@ -19,7 +19,10 @@ What each test reads is where the mechanism acts:
 - the floodplain's row of a cell on, near and away from the floor: the
   Jacobian's entries against one-sided differences;
 - what the floor is not written for, at construction: a ValueError that names
-  floodplain_relief=0.
+  floodplain_relief=0;
+- the ground from the bank top to 2 s above it: the Beaver-scale reach's start,
+  which equals its flat start because no ground is wet at bankfull, and its first
+  1-yr step, in one part.
 """
 import hashlib
 import os
@@ -205,3 +208,36 @@ def test_what_the_floor_is_not_written_for_is_refused_by_name():
     s._floodplain_relief = S_R
     with pytest.raises(ValueError, match=r'width="fixed".*floodplain_relief=0'):
         s.evolve(1, 0.1 * YR)
+
+
+def _beaver(relief):
+    """test_two_flow's Beaver-scale sand reach (10 cells of 100 m, H 0.43 m,
+    B 500 m, the head's supply 1e-4 m3/s), divided flow, the floor on."""
+    from fluvtree.closures.sand import SandClosure
+    x = np.arange(10) * 100.0
+    net = build_network([[]], [[]], x=[x], z=[0.00238 * (1000.0 - x)], Q=[np.full(10, 5.93)],
+                        B=[np.full(10, 500.0)], x_bl=1000.0, z_bl=0.0,
+                        water_surface_bl="normal", Q_s_0=1e-4)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return EvolvingChannelSolver(net, SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0),
+                                     Xi=0.00404, k_w=3.1491e-7, k_n=1e-3, intermittency=0.0502,
+                                     flow_parts="divided", floodplain_relief=relief, max_parts=5)
+
+
+def test_no_ground_is_wet_at_bankfull():
+    """The ground lies from the bank top to 2 s above it (AW, 2026-12-08), so at
+    bankfull none of it is wet: the Beaver-scale reach starts at its flat start
+    (the width law's balance with all the water in the channel, b 15.0377 m),
+    and its first 1-yr step is one part. With the ground spread over the bank
+    top plus and minus s, half the floodplain was wet at bankfull and carried
+    55 % of the water, the start was 6.82 m wide, and the step stalled
+    (docs/analysis-relief-floor/NOTES.md, P8, P9)."""
+    flat, s = _beaver(0.0), _beaver(S_R)
+    np.testing.assert_allclose(s.b, flat.b, rtol=1e-9)
+    np.testing.assert_allclose(s.h, flat.h, rtol=1e-9)
+    assert abs(float(flat.b[0]) - 15.0377) < 1e-4
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s.evolve(1, YR)
+    assert s.last_substeps == 1
