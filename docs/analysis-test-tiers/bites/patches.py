@@ -113,3 +113,14 @@ def hidden_depth_memory(factor):
             return out
         return take_state
     return lambda: wrap(S, "_take_state", make)
+
+
+def scaled_friction_off(factor):
+    """The scaled form's friction slope times ``factor`` (the plain form as it is)."""
+    def make(f):
+        def hydraulics(self, *a, **k):
+            out = dict(f(self, *a, **k))
+            out["S"] = factor * out["S"]
+            return out
+        return hydraulics
+    return lambda: wrap(S, "_hydraulics_scaled", make)

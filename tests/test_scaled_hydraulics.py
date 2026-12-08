@@ -108,11 +108,15 @@ def test_with_no_discharge_the_scaled_section_is_finite_as_it_stands():
     assert np.all(sec["Qc"] == 0.0) and np.all(sec["X"] == 0.0) and np.all(sec["relax"] == 0.0)
 
 
-def test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one():
+@pytest.mark.parametrize("off", [
+    pytest.param(0.01, id="off_0.01yr"), pytest.param(20.0, id="off_20yr", marks=pytest.mark.long)])
+def test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one(off):
     """Tributary 1 switched off: in the scaled form as in the plain, the
     energy row of a node with no discharge is h = 0 (its Jacobian row the
     identity), and a step of 20 yr leaves the same beds, to rounding, with
-    the dry tributary's unchanged."""
+    the dry tributary's unchanged. (The step after the switch is of 20 yr in
+    the long tier, where it is taken in many parts, and of 0.01 yr in the
+    default.)"""
     out = {}
     for form in ("plain", "scaled"):
         with warnings.catch_warnings():
@@ -124,7 +128,7 @@ def test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_
             s.network.set_segment_field(2, "Q", np.full(20, 100.0))
             before = s.z_t.copy(), s.z_f.copy(), s.b.copy()
             with np.errstate(all="raise", under="ignore"):
-                s.evolve(1, 20 * YR)
+                s.evolve(1, off * YR)
         dry = s._Qn == 0
         G, J = s._energy_rows(s.z_t, s.z_f, s.h, s.b, True)
         assert np.all(G[dry] == s.h[dry]) and np.all(s.h[dry] == 0.0)
