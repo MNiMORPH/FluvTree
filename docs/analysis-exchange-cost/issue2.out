@@ -1,0 +1,17 @@
+
+Issue #2: the light Y at +0.5 m with the modal depth weight (fit 10/3, energy junction) has two flow
+solutions, node 8 over its banks by about 1 cm (the solver's start) or in bank by about 5 mm (the divided
+channel's solution as the start). Does the exchange cost remove one? (The script of
+docs/analysis-floodplain-row-at-level/issue2.py, its new rows replaced by exchange_cost.)
+Printed per terms (off; head; route; both) and start: converged, modal passes, node 8 over its banks [m],
+phi at 8 and 9.
+Run from this folder: PYTHONPATH=../../src:../../tests python issue2.py
+
+  off   solver   passes 27 | node 8 over banks +1.0455e-02 m | phi8 0.0531 phi9 0.1941
+  off   divided  passes 11 | node 8 over banks -5.0615e-03 m | phi8 0.0000 phi9 0.3486
+  head  solver   passes 23 | node 8 over banks +1.0556e-02 m | phi8 0.0538 phi9 0.1943
+  head  divided  passes 10 | node 8 over banks -3.6564e-03 m | phi8 0.0000 phi9 0.3517
+  route solver   passes 16 | node 8 over banks +1.2815e-02 m | phi8 0.0774 phi9 0.2169
+  route divided  FAILED (the flow solve did not converge in 200 iterations (stability)
+  both  solver   passes 14 | node 8 over banks +1.2972e-02 m | phi8 0.0788 phi9 0.2164
+  both  divided  FAILED (the flow solve did not converge in 200 iterations (stability)
