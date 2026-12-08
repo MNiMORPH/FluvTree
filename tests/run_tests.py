@@ -148,6 +148,8 @@ def main():
     ap.add_argument("what", nargs="*", default=["all"], help="subsets, or test files by path")
     ap.add_argument("-j", type=int, default=8, help="workers (default 8)")
     ap.add_argument("--list", action="store_true", help="print the subsets and their files")
+    ap.add_argument("--times", metavar="FILE",
+                    help="write each job's wall time (s) to FILE, one tab-separated line per job")
     ap.add_argument("--width", choices=("fixed", "dynamic"),
                     help="one width mode of the evolving channel (see above)")
     a = ap.parse_args()
@@ -189,6 +191,9 @@ def main():
     for job, text in bad:
         print("=" * 30, job, "\n" + text)
     slowest.sort(reverse=True)
+    if a.times:
+        with open(a.times, "w") as f:
+            f.writelines("%s\t%.1f\n" % (job, dt) for dt, job in slowest)
     print("%s: %d passed, %d failed, %d skipped or expected to fail, in %.0f s (%d files, %d jobs, %d workers)"
           % (" ".join(a.what) + (" (width %s)" % a.width if a.width else ""), passed, failed, other, time.time() - t0, len(chosen), len(jobs), a.j))
     print("longest: " + "; ".join("%.0f s %s" % (dt, job.split("/")[-1]) for dt, job in slowest[:3]))
