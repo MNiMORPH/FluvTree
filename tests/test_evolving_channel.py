@@ -70,6 +70,41 @@ def test_river_at_the_width_laws_own_equilibrium_stays_put():
 
 @pytest.mark.parametrize("factor", [2.0, 0.5])
 @pytest.mark.parametrize("Xi, k_w", [(1.0, 1e-2), (0.1, 1e-4)])
+def test_a_step_in_parts_conserves_bed_material(factor, Xi, k_w):
+    """Unit-like form of the next test (whose incising cases, supply x 0.5, are in
+    the long tier): one step of 50 yr on a reach of 21 nodes, which the incising
+    river takes in parts and the filling one in one. Expected, as there: the
+    change of bed material stored is the sum over the parts of each part's length
+    times what entered less what left at its end, to the solver's tolerance and to
+    1e-6 of itself; and the width did change (by more than 15 %; 20 % over the
+    four steps of 250 yr there)."""
+    x = np.linspace(0.0, 100e3, 21)
+    solver = EvolvingChannelSolver(_net(factor, x=x), GRAVEL, Xi=Xi, k_w=k_w)
+    b_start = solver.b.copy()
+    budget = [0.0]
+    finish = solver._finish_step
+
+    def finished():
+        finish()
+        supplied, leaving = solver.boundary_fluxes()
+        budget[0] += solver.last_substep_lengths[-1] * (supplied - leaving)
+    solver._finish_step = finished
+    before = solver.stored_volume()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warnings.filterwarnings("ignore", message="the flow is supercritical")
+        solver.evolve(nt=1, dt=50 * YR)
+    change = solver.stored_volume() - before
+    assert abs(change) > 1e4
+    assert solver.last_substeps > 1 if factor == 0.5 else solver.last_substeps == 1
+    assert abs(change - budget[0]) <= solver.last_substeps * 1e-6 * (
+        1 - solver.lambda_p) * np.sum(solver._Bn * solver._Lcell)
+    assert change == pytest.approx(budget[0], rel=1e-6)
+    assert np.max(np.abs(solver.b / b_start - 1)) > 0.15
+
+
+@pytest.mark.parametrize("factor", [2.0, pytest.param(0.5, marks=pytest.mark.long)])
+@pytest.mark.parametrize("Xi, k_w", [(1.0, 1e-2), (0.1, 1e-4)])
 def test_each_step_conserves_bed_material(factor, Xi, k_w):
     """Backward Euler: the change of bed material stored in the valley over a part
     of a step is its length times what entered at the head less what left at the
@@ -106,7 +141,7 @@ def test_each_step_conserves_bed_material(factor, Xi, k_w):
     assert np.max(np.abs(solver.b / b_start - 1)) > 0.2            # the width did change
 
 
-@pytest.mark.parametrize("factor", [2.0, 0.5])
+@pytest.mark.parametrize("factor", [2.0, pytest.param(0.5, marks=pytest.mark.long)])
 def test_full_exchange_and_fast_widening_follow_the_self_formed_solver(factor):
     """With Xi = 1 the channel hands its gains and losses to the floodplain as they
     arise, and with fast widening its width stays at the width law's equilibrium,
@@ -178,6 +213,38 @@ def test_width_relaxes_at_the_widening_time():
     assert gap[5] / gap[4] == pytest.approx(1.0 / (1.0 + dt / T_w), rel=2e-3)
 
 
+def test_the_relaxed_width_approaches_the_laws_rate_as_the_step_shrinks_unit():
+    """Unit-like form of the next test, which is in the long tier: the same rate,
+    read from steps to 0.5 yr (there: to 0.6 yr) and against the final width
+    reached by 15 steps of 1 yr (there: 150 of 0.1 yr). The rates differ from
+    the long test's by 3e-6 (1.1084578 and 1.0254785, against 1.1084544 and
+    1.0254764); the same tolerances."""
+    k_w = 1.142e-7
+    rate = {}
+    for dt_yr in (0.1, 0.02):
+        rn = _net()
+        rn.set_segment_field(0, "thalweg", rn.get_segment_field(0, "z")
+                             - 1.2 * GRAVEL.channel_depth(S0))
+        solver = EvolvingChannelSolver(rn, GRAVEL, Xi=0.0, k_w=k_w)
+        assert solver._width_relaxed
+        solver._Qn = 1.02 * solver._Qn
+        mid = X.size // 2
+        b = [solver.b[mid]]
+        for _ in range(int(round(0.5 / dt_yr))):
+            solver.evolve(nt=1, dt=dt_yr * YR)
+            b.append(solver.b[mid])
+        for _ in range(15):                                       # to the final width
+            solver.evolve(nt=1, dt=YR)
+        H, h = (solver.z_f - solver.z_t)[mid], solver.h[mid]
+        T_w = solver.b[mid] * H / (1.2 * h * k_w * GRAVEL.critical_bank_stress())
+        gap = solver.b[mid] - np.array(b)
+        i, j = int(round(0.4 / dt_yr)), int(round(0.5 / dt_yr))
+        rate[dt_yr] = -np.log(gap[j] / gap[i]) / (0.1 * YR) * T_w
+    assert abs(rate[0.02] - 1) < 0.04
+    assert abs(rate[0.02] - 1) < 0.5 * abs(rate[0.1] - 1)
+
+
+@pytest.mark.long
 def test_the_relaxed_width_approaches_the_laws_rate_as_the_step_shrinks():
     """The same channel with the width as a relaxation (the default). Read: the
     rate at which the gap to the final width closes between 0.4 and 0.5 yr, times
@@ -273,6 +340,7 @@ def test_a_start_with_no_equilibrium_width_is_refused_and_the_limit_is_stated():
         assert solver.b[0] / b_self == pytest.approx(share, abs=2e-3)
 
 
+@pytest.mark.long
 def test_a_filling_channel_is_erased_and_the_run_goes_on():
     """No exchange and a doubled supply: the channel at the head fills. There is
     no seed channel (AW, 2026-11-29): when the bank has come down, the channel is

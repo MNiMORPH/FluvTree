@@ -1,0 +1,9 @@
+==============================================================================
+broken: the width equation asks the closure for its equilibrium width
+   test: tests/test_dynamic_guard.py::test_evolving_channel_solver_does_not_call_the_equilibrium_relation_in_a_step
+   as it stands:  exit 0  (1 passed in 0.42s)
+   broken:        exit 1  (1 failed in 0.30s)
+   BITES
+   restored:      exit 0  (1 passed in 0.41s)
+==============================================================================
+ALL BITE

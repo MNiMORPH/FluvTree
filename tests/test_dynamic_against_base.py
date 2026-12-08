@@ -130,8 +130,65 @@ def _steady_state(name, factor, years):
     return r, solver, S
 
 
+def _started_at_steady(name, factor, years):
+    """The solver of ``_steady_state`` put at the steady state computed apart from
+    it (floodplain on the steady slope to base level, banks h_p high, width b_p),
+    after one step as long as those of the spin-up (2e4 yr)."""
+    r = RIVERS[name]
+    solver = EvolvingChannelSolver(net(r, factor), r["c"], Xi=1.0,
+                                   k_w=k_w_for_widening_time(r, years))
+    steady = dynamic_steady(r, load(r, factor), solver.k_w / solver.k_n)
+    S_p, b_p, h_p = steady
+    X = r["X"]
+    z_f = S_p * (x_bl(r) - X)
+    solver.z_f, solver.z_t = z_f, z_f - h_p
+    solver.b, solver.h = np.full(X.size, b_p), np.full(X.size, h_p)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        solver.evolve(1, 2e4 * YR)
+    assert solver.last_substeps == 1
+    S = (solver.z_t[:-1] - solver.z_t[1:]) / (X[1] - X[0])
+    return r, solver, S, steady
+
+
 @pytest.mark.parametrize("name, factor, years", [
     ("gravel", 2.0, 1e-4), ("gravel", 0.5, 1e-3), ("sand", 2.0, 1e-2), ("sand", 0.5, 1e-3)])
+def test_the_steady_state_computed_apart_is_where_a_step_leaves_the_river(name, factor, years):
+    """Unit-like form of the next test (the long tier holds the spin-up): started
+    at the steady state computed from the width law and the transport law alone,
+    a step of the solver leaves the slope, width and bank height there, to the
+    same tolerances, everywhere along the reach, and the depth that the step
+    solves for is the bank height (bankfull, unasked)."""
+    r, solver, S, (S_p, b_p, h_p) = _started_at_steady(name, factor, years)
+    H = solver.z_f - solver.z_t
+    assert np.allclose(S, S_p, rtol=1e-6)
+    assert np.allclose(solver.b, b_p, rtol=1e-6)
+    assert np.allclose(H, h_p, rtol=1e-6)
+    assert np.allclose(H, solver.h, rtol=1e-6)                    # bankfull, unasked
+    assert abs(S_p / r["S0"] - 1) > 0.1                           # a regraded river
+
+
+@pytest.mark.parametrize("name, factor", [("gravel", 2.0), ("sand", 0.5)])
+def test_the_steady_states_a_step_holds_approach_the_base_models_as_the_banks_respond_faster(
+        name, factor):
+    """Unit-like form of the long test below: the same errors, read at the steady
+    state that a step of the solver holds (started there) in place of the one a
+    spin-up reaches."""
+    errors = []
+    for years in (1e-3, 1e-4, 1e-6):
+        r, solver, S, _ = _started_at_steady(name, factor, years)
+        S_b, b_b, h_b = base_steady(r, load(r, factor))
+        m = S.size // 2
+        errors.append(max(abs(S[m] / S_b - 1), abs(solver.b[m] / b_b - 1),
+                          abs((solver.z_f - solver.z_t)[m] / h_b - 1)))
+    assert errors[0] > errors[1] > errors[2]
+    assert errors[2] < 2e-3
+
+
+@pytest.mark.parametrize("name, factor, years", [
+    pytest.param("gravel", 2.0, 1e-4, marks=pytest.mark.long),
+    pytest.param("gravel", 0.5, 1e-3, marks=pytest.mark.long),
+    ("sand", 2.0, 1e-2), ("sand", 0.5, 1e-3)])
 def test_steady_state_is_the_one_computed_apart_from_the_solver(name, factor, years):
     """After a change of supply the solver settles, everywhere along the reach, at
     the slope, width and bank height of the steady state computed from the width
@@ -146,7 +203,8 @@ def test_steady_state_is_the_one_computed_apart_from_the_solver(name, factor, ye
     assert abs(S_p / r["S0"] - 1) > 0.1                           # the river did regrade
 
 
-@pytest.mark.parametrize("name, factor", [("gravel", 2.0), ("sand", 0.5)])
+@pytest.mark.parametrize("name, factor", [
+    pytest.param("gravel", 2.0, marks=pytest.mark.long), ("sand", 0.5)])
 def test_steady_state_approaches_the_base_models_as_the_banks_respond_faster(name, factor):
     """The closure's equilibrium width is the limit of the width law for fast
     widening: the steady slope, width and depth close on the base model's as k_w

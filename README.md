@@ -235,21 +235,32 @@ model.add(ft.SandBed(D=0.5e-3, n=0.035, tau_crit_bank=6.0,
 
 ## Tests
 
+The tests come in two tiers. The default tier is unit-like: each test checks
+one mechanism on the smallest case that exercises it, in a few seconds at
+most. The long tier (`@pytest.mark.long`) holds the whole runs: multi-year
+evolves, comparisons with the base models, and stored references followed to
+their end. Run the long tier rarely: before a push, and before a merge to
+main.
+
 ```sh
-python -m pytest -q
+python -m pytest -q                       # the default tier
+python -m pytest -q --tier long           # the long tier alone (--tier all: both)
 ```
 
 To run them in parallel, or only the subset for the work at hand:
 
 ```sh
-python tests/run_tests.py                 # everything, about 90 s on 8 workers
+python tests/run_tests.py                 # the default tier, about 70 s on 8 workers
+python tests/run_tests.py --all           # both tiers, before a push or a merge
+python tests/run_tests.py long            # the long tier alone
 python tests/run_tests.py --list          # the named subsets and their files
-python tests/run_tests.py quick           # every file but the long runs, about 20 s
-python tests/run_tests.py transcritical   # one subset
+python tests/run_tests.py transcritical   # one subset, default tier
+python tests/run_tests.py flow long       # the long tier of one subset
 ```
 
 Subsets are entries of `SUBSETS` in `tests/run_tests.py`; add one for a new
-line of work.
+line of work. Each worker runs one thread of linear algebra, so `-j` (default
+8) is the number of cores a run takes.
 
 ## License
 

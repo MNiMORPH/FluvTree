@@ -461,6 +461,7 @@ def test_coupled_jacobian_with_the_weights_held(rise):
     assert np.max(np.abs(J[rows] - Jn[rows])) < 1e-5 * np.max(np.abs(Jn[rows]))
 
 
+@pytest.mark.long
 def test_the_light_y_evolves_three_years_from_normal_flow():
     # (proposal, trial_evolve.py: 28, 3, 8 parts)
     net, s = T._beaver_y("two")

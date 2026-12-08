@@ -1,0 +1,24 @@
+==============================================================================
+broken: conservation across the faces: what arrives at every cell times 1 + 1e-5 of what left the cell above
+   test: tests/test_evolving_channel.py::test_a_step_in_parts_conserves_bed_material[1.0-0.01-2.0]
+   test: tests/test_evolving_channel.py::test_a_step_in_parts_conserves_bed_material[1.0-0.01-0.5]
+   test: tests/test_evolving_channel.py::test_a_step_in_parts_conserves_bed_material[0.1-0.0001-2.0]
+   test: tests/test_evolving_channel.py::test_a_step_in_parts_conserves_bed_material[0.1-0.0001-0.5]
+   as it stands:  exit 0  (4 passed in 2.72s)
+   broken:        exit 1  (4 failed in 3.77s
+      why: assert 2742.0505356183276 <= (((3 * 1e-06) * (1 - 0.35)) * np.float64(51500000.0))
+      why: assert 2907.312976839021 <= (((3 * 1e-06) * (1 - 0.35)) * np.float64(51500000.0))
+      why: assert 2985.356983212754 <= (((1 * 1e-06) * (1 - 0.35)) * np.float64(51500000.0))
+      why: assert 3152.226130936295 <= (((1 * 1e-06) * (1 - 0.35)) * np.float64(51500000.0)))
+   BITES
+   restored:      exit 0  (4 passed in 2.71s)
+==============================================================================
+broken: the width relaxation: each trial step's change of width times 1.2
+   test: tests/test_evolving_channel.py::test_the_relaxed_width_approaches_the_laws_rate_as_the_step_shrinks_unit
+   as it stands:  exit 0  (1 passed in 2.58s)
+   broken:        exit 1  (1 failed in 5.48s
+      why: assert np.float64(0.2422020385750021) < 0.04)
+   BITES
+   restored:      exit 0  (1 passed in 2.58s)
+==============================================================================
+ALL BITE

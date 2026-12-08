@@ -1,0 +1,2 @@
+quick (tier default): 1099 passed, 0 failed, 0 skipped or expected to fail, in 70 s (82 files, 87 jobs, 8 workers)
+longest: 24 s test_fixed_channel_flow.py (46 tests from test_flow_converges_to_the_reference[U_F); 22 s test_fixed_channel_flow.py (47 tests from test_flow_converges_to_the_reference[U_F); 21 s test_depth_weight.py

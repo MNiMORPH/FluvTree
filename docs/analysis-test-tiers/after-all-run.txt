@@ -1,0 +1,2 @@
+quick (tier all): 1139 passed, 0 failed, 0 skipped or expected to fail, in 261 s (82 files, 127 jobs, 8 workers)
+longest: 261 s test_depth_weight.py::test_the_light_y_evolves_three_years_from_normal_flow; 84 s test_scaled_hydraulics.py::test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one[off_20yr]; 80 s test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]
