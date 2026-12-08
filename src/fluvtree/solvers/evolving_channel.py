@@ -788,6 +788,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # floodplain per unit width (``_section``), is below this (chi comes to
         # zero only in the limit)
         self._chi_gone = 0.01
+        # A trial, off (docs/analysis-bed-odd-even/NOTES.md, round 3): a part of
+        # the march may not carry the water of any node with a channel across
+        # its bank top, by more than ``_bank_top_band`` [m] either way; where it
+        # does it is taken again, ending at the crossing (``_bank_top_crossing``).
+        self._cut_at_bank_top = False
+        self._bank_top_band = 1e-3
+        self.last_bank_cuts = 0
         self._fill_rate = None
         self._net_accepted = None
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
@@ -3103,6 +3110,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_births = 0
             self.last_erased = 0
             self.last_flow_solves = 0
+            self.last_bank_cuts = 0
             # said before the step, which may be slow or fail for this reason
             self.last_supercritical = int(self._supercritical().sum())
             # (not with the floor on the step's stability quantity: the solve
@@ -5382,6 +5390,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             zf_before = self.z_f
             self._closed_fixed = self._closed.copy()
             zt, zf, h, b, ok, norm = self._newton(step, tol, max_iter)
+            if ok and self._cut_at_bank_top and step > dt * 2.0 ** -20:
+                # a part may not carry the water of a node with a channel across
+                # its bank top: where it does, it is taken again, ending at the
+                # crossing forecast by the part itself (the depth over the banks
+                # taken as linear in time over it), a little past it
+                t_c = self._bank_top_crossing(H0, zt, zf, h, step)
+                if t_c < 0.95 * step:
+                    self.last_bank_cuts += 1
+                    part = max(1.05 * t_c, dt * 2.0 ** -20)
+                    if self.flow_parts == "two":
+                        self._sig_now = self._sig
+                    continue
             taken += int(ok)
             failed += int(not ok)
             if not ok:
@@ -5472,6 +5492,23 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 part = min(2.0 * part, dt) # shorten the next step's
         self._part = part
         self._tell_supercritical_junctions(self.h, self._sig if self.flow_parts == "two" else None)
+
+    def _bank_top_crossing(self, H0, zt, zf, h, step):
+        """The time into a part of length ``step`` at which the first node with a
+        channel (held through the part, ``_closed_fixed``) and discharge carries
+        its water across its bank top: the depth over the banks y = h - H, taken
+        as linear in time between the part's start (``self.h``, ``H0``) and its
+        end (``zt``, ``zf``, ``h``), passing up through +``_bank_top_band`` or
+        down through -``_bank_top_band``. Infinity where none does."""
+        e = self._bank_top_band
+        y0 = self.h - H0
+        y1 = h - (zf - zt)
+        on = (self._Qn > 0) & ~self._closed_fixed
+        up = on & (y0 < e) & (y1 >= e)
+        down = on & (y0 > -e) & (y1 <= -e)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            frac = np.where(up, (e - y0) / (y1 - y0), np.where(down, (y0 + e) / (y0 - y1), np.inf))
+        return float(np.min(frac)) * step if frac.size else np.inf
 
     def _tell_supercritical_junctions(self, h, sig=None):
         """A :class:`SupercriticalJunctionWarning`, once for each junction of
