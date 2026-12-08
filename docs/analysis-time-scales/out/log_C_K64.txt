@@ -1,0 +1,1 @@
+C_floor_s0.05_K64: 95.3 s, 207 parts, 13 failed, shortest part 0.001953 yr
