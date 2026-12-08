@@ -93,7 +93,8 @@ floodplain's, since the floodplain keeps its elevation and changes its width.
 ## 7. Bounds, and a channel that forms anew
 
 **Built since (AW, 2026-12-08), and the default: the relief floor.** The floodplain has relief $s$
-(`floodplain_relief`, default 0.1 m), and $s$ is the vertical scale of the small-scale topography that softens
+(`floodplain_relief`, default 0.1 m): its ground is spread evenly from the bank top to $2s$ above it, so that
+water leaves the channel only above the bank top, and $s$ is the vertical scale of the small-scale topography that softens
 the forming of a channel. Every cell keeps a channel: $H \ge s$ and $b \ge 20\,s$, held inside the solve
 (`relief_floor`, `docs/analysis-relief-floor/NOTES.md`). A channel that fills stops at the floor, and its
 floodplain takes what would have filled it below; none is erased or formed. The bounds below are those of a
