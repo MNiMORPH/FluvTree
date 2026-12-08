@@ -272,15 +272,19 @@ def _wet_bands_exponential(over, rel):
     (``_floodplain_shape = "exponential"``): the ground's height e above its
     lowest point (``rel`` below the bank top) has the density exp(-e / rel) /
     rel, and the band at e is ``over + rel - e`` deep, wet for e < xs = over +
-    rel. Two pieces of 16 Gauss points each, e in [0, min(xs, 8 rel)] and
-    [min(xs, 8 rel), xs], so that the points follow the density where it is
-    large; the water's edge is an end of a piece. Returns depths and weights
-    (arrays of (32, nodes)) as :func:`_wet_bands` does."""
+    rel. Six pieces of 16 Gauss points each, cut at e = 0.5, 1, 2, 4 and 8 rel
+    (each cut at most xs), so that the points follow the density where it is
+    large; the water's edge is an end of a piece. A transport law's own
+    corner (its threshold) inside a piece is not resolved: with the tapered
+    Wong-Parker law (D 0.03 m, slope 0.005, relief 0.2 m) the load is within
+    7.8e-6 of an adaptive quadrature at 300 depths (two pieces: 3.3e-4;
+    docs/analysis-exchange-relief/NOTES.md). Returns depths and weights
+    (arrays of (96, nodes)) as :func:`_wet_bands` does."""
     xg, wg = _GAUSS_16
     xs = np.maximum(over + rel, 0.0)
-    c = np.minimum(xs, 8.0 * rel)
+    edges = [np.zeros_like(xs)] + [np.minimum(xs, k * rel) for k in (0.5, 1, 2, 4, 8)] + [xs]
     ds, ws = [], []
-    for lo, hi in ((np.zeros_like(xs), c), (c, xs)):
+    for lo, hi in zip(edges[:-1], edges[1:]):
         half = 0.5 * (hi - lo)
         e = lo[None, :] + half[None, :] * (xg[:, None] + 1.0)
         d = xs[None, :] - e
