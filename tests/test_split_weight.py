@@ -50,7 +50,7 @@ def _step_reach(split, y=0.1, n=40, dx=100.0):
                                z_bl=0.5, Q_s_0=1.0)
             nw.set_segment_field(0, "b_engineered", np.full(n, C.B0))
             nw.set_segment_field(0, "thalweg", zt)
-            s = EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+            s = EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                                       water_level="normal", flow_parts="two")
     s.split_weight = split
     return s

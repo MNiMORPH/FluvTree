@@ -32,7 +32,7 @@ def _gravel(debord=False):
     nw.set_segment_field(0, "thalweg", zt)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+        s = EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                                   floodplain_interaction="debord" if debord else None,
                                   water_level="normal", flow_parts="two")
     return s, 0.5, C.B0, C.VALLEY, S0
@@ -167,7 +167,7 @@ def _uniform_reach(name, y, n=6, dx=50.0):
     nw.set_segment_field(0, "thalweg", zt)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(nw, s0.closure, Xi=0.1, width="fixed", g=s0.g,
+        s = EvolvingChannelSolver(nw, s0.closure, Xi=0.1, width="fixed", floodplain_relief=0.0, g=s0.g,
                                   floodplain_interaction=s0.floodplain_interaction,
                                   water_level="normal", flow_parts="two")
     h = np.full(n, H + y)
@@ -299,7 +299,7 @@ def _beaver_uniform(y, L, n=60):
     nw.set_segment_field(0, "thalweg", zt)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(nw, s0.closure, Xi=0.00404, width="fixed", water_level="normal",
+        s = EvolvingChannelSolver(nw, s0.closure, Xi=0.00404, width="fixed", floodplain_relief=0.0, water_level="normal",
                                   flow_parts="two")
     nw.set_water_surface_bl(float(s.z_t[s._out] + H + y + 0.001))
     return s, H + y, s0

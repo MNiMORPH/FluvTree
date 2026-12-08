@@ -64,7 +64,7 @@ def test_a_held_width_is_the_field_as_it_stands_at_the_step():
     net = _net(1.0)
     b0 = float(GRAVEL.channel_width(100.0, 0.005))
     net.set_segment_field(0, "b_engineered", np.full(101, b0))
-    s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed")
+    s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed", floodplain_relief=0.0)
     _run(s, 1, YR)
     net.set_segment_field(0, "b_engineered", np.full(101, 0.8 * b0))
     _run(s, 1, YR)
@@ -147,7 +147,7 @@ def test_the_flow_options_are_arguments_of_the_solver():
     h, ok = s._flow_only(tol=1e-9, max_iter=200)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        t = EvolvingChannelSolver(s.network, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+        t = EvolvingChannelSolver(s.network, GravelClosure(D=C.D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                                   stability_floor=0.1, friction_fit=10.0 / 3.0)
     h2, ok2 = t._flow_only(tol=1e-9, max_iter=200)
     assert ok and ok2 and np.array_equal(h, h2)

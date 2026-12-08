@@ -56,7 +56,7 @@ def _solver(r1, r2, rm, dx, junction, Q=(160.0, 40.0), b=(100.0, 100.0), **kw):
     from fluvtree.closures.gravel import GravelClosure
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+        return EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                                      junction=junction, **kw)
 
 
@@ -104,7 +104,7 @@ def test_a_tributary_ends_as_an_outlet_does_at_a_water_level_given_there():
     from fluvtree.closures.gravel import GravelClosure
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        one = EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+        one = EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                                     water_level=float(out["water_surface"][m]))
     alone = one.solve_flow()
     assert np.max(np.abs(alone["water_surface"] - out["water_surface"][:t + 1])) < 1e-7
@@ -211,7 +211,7 @@ def test_the_rule_is_an_argument_of_the_process_and_is_checked():
     import fluvtree as ft
     s = _solver("sub", "sub", "sub", 1000.0, "level")
     direct = s.solve_flow(store=False)
-    channel = ft.EvolvingChannel(closure=s.closure, Xi=0.1, width="fixed", g=C.G,
+    channel = ft.EvolvingChannel(closure=s.closure, Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                                  junction="level")
     model = ft.FluvTree(s.network)
     with warnings.catch_warnings():

@@ -196,7 +196,7 @@ def test_incision_at_fixed_width_at_froude_1_37_follows_normal_flow():
     z0 = np.asarray(nw.get_segment_field(0, "z")).copy()
     nw2 = net(r, 0.8)
     nw2.set_segment_field(0, "b_engineered", np.full(r["X"].size, b))
-    s = EvolvingChannelSolver(nw2, r["c"], Xi=0.1, width="fixed")
+    s = EvolvingChannelSolver(nw2, r["c"], Xi=0.1, width="fixed", floodplain_relief=0.0)
     s._energy_floor, s._friction_fit = FADE, FIT
     zt0 = s.z_t.copy()
     parts = 0
