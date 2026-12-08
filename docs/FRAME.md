@@ -65,6 +65,15 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      default, which is arbitrary but intentionally so, have the width be 20 times the depth.").
      E 3-cell check, then E over s 0.02/0.05/0.1 m at b_r = 20 s, K 1-256; one width check at
      s 0.05 m, K 256 (b_r 244 s, 1 km).
+     RESULT (feature/relief-floor, fbf857b; not merged): 31-cell E, s 0.05 m, b_r 1 m: K = 1, 4, 16, 64
+     agree to 4 mm, no births or erasures, channels grow from the first part; K = 256 alone departs
+     0.74 m (in all segments, also without the floor). AW: "I believe that we found our answer in this
+     relief floor"; the 0.7 m is for later. Precision work (tiers, bites, other s) not done yet.
+     STEP LENGTH (AW, 2026-12-08, "Going through your steps 1-4"), three agents, each stops after its
+     decisive result: (a) part length from an error estimate, ~/models/FluvTree-part-error
+     (feature/part-error): E with the floor at dt 5/20/60 yr should land on the plateau; (b) the
+     K = 256 growing-mode hypothesis by eigenvalues, ~/models/FluvTree-growing-mode; (c) time scales
+     per case and plateau checks of C and D with the floor, ~/models/FluvTree-time-scales.
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
