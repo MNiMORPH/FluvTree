@@ -101,9 +101,11 @@ def test_odd_even_bed_mode_in_bank_decays_as_the_linear_model_says(fit):
 # The length "section"
 
 
-def test_default_length_is_exact():
+def test_default_length_is_section():
+    # the default since 2026-12-08 (AW: "It sounds like 'section' is the more physical answer.
+    # Switch to using it."); "exact" before
     s, *_ = _creek()
-    assert s._fit_length == "exact"
+    assert s._fit_length == "section" and s._fit_section()
 
 
 def test_section_length_is_exact_in_bank():
