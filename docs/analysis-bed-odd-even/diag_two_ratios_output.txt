@@ -1,0 +1,18 @@
+Two flows on the light Y. (1) At the end state of the two-flow modal one-step run (node 5 over
+its banks, node 6 in bank, node 7 over), the flow's departure ratios A_8..A_6 (dh_{k-1}/dh_k, from
+a 1-mm rise of node 9, diag_two_march.py) under: two flows modal (fit 10/3), two flows no fit,
+two flows fit with depth_weight None refused in evolve so solve_flow only, divided exact, divided
+section; with the floodplain share phi. (2) The t = 0 balance under two flows (modal): mean-bed
+change over 0.1 yr from the t = 0 fluxes on the solved flow, nodes 5-9, against the divided channel
+(diag_a_balance.py), and the channel's own rate (B/b times it where phi = 0).
+Run: python diag_two_ratios.py
+
+end state y 5-9 [ 0.0406 -0.0826  0.0265  0.025   0.0508]
+  two     fit 10/3  modal  None     A_9..6 [-0.4678  0.0061 -1.6731  0.0321]
+  two     fit None  None   None     A_9..6 [-2.8672 -0.3502 -5.757   0.0372]
+  two     fit 10/3  None   None     A_9..6 [-1.8892 -0.329  -2.3894  0.0312]
+  divided fit 10/3  None   exact    A_9..6 [-1.976  -0.4775 -2.6613  0.0306]
+  divided fit 10/3  None   section  A_9..6 [-1.2922 -0.0341 -0.2412  0.0318]
+(2) t = 0 balance, mean-bed change over 0.1 yr from the t = 0 fluxes, nodes 5-9
+  divided h 5-9 [0.4274 0.4273 0.4268 0.4213 0.4375]  dz_mean [-0.0017 -0.0001 -0.0007  0.0006  0.0189]  channel x B/b [-0.0576 -0.0019 -0.0217  0.0211  0.6286]
+  two     h 5-9 [0.4274 0.4274 0.4272 0.4249 0.4398]  dz_mean [-0.0017 -0.     -0.0003  0.0028  0.0189]  channel x B/b [-0.0575 -0.0008 -0.0089  0.0947  0.6277]
