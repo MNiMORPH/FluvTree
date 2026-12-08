@@ -18,6 +18,11 @@ dependencies = ["numpy", "scipy", "networkx", "matplotlib"]
 grlp = ["grlp"]
 test = ["pytest"]
 
+[tool.pytest.ini_options]
+markers = [
+    "long: a whole run, rarely run (before a push or a merge to main); left out unless --tier long or --tier all (tests/conftest.py)",
+]
+
 # src-layout: the single ``fluvtree`` package lives under src/ (network, solvers,
 # closures, processes, scheduler, model). Nothing importable outside it.
 [tool.setuptools.packages.find]
