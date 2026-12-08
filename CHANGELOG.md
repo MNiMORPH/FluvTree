@@ -40,6 +40,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   H + s, so the ground's own volume drifts by s per unit of width change:
   7.687 m3 on the Beaver-scale reach over 2 yr, about 0.05 % of the bed
   material that left it (AW, 2026-12-08: left as it is).
+  Known issue: with the relief and the floor off (`relief_floor=False`), a
+  cell with no channel forms one at the scan's lowest bank, a hundredth of the
+  depth of the water over it (1.8 mm under a sheet of 0.18 m on a gravel test
+  reach, against 0.11 m with the ground over the bank top plus and minus s and
+  0.09 m on a flat floodplain): with the ground above the bank top, every bank
+  scanned has banks that retreat and widening no less than narrowing. The
+  default floor forms no channel (AW, 2026-12-08: left as it is).
 - `DiffusionSolver.step_weights` (read-only): the per-node time weights
   `(a, b, c)` of the last step, BDF2 or backward Euler node by node. BDF2
   conserves `a V^{n+1} - b V^n + c V^{n-1} = dt F`, not `V^{n+1} - V^n = dt F`,
