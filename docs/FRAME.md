@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  TEST TIERS MERGED: `python tests/run_tests.py` = default tier, 1099 tests in 72 s (8 workers; was ~245-500 s
+  for all); `long` = 40 rare runs; `--all` both. Runner sets one BLAS thread per worker. Agent's findings
+  for AW: (1) the light-Y evolve test barely tests alternation (share ~0 at nodes 5-8 at 3 yr; after one
+  0.1-yr step the share alternates 0.84, 0, 0.34, 0.26); (2) the tributary-off conservation test cannot
+  see a 1e-5 flux error (tol 0.6 m3 vs ~0.05); (3) two 0.5-yr steps after a discharge doubling 37 s.
   TEST TIERS OUT (AW: "Do not run on all cores. Make the tests unit test like if possible. You can have
   longer tests that are rarely run."): agent a475a366638f3c72a, ~/models/FluvTree-test-tiers, branch
   feature/test-tiers; default tier unit-like, `long` marker tier for rare runs; never above 8 workers;
