@@ -408,3 +408,138 @@ ill-posedness predicts growth rising with wavenumber where e < 0 and decay where
 e = 0; (c) whether the "even" bands below the bank top should convey at bankfull at all (55 %
 of the water at the start; a modeling choice for AW, not a bug).
 STATUS: COMPLETE (time-boxed at 30 min; cause narrowed, not pinned; no fix)
+
+### P9. Ground above the bank top
+STATUS: COMPLETE (phase 1; tiers not run, phase 2)
+Task (2026-12-08, AW via the coordinator): "Ground above bank top makes sense. Keep the channel
+min seed. And keep the floodplain elevation variability." The floodplain's ground is spread
+evenly from the bank top to bank top + 2 s (s = floodplain_relief, 0.1 m by default), so water
+leaves the channel only above the bank top; the relief floor (H >= s, b >= 20 s, no births or
+erasures) stays; floodplain_relief = 0 stays bit-identical. Replaces the centered "even" shape
+(bank top +- s), which at bankfull wetted half the floodplain (P8). anaconda python throughout.
+
+Rows, as they come:
+
+1. The Beaver-scale reach (`scratchpad/scripts/two_evolve.py divided <s> <floor> 5`, 2 steps of
+   1 yr, max_parts 5). Before (P3, P8): `0.1 1 5` stalled after 0.01953 yr; start b 6.82224 m.
+   After:
+```
+== two_evolve.py divided 0.1 1 5
+built 0.5 s; B 500.0; b [15.03770235 15.03770235 15.03770235]; H [0.42738925 0.42738925 0.42738925]
+step 0 0.5 s parts 1
+step 1 0.6 s parts 1
+== two_evolve.py divided 0.1 0 5
+built 0.5 s; B 500.0; b [15.03770235 15.03770235 15.03770235]; H [0.42738925 0.42738925 0.42738925]
+step 0 0.5 s parts 1
+step 1 0.6 s parts 1
+== two_evolve.py divided 0 1 5
+built 0.0 s; B 500.0; b [15.03770235 15.03770235 15.03770235]; H [0.42738925 0.42738925 0.42738925]
+step 0 0.1 s parts 1
+step 1 0.1 s parts 1
+```
+   The start now equals the flat start to the printed digits (b 15.0377 m, H 0.427389 m),
+   because at bankfull no ground is wet. (The throwaway monkeypatch of P8's coordinator,
+   `_bands(x - s)` alone, gave "parts 2" then "parts 1"; it left the Gauss band points of the
+   load and the face's wet test on the centered shape. Here every user is shifted.)
+2. The gravel confluence with friction_fit 10/3 (`scratchpad/scripts/conf.py 0.1 1 fit`, one
+   step of 20 yr; test_discharge_each_step's _confluence and _channel). Before (P4): not done in
+   100 parts ("it has come 1.051 yr"). After:
+```
+H 0.589-0.589 b 20.7-124.0 h/H max 1.000
+ok parts 1 0.0 s
+```
+3. Case E, 31 cells, K = 1, s = 0.1 m, b_r = 20 s = 2 m
+   (`python docs/analysis-relief-floor/trial.py docs/analysis-relief-floor/out/P9 0.1 d 1`;
+   the twin tributaries' start is computed with the new shape):
+```
+E_s0.1_bd_K1_n31: 43.1 s, 35 parts, 23 failed, 0 births, 0 erased; stripped cells at the end: H 4.67-5.26 m, b 1.18e+03-1.27e+03 m; 31 of 31 above 1 m
+```
+   Node 28's z_t (`python docs/analysis-relief-floor/node28.py`, -> out/P9/node28.txt):
+```
+P9 s0.1 above, K1        node 28 z_t [m] after each 5-yr step: 16.8887 16.8712 16.8594 16.8528 16.8473 16.8415 16.8361 16.8316 16.8275 16.8235 16.8199 16.8167
+E  s0.05 centered, K1    node 28 z_t [m] after each 5-yr step: 16.9214 16.8934 16.8757 16.8636 16.8534 16.8440 16.8351 16.8273 16.8207 16.8152 16.8105 16.8066
+E  s0.05 centered, K16   node 28 z_t [m] after each 5-yr step: 16.9251 16.8966 16.8780 16.8643 16.8527 16.8418 16.8318 16.8234 16.8166 16.8110 16.8064 16.8024
+E  s0.05 centered, K256  node 28 z_t [m] after each 5-yr step: 17.0230 16.9203 17.2224 17.7376 17.0528 16.9219 17.0152 17.0246 16.7518 17.2328 17.5116 17.5460
+P9 s0.1 K1 minus E s0.05 K1, node 28 z_t: -0.0327 -0.0222 -0.0163 -0.0108 -0.0061 -0.0024 +0.0010 +0.0043 +0.0068 +0.0084 +0.0094 +0.0101
+end max |z_t diff| over nodes P9 s0.1 K1 vs E s0.05 K1: 0.1038 (node 40)
+P9 keys: ['b', 'births', 'erased', 'failed', 'h', 'parts', 'stripped', 't_birth', 't_up', 'wall', 'z_f', 'z_t'] parts 35 failed 23
+```
+   NOT like for like: s 0.1 against 0.05, b_r 2 m against 1 m, the ground above the bank top
+   against centered on it, and a start computed with each shape. The P9 K = 1 trajectory lies
+   within 0.033 m of the old s = 0.05 K = 1 one at node 28 and ends 0.0101 m from it; K = 256
+   was the outlier at s = 0.05 (section 4) and is not run here (phase 2 if wanted).
+4. `pytest tests/test_relief_floor.py`:
+```
+.........                                                                [100%]
+=============================== warnings summary ===============================
+tests/test_relief_floor.py::test_what_the_floor_is_not_written_for_is_refused_by_name
+  /home/awickert/models/FluvTree-relief-floor/src/fluvtree/solvers/evolving_channel.py:3451: RuntimeWarning: the flow is supercritical in 1 cells. The energy equation is solved from downstream, for subcritical flow: it can hold normal flow there, but it may converge slowly or not at all, and it places no hydraulic jump.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 passed, 1 warning in 15.99s
+```
+   (At HEAD 23ae447, exported: "9 passed in 17.38s", without the warning. The warning comes
+   from the refusal test, which gives a held 20-m channel built flat a relief after
+   construction, then expects the ValueError: it is raised as before.)
+5. floodplain_relief = 0, bit-identity (`scratchpad/scripts/flat_hash.py . flat`; the second
+   argument builds floodplain_relief=0), at c6ef32f:
+```
+(6, 0.07, 2, 0.1) ('23829e5cf9b4387d2798b6f005b6a825cd59416b3b1585174419904415ce5ecc', 1, 1) 3.10 s
+(6, None, 2, 0.1) ('33a0f28f25aa8be9410a71c6ac77099ba33e8b0ac65e9868ded6529c43118b09', 0, 0) 9.86 s
+(4, 0.07, 2, 0.1) ('92ec3c55e68e50187bcb12dc98590f17adc362718944389e25be6d78df8f37b3', 0, 0) 4.61 s
+```
+   The same three hashes as fbf857b and dfe6314 (P3: 23829e5c..., 33a0f28f..., 92ec3c55...).
+6. (a) The floor's row. The row is kept as R_f = min(H - s, F), Huber-rounded, H = z_f - z_t
+   the bank top over the bed. It means "bank height >= s" as before: z_f is still the bank
+   top, and now also the lowest ground, so the floor holds the channel at least s below every
+   part of the floodplain (before, its lowest ground stood at z_f - s, so H >= s only put the
+   bed at or below it). Jacobian against differences, s = 0.1 m
+   (`python docs/analysis-relief-floor/jaccheck.py 0.1` -> out/P9/jaccheck_s0.1.txt):
+   ON (u/eps -3, w_a 1): R_f's z_t -1, z_f 1, h 0, exact; NEAR (u/eps 0.3, w_a 0.35): z_t
+   J -4.337761e-01 against fd -4.339647e-01 / bd -4.335874e-01 at 1e-6; AWAY (w_a 0): z_t
+   J -1.388908e-01 against fd -1.388891e-01. "largest maxrel at step 1e-6 over the three
+   states and columns: 8.56e-06", falling tenfold per tenfold step (8.57e-05, 8.56e-06,
+   8.54e-07 for NEAR z_t), the signature of truncation, not of a wrong term. At s = 0.05:
+   2.30e-05 (section 2, centered shape: 3.47e-05).
+7. (b) Sediment bookkeeping (`python docs/analysis-relief-floor/mass.py S NSTEPS DT_YR`, the
+   Beaver-scale reach, each step one part; budget = sum of dt (in - out + sources) at the end
+   state of each part):
+```
+s 0.1, 2 steps of 1 yr: in - out -1.695603e+04 m3; dM -1.695603e+04 (dM - budget 9.198e-04); dV -1.694834e+04 (dV - budget 7.687e+00); sum L (b - b0) -1.182512e+02 m2; b 15.0377..15.0377 -> 14.8501..14.9948 m
+s 0, 2 steps of 1 yr: in - out -1.695603e+04 m3; dM -1.695603e+04 (dM - budget 9.197e-04); dV -1.695603e+04 (dV - budget 9.197e-04); sum L (b - b0) -1.182512e+02 m2; b 15.0377..15.0377 -> 14.8501..14.9948 m
+s 0.1, 20 steps of 0.1 yr: in - out -1.795861e+04 m3; dM -1.795861e+04 (dM - budget 4.409e-05); dV -1.794902e+04 (dV - budget 9.587e+00); sum L (b - b0) -1.474842e+02 m2; b 15.0377..15.0377 -> 14.8079..14.9839 m
+```
+   The model counts M = (1 - lambda) L (b z_t + (B - b) z_f) (stored_volume and the
+   whole-cell row R_t), and M is conserved: dM - budget 9.198e-04 m3 of 1.7e4, the same at
+   s = 0 (9.197e-04). The ground's own volume, V = M + (1 - lambda) L (B - b) s, is NOT: a
+   width change moves a strip between channel and floodplain at the bank height H, not
+   H + s, so widening loses s per unit width of bank and narrowing makes it. Here the
+   channels narrowed by sum L db = -118 m2 and V gained 7.687 m3 (= 0.65 x 0.1 x 118.25;
+   0.05 % of the 1.7e4 m3 that left). Not changed in this commit: it is a decision of what
+   the relief is (material that a retreating bank delivers, or a texture that the bank
+   top carries). The change, if wanted: R_t's storage (b z_t + (B - b)(z_f + s)) / B,
+   i.e. R_t - s (b - b_old) / B, its b column (z_t - z_f - s) / B (_system's
+   add_section for R_t), stored_volume, _lift_to_floor's kept mean, and, for
+   relief_floor=False, the erase and birth edits and _finish_step's merge; floodplain_relief
+   = 0 is untouched by all of them. The migration exchange X = Xi Qc (h - H) / (b h) is
+   unchanged too: it relaxes the bank top towards the water surface and moves volume
+   between the two stores only (R_t has no X), so it cannot change M.
+   Also measured: on this reach, in bank throughout, s = 0.1 and s = 0 give the same
+   numbers to the printed digits (b 14.8501..14.9948 m at the end of both).
+8. (c) The other users. Every user of the shape is shifted, both shapes: _bands (flow,
+   scaled form, two-flow geometry and exchange cost, which all read it), the Gauss band
+   points of the floodplain's load at the centers and at the faces (_wet_bands,
+   _wet_bands_exponential), the face's wet test (yF > -s -> yF > 0), and the blend's bank
+   seen (now H + s where H >= 0; the blend is refused with the floor and was not run). Check
+   (`scratchpad/p9_bands.py`): against brute-force means over the ground, even: max|y - y_bf|
+   1.2e-07, max|m - m_bf| 4.7e-08, wetted share 5.0e-06 (the brute grid's resolution);
+   exponential 9.9e-07, 9.0e-07, 1.8e-05; no ground wet at or below the bank top for either;
+   the Gauss points reproduce m to 1.7e-09 (even) and 7.1e-11 (exponential).
+   "exponential" is shifted too (lowest ground at the bank top, mean s above it): a
+   proposal, so that the two shapes mean the same thing; it is a private trial.
+9. (d) The name: "even" is replaced, not added to (the default, and the centered form is
+   what stalled). The centered form is gone from the code; this note and P8 record it.
+
+STATUS: COMPLETE (phase 1). Open: the test tiers (re-pins expected, phase 2); the bookkeeping
+decision of item 7; K = 256 on case E at s = 0.1.
