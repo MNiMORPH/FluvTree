@@ -3880,12 +3880,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # value at the bank top (both continuous there). Where Fr_c >= 1, X = 0:
     # psi = 1, the limit of psi as the length falls to zero at critical flow,
     # so that the step's stability quantity n is continuous there (L s / 2).
-    # The default (AW, 2026-12-08, after the floor was derived again for it:
-    # docs/analysis-floor-exact/NOTES.md): below critical flow the step then
-    # damps a departure at any cell length, n = (L s / 2) coth(L s / (2 e)),
-    # and above it where Fr**2 < 1 + L s / 2, the floor acting beyond.
+    # The default from f18a21b to 2026-12-08 (docs/analysis-floor-exact/NOTES.md):
+    # below critical flow the step then damps a departure at any cell length,
+    # n = (L s / 2) coth(L s / (2 e)), and above it where Fr**2 < 1 + L s / 2,
+    # the floor acting beyond. With two flows it is the length (below).
     # "depth": h / (kappa S), the length as it was.
-    # "section" (a trial, off; docs/analysis-bed-odd-even/NOTES.md): the decay
+    # "section", the default (AW, 2026-12-08: "It sounds like 'section' is the
+    # more physical answer. Switch to using it."; docs/analysis-bed-odd-even/
+    # NOTES.md, docs/analysis-section-default/NOTES.md): the decay
     # length of the energy row's own section, e / s with e = dE/dh and
     # s = -dS/dh of the divided section (one energy, its velocity-distribution
     # coefficient), written as X / (kappa S) with kappa = 10/3,
@@ -3895,8 +3897,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # which falls to zero and below just over the bank top of a wide flat
     # floodplain (the false control), where the weight then goes to 1 and the
     # step stops passing departures of the depth node to node turned over.
-    # Written for the divided channel, in the plain and the scaled forms.
-    _fit_length = "exact"
+    # Wherever e > 0 the step is then exact for the linear decay, n = (L s / 2)
+    # coth(L s / (2 e)) > 0, in bank and over the banks; where e <= 0, n = e +
+    # L s / 2, and the floor's corners are at e = 0 (``_floor_kink``). Written
+    # for the divided channel, in the plain and the scaled forms; with two flows
+    # (``flow_parts="two"``) it is "exact" (:meth:`_fit_section`).
+    _fit_length = "section"
 
     def _fit_exact(self):
         """Whether the divided channel's fitted length is X / (kappa S) of
