@@ -302,3 +302,70 @@ Proposal: keep it off and do not make it the default. If AW wants the one-step a
 the converged one, the cheaper and surer lever is the step length itself (the light-Y test at 20
 steps, round 2 proposal 2); the method question (exact and two modal alternate even converged on
 short fills; "section" does not) is the one worth his decision.
+
+## Round 4 (2026-12-08): the two-flow analog, and "section" as the divided default
+
+STATUS of round 4: COMPLETE.
+
+### (1) Two flows: the rows' own weights (`_modal_rows`, private, off)
+
+Psi = diag(psi_c, 1 - psi_s): psi_c from the channel row's own decay at sigma held,
+lam_c = max(dl_c/dh, 0) / (-dS_c/dh), no projector. In bank the channel row is the build's (tested);
+over the banks psi_c goes to 1 where dl_c/dh <= 0. (Measured first as proto_two_rows.py.)
+
+- Departure ratios at the as-built one-step end state, A_9..6: as built -0.468 0.006 -1.673 0.032;
+  rows +1.348 -0.079 -0.276 0.036. The in-bank/over-bank reach is fixed (-1.67 to -0.28) and the
+  junction's reach now amplifies (+1.35).
+- 200 steps (flips): Y 0 (as built 2); 5-node +0.1 m 2; +0.3 m 2; 8-node +0.1 m 1; +0.3 m 1. Divided
+  "section" references: 0, 0, 1, 0, 1 (the 1s are the outlet node lower, not an alternation).
+- One step, max |one step - 200 steps|: Y 0.347, 5 +0.1 0.312, 5 +0.3 0.293, 8 +0.1 0.140,
+  8 +0.3 0.374: the head node's trap stays (Y 0.3646 -0.2271 ...).
+Verdict: better step-converged on the Y than the build, not better than divided "section", and a
+new |A| > 1 at the junction. Not proposed.
+
+### (2) "section" as the divided default (trial edit, not committed: trial_section_default/)
+
+`_fit_length = "section"` as the class default, falling back to "exact" for two flows and the
+scaled form. Default tier: 1113 passed, 5 failed; long tier: 40 passed, 1 failed. Every test that
+moves and why:
+1. test_bed_odd_even.py::test_default_length_is_exact (by construction).
+2. test_bed_odd_even.py::test_section_length_is_refused_with_two_flows (the trial's fallback).
+3. test_depth_weight.py::test_the_light_y_at_half_a_meter_has_two_solutions...: the divided start
+   now lands over the banks at node 8 (+1.045 cm, where the two-flow root is +1.0455 cm) in place of
+   in bank (-0.506 cm): both starts reach one root. The pinned -5.0615e-3 moves by 1.55e-2 m.
+4. test_fixed_channel_flow.py::test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain
+   _on_a_short_reach, and its long-tier twin: least n 0.0891 against the floor 0.1. The floor was
+   derived for "exact" (docs/analysis-floor-exact): its psi now follows "section", whose kink is at
+   e = 0 over the banks, not at Fr_c = 1 where `_floor_kink` splits the quadrature (hypothesis, not
+   checked). The floor needs deriving again for "section".
+5. test_mixed_regime_flow.py::test_jacobian_with_the_fitted_weight_on_26_nodes, its bite (without
+   the weight's derivative the Jacobian must miss by > 2e-4): miss 3.7e-7. At its perturbed state 14
+   of 26 nodes are over their banks; under "section" 18 reaches have psi = 1 exactly (13 nodes with
+   X = 0) against 2 under "exact", so there is little weight derivative left to remove. The bite
+   needs an in-bank state.
+
+Fixed-channel 36 cases x 3 cell lengths (cases36_section.py, .tsv; floor 0.1, fit 10/3): all 108
+converge to one answer under both; floored nodes 13,599 under both; 99 identical; 9 differ (far
+error): F_backwater 0.0343 -> 0.0422 (1000 m), 6.7e-4 -> 7.8e-4 (100 m), 6.6e-6 -> 7.7e-6 (10 m);
+F_banks_fall 0.0160 -> 0.0188, 2.6e-4 -> 3.0e-4; F_break (100 m) 1.4e-6 -> 3.9e-6; F_jump (10 m,
+all nodes) 0.0201 -> 0.0278; F_valley_narrows 0.0045 -> 0.0026 (1000 m), 7.1e-5 -> 4.6e-5 (100 m).
+Worst far and worst overall unchanged (0.0441, 0.492). So "section" costs 15-40 % accuracy on the
+overbank backwater cases at long cells and gains on the narrowing valley.
+
+Test sizes (AW, relayed: tests only as large as necessary): the odd-even mode test now runs on
+10 nodes (G 0.1901 at 10, 12, 16 nodes); the bank-cut test on 3 nodes and 0.005 yr (2.0 s, still
+bites); the round-4 tests read the weights on the light Y's own state with no solve (0.1 s each).
+
+Suites with every switch off: default 1121 passed, long 41 passed (8 workers); defaults
+hash-identical (cf2fbcf2...).
+
+### Recommendation for AW on the method (mine)
+
+For morphodynamics over the banks of a flat floodplain, the divided channel with `_fit_length =
+"section"`: the only method whose step-converged answers are smooth in every case here (Y and four
+short fills), and it is "exact" in bank. Before it is the default: derive the floor again for it
+(test 4), move the Jacobian bite to an in-bank state (test 5), re-pin the half-meter Y (test 3), and
+accept 15-40 % larger far errors on the overbank fixed-channel backwater cases at 100-1000 m cells.
+No method makes one long step match the converged answer: keep steps short where water crosses the
+bank top (the light-Y assertion at 20 steps). Two flows: neither the modal weight nor the rows'
+weights is ready for this regime.
