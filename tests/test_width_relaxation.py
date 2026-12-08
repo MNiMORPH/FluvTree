@@ -123,3 +123,38 @@ def test_the_width_relaxation_is_its_reference_to_the_last_bit():
                 checked += 1
             s._width_batch_cells = 1024
     assert checked == 48
+
+
+def test_the_width_rate_alone_is_that_of_the_whole_section_in_two_flows():
+    """``_section(..., only_width=True)``, which the width solve calls some fifty times
+    a solve, forms the channel's discharge in two flows from the geometry alone
+    (docs/analysis-width-speed); the whole section forms it with the parts' levels,
+    slopes, floors and derivatives (``_parts_two``). Expected: the same rate of the
+    width, bitwise, on the Beaver Y in two flows (a junction; 6 of 15 nodes over
+    their banks, and all 15), without and with Debord's drag, without and with the
+    per-part floor and the fitted friction weight, in the plain and the scaled
+    form, at widths from half to twice the channel's."""
+    import test_two_flow as T
+    checked = 0
+    for drag in (None, "debord"):
+        s = T._beaver_y("two")[1]
+        if drag:
+            s.floodplain_interaction = drag
+        H = s.z_f - s.z_t
+        k = np.arange(s._n)
+        for over in (1.0, 1.3):
+            h = over * s.h * (1.0 + 0.02 * np.sin(k + 0.5))
+            s._sig_now = s._sigma_dcm(h, H, s.b) * (1.0 + 0.1 * np.cos(k))
+            for form in ("plain", "scaled"):
+                s.hydraulics_form = form
+                for floor, fit in ((None, None), (0.1, 10.0 / 3.0)):
+                    s._energy_floor, s._friction_fit = floor, fit
+                    s._floor_anchor = h.copy()
+                    for f in (0.5, 1.0, 2.0):
+                        b = f * s.b
+                        alone = s._section(h, H, b, only_width=True)["dbdt"]
+                        whole = s._section(h, H, b)["dbdt"]
+                        assert np.array_equal(alone.view(np.int64), whole.view(np.int64))
+                        assert np.count_nonzero(alone) > s._n // 2
+                        checked += 1
+    assert checked == 48
