@@ -1,0 +1,25 @@
+Round 4 prototype (no change to src): the two-flow analog of `_fit_length = "section"`. Each
+reach's friction weights taken row by row from the rows' own decay at sigma held, no projector:
+    Psi = diag(psi_c, 1 - psi_s),
+psi_c = psi of the harmonic pair of the channel row's own lengths lam_c = max(dl_c/dh, 0) /
+(-dS_c/dh) (times (10/3)/kappa, as the modal length), psi_s the split's as built. In bank
+(P_h = [[1, 0], [0, 0]], lam_c = lam_h there) this is the modal weight as built; over the banks
+the channel row's weight goes to 1 where dl_c/dh <= 0 at sigma held.
+Measured: departure ratios at the as-built one-step end state (diag_two_march.ratios); the light Y
+one 0.1-yr step and 200 steps; the 5- and 8-node bankfull fills at +0.1 and +0.3 m, one step and
+200; flips and max |one step - 200 steps|; divided "section" alongside (diag_bank_cut_output.txt
+holds its rows: refs and one steps).
+Run: python proto_two_rows.py
+
+as-built end state, A_9..6 as built [-0.4678  0.0061 -1.6731  0.0321]
+                    A_9..6 rows    [ 1.3478 -0.0786 -0.276   0.0362]
+Y         rows N 200 (200 parts,  13.1 s) dz [0.1173 0.12   0.2306 0.2388 0.2838] flips 0
+Y         rows N   1 (  3 parts,   5.5 s) dz [ 0.3646 -0.2271 -0.0186  0.3162  0.2137] flips 2  max |1 - 200| 0.3470
+(5, 0.1)  rows N 200 (200 parts,  16.6 s) dz [0.0862 0.1114 0.2093 0.2058 0.2602] flips 2
+(5, 0.1)  rows N   1 (  3 parts,   4.4 s) dz [ 0.3469 -0.2006 -0.0069  0.2881  0.2956] flips 1  max |1 - 200| 0.3120
+(5, 0.3)  rows N 200 (200 parts,  16.0 s) dz [0.2622 0.1035 0.3128 0.349  0.    ] flips 2
+(5, 0.3)  rows N   1 (  1 parts,   0.6 s) dz [ 0.3728 -0.19    0.031   0.2977  0.    ] flips 2  max |1 - 200| 0.2934
+(8, 0.1)  rows N 200 (200 parts,  16.2 s) dz [-0.0117 -0.0038  0.0258  0.082   0.1087  0.1805  0.2495  0.2409] flips 1
+(8, 0.1)  rows N   1 (  3 parts,   9.1 s) dz [0.0492 0.023  0.0736 0.04   0.1385 0.0407 0.2455 0.307 ] flips 5  max |1 - 200| 0.1398
+(8, 0.3)  rows N 200 (200 parts,  15.5 s) dz [-0.0039  0.0175  0.0896  0.1348  0.1791  0.2777  0.3551 -0.    ] flips 1
+(8, 0.3)  rows N   1 (  1 parts,   0.6 s) dz [ 0.3699 -0.2446 -0.1255 -0.0392  0.1891  0.0811  0.0804  0.0001] flips 2  max |1 - 200| 0.3739
