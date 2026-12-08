@@ -1275,9 +1275,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         def section(b):
             h = c.flow_depth_fixed_width(self._Qn, S, b)
             if self._floodplain_relief > 0:
-                # a floodplain with relief carries water below the bank top:
+                # a floodplain with relief (its ground from the bank top up):
                 # the depth is that at which the whole section carries the
-                # discharge at the bed's slope, bankfull or under the given bed
+                # discharge at the bed's slope, bankfull (the floodplain dry)
+                # or under the given bed
                 h = self._normal_depth_relief(S, b, np.where(given, zf - zt, np.nan), h)
             return self._section(h, np.where(given, zf - zt, h), b,
                                  floor=not self._section_fast), h
