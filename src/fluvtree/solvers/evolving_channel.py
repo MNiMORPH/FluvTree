@@ -1683,7 +1683,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         unstable = real & (n_of(0.5 * (top + bot)) < 0.0).T
         span = top - bot
         kink = self._floor_kink(Hp, b, self._Qn, self._Bn)
-        g = _gauss_split(lambda pts: self._floor_parts(pts, Hp, b)[1], bot, span, kink).T
+        if self._section_fast:
+            # the quadrature over the ranges where n < mu alone (the others'
+            # are discarded): the same arithmetic on each of them
+            r_at, n_at = np.nonzero(unstable.T)                   # (ranges, nodes)
+            k_at = (None if kink is None else [kk[n_at] for kk in kink] if isinstance(kink, list)
+                    else kink[n_at])
+            g = np.zeros(span.shape)
+            g[r_at, n_at] = _gauss_split(lambda pts: self._floor_parts(pts, Hp[n_at], b[n_at], n_at)[1],
+                                         bot[r_at, n_at], span[r_at, n_at], k_at)
+            g = g.T
+        else:
+            g = _gauss_split(lambda pts: self._floor_parts(pts, Hp, b)[1], bot, span, kink).T
         I = np.where(unstable, mu * span.T - (E - self._floor_raw(bot, Hp, b)[0].T) - g, 0.0)
         D = np.concatenate([np.zeros((self._n, 1)), np.cumsum(I, axis=1)[:, :-1]], axis=1)
         self._floor_key = key
