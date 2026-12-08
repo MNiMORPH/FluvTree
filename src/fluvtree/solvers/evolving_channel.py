@@ -796,6 +796,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # the parts of a step in which the relaxation of the width is taken
         # (``_width_relaxation``)
         self._width_relax_parts = 16
+        # the cell-points (cells times trial widths) of one call of the width's
+        # rate in ``_width_relaxation``: a speed setting alone (the answer is
+        # the same at any value; docs/analysis-width-speed)
+        self._width_batch_cells = 1024
         # the margin of the floor on the step's stability quantity (see
         # _floor_table); None: no floor
         self._energy_floor = stability_floor
@@ -1904,17 +1908,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # rho C_f u**2 of its mean velocity (with Debord's drag, as above;
             # without it the part's friction slope). A trial state can carry
             # water upstream in a part; the laws are given no negative slope.
-            p = self._parts_two(h, sig, Hp, b, Q, B, self._floor_two())
+            if only_width and self.hydraulics_form != "scaled":
+                # the width law needs the channel's discharge and area alone:
+                # from the geometry, as ``_parts_two`` forms them (Q_c = Q -
+                # K_f sigma), without the parts' levels, slopes, floors and
+                # derivatives (docs/analysis-width-speed: a third of the time
+                # of the width's rate in two flows)
+                geo = self._geometry_two(h, Hp, b, B)
+                p = dict(Qc=Q - geo["K_f"] * sig, A_c=geo["A_c"])
+            else:
+                p = self._parts_two(h, sig, Hp, b, Q, B, self._floor_two())
+                geo = None
             on = p["A_c"] > 0
             with np.errstate(divide="ignore", invalid="ignore"):
                 Rc23 = np.where(on, R_c, 1.0) ** (2 / 3.0)
                 S_c = np.where(on, p["Qc"] * np.abs(p["Qc"])
                                / (self._K * np.where(on, p["A_c"], 1.0) * Rc23) ** 2, 0.0)
                 Rf = np.where(wet, R_f, 1.0)
-                g2 = self._geometry_two(h, Hp, b, B)["g2"]
+                g2 = (self._geometry_two(h, Hp, b, B) if geo is None else geo)["g2"]
                 S_p = np.where(wet, g2 * sig * np.abs(sig) / (self._Kfp ** 2 * Rf ** (4 / 3.0)),
                                sig * np.abs(sig))
             S_c, S_p = np.maximum(S_c, 0.0), np.maximum(S_p, 0.0)
+        if sig is not None and not only_width:
             two = dict(lc=p["lc"], lf=p["lf"], Sc2=p["Sc"], Sf2=p["Sf"], Qw_c=p["Qc"], Qw_f=p["Qf"],
                        h_two=h, sig_two=sig)
             if self.split_weight == "fitted":  # the split's weight: S_bar and lambda
@@ -5503,6 +5518,107 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         return out
 
     def _width_relaxation(self, h, H, b_old, dt):
+        """:meth:`_width_relaxation_reference`, the same answer to the last bit,
+        in fewer calls of the rate of the width (docs/analysis-width-speed). At
+        the sizes of the networks run here a call of :meth:`_section` costs
+        mostly its overhead (case D there, 101 cells: 30 us for one row of
+        widths, 47 us for eight), so where the widths to be tried are known
+        before the rate is, they are tried in one call, as rows of an array:
+
+        - the march: the widths it visits, in chunks of 1, 2, 4, ... rows (up
+          to ``_width_batch_cells`` cell-points a call);
+        - the two ends of the bracket before the Illinois steps.
+
+        Each decision (which end moves, when the march stops) is the
+        reference's, taken from the same values, so the result is bitwise the
+        reference's. The bisections, Illinois steps and parts of the relaxation
+        each need the value before them, and are taken one call at a time, as
+        in the reference. (Trees of the midpoints of several bisections in one
+        call were tried and were slower: their bookkeeping cost more than the
+        calls saved.)"""
+        B = self._Bn
+        floor = self._least_width(H)
+        cap = (1.0 - 1e-9) * B
+        x0 = np.clip(b_old, floor, cap)
+        rows = max(1, int(self._width_batch_cells) // max(np.size(x0), 1))
+
+        def G(x):
+            return self._section(h, H, x, only_width=True)["dbdt"]
+
+        g0 = G(x0)
+        up = g0 > 0
+        moving = g0 != 0
+        s0 = np.sign(g0)
+        # march from x0 in the direction of motion until the rate changes sign
+        lo, hi = x0.copy(), x0.copy()
+        found = np.zeros(x0.shape, bool)
+        at_bound = ~moving
+        x = x0.copy()
+        k, chunk = 0, 1
+        while k < 80:
+            todo = moving & ~found & ~at_bound
+            if not todo.any():
+                break
+            m = min(chunk, rows, 80 - k)
+            xs = np.empty((m,) + x.shape)
+            for i in range(m):
+                x = np.where(up, np.minimum(x * 1.25, cap), np.maximum(x / 1.25, floor))
+                xs[i] = x
+            gs = G(xs)
+            for i in range(m):
+                todo = moving & ~found & ~at_bound
+                if not todo.any():
+                    break
+                crossed = todo & (np.sign(gs[i]) != s0)
+                hi = np.where(crossed, xs[i], hi)
+                found |= crossed
+                still = todo & ~crossed
+                lo = np.where(still, xs[i], lo)
+                at_bound |= still & ((xs[i] >= cap) | (xs[i] <= floor))
+                k += 1
+            # (x is now the last width of the chunk, where the next one starts;
+            # a chunk left early ends the march)
+            chunk *= 2
+        for _ in range(20):                                # bisect the bracket
+            mid = 0.5 * (lo + hi)
+            same = np.sign(G(mid)) == s0
+            lo = np.where(found & same, mid, lo)
+            hi = np.where(found & ~same, mid, hi)
+        bound = lo.copy()                  # where there is no balance: the bound reached
+        g_lo, g_hi = G(np.stack([lo, hi]))
+        for _ in range(6):                                 # the Illinois form
+            with np.errstate(divide="ignore", invalid="ignore"):
+                x = lo - g_lo * (hi - lo) / (g_hi - g_lo)
+            x = np.where(np.isfinite(x) & (x >= np.minimum(lo, hi))
+                         & (x <= np.maximum(lo, hi)), x, 0.5 * (lo + hi))
+            gx = G(x)
+            same = np.sign(gx) == s0
+            g_hi = np.where(same, 0.5 * g_hi, gx)
+            g_lo = np.where(same, gx, 0.5 * g_lo)
+            lo, hi = np.where(same, x, lo), np.where(same, hi, x)
+        for _ in range(60):
+            if np.all(~found | (np.abs(hi - lo) <= 4e-16 * np.abs(lo) + 1e-300)):
+                break
+            mid = 0.5 * (lo + hi)
+            same = np.sign(G(mid)) == s0
+            lo = np.where(found & same, mid, lo)
+            hi = np.where(found & ~same, mid, hi)
+        root = 0.5 * (lo + hi)
+        self._last_bracket = np.where(found, np.abs(hi - lo) / np.maximum(root, 1e-300), 0.0)
+        b_eq = np.where(found, root, bound)
+        m = max(int(self._width_relax_parts), 1)
+        x, g = x0, g0
+        for k in range(m):
+            gap = b_eq - x
+            with np.errstate(divide="ignore", invalid="ignore"):
+                arg = np.where(gap != 0, (dt / m) * g / np.where(gap != 0, gap, 1.0), 0.0)
+            on = moving & (gap != 0) & (arg > 0)
+            x = np.where(on, b_eq - gap * np.exp(-np.where(on, arg, 0.0)), x)
+            if k < m - 1:
+                g = G(x)
+        return x
+
+    def _width_relaxation_reference(self, h, H, b_old, dt):
         """The width after ``dt`` as a relaxation towards the balance of widening
         and narrowing (AW, 2026-11-29; docs/note-width-relaxation):
 
@@ -5649,14 +5765,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             lo, hi = np.where(below & ~done, b, lo), np.where(~below & ~done, b, hi)
         return np.where(bad, np.nan, b)
 
-    def _reduced(self, zt, zf, h, b, old, dt, jacobian):
+    def _reduced(self, zt, zf, h, b, old, dt, jacobian, width_known=False):
         """The system at a trial state: the width of every cell is first put on its
         own equation (:meth:`_width`, from the guess ``b``), then the residuals and
         the Jacobian are those of :meth:`_system`. Solving the width equation
         exactly at every trial state keeps a fast-responding width on its
         constraint, which a Newton step in all four unknowns leaves by an amount
-        that grows with the square of the step."""
-        b = self._width(h, zf - zt, b, old[2], dt)
+        that grows with the square of the step. ``width_known``: ``b`` is already
+        the width of this state (:meth:`_newton`, at a trial it has accepted)."""
+        if not width_known:
+            b = self._width(h, zf - zt, b, old[2], dt)
         if not np.all(np.isfinite(b)):
             return None, b, None
         res, s, J = self._system(zt, zf, h, b, *old, dt, jacobian)
@@ -5736,7 +5854,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if two:
                 sv = sv2
                 self._sig_now = self._sig_newton = s_ref * sv
-            res, b, J = self._reduced(zt, zf, h, b2, old, dt, True)
+            # the width of the accepted trial is that of this state: the
+            # relaxation (and a held width) depends on the state alone, not on
+            # the guess, so it is not solved again (the root of the width
+            # equation, which starts from the guess, is)
+            res, b, J = self._reduced(zt, zf, h, b2, old, dt, True,
+                                      width_known=self._width_relaxed or self.width == "fixed")
             if res is None:        # far from the solution a cell can have two widths
                 return zt, zf, h, b2, False, np.inf
             norm = np.max(np.abs(res))
