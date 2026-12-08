@@ -1,0 +1,40 @@
+  K=64 evolve 0: 7 substeps, lengths [yr] [0.001221 0.002441 0.004883 0.009766 0.019531 0.039062 0.001221]
+  K=64 evolve 1: 1 substeps, lengths [yr] [0.078125]
+  K=64 evolve 2: 3 substeps, lengths [yr] [0.039062 0.019531 0.019531]
+  K=64 evolve 3: 2 substeps, lengths [yr] [0.039062 0.039062]
+K=64: 4 parts in 11.8 s, n = 132
+  K=256 evolve 0: 5 substeps, lengths [yr] [0.001221 0.002441 0.004883 0.009766 0.001221]
+  K=256 evolve 1: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 2: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 3: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 4: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 5: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 6: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 7: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 8: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 9: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 10: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 11: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 12: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 13: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 14: 1 substeps, lengths [yr] [0.019531]
+  K=256 evolve 15: 1 substeps, lengths [yr] [0.019531]
+K=256: 16 parts in 6.7 s, n = 132
+start: H min 0 max 4.928; stripped H 0-0
+t = 0.0781 yr  z_t: max|K256 - K64| = 0.07294 at node 30
+t = 0.0781 yr  z_f: max|K256 - K64| = 0.0001545 at node 61
+t = 0.0781 yr  b: max|K256 - K64| = 21.33 at node 30
+   K256 H min 0.3802 (node 61)
+t = 0.1562 yr  z_t: max|K256 - K64| = 0.3025 at node 30
+t = 0.1562 yr  z_f: max|K256 - K64| = 0.0006355 at node 32
+t = 0.1562 yr  b: max|K256 - K64| = 110 at node 30
+   K256 H min 0.4179 (node 61)
+t = 0.2344 yr  z_t: max|K256 - K64| = 0.1114 at node 30
+t = 0.2344 yr  z_f: max|K256 - K64| = 0.0008799 at node 61
+t = 0.2344 yr  b: max|K256 - K64| = 54.46 at node 30
+   K256 H min 0.4649 (node 61)
+t = 0.3125 yr  z_t: max|K256 - K64| = 0.1627 at node 29
+t = 0.3125 yr  z_f: max|K256 - K64| = 0.001339 at node 61
+t = 0.3125 yr  b: max|K256 - K64| = 49.13 at node 30
+   K256 H min 0.5229 (node 61)
+part() from K256 state 1 vs evolve's state 2: max|dz_t| 0, |dz_f| 0, |db| 0, ok True
