@@ -52,6 +52,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      up to 6 m at single nodes: CAUTION); cap doubling by the fill forecast; close a pinned cell in the
      solve; width relaxation seeing the rate between b_old and b_eq (model change); regularize |sigma|.
      Item 4 waits on item 1 (the light-Y test under the new default).
+     REFERENCE BY STEP LENGTH (AW asked, 2026-12-08; NOTES section 7): against K equal steps per step,
+     the stall rule is wrong where it differs by meters (E: 10 tributary cells never form a channel,
+     6.5 m; C 0.93 m vs 0.025 m); NOT to adopt as is. E has no reference: births move up the
+     tributary by alternate nodes and their order changes with part length; 5-yr steps form
+     channels 10-35 yr late.
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
