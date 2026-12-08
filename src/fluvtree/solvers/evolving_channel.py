@@ -3824,6 +3824,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         h / (kappa S)."""
         return self._fit_length in ("exact", "section")
 
+    def _fit_section(self):
+        """Whether the divided channel's fitted length is that of
+        :meth:`_fit_ratio_section`: ``_fit_length = "section"`` with
+        ``flow_parts="divided"``. With two flows (``flow_parts="two"``) it is
+        "exact" in every place the divided length enters (the channel row's
+        weight, the outlet's, the level junction's, the floor per part): the
+        divided section's e is not the decay of a row taken at sigma held
+        (docs/analysis-bed-odd-even/NOTES.md, round 4)."""
+        return self._fit_length == "section" and self.flow_parts == "divided"
+
     def _fit_ratio_section(self, h, Hp, b, Q, B):
         """X / h of ``_fit_length = "section"``: X = (10/3) S max(e, 0) / s,
         e = dE/dh and s = -dS/dh of the divided section, E = h + Q**2 N /
@@ -3880,11 +3890,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         1 / (1 - (4/5) h / (b + 2 h)) with the hydraulic radius, in bank.
         Where there is no discharge or depth, Fr_c = 0.
 
-        With ``_fit_length = "section"``: X / h of :meth:`_fit_ratio_section`,
+        With ``_fit_length = "section"`` and the divided channel
+        (:meth:`_fit_section`; with two flows "exact"): X / h of :meth:`_fit_ratio_section`,
         its derivative in h by central differences of it over h +- 1e-5 h (it is
         continuous, with kinks at the bank top and where e reaches zero)."""
         h = np.asarray(h, float)
-        if self._fit_length == "section":
+        if self._fit_section():
             f = self._fit_ratio_section(h, Hp, b, Q, B)
             dh = 1e-5 * np.maximum(h, 1e-6)
             df = (self._fit_ratio_section(h + dh, Hp, b, Q, B)

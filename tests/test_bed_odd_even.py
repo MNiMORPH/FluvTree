@@ -200,11 +200,24 @@ def test_coupled_jacobian_with_the_section_length_against_differences(rise):
     assert np.max(np.abs(J - Jn)) < 1e-4 * np.max(np.abs(Jn))
 
 
-def test_section_length_is_refused_with_two_flows():
+def test_section_length_with_two_flows_is_the_exact_length():
+    # two flows' rows are taken at sigma held, and the divided section's e is not their decay: there
+    # "section" is "exact" in every place the divided length enters, to the bit (before 2026-12-08 it
+    # was refused; a default must not raise). The light Y with the creek 1, 3 and 10 cm over its banks
+    # and 0.1 m under: both branches of the exact length and the false control of the section's
     net, s = T._beaver_y("two")
-    s._friction_fit, s._fit_length = 10.0 / 3.0, "section"
-    with pytest.raises(ValueError):
-        s._fit_ratio(s.h, np.maximum(s.z_f - s.z_t, 0.0), s.b, s._Qn, s._Bn)
+    s._friction_fit = 10.0 / 3.0
+    Hp = np.maximum(s.z_f - s.z_t, 0.0)
+    out = {}
+    for y in (-0.1, 0.01, 0.03, 0.1):
+        h = Hp + y
+        for length in ("exact", "section"):
+            s._fit_length = length
+            out[length, y] = s._fit_ratio(h, Hp, s.b, s._Qn, s._Bn)
+    for y in (-0.1, 0.01, 0.03, 0.1):
+        assert all(np.array_equal(a, c) for a, c in zip(out["exact", y], out["section", y]))
+    with pytest.raises(ValueError):                  # the divided section's own length is not taken
+        s._fit_ratio_section(Hp + 0.01, Hp, s.b, s._Qn, s._Bn)
 
 
 # ---------------------------------------------------------------------------------------------------
