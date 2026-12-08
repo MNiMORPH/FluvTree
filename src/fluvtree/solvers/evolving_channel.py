@@ -5750,7 +5750,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         channel to fill (from the rate at which its banks fell over the part
         before) where that is sooner, doubled
         after a part that went through; the length in use is kept for the next
-        step. Between parts, channels are erased and formed:
+        step. With the relief floor (``_floor_on``) every cell with no channel or
+        with banks below s is put at the floor at the start of each part, and
+        none is erased or formed; without it, between parts, channels are erased
+        and formed:
 
         - erased, where the channel carries no more bed material per unit width
           than its floodplain does in the mean (chi below ``_chi_gone``: the point
@@ -5767,6 +5770,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
           raised by what is cut, which puts the floor back where the cutting
           began."""
         B = self._Bn
+        if self._floor_on():
+            # set after construction (private attributes) or not: the floor
+            # refuses what it is not written for here too, never quietly
+            self._check_floor(self.width, self.channel_blend, self.flow_parts,
+                              self._energy_floor)
         if self._closed is None:
             self._closed = (self.z_f - self.z_t) <= 0.0
         if self._cut is None:
