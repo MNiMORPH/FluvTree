@@ -1,0 +1,39 @@
+============================== tests/test_fixed_channel_flow.py::test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain 
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain ______
+
+    @pytest.mark.long
+    def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain():
+        s, x = C.solver(TWO_STEEP, DX_TWO)
+>       _floor_holds_in_both_ranges(s)
+
+tests/test_fixed_channel_flow.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = <fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x7f2a761ef830>
+
+    def _floor_holds_in_both_ranges(s):
+        s._friction_fit = FIT
+        H = s.z_f - s.z_t
+        depths = np.linspace(0.2, 1.0, 81)                       # m; the ranges: 0.15-0.45, 0.71-0.75
+        n_of = lambda: np.array([_stability_quantity(s, d / s.h)[0] for d in depths])
+        E_of = lambda d: s._section(np.full(s._n, d), H, s.b)["E"][0]
+        raw = n_of()
+        in_lower, in_upper = (depths > 0.15) & (depths < 0.44), (depths > 0.715) & (depths < 0.75)
+        assert raw[in_lower].max() < FLOOR and raw[in_upper].max() < FLOOR
+        plain = [E_of(d) for d in (0.5, 0.6, 0.7, 0.9)]
+        s._energy_floor = FLOOR
+>       assert n_of().min() > FLOOR - 1e-4
+E       assert np.float64(0.08906852351943281) > (0.1 - 0.0001)
+E        +  where np.float64(0.08906852351943281) = <built-in method min of numpy.ndarray object at 0x7f2a739b1590>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7f2a739b1590> = array([0.10000214, 0.09999699, 0.0999993 , 0.10000373, 0.09999994,\n       0.10000118, 0.09999993, 0.10000039, 0.100000...5920722, 0.96491265, 0.96967047,\n       0.97365742, 0.97701445, 0.97985437, 0.98226787, 0.98432814,\n       0.9860945 ]).min
+E        +      where array([0.10000214, 0.09999699, 0.0999993 , 0.10000373, 0.09999994,\n       0.10000118, 0.09999993, 0.10000039, 0.100000...5920722, 0.96491265, 0.96967047,\n       0.97365742, 0.97701445, 0.97985437, 0.98226787, 0.98432814,\n       0.9860945 ]) = <function _floor_holds_in_both_ranges.<locals>.<lambda> at 0x7f2a81a43740>()
+
+tests/test_fixed_channel_flow.py:228: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_fixed_channel_flow.py::test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain
+1 failed in 18.11s
+
+long (tier long): 40 passed, 1 failed, 0 skipped or expected to fail, in 178 s (83 files, 41 jobs, 8 workers)
+longest: 147 s test_depth_weight.py::test_the_light_y_evolves_three_years_from_normal_flow; 78 s test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]; 69 s test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[31-40]
