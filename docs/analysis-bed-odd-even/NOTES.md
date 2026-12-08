@@ -375,5 +375,5 @@ weights is ready for this regime.
 The cut with no part limit, all 15 cases (parts; max |one step - 200 steps|): exact Y 49,813 parts
 (797 s), 0.226; 8-node +0.1 m 15,726 parts (924 s), 0.073; two modal 5-node +0.3 m 2,067 parts, 0.148;
 section 5-node +0.3 m 187 parts, 0.089 (1 flip), 8-node +0.3 m 168 parts, 0.076 (1 flip). The
-cases that stopped at 100 parts finish, at 1.7 to 500 times the cost of 200 steps under "exact", with
+cases that stopped at 100 parts finish, under "exact" with thousands of parts (the 200-step reference takes 200), with
 flips left where the reference has them. It does not change round 3's verdict.
