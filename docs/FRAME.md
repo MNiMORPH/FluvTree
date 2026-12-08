@@ -11,6 +11,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   -> annotated tag < 1. NO GitHub release (no Zenodo DOI). Push, merge to main and tag each need AW's
   word in the message at the time. Then door 3 (docs/DESIGN-coupled-implicit-engine.md); its open
   questions come back then.
+  AUTHORIZED (AW, 2026-12-08, current message: "Order: do these and in that order. You have my full
+  permission." ... "4. Yes. You have my word."): (1) merge relief floor into feature/dynamic-width, then
+  the analysis notes (time scales, growing mode, junction mode); (2) both tiers; (3) FRAME, CHANGELOG,
+  door-3 handoff; (4) push feature/dynamic-width, PR, merge to main keeping history (no squash);
+  (5) bump to 0.1.0 and annotated tag v0.1.0. NO GitHub release. NO code review ("We need no code
+  review. The code is messy. But we need to close some steps to open others."). feature/part-error
+  stays on its branch. feature/bankfull-start: AW asked what it is (answered); out unless he says in.
   AW clarified: "this component" = the current flow / flow+morphodynamics solver work ("There is more
   to come, of course"). The goal of door 3: "I want the SRLP, GRLP, Stream Power, and Fixed Bedrock
   options to all be able to work together in a single solver, in any combination, to the point that I
