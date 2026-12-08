@@ -203,6 +203,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change).
 
 ### Fixed
+- `EvolvingChannelSolver`: the floodplain's own Froude number with relief
+  takes the standard hydraulic depth, wetted area over wetted top width (the
+  wetted bands' mean depth), not the mean depth over the whole floodplain,
+  with which it grew without bound at the onset of overbank flow (5.3 at
+  1e-6 m over the bank top of a sand junction case, against 0.011 flat; now
+  0.012) and called every node just over bankfull supercritical. It feeds the
+  "supercritical" warning and output fields alone; flat floodplains are
+  unchanged to the bit (`docs/analysis-relief-floor/NOTES.md`, P9).
 - `DiffusionSolver.evolve` raises `NonFiniteBedError` when a step leaves the bed
   NaN or infinite, and writes nothing to the network; before, the bed was written
   as NaN with only a convergence warning. Met with gravel in `width_mode="valley"`
