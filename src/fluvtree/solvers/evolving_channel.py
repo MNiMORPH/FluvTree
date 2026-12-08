@@ -83,6 +83,17 @@ cell to cell changes nothing at any face and the solve has nothing to hold it by
 and as the friction slope of its upstream center alone, which is one-sided and
 costs accuracy. docs/analysis-face-sections/.)
 
+With a fitted friction weight (``solve_flow(friction_fit=...)``, ``_friction_fit``)
+the mean is weighted towards the upper node by psi of the reach's length over
+its decay length. That length is, by default, the decay length of the divided
+section's own energy row, e / s with e = dE/dh and s = -dS/dh
+(``_fit_length = "section"``; AW, 2026-12-08: "It sounds like 'section' is the
+more physical answer. Switch to using it."): in bank the channel's linearized
+backwater length ("exact" before it), over the banks the section's own, which
+goes to zero, and psi to 1, where e falls to zero and below just over the bank top
+of a wide floodplain. With two flows the length is "exact"
+(docs/analysis-section-default/NOTES.md).
+
 **The channel width is a state** (docs/DESIGN-evolving-channel.md, Sect. 6, after
 OTTAR). It widens where the stress on the banks exceeds their threshold and narrows
 by the bed load delivered to the banks,
@@ -530,8 +541,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     friction_fit : float, optional
         ``kappa`` of the fitted friction weight (10 / 3: Manning's friction in
         a wide channel): the weight of the upper node's friction slope in each
-        reach follows the reach's length over the backwater length, which
-        keeps cells longer than the backwater accurate. Default: the mean of
+        reach follows the reach's length over the decay length of the
+        section's energy row (``_fit_length = "section"``), which keeps cells
+        longer than the backwater accurate. Default: the mean of
         the two friction slopes.
     resume : bool, optional
         ``False`` (default): the channel is set up on the network's valley floor
@@ -5282,8 +5294,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         friction_fit : float or None
             kappa of the fitted friction weight: the weight of the upper
             node's friction slope in each reach follows the reach's length
-            over the backwater length h / (kappa S), which keeps cells longer
-            than the backwater accurate. 10 / 3: Manning's friction in a wide
+            over the decay length of the section's energy row (``_fit_length
+            = "section"``; with two flows the channel's linearized backwater
+            length, "exact"), which keeps cells longer than the backwater
+            accurate. 10 / 3: Manning's friction in a wide
             channel. None: the mean of the two friction slopes.
         store : bool
             Write the result to the network: the depth ``h`` (the state),
