@@ -4034,13 +4034,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             S = np.where(on, (Q / Kts) ** 2, 0.0)
         return E, S, on
 
-    # The section length's arithmetic made faster without changing it
-    # (docs/analysis-section-speed/NOTES.md): the depths of the secants taken
-    # in one call of the section, stacked on a first axis (``_section_e_s``,
-    # ``_fit_ratio``); the section's E and S from the geometry without its
-    # derivatives (``_geometry_two(..., derivatives=False)``). The same
-    # arithmetic on each element, so bit-identical to the reference, which
-    # False keeps (tests/test_section_speed.py).
+    # The section length's arithmetic, and the floor's, made faster without
+    # changing it (docs/analysis-section-speed/NOTES.md): the depths of the
+    # secants taken in one call of the section, stacked on a first axis
+    # (``_section_e_s``, ``_fit_ratio``, ``_floor_parts``); the section's E and
+    # S from the geometry without its derivatives (``_geometry_two(...,
+    # derivatives=False)``); the floor's corners halved until a halving moves
+    # no bound (``_floor_kink_section``); its quadratures taken where the floor
+    # acts alone (``_floor_table``, ``_floor_drop_from_above``); and the
+    # initial channel's search over widths without the floor, which it does
+    # not read (``_section(..., floor=False)``). The same arithmetic on each
+    # element, so bit-identical to the reference, which False keeps
+    # (tests/test_section_speed.py).
     _section_fast = True
 
     def _section_e_s(self, h, Hp, b, Q, B):
