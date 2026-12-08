@@ -1,0 +1,11 @@
+==============================================================================
+broken: the face's transport law x(1 + 1e-4) in the solve
+   test: tests/test_gravel_width_modes.py::test_capped_gravel_at_the_predicted_slopes_stays_there_and_switches_regime_at_the_walls
+   test: tests/test_gravel_width_modes.py::test_valley_gravel_at_the_predicted_slopes_is_wall_bound_and_stays_there
+   as it stands:  exit 0  (2 passed in 0.07s)
+   broken:        exit 1  (2 failed, 1 warning in 2.13s
+      why: assert False)
+   BITES
+   restored:      exit 0  (2 passed in 0.03s)
+==============================================================================
+ALL BITE
