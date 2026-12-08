@@ -44,7 +44,22 @@ from fluvtree.solvers.evolving_channel import EvolvingChannelSolver as ECS  # no
 import bench                                                   # noqa: E402
 
 YR = 3.15576e7
-SNAP_MAX = 40
+SNAP_MAX = int(os.environ.get("NL_SNAP", "40"))
+# a trial stopping rule (replay.py "stall5"): stop when max |res| has fallen by
+# less than 10 % over the last NL_STALL iterations; 0: off (the solver's own rule)
+STALL = int(os.environ.get("NL_STALL", "0"))
+# a trial line search: "max" the solver's own (max |res| must fall), "l2" (the
+# 2-norm must fall), "nm" (non-monotone: max |res| below the largest of the last
+# five accepted)
+MERIT = os.environ.get("NL_MERIT", "max")
+
+
+def _better(res2, norm, hist, res_now):
+    if MERIT == "l2":
+        return np.linalg.norm(res2) < np.linalg.norm(res_now)
+    if MERIT == "nm":
+        return np.max(np.abs(res2)) < max(hist[-5:])
+    return np.max(np.abs(res2)) < norm
 E_STEPS = 12
 LOG, SNAPS = [], []
 _orig_newton = ECS._newton
@@ -139,7 +154,7 @@ def logging_newton(self, dt, tol, max_iter):
                     trials.append(("none", damp, np.nan))
                 elif not np.all(np.isfinite(res2)):
                     trials.append(("nonfin", damp, np.nan))
-                elif np.max(np.abs(res2)) < norm:
+                elif _better(res2, norm, rec["norms"], res):
                     trials.append(("ok", damp, float(np.max(np.abs(res2)))))
                     improved = True
                     break
@@ -180,6 +195,10 @@ def logging_newton(self, dt, tol, max_iter):
         self._F_accepted = self._last_F.copy()
         self._last_net_ok = self._last_net.copy()
         self.last_iterations = k + 1
+        if STALL and len(rec["norms"]) > STALL and norm >= tol \
+                and norm > 0.9 * rec["norms"][-1 - STALL]:
+            end = "stall"
+            break
     else:
         end = "converged" if norm < tol else "max_iter"
     if norm < tol:
