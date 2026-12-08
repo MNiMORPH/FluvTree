@@ -103,6 +103,7 @@ def test_the_reference_does_not_hang_on_its_spacing():
     assert max(float(REF["refine_" + name]) for name in C.CASES) < 3e-3
 
 
+@pytest.mark.long
 def test_without_the_two_options_a_third_of_the_cases_are_lost():
     # the suite bites: under the solver's defaults, on 100-m nodes, the flow
     # solve reaches one answer within the tolerances in 20 of the 36 cases
