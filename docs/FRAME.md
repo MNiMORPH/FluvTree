@@ -2,6 +2,16 @@
 
 The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and in git.
 
+- PLAN AFTER THE STEP-LENGTH WORK (AW, 2026-12-08): "After we complete this component of the work, I
+  think that we should merge our current work into the main branch. once this is all merged, I believe
+  that we should tag a version number less than 1. We need not and should not make a release. Then we
+  will follow your door 3 to create the single Jacobian." Order: finish step length -> precision work
+  on what is adopted (relief floor, part error) and merge into feature/dynamic-width -> push, PR and
+  review -> merge to main -> version bump (pyproject, CITATION.cff, CHANGELOG; now 0.0.1.dev0, no tags)
+  -> annotated tag < 1. NO GitHub release (no Zenodo DOI). Push, merge to main and tag each need AW's
+  word in the message at the time. Then door 3 (docs/DESIGN-coupled-implicit-engine.md); its open
+  questions come back then.
+
 - WORK QUEUE (AW, 2026-12-08: "Save this whole list. I will be back in 8 hours. Continue working on items
   through it."). In order; merge each only with both tiers passing (8 workers); no push, no merge to main.
   1. Switch to "section" (agent abad0e76a5f72ece8, ~/models/FluvTree-section-default): check its account of
