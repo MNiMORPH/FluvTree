@@ -60,6 +60,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  EXCHANGE COST OUT (AW: "Try your idea ... full drag along the integrated route ... Lateral motion
+  always costs energy without gaining any ... a more generalizable way ... so we don't need special
+  cases"): agent ac36be086eaeefdb4, ~/models/FluvTree-exchange-cost, branch feature/exchange-cost from
+  493d785; notes docs/analysis-exchange-cost/NOTES.md. Strictly dissipative exchange in every two-flow
+  reach (momentum of crossing water, lateral-route friction; interface shear optional), and a general
+  form that may retire the head split condition, outlet channel-only row and junction special rows.
   MERGED 2026-12-08: wall caps folded onto the width rule (both solvers; NonFiniteBedError); floor
   re-derived for the corrected length, which IS NOW THE DEFAULT (`_fit_length = "exact"`; one line to
   revert). Suite 1057 passed. Trade-off (agent's 36 cases, floor 0.1, fit 10/3): all converge under
