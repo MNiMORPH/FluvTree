@@ -132,6 +132,18 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      even shape s is the half-amplitude (ground over bank top +- s); s = 0.1 m -> floor 0.1 m, width
      floor 2 m. Changing the default re-pins tests and goldens: do it in the relief floor's precision
      work before the merge.
+     DEFAULTS BUILT (feature/relief-floor to 8de89fa): 0.1 m relief and the floor on by default, both
+     tiers pass (1192, 43). CORRECTION to "K 1-64, 4 mm" above: that was each run's end distance from
+     K 256; against each other they end within 17 mm and differ by up to 0.49 m on the way (relief-floor
+     NOTES P2). STALL FOUND: the 0.1 m default stalls on small rivers (Beaver-scale reach, H 0.43 m).
+     Cause (NOTES P8): the centered ("even") shape puts half the floodplain below the bank top, wet at
+     bankfull, carrying 55% of the water; the start is 6.82 m wide against 15.04 m flat and a false
+     control sits just below the bank top. Ground above the bank top (monkeypatch _bands(x - s)) runs:
+     b 15.0377, two 1-yr steps done, floor on and off.
+     AW's DECISION (2026-12-08): "Ground above bank top makes sense. Keep the channel min seed. And keep
+     the floodplain elevation variability." Ground over [bank top, bank top + 2s], s = 0.1 m, floor kept.
+     Being built on feature/relief-floor (NOTES P9); phase 1 = decisive runs (Beaver, gravel confluence
+     with fit, case E), then tiers and re-pins, then the merge order resumes.
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
