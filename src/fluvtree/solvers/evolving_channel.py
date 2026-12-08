@@ -201,12 +201,20 @@ def _gauss_split(fric, lo, span, kink=None):
     arrays of one shape whose last axis is the nodes; split in two at the
     depth ``kink`` of each node (an array of nodes) where it lies inside, so
     that a corner of the integrand there is not integrated across (None: one
-    interval, the arithmetic as it was). The points of both parts are taken
-    in one call of ``fric``."""
+    interval, the arithmetic as it was). ``kink`` a list of such arrays:
+    split at each of them that lies inside (several corners of a node; zero
+    where there is none). The points of all parts are taken in one call of
+    ``fric``."""
     xg, wg = _GAUSS_16
     shape = (-1,) + (1,) * np.ndim(lo)
     if kink is None:
         parts = [(lo, span)]
+    elif isinstance(kink, list):           # several corners: each outside its interval
+        end = lo + span                    # (or zero) gives a part of no length
+        cuts = np.sort(np.stack([np.clip(np.broadcast_to(k, np.shape(lo)), lo, end)
+                                 for k in kink]), axis=0)
+        bounds = [lo] + list(cuts) + [end]
+        parts = [(a, c - a) for a, c in zip(bounds[:-1], bounds[1:])]
     else:                                  # (where the corner is outside: as one interval)
         inside = (kink > lo) & (kink < lo + span)
         m = np.where(inside, kink, lo + span)
@@ -1592,7 +1600,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # every depth of the scan, every range of the bisection and every
         # point of the quadrature is taken in one call of the hydraulics
         # (arrays of (depths, nodes)); the sums keep the order of the points
-        grid = hc[None, :] * self._floor_scan()[:, None]
+        grid = self._floor_grid(hc, Hp)
         n_grid = n_of(grid)
         below = n_grid < 0.0
         change = below[:-1] != below[1:]
@@ -1657,9 +1665,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the quadratures of the floor are split there (:func:`_gauss_split`). In
         bank it is the critical depth of the channel; where that is above the
         banks, by 60 halvings between the bank height and it. Zero where there
-        is no discharge. None otherwise."""
+        is no discharge. None otherwise.
+
+        With ``_fit_length = "section"`` (:meth:`_fit_section`): a list of
+        arrays of nodes, the depths at which the section's e (as
+        :meth:`_fit_ratio_section` forms it) is zero, where X turns from zero
+        (psi = 1) to positive: critical depth in bank, and over the banks of a
+        wide floodplain the two ends of its false control, which can lie
+        within a few millimeters of the bank top; zero where there are fewer.
+        Found as sign changes of e on the floor's scan (:meth:`_floor_grid`),
+        then by 60 halvings."""
         if self._friction_fit is None or not self._fit_exact():
             return None
+        if self._fit_section():
+            return self._floor_kink_section(Hp, b, Q, B)
         Q = np.asarray(Q, float)
         on = Q > 0
         hc = np.where(on, (np.where(on, Q, 1.0) ** 2 / (self.g * b * b)) ** (1.0 / 3.0), 0.0)
@@ -1679,6 +1698,46 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             sup = fr2(mid) >= 1.0
             lo, hi = np.where(sup, mid, lo), np.where(sup, hi, mid)
         return np.where(over, 0.5 * (lo + hi), hc)
+
+    def _floor_kink_section(self, Hp, b, Q, B):
+        """The corners of :meth:`_floor_kink` with ``_fit_length = "section"``."""
+        Q = np.asarray(Q, float)
+        on = Q > 0
+        hc = np.where(on, (np.where(on, Q, 1.0) ** 2 / (self.g * b * b)) ** (1.0 / 3.0), 1.0)
+        e_of = lambda hh: self._section_e_s(hh, Hp, b, Q, B)[0]
+        grid = self._floor_grid(hc, Hp)
+        pos = e_of(grid) > 0.0
+        change = pos[:-1] != pos[1:]
+        rank = np.cumsum(change, axis=0)
+        cols = np.arange(np.size(Hp))
+        out = []
+        for r in range(1, int(rank.max()) + 1 if change.any() else 1):
+            at = change & (rank == r)
+            has = at.any(axis=0)
+            j = np.argmax(at, axis=0)
+            lo, hi = grid[j, cols], grid[j + 1, cols]
+            p_lo = pos[j, cols]
+            for _ in range(60):
+                mid = 0.5 * (lo + hi)
+                same = (e_of(mid) > 0.0) == p_lo
+                lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+            out.append(np.where(has, 0.5 * (lo + hi), 0.0))
+        return out
+
+    def _floor_grid(self, hc, Hp):
+        """The depths (scan, nodes) on which the floor's ranges and corners
+        are sought: ``hc`` times :meth:`_floor_scan`; with ``_fit_length =
+        "section"`` (:meth:`_fit_section`) and a fitted weight, 61 more over
+        each bank top, Hp (1 + 10**k) for k from -6 to 0, sorted in: there e
+        falls from its value at the bank top as the floodplain's depth to the
+        2/3 and can be under zero over a few millimeters, between two depths of
+        the coarser scan (docs/analysis-section-default/NOTES.md)."""
+        grid = hc[None, :] * self._floor_scan()[:, None]
+        if self._friction_fit is None or not self._fit_section():
+            return grid
+        over = Hp[None, :] * (1.0 + np.logspace(-6.0, 0.0, 61))[:, None]
+        over = np.where(Hp[None, :] > 0, over, grid[:1])
+        return np.sort(np.concatenate([grid, over]), axis=0)
 
     def _floor_drop(self, h, E, Hp, b, mu):
         """The floor's offset D at the depths ``h``, where the specific energy

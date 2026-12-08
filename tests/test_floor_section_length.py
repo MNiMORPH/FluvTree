@@ -1,0 +1,57 @@
+"""
+The stability floor with ``_fit_length = "section"`` (docs/analysis-section-default/NOTES.md).
+
+With kappa = 10/3 the section's length is e / s wherever e > 0, so n = (r/2) coth(r / (2e)) there and
+n = e + r/2 where e <= 0 (psi = 1), as with "exact" in bank; the corner of n is at e = 0 of the divided
+section, which over a wide floodplain lies at both ends of its false control, just over the bank top.
+What each test reads is where the mechanism acts:
+- the floor's corners: e of the section at each is zero (the identity that defines them);
+- the floored n itself over the upper range (the quantity the floor acts on), which the quadrature
+  split at those corners holds at mu; split at critical depth alone it falls to 0.078 (0.089 on the
+  61 depths read).
+Size: TWO_STEEP (Froude 1.3 in bank, banks 1.5 critical depths, valley 2000 m) on 5-m nodes, 20 nodes
+(the short reach of test_fixed_channel_flow), n read at the head node: the one section at hand whose
+upper range holds both corners.
+"""
+
+import numpy as np
+
+import mixed_regime_cases as C
+import test_fixed_channel_flow as F
+
+
+def _solver(monkeypatch):
+    monkeypatch.setattr(C, "LENGTH", 100.0)
+    s, x = C.solver(F.TWO_STEEP, F.DX_TWO)
+    s._friction_fit, s._fit_length = F.FIT, "section"
+    return s
+
+
+def test_the_floors_corners_are_where_the_sections_e_is_zero(monkeypatch):
+    s = _solver(monkeypatch)
+    Hp = np.maximum(s.z_f - s.z_t, 0.0)
+    kinks = s._floor_kink(Hp, s.b, s._Qn, s._Bn)
+    k = np.array([kk[0] for kk in kinks])
+    H = Hp[0]
+    # critical depth in bank, both ends of the false control over the banks (0.7109, 0.7474 m)
+    assert k.size == 3 and k[0] < H < k[1] < k[2] < H + 0.05
+    one = lambda v: np.full(k.size, v)
+    e = s._section_e_s(k, one(H), one(s.b[0]), one(s._Qn[0]), one(s._Bn[0]))[0]
+    assert np.max(np.abs(e)) < 1e-6
+    # and a sign change at each
+    e_lo = s._section_e_s(k - 1e-5, one(H), one(s.b[0]), one(s._Qn[0]), one(s._Bn[0]))[0]
+    e_hi = s._section_e_s(k + 1e-5, one(H), one(s.b[0]), one(s._Qn[0]), one(s._Bn[0]))[0]
+    assert np.all(e_lo * e_hi < 0)
+
+
+def test_the_floor_holds_over_the_false_control(monkeypatch):
+    # the upper range 0.7086-0.7534 m; without the split at e = 0 the floored n falls to 0.0783 at
+    # 0.7097 m (docs/analysis-section-default/n_floor_before.out)
+    s = _solver(monkeypatch)
+    depths = np.linspace(0.700, 0.760, 61)
+    raw = np.array([F._stability_quantity(s, d / s.h)[0] for d in depths])
+    assert raw.min() < 0.0                                  # the range is there
+    s._energy_floor = F.FLOOR
+    n = np.array([F._stability_quantity(s, d / s.h)[0] for d in depths])
+    assert n.min() > F.FLOOR - 1e-4
+
