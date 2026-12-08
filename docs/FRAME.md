@@ -60,6 +60,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  LITERATURE IN (both committed): no code solves bed and flow in one implicit system, so none meets this
+  pattern head-on; they sidestep with explicit bed steps, upwind faces and a cap on bed change per step
+  (Delft3D 0.1 m; HEC-6 1 ft or 10 % of depth); HEC-RAS finds multiple energy minima over wide flat
+  overbanks and only warns; Courlis uses psi = 1; MASCARET Debord ramp. My controls
+  (controls_psi1_debord.out): psi = 1 and Debord do NOT cure (flips at 200 steps); section only smooth
+  one (0 flips at 200, 1 at one step). Decision for AW stands: "section" as divided default after 3 fixes.
   LITERATURE AGENTS OUT (AW: read HEC-RAS and other manuals/code on the leapfrog pattern): Opus
   a77f72582fdd900ce (HEC-RAS, HEC-6, MASCARET/Courlis), Sonnet ae11947b597ae2b57 (Delft3D source, BASEMENT,
   TELEMAC, 1D morphodynamic numerics papers); output docs/analysis-bed-odd-even/literature/ (uncommitted
