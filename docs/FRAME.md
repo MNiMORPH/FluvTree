@@ -57,6 +57,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      6.5 m; C 0.93 m vs 0.025 m); NOT to adopt as is. E has no reference: births move up the
      tributary by alternate nodes and their order changes with part length; 5-yr steps form
      channels 10-35 yr late.
+     RELIEF FLOOR (AW, 2026-12-08: the vertical scale of small-scale topography is the floodplain
+     relief s; a channel cannot fill below it; width b_r unknown, let trials measure it; Case E's
+     river): OUT to an agent, ~/models/FluvTree-relief-floor, feature/relief-floor. Floor on bank
+     height and width held smoothly in the Newton solve, private, off; s = 0 bit-identical. Trials:
+     E 3-cell check, then E over s 0.02/0.05/0.1 m, b_r 244 s/100 m/1 km/5 km, K 1-256.
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
