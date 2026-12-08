@@ -1,0 +1,5 @@
+single__face_rulecenters: n = 31; rate of the state itself [per yr]: max |dz_t/dt| 0 m (node 0), |dz_f/dt| 0 m, |db/dt| 0 m
+single__face_rulecenters: D in 7 s, worst residual 5.8e-13; 32 of 93 with Re > 0 (32 > 0.5/yr); largest: 8.747+11.74i, 8.747-11.74i, 8.676+11.65i, 8.676-11.65i, 8.556-11.48i, 8.556+11.48i
+single__face_rulecenters: thalweg block alone (width, floodplain frozen): 30 Re > 0, top 54.06+13.2i; A_tt diagonal at node 15: 52.25 /yr
+single__face_rulecenters: leading vector: |z_t| 0.0105, |z_f| 9.89e-06, |b| 2.45 (norms, b scaled to 1 at max); b largest at nodes [0, 1, 2, 3, 4, 5, 6, 7]
+single__face_rulecenters: H at those nodes [4.928 4.928 4.928 4.928 4.928 4.928 4.928 4.928]; b [1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5]
