@@ -1,4 +1,4 @@
-STATUS: COMPLETE (question answered; open items at the end)
+STATUS: COMPLETE (question answered; follow-up on K = 64's path at the end)
 
 # Is there a growing mode that only short parts let grow? (analysis/growing-mode)
 
@@ -83,3 +83,20 @@ mu = -3.07 per part (real, sign-flipping), on the width of node 30 with odd-even
 on 21-25; it is not BE of any eigenvalue of A (that would need a real lambda ~ 17/yr; A
 has none), so it is a property of the long-part scheme itself, measured at a state on
 K = 256's path, not yet at a state on K = 64's own path.
+
+## Follow-up (coordinator): the K = 64 map on K = 64's own path
+`python lin.py K64_1`, `python lin.py K64_4` (out/lin_K64_*_output.txt), then
+`python mu64.py K64_1|K64_4` (out/mu64_output.txt).
+- K64_1 (t = 0.078 yr, after K = 64's first 5-yr call; H min 0.3744 at node 61): D at
+  dt = 5/64 yr has 1 eigenvalue with |mu| > 1.001: mu = -2.6707 (real), then 1.0008. Its
+  vector: b at node 30 = 1 (H 4.75 m), tails alternating on trib0 22-26 (-0.367, 0.252,
+  -0.247, 0.231, -0.217); z_t 0.00288 m per m of b at node 30; z_f ~ 7.6e-7. The same
+  mode as at K256_4 (-3.0717), present on K = 64's own path.
+- K64_4 (t = 0.3125 yr; H min 0.509 at node 61): no real mu < -1. 13 eigenvalues with
+  |mu| > 1.001; largest 1.1876 (real, positive), then 1.0807, 1.0372. The 1.1876 vector:
+  b at node 60 = 1 (stripped tributary, one node above its junction, H 2.91 m), z_t
+  -0.00291; small elsewhere (b 61: 0.112, 59: 0.0766).
+- Same maps at the short dt agree with the K256 states: A's leading |mu| at 1e-3 yr
+  1.00622 (K64_1), 1.00625 (K64_4); the K256-part map |mu| 1.17392 (K64_1), 1.17353 (K64_4).
+So the -3 mode exists on K = 64's path at 0.078 yr and is gone by 0.3125 yr, replaced by
+a real, non-oscillating growth of 1.19 per K = 64 part at the stripped junction node.
