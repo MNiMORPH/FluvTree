@@ -8,10 +8,11 @@ What each test reads is where the mechanism acts:
 - the floor's corners: e of the section at each is zero (the identity that defines them);
 - the floored n itself over the upper range (the quantity the floor acts on), which the quadrature
   split at those corners holds at mu; split at critical depth alone it falls to 0.078 (0.089 on the
-  61 depths read).
+  61 depths read); and over a range narrower than the floor's scan, found through the least n over
+  the banks.
 Size: TWO_STEEP (Froude 1.3 in bank, banks 1.5 critical depths, valley 2000 m) on 5-m nodes, 20 nodes
 (the short reach of test_fixed_channel_flow), n read at the head node: the one section at hand whose
-upper range holds both corners.
+upper range holds both corners; on 20-m nodes (20 nodes) its upper range is 2.7 mm wide.
 """
 
 import numpy as np
@@ -55,3 +56,18 @@ def test_the_floor_holds_over_the_false_control(monkeypatch):
     n = np.array([F._stability_quantity(s, d / s.h)[0] for d in depths])
     assert n.min() > F.FLOOR - 1e-4
 
+
+def test_the_floor_finds_a_range_narrower_than_its_scan(monkeypatch):
+    # TWO_STEEP's section on 20-m nodes: n < mu over 0.7244-0.7272 m alone (2.7 mm, 2.4 cm over the
+    # banks), between two depths of the scan; found through the least n over the banks (golden
+    # section). With the scan alone the floor finds no range there and n stays at 0.0989
+    # (docs/analysis-section-default/bite.out, "least"). 20 nodes, read at the head node.
+    monkeypatch.setattr(C, "LENGTH", 400.0)
+    s, x = C.solver(F.TWO_STEEP, 20.0)
+    s._friction_fit, s._fit_length = F.FIT, "section"
+    depths = np.linspace(0.722, 0.730, 41)
+    raw = np.array([F._stability_quantity(s, d / s.h)[0] for d in depths])
+    assert 0.098 < raw.min() < F.FLOOR - 1e-3                # the range is there, and shallow
+    s._energy_floor = F.FLOOR
+    n = np.array([F._stability_quantity(s, d / s.h)[0] for d in depths])
+    assert n.min() > F.FLOOR - 1e-4
