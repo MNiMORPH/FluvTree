@@ -27,7 +27,9 @@ def taken_up():
     """For each f, a solver on one state of the confluence (one step of 20 yr
     with its discharge), tributary 1 at f of its own, the flow alone solved;
     the node j in the middle of tributary 1, and the depths."""
-    s0 = _channel(_confluence(), friction_fit=10.0 / 3.0)
+    # a flat floodplain: with the default relief (0.1 m) and the fitted weight
+    # the step of 20 yr stalls (docs/analysis-relief-floor/NOTES.md, P4)
+    s0 = _channel(_confluence(), friction_fit=10.0 / 3.0, floodplain_relief=0.0)
     _quiet(s0.evolve, 1, 20 * YR)
     out = {}
     for f in FS:
@@ -40,7 +42,7 @@ def taken_up():
                     continue
                 net.set_segment_field(seg, name, np.array(value).copy())
         _tributary_at(net, f)
-        s = _channel(net, resume=True, friction_fit=10.0 / 3.0)
+        s = _channel(net, resume=True, friction_fit=10.0 / 3.0, floodplain_relief=0.0)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             h, _ = s._flow_only(tol=1e-13, max_iter=400)

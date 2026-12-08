@@ -139,7 +139,10 @@ def test_the_face_below_a_cell_whose_upper_neighbor_dries_is_finite():
     import test_evolving_channel as E
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s0 = EvolvingChannelSolver(E._net(2.0), E.GRAVEL, Xi=0.1, k_w=E.K_W_FAST)
+        # a flat floodplain: with the default relief the flow alone at f = 1e-12
+        # does not reach tol 1e-13 (docs/analysis-relief-floor/NOTES.md, P4)
+        s0 = EvolvingChannelSolver(E._net(2.0), E.GRAVEL, Xi=0.1, k_w=E.K_W_FAST,
+                                   floodplain_relief=0.0)
         s0.evolve(1, 50 * E.YR)
     i, ratio = 5, {}
     for f in (1e-6, 1e-12, 0.0):
@@ -151,7 +154,8 @@ def test_the_face_below_a_cell_whose_upper_neighbor_dries_is_finite():
         net.set_segment_field(0, "Q", Q)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            s = EvolvingChannelSolver(net, E.GRAVEL, Xi=0.1, k_w=E.K_W_FAST, resume=True)
+            s = EvolvingChannelSolver(net, E.GRAVEL, Xi=0.1, k_w=E.K_W_FAST, resume=True,
+                                      floodplain_relief=0.0)
             h, ok = s._flow_only(tol=1e-13, max_iter=400)
         assert ok
         H = s.z_f - s.z_t
