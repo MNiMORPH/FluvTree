@@ -115,6 +115,19 @@ def test_section_length_is_exact_in_bank():
     assert np.max(np.abs(f_section - f_exact)) < 1e-6 * np.max(f_exact)
 
 
+def test_section_length_in_the_scaled_form_is_the_plain_forms():
+    # the scaled section's conveyances give the same e and s: X / h to the round-off of its secants
+    # over a millionth of the depth (measured 3.3e-11 at most, here from 0.3 m under to 1 m over the
+    # bank top); before 2026-12-08 the scaled form was refused
+    s, H, b, Q, B = _creek()
+    args = _at(s, [-0.3, -0.05, -0.001, 0.0005, 0.003, 0.01, 0.02, 0.05, 0.2, 1.0], H, b, Q, B)
+    s._fit_length = "section"
+    f_plain = s._fit_ratio(*args)[0]
+    s.hydraulics_form = "scaled"
+    f_scaled = s._fit_ratio(*args)[0]
+    assert np.max(np.abs(f_scaled - f_plain)) < 1e-9 and np.ptp(f_plain) > 0.5
+
+
 def test_section_length_is_the_energy_rows_own_decay_length_over_the_banks():
     # the identity X s / ((10/3) S) = max(e, 0), e and s of the solver's own energy and friction
     # slope; e falls below zero at 1 cm over the banks (the false control), where X = 0

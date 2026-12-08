@@ -3815,7 +3815,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # which falls to zero and below just over the bank top of a wide flat
     # floodplain (the false control), where the weight then goes to 1 and the
     # step stops passing departures of the depth node to node turned over.
-    # Written for the divided channel in the plain form.
+    # Written for the divided channel, in the plain and the scaled forms.
     _fit_length = "exact"
 
     def _fit_exact(self):
@@ -3833,10 +3833,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         S over h +- 1e-6 h: dE/dh just over the bank top falls as the floodplain's
         depth to the 2/3 (its slope there is without bound), and the secant
         holds that onset to a millionth of the depth (docs/analysis-bed-odd-even:
-        with the exact derivative a bankfull start does not converge)."""
-        if self.hydraulics_form != "plain" or self.flow_parts != "divided":
+        with the exact derivative a bankfull start does not converge). In the
+        scaled form (``hydraulics_form="scaled"``) the same, from the scaled
+        section's conveyances (:meth:`_geometry_two`): it agrees with the
+        plain form to round-off."""
+        if self.flow_parts != "divided":
             raise ValueError('_fit_length = "section" is written for the divided channel '
-                             '(flow_parts="divided") in the plain form (hydraulics_form="plain")')
+                             '(flow_parts="divided")')
         h = np.asarray(h, float)
         Q = np.asarray(Q, float)
 
