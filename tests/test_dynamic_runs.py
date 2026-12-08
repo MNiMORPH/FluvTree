@@ -101,6 +101,7 @@ def _filling_river():
     return EvolvingChannelSolver(network(Qs), c, Xi=0.01, k_w=k_w), Qs
 
 
+@pytest.mark.long
 def test_a_filling_river_runs_on_through_the_loss_of_its_head_channel():
     """Twelve steps of a year. The doubled supply fills the head channel within
     weeks, and the filling moves down the reach. Expected: the head channel is
@@ -193,6 +194,7 @@ def _sand_river(factor):
     return EvolvingChannelSolver(network(Qs), r["c"], Xi=0.1, k_w=k_w)
 
 
+@pytest.mark.long
 def test_the_sand_river_takes_a_doubled_supply_a_step_at_a_time():
     """Forty steps of a year. Expected: every step in one part, with no warning;
     every cell keeps its channel; the budget of bed material closes; and (a
@@ -210,6 +212,7 @@ def test_the_sand_river_takes_a_doubled_supply_a_step_at_a_time():
     assert _valley_mean(s)[0] - m0[0] == pytest.approx(5.3827, rel=0.01)
 
 
+@pytest.mark.long
 def test_a_sand_channel_that_widens_to_its_valley_becomes_the_valley_floor():
     """Five times the supply, twelve steps of 5 yr: the head channel widens until
     it is as wide as its valley (AW, 2026-11-29: "it becomes the floodplain with
@@ -233,6 +236,32 @@ def test_a_sand_channel_that_widens_to_its_valley_becomes_the_valley_floor():
     assert s.stored_volume() - v0 == pytest.approx(budget[0], rel=1e-6)
 
 
+def test_a_cell_with_no_channel_is_one_layer_whatever_width_it_carries_unit():
+    """Unit-like form of the next test, which is in the long tier: the head cell
+    of the filling river's initial state is made one with no channel by hand, as
+    the solver erases one (thalweg and floodplain at their mean over the valley,
+    the water surface kept), in place of the two years of filling that erase it
+    there. The same residuals and the same tolerances."""
+    s, _ = _filling_river()
+    gone = np.arange(s._n) == 0
+    mean, surface = _valley_mean(s), s.z_t + s.h
+    s.z_t, s.z_f = np.where(gone, mean, s.z_t), np.where(gone, mean, s.z_f)
+    s.h = np.where(gone, surface - mean, s.h)
+    s._closed = gone.copy()
+    s._closed_fixed = s._closed.copy()
+    kept = s.b.copy()
+    out = []
+    for label in (5.0, kept[0], 0.98 * s._Bn[0]):
+        b = kept.copy()
+        b[0] = label
+        s.b = b
+        out.append(s._reduced(s.z_t, s.z_f, s.h, b.copy(), (s.z_t, s.z_f, b), 0.5 * YR, False)[0])
+    assert np.max(np.abs(out[1])) > 1e-6                          # a residual worth comparing
+    np.testing.assert_allclose(out[0], out[1], rtol=0, atol=1e-13)
+    np.testing.assert_allclose(out[2], out[1], rtol=0, atol=1e-13)
+
+
+@pytest.mark.long
 def test_a_cell_with_no_channel_is_one_layer_whatever_width_it_carries():
     """AW, 2026-11-30: a channel that has filled and a channel that has grown to
     the width of its valley both leave one layer, "and either way, it should
