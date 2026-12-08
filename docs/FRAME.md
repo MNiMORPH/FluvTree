@@ -60,6 +60,9 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  AW 2026-12-08: "It sounds like 'section' is the more physical answer. Switch to using it." Agent
+  abad0e76a5f72ece8, ~/models/FluvTree-section-default, feature/section-default from 94186aa: floor fixed
+  for "section", the three tests, scaled/two-flow paths decided (a default must never raise), docs.
   LITERATURE IN (both committed): no code solves bed and flow in one implicit system, so none meets this
   pattern head-on; they sidestep with explicit bed steps, upwind faces and a cap on bed change per step
   (Delft3D 0.1 m; HEC-6 1 ft or 10 % of depth); HEC-RAS finds multiple energy minima over wide flat
