@@ -180,3 +180,104 @@ step; python inline, max over nodes):
 So K = 1 to 64 end within 17 mm of each other, and on the way they converge with K (K16
 vs K64 at most 0.066 m, K1 vs K64 0.49 m at 25 yr). The floor's growth, births and erasures
 results stand; "4 mm" should not be quoted as agreement between step lengths.
+Long tier at fbf857b: "long (tier long): 43 passed, 0 failed, 0 skipped or expected to fail,
+in 208 s (87 files, 43 jobs, 5 workers)".
+
+### P3. The defaults (dfe6314) and the first default tier on them
+Switch exposed as PUBLIC `relief_floor=True` (a proposal; reason: `floodplain_relief` is
+already public, and the relief without the floor was public behavior before today, so a
+public switch keeps it reachable and lets the constructor's errors name a public argument).
+b_r (`_relief_floor_width`) and the band stay private. Refused at construction (and again at
+the start of `_march`, for private attributes set later), each naming floodplain_relief=0
+or relief_floor=False: width="fixed"; channel_blend; flow_parts="two" with stability_floor;
+b_r >= 0.99 B at any node. floodplain_relief = 0: three short gravel runs
+(scratchpad flat_hash.py: 6 cells filling, 2 x 0.1 yr; 6 cells; 4 cells) hash identically at
+fbf857b and dfe6314 (23829e5c..., 33a0f28f..., 92ec3c55...).
+
+`python tests/run_tests.py -j 5` at dfe6314: "621 passed, 569 failed ... in 970 s";
+508 of the failures are the floor refusing width="fixed" (ValueError). Those tests now build
+floodplain_relief=0 (b3d21d9): they test the held width against flat-floodplain references.
+
+FINDING (default relief, not the floor): test_two_flow's 10-node Beaver-scale sand reach
+(H = 0.43 m, B = 500 m, 2 steps of 1 yr) does not evolve with floodplain_relief = 0.1 m,
+with or without the floor: `scratchpad/scripts/two_evolve.py divided 0.1 1 5` ->
+"StepStalledError: the step of 1 yr has been taken in 5 parts (max_parts) and is not done:
+it has come 0.01953 yr ... 12 solves failed"; with max_parts 100 it ran > 100 s (killed by my
+timeout) both with the floor and without (`divided 0.1 0 100`); with relief 0 it takes 0.1 s,
+one part per step. Its initial width with relief is 6.82 m against 15.04 m flat.
+
+### P4. Steps that do not converge with the default relief (FINDINGS, open, for AW)
+Measured with scratchpad scripts (two_evolve.py, conf.py, sb.py), anaconda python:
+1. test_discharge_each_step's gravel confluence (Q 100 + 20 m3/s, S 0.005, B 500 m, H 0.589 m),
+   one step of 20 yr, `conf.py <relief> <floor> <fit>`:
+     relief 0,   floor on,  fit 10/3: "ok parts 1 0.0 s"
+     relief 0.1, floor on,  fit 10/3: not done in 200 s (my timeout); in the suite "StepStalledError:
+       the step of 19.96 yr has been taken in 100 parts (max_parts) and is not done: it has come
+       1.051 yr (0.0526 of it) ... 112 solves failed"
+     relief 0.1, floor off, fit 10/3: "ok parts 69 110.6 s"
+     relief 0.1, floor on,  no fit (the constructor's default): "ok parts 1 0.1 s"
+   So here it is the relief with the fitted friction weight, made worse by the floor; the
+   default (no fit) runs.
+2. The Beaver-scale sand reach (P3) stalls with the default (no fit), floor on or off.
+3. test_section_below's drying neighbor: the flow alone at f = 1e-12 does not reach tol 1e-13
+   with relief (ok False); the face ratios agree with the converged ones (0.98018 at 1e-6,
+   1e-12 and 0).
+Tests that read another mechanism but met these (zero_discharge_limits, section_below's drying
+test, two_flow's in-bank evolve) were given floodplain_relief=0 with a comment pointing here,
+so that the suite passes; the failures themselves are open.
+
+### P5. New tests (tests/test_relief_floor.py, default tier) and their bites
+`pytest tests/test_relief_floor.py`: "9 passed in 17.27s"; slowest 4.31 s (stripped cells
+grow), 3.79 s (filling), 3.15 s (flat hash). Bites (`scratchpad/scripts/bite.py <name>`: one
+mechanism replaced in the solver, the test run, the file copied back; `git status src`
+empty after all nine):
+  flat   (_floor_on without "s > 0"): flat hash test FAILED (StepStalledError, 100 parts)
+  row    (no min(H - s, F) row): filling test FAILED, "assert 0.0794... >= 0.1"
+  width  (no smooth max in _width): width test FAILED (b below b_r)
+  lift   (no lift to the floor in _march): growth test FAILED, "assert not np.True_" (closed)
+  jac    (row's value kept, its slope w_a dropped): Jacobian test FAILED at -3 (on the floor:
+         J 9.76e-05 vs fd -1.0) and 0.3 (inside the band: -0.00125 vs -0.351); passes at 3
+         (off the floor w_a = 0 either way)
+  narrow (no b_r check at construction): narrow-valley test FAILED (a NotImplementedError
+         from _check_width, not the ValueError naming floodplain_relief=0)
+  fixed, blend, march (each check removed): the combinations test FAILED, "DID NOT RAISE"
+The old file's 11-s and 6-s tests are gone: the s = 0 identity is now a pinned hash (2 steps
+of 0.1 yr, 3.2 s) and the filling case runs at s = 0.1 m from 0.15 m banks (2 steps, 3.8 s).
+
+### P6. Existing tests on the new defaults: what each was given, and why
+Rule: a test whose mechanism needs the flat floodplain (or compares with a flat reference)
+builds floodplain_relief=0; a test of the relief alone, written before the floor, builds
+relief_floor=False; a test of another mechanism is re-pinned. No tolerance was changed.
+- floodplain_relief=0 (held width; the floor is not written for it): every width="fixed"
+  construction in 13 files (b3d21d9).
+- floodplain_relief=0 (flat references): test_dynamic_against_base (GRLP/SRLP base models
+  and the flat steady state), test_dynamic_runs (base models; a cell with no channel; channel
+  loss and widening to the valley), test_evolving_channel (closure equilibrium, the width
+  law's equilibrium, the self-formed solver, the no-equilibrium message's numbers, filling,
+  forming and erasing), test_mixed_regime_flow's gap to the self-formed solver,
+  test_scaled_depth's bit-identity to 2726f1f, test_mobile_confluence_held's dynamic start,
+  test_dynamic_confluence's steady confluence (heads at the flat equilibrium load) and the
+  twin-tributary helper's default (its long test is about births), Beaver Creek
+  (docs/analysis-two-flow/beaver_y.py KW, test_two_flow's bank-top reach and in-bank evolve,
+  test_subsection_criticality): the flat bank top. Through beaver_y.py this covers
+  test_bed_odd_even, test_depth_weight, test_split_weight, test_exchange_cost,
+  test_two_flow_level_scaled and test_floor_per_part's light Y.
+- relief_floor=False (the relief alone): test_floodplain_relief (_gravel, _sand, the two-flow
+  Jacobian), docs/analysis-floodplain-relief/relief_cases.py, test_channel_blend (built flat
+  as before, then given relief; the floor is not written for the blend).
+- floodplain_relief=0 (the row read is the exchange's F, which the floor replaces by H - s):
+  test_exchange_relaxed (with the floor the row was 4.9 = H - s where the rate form gives
+  > 1,000).
+- floodplain_relief=0 because the default does not converge there (P4, open):
+  test_zero_discharge_limits' fixture, test_section_below's drying neighbor.
+- Re-pinned on the defaults (mechanism not about the floodplain):
+  test_dynamic_guard: last_substeps 1 -> 2 (lengths 0.5, 0.5 yr: one failed solve, halved;
+    1 part on a flat floodplain);
+  test_state_on_the_network: the pit's step 1e-3 -> 1e-4 yr (in 1e-3 yr the narrower
+    default channel filled the 0.2-m pit by 2.22 mm against the 2-mm bound "too short to
+    fill it");
+  test_common_source (channel source): 100 -> 10 yr (over 100 yr the channel filled to the
+    floor, dz_t 0.4918 m against U T B/b = 0.5027 m, and the floodplain rose 0.0027 m).
+Consequence outside the tests: 147 analysis scripts under docs/ build the solver with its
+defaults, so they no longer reproduce their recorded outputs unless given floodplain_relief=0
+(beaver_y.py, relief_cases.py, trial.py and jaccheck.py were updated, as tests import them).
