@@ -1,6 +1,6 @@
 # A cap on the bed change of a part of the march
 
-STATUS: IN PROGRESS (2026-12-08)
+STATUS: COMPLETE (2026-12-08)
 
 Queue item 3 (AW away; "Continue working on items through" the saved queue). Branch
 feature/bed-change-cap (from feature/dynamic-width at 22fa6ab), worktree ~/models/FluvTree-bed-cap.
@@ -104,3 +104,56 @@ yr). Flips at 0.02 are those of the reference (0-3, where the reference has them
 what equal steps of the same count do, and sets the count itself: the error is about proportional
 to the cap. On these fills the whole reach is active the whole 0.1 yr, so adaptivity buys nothing
 here; it buys where the bed is quiet most of the time.
+
+### Step 3b: a long run's cost (long_cost.py, long_ref.py, gravel_binding.py)
+
+The long tier's sand river at twice its supply (20 steps of 1 yr) and filling gravel river (12
+steps of 1 yr), cap off and on (form "depth"), against the same run cap off in equal steps of
+1/20 yr (and 1/100 yr for gravel). My year is 3.15576e7 s; the tests' is 3.15e7 s, so the gravel
+run here erases one head cell where the test's erases two (an event that moves with the step).
+
+| run | cap | parts | time [s] | head valley-mean rise [m] | max abs(z_t - ref) [m] |
+|---|---|---|---|---|---|
+| sand | off | 20 | 2.2 | 3.7034 | 0.048 |
+| sand | 0.1 | 70 | 7.6 | 3.7092 | 0.037 |
+| sand | 0.05 | 130 | 12.6 | 3.7134 | 0.020 |
+| sand | 1/20-yr steps (ref) | 400 | 48.8 | 3.7169 | |
+| gravel | off | 21 | 35 | 15.561 | 1.87 |
+| gravel | 0.1 | 1596 | 244 | 12.651 | 1.04 |
+| gravel | 0.05 | 3103 | 599 | 12.642 | 1.84 |
+| gravel | 1/20-yr steps | 252 | 184 | 13.870 | |
+| gravel | 1/100-yr steps (ref) | 1250 | 466 | 13.689 | |
+
+Sand: the cap moves the answer towards the step-converged one at 3.5-6.5 times the parts (the
+first years, while the doubled supply's wedge moves fastest, take 17-34 parts). Gravel: the cap
+binds at the head cell once its channel is erased (no channel, water 0.17 m deep over the valley
+floor, the bed rising 1.8 m/yr: 0.1 of that depth is 1.7 cm, about 110 parts a year), costs 76 and
+148 times the parts, and does not bring the answer to the step-converged one (12.65 and 12.64 m
+against 13.69 m; cap off 15.56 m). There the error is set by when a channel is erased, which the
+cap does not control.
+
+### Step 4: tests (tests/test_bed_change_cap.py) and suites
+
+Five tests, 5 s together: off by default; the measure against the change and depth by hand; every
+accepted part of one step within the cap (and, cap off, the same step accepts one that is not:
+0.070 of depth against a cap of 0.05); a cap no part can meet ends the step in 8 least parts of
+1/8. Size: the 3-node bankfull fill at +0.3 m, one step of 0.005 yr (fewer nodes leave no interior
+node; a shorter step changes the bed by less than the cap). Bite: with the retake disabled the two
+mechanism tests fail; with the least-part guard removed the last never ends (stopped at 60 s).
+Defaults hash-identical (hash_default.py: three-year Beaver Y divided and two flows, light Y one
+0.1-yr step divided-fit and two-modal, 5-node fill; 1f9a07a9... before and after). Default tier:
+1126 passed, 0 failed (169 s, 8 workers, other jobs running); long tier: 41 passed, 0 failed
+(215 s, 8 workers); switch off.
+
+## Recommendation for AW (mine)
+
+Do not make the cap a default as built. It does what it promises on the fills (error about
+proportional to the cap: 0.1 of depth gives 3-16 cm over 0.1 yr, 0.02 gives 0.5-1.6 cm) but no
+better than equal steps of the same count, and its cost in a long run is set by wherever the bed
+moves fastest relative to its depth: 3.5-6.5 times the parts on the sand river (with a gain in
+accuracy), 76-148 times on the filling gravel river (with none). If AW wants it as an option for
+runs whose accuracy over the banks matters: cap 0.05 of depth, asked only at cells with a channel
+(a cell with no channel has a shallow sheet of water and no bank top to trap at; not built, one
+line), and the light-Y assertion at 20 steps of round 2 stays the cheaper lever for tests. The
+growing mode itself (eig_min < 0 at every step length) is in the space-discrete equations at the
+bank top; the cap only keeps backward Euler from exaggerating and turning it over.
