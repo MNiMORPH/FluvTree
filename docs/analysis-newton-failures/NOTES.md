@@ -72,3 +72,80 @@ the rows are all but discontinuous within 1e-5 m of it. The transition narrows a
 part grows (G dt against 10 m), so short parts converge: A's march ping-pongs between
 0.039 yr (converges in 3 to 13 iterations) and 0.078 yr (fails after 50 iterations of
 7 to 21 evaluated trials, 400 to 750 evaluations each), seven times.
+
+**C (light Beaver Y, two flows, modal weight): Newton's matrix is near-singular.**
+At the last iterate of each of the 40 snapshotted failures the condition number of
+J (in the solver's columns) is 5e5 to 1.5e11 (`svd.py`); at converged shorter parts of
+the same solves, 3e4 to 2e5. The smallest singular vector falls in three families:
+- the floodplain split sigma at node 8 (26 solves, 5,418 evaluations, 42 % of C):
+  node 8's floodplain is dry (y = -0.06 to -0.09 m) between two wet ones, and its
+  sigma enters the rows only through the friction slope sigma |sigma| (the velocity
+  head K_f sigma / A_f is zero with K_f), whose derivative 2 |sigma| vanishes at
+  sigma = 0; along the failing solves sigma_8 falls from 0.016 to 1.4e-4 and the
+  column's norm with it (about 10 |sigma_8|; 0.024 at sigma 0.0023, 0.046 at 0.0047,
+  against a median 3 to 4 elsewhere): the root is a double root in sigma_8;
+- depth against thalweg at node 9 with the water surface held (8 solves, 1,902
+  evaluations), and depths at nodes 5 and 7 just over the bank top (5 solves, 1,698;
+  the first part, #0, starts with y = 5.6e-17 m at node 7: the bank-top kink).
+The Newton step is then meters in the near-null direction (#59: z_t9 -13 m, h9 +11.7
+m), whose terms cancel to 1e-3 in the rows: every column agrees with one-sided
+differences at 1e-9 of the step (`rowprobe.py`), but their sum along the step has a
+relative error of 1e-6 that is as large as the residual, and the line search accepts
+only steps of 2^-20 or less. The Jacobian is not wrong; the problem is singular there.
+
+**E (tributary stripped of its channel, 12 x 5 yr):** near-singular as well (condition
+1.7e6 to 2.6e13), the smallest singular vector in the thalwegs of the stripped
+tributary's cells (nodes 31 to 66) where channels form and fill again; the classifier
+calls all 7 "width" (the width's derivative 1.3e3 to 1.5e5 m per m at the breaking
+row). Less fully characterized than A, C, D.
+
+### 3. Costs by cause (costs.py; residual evaluations, each a width solve and a section)
+
+| case | cause | solves | evaluations | share |
+|---|---|---|---|---|
+| A | failed: width at the threshold of motion | 30 | 12,472 | 92 % |
+| A | failed: width-like, less steep (`other`, 300 to 500 m/m) | 6 | 624 | 5 % |
+| A | converged | 38 | 474 | 3 % |
+| C | failed: near-singular, sigma at a dry floodplain node | 26 | 5,418 | 42 % |
+| C | failed: near-singular, depth and thalweg (nodes 5/7, 9) | 14 | 4,121 | 32 % |
+| C | failed after the first 40 (not snapshotted; same nodes 7 to 9 in the log) | 13 | 2,468 | 19 % |
+| C | converged | 57 | 774 | 6 % |
+| D | failed: a channel fills inside the part | 15 | 610 | 23 % |
+| D | converged creeping on H = 0 (accepted damping 1/2 each iteration) | 4 | 700 | 26 % |
+| D | failed: width (steep at x) | 4 | 1,162 | 44 % |
+| D | converged | 21 | 181 | 7 % |
+| E | failed: near-singular / steep width | 7 | 1,858 | 67 % |
+| E | converged creeping on H = 0 | 5 | 489 | 18 % |
+| E | converged | 14 | 417 | 15 % |
+
+Of the hypotheses in the brief:
+- **too long a part:** every failure converges at a shorter part (`experiments.py`):
+  as a fraction of the failed part, D 0.035 to 0.99, A 0.003 to 0.93, C 0.06 to 0.74,
+  E 0.38 to 0.75. The march finds it by halving, one failed solve per halving.
+- **kink or jump in the rows:** the bank height H = 0 (D, E: channel filling), the
+  width's near-jump at the threshold of motion (A, D), the bank top (C #0, A's
+  nodes within cm of it), and the floodplain split at a dry node (C).
+- **Jacobian error:** none found. All columns agree with one-sided differences of
+  1e-6 to 1e-9 (`jacprobe.py`, `rowprobe.py`, `experiments.py`); the factor-2
+  differences against central differences are kinks straddled (H = 0 at an open
+  cell; single columns at closed cells, which agree along z_t = z_f to 2.6e-8).
+- **width inside the residual:** yes in A (and D's 4 'width' failures): the relaxed
+  width is continuous in the state but changes by 10 m within 1e-5 m of depth.
+- **stopping rule:** 500 iterations in place of 50 rescue 1 of 30 tested failures
+  (A #11, at 182 iterations). The line search: a 2-norm test rescues 2 of 102, a
+  non-monotone test (below the largest of the last five) 10 of 102 (`lsvariant.py`).
+
+### 4. Abandoning a stalled solve sooner (replay.py; newtonlog.py NL_STALL=5)
+Replay of the logs: stop a solve when max |res| has fallen by less than 10 % over the
+last 5 iterations ("stall5"). Evaluations saved, and converged solves it would cut:
+A 10,530 of 13,570 (78 %), none; C 8,644 of 12,781 (68 %), 1; D 1,268 of 2,653
+(48 %), 2; E 1,274 of 2,764 (46 %), 4; B none of 228 (all converge in a few).
+Stopping after 8 evaluated trials without an acceptance in one iteration ("ls8")
+adds a little (A 87 % together) but cuts more converged solves.
+Run with the rule (a copy of `_newton`, not src/): A 13,570 -> 3,040 evaluations,
+57.3 -> 16.9 s, end state bitwise equal to the run without it (both forms); D 2,653
+-> 1,151 (50 solves for 44), C 12,781 -> 5,728 (169 solves for 110), E 2,764 -> 1,037:
+D, C and E end states differ (z_t by up to 0.77, 0.92 and 6.1 m at single nodes; a
+width of a cell without a channel by 390 m in D), because a solve that would have
+converged after its stall is cut and the march takes other parts. Wall times of C
+and E under load from four parallel runs (C 340 -> 238 s); counts are the measure.
