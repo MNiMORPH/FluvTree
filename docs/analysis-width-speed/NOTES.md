@@ -1,6 +1,6 @@
 # Speed of the width root (feature/width-root-speed)
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE
 
 Branch feature/width-root-speed, from feature/dynamic-width at 3939466.
 Job (main session, 2026-12-08): profile representative cases, then speed up the
@@ -99,3 +99,45 @@ form too: each fails.
   rows of one relaxation: estimated, from the costs above, 3 to 6 % of a run (D: 620
   Jacobians x about 1.1 ms saved, of about 11 s), for a change to `_section`'s two-flow
   test of shapes and a per-row stopping test. Not done.
+
+### 5. Identity over the whole suite, and the times
+Check plugin (scratch widthcheck.py, `pytest -p widthcheck`): every width relaxation
+computed by the new routine and by the reference and compared bitwise (widths and
+brackets); every two-flow `only_width` rate compared with the whole section's, row by
+row; every width Newton passes on recomputed and compared. Default tier: 1101 passed;
+14,075 relaxations, 90,104 two-flow rates, 2,522 passed-on widths, all equal. Long tier:
+40 passed; 166,313 relaxations, 1,940,040 two-flow rates, 15,141 passed-on widths, all
+equal. (Counts are lower bounds: a worker's count is written at its exit.)
+
+End states of the four cases (z_t, z_f, b, h; A in both forms): bitwise equal to those
+of 3939466.
+
+Times, `bench.py`, before (an archive of 3939466) and after (this branch) run one after
+the other, case by case, on one core (OPENBLAS 1 thread); load 3.1 to 4.2 on 16 cores
+from other jobs. Wall (CPU):
+
+| case | before | after | ratio |
+|---|---|---|---|
+| B confluence, 40 x 25 yr | 1.76 s (1.76) | 1.55 s (1.55) | 0.88 |
+| D doubled discharge, whole | 12.97 s (12.97) | 9.90 s (9.89) | 0.76 |
+| D, the two 0.5-yr steps | 12.69 s | 9.64 s | 0.76 |
+| A tributary off, 20 yr, both forms | 45.33 s (45.31) | 43.29 s (43.28) | 0.95 |
+| C light Beaver Y, 3 x 1 yr, two flows | 164.20 s (164.18) | 78.31 s (78.30) | 0.48 |
+
+An earlier pair, under heavier load (other jobs started during it), gave A 46.48 s
+before and 81.84 s after, then 41.53 / 82.11 / 46.30 / 48.70 s in alternation:
+single wall times on this machine move by up to a factor of two with the other jobs;
+the table above is the quiet pair.
+
+Tiers, 8 workers, run one after the other (load 4.1 to 8.9 from other jobs):
+- default: before 72 s (1099 passed), after 74 s (1101 passed: the two new tests). The
+  default tier is not set by the width solve.
+- long: before 247 s, after 163 s (40 passed each). Its longest job, the light Beaver Y
+  over three years (case C), 247 s -> 143 s.
+
+## Open
+- Newton solves that fail (66 % of the residual evaluations of case D) are the next
+  cost, and a question of the solve's design, not of its speed.
+- The two perturbed widths of each Jacobian as one two-row relaxation: estimated 3 to 6 %.
+- A call of the width's rate in one flow is ~30 us of numpy operations on short arrays;
+  fewer of them would need the rate written anew, beside `_section`.
