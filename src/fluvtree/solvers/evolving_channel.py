@@ -3611,6 +3611,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # held through each solve. It acts where a fitted friction weight is asked
     # for (``friction_fit``).
     depth_weight = None
+    # (round 4 of docs/analysis-bed-odd-even, a trial, off: the rows' own weights in place of
+    # the modal projector; :meth:`_modal_weights`)
+    _modal_rows = False
 
     @staticmethod
     def _modes_two(p):
@@ -3698,6 +3701,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         lam_h = lam_h * (10.0 / 3.0) / self._friction_fit
         i, L = self._inn, self._Ldown
         dn = self._down[i]
+        if self._modal_rows:
+            # a trial, off (docs/analysis-bed-odd-even/NOTES.md, round 4): the
+            # rows' own weights, no projector, Psi = diag(psi_c, 1 - psi_s),
+            # psi_c from the channel row's own decay at sigma held, lam_c =
+            # max(dl_c/dh, 0) / (-dS_c/dh) (lam_h in bank, so the channel row is
+            # the build's there; the dry floodplain row loses the projector's
+            # coupling); over the banks dl_c/dh <= 0 puts psi_c at 1
+            sc = -p["dSc_dh"]
+            with np.errstate(divide="ignore", invalid="ignore"):
+                lam_c = np.where(sc > 0, np.maximum(p["dlc_dh"], 0.0) / np.where(sc > 0, sc, 1.0), 0.0)
+            lam_c = lam_c * (10.0 / 3.0) / self._friction_fit
+            psi_c = self._split_pair(lam_c[i], lam_c[dn], L[i])[0]
+            psi_s = self._split_pair(lam_s[i], lam_s[dn], L[i])[0]
+            Psi = np.zeros((i.size, 2, 2))
+            Psi[:, 0, 0], Psi[:, 1, 1] = psi_c, 1.0 - psi_s
+            return psi_c, psi_s, Psi
         psi_h = self._split_pair(lam_h[i], lam_h[dn], L[i])[0]
         psi_s = self._split_pair(lam_s[i], lam_s[dn], L[i])[0]
         Psi = (psi_h + psi_s - 1.0)[:, None, None] * 0.5 * (P[i] + P[dn])

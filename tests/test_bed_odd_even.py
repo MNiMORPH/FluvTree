@@ -65,10 +65,13 @@ def _sections_e_and_s(s, h, Hp, b, Q, B, d=1e-6):
 
 @pytest.mark.parametrize("fit", [None, 10.0 / 3.0])
 def test_odd_even_bed_mode_in_bank_decays_as_the_linear_model_says(fit):
-    # banks 0.3 m over the water: the flow stays in bank; G of the thalweg's odd-even part, nodes
-    # 7-22 of 30, against G = 1 / (1 + sigma dt), sigma = 20 q / (h (1 - lambda) L [2 (1 - Fr^2) +
-    # L s (2 psi - 1)]) (diag_d_uniform.py: 0.1957 against 0.2056 at dt = 0.01 yr, no fit)
-    N, P, M, dt = 30, np.arange(5, 25), np.arange(7, 23), 0.01 * YR
+    # banks 0.3 m over the water: the flow stays in bank; G of the thalweg's odd-even part against
+    # G = 1 / (1 + sigma dt), sigma = 20 q / (h (1 - lambda) L [2 (1 - Fr^2) + L s (2 psi - 1)])
+    # (diag_d_uniform.py, 30 nodes: 0.1957 against 0.2056 at dt = 0.01 yr, no fit). Size: 10 nodes,
+    # the perturbation on 2-7 and G read on 3-6, the fewest that keep the head and the outlet two
+    # nodes off the read and still fit a + b j + c (-1)^j (measured G 0.1901 at 10, 12 and 16 nodes,
+    # 0.1920 at 30); one step of 0.01 yr, where G is far from both 0 and 1.
+    N, P, M, dt = 10, np.arange(2, 8), np.arange(3, 7), 0.01 * YR
     out = []
     for amp in (0.0, 1e-3):
         with warnings.catch_warnings():
@@ -155,6 +158,8 @@ def test_section_ratio_derivative_against_differences(y):
 
 @pytest.mark.parametrize("rise", [None, 0.3])
 def test_coupled_jacobian_with_the_section_length_against_differences(rise):
+    # (the light Y, 15 nodes: the smallest case at hand with a head, a junction and, at +0.3 m, nodes
+    # over their banks, the states where the length departs from "exact"; 0.5 s)
     net, s = T._beaver_y("divided")
     s._friction_fit, s._fit_length = 10.0 / 3.0, "section"
     if rise is not None:
@@ -246,12 +251,15 @@ def test_bank_top_crossing_is_the_linear_crossing_of_the_band():
 
 @pytest.mark.parametrize("cut", [False, True])
 def test_with_the_cut_no_accepted_part_carries_water_across_a_bank_top(cut):
-    # the lone 5-node bankfull fill, water level 0.3 m over the outlet's normal surface, one
-    # 0.02-yr step: with the cut every converged solve whose own forecast crossing comes before 0.95
-    # of it is taken again, so none is accepted; without it such parts are accepted
+    # the lone bankfull fill, water level 0.3 m over the outlet's normal surface, one step: with
+    # the cut every converged solve whose own forecast crossing comes before 0.95 of it is taken
+    # again, so none is accepted; without it such parts are accepted. Size: 3 nodes (head, one
+    # interior node, outlet: the outlet's backwater carries the water over the banks in the first
+    # part) and 0.005 yr (4 cuts with it, 1 early part without; 0.2 s and 1.9 s; 5 nodes and
+    # 0.02 yr took 3.6 s)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        net, s = R.build(n=5, rise=0.3, fit=10.0 / 3.0)
+        net, s = R.build(n=3, rise=0.3, fit=10.0 / 3.0)
     s._fit_length = "section"
     s._cut_at_bank_top = cut
     s.max_parts = None
@@ -262,15 +270,62 @@ def test_with_the_cut_no_accepted_part_carries_water_across_a_bank_top(cut):
         H0 = s.z_f - s.z_t
         out = inner(dt, tol, max_iter)
         if out[4]:
-            early.append(s._bank_top_crossing(H0, *out[:3], dt) < 0.95 * dt and dt > 0.02 * YR * 2.0 ** -20)
+            early.append(s._bank_top_crossing(H0, *out[:3], dt) < 0.95 * dt and dt > 0.005 * YR * 2.0 ** -20)
         return out
     s._newton = logged
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s.evolve(1, 0.02 * YR)
+        s.evolve(1, 0.005 * YR)
     # every converged solve whose water crosses early was taken again (with the cut), or accepted
     # as it is (without it)
     if cut:
         assert s.last_bank_cuts > 0 and sum(early) == s.last_bank_cuts
     else:
         assert s.last_bank_cuts == 0 and any(early)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Round 4: the two-flow rows' own weights (``_modal_rows``, private, off). Size: the light Y's own
+# state (15 nodes, no solve): the weights are a function of a state, read where they are formed.
+
+
+def _two_state(over):
+    net, s = T._beaver_y("two")
+    s._friction_fit, s.depth_weight = 10.0 / 3.0, "modal"
+    H = s.z_f - s.z_t
+    h = np.maximum(H, 0.0) + over
+    return s, h, s._sigma_dcm(h, H, s.b), H
+
+
+def test_modal_rows_is_off_by_default():
+    s, *_ = _two_state(0.0)
+    assert s._modal_rows is False
+
+
+def test_modal_rows_channel_row_is_the_modal_weights_in_bank():
+    # in bank the channel row's weights are the build's (lam_c = lam_h there); the floodplain row,
+    # dry, loses the projector's coupling to the channel slope
+    s, h, sig, H = _two_state(-0.01)
+    built = s._modal_weights(h, sig, H, s.b)[2]
+    s._modal_rows = True
+    rows = s._modal_weights(h, sig, H, s.b)[2]
+    assert np.allclose(rows[:, 0, :], built[:, 0, :], rtol=1e-9, atol=1e-12)
+
+
+def test_modal_rows_channel_weight_follows_the_channel_rows_own_decay_over_the_banks():
+    # 2 cm over the banks at the divided split: dl_c/dh at sigma held is 0.014 (it falls below zero
+    # at the split of the one-step run's end state, diag_two_modes.py), so the channel row's own
+    # decay length is short and its weight near 1; the build's projector leaves it near 0.5.
+    # Identity: psi_c is _split_pair of lam_c = max(dl_c/dh, 0) / (-dS_c/dh) formed by hand.
+    s, h, sig, H = _two_state(0.02)
+    p = s._parts_two(h, sig, np.maximum(H, 0.0), s.b, s._Qn, s._Bn)
+    lam_c = np.maximum(p["dlc_dh"], 0.0) / (-p["dSc_dh"])
+    i, L = s._inn, s._Ldown
+    dn = s._down[i]
+    creek = [list(i).index(k) for k in (5, 6, 7, 8)]
+    by_hand = s._split_pair(lam_c[i], lam_c[dn], L[i])[0]
+    built = s._modal_weights(h, sig, H, s.b)[2]
+    s._modal_rows = True
+    rows = s._modal_weights(h, sig, H, s.b)[2]
+    assert np.allclose(rows[:, 0, 0], by_hand, rtol=1e-12) and np.all(rows[:, 0, 1] == 0.0)
+    assert np.all(rows[creek, 0, 0] > 0.99) and np.all(built[creek, 0, 0] < 0.9)
