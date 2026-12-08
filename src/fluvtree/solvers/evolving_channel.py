@@ -3802,11 +3802,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             g = self._geometry_two(hh, Hp, b, B)
             Kt = g["K_c"] + g["K_f"]
             on = (Q > 0) & (Kt > 0) & (hh > 0)
-            wet = g["A_f"] > 0
+            A_f = (B - b) * g["y"]                   # the floodplain's area (``_flow``)
+            wet = A_f > 0
             with np.errstate(divide="ignore", invalid="ignore"):
                 Kts = np.where(on, Kt, 1.0)
                 N = (g["K_c"] ** 3 / np.where(on, g["A_c"], 1.0) ** 2
-                     + np.where(wet, g["K_f"] ** 3 / np.where(wet, g["A_f"], 1.0) ** 2, 0.0))
+                     + np.where(wet, g["K_f"] ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0))
                 E = hh + np.where(on, Q * Q * N / (2.0 * self.g * Kts ** 3), 0.0)
                 S = np.where(on, (Q / Kts) ** 2, 0.0)
             return E, S, on
@@ -3956,8 +3957,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 dK_c, K_c = dA * K_c + A * dK_c, A * K_c
                 dK_f, K_f = dGd / (2.0 * gain) * K_f + gain * dK_f, gain * K_f
                 dg2, g2 = dGd * g2 + (1.0 + Gd) * dg2, (1.0 + Gd) * g2
-        return dict(A_c=A_c, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=y,
-                    A_f=np.where(wet, A_f, 0.0), dA_f=np.where(wet, dA_f, 0.0))
+        return dict(A_c=A_c, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=y)
 
     def _parts_two(self, h, sig, Hp, b, Q, B, floor=None):
         """Each part's energy level above the thalweg (``lc``, ``lf``: the depth
