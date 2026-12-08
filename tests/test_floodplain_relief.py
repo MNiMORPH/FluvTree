@@ -45,7 +45,7 @@ def _gravel(relief, **kw):
         warnings.simplefilter("ignore")
         return EvolvingChannelSolver(net(r, 2.0), GravelClosure(D=0.03, transport_law="wong_parker_tapered"),
                                      Xi=0.01, k_w=k_w_for_widening_time(r, 0.07),
-                                     floodplain_relief=relief, **kw)
+                                     floodplain_relief=relief, relief_floor=False, **kw)
 
 
 def _sand(relief):
@@ -53,7 +53,7 @@ def _sand(relief):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         return EvolvingChannelSolver(net(r, 2.0), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
-                                     floodplain_relief=relief)
+                                     floodplain_relief=relief, relief_floor=False)
 
 
 def test_relief_zero_starts_and_solves_the_flow_bit_identical_to_4143c3c():
@@ -298,6 +298,7 @@ def test_the_coupled_two_flow_jacobian_with_relief_matches_differences():
     import test_two_flow as T
     net, s = T._beaver_y("two")
     s._floodplain_relief = 0.3
+    s._relief_floor = False                 # the relief alone (the floor: test_relief_floor.py)
     s._closed = (s.z_f - s.z_t) <= 0
     s._closed_fixed = s._closed.copy()
     n, dt = s._n, 3.15576e5

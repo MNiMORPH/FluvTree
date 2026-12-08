@@ -22,7 +22,8 @@ def _solver(relief, blend=True):
     r = RIVERS["gravel"]
     c = GravelClosure(D=0.03, transport_law="wong_parker_tapered")
     s = EvolvingChannelSolver(net(r, 1.0), c, Xi=0.01, k_w=k_w_for_widening_time(r, 0.07),
-                              channel_blend=blend)
+                              channel_blend=blend, floodplain_relief=0.0,
+                              relief_floor=False)     # built flat as before; no floor with the blend
     s._floodplain_relief = relief
     return s
 
