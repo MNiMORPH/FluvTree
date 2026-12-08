@@ -1,4 +1,4 @@
-STATUS: PAUSED (see the end)
+STATUS: precision work COMPLETE (see "Precision work (defaults)" at the end)
 
 # A floor on bank height at the floodplain relief, and on width (feature/relief-floor)
 
@@ -153,7 +153,7 @@ both tiers after; bites of tests/test_relief_floor.py; the default tier's new te
 11 s and 6 s (filling gravel; s = 0 identity), to be cut to a few seconds.
 
 ## Precision work (defaults)
-STATUS: IN PROGRESS
+STATUS: COMPLETE (P7)
 
 Task (2026-12-08, AW via the coordinator): "0.1 m default relief: yes"; the relief floor is
 the adopted answer ("I believe that we found our answer in this relief floor"), ON by default
@@ -281,3 +281,19 @@ relief_floor=False; a test of another mechanism is re-pinned. No tolerance was c
 Consequence outside the tests: 147 analysis scripts under docs/ build the solver with its
 defaults, so they no longer reproduce their recorded outputs unless given floodplain_relief=0
 (beaver_y.py, relief_cases.py, trial.py and jaccheck.py were updated, as tests import them).
+
+### P7. Both tiers and lint at 297c674 (-j 5)
+`python tests/run_tests.py -j 5`: "every file (tier default): 1192 passed, 0 failed, 0 skipped
+or expected to fail, in 136 s (87 files, 92 jobs, 5 workers)" (fbf857b: 1190 in 115 s; two
+more tests in test_relief_floor.py).
+`python tests/run_tests.py long -j 5`: "long (tier long): 43 passed, 0 failed, 0 skipped or
+expected to fail, in 284 s (87 files, 43 jobs, 5 workers)" (fbf857b: 43 in 208 s). The one
+long failure on the way (series test, gravel case: "assert 0 == 1", no channel erased under
+the floor) is fixed by a flat floodplain for that case (6b7c0d9).
+`python -m pyflakes src tests`: the same 18 findings as at fbf857b, less the three fixed in
+files touched here (7e88417, 2720076); none new.
+
+STATUS: COMPLETE (precision work on the defaults). Open, for AW: P4 (the default relief
+stalls on small rivers: Beaver Creek's reach, and the gravel confluence with the fitted
+weight); the switch's exposure (public `relief_floor`, a proposal); the 147 analysis scripts
+that now run on the defaults.
