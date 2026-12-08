@@ -3852,30 +3852,37 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                              '(flow_parts="divided")')
         h = np.asarray(h, float)
         Q = np.asarray(Q, float)
-
-        def ES(hh):
-            g = self._geometry_two(hh, Hp, b, B)
-            Kt = g["K_c"] + g["K_f"]
-            on = (Q > 0) & (Kt > 0) & (hh > 0)
-            A_f = (B - b) * g["y"]                   # the floodplain's area (``_flow``)
-            wet = A_f > 0
-            with np.errstate(divide="ignore", invalid="ignore"):
-                Kts = np.where(on, Kt, 1.0)
-                N = (g["K_c"] ** 3 / np.where(on, g["A_c"], 1.0) ** 2
-                     + np.where(wet, g["K_f"] ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0))
-                E = hh + np.where(on, Q * Q * N / (2.0 * self.g * Kts ** 3), 0.0)
-                S = np.where(on, (Q / Kts) ** 2, 0.0)
-            return E, S, on
-        d = 1e-6 * np.maximum(h, 1e-9)
-        Ep, Sp, _ = ES(h + d)
-        Em, Sm, _ = ES(h - d)
-        _, S0, on = ES(h)
-        e = (Ep - Em) / (2.0 * d)
-        sl = -(Sp - Sm) / (2.0 * d)
+        e, sl, S0, on = self._section_e_s(h, Hp, b, Q, B)
         on = on & (sl > 0)
         with np.errstate(divide="ignore", invalid="ignore"):
             f = (10.0 / 3.0) * S0 * np.maximum(e, 0.0) / (np.where(on, sl, 1.0) * np.where(on, h, 1.0))
         return np.where(on, f, 1.0)
+
+    def _section_energy_slope(self, hh, Hp, b, Q, B):
+        """E and S of the divided section (:meth:`_fit_ratio_section`) at the
+        depths ``hh``, and where there is discharge and depth."""
+        g = self._geometry_two(hh, Hp, b, B)
+        Kt = g["K_c"] + g["K_f"]
+        on = (Q > 0) & (Kt > 0) & (hh > 0)
+        A_f = (B - b) * g["y"]                   # the floodplain's area (``_flow``)
+        wet = A_f > 0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            Kts = np.where(on, Kt, 1.0)
+            N = (g["K_c"] ** 3 / np.where(on, g["A_c"], 1.0) ** 2
+                 + np.where(wet, g["K_f"] ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0))
+            E = hh + np.where(on, Q * Q * N / (2.0 * self.g * Kts ** 3), 0.0)
+            S = np.where(on, (Q / Kts) ** 2, 0.0)
+        return E, S, on
+
+    def _section_e_s(self, h, Hp, b, Q, B):
+        """e = dE/dh and s = -dS/dh of the divided section as the central
+        secants of :meth:`_fit_ratio_section` (over h +- 1e-6 h), S, and where
+        there is discharge and depth."""
+        d = 1e-6 * np.maximum(h, 1e-9)
+        Ep, Sp, _ = self._section_energy_slope(h + d, Hp, b, Q, B)
+        Em, Sm, _ = self._section_energy_slope(h - d, Hp, b, Q, B)
+        _, S0, on = self._section_energy_slope(h, Hp, b, Q, B)
+        return (Ep - Em) / (2.0 * d), -(Sp - Sm) / (2.0 * d), S0, on
 
     def _fit_ratio(self, h, Hp, b, Q, B):
         """X / h of the divided channel's fitted length X / (kappa S)
