@@ -28,3 +28,23 @@ def face_load_off(factor, key="Qc"):
             return sf, dF
         return faces
     return lambda: wrap(S, "_faces", make)
+
+
+def width_change_off(factor):
+    """The change of width over each trial step, b - b_old, times ``factor``."""
+    def make(f):
+        def width(self, h, H, b, b_old, dt):
+            return b_old + factor * (f(self, h, H, b, b_old, dt) - b_old)
+        return width
+    return lambda: wrap(S, "_width", make)
+
+
+def arriving_off(factor, key="Q_in"):
+    """What arrives at every cell from the faces above it times ``factor``."""
+    def make(f):
+        def arriving(self, *a, **k):
+            out = dict(f(self, *a, **k))
+            out[key] = factor * out[key]
+            return out
+        return arriving
+    return lambda: wrap(S, "_arriving", make)
