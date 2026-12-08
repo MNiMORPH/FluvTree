@@ -18,6 +18,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      measured against the 200-step answers on the Y and the short fills, with cost; result to AW before
      any default.
      OUT: agent a69fac1c1ffaf98c6, ~/models/FluvTree-bed-cap, feature/bed-change-cap (diagnostic first).
+     ITEM 3 DONE (merged, `_bed_cap` private, off): bed change over depth per part separates good from bad
+     (< 0.064 good, > 0.11 bad); the bed Courant number does not, and goes negative (to -4) at the bank top,
+     a growing mode at any step length. Error falls with the cap but no better than equal steps of the same
+     count; sand long run 6.5x parts, closer to converged; filling gravel 76-148x parts, no gain. NOT a
+     default (agent's and my recommendation). Note: the tests' year is 3.15e7 s, scripts' 3.15576e7.
   4. Re-pin the light-Y test where the alternation shows: 20 short steps, at most one reversal along the
      creek; fails under the old weighting; no larger than needed.
   5. The next evolve cost: diagnose why Newton solves fail (two-thirds of the work in one case); any fix
