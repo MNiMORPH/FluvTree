@@ -410,7 +410,7 @@ of the water at the start; a modeling choice for AW, not a bug).
 STATUS: COMPLETE (time-boxed at 30 min; cause narrowed, not pinned; no fix)
 
 ### P9. Ground above the bank top
-STATUS: IN PROGRESS (phase 2: tiers and re-pins)
+STATUS: PAUSED (phase 2: a defect found, item 14; for AW)
 Task (2026-12-08, AW via the coordinator): "Ground above bank top makes sense. Keep the channel
 min seed. And keep the floodplain elevation variability." The floodplain's ground is spread
 evenly from the bank top to bank top + 2 s (s = floodplain_relief, 0.1 m by default), so water
@@ -549,3 +549,58 @@ Phase 2 (2026-12-08, authorized by AW via the coordinator).
     as sediment, and the model conserves its own count." The ground-volume drift of item 7 (7.687 m3
     on the Beaver-scale reach over 2 yr, about 0.05 % of the outflow) is a KNOWN ISSUE, recorded in
     CHANGELOG [Unreleased]. The accounting is not changed.
+11. Tiers at c923afb (before re-pins), `python tests/run_tests.py -j 4` and `... long -j 4`:
+    "every file (tier default): 1183 passed, 9 failed, 0 skipped or expected to fail, in 133 s (87 files, 92 jobs, 4 workers)"
+    "long (tier long): 42 passed, 1 failed, 0 skipped or expected to fail, in 270 s (87 files, 43 jobs, 4 workers)"
+    Failures: test_channel_blend (bank seen), test_exchange_relief (3), test_floodplain_relief
+    (direct mean), test_evolving_channel (nucleus), test_junction_level (mobile bed, level rule),
+    test_mixed_regime_flow (fitted-weight Jacobian, default and long), test_three_cell_face.
+12. Re-pins, each with old value, new value and reason (no tolerance changed):
+    - test_channel_blend::test_the_bank_seen_is_the_mean_height_of_the_floodplain_above_the_bed: the reference is a direct mean over the ground's elevations, now 0..0.2 m above the bank top (was -0.1..0.1 m). Bank heights moved down by s (-0.05,0,0.045,0.1,0.2,0.6 -> -0.15,-0.1,-0.055,0,0.1,0.5) so they span the same positions against the ground; "bank seen = H from H >= s" -> "H + s from H >= 0"; the flat check keeps its old banks. Tolerances unchanged (1e-4, 1e-12). Failure before: seen 0.05625 vs expected 0.00625 at H = -0.05.
+    - test_exchange_relief::test_exponential_bands_against_a_direct_mean: the direct mean's ground e = -0.2 log(1 - q) - 0.2 -> -0.2 log(1 - q) (lowest ground at the bank top), and the stages over the bank top moved up by s = 0.2 (-0.199 .. 2.0 -> 0.001 .. 2.2) to keep their positions against the ground. Tolerances unchanged. Failure before: y = 0 at a stage of -0.199 m where the old reference was wet.
+    - test_exchange_relief::test_the_position_acts_only_where_the_bands_are_partly_wet: the "fully wet" relief 0.2 -> 0.1 m. The test needs every node over its highest band; that band was 0.2 m over the bank top at s = 0.2 and is now 2 s; at s = 0.1 it is 0.2 m again (lowest stage over the banks 0.2959 m). Failure before: the route term differed with the position (bands partly wet at s = 0.2). Assertions unchanged.
+    - test_exchange_relief::test_uniform_flow_over_the_banks_with_relief_is_unchanged[even, exponential]: relief 0.2 -> 0.1 m. Its guard "floodplain share > 0.2" (the case must carry real overbank water) read 0.1795 at s = 0.2 with the ground now higher; at 0.1, 0.2372 (even). The identity it tests (h with and without the exchange cost, 1e-12) is unchanged.
+    - test_floodplain_relief::test_conveyance_and_load_rise_from_the_lowest_band_as_a_direct_mean_over_the_bands: the direct mean's bands from H - 0.5 .. H + 0.5 -> H .. H + 1.0 m; the stages over the bank top -0.6, -0.5, -0.5 + geomspace(1e-3, 1.3) -> -0.1, 0, geomspace(1e-3, 1.3) (same positions against the lowest band); the onset at H + e (was H - s + e). Tolerances unchanged (1e-6, 1e-9). Failure before: K_f 0 against a direct 2.11e-3 at -0.499 m (now dry). File docstring reframed.
+    - test_evolving_channel::test_the_channel_that_forms_is_the_smallest_that_does_not_heal: given floodplain_relief=0 (P6's rule: it reads a flat-floodplain mechanism; the nucleus never acts with the default floor). Values (scratchpad p9/nuc.py, gravel _net(1.0), cell 3, sheet 0.18 m, S 0.011): flat nucleus bank 0.09021 m, b 16.6359 m (unchanged); centered relief 0.1: bank 0.11357 m, b 76.0448 m; ground above the bank top, relief 0.1: bank 0.00180 m (the scan's lowest level, 0.01 of the sheet), b 37.3208 m, and every bank from 0.5 to 0.9 of it balances at 313-314 of 400 widths. FLAG for AW: with relief_floor=False and relief > 0, births now form millimeter channels at the scan's floor.
+    - test_mixed_regime_flow::test_jacobian_with_the_fitted_weight_on_26_nodes and ::test_jacobian_with_the_fitted_weight (long): given floodplain_relief=0. They read the fitted weight's derivative; its bite needs nodes over their banks. Measured (scratchpad p9/mrj.py 26, _fit_length "exact"): flat miss 3.69e-07, bite 0.0143 (the numbers in the test's comment, so they were measured flat); ground above the bank top, relief 0.1: miss 2.16e-06, bite 0.000161, under the bite's line 2e-4 (long, 101 nodes: 1.8e-06). Tolerances unchanged (2e-5, 2e-4).
+    NEW TEST tests/test_relief_floor.py::test_no_ground_is_wet_at_bankfull (0.54 s): the Beaver-scale reach at relief 0.1 starts at its flat start (b and h to rtol 1e-9; b 15.0377 m to 1e-4) and takes its first 1-yr step in one part. Bite: src/fluvtree/solvers/evolving_channel.py replaced by 23ae447's (the centered shape): FAILED, "[0]: 6.822238187672103 (ACTUAL), 15.037702349705198 (DESIRED)", 10 of 10 mismatched; file restored from a saved copy, `git status --short src` empty; the file: 10 passed.
+13. Docs: module, constructor, _bands and the start's comment (c6ef32f, 02c021c); CHANGELOG
+    (594a275, and the known issue 58697d9); DESIGN Sect. 7 (3360882); CHECKLIST items 3 and 5
+    (05a55af); test file docstrings. `python -m pyflakes src tests`: the same findings as 23ae447.
+14. DEFECT, not pinned: the floodplain's own Froude number diverges at the onset of overbank
+    flow. `_froude_parts` takes the floodplain's hydraulic depth as A_f / (B - b) = y, the mean
+    depth over the WHOLE floodplain. With relief, just over the lowest ground the water stands in
+    a wetted share F of the width only: u_f = Q_f / A_f grows as x^(2/3) and y as x^2 (x the
+    stage over the lowest ground), so Fr_f = u_f / sqrt(g y) grows as x^(-1/3) without bound.
+    With the centered shape the lowest ground lay s below the bank top and bankfull sat mid-band,
+    so no test met it; now the lowest ground IS the bank top, and every node a hair over
+    bankfull reads supercritical. Measured (`python docs/analysis-relief-floor/froude_onset.py`,
+    the junction case's start, -> out/P9/froude_onset.txt):
+      rel 0.0 over 1e-06: Fr_f max 0.01118, Fr_c max 0.1456
+      rel 0.0 over 1e-04: Fr_f max 0.02408, Fr_c max 0.1456
+      rel 0.0 over 1e-02: Fr_f max 0.05168, Fr_c max 0.1451
+      rel 0.0 over 1e-01: Fr_f max 0.07283, Fr_c max 0.1398
+      rel 0.1 over 1e-06: Fr_f max 5.301, Fr_c max 0.1456
+      rel 0.1 over 1e-04: Fr_f max 1.142, Fr_c max 0.1456
+      rel 0.1 over 1e-02: Fr_f max 0.2452, Fr_c max 0.1452
+      rel 0.1 over 1e-01: Fr_f max 0.1102, Fr_c max 0.141
+    It is diagnostic: _supercritical and _froude_parts feed the "supercritical in N cells"
+    warning, last_supercritical, the output fields froude_floodplain/supercritical, the junction
+    warning, and the message of a solve that fails; not the residuals. The two failing tests
+    read it: test_junction_level's mobile bed runs with warnings as errors ("the flow is
+    supercritical in 32 cells" at its second 25-yr step; flat 0 cells, centered 0); and
+    test_three_cell_face's filter "converge" catches that same warning's text ("it may converge
+    slowly"), 13 of them over 14 steps (centered: 0); every step is still one part in both.
+    Candidate fix, NOT made (a proposal for AW): the floodplain's hydraulic depth as the wetted
+    bands' own mean depth d = y / F (`_bands`' fifth output; T = W F), with which u_f / sqrt(g d)
+    goes as x^(1/6), to zero at the onset as on a flat floodplain. It changes those outputs at
+    every node over its banks with relief.
+15. Tiers at 02c021c (after re-pins and the new test):
+    "every file (tier default): 1191 passed, 2 failed, 0 skipped or expected to fail, in 139 s (87 files, 92 jobs, 4 workers)"
+    "long (tier long): 43 passed, 0 failed, 0 skipped or expected to fail, in 280 s (87 files, 43 jobs, 4 workers)"
+    The two default failures are item 14's.
+Also noted for AW (relief_floor=False only): with the ground above the bank top the nucleus of
+a birth sits at the scan's lowest bank, 0.01 of the sheet's depth (item 12, the nucleus test).
+
+STATUS: PAUSED for AW: item 14 (fix the floodplain's Froude number with relief, or not); then the
+two tests pass or are re-pinned by that decision.
