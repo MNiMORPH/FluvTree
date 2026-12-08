@@ -1,0 +1,14 @@
+floodplain relief: elevations spread evenly over +/- 0.1 m about the bank top
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 23dbfe0 (working tree)
+law wong_parker_tapered; bank taper none; widening time 0.07 yr (k_w 1.631e-06 m/(Pa s)); k_n 0.08
+smallest channel kept: bank 0.2045 m, width 4.090 m (8.18e-03 of the valley); bound on the bank height comes on over 0 m; narrowing fades with power 0
+initial channel: width 93.037 m (GRLP's 103.687), depth 0.6276 m, bank stress over its threshold 0.9897, load 0.00692745 m3/s; supply 0.0138549 m3/s
+  t 1.000 yr: head width 7.90 m, bank height 0.395 m, depth 0.6057 m, bank stress / threshold 1.081; narrowest channel 7.90 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 2.004 yr: head width 4.09 m, bank height 0.332 m, depth 0.5456 m, bank stress / threshold 1.017; narrowest channel 4.09 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 1
+  t 5.422 yr: head width 5.71 m, bank height 0.381 m, depth 0.5867 m, bank stress / threshold 1.181; narrowest channel 5.71 m (cell 0); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 20.422 yr: head width 53.62 m, bank height 0.374 m, depth 0.5166 m, bank stress / threshold 1.192; narrowest channel 35.74 m (cell 1); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 100.422 yr: head width 93.08 m, bank height 0.563 m, depth 0.5862 m, bank stress / threshold 1.081; narrowest channel 66.06 m (cell 6); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 500.422 yr: head width 93.36 m, bank height 0.565 m, depth 0.5867 m, bank stress / threshold 1.080; narrowest channel 89.29 m (cell 32); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+  t 2000.000 yr: head width 94.99 m, bank height 0.575 m, depth 0.5861 m, bank stress / threshold 1.078; narrowest channel 89.51 m (cell 91); cells with bank within 1 mm of its least 0, width within 5 % of its least 0
+reached the end at 2000.000 yr after 2030 steps and 32 failed solves, 154 s; first failed solve at 1.000 yr; narrowest channel of the run 4.09 m

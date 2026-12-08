@@ -1,0 +1,1 @@
+blend    w 1.00 psi 0.50 | faces section a_u 0.75 | match_sand05 | steps 20 of 20; floodplain - bed 0.0254 m; valley mean - bed 0.5684 m; head floodplain 18.346 m; parts 20 | not converged 0; alternation: width 0.0018, bank 0.0015, energy drop 0.0006 | 5 s

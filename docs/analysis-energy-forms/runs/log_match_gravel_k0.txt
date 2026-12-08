@@ -1,0 +1,1 @@
+head - | kappa 0 limiter none | step     w 1.00 psi 0.50 | faces upwind2 a_u 0.50 | match_gravel | steps 20 of 20; floodplain - bed 0.0758 m; valley mean - bed 0.2100 m; head floodplain 595.068 m; parts 20 | not converged 0; alternation: width 0.0002, bank 0.0002, energy drop 0.0002 | 2 s

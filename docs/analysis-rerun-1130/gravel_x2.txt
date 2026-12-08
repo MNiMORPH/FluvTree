@@ -1,0 +1,31 @@
+One run of the dynamic-channel solver with its defaults (no seed, bed material
+divided by capacity, width as a relaxation, flat floodplain, no blend) on a test
+river of tests/test_dynamic_against_base.py, supply = factor x the load of the
+solver's own initial channel.
+
+Arguments: river (gravel | sand); Xi; widening time of the banks [yr]; supply
+factor; step [yr]; years; wall-time budget [s].
+gravel: D 0.03 m, Q 100 m3/s, valley 500 m, slope 0.005, 101 nodes at 1 km, the
+tapered Wong and Parker law. sand: D 0.5 mm, n 0.035, bank threshold 6 Pa,
+Q 12,000 m3/s, valley 20 km, slope 1.5e-4, 101 nodes at 2 km (Engelund-Hansen).
+
+Printed at ten times through the run and at the end: years reached; wall time and
+MODEL YEARS PER WALL SECOND so far; parts of steps; solves not converged;
+channels erased and formed; cells without a channel; the budget (change of stored
+bed material against the sum over parts of (supply - outflow) x time, as a
+fraction of the change); the head's rise (valley mean) [m]; outflow over supply;
+range of width [m] and of bank height [m] over the cells that have a channel.
+Run: PYTHONPATH=../../src python run_river.py sand 0.1 0.07 2 1 2000 270
+river gravel; Xi 0.01; widening time 0.07 yr; supply 2 x initial load = 0.0252773 m3/s; step 1 yr; partition capacity; width relaxed True; blend False; relief 0
+initial channel: width 93.04 m, bank height 0.628 m, depth 0.628 m
+at    200.0 yr |    63 s,    3.20 yr/s | parts 216 (200 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 2.4e-09 | head rise 47.351 m | out/supply 0.5000 | width 15.3..138.2 m | bank 0.278..0.628 m
+at    400.0 yr |    85 s,    4.68 yr/s | parts 416 (400 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 7.0e-09 | head rise 57.059 m | out/supply 0.5000 | width 36.1..147.4 m | bank 0.329..0.628 m
+at    600.0 yr |   103 s,    5.83 yr/s | parts 616 (600 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 4.9e-09 | head rise 64.704 m | out/supply 0.5000 | width 66.3..150.3 m | bank 0.346..0.628 m
+at    800.0 yr |   116 s,    6.88 yr/s | parts 816 (800 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 6.9e-09 | head rise 71.351 m | out/supply 0.5001 | width 90.3..152.0 m | bank 0.349..0.628 m
+at   1000.0 yr |   128 s,    7.80 yr/s | parts 1016 (1000 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 1.1e-08 | head rise 77.348 m | out/supply 0.5003 | width 93.1..153.2 m | bank 0.351..0.627 m
+at   1200.0 yr |   136 s,    8.80 yr/s | parts 1216 (1200 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 2.1e-08 | head rise 82.857 m | out/supply 0.5011 | width 93.1..154.1 m | bank 0.352..0.627 m
+at   1400.0 yr |   144 s,    9.70 yr/s | parts 1416 (1400 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 2.4e-08 | head rise 87.978 m | out/supply 0.5026 | width 93.3..154.8 m | bank 0.353..0.626 m
+at   1600.0 yr |   153 s,   10.49 yr/s | parts 1616 (1600 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 2.5e-08 | head rise 92.782 m | out/supply 0.5051 | width 93.5..155.4 m | bank 0.354..0.624 m
+at   1800.0 yr |   160 s,   11.22 yr/s | parts 1816 (1800 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 2.4e-08 | head rise 97.321 m | out/supply 0.5087 | width 93.9..155.8 m | bank 0.355..0.621 m
+at   2000.0 yr |   168 s,   11.90 yr/s | parts 2016 (2000 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 2.3e-08 | head rise 101.634 m | out/supply 0.5134 | width 94.4..156.2 m | bank 0.356..0.618 m
+END  2000.0 yr |   168 s,   11.90 yr/s | parts 2016 (2000 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 2.3e-08 | head rise 101.634 m | out/supply 0.5134 | width 94.4..156.2 m | bank 0.356..0.618 m

@@ -1,0 +1,26 @@
+Froude numbers over the cells of the slow stretch, and how the specific energy
+answers to depth there. Same run as water_surface_probe.py, at 70 yr.
+For cells 0 to 9: valley-floor slope to the next cell; Froude number of the
+channel's own flow (its mean velocity over (g h)**0.5) and of the floodplain's
+(over (g y)**0.5); the section's velocity-head coefficient alpha times mean
+velocity head over the depth, alpha u**2 / (2 g h); and dE/dh, the change of the
+section's specific energy per change of depth at fixed bank height and width (1
+with no velocity head; 0 at critical flow; negative beyond it).
+Also: for the gravel resistance law, normal flow of depth h on slope S has
+Fr = S**0.5 (h / D)**(1/6) / 0.17, so Fr = 1 at S = (0.17 / (h / D)**(1/6))**2.
+Run: PYTHONPATH=../../src python froude_probe.py
+warnings issued by the solver in 70 yr: 0
+cell  dzf/dx   h      y_fp   b       Fr channel  Fr floodplain  velocity head / depth   dE/dh
+  0  0.00808  0.427  0.030   135.00   0.820       0.527          0.325               -0.317
+  1  0.01101  0.440  0.167    28.22   0.898       0.763          0.178               -0.062
+  2  0.01118  0.410  0.158    31.63   0.958       0.817          0.211               -0.225
+  3  0.01126  0.417  0.165    20.55   0.966       0.828          0.191               -0.081
+  4  0.00866  0.433  0.171    20.04   0.916       0.785          0.171               +0.035
+  5  0.00643  0.489  0.163    41.51   0.814       0.678          0.169               -0.124
+  6  0.00533  0.560  0.113    73.79   0.737       0.564          0.203               -0.443
+  7  0.00503  0.607  0.031    93.30   0.701       0.428          0.239               -0.132
+  8  0.00498  0.626  0.003    93.27   0.691       0.291          0.239               +0.359
+  9  0.00497  0.630  0.000    92.60   0.689         -            0.238               +0.525
+normal flow 0.17 m deep reaches Fr = 1 at a slope of 0.01621 (3.24 times the starting 0.005)
+normal flow 0.40 m deep reaches Fr = 1 at a slope of 0.01219 (2.44 times the starting 0.005)
+normal flow 0.60 m deep reaches Fr = 1 at a slope of 0.01065 (2.13 times the starting 0.005)

@@ -1,0 +1,11 @@
+  centered section -1:    5 yr at    8 s: parts 9, closings 1, failed solves 4; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:   10 yr at    9 s: parts 14, closings 1, failed solves 4; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:   20 yr at   10 s: parts 24, closings 1, failed solves 4; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:   40 yr at   13 s: parts 44, closings 1, failed solves 4; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:   60 yr at   30 s: parts 67, closings 1, failed solves 6; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:   80 yr at   33 s: parts 87, closings 1, failed solves 6; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:  100 yr at   36 s: parts 107, closings 1, failed solves 6; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:  150 yr at   47 s: parts 158, closings 1, failed solves 7; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1:  300 yr at   78 s: parts 309, closings 1, failed solves 8; head b 0.00 H 0.0000; cells closed 1; least load at a face in any trial state 1.012e-04
+  centered section -1: 1000 yr at  238 s: parts 1015, closings 12, failed solves 14; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state 2.832e-10
+centered section -1, law wilcock_crowe: 1017 yr in 240 s; parts 1032; closings 12; failed solves 14; least load at a face [m3/s]: in any trial state 2.832e-10, at the end of any step 1.358e-03; head floodplain 563.221 m

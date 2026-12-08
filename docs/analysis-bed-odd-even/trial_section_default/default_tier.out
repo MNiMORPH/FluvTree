@@ -1,0 +1,140 @@
+============================== tests/test_bed_odd_even.py 
+..F.........F....                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_default_length_is_exact _________________________
+
+    def test_default_length_is_exact():
+        s, *_ = _creek()
+>       assert s._fit_length == "exact"
+E       AssertionError: assert 'section' == 'exact'
+E         
+E         - exact
+E         + section
+
+tests/test_bed_odd_even.py:103: AssertionError
+________________ test_section_length_is_refused_with_two_flows _________________
+
+    def test_section_length_is_refused_with_two_flows():
+        net, s = T._beaver_y("two")
+        s._friction_fit, s._fit_length = 10.0 / 3.0, "section"
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_bed_odd_even.py:188: Failed
+=========================== short test summary info ============================
+FAILED tests/test_bed_odd_even.py::test_default_length_is_exact - AssertionEr...
+FAILED tests/test_bed_odd_even.py::test_section_length_is_refused_with_two_flows
+2 failed, 15 passed, 1 deselected in 17.92s
+
+============================== tests/test_fixed_channel_flow.py (47 tests from test_flow_converges_to_the_reference[U_F) 
+.............................F.................                          [100%]
+=================================== FAILURES ===================================
+_ test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain_on_a_short_reach _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f7d8c2150>
+
+    def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain_on_a_short_reach(monkeypatch):
+        # unit-like form of the next test (in the long tier): the quantity is read at
+        # the head node alone, of a uniform reach; on a reach of 100 m (20 nodes) in
+        # place of 20 km (4,000) it differs by at most 5.2e-7 (1.4e-9 without the
+        # floor; energies by 4e-15), against margins of 1e-4 and more
+        monkeypatch.setattr(C, "LENGTH", 100.0)
+        s, x = C.solver(TWO_STEEP, DX_TWO)
+        assert s._n == 20
+>       _floor_holds_in_both_ranges(s)
+
+tests/test_fixed_channel_flow.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = <fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x7f6f7d8e1eb0>
+
+    def _floor_holds_in_both_ranges(s):
+        s._friction_fit = FIT
+        H = s.z_f - s.z_t
+        depths = np.linspace(0.2, 1.0, 81)                       # m; the ranges: 0.15-0.45, 0.71-0.75
+        n_of = lambda: np.array([_stability_quantity(s, d / s.h)[0] for d in depths])
+        E_of = lambda d: s._section(np.full(s._n, d), H, s.b)["E"][0]
+        raw = n_of()
+        in_lower, in_upper = (depths > 0.15) & (depths < 0.44), (depths > 0.715) & (depths < 0.75)
+        assert raw[in_lower].max() < FLOOR and raw[in_upper].max() < FLOOR
+        plain = [E_of(d) for d in (0.5, 0.6, 0.7, 0.9)]
+        s._energy_floor = FLOOR
+>       assert n_of().min() > FLOOR - 1e-4
+E       assert np.float64(0.08906862046848568) > (0.1 - 0.0001)
+E        +  where np.float64(0.08906862046848568) = <built-in method min of numpy.ndarray object at 0x7f6f7d616970>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7f6f7d616970> = array([0.10000214, 0.09999647, 0.0999993 , 0.10000345, 0.09999994,\n       0.10000118, 0.09999993, 0.10000039, 0.100000...5920722, 0.96491265, 0.96967047,\n       0.97365742, 0.97701445, 0.97985437, 0.98226787, 0.98432814,\n       0.9860945 ]).min
+E        +      where array([0.10000214, 0.09999647, 0.0999993 , 0.10000345, 0.09999994,\n       0.10000118, 0.09999993, 0.10000039, 0.100000...5920722, 0.96491265, 0.96967047,\n       0.97365742, 0.97701445, 0.97985437, 0.98226787, 0.98432814,\n       0.9860945 ]) = <function _floor_holds_in_both_ranges.<locals>.<lambda> at 0x7f6f6f55f060>()
+
+tests/test_fixed_channel_flow.py:228: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_fixed_channel_flow.py::test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain_on_a_short_reach
+1 failed, 46 passed in 72.82s (0:01:12)
+
+============================== tests/test_depth_weight.py 
+...................................................F..................   [100%]
+=================================== FAILURES ===================================
+_ test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start _
+
+    def test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start():
+        """The risk AW noted (2026-12-07): at +0.5 m the discrete rows with the modal weight have two
+        solutions, one on each side of node 8's bank top. Pinned: from the solver's own start the solve
+        returns node 8 over its banks by 1.05 cm; started from the divided channel's solution, in bank by
+        5.1 mm. Both hold the rows at their own weights."""
+        H = None
+        found = {}
+        for start in ("solver", "divided"):
+            net, s = _light_y(0.5)
+            H = s.z_f - s.z_t
+            if start == "divided":
+                s.flow_parts = "divided"
+                s.solve_flow(stability_floor=None)
+                s.flow_parts, s._sig = "two", None
+            s.depth_weight = "modal"
+            o = s.solve_flow(stability_floor=None, store=False)
+            s._friction_fit, s._outlet_fit = 10.0 / 3.0, True
+            s._Psi_held = s._modal_weights(o["h"], s._sig_trial, H, s.b)[2]
+            G = s._energy_rows_two(s.z_t, s.z_f, o["h"], s._sig_trial, s.b)[0]
+            assert np.max(np.abs(G)) < 1e-8
+            found[start] = o["h"][8] - H[8]
+        assert abs(found["solver"] - 1.0455e-2) < 1e-5
+>       assert abs(found["divided"] + 5.0615e-3) < 1e-5
+E       assert np.float64(0.015516229662675688) < 1e-05
+E        +  where np.float64(0.015516229662675688) = abs((np.float64(0.010454729662675688) + 0.0050615))
+
+tests/test_depth_weight.py:424: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_depth_weight.py::test_the_light_y_at_half_a_meter_has_two_solutions_and_returns_the_one_from_its_start
+1 failed, 69 passed, 1 deselected in 36.41s
+
+============================== tests/test_mixed_regime_flow.py 
+......F..                                                                [100%]
+=================================== FAILURES ===================================
+_______________ test_jacobian_with_the_fitted_weight_on_26_nodes _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73fa100f6480>
+
+    def test_jacobian_with_the_fitted_weight_on_26_nodes(monkeypatch):
+        # unit-like form of the next test (101 nodes, in the long tier): the same
+        # river on 26 nodes (4-km cells), the same tolerances; measured 3.7e-7, and
+        # 1.4e-2 without the weight's derivative (21 nodes gave 1.5e-5, near the
+        # tolerance; 11 nodes, 1.4e-4 without the derivative, under the bite's line)
+        r = dict(RIVERS["gravel"])
+        r["X"] = np.linspace(0.0, 100e3, 26)
+        s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
+        s._energy_floor, s._friction_fit = FADE, FIT
+        assert _jacobian_miss(s) < 2e-5
+        # the test bites: without the derivative of the weight the Jacobian is off
+        fitted = ec._fitted_psi
+        monkeypatch.setattr(ec, "_fitted_psi", lambda r: (fitted(r)[0], 0.0 * fitted(r)[1]))
+>       assert _jacobian_miss(s) > 2e-4
+E       assert np.float64(3.6946627878230463e-07) > 0.0002
+E        +  where np.float64(3.6946627878230463e-07) = _jacobian_miss(<fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x73fa100f7b90>)
+
+tests/test_mixed_regime_flow.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mixed_regime_flow.py::test_jacobian_with_the_fitted_weight_on_26_nodes
+1 failed, 8 passed, 1 deselected in 22.67s
+
+every file (tier default): 1113 passed, 5 failed, 0 skipped or expected to fail, in 137 s (83 files, 88 jobs, 8 workers)
+longest: 74 s test_fixed_channel_flow.py (47 tests from test_flow_converges_to_the_reference[U_F); 73 s test_fixed_channel_flow.py (46 tests from test_flow_converges_to_the_reference[U_F); 71 s test_fixed_channel_flow.py (46 tests from test_flow_converges_to_the_reference[U_F)

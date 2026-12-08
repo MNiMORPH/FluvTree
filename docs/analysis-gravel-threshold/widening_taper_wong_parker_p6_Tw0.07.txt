@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/awickert/models/FluvTree-backwater/docs/analysis-gravel-threshold/widening_taper.py", line 22, in <module>
+    s = EvolvingChannelSolver(net(r, 2.0), c, Xi=Xi, k_w=k_w_for_widening_time(r, T_w),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 221, in __init__
+    self._read_initial_channel()
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 308, in _read_initial_channel
+    self._check_width(self.b)
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 312, in _check_width
+    raise NotImplementedError(
+NotImplementedError: a channel as wide as its valley is not yet supported by the evolving-channel solver (no floodplain to exchange with)

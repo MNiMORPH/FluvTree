@@ -1,0 +1,44 @@
+
+The Jacobians of the scaled form (``hydraulics_form="scaled"``) against central
+differences of the residuals (the pattern of ``_jacobian_miss`` in
+tests/test_base_level_fields.py), beside the plain form's.
+
+Network: tests/test_scaled_depth.py's (gravel D = 0.03 m, Xi 0.1, k_w 4.880e-4,
+two tributaries of 20 km and a trunk of 20 km, slope 0.005, valley 500 m,
+normal flow at base level), after one step of 20 yr in the plain form; the
+state then perturbed by a random 1e-4 m (thalweg, floodplain) and a relative
+1e-4 (depth), seed 0. "in bank": the state so; "over bank": the depth of the
+trunk's nodes raised to 1.3 times the larger of its depth and its bank height
+(the floodplain wet), the tributaries' left. junction="level" throughout.
+
+Columns
+  width     "law": every cell's width on its own law (``_width``, the
+            relaxation); "held": the width at the start of the step
+            (``width = "fixed"``)
+  floor     ``_energy_floor`` (``stability_floor``): - or 0.1
+  fit       ``_friction_fit`` (``friction_fit``): - or 10/3
+  system    largest |J - central difference| / max|J| over the Jacobian of
+            ``_system`` with respect to (z_t, z_f, h); step 1e-6 h of the node
+  energy    the same for ``_energy_rows`` with respect to h (bed and width held)
+  (plain / scaled)
+
+    PYTHONPATH=src:tests python docs/analysis-scaled-depth/jacobian_check.py
+
+state      width  floor  fit    system (plain / scaled)   energy (plain / scaled)
+in bank    law    -      -      2.31e-06 / 2.31e-06       3.14e-06 / 3.14e-06
+in bank    law    -      10/3   5.81e-07 / 5.79e-07       5.33e-06 / 5.33e-06
+in bank    law    0.1    -      2.31e-06 / 2.31e-06       3.14e-06 / 3.14e-06
+in bank    law    0.1    10/3   5.81e-07 / 5.79e-07       5.33e-06 / 5.33e-06
+in bank    held   -      -      3.14e-06 / 3.14e-06       3.14e-06 / 3.14e-06
+in bank    held   -      10/3   5.33e-06 / 5.33e-06       5.33e-06 / 5.33e-06
+in bank    held   0.1    -      3.14e-06 / 3.14e-06       3.14e-06 / 3.14e-06
+in bank    held   0.1    10/3   5.33e-06 / 5.33e-06       5.33e-06 / 5.33e-06
+over bank  law    -      -      6.22e-07 / 6.20e-07       5.96e-06 / 5.96e-06
+over bank  law    -      10/3   3.17e-07 / 3.15e-07       5.21e-06 / 5.20e-06
+over bank  law    0.1    -      6.22e-07 / 6.20e-07       5.96e-06 / 5.96e-06
+over bank  law    0.1    10/3   3.17e-07 / 3.15e-07       5.21e-06 / 5.20e-06
+over bank  held   -      -      5.96e-06 / 5.96e-06       5.96e-06 / 5.96e-06
+over bank  held   -      10/3   5.21e-06 / 5.20e-06       5.21e-06 / 5.20e-06
+over bank  held   0.1    -      5.96e-06 / 5.96e-06       5.96e-06 / 5.96e-06
+over bank  held   0.1    10/3   5.21e-06 / 5.20e-06       5.21e-06 / 5.20e-06
+largest miss of the scaled form: 5.96e-06

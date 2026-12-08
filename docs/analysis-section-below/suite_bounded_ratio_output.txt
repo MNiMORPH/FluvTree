@@ -1,0 +1,9 @@
+FAILED tests/test_dynamic_against_base.py::test_fast_banks_do_not_shorten_the_step[gravel-2.0-25.0-20]
+FAILED tests/test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[2.0]
+FAILED tests/test_dynamic_runs.py::test_a_filling_river_runs_on_through_the_loss_of_its_head_channel
+FAILED tests/test_scaled_depth.py::test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h
+FAILED tests/test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]
+FAILED tests/test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[3-200]
+FAILED tests/test_flow_after_edit.py::test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds
+FAILED tests/test_scaled_hydraulics.py::test_at_no_discharge_the_energy_row_is_depth_zero_and_the_step_is_the_plain_one
+all: 635 passed, 8 failed, 0 skipped or expected to fail, in 1671 s (56 files, 103 jobs, 8 workers)

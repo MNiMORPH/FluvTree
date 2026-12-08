@@ -1,0 +1,36 @@
+case E, 3 cells, s = 0.1 m, b_r = 2 m, eps = 0.001 m, dt = 0.0001 yr, cell j = 60
+
+ON: H - s = -4.8872e-02 m, F = -4.5872e-02 m, u/eps = -3.000, w_a = 1.000
+  col z_t step 1e-05  J[R_f] -1.000000e+00  fd -1.000000e+00  bd -1.000000e+00  maxrel 3.88e-05
+  col z_t step 1e-06  J[R_f] -1.000000e+00  fd -1.000000e+00  bd -1.000000e+00  maxrel 4.12e-06
+  col z_t step 1e-07  J[R_f] -1.000000e+00  fd -1.000000e+00  bd -1.000000e+00  maxrel 6.43e-07
+  col z_f step 1e-05  J[R_f]  1.000000e+00  fd  1.000000e+00  bd  1.000000e+00  maxrel 3.93e-05
+  col z_f step 1e-06  J[R_f]  1.000000e+00  fd  1.000000e+00  bd  1.000000e+00  maxrel 3.68e-06
+  col z_f step 1e-07  J[R_f]  1.000000e+00  fd  1.000000e+00  bd  1.000000e+00  maxrel 1.31e-07
+  col h   step 1e-05  J[R_f]  0.000000e+00  fd  0.000000e+00  bd -0.000000e+00  maxrel 3.83e-05
+  col h   step 1e-06  J[R_f]  0.000000e+00  fd  0.000000e+00  bd -0.000000e+00  maxrel 3.59e-06
+  col h   step 1e-07  J[R_f]  0.000000e+00  fd  0.000000e+00  bd -0.000000e+00  maxrel 1.17e-07
+
+NEAR: H - s = -4.5109e-02 m, F = -4.5409e-02 m, u/eps = 0.300, w_a = 0.350
+  col z_t step 1e-05  J[R_f] -4.337761e-01  fd -4.356629e-01  bd -4.318893e-01  maxrel 8.57e-05
+  col z_t step 1e-06  J[R_f] -4.337761e-01  fd -4.339647e-01  bd -4.335874e-01  maxrel 8.56e-06
+  col z_t step 1e-07  J[R_f] -4.337761e-01  fd -4.337949e-01  bd -4.337572e-01  maxrel 8.54e-07
+  col z_f step 1e-05  J[R_f]  8.753483e-01  fd  8.752422e-01  bd  8.754542e-01  maxrel 3.95e-05
+  col z_f step 1e-06  J[R_f]  8.753483e-01  fd  8.753376e-01  bd  8.753588e-01  maxrel 3.71e-06
+  col z_f step 1e-07  J[R_f]  8.753483e-01  fd  8.753472e-01  bd  8.753493e-01  maxrel 1.36e-07
+  col h   step 1e-05  J[R_f] -5.583491e-02  fd -5.584593e-02  bd -5.582396e-02  maxrel 3.86e-05
+  col h   step 1e-06  J[R_f] -5.583491e-02  fd -5.583605e-02  bd -5.583385e-02  maxrel 3.62e-06
+  col h   step 1e-07  J[R_f] -5.583491e-02  fd -5.583506e-02  bd -5.583484e-02  maxrel 1.22e-07
+
+AWAY: H - s = -4.1992e-02 m, F = -4.4992e-02 m, u/eps = 3.000, w_a = 0.000
+  col z_t step 1e-05  J[R_f] -1.388908e-01  fd -1.388745e-01  bd -1.389070e-01  maxrel 3.94e-05
+  col z_t step 1e-06  J[R_f] -1.388908e-01  fd -1.388891e-01  bd -1.388924e-01  maxrel 4.18e-06
+  col z_t step 1e-07  J[R_f] -1.388908e-01  fd -1.388906e-01  bd -1.388909e-01  maxrel 6.52e-07
+  col z_f step 1e-05  J[R_f]  8.063832e-01  fd  8.063608e-01  bd  8.064055e-01  maxrel 3.98e-05
+  col z_f step 1e-06  J[R_f]  8.063832e-01  fd  8.063809e-01  bd  8.063854e-01  maxrel 3.73e-06
+  col z_f step 1e-07  J[R_f]  8.063832e-01  fd  8.063829e-01  bd  8.063834e-01  maxrel 1.36e-07
+  col h   step 1e-05  J[R_f] -9.454428e-02  fd -9.453255e-02  bd -9.455616e-02  maxrel 3.89e-05
+  col h   step 1e-06  J[R_f] -9.454428e-02  fd -9.454318e-02  bd -9.454554e-02  maxrel 3.64e-06
+  col h   step 1e-07  J[R_f] -9.454428e-02  fd -9.454424e-02  bd -9.454447e-02  maxrel 1.21e-07
+
+largest maxrel at step 1e-6 over the three states and columns: 8.56e-06

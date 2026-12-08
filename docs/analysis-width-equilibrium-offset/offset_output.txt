@@ -1,0 +1,7 @@
+excess bank stress at the width equilibrium, as a fraction of threshold (zeta_dot / U_w)
+      Xi  zeta_dot [m/yr] | k_w=1.142e-7  k_w=1.659e-6  k_w=4.880e-4
+     1.0           6735.0 |        77.8        5.356      0.01821
+    0.15           1010.2 |       11.67       0.8034     0.002731
+  0.0545            367.1 |        4.24       0.2919    0.0009923
+  0.0344            231.7 |       2.676       0.1842    0.0006263
+U_w [m/yr]: 86.57  1258  3.699e+05

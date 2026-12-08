@@ -1,0 +1,3 @@
+# run directories: written again by sre_flow.py and sre_bedchange.py (kept on disk, not in git)
+work_*/
+__pycache__/

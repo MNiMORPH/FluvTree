@@ -1,0 +1,207 @@
+case options   rule   run       dx steps parts fail   max dzt m   H min m H min at             dV m3 sum(in-out)dt  ended
+1:1  defaults  energy eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  defaults  energy eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  defaults  energy eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -9.2407e-08  ran
+1:1  defaults  energy sup+10  1000  0/10     9   13 +6.0687e-01    0.0000 s1 x0           1.0599e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.389 yr
+1:1  defaults  energy sup+10   100 10/10    10    0 +2.1680e-01    0.5843 s1 x200         1.5099e+05  1.4789e+05  ran
+1:1  defaults  energy sup+10    10 10/10    19    9 +2.1968e-01    0.5844 s1 x90          1.4957e+05  1.4517e+05  ran
+1:1  defaults  energy sup-10  1000 10/10    10    0 -1.8541e-01    0.5909 s2 x3000       -1.6526e+05 -1.6063e+05  ran
+1:1  defaults  energy sup-10   100 10/10    10    0 -2.1313e-01    0.5903 s2 x3900       -1.4478e+05 -1.4125e+05  ran
+1:1  defaults  energy sup-10    10 10/10    10    0 -2.1552e-01    0.5902 s2 x3990       -1.4238e+05 -1.3896e+05  ran
+1:1  defaults  energy supx2   1000  0/10     4    8 +5.9031e-01    0.0001 s1 x0           2.2685e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0837 yr
+1:1  defaults  energy supx2    100  0/10     5   13 +5.8995e-01    0.0000 s1 x0           2.9280e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0108 yr
+1:1  defaults  energy supx2     10  0/10    11   18 +7.6457e-01    0.0001 s1 x0           2.6183e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.00966 yr
+1:1  defaults  energy Qcut    1000  0/10     4    7 +5.8911e-01    0.0000 s1 x0           7.9164e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.146 yr
+1:1  defaults  energy Qcut     100  0/10     4   10 +5.8915e-01    0.0000 s1 x0           7.9169e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0146 yr
+1:1  defaults  energy Qcut      10  0/10     8   20 +5.8666e-01    0.0000 s1 x0           1.4374e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.00265 yr
+1:1  defaults  level  eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  defaults  level  eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  defaults  level  eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -9.2407e-08  ran
+1:1  defaults  level  sup+10  1000  0/10     9   13 +6.0687e-01    0.0000 s1 x0           1.0599e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.389 yr
+1:1  defaults  level  sup+10   100 10/10    10    0 +2.1582e-01    0.5842 s1 x200         1.5015e+05  1.4702e+05  ran
+1:1  defaults  level  sup+10    10 10/10    19    9 +2.1921e-01    0.5844 s1 x90          1.4915e+05  1.4471e+05  ran
+1:1  defaults  level  sup-10  1000 10/10    10    0 -1.8541e-01    0.5909 s2 x3000       -1.6526e+05 -1.6063e+05  ran
+1:1  defaults  level  sup-10   100 10/10    10    0 -2.1313e-01    0.5903 s2 x3900       -1.4478e+05 -1.4125e+05  ran
+1:1  defaults  level  sup-10    10 10/10    10    0 -2.1552e-01    0.5902 s2 x3990       -1.4238e+05 -1.3896e+05  ran
+1:1  defaults  level  supx2   1000  0/10     4    8 +5.9031e-01    0.0001 s1 x0           2.2685e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0837 yr
+1:1  defaults  level  supx2    100  0/10     5   13 +5.8995e-01    0.0000 s1 x0           2.9280e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0108 yr
+1:1  defaults  level  supx2     10  0/10    11   18 +7.6457e-01    0.0001 s1 x0           2.6183e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.00966 yr
+1:1  defaults  level  Qcut    1000  0/10     6    9 +5.8910e-01    0.0000 s1 x0           7.9163e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.146 yr
+1:1  defaults  level  Qcut     100  0/10    12   34 +4.0145e-01    0.1877 s1 x0           5.3946e+03  0.0000e+00  TimeoutError: time limit of 120 s
+1:1  defaults  level  Qcut      10  0/10     7   18 +5.7975e-01    0.0000 s1 x0           1.3876e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.00256 yr
+1:1  floor+fit energy eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  floor+fit energy eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  floor+fit energy eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -9.2407e-08  ran
+1:1  floor+fit energy sup+10  1000  0/10     7   10 +5.9390e-01    0.0000 s1 x0           6.1920e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.227 yr
+1:1  floor+fit energy sup+10   100 10/10    11    1 +2.1788e-01    0.5844 s1 x100         1.5179e+05  1.4829e+05  ran
+1:1  floor+fit energy sup+10    10  1/10     1    1 +3.3687e-01    0.4205 s1 x0           2.5946e+04  1.2973e+04  TimeoutError: time limit of 120 s
+1:1  floor+fit energy sup-10  1000 10/10    10    0 -1.9836e-01    0.5909 s2 x3000       -1.6494e+05 -1.6031e+05  ran
+1:1  floor+fit energy sup-10   100 10/10    10    0 -2.1365e-01    0.5903 s2 x3900       -1.4477e+05 -1.4125e+05  ran
+1:1  floor+fit energy sup-10    10 10/10    10    0 -2.1552e-01    0.5902 s2 x3990       -1.4238e+05 -1.3896e+05  ran
+1:1  floor+fit energy supx2   1000  0/10     5    9 +5.8994e-01    0.0001 s1 x0           2.1771e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0803 yr
+1:1  floor+fit energy supx2    100  0/10     4   11 +5.8941e-01    0.0000 s1 x0           2.5270e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.00932 yr
+1:1  floor+fit energy supx2     10  0/10     0    3 +0.0000e+00    0.5891 s0 x10          0.0000e+00  0.0000e+00  TimeoutError: time limit of 120 s
+1:1  floor+fit energy Qcut    1000  0/10     7   12 +5.8913e-01    0.0000 s1 x0           7.9166e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.146 yr
+1:1  floor+fit energy Qcut     100  0/10     4   10 +5.8915e-01    0.0000 s1 x0           7.9169e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0146 yr
+1:1  floor+fit energy Qcut      10  0/10     0    2 +0.0000e+00    0.5891 s0 x10          0.0000e+00  0.0000e+00  TimeoutError: time limit of 120 s
+1:1  floor+fit level  eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  floor+fit level  eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00  5.4744e-11  ran
+1:1  floor+fit level  eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -9.2407e-08  ran
+1:1  floor+fit level  sup+10  1000  0/10     7   10 +5.9390e-01    0.0000 s1 x0           6.1920e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.227 yr
+1:1  floor+fit level  sup+10   100 10/10    11    1 +2.1714e-01    0.5843 s1 x100         1.5112e+05  1.4757e+05  ran
+1:1  floor+fit level  sup+10    10  1/10     1    1 +3.3650e-01    0.4207 s1 x0           2.5931e+04  1.2966e+04  TimeoutError: time limit of 120 s
+1:1  floor+fit level  sup-10  1000 10/10    10    0 -1.9836e-01    0.5909 s2 x3000       -1.6494e+05 -1.6031e+05  ran
+1:1  floor+fit level  sup-10   100 10/10    10    0 -2.1365e-01    0.5903 s2 x3900       -1.4477e+05 -1.4125e+05  ran
+1:1  floor+fit level  sup-10    10 10/10    10    0 -2.1552e-01    0.5902 s2 x3990       -1.4238e+05 -1.3896e+05  ran
+1:1  floor+fit level  supx2   1000  0/10     5    9 +5.8994e-01    0.0001 s1 x0           2.1771e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0803 yr
+1:1  floor+fit level  supx2    100  0/10     4   11 +5.8941e-01    0.0000 s1 x0           2.5270e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.00932 yr
+1:1  floor+fit level  supx2     10  0/10     0    3 +0.0000e+00    0.5891 s0 x10          0.0000e+00  0.0000e+00  TimeoutError: time limit of 120 s
+1:1  floor+fit level  Qcut    1000  0/10     8   27 +3.1050e-01    0.2786 s1 x0           4.1724e+04  0.0000e+00  TimeoutError: time limit of 120 s
+1:1  floor+fit level  Qcut     100  0/10     8   27 +2.3035e-01    0.3588 s1 x0           3.0953e+03  0.0000e+00  TimeoutError: time limit of 120 s
+1:1  floor+fit level  Qcut      10  0/10     0    2 +0.0000e+00    0.5891 s0 x10          0.0000e+00  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  defaults  energy eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  defaults  energy eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  defaults  energy eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -1.0253e-07  ran
+4:1  defaults  energy sup+10  1000 10/10    10    0 +2.3540e-01    0.5826 s1 x1000        2.5875e+05  2.5243e+05  ran
+4:1  defaults  energy sup+10   100 10/10    10    0 +2.5871e-01    0.5834 s0 x1400        2.2138e+05  2.1706e+05  ran
+4:1  defaults  energy sup+10    10  1/10  4150 4164 +6.2528e-01    0.0003 s0 x10          7.7087e+04  2.0114e+04  TimeoutError: time limit of 120 s
+4:1  defaults  energy sup-10  1000 10/10    10    0 -2.3648e-01    0.5919 s2 x3000       -2.4003e+05 -2.3374e+05  ran
+4:1  defaults  energy sup-10   100 10/10    10    0 -2.5967e-01    0.5904 s0 x1900       -2.0598e+05 -2.0128e+05  ran
+4:1  defaults  energy sup-10    10 10/10    10    0 -2.6159e-01    0.5902 s0 x1990       -2.0224e+05 -1.9770e+05  ran
+4:1  defaults  energy supx2   1000  0/10     3    6 +5.8911e-01    0.0000 s1 x0           3.1668e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.073 yr
+4:1  defaults  energy supx2    100  0/10     8   20 +5.9351e-01    0.0000 s1 x0           6.7072e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0155 yr
+4:1  defaults  energy supx2     10  1/10    85   60 +4.3900e+00    0.0002 s0 x0           4.4060e+05  2.1544e+05  RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.73 s, and the flow
+4:1  defaults  energy Qcut    1000  0/10     4    7 +5.8911e-01    0.0000 s1 x0           7.9164e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.146 yr
+4:1  defaults  energy Qcut     100  0/10     4   10 +5.8545e-01    0.0000 s1 x0           7.7729e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0143 yr
+4:1  defaults  energy Qcut      10  0/10     8   13 +8.0951e-01    0.0001 s1 x0           5.4102e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.00998 yr
+4:1  defaults  level  eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  defaults  level  eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  defaults  level  eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -1.0253e-07  ran
+4:1  defaults  level  sup+10  1000  2/10    29   42 +1.4396e-01    0.5692 s1 x0           8.8724e+04  5.9583e+04  TimeoutError: time limit of 120 s
+4:1  defaults  level  sup+10   100  0/10    20   31 +2.0840e-01    0.5194 s1 x200         4.0896e+04  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  defaults  level  sup+10    10  0/10    11   24 +2.2501e-01    0.5027 s1 x120         3.4505e+04  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  defaults  level  sup-10  1000 10/10    10    0 -2.3648e-01    0.5919 s2 x3000       -2.4003e+05 -2.3374e+05  ran
+4:1  defaults  level  sup-10   100 10/10    10    0 -2.5966e-01    0.5904 s0 x1900       -2.0598e+05 -2.0129e+05  ran
+4:1  defaults  level  sup-10    10 10/10    10    0 -2.6158e-01    0.5902 s0 x1990       -2.0225e+05 -1.9770e+05  ran
+4:1  defaults  level  supx2   1000  0/10     3    6 +5.8911e-01    0.0000 s1 x0           3.1668e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.073 yr
+4:1  defaults  level  supx2    100  0/10     8   20 +5.9351e-01    0.0000 s1 x0           6.7072e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0155 yr
+4:1  defaults  level  supx2     10  0/10    44   22 +2.8607e+00    0.0095 s1 x290         1.6346e+05  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  defaults  level  Qcut    1000  0/10     3    5 +5.8911e-01    0.0000 s1 x0           7.9164e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.146 yr
+4:1  defaults  level  Qcut     100  0/10     4   10 +5.8545e-01    0.0000 s1 x0           7.7730e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0143 yr
+4:1  defaults  level  Qcut      10  0/10     1   26 +2.1110e-01    0.3773 s1 x0           1.0588e+03  0.0000e+00  RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.88 s, and the flow
+4:1  floor+fit energy eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  floor+fit energy eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  floor+fit energy eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -1.0253e-07  ran
+4:1  floor+fit energy sup+10  1000  0/10    10   14 +6.0688e-01    0.0000 s1 x0           1.4407e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.331 yr
+4:1  floor+fit energy sup+10   100 10/10    10    0 +2.5905e-01    0.5832 s0 x1400        2.2126e+05  2.1695e+05  ran
+4:1  floor+fit energy sup+10    10  1/10     1    2 +3.3754e-01    0.3715 s0 x0           4.2696e+04  2.1348e+04  TimeoutError: time limit of 120 s
+4:1  floor+fit energy sup-10  1000 10/10    10    0 -2.4742e-01    0.5919 s2 x3000       -2.3332e+05 -2.2745e+05  ran
+4:1  floor+fit energy sup-10   100 10/10    10    0 -2.6007e-01    0.5907 s0 x1900       -2.0565e+05 -2.0097e+05  ran
+4:1  floor+fit energy sup-10    10 10/10    10    0 -2.6159e-01    0.5902 s0 x1990       -2.0224e+05 -1.9770e+05  ran
+4:1  floor+fit energy supx2   1000  0/10     4    8 +5.9077e-01    0.0001 s1 x0           3.4381e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0793 yr
+4:1  floor+fit energy supx2    100  0/10     5   13 +5.9148e-01    0.0000 s1 x0           5.3010e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0122 yr
+4:1  floor+fit energy supx2     10  0/10     1    6 +7.3552e-01    0.0315 s1 x0           6.7766e+03  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  floor+fit energy Qcut    1000  0/10     3    5 +5.8911e-01    0.0000 s1 x0           7.9164e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.146 yr
+4:1  floor+fit energy Qcut     100  0/10     3    9 +5.8876e-01    0.0001 s1 x0           7.9537e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0147 yr
+4:1  floor+fit energy Qcut      10  0/10     0    6 +0.0000e+00    0.5891 s0 x10          0.0000e+00  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  floor+fit level  eq      1000  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  floor+fit level  eq       100  5/5      5    0 +0.0000e+00    0.5891 s0 x0           0.0000e+00 -1.6423e-09  ran
+4:1  floor+fit level  eq        10  5/5      5    0 +0.0000e+00    0.5891 s0 x10          0.0000e+00 -1.0253e-07  ran
+4:1  floor+fit level  sup+10  1000  0/10    10   14 +6.0688e-01    0.0000 s1 x0           1.4407e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.331 yr
+4:1  floor+fit level  sup+10   100  0/10    12   23 +2.1069e-01    0.5150 s1 x200         4.1346e+04  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  floor+fit level  sup+10    10  0/10     1    2 +2.6526e-01    0.4228 s1 x0           2.1141e+04  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  floor+fit level  sup-10  1000 10/10    10    0 -2.4742e-01    0.5919 s2 x3000       -2.3332e+05 -2.2745e+05  ran
+4:1  floor+fit level  sup-10   100 10/10    10    0 -2.6007e-01    0.5907 s0 x1900       -2.0565e+05 -2.0097e+05  ran
+4:1  floor+fit level  sup-10    10 10/10    10    0 -2.6158e-01    0.5903 s0 x1990       -2.0224e+05 -1.9770e+05  ran
+4:1  floor+fit level  supx2   1000  0/10     4    8 +5.9077e-01    0.0001 s1 x0           3.4381e+04  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0793 yr
+4:1  floor+fit level  supx2    100  0/10     5   13 +5.9148e-01    0.0000 s1 x0           5.3010e+03  0.0000e+00  ChannelFilledError seg 1 node 0, step 1 at 0.0122 yr
+4:1  floor+fit level  supx2     10  0/10     0    4 +0.0000e+00    0.5891 s0 x10          0.0000e+00  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  floor+fit level  Qcut    1000  0/10    12   32 +2.5830e-01    0.3308 s1 x0           3.4710e+04  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  floor+fit level  Qcut     100  0/10     8   30 +1.3186e-01    0.4573 s0 x1900        1.7717e+03  0.0000e+00  TimeoutError: time limit of 120 s
+4:1  floor+fit level  Qcut      10  0/10     0    4 +0.0000e+00    0.5891 s0 x10          0.0000e+00  0.0000e+00  TimeoutError: time limit of 120 s
+
+Change of thalweg [m] at the node nearest x = 1500, 1900 (tributary 1) and 2100 m (trunk),
+runs that took all their steps (node x in brackets):
+1:1  defaults  energy eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+1:1  defaults  energy eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  defaults  energy eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  defaults  energy sup+10   100  [1500] +1.0051e-01  [1900] +7.0748e-02  [2100] +6.0692e-02
+1:1  defaults  energy sup+10    10  [1500] +1.0310e-01  [1900] +7.3266e-02  [2100] +6.1851e-02
+1:1  defaults  energy sup-10  1000  [1000] -1.1073e-01  [1000] -1.1073e-01  [2000] -5.5626e-02
+1:1  defaults  energy sup-10   100  [1500] -9.7540e-02  [1900] -6.8415e-02  [2100] -5.8694e-02
+1:1  defaults  energy sup-10    10  [1500] -9.9458e-02  [1900] -7.0294e-02  [2100] -5.9280e-02
+1:1  defaults  level  eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+1:1  defaults  level  eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  defaults  level  eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  defaults  level  sup+10   100  [1500] +9.9562e-02  [1900] +6.9842e-02  [2100] +6.0508e-02
+1:1  defaults  level  sup+10    10  [1500] +1.0264e-01  [1900] +7.2827e-02  [2100] +6.1750e-02
+1:1  defaults  level  sup-10  1000  [1000] -1.1073e-01  [1000] -1.1073e-01  [2000] -5.5626e-02
+1:1  defaults  level  sup-10   100  [1500] -9.7540e-02  [1900] -6.8415e-02  [2100] -5.8694e-02
+1:1  defaults  level  sup-10    10  [1500] -9.9458e-02  [1900] -7.0294e-02  [2100] -5.9280e-02
+1:1  floor+fit energy eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+1:1  floor+fit energy eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  floor+fit energy eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  floor+fit energy sup+10   100  [1500] +1.0157e-01  [1900] +7.1861e-02  [2100] +6.1054e-02
+1:1  floor+fit energy sup-10  1000  [1000] -1.2411e-01  [1000] -1.2411e-01  [2000] -5.5572e-02
+1:1  floor+fit energy sup-10   100  [1500] -9.8088e-02  [1900] -6.9098e-02  [2100] -5.8691e-02
+1:1  floor+fit energy sup-10    10  [1500] -9.9464e-02  [1900] -7.0301e-02  [2100] -5.9280e-02
+1:1  floor+fit level  eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+1:1  floor+fit level  eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  floor+fit level  eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+1:1  floor+fit level  sup+10   100  [1500] +1.0085e-01  [1900] +7.1182e-02  [2100] +6.0888e-02
+1:1  floor+fit level  sup-10  1000  [1000] -1.2411e-01  [1000] -1.2411e-01  [2000] -5.5572e-02
+1:1  floor+fit level  sup-10   100  [1500] -9.8088e-02  [1900] -6.9098e-02  [2100] -5.8691e-02
+1:1  floor+fit level  sup-10    10  [1500] -9.9464e-02  [1900] -7.0301e-02  [2100] -5.9280e-02
+4:1  defaults  energy eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+4:1  defaults  energy eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  defaults  energy eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  defaults  energy sup+10  1000  [1000] +1.5943e-01  [1000] +1.5943e-01  [2000] +9.5584e-02
+4:1  defaults  energy sup+10   100  [1500] +1.4265e-01  [1900] +1.1297e-01  [2100] +1.0050e-01
+4:1  defaults  energy sup-10  1000  [1000] -1.5991e-01  [1000] -1.5991e-01  [2000] -9.5652e-02
+4:1  defaults  energy sup-10   100  [1500] -1.4204e-01  [1900] -1.1190e-01  [2100] -9.9480e-02
+4:1  defaults  energy sup-10    10  [1500] -1.4361e-01  [1900] -1.1341e-01  [2100] -1.0027e-01
+4:1  defaults  level  eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+4:1  defaults  level  eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  defaults  level  eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  defaults  level  sup-10  1000  [1000] -1.5991e-01  [1000] -1.5991e-01  [2000] -9.5652e-02
+4:1  defaults  level  sup-10   100  [1500] -1.4203e-01  [1900] -1.1188e-01  [2100] -9.9463e-02
+4:1  defaults  level  sup-10    10  [1500] -1.4360e-01  [1900] -1.1340e-01  [2100] -1.0025e-01
+4:1  floor+fit energy eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+4:1  floor+fit energy eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  floor+fit energy eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  floor+fit energy sup+10   100  [1500] +1.4299e-01  [1900] +1.1335e-01  [2100] +1.0054e-01
+4:1  floor+fit energy sup-10  1000  [1000] -1.7078e-01  [1000] -1.7078e-01  [2000] -9.8182e-02
+4:1  floor+fit energy sup-10   100  [1500] -1.4244e-01  [1900] -1.1236e-01  [2100] -9.9564e-02
+4:1  floor+fit energy sup-10    10  [1500] -1.4362e-01  [1900] -1.1342e-01  [2100] -1.0027e-01
+4:1  floor+fit level  eq      1000  [1000] +0.0000e+00  [1000] +0.0000e+00  [2000] +0.0000e+00
+4:1  floor+fit level  eq       100  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  floor+fit level  eq        10  [1500] +0.0000e+00  [1900] +0.0000e+00  [2100] +0.0000e+00
+4:1  floor+fit level  sup-10  1000  [1000] -1.7078e-01  [1000] -1.7078e-01  [2000] -9.8182e-02
+4:1  floor+fit level  sup-10   100  [1500] -1.4243e-01  [1900] -1.1235e-01  [2100] -9.9560e-02
+4:1  floor+fit level  sup-10    10  [1500] -1.4361e-01  [1900] -1.1340e-01  [2100] -1.0025e-01
+
+Start (per case): nodes, max Froude, Shields / critical min..max, banks min, nodes over bank
+1:1   1000 energy defaults  nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1    100 energy defaults  nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1     10 energy defaults  nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 309 supply {'0': 0.008589463312089313, '1': 0.008589463312089313}
+1:1   1000 level  defaults  nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1    100 level  defaults  nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1     10 level  defaults  nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 309 supply {'0': 0.008589463312089313, '1': 0.008589463312089313}
+1:1   1000 energy floor+fit nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1    100 energy floor+fit nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1     10 energy floor+fit nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 309 supply {'0': 0.008589463312089313, '1': 0.008589463312089313}
+1:1   1000 level  floor+fit nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1    100 level  floor+fit nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.00858946331208991, '1': 0.00858946331208991}
+1:1     10 level  floor+fit nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 309 supply {'0': 0.008589463312089313, '1': 0.008589463312089313}
+4:1   1000 energy defaults  nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1    100 energy defaults  nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1     10 energy defaults  nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 61 supply {'0': 0.0034357853248357098, '1': 0.013743141299342839}
+4:1   1000 level  defaults  nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1    100 level  defaults  nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1     10 level  defaults  nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 61 supply {'0': 0.0034357853248357098, '1': 0.013743141299342839}
+4:1   1000 energy floor+fit nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1    100 energy floor+fit nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1     10 energy floor+fit nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 61 supply {'0': 0.0034357853248357098, '1': 0.013743141299342839}
+4:1   1000 level  floor+fit nodes    6 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 3 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1    100 level  floor+fit nodes   60 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 22 supply {'0': 0.003435785324835961, '1': 0.013743141299343844}
+4:1     10 level  floor+fit nodes  600 Fr 0.683 ratio 1.2022..1.2022 H 0.5891 overbank 61 supply {'0': 0.0034357853248357098, '1': 0.013743141299342839}

@@ -1,0 +1,54 @@
+Weak exchange under aggradation: does a channel fill, the valley floor steepen,
+and the notch cut back in?  (AW, 2026-11-27)
+
+Rivers of tests/test_dynamic_against_base.py, supply doubled, banks responding in
+1e-6 yr, k_n = 8 Xi. Arguments: river, Xi, target step [yr], end [yr], wall-time
+budget [s]. The step is halved when a solve fails (down to target / 2**20) and
+doubled after a success, up to the target; nothing else is changed in the solver.
+
+Per line (printed when the count of notch cells changes, and at times spaced by a
+factor 1.25): time [yr]; step taken [yr]; Newton iterations of that step; failed
+solves since the last line; cells at the notch (bank height at one grain) and the
+first and last of them; cells that were a notch at some earlier time and are not
+now (reopened); lowest bank height / flow depth over the cells that are not a
+notch; valley-floor slope between cells 0 and 5 over its starting value; width of
+the head channel [m].
+
+solver: git f269b62
+river sand: D 0.0005 m, Q 12000 m3/s, valley 20000 m, slope 0.00015; supply x 2; Xi 0.1; target step 1 yr; end 2000 yr; budget 330 s
+
+        t        dt  it fail notch first..last reopened min H/h open slope/start   b head
+    1.000  1.00e+00   7    0     0           -        0       0.7471      1.2334   3560.6
+    2.000  1.00e+00   4    0     0           -        0       0.6416      1.4340   3423.0
+    3.000  1.00e+00   3    0     0           -        0       0.5866      1.6068   3443.6
+    4.000  1.00e+00   3    0     0           -        0       0.5542      1.7551   3524.8
+    5.000  1.00e+00   3    0     0           -        0       0.5338      1.8835   3604.2
+    6.000  1.00e+00   3    0     0           -        0       0.5209      1.9956   3676.6
+    8.000  1.00e+00   3    0     0           -        0       0.5078      2.1821   3811.0
+   10.000  1.00e+00   3    0     0           -        0       0.5023      2.3299   3927.1
+   12.000  1.00e+00   3    0     0           -        0       0.4995      2.4474   4022.1
+   15.000  1.00e+00   2    0     0           -        0       0.4976      2.5788   4139.4
+   19.000  1.00e+00   2    0     0           -        0       0.4978      2.6941   4274.1
+   23.000  1.00e+00   2    0     0           -        0       0.4998      2.7682   4390.4
+   29.000  1.00e+00   2    0     0           -        0       0.5040      2.8379   4540.1
+   36.000  1.00e+00   2    0     0           -        0       0.5099      2.8865   4689.5
+   45.000  1.00e+00   2    0     0           -        0       0.5179      2.9238   4852.5
+   56.000  1.00e+00   2    0     0           -        0       0.5278      2.9486   5020.2
+   70.000  1.00e+00   2    0     0           -        0       0.5401      2.9629   5198.1
+   87.000  1.00e+00   2    0     0           -        0       0.5540      2.9670   5372.5
+  109.000  1.00e+00   2    0     0           -        0       0.5701      2.9620   5549.1
+  136.000  1.00e+00   2    0     0           -        0       0.5884      2.9477   5720.8
+  170.000  1.00e+00   2    0     0           -        0       0.6096      2.9238   5889.4
+  212.000  1.00e+00   2    0     0           -        0       0.6338      2.8904   6047.5
+  265.000  1.00e+00   2    0     0           -        0       0.6605      2.8463   6192.9
+  331.000  1.00e+00   2    0     0           -        0       0.6902      2.7921   6316.6
+  414.000  1.00e+00   2    0     0           -        0       0.7234      2.7278   6412.9
+  517.000  1.00e+00   1    0     0           -        0       0.7566      2.6568   6475.0
+  647.000  1.00e+00   1    0     0           -        0       0.7885      2.5824   6502.7
+  808.000  1.00e+00   2    0     0           -        0       0.8181      2.5132   6501.6
+ 1010.000  1.00e+00   1    0     0           -        0       0.8458      2.4555   6485.7
+ 1263.000  1.00e+00   1    0     0           -        0       0.8716      2.4123   6468.2
+ 1578.000  1.00e+00   3    0     0           -        0       0.8948      2.3802   6453.5
+ 1973.000  1.00e+00   1    0     0           -        0       0.9150      2.3543   6440.6
+
+reached the end at 2000.000 yr after 2000 steps and 0 failed solves, 169 s

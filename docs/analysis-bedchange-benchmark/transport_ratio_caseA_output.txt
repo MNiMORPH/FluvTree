@@ -1,0 +1,9 @@
+Case A, 200 m, end of spin-up: D-Flow FM transport / FluvTree formula at the same node depth and velocity (FluvTree ACal-free)
+x   20.0 km depth 4.9154 m u 1.0089 m/s ratio 0.99999
+x  100.0 km depth 4.9157 m u 1.0088 m/s ratio 0.99999
+x  160.0 km depth 5.0781 m u 0.9768 m/s ratio 1.00035
+x  180.0 km depth 5.8168 m u 0.8535 m/s ratio 1.00163
+x  190.0 km depth 6.6199 m u 0.7502 m/s ratio 1.00259
+x  196.0 km depth 7.2333 m u 0.6866 m/s ratio 1.00314
+x  200.0 km depth 7.6849 m u 0.6463 m/s ratio 1.00347
+x  201.8 km depth 7.8974 m u 0.6289 m/s ratio 1.00361

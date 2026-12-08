@@ -1,0 +1,8 @@
+   restored:      exit 0  (1 passed in 1.06s)
+==============================================================================
+broken: conservation across the faces: what arrives at every cell x(1 + 1e-5)
+   test: tests/test_discharge_each_step.py::test_sediment_is_conserved_with_a_tributary_switched_off[steps_0.1yr]
+   as it stands:  exit 0  (1 passed in 0.94s)
+   broken:        exit 0  (1 passed in 0.93s)
+   DOES NOT BITE (every test must fail)
+   restored:      exit 0  (1 passed in 0.94s)

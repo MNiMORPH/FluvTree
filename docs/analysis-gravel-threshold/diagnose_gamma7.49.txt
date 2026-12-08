@@ -1,0 +1,50 @@
+Why does a solve fail?  The run of ../analysis-stage3-closing/fill_steepen_reopen.py
+(gravel test river, supply doubled, Xi = 0.01, 1-yr target step halved on a failed
+solve), with Newton's iteration of the solver repeated here line for line so that
+each failed solve can be described.  (AW, 2026-11-28: "Diagnose all of the laws
+... find a reason why the numerics failed on one versus the other ... the Newton
+solver and parts of the numerics, and or ... the actual computed fluxes.")
+
+Arguments: law (a transport_law of GravelClosure, with ":m" for the taper exponent;
+or gamma7.49 etc. of ../analysis-threshold-literature/laws.py), wall-time budget [s],
+most failed solves to record.
+
+The instrument is checked first: for the first 40 solves its result must equal the
+solver's own `_newton` bit for bit.
+
+For every failed solve: time, step, how it ended, iterations, the residual norm
+[m], and where the largest residual is: the equation (cell = whole-cell sediment
+balance, fp = floodplain balance or bank at one grain, energy) and the cell.
+How a solve can end:
+  refused_start   the start state has an energy line that rises downstream, or a
+                  cell with no width inside the valley
+  no_descent      no shortening of the Newton step (30 halvings) lowers the residual
+  refused_step    after an accepted step, an energy line rising or no width
+  max_iter        50 iterations without reaching 1e-6 m
+  nonfinite       the linear solve returned a non-finite step
+Switches (the 'active set'): per cell, bank at one grain (closed), width at its
+lower bound 2 max(H, D) (floor), water over the floodplain (wet).  For each failed
+solve: the number of distinct active sets among its iterates, whether the last one
+had been left and come back to (cycle), and, for no_descent, how many cells'
+switches the full Newton step would flip and which.
+For the first 3 failures of each kind: the solver's Jacobian against differences
+of the residual at the last iterate (largest mismatch over the largest entry), its
+condition number, and whether a Newton step with the differenced Jacobian finds
+descent where the solver's did not.
+
+solver: git 5bfed84
+law gamma7.49; supply 0.0435378 m3/s; budget 330 s; at most 100000 failed solves recorded
+
+failed solves:
+t 0.0000 dt 1.00e+00 max_iter      its 50 norm 2.09e+00; largest in cell of cell 0; active sets 7 in 51 iterates
+     0: H/D 13.3, H/h 0.707, b 51.0, tau_c*/c 1.200, tau_fp*/c 0.352 | 1: H/D 19.9, H/h 1.038, b 106.3, tau_c*/c 1.200, tau_fp*/c dry
+     Jacobian: largest mismatch 3.56e-04 (row cell 100, column z_t 100; solver 1.401e+00, differences 1.400e+00) against largest entry 1.77e+01; condition 2.2e+05; step with the differenced Jacobian: descent at damping 1.86e-09 to 2.09e+00 m
+
+reached the end at 2000.000 yr after 2001 steps and 1 failed solves, 121 s
+first failed solve at t = 0.000 yr; failed solves by quarter of the time reached: [1, 0, 0, 0]
+how they ended: {'max_iter': 1}
+largest residual in: {'cell': 1} ; cells: {0: 1}
+distinct active sets per failed solve: median 7.0, most 7; cycles: {False: 1}
+no_descent: the full step flips a switch of kind: {}
+iterations of the solves that converged: median 2, 90th percentile 2, most 15
+final state: cells with bank at one grain 0; with width at its floor 0; with water over the floodplain 101 of 101

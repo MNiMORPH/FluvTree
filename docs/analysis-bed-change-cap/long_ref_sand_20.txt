@@ -1,0 +1,4 @@
+sand, 400 steps of 1/20 yr: parts 400, 48.8 s, head valley-mean rise 3.7169 m, cells with no channel 0
+   against cap off: max |z_t difference| 0.0482 m (rise 3.7034)
+   against cap 0.1: max |z_t difference| 0.0370 m (rise 3.7092)
+   against cap 0.05: max |z_t difference| 0.0201 m (rise 3.7134)

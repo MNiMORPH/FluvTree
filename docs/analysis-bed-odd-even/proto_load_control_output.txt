@@ -1,0 +1,18 @@
+Prototype (no change to src): a part of the march is refused, and halved as a part that did not
+converge, where the channel's load at any node changes by more than a factor exp(c) over it:
+max |ln(Q_s,c(end) / Q_s,c(start))| > c, Q_s,c the load of the node's own channel section
+(`_section`'s Qc), over nodes carrying more than 1e-9 m3/s. The bank top's collapse of the channel's
+load (30-fold over 5 cm on Beaver Creek) then has to be crossed in parts short enough to follow it.
+c = 1 and 0.5. Light Y (two flows modal; divided exact) one 0.1-yr step, and the 5-node lone
+bankfull fill (rise 0.1 m) one 0.1-yr step, against their 200-step runs (diag_short_fill_output.txt,
+diag_options_output.txt).
+Run: python proto_load_control.py
+
+Y two modal         c 1.0 (  6 parts) dz_t [ 0.1919 -0.0351  0.2839 -0.06    0.3679] oe -0.1644 flips 3
+Y two modal         c 0.5 (  9 parts) dz_t [ 0.1806 -0.0054  0.2746  0.0534  0.3323] oe -0.1193 flips 3
+Y divided exact     c 1.0 (  6 parts) dz_t [ 0.1593 -0.0066  0.2597 -0.0436  0.3862] oe -0.1467 flips 3
+Y divided exact     c 0.5 ( 12 parts) dz_t [0.0793 0.1071 0.2113 0.0346 0.3847] oe -0.0771 flips 2
+fill5 two modal     c 1.0 (  7 parts) dz_t [ 0.1984 -0.0236  0.2849  0.0784  0.324 ] oe +0.1208 flips 3
+fill5 two modal     c 0.5 ( 19 parts) dz_t [ 0.1917 -0.0082  0.2843  0.0407  0.3226] oe +0.1250 flips 3
+fill5 divided exact c 1.0 (  6 parts) dz_t [ 0.1919 -0.0375  0.2192 -0.0377  0.382 ] oe +0.1510 flips 3
+fill5 divided exact c 0.5 ( 20 parts) dz_t [ 0.0902  0.0839  0.1882 -0.0261  0.3905] oe +0.0970 flips 3

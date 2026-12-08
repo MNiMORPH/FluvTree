@@ -1,0 +1,18 @@
+A tributary with no channel where it meets the trunk. Confluence of
+confluence_runs.py (two equal tributaries; sand: Xi 0.1; gravel: tapered law, Xi
+0.01; banks 0.07 yr; solver defaults). Before the run, the channels of tributary 1
+are taken away by hand over its last `ncells` cells (all 31 with ncells = 31):
+thalweg and floodplain put at their mean over the valley (bed material kept), the
+water surface kept, the cells marked as having no channel. Tributary 0 and the
+trunk keep theirs. Supply at each head: factor x the initial tributary load.
+Arguments: river; factor; ncells; step [yr]; years; wall budget [s].
+Printed at five times and the end: years; wall s; parts; solves not converged;
+channels erased and formed so far; how many cells of tributary 1 have no channel,
+and whether its last cell (at the junction) has one; budget error over the
+throughput; loads of the two tributary faces at the junction and of the trunk's
+first face [m3/s]; floodplain of the last cell of tributary 1 less that of
+tributary 0 [m]; bank height and width of the last cell of each tributary.
+Run: PYTHONPATH=../../src python channelless_tributary.py sand 1 31 5 1000 120
+river gravel; factor 1; no channel in the last 31 cells of tributary 1; supply per head 0.010452 m3/s; step 1 yr
+start      0 yr |    0 s | parts 0 (0 steps) | not converged 0 | erased 0 formed 0 | tributary 1: 31 cells without a channel, junction cell has none | budget/throughput 0.0e+00 | junction loads 0.010452 + 0.00082132 -> 0.020904 | floodplain, trib 1 less trib 0 at the junction -0.1075 m | bank 0.711, 0.000 m; width 37.8, 37.8 m
+BUDGET SPENT      4 yr |  258 s | parts 84 (4 steps) | not converged 0 | erased 8 formed 38 | tributary 1: 1 cells without a channel, junction cell has one | budget/throughput 1.6e-09 | junction loads 0.012577 + 0.0038056 -> 0.017515 | floodplain, trib 1 less trib 0 at the junction -0.7030 m | bank 0.803, 0.069 m; width 39.5, 16.1 m

@@ -1,0 +1,34 @@
+
+Does the depth left on the network by a converged step satisfy the flow's energy
+equation (``_energy_rows``, the third block of ``_system`` at held bed and
+widths) to the step's tolerance (1e-6 m)? If it does wherever the discharge has
+not changed, a start of the step's solve that acts only where those rows do not
+hold leaves every such run unchanged to the bit.
+
+Runs (the three mobile-bed runs of docs/analysis-energy-refusal/with_and_without.py,
+and the network of parts_table.py with every discharge as built, f = 1), each in
+both hydraulics forms. After each step (``evolve(1, dt)``): the largest
+|energy row| [m] at the state as it stands, with the solver's own ``_take_state``
+first (nothing changed on the network); per run the largest over its steps,
+and whether the last part of every step converged (no "did not converge"
+warning). Then, for parts_table's network after the cut to f, the same quantity
+just after the cut (the depth of the old discharge).
+
+    PYTHONPATH=<src>:<tests>:. python gate_probe.py
+
+plain  gravel    at construction 1.421e-14 m; largest after a step 5.893e-07 m; every step converged True
+plain  sand      at construction 3.553e-15 m; largest after a step 4.725e-08 m; every step converged True
+plain  Y         at construction 3.553e-15 m; largest after a step 7.584e-08 m; every step converged True
+plain  trib f=1  at construction 1.421e-14 m; largest after a step 7.022e-07 m; every step converged True
+plain  cut to f = 0.5   : largest |energy row| just after the cut 3.750e+00 m
+plain  cut to f = 0.001 : largest |energy row| just after the cut 5.000e+00 m
+plain  cut to f = 1e-09 : largest |energy row| just after the cut 5.000e+00 m
+plain  cut to f = 0     : largest |energy row| just after the cut 3.750e+00 m
+scaled gravel    at construction 1.421e-14 m; largest after a step 5.893e-07 m; every step converged True
+scaled sand      at construction 3.553e-15 m; largest after a step 4.725e-08 m; every step converged True
+scaled Y         at construction 3.553e-15 m; largest after a step 7.583e-08 m; every step converged True
+scaled trib f=1  at construction 1.421e-14 m; largest after a step 7.023e-07 m; every step converged True
+scaled cut to f = 0.5   : largest |energy row| just after the cut 3.750e+00 m
+scaled cut to f = 0.001 : largest |energy row| just after the cut 5.000e+00 m
+scaled cut to f = 1e-09 : largest |energy row| just after the cut 5.000e+00 m
+scaled cut to f = 0     : largest |energy row| just after the cut 3.750e+00 m

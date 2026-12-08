@@ -1,0 +1,33 @@
+gravel: D = 0.03 m, Q = 100.0 m3/s, S = 0.005; tau_c = 24.0247 Pa; closure width 103.687 m, depth 0.5881 m
+
+(a) widening alone (k_n = 0), started 1 % narrower than the closure's width
+ k_w [m/(Pa s)]  T_w predicted [yr]  e-folding measured [yr]  final b / closure
+      1.142e-09              99.796                   99.296           0.999997
+      1.142e-07             0.99796                  0.99296           0.999997
+      1.659e-06            0.068697                 0.068352           0.999997
+
+(b) widening and narrowing, k_n = 8 Xi: the equilibrium (root of W = N)
+     Xi        k_w  b_eq / closure  bank stress excess  zeta_dot/U_w (1st order)
+    1.0  1.142e-07  no root between 0.104 and 103.7 m
+    1.0  1.659e-06  no root between 0.104 and 103.7 m
+    1.0   0.000488         0.96642            0.020704                  0.018238
+   0.15  1.142e-07  no root between 0.104 and 103.7 m
+   0.15  1.659e-06         0.02523              8.0967                   0.80472
+   0.15   0.000488         0.99536           0.0027924                 0.0027357
+ 0.0545  1.142e-07  no root between 0.104 and 103.7 m
+ 0.0545  1.659e-06         0.28142              1.1399                   0.29238
+ 0.0545   0.000488         0.99833           0.0010016                0.00099397
+ 0.0344  1.142e-07  no root between 0.104 and 103.7 m
+ 0.0344  1.659e-06         0.51080              0.4964                   0.18455
+ 0.0344   0.000488         0.99895          0.00063044                0.00062739
+  0.004  1.142e-07         0.25222              1.2852                   0.31174
+  0.004  1.659e-06         0.95987            0.024879                  0.021459
+  0.004   0.000488         0.99988          7.2994e-05                7.2952e-05
+
+(c) a channel that starts too wide (k_w = 1.659e-6, Xi = 0.0545, k_n = 8 Xi), after 1,000 yr
+ start b / closure  end b / closure  bed Shields / critical at start
+              0.50          0.28142                           1.8189
+              1.10          0.28142                           1.1333
+              1.30          0.28142                           1.0252
+              1.50          1.50000                           0.9409
+              2.00          2.00000                           0.7917

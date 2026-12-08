@@ -1,0 +1,6 @@
+scratch: /tmp/mascaret_profiles_5o7f7mg1
+printed results (from the first '== ' line on) identical to stored mascaret_side_output.txt: True
+normal_flow: 2021 sections, x 0 to 202000 m, Z at x=0 30.2967 m, at x_bl 0.0000 m
+drawdown: 2021 sections, x 0 to 202000 m, Z at x=0 30.2967 m, at x_bl -1.5000 m
+backwater_overbank: 2021 sections, x 0 to 202000 m, Z at x=0 30.2967 m, at x_bl 3.0000 m
+

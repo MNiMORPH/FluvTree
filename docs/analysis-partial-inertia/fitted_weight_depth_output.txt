@@ -1,0 +1,105 @@
+
+Trial, 2026-12-03: the friction weight of the standard step set per reach by
+the reach's length against the local backwater length ("exponential fitting"),
+on the fixed beds of fixed_bed.py (its beds, channel and reference).
+
+For a reach of length L between an upper node u and a lower node d, the step is
+    E_u + z_u - E_d - z_d = L [psi S_u + (1 - psi) S_d].
+Linearized about normal flow, a departure delta of the depth obeys
+    delta_u / delta_d = (1 - r (1 - psi)) / (1 + r psi),   r = L lam,
+    lam = -(dS/dh) / (dE/dh)   (1 / backwater length; > 0 where dE/dh > 0),
+and the exact decay over the reach is exp(-r). Equating them,
+    psi(r) = 1 / (1 - exp(-r)) - 1 / r      (0.5 as r -> 0; 1 as r -> infinity).
+Here psi is LAGGED: computed from the last flow solution, the flow solved
+again with it frozen, until the depths change by less than 1e-9 m (at most 40
+passes). lam of a reach: RULE "mean" (of its two nodes) or "upper" or "max";
+or "depth<kappa>": lam = kappa S / h at each node (default kappa 10/3, the
+exponent of Manning's friction in a wide channel), the mean of the two.
+Columns as in fixed_bed.py: largest relative depth error against the 2-m
+reference and where; "far", the largest more than 500 m from the break or
+jump; "wrong", length with error above 5 %; "passes": of the lagged weight
+("fitted"), or Newton iterations (the others). "newton": the weight inside
+Newton, the solver's `_friction_fit = 10 / 3` (the rule "depth").
+
+rule for lam of a reach: depth
+uniform, dx 1000 m on 20 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   0 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   0 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   1 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | weight 0.994 to 0.994
+   fading m 4 F_T 0.8, weight newton ok yes passes   0 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | weight 0.994 to 0.994
+   fading m 10 F_T 1, weight 0.5    ok yes passes   0 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m
+   fading m 10 F_T 1, weight 1      ok yes passes   0 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m
+   fading m 10 F_T 1, weight fitted ok yes passes   1 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | weight 0.994 to 0.994
+   fading m 10 F_T 1, weight newton ok yes passes   0 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | weight 0.994 to 0.994
+uniform, dx 100 m on 20 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   0 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   0 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   1 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | weight 0.941 to 0.941
+   fading m 4 F_T 0.8, weight newton ok yes passes   0 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | weight 0.941 to 0.941
+   fading m 10 F_T 1, weight 0.5    ok yes passes   0 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m
+   fading m 10 F_T 1, weight 1      ok yes passes   0 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m
+   fading m 10 F_T 1, weight fitted ok yes passes   1 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | weight 0.941 to 0.941
+   fading m 10 F_T 1, weight newton ok yes passes   0 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | weight 0.941 to 0.941
+uniform, dx 10 m on 2 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   0 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   0 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   1 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | weight 0.634 to 0.634
+   fading m 4 F_T 0.8, weight newton ok yes passes   0 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | weight 0.634 to 0.634
+   fading m 10 F_T 1, weight 0.5    ok yes passes   0 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m
+   fading m 10 F_T 1, weight 1      ok yes passes   0 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m
+   fading m 10 F_T 1, weight fitted ok yes passes   1 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | weight 0.634 to 0.634
+   fading m 10 F_T 1, weight newton ok yes passes   0 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | weight 0.634 to 0.634
+break, dx 1000 m on 20 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes  18 | max 9.6131 at   9.000 km | far 9.6131 | wrong   8000 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   4 | max 0.1514 at  10.000 km | far 0.0565 | wrong   2000 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   5 | max 0.1514 at  10.000 km | far 0.0340 | wrong   1000 m | weight 0.881 to 0.994
+   fading m 4 F_T 0.8, weight newton ok yes passes   4 | max 0.1514 at  10.000 km | far 0.0340 | wrong   1000 m | weight 0.881 to 0.994
+   fading m 10 F_T 1, weight 0.5    ok yes passes  20 | max 9.6131 at   9.000 km | far 9.6131 | wrong   8000 m
+   fading m 10 F_T 1, weight 1      ok yes passes   4 | max 0.1514 at  10.000 km | far 0.0580 | wrong   2000 m
+   fading m 10 F_T 1, weight fitted ok yes passes   5 | max 0.1514 at  10.000 km | far 0.0353 | wrong   1000 m | weight 0.881 to 0.994
+   fading m 10 F_T 1, weight newton ok yes passes   4 | max 0.1514 at  10.000 km | far 0.0353 | wrong   1000 m | weight 0.881 to 0.994
+break, dx 100 m on 20 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   5 | max 0.5862 at   9.900 km | far 0.0130 | wrong    500 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   5 | max 0.1869 at   9.900 km | far 0.0071 | wrong    400 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   7 | max 0.1514 at  10.000 km | far 0.0007 | wrong    200 m | weight 0.569 to 0.941
+   fading m 4 F_T 0.8, weight newton ok yes passes   5 | max 0.1514 at  10.000 km | far 0.0007 | wrong    200 m | weight 0.569 to 0.941
+   fading m 10 F_T 1, weight 0.5    ok yes passes   5 | max 0.5857 at   9.900 km | far 0.0104 | wrong    500 m
+   fading m 10 F_T 1, weight 1      ok yes passes   5 | max 0.2127 at   9.900 km | far 0.0045 | wrong    300 m
+   fading m 10 F_T 1, weight fitted ok yes passes   8 | max 0.1514 at  10.000 km | far 0.0001 | wrong    200 m | weight 0.569 to 0.941
+   fading m 10 F_T 1, weight newton ok yes passes   5 | max 0.1514 at  10.000 km | far 0.0001 | wrong    200 m | weight 0.569 to 0.941
+break, dx 10 m on 2 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   7 | max 0.1514 at   1.000 km | far 0.0014 | wrong    140 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   7 | max 0.2065 at   0.990 km | far 0.0023 | wrong    170 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   6 | max 0.1601 at   0.990 km | far 0.0015 | wrong    150 m | weight 0.507 to 0.634
+   fading m 4 F_T 0.8, weight newton ok yes passes   7 | max 0.1601 at   0.990 km | far 0.0015 | wrong    150 m | weight 0.507 to 0.634
+   fading m 10 F_T 1, weight 0.5    ok yes passes   8 | max 0.2353 at   0.980 km | far 0.0003 | wrong     90 m
+   fading m 10 F_T 1, weight 1      ok yes passes   8 | max 0.2514 at   0.980 km | far 0.0007 | wrong    120 m
+   fading m 10 F_T 1, weight fitted ok yes passes   5 | max 0.2390 at   0.980 km | far 0.0003 | wrong     90 m | weight 0.507 to 0.634
+   fading m 10 F_T 1, weight newton ok yes passes   6 | max 0.2390 at   0.980 km | far 0.0003 | wrong     90 m | weight 0.507 to 0.634
+jump, dx 1000 m on 20 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   7 | max 0.6372 at   8.000 km | far 0.6372 | wrong  10000 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   3 | max 0.0071 at   9.000 km | far 0.0071 | wrong      0 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   5 | max 0.0040 at   9.000 km | far 0.0040 | wrong      0 m | weight 0.882 to 0.994
+   fading m 4 F_T 0.8, weight newton ok yes passes   3 | max 0.0040 at   9.000 km | far 0.0040 | wrong      0 m | weight 0.882 to 0.994
+   fading m 10 F_T 1, weight 0.5    ok yes passes   7 | max 0.6258 at   8.000 km | far 0.6258 | wrong  10000 m
+   fading m 10 F_T 1, weight 1      ok yes passes   3 | max 0.0072 at   9.000 km | far 0.0072 | wrong      0 m
+   fading m 10 F_T 1, weight fitted ok yes passes   5 | max 0.0041 at   9.000 km | far 0.0041 | wrong      0 m | weight 0.882 to 0.994
+   fading m 10 F_T 1, weight newton ok yes passes   3 | max 0.0041 at   9.000 km | far 0.0041 | wrong      0 m | weight 0.882 to 0.994
+jump, dx 100 m on 20 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   4 | max 0.1179 at   9.800 km | far 0.0377 | wrong    400 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   4 | max 0.0768 at   9.900 km | far 0.0000 | wrong    100 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes  10 | max 0.0401 at   9.900 km | far 0.0000 | wrong      0 m | weight 0.569 to 0.941
+   fading m 4 F_T 0.8, weight newton ok yes passes   4 | max 0.0401 at   9.900 km | far 0.0000 | wrong      0 m | weight 0.569 to 0.941
+   fading m 10 F_T 1, weight 0.5    ok yes passes   4 | max 0.1150 at   9.800 km | far 0.0369 | wrong    400 m
+   fading m 10 F_T 1, weight 1      ok yes passes   4 | max 0.0784 at   9.900 km | far 0.0000 | wrong    100 m
+   fading m 10 F_T 1, weight fitted ok yes passes  10 | max 0.0415 at   9.900 km | far 0.0000 | wrong      0 m | weight 0.569 to 0.941
+   fading m 10 F_T 1, weight newton ok yes passes   4 | max 0.0415 at   9.900 km | far 0.0000 | wrong      0 m | weight 0.569 to 0.941
+jump, dx 10 m on 2 km
+   fading m 4 F_T 0.8, weight 0.5    ok yes passes   6 | max 0.5695 at   0.990 km | far 0.0000 | wrong     30 m
+   fading m 4 F_T 0.8, weight 1      ok yes passes   5 | max 0.5899 at   0.990 km | far 0.0000 | wrong     40 m
+   fading m 4 F_T 0.8, weight fitted ok yes passes   7 | max 0.5701 at   0.990 km | far 0.0000 | wrong     30 m | weight 0.507 to 0.634
+   fading m 4 F_T 0.8, weight newton ok yes passes   7 | max 0.5701 at   0.990 km | far 0.0000 | wrong     30 m | weight 0.507 to 0.634
+   fading m 10 F_T 1, weight 0.5    ok yes passes   7 | max 0.4187 at   0.990 km | far 0.0000 | wrong     40 m
+   fading m 10 F_T 1, weight 1      ok yes passes   7 | max 0.4711 at   0.990 km | far 0.0000 | wrong     50 m
+   fading m 10 F_T 1, weight fitted ok yes passes   6 | max 0.4209 at   0.990 km | far 0.0000 | wrong     40 m | weight 0.507 to 0.634
+   fading m 10 F_T 1, weight newton ok yes passes   7 | max 0.4209 at   0.990 km | far 0.0000 | wrong     40 m | weight 0.507 to 0.634

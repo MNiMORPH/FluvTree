@@ -1,0 +1,87 @@
+Xi set to 0.2 (k_n stays 0.8)
+
+Diagnosis of the aggrading cobble case (dyn-up-agg of critical_runs.py: cobble
+D 300 mm, Q 1,000 m3/s, S 0.04, width on its law, supply 1.25 times the head's
+own load), solver defaults, 1,000-m nodes (10 nodes), steps of 1 yr.
+After each step: parts, failed solves, channels erased and formed
+(``last_events``, ``last_births``), and at every node: thalweg change since the
+start [m], bank height H [m], channel width b [m], depth h [m], whether the
+cell has no channel, Froude number of the channel flow, Shields number of the
+channel over the critical one, and the channel's and the floodplain's load
+over the supply.
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed [XI=1] python docs/analysis-floor-mobile-bed/agg_diag.py [dx] [nt] [supply]
+
+section keys: ['E', 'Qc', 'Qf', 'Rc', 'Rf', 'S', 'S_channel', 'S_floodplain', 'W', 'X', 'bank_seen', 'chi', 'dbdt', 'lift', 'narrowing', 'phi', 'relax', 'share', 'top', 'widening', 'y']
+supply Q_s_0 = 1.24 m3/s; closure attributes: ['tau_star_r', 'epsilon', 'tau_star_c']
+start
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     1.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     2.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     3.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     4.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     5.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     6.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     7.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     8.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+     9.0    0.00  0.739   368.0   0.739  False    nan       n/a    0.800    0.000
+step 1: parts 99, failed solves 69, events 6, births 0, least part 1.16e-06 yr 
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0   30.37  0.000   117.3   0.197   True    nan       n/a    0.016    0.238
+     1.0    2.62  0.000   285.0   0.464   True    nan       n/a    0.000    0.000
+     2.0    0.81  0.000   329.0   0.231   True    nan       n/a    0.000    0.000
+     3.0   -1.59  2.148   263.6   1.615  False    nan       n/a    0.000    0.000
+     4.0    0.88  0.000   329.4   0.235   True    nan       n/a    0.000    0.000
+     5.0   -1.75  2.173   262.1   1.347  False    nan       n/a    0.000    0.000
+     6.0    1.03  0.000   342.8   0.240   True    nan       n/a    0.000    0.000
+     7.0   -2.31  2.168   265.8  10.667  False    nan       n/a    0.000    0.000
+     8.0    1.59  0.000   337.3   0.218   True    nan       n/a    0.000    0.000
+     9.0  -18.00  2.361   199.8   1.248  False    nan       n/a    0.427    0.000
+step 2: parts 4, failed solves 1, events 0, births 0, least part 0.136 yr 
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0   53.74  0.000   117.3   0.197   True    nan       n/a    0.022    0.332
+     1.0   11.66  0.000   285.0   0.292   True    nan       n/a    0.000    0.000
+     2.0    0.81  0.000   329.0   0.240   True    nan       n/a    0.000    0.000
+     3.0   -1.59  2.148   263.6   1.200  False    nan       n/a    0.000    0.000
+     4.0    0.88  0.000   329.4   0.245   True    nan       n/a    0.000    0.000
+     5.0   -3.23  2.274   248.9   1.094  False    nan       n/a    0.073    0.000
+     6.0    2.41  0.000   342.8   0.265   True    nan       n/a    0.000    0.000
+     7.0   -2.31  2.168   265.8  21.334  False    nan       n/a    0.000    0.000
+     8.0    1.59  0.000   337.3   0.205   True    nan       n/a    0.000    0.000
+     9.0  -25.48  2.781   150.8   1.643  False    nan       n/a    0.130    0.000
+step 3: parts 3, failed solves 2, events 0, births 0, least part 0.271 yr 
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0   74.55  0.000   117.3   0.197   True    nan       n/a    0.022    0.330
+     1.0   23.26  0.000   285.0   0.257   True    nan       n/a    0.000    0.000
+     2.0    0.81  0.000   329.0   0.235   True    nan       n/a    0.000    0.000
+     3.0   -1.59  2.148   263.6   1.345  False    nan       n/a    0.000    0.000
+     4.0    0.88  0.000   329.4   0.240   True    nan       n/a    0.000    0.000
+     5.0   -4.87  2.353   233.6   1.164  False    nan       n/a    0.035    0.000
+     6.0    3.96  0.000   342.8   0.273   True    nan       n/a    0.000    0.000
+     7.0   -2.31  2.168   265.8  25.063  False    nan       n/a    0.000    0.000
+     8.0    1.59  0.000   337.3   0.201   True    nan       n/a    0.000    0.000
+     9.0  -28.17  3.004   133.5   1.855  False    nan       n/a    0.054    0.000
+step 4: parts 4, failed solves 3, events 2, births 1, least part 0.229 yr 
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0   95.67  0.000   117.3   0.197   True    nan       n/a    0.022    0.330
+     1.0   34.55  0.000   285.0   0.234   True    nan       n/a    0.000    0.000
+     2.0    0.81  0.000   329.0   0.232   True    nan       n/a    0.000    0.000
+     3.0   -1.59  2.148   263.6   1.495  False    nan       n/a    0.000    0.000
+     4.0    0.88  0.000   329.4   0.236   True    nan       n/a    0.000    0.000
+     5.0   -5.58  2.408   223.9   1.228  False    nan       n/a    0.000    0.000
+     6.0    4.61  0.000   342.8   0.275   True    nan       n/a    0.000    0.000
+     7.0   -2.31  2.168   265.8  26.063  False    nan       n/a    0.000    0.000
+     8.0    1.34  0.000     0.0   0.199   True    nan       n/a    0.000    0.025
+     9.0  -29.22  2.680   117.5   2.067  False    nan       n/a    0.054    0.000
+step 5: parts 4, failed solves 2, events 4, births 2, least part 0.136 yr 
+   x[km]   dz_t      H       b       h  closed    Fr   tau*/tau*c   Qc/Qs0   Qf/Qs0   keys
+     0.0  116.88  0.000   117.3   0.196   True    nan       n/a    0.025    0.365
+     1.0   45.75  0.000   285.0   0.218   True    nan       n/a    0.000    0.000
+     2.0    0.81  0.000   329.0   0.229   True    nan       n/a    0.000    0.000
+     3.0   -1.59  2.148   263.6   1.788  False    nan       n/a    0.000    0.000
+     4.0    0.88  0.000   329.4   0.233   True    nan       n/a    0.000    0.000
+     5.0   -6.10  2.453   218.6   1.302  False    nan       n/a    0.000    0.000
+     6.0    5.09  0.000   342.8   0.273   True    nan       n/a    0.000    0.000
+     7.0   -2.31  2.168   265.8  26.150  False    nan       n/a    0.000    0.000
+     8.0    0.83  0.000     0.0   0.199   True    nan       n/a    0.000    0.069
+     9.0  -30.08  2.426   101.2   2.324  False    nan       n/a    0.075    0.000

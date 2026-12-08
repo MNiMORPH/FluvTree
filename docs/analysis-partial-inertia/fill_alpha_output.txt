@@ -1,0 +1,4 @@
+wilcock_crowe; _alpha_unity=True _inertia_fade=10.0: 60 yr in 25 s; parts 71; failed solves 12 (5 yr: 8, 10 yr: 9, 20 yr: 9, 40 yr: 11); closings 2; rescued steps 0; channels closed to solve again 0; head floodplain 518.1083 m; accepted unconverged 0
+wilcock_crowe; _alpha_unity=True: 60 yr in 35 s; parts 79; failed solves 16 (5 yr: 9, 10 yr: 9, 20 yr: 9, 40 yr: 10); closings 2; rescued steps 0; channels closed to solve again 0; head floodplain 518.0805 m; accepted unconverged 0
+wong_parker_tapered; _alpha_unity=True _inertia_fade=10.0: 9 yr in 407 s; parts 157; failed solves 140 (5 yr: 65); closings 2; rescued steps 0; channels closed to solve again 0; head floodplain 518.3683 m; accepted unconverged 0
+wong_parker_tapered; _alpha_unity=True: 8 yr in 452 s; parts 136; failed solves 125 (5 yr: 50); closings 2; rescued steps 0; channels closed to solve again 0; head floodplain 517.3974 m; accepted unconverged 0

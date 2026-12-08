@@ -1,0 +1,17 @@
+lam 0.0000 passes 11 | node 8 over banks -5.0615e-03 m | phi8 0.0000 phi9 0.3486
+lam 0.0010 passes  7 | node 8 over banks -5.0439e-03 m | phi8 0.0000 phi9 0.3489
+lam 0.0016 passes  6 | node 8 over banks -5.0336e-03 m | phi8 0.0000 phi9 0.3491
+lam 0.0025 passes  7 | node 8 over banks -5.0172e-03 m | phi8 0.0000 phi9 0.3493
+lam 0.0040 passes  7 | node 8 over banks -4.9910e-03 m | phi8 0.0000 phi9 0.3497
+lam 0.0063 passes  7 | node 8 over banks -4.9491e-03 m | phi8 0.0000 phi9 0.3503
+lam 0.0100 passes  7 | node 8 over banks -4.8814e-03 m | phi8 0.0000 phi9 0.3513
+lam 0.0158 passes  8 | node 8 over banks -4.7711e-03 m | phi8 0.0000 phi9 0.3530
+lam 0.0251 passes  8 | node 8 over banks -4.5882e-03 m | phi8 0.0000 phi9 0.3557
+lam 0.0398 passes  8 | node 8 over banks -4.2752e-03 m | phi8 0.0000 phi9 0.3603
+lam 0.0631 passes  8 | node 8 over banks -3.7086e-03 m | phi8 0.0000 phi9 0.3684
+lam 0.1000 passes  9 | node 8 over banks -2.5553e-03 m | phi8 0.0000 phi9 0.3842
+lam 0.1585 passes 25 | node 8 over banks +1.0854e-02 m | phi8 0.0569 phi9 0.1975
+lam 0.2512 passes 16 | node 8 over banks +1.1074e-02 m | phi8 0.0591 phi9 0.1996
+lam 0.3981 passes 16 | node 8 over banks +1.1417e-02 m | phi8 0.0625 phi9 0.2029
+lam 0.6310 passes 15 | node 8 over banks +1.1953e-02 m | phi8 0.0680 phi9 0.2082
+lam 1.0000 passes 13 | node 8 over banks +1.2815e-02 m | phi8 0.0774 phi9 0.2169

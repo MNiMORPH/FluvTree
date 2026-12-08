@@ -1,0 +1,9 @@
+Does a gentler control of the step length carry the run through the fast
+solver: git 37a0079 (working tree); controller double; floodplain relief 0.1 m
+  t 10.4 yr at 67 s: 40 steps, 32 failed solves
+  t 50.4 yr at 71 s: 80 steps, 32 failed solves
+  t 100.4 yr at 76 s: 130 steps, 32 failed solves
+  t 200.4 yr at 85 s: 230 steps, 32 failed solves
+  t 500.4 yr at 102 s: 530 steps, 32 failed solves
+  t 1000.4 yr at 128 s: 1030 steps, 32 failed solves
+reached the end at 2000.000 yr after 2030 steps and 32 failed solves, 170 s; mean step 0.9852 yr; head: width 95.0 m, bank height 0.575 m; narrowest channel 89.51 m; cells at the seed's bank height 0

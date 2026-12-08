@@ -1,0 +1,10 @@
+  step upwind2 -1:    5 yr at   30 s: parts 11, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:   10 yr at   32 s: parts 16, closings 2, failed solves 6; head b 0.00 H 0.0000; cells closed 2; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:   20 yr at   39 s: parts 26, closings 3, failed solves 6; head b 0.00 H 0.0000; cells closed 3; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:   40 yr at   54 s: parts 46, closings 5, failed solves 6; head b 0.00 H 0.0000; cells closed 5; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:   60 yr at   66 s: parts 66, closings 6, failed solves 6; head b 0.00 H 0.0000; cells closed 6; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:   80 yr at   74 s: parts 86, closings 6, failed solves 6; head b 0.00 H 0.0000; cells closed 6; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:  100 yr at   87 s: parts 106, closings 7, failed solves 6; head b 0.00 H 0.0000; cells closed 7; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:  150 yr at  124 s: parts 158, closings 7, failed solves 8; head b 0.00 H 0.0000; cells closed 7; least load at a face in any trial state -1.218e-02
+  step upwind2 -1:  300 yr at  156 s: parts 308, closings 7, failed solves 8; head b 0.00 H 0.0000; cells closed 7; least load at a face in any trial state -3.263e-02
+step upwind2 -1, law parker_1990: 872 yr in 240 s; parts 880; closings 7; failed solves 8; least load at a face [m3/s]: in any trial state -3.263e-02, at the end of any step 4.786e-04; head floodplain 629.190 m

@@ -1,0 +1,2 @@
+long (tier long): 41 passed, 0 failed, 0 skipped or expected to fail, in 181 s (84 files, 41 jobs, 8 workers)
+longest: 126 s test_depth_weight.py::test_the_light_y_evolves_three_years_from_normal_flow; 77 s test_dynamic_against_base.py::test_steady_state_is_the_one_computed_apart_from_the_solver[gravel-0.5-0.001]; 75 s test_dynamic_confluence.py::test_a_tributary_with_no_channel_at_the_junction_cuts_one_again[31-40]

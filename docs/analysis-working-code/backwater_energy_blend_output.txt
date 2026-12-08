@@ -1,0 +1,32 @@
+As backwater_energy_forms.py (flow alone on the bed and widths at the start of
+the stuck step, state 13), with a third form that holds both rules in one row:
+  both(w)  centered row + w * (step row of the reach below - step row of the
+           reach above), for nodes with a node above and a node below:
+           [E[i-1] - E[i+1] - 2 L S[i]]
+           + w * [(E[i] - E[i+1]) - (E[i-1] - E[i]) - L (S[i+1] - S[i-1]) / 2]
+           The first bracket: the SUM of the cell's two face drops is set by its
+           own friction slope (the centered rule). The second: the DIFFERENCE of
+           its two face drops is the change of friction slope across it (what the
+           standard step adds). Head and outlet rows as in the solver.
+           (Written for even cells and one node above; this reach has both.)
+Printed per form: the drops of the energy line below nodes 90 to 99 [m]; least
+drop; largest difference of depth from the standard step's [m].
+Run: PYTHONPATH=../../src python backwater_energy_blend.py
+
+=== state 11 ===
+drop below node     90       91       92       93       94       95       96       97       98       99   least drop   depth - step's
+centered        0.2227   0.2131   0.1960   0.1569   0.0761   0.0427   0.0418   0.0192   0.0258   0.0084   0.00836      0.0164 
+both(0.1)       0.2228   0.2132   0.1959   0.1567   0.0783   0.0409   0.0421   0.0202   0.0239   0.0111   0.01108      0.0166 
+both(0.25)      0.2229   0.2133   0.1958   0.1563   0.0809   0.0397   0.0410   0.0223   0.0215   0.0135   0.01351      0.0165 
+both(0.5)       0.2229   0.2132   0.1953   0.1556   0.0838   0.0397   0.0385   0.0246   0.0198   0.0146   0.01461      0.0156 
+both(1)         0.2229   0.2131   0.1945   0.1541   0.0868   0.0417   0.0352   0.0255   0.0193   0.0147   0.01471      0.0137 
+step            0.2231   0.2122   0.1903   0.1444   0.0863   0.0507   0.0364   0.0265   0.0198   0.0151   0.01509      0.0000 
+
+=== state 13 ===
+drop below node     90       91       92       93       94       95       96       97       98       99   least drop   depth - step's
+centered        0.2247   0.2165   0.2023   0.1699   0.0929   0.0324   0.0505   0.0115   0.0330   0.0014   0.00136      0.0124 
+both(0.1)       0.2250   0.2169   0.2027   0.1701   0.0949   0.0328   0.0475   0.0167   0.0265   0.0092   0.00919      0.0143 
+both(0.25)      0.2251   0.2171   0.2028   0.1698   0.0969   0.0340   0.0434   0.0217   0.0216   0.0136   0.01359      0.0164 
+both(0.5)       0.2252   0.2172   0.2025   0.1688   0.0988   0.0365   0.0385   0.0252   0.0194   0.0149   0.01489      0.0174 
+both(1)         0.2253   0.2171   0.2019   0.1671   0.1003   0.0409   0.0341   0.0260   0.0191   0.0148   0.01483      0.0167 
+step            0.2255   0.2166   0.1986   0.1575   0.0953   0.0519   0.0364   0.0267   0.0198   0.0151   0.01513      0.0000 

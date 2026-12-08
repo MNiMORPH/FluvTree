@@ -1,0 +1,4 @@
+  step upwind2 0:    5 yr at  120 s: parts 35, closings 0, failed solves 28; head b 7.01 H 0.0754; cells closed 0; least load at a face in any trial state 1.287e-45
+  step upwind2 0:   10 yr at  121 s: parts 41, closings 0, failed solves 28; head b 15.64 H 0.0749; cells closed 0; least load at a face in any trial state 1.287e-45
+  step upwind2 0:   20 yr at  126 s: parts 52, closings 0, failed solves 29; head b 24.21 H 0.0749; cells closed 0; least load at a face in any trial state 1.287e-45
+step upwind2 0, law wilcock_crowe: 28 yr in 245 s; parts 89; closings 0; failed solves 56; least load at a face [m3/s]: in any trial state 1.287e-45, at the end of any step 1.040e-04; head floodplain 512.746 m

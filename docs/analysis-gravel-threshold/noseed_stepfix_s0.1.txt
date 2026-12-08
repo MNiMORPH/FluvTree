@@ -1,0 +1,4 @@
+width over a step: relaxation towards the balance of widening and narrowing
+The gravel fill case through the solver's own time stepping (evolve, steps of
+solver: git 0ec04c6 (working tree); relief 0.1 m; switch; widening time 0.07 yr
+wall-time budget spent: 129 yr in 246 s; 278 parts of steps in all (149 beyond one per year); channels erased 8, formed 8; steps accepted unconverged 0; head: width 100.7 m, bank height 0.743 m; narrowest channel of the cells that have one 63.43 m; cells closed 0

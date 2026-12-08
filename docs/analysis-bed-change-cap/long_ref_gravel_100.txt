@@ -1,0 +1,4 @@
+gravel, 1200 steps of 1/100 yr: parts 1250, 465.5 s, head valley-mean rise 13.6889 m, cells with no channel 2
+   against cap off: max |z_t difference| 1.8720 m (rise 15.5610)
+   against cap 0.1: max |z_t difference| 1.0377 m (rise 12.6513)
+   against cap 0.05: max |z_t difference| 1.8371 m (rise 12.6420)

@@ -40,6 +40,11 @@ transform an exact row-scaling that reproduces the constant-``B`` model; a
 that conserves volume and stays second-order. The Sternberg gravel-abrasion /
 downstream-fining sink enters through the optional per-iterate ``dynamic_source``
 hook (``fluvtree.common.gravel_attrition``), additive and off by default.
+
+**Valley walls.** ``width_mode="valley"`` fills the valley wall to wall, and
+``width_mode="capped"`` lets a self-formed channel widen until it meets the walls;
+both use a conservative face-flux assembly (see ``_build_faces``) so the regime may
+switch face to face. The default (``None``) is the self-formed stencil above.
 """
 
 import warnings
@@ -48,20 +53,39 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
+from fluvtree.closures.base import TransportClosure
+from fluvtree.solvers.base import LongProfileSolver
 from fluvtree.valley import RectangularValley
 
+#: Largest step ratio dt_n / dt_(n-1) taken by BDF2: variable-step BDF2 is zero-stable
+#: for ratios up to 1 + sqrt(2) (Soderlind, Fekete and Farago, 2018, arXiv:1804.04553,
+#: Sect. 4: the extraneous root r**2 / (1 + 2 r) stays <= 1; they give it as the
+#: classical bound of Hairer, Norsett and Wanner, 1993, pp. 405-406). A longer step
+#: is taken as backward Euler, which restarts BDF2.
+MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
 
-class DiffusionSolver(object):
+
+class NonFiniteBedError(FloatingPointError):
+    """A step of :meth:`DiffusionSolver.evolve` left the bed not finite (NaN or
+    infinite). The step is not written to the network."""
+
+
+class DiffusionSolver(LongProfileSolver):
     """
-    Implicit power-law nonlinear-diffusion solver on a :class:`RiverNetwork`.
+    Implicit power-law nonlinear-diffusion solver on a :class:`RiverNetwork`: the
+    finite-difference member of the long-profile solvers (see
+    :class:`~fluvtree.solvers.base.LongProfileSolver`), matching GRLP and SRLP.
 
     Parameters
     ----------
     network : RiverNetwork
         Canonical network carrying per-segment arrays ``x, z, Q, B`` (full node
-        arrays, GRLP layout) and node boundaries ``S0`` (channel heads),
-        ``x_bl``/``z_bl`` (outlet); optional network-level ``Q_s_0`` (graph
-        attribute) sets the upstream sediment supply instead of ``S0``.
+        arrays, GRLP layout), at each channel head a slope ``S0`` or a sediment
+        supply ``Q_s_0`` (the head's node field, or the network-level graph
+        attribute for every head), and ``x_bl``/``z_bl`` (outlet). Here, as in
+        GRLP, a supply and a head slope are one boundary in two forms: a supply
+        is converted to the slope that passes it under the power law, at each
+        step with that step's discharge, and a slope stays a slope.
     closure : TransportClosure
         The transport physics: ``p``, ``conductance_exponent`` (``= p - 1``),
         ``k_Qs``, ``lambda_p``.
@@ -71,90 +95,88 @@ class DiffusionSolver(object):
         Channel sinuosity (default 1); enters ``C0`` as ``sinuosity**-p`` and the
         head-supply conversion.
 
-    Topology is fixed, so all index maps, node classifications, and confluence
-    land areas are built once at construction. Only ``z`` changes during a solve.
+    Topology is fixed, so the index maps and node classifications are built
+    once at construction. The discharge, the valley width and the heads are read
+    from the network before every step, and the head slopes and confluence land
+    areas derived again where they have changed. Only ``z`` changes during a
+    solve.
     """
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
-                 geometry=None):
-        self.network = network
-        self.closure = closure
+                 geometry=None, width_mode=None, floor_scale=None):
+        if width_mode not in (None, "valley", "capped"):
+            raise ValueError("width_mode must be None, 'valley' or 'capped'")
+        if width_mode is not None and (
+                type(closure).sediment_discharge_fixed_width
+                is TransportClosure.sediment_discharge_fixed_width):
+            raise NotImplementedError(
+                "width_mode=%r needs a closure with a fixed-width law; %s has none"
+                % (width_mode, type(closure).__name__))
+        self.width_mode = width_mode
+        self._active = None          # nodes held on a non-erodible floor
+        # With floor_scale H (m), the floor acts through a cover factor
+        # g(h) = 1 - exp(-h / H) on each face's capacity, h = alluvium thickness of the
+        # face's upstream node above the floor: export fades smoothly to zero as the
+        # cover thins, and a bedrock reach carries its supply on a thin cover. Without
+        # it, an active set holds nodes on the floor with explicit bypass.
+        self.floor_scale = None if floor_scale is None else float(floor_scale)
+        self._floor_info = None
+        self._step_weights = None    # per-node time weights of the last step taken
+        super().__init__(network, closure, intermittency, sinuosity, geometry)
         self.p = float(closure.p)
         self.p_conductance = float(closure.conductance_exponent)
-        self.lambda_p = float(closure.lambda_p)
-        self.intermittency = float(intermittency)
-        self.sinuosity = float(sinuosity)
-
-        segs = list(network.segment_ids)
-        self._segs = segs
-        self._pos = {s: i for i, s in enumerate(segs)}   # seg id -> position
-
-        # Constant-in-time reach state: references into the network's own arrays.
-        self.x = [np.asarray(network.get_segment_field(s, "x"), float) for s in segs]
-        self.Q = [np.asarray(network.get_segment_field(s, "Q"), float) for s in segs]
-        self.B = [np.asarray(network.get_segment_field(s, "B"), float) for s in segs]
-        self._lengths = [len(xi) for xi in self.x]
-
-        # Global node ordering: segment by segment, as in GRLP's assembler.
-        self._starts = np.cumsum([0] + self._lengths)[:-1]
-        self._n = int(np.sum(self._lengths))
-
-        # Topology, resolved to positions in the segment list.
-        self._up = [sorted(self._pos[u] for u in network.upstream_segments(s))
-                    for s in segs]
-        self._down = []
-        for s in segs:
-            d = network.downstream_segment(s)
-            self._down.append(None if d is None else self._pos[d])
-
-        # Boundaries. Head slope S0 per channel head; base level at the outlet.
-        # A network-level Q_s_0 overrides S0 (converted per head via the closure).
-        Q_s_0 = network.graph.graph.get("Q_s_0")
-        self._S0 = [None] * len(segs)
-        for s in segs:
-            i = self._pos[s]
-            if not self._up[i]:                     # channel head
-                u_node = network.edge_of(s)[0]
-                if Q_s_0 is not None:
-                    self._S0[i] = self._S0_from_Qs0(Q_s_0, self.Q[i][0])
-                else:
-                    self._S0[i] = float(network.get_node_field(u_node, "S0"))
-        outlet_seg = network.mouth_segments()[0]
-        outlet_node = network.edge_of(outlet_seg)[1]
-        self._mouth = self._pos[outlet_seg]
-        self.z_bl = float(network.get_node_field(outlet_node, "z_bl"))
-        try:
-            self.x_bl = float(network.get_node_field(outlet_node, "x_bl"))
-        except KeyError:
-            self.x_bl = None
 
         self._check_confluence_sizes()
-        self._land_area = self._compute_land_areas()
+        self._from_reach()
 
         # C0 = k_Qs I / ((1 - lambda_p) sinuosity**p) * dt, per unit dt (times dt
         # in the assembler). Uniform closure -> one scalar for the whole network.
         self._C0_per_dt = (closure.k_Qs * self.intermittency
                            / ((1.0 - self.lambda_p) * self.sinuosity ** self.p))
 
-        # Valley-storage geometry (general, not transport-specific): the solve
-        # conserves stored sediment volume V, not elevation z, and recovers z through
-        # this geometry. Default is a rectangular valley from the network's own B
-        # field -- constant width, so the volume-first transform is an exact
-        # row-scaling that reproduces the constant-B model. Pass a ValleyGeometry for
-        # a z-varying (dynamic-B) valley. Flat, in the global node order.
-        B_flat = np.concatenate(self.B) if self.B else np.zeros(0)
-        self.geometry = (geometry if geometry is not None
-                         else RectangularValley(B_flat, self.lambda_p))
-
-        # Two-level BDF2 history, persisted across evolve() calls so the scheme
-        # engages even when the scheduler advances one step at a time. None until
-        # the solver has taken its self-starting first step.
-        self._zold2 = None      # z^{n-1}
-        self._dt_prev = None    # the previous step's dt (for variable-step weights)
-
     # ------------------------------------------------------------------ #
     # One-time setup
     # ------------------------------------------------------------------ #
+
+    def _from_reach(self):
+        """What the assembly derives from the discharge, the valley width and
+        the heads, as last read (:meth:`_read_reach`): the head slope ``S0`` of
+        each channel head, and the land area of each confluence. A head that
+        carries a supply ``Q_s_0`` has the slope that passes it under the
+        power law at the head's discharge of this step (GRLP's equivalence of
+        the two, exact in this form of the model)."""
+        self._S0 = [None] * len(self._segs)
+        for i in range(len(self._segs)):
+            if not self._up[i]:                     # channel head
+                if self._Q_s_0_head[i] is not None:
+                    self._S0[i] = self._S0_from_Qs0(self._Q_s_0_head[i], self.Q[i][0])
+                elif self._S0_field[i] is None:
+                    raise KeyError("S0")
+                else:
+                    self._S0[i] = self._S0_field[i]
+        self._land_area = self._compute_land_areas()
+        if self.width_mode is not None:
+            self._build_faces()
+
+    def _take_reach(self):
+        """Before a step: base level, the discharge, the valley width and the
+        heads as they stand on the network, and the head slopes and land areas
+        derived again where any of the last three has changed."""
+        moved = self._read_base_level()
+        if self._read_reach():                  # discharge, valley width, heads
+            self._from_reach()
+        elif moved and self.width_mode is not None:
+            self._build_faces()                 # the outlet face's length
+
+    def _supply_at_head_slope(self, si, S0):
+        """The power law at the head of segment position ``si``, at slope
+        ``S0``: the inverse of :meth:`_S0_from_Qs0`."""
+        Q0 = self.Q[si][0]
+        if self.width_mode is not None:         # the head face's own flux law
+            return float(self._face_flux_law(np.abs(Q0), np.abs(S0) / self.sinuosity,
+                                             self.B[si][0]))
+        return float(self.closure.k_Qs * self.intermittency * np.abs(Q0)
+                     * (np.abs(S0) / self.sinuosity) ** self.p)
 
     def _S0_from_Qs0(self, Q_s_0, Q0):
         """Head boundary slope equivalent to an upstream sediment supply ``Q_s_0``
@@ -337,18 +359,33 @@ class DiffusionSolver(object):
                 dQ_2c = Q_down - Q_up
                 S = np.abs(z_down - z_up) / dx_2c
                 C1 = C0 * S ** self.p_conductance * Q[i] / B[i]
+                if Q[i] != 0:
+                    dQ_Q = dQ_2c / Q[i]
+                    C1_dQ_Q = None
+                else:
+                    # no discharge at the node: C1 is zero, and C1 dQ / Q is
+                    # its limit as Q -> 0, C0 S**(p-1) dQ / B (the change of
+                    # the flux along the river with the discharge alone)
+                    dQ_Q = 0.0
+                    C1_dQ_Q = C0 * S ** self.p_conductance * dQ_2c / B[i]
                 center = -C1 / dx_2c * (twop * (-1 / dx_up - 1 / dx_down)) + time_diag
-                left = -C1 / dx_2c * (twop / dx_up - dQ_2c / Q[i] / dx_2c)
-                right = -C1 / dx_2c * (twop / dx_down + dQ_2c / Q[i] / dx_2c)
+                left = -C1 / dx_2c * (twop / dx_up - dQ_Q / dx_2c)
+                right = -C1 / dx_2c * (twop / dx_down + dQ_Q / dx_2c)
+                if C1_dQ_Q is not None:
+                    left += C1_dQ_Q / dx_2c ** 2
+                    right -= C1_dQ_Q / dx_2c ** 2
                 rhs_g = src[si][i]
                 if is_head:                         # sediment-flux Neumann
                     right = -C1 / dx_2c * twop * (1 / dx_up + 1 / dx_down)
-                    rhs_g += self._S0[si] * C1 * (twop / dx_up
-                                                  - dQ_2c / Q[i] / dx_2c)
+                    rhs_g += self._S0[si] * C1 * (twop / dx_up - dQ_Q / dx_2c)
+                    if C1_dQ_Q is not None:
+                        rhs_g -= self._S0[si] * C1_dQ_Q / dx_2c
                 if is_outlet:                       # base-level Dirichlet
                     rhs_g += z_down * C1 / dx_2c * (
                         twop * (1 / (x[-1] - x[-2]) + 1 / (x_down - x[-1])) / 2.0
-                        + dQ_2c / Q[i] / dx_2c)
+                        + dQ_Q / dx_2c)
+                    if C1_dQ_Q is not None:
+                        rhs_g += z_down * C1_dQ_Q / dx_2c ** 2
                 rows.append(g); cols.append(g)
                 vals.append(center)
                 if up_g is not None:
@@ -369,28 +406,476 @@ class DiffusionSolver(object):
         Z_flat = np.concatenate(Z)
         Jstore = self.geometry.storage_jacobian(Z_flat)
         Vcorr = time_diag * (Jstore * Z_flat - self.geometry.storage_volume(Z_flat))
-        rows = np.asarray(rows)
-        vals = np.asarray(vals) * Jstore[rows]
+        vals = vals * Jstore[rows]
         LHS = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         RHS = Vhist + Vcorr + Jstore * (RHS - z_hist)
         return LHS, RHS
 
     # ------------------------------------------------------------------ #
+    # Valley-width modes: conservative face-flux assembly
+    # ------------------------------------------------------------------ #
+    #
+    # With ``width_mode`` set, the sediment flux is evaluated on every face from
+    # the face's discharge, slope and valley width, and each node's volume
+    # balances the fluxes through its faces. The closure supplies the flux law:
+    # "valley" fills the valley wall to wall (``sediment_discharge_fixed_width``),
+    # and "capped" lets the channel self-form until it reaches the walls
+    # (``sediment_discharge_capped``). The regime can differ face to face and
+    # change as the slope changes, so a flux form -- not the GRLP interior stencil,
+    # which assumes one ``p`` and ``Q_s`` linear in ``Q`` -- is what keeps the
+    # mass balance exact across a switch. Picard relinearizes the conductance
+    # ``Q_s / (S dx)`` on each iterate. The transport width is the valley width at
+    # the bed elevation, from the storage geometry (the network ``B`` for the
+    # default rectangular valley). Node storage areas follow GRLP's land areas, so
+    # the volume-first transform applies unchanged.
+
+    def _build_faces(self):
+        """Index every face once (topology is fixed): its upstream and downstream
+        global nodes (``-1`` at a head or the outlet), discharge, length, and the
+        nodes whose valley widths it averages; and each node's storage length."""
+        starts, lengths = self._starts, self._lengths
+        up_n, dn_n, Qf, dxf, wa, wb = [], [], [], [], [], []
+        Lnode = np.zeros(self._n)
+
+        def face(u, d, Q, dx, a, b):
+            up_n.append(u); dn_n.append(d); Qf.append(Q); dxf.append(dx)
+            wa.append(a); wb.append(b)
+
+        for si in range(len(self._segs)):
+            g0, L = starts[si], lengths[si]
+            x, Q = self.x[si], self.Q[si]
+            for i in range(L - 1):
+                face(g0 + i, g0 + i + 1, 0.5 * (Q[i] + Q[i + 1]),
+                     x[i + 1] - x[i], g0 + i, g0 + i + 1)
+            ups = self._up[si]
+            if not ups:                                   # channel head: supply
+                face(-1, g0, Q[0], x[1] - x[0], g0, g0)
+            for j in ups:                                 # links into this segment
+                gj = starts[j] + lengths[j] - 1
+                gap = x[0] - self.x[j][-1]
+                if len(ups) > 1:                          # confluence: trib values
+                    face(gj, g0, self.Q[j][-1], gap, gj, gj)
+                else:
+                    face(gj, g0, 0.5 * (self.Q[j][-1] + Q[0]), gap, gj, g0)
+            if self._down[si] is None:                    # outlet: base level
+                x_down = self.x_bl if self.x_bl is not None else 2 * x[-1] - x[-2]
+                face(g0 + L - 1, -1, Q[-1], x_down - x[-1], g0 + L - 1,
+                     g0 + L - 1)
+
+        # storage length per node: half the distance to each neighbor (the ghost
+        # spacing at a head, the base-level distance at the outlet); a confluence
+        # node uses GRLP's land area, already in width x length.
+        self._fu = np.array(up_n); self._fd = np.array(dn_n)
+        self._fQ = np.abs(np.array(Qf, float)); self._fdx = np.array(dxf, float)
+        self._fwa = np.array(wa); self._fwb = np.array(wb)
+        half = 0.5 * self._fdx
+        for f in range(len(self._fdx)):
+            u, d = self._fu[f], self._fd[f]
+            if u < 0:                                     # head: ghost half-cell
+                Lnode[d] += half[f]
+            if d < 0:
+                Lnode[u] += half[f]
+                continue
+            if u >= 0:
+                Lnode[u] += half[f]
+                Lnode[d] += half[f]
+        B_flat = np.concatenate(self.B)
+        area = B_flat * Lnode
+        for si in range(len(self._segs)):
+            if self._land_area[si] is not None:           # confluence node
+                area[starts[si]] = self._land_area[si]
+        self._node_area = area
+        # channel heads: first node -> segment position (its supply or slope is
+        # read from the network with the discharge, per head)
+        self._head_seg = {}
+        for si in range(len(self._segs)):
+            if not self._up[si]:
+                self._head_seg[starts[si]] = si
+
+    def _read_floor(self):
+        """The optional non-erodible floor: segment field ``z_floor`` (elevation
+        below which the bed cannot erode), flat in node order; ``None`` if absent.
+        Needs a width mode (face-flux assembly) and the rectangular valley."""
+        try:
+            fl = np.concatenate([np.asarray(self.network.get_segment_field(s, "z_floor"),
+                                            float) for s in self._segs])
+        except KeyError:
+            return None
+        if self.width_mode is None:
+            raise NotImplementedError("a z_floor needs width_mode 'valley' or 'capped'")
+        if not isinstance(self.geometry, RectangularValley):
+            raise NotImplementedError("a z_floor needs the rectangular valley geometry")
+        return fl
+
+    def _face_flux_law(self, Q, S, B_valley):
+        """Sediment flux on faces of slope ``S`` (channel slope, signed)."""
+        if self.width_mode == "valley":
+            return self.closure.sediment_discharge_fixed_width(
+                Q, S, B_valley, self.intermittency)
+        return self.closure.sediment_discharge_capped(
+            Q, S, B_valley, self.intermittency)
+
+    def face_state(self, Z=None):
+        """Diagnostic face state for a valley-width mode: discharge, signed channel
+        slope, valley width, channel width, wall-bound flag and sediment flux on
+        every interior, link and outlet face (heads excluded). ``Z`` defaults to the
+        network's current elevation."""
+        if self.width_mode is None:
+            raise ValueError("face_state needs a width_mode")
+        Z_flat = np.concatenate(self._pull_z() if Z is None else Z)
+        S, Bv = self._face_slope_width(Z_flat)
+        keep = self._fu >= 0
+        Q, S, Bv = self._fQ[keep], S[keep], Bv[keep]
+        if self.width_mode == "valley":
+            b = Bv.copy()
+        else:
+            b = self.closure.effective_channel_width(Q, S, Bv)
+        Qs = np.where(S > 0, self._face_flux_law(Q, S, Bv), 0.0)
+        floor = self._read_floor()
+        if floor is not None and self.floor_scale is not None:
+            up = self._fu[keep]
+            cover = np.maximum(Z_flat[up] - floor[up], 0.0)
+            Qs = Qs * -np.expm1(-cover / self.floor_scale)
+        out = dict(Q=Q, S=S, B_valley=Bv, b=b, wall_bound=b >= Bv, Q_s=Qs)
+        if floor is not None:
+            out["cover"] = Z_flat[self._fu[keep]] - floor[self._fu[keep]]
+        if self._floor_info is not None:            # bypass fluxes, last iterate
+            out["Q_s_actual"] = self._floor_info["flux"][keep]
+            out["on_floor"] = np.zeros(len(Q), bool) if self._active is None \
+                else self._active[self._fu[keep]]
+        return out
+
+    def _face_slope_width(self, Z_flat):
+        Bnode = np.asarray(self.geometry.valley_width(Z_flat), float)
+        Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+        zu = np.where(self._fu >= 0, Z_flat[np.maximum(self._fu, 0)], np.nan)
+        zd = np.where(self._fd >= 0, Z_flat[np.maximum(self._fd, 0)], self.z_bl)
+        S = (zu - zd) / self._fdx / self.sinuosity
+        return S, Bv
+
+    def _face_terms(self, Z, dt, src, time_diag, floor=None, active=None):
+        """What both face assemblies share: the face fluxes, conductances and cover
+        terms on the current iterate, the head supplies, the per-node weights, the
+        starting diagonal and right-hand side, the active set and the face fluxes
+        out of it (see :meth:`_assemble_faces`)."""
+        n = self._n
+        Z_flat = np.concatenate(Z)
+        S, Bv = self._face_slope_width(Z_flat)
+        head = self._fu < 0
+        # conductance Q_s / (z_u - z_d), from the flux law on the current iterate. No
+        # sediment moves up an adverse bed slope: such a face carries nothing, so a pool
+        # behind a sill (e.g. a bedrock high) traps sediment and fills.
+        with np.errstate(divide="ignore", invalid="ignore"):
+            Qs = np.where(S > 0, self._face_flux_law(self._fQ, S, Bv), 0.0)
+            cond = np.where(S > 0, Qs / (S * self.sinuosity * self._fdx), 0.0)
+        # Cover factor: flux = K(S) g(h_u). The slope part stays Picard (g lagged in the
+        # conductance); the cover part is linearized in z_u (Newton), F ~ g c (z_u - z_d)
+        # + K g'(h*) (z_u - z_u*), which a lagged g alone cannot converge on a thin cover.
+        kgp = np.zeros(len(S))
+        if floor is not None and self.floor_scale is not None:
+            up = np.maximum(self._fu, 0)
+            h = Z_flat[up] - floor[up]
+            hp = np.maximum(h, 0.0)
+            g = np.where(self._fu >= 0, -np.expm1(-hp / self.floor_scale), 1.0)
+            # g' from above at h <= 0 too, so a node below the floor is pushed back by
+            # Newton; at convergence z_u = z_u* and that term vanishes (g = 0 there).
+            kgp = np.where(self._fu >= 0,
+                           Qs * np.exp(-hp / self.floor_scale) / self.floor_scale, 0.0)
+            Qs, cond = Qs * g, cond * g
+        # head supply: the head's Q_s_0 (its own, else the network's), else the
+        # flux at the head slope S0
+        Qs_head = np.zeros(len(S))
+        for f in np.nonzero(head)[0]:
+            si = self._head_seg[self._fd[f]]
+            if self._Q_s_0_head[si] is not None:
+                Qs_head[f] = self._Q_s_0_head[si]
+            else:
+                S0 = self._S0_field[si] / self.sinuosity
+                Qs_head[f] = self._face_flux_law(self._fQ[f], S0, Bv[f])
+        w = dt / ((1.0 - self.lambda_p) * self._node_area)     # per node
+        diag = np.full(n, time_diag)
+        RHS = np.concatenate(src).astype(float).copy()
+        act = np.zeros(n, bool) if active is None else np.asarray(active, bool)
+        # actual face fluxes on this iterate: the head supply, the capacity, or, out of
+        # an active node, its bypass flux (inflow + loss to the floor this step)
+        flux = np.where(self._fu < 0, Qs_head, Qs)
+        out_req = np.zeros(n)
+        if act.any():
+            src_flat = RHS.copy()
+            internal = self._fd >= 0
+            for _ in range(int(act.sum()) + 1):           # settle chained active nodes
+                inflow = np.bincount(self._fd[internal], flux[internal], minlength=n)
+                td = np.broadcast_to(time_diag, (n,))
+                out_req[act] = (inflow[act] + (src_flat[act] - td[act] * floor[act])
+                                / w[act])
+                byp = (self._fu >= 0) & act[np.maximum(self._fu, 0)]
+                new = np.where(byp, out_req[np.maximum(self._fu, 0)], flux)
+                if np.array_equal(new, flux):
+                    break
+                flux = new
+        cap_out = np.full(n, np.inf)
+        down = self._fu >= 0
+        cap_out[self._fu[down]] = Qs[down]
+        self._floor_info = dict(out_req=out_req, cap_out=cap_out, flux=flux)
+        return Z_flat, cond, kgp, Qs_head, w, diag, RHS, act, flux
+
+    def _face_system(self, rows, cols, vals, diag, RHS, act, floor, Z_flat,
+                     time_diag, z_hist, Vhist):
+        """The sparse system from the face triplets and the diagonal, through the
+        volume-first transform (see :meth:`_assemble_faces`)."""
+        n = self._n
+        if act.any():                                    # held on the floor
+            diag[act] = 1.0
+            RHS[act] = floor[act]
+        rows = np.concatenate([np.asarray(rows, dtype=np.intp), np.arange(n)])
+        cols = np.concatenate([np.asarray(cols, dtype=np.intp), np.arange(n)])
+        vals = np.concatenate([np.asarray(vals, dtype=float), diag])
+        Jstore = self.geometry.storage_jacobian(Z_flat)
+        Vcorr = time_diag * (Jstore * Z_flat - self.geometry.storage_volume(Z_flat))
+        vals = vals * Jstore[rows]
+        LHS = sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
+        RHS = Vhist + Vcorr + Jstore * (RHS - z_hist)
+        return LHS, RHS
+
+    def _assemble_faces_loop(self, Z, dt, src, time_diag, z_hist, Vhist, floor=None,
+                             active=None):
+        """:meth:`_assemble_faces` one face at a time in Python: the reference
+        that the numpy assembly is checked against, bit for bit
+        (tests/test_face_assembly_vectorized.py). Kept, private, until it is
+        agreed that it can go."""
+        Z_flat, cond, kgp, Qs_head, w, diag, RHS, act, flux = self._face_terms(
+            Z, dt, src, time_diag, floor, active)
+        rows, cols, vals = [], [], []
+        for f in range(len(self._fu)):
+            u, d = self._fu[f], self._fd[f]
+            if u < 0:
+                RHS[d] += w[d] * Qs_head[f]
+                continue
+            if act[u]:                                   # bypass, explicit
+                if d >= 0:
+                    RHS[d] += w[d] * flux[f]
+                continue
+            c = cond[f]
+            diag[u] += w[u] * c
+            if kgp[f]:                                   # cover term, linearized in z_u
+                diag[u] += w[u] * kgp[f]
+                RHS[u] += w[u] * kgp[f] * Z_flat[u]
+                if d >= 0 and not act[d]:
+                    rows.append(d); cols.append(u); vals.append(-w[d] * kgp[f])
+                    RHS[d] -= w[d] * kgp[f] * Z_flat[u]
+            if d < 0:                                    # base level, Dirichlet
+                RHS[u] += w[u] * c * self.z_bl
+                continue
+            rows.append(u); cols.append(d); vals.append(-w[u] * c)
+            if not act[d]:
+                diag[d] += w[d] * c
+                rows.append(d); cols.append(u); vals.append(-w[d] * c)
+        return self._face_system(rows, cols, vals, diag, RHS, act, floor, Z_flat,
+                                 time_diag, z_hist, Vhist)
+
+    def _assemble_faces(self, Z, dt, src, time_diag, z_hist, Vhist, floor=None,
+                        active=None):
+        """Face-flux counterpart of :meth:`_assemble` (same return, same volume-first
+        transform), used when ``width_mode`` is set.
+
+        With a non-erodible ``floor`` (flat, one value per node) and the boolean
+        ``active`` set of nodes held on it, an active node keeps ``z = floor`` and
+        passes on what it receives: the flux out of it is its inflow plus whatever it
+        lost reaching the floor this step (bypass), not its transport capacity. The
+        bypass flux enters the next node explicitly (relinearized by Picard). The
+        per-node bypass flux and the capacity of each node's downstream face are
+        stored in ``self._floor_info`` for the active-set update."""
+        Z_flat, cond, kgp, Qs_head, w, diag, RHS, act, flux = self._face_terms(
+            Z, dt, src, time_diag, floor, active)
+        # The loop of _assemble_faces_loop, face by face, as arrays. Each node's
+        # diagonal and right-hand side receive the same terms in the same order
+        # (faces in order, and within a face in the loop's order: np.add.at adds
+        # repeated indices one after another), and the triplets are listed in the
+        # loop's order, so the system is the loop's bit for bit.
+        fu, fd = self._fu, self._fd
+        u, d = np.maximum(fu, 0), np.maximum(fd, 0)
+        head = fu < 0
+        has_d = fd >= 0
+        bypass = ~head & act[u]                          # out of an active node
+        live = ~head & ~bypass                           # carries its capacity
+        free_d = has_d & ~act[d]
+        cover = live & (kgp != 0)                        # cover term, in z_u
+        wu, wd = w[u], w[d]
+        m = np.stack([live, cover, live & free_d], axis=1)
+        np.add.at(diag, np.stack([u, u, d], axis=1)[m],
+                  np.stack([wu * cond, wu * kgp, wd * cond], axis=1)[m])
+        into_d = np.where(head, wd * Qs_head, wd * flux)  # supply, or bypass
+        m = np.stack([head | (bypass & has_d), cover, cover & free_d,
+                      live & ~has_d], axis=1)
+        np.add.at(RHS, np.stack([d, u, d, u], axis=1)[m],
+                  np.stack([into_d, wu * kgp * Z_flat[u], -(wd * kgp * Z_flat[u]),
+                            wu * cond * self.z_bl], axis=1)[m])
+        t = np.stack([cover & free_d, live & has_d, live & free_d], axis=1)
+        rows = np.stack([d, u, d], axis=1)[t]
+        cols = np.stack([u, d, u], axis=1)[t]
+        vals = np.stack([-wd * kgp, -wu * cond, -wd * cond], axis=1)[t]
+        return self._face_system(rows, cols, vals, diag, RHS, act, floor, Z_flat,
+                                 time_diag, z_hist, Vhist)
+
+    # ------------------------------------------------------------------ #
+    # Newton on the face-flux residual (retakes a step Picard cannot converge)
+    # ------------------------------------------------------------------ #
+    #
+    # Picard lags the conductance K(S) g(h_u) / S, which switches off on an adverse face
+    # (K = 0) and on a node cut to the floor (g = 0). Where a face's capacity is far
+    # above its neighbors' (a hanging tributary junction, 1e4 times on the Moose
+    # Lake-Kettle), each linear solve then sees that face either shut or wide open and
+    # the iterates swing by hundreds of meters. Newton solves the same equations, R(z) =
+    # A(z) z - b(z) from the face assembly (whose cover terms cancel at the
+    # linearization point), with the face derivatives in the Jacobian, a backtracking
+    # line search, and iterates kept above the bound the step itself obeys.
+
+    def _newton_applies(self, floor):
+        """Newton needs the face assembly and no active set (the bypass is explicit)."""
+        return self.width_mode is not None and (floor is None or self.floor_scale is not None)
+
+    def _newton_jacobian(self, LHS, Z_flat, cond, kgp, w, floor):
+        """The Picard matrix plus the slope and cover derivatives it lags.
+
+        A face carries F = K(S) g(h_u); Picard puts c = K g / (S dx) on its stencil and,
+        for the cover, K g'(h_u) on z_u. The exact slope derivative is p_eff c, with
+        p_eff = d ln K / d ln S of the regime the face is in (5/6 self-formed and 33/20
+        wall-bound for sand; taken from the closure's own law by a log-ratio central
+        difference, exact on a power-law branch). The tangent is added only where
+        p_eff > 1: there the lag oscillates (contraction -(p - 1)); where p_eff <= 1 the
+        lagged conductance is a secant that stays finite as S -> 0, where the tangent of
+        S**(5/6) is infinite. On a node below the floor g = 0 is flat, so the cover term
+        (g' from above in the assembly) is taken out of the Jacobian there."""
+        S, Bv = self._face_slope_width(Z_flat)
+        live = (self._fu >= 0) & (S > 0)
+        pe = np.zeros(len(S))
+        eps = 1e-6
+        hi = self._face_flux_law(self._fQ[live], S[live] * (1 + eps), Bv[live])
+        lo = self._face_flux_law(self._fQ[live], S[live] * (1 - eps), Bv[live])
+        pe[live] = np.log(hi / lo) / np.log((1 + eps) / (1 - eps))
+        e = np.where(live, np.maximum(pe - 1.0, 0.0) * cond, 0.0)
+        u, d = np.maximum(self._fu, 0), np.maximum(self._fd, 0)
+        has_d = self._fd >= 0
+        kill = np.zeros(len(S))
+        if floor is not None and self.floor_scale is not None:
+            below = (self._fu >= 0) & (Z_flat[u] < floor[u])
+            kill[below] = kgp[below]
+        wu, wd = w[u], w[d]
+        # (row, col, value) on each face's stencil: slope tangent on (u,u) (u,d) (d,u)
+        # (d,d); the cover term out of (u,u) and (d,u)
+        t = np.stack([e != 0, (e != 0) & has_d, (e != 0) & has_d, (e != 0) & has_d,
+                      kill != 0, (kill != 0) & has_d], axis=1)
+        rows = np.stack([u, u, d, d, u, d], axis=1)[t]
+        cols = np.stack([u, d, u, d, u, u], axis=1)[t]
+        vals = np.stack([wu * e, -wu * e, -wd * e, wd * e, -wu * kill, wd * kill],
+                        axis=1)[t]
+        if rows.size == 0:
+            return LHS
+        Jstore = self.geometry.storage_jacobian(Z_flat)
+        return LHS + sparse.csr_matrix((vals * Jstore[rows], (rows, cols)),
+                                       shape=LHS.shape)
+
+    def _newton_step(self, zold, dt, source, time_diag, z_hist, Vhist, floor, tol,
+                     max_iter):
+        """Solve one step by Newton from ``zold``; returns (Z, converged, change).
+
+        ``source(Z)`` gives the per-segment right-hand side (history + sources) on an
+        iterate. Converged when a full Newton step changes no node by ``tol`` or more.
+        Iterates are kept at or above min(floor, src / time_diag): below the floor a
+        node's outflow is zero and its inflow is not negative, so the step's own
+        solution is there (for backward Euler, above the floor itself)."""
+        Z = [zi.copy() for zi in zold]
+        Jfun = self.geometry.storage_jacobian
+
+        def resid(Zl):
+            src = source(Zl)
+            LHS, RHS = self._assemble_faces(Zl, dt, src, time_diag, z_hist, Vhist,
+                                            floor, None)
+            zf = np.concatenate(Zl)
+            return (LHS @ zf - RHS) / Jfun(zf), LHS, src
+
+        def split(zf):
+            return [zf[a:a + m].copy() for a, m in zip(self._starts, self._lengths)]
+
+        change = np.inf
+        for _k in range(int(max_iter)):
+            R, LHS, src = resid(Z)
+            zf = np.concatenate(Z)
+            lo = (np.minimum(floor, np.concatenate(src) / time_diag)
+                  if floor is not None else None)
+            _, cond, kgp, _, w, _, _, _, _ = self._face_terms(Z, dt, src, time_diag,
+                                                              floor, None)
+            J = self._newton_jacobian(LHS, zf, cond, kgp, w, floor)
+            dz = -spsolve(J.tocsc(), R * Jfun(zf))
+            r0, a = np.linalg.norm(R), 1.0
+            while True:
+                zt = zf + a * dz
+                if lo is not None:
+                    zt = np.maximum(zt, lo)
+                if (np.linalg.norm(resid(split(zt))[0]) <= (1 - 1e-4 * a) * r0
+                        or a < 2.0 ** -14):
+                    break
+                a *= 0.5
+            change = float(np.max(np.abs(zt - zf)))
+            Z = split(zt)
+            if a == 1.0 and change < tol:
+                return Z, True, change
+        return Z, False, change
+
+    def _non_finite_message(self, Z, method, dt):
+        """What the error says when a step leaves the bed not finite: where, and,
+        in a width mode, how many faces carried no sediment downhill at the start of
+        the step (a transport law with a threshold of motion gives none below it)."""
+        bad = np.nonzero(~np.isfinite(np.concatenate(Z)))[0]
+        si = int(np.searchsorted(self._starts, bad[0], side="right") - 1)
+        msg = ("DiffusionSolver: the %s solve of a step of %g s left the bed not finite "
+               "at %d of %d nodes (first: segment %r, node %d); the step is not written to "
+               "the network." % (method, dt, bad.size, self._n, self._segs[si],
+                                 int(bad[0] - self._starts[si])))
+        if self.width_mode is not None:
+            z0 = np.concatenate(self._pull_z())
+            S, Bv = self._face_slope_width(z0)
+            live = (self._fu >= 0) & (S > 0)
+            with np.errstate(all="ignore"):
+                F = self._face_flux_law(self._fQ[live], S[live], Bv[live])
+            idle = int(np.sum(F == 0))
+            if idle:
+                msg += (" At the start of the step %d of %d downhill faces carried no "
+                        "sediment (below the threshold of motion of %s in "
+                        "width_mode=%r?); the slope derivative of the Newton retake is "
+                        "0/0 there."
+                        % (idle, int(live.sum()), type(self.closure).__name__,
+                           self.width_mode))
+        return msg
+
+    @property
+    def step_weights(self):
+        """Per-node time weights ``(a, b, c)`` of the last step taken (read-only).
+
+        A dict of arrays, one value per node in the solver's flat node order
+        (segments in network order, as ``np.concatenate`` of the segment fields),
+        ``None`` before the first step. The step solved
+
+            a V^{n+1} - b V^n + c V^{n-1} = dt (flux in - flux out + source)
+
+        node by node, with ``V`` the stored sediment volume: variable-step BDF2,
+        ``a = (1 + 2 w) / (1 + w)``, ``b = 1 + w``, ``c = w**2 / (1 + w)`` with
+        ``w = dt / dt_prev``, or backward Euler, ``(1, 1, 0)``, on a self-starting
+        or restarted step and at nodes held to a tapered floor that step. Because
+        ``a`` and ``c`` differ from one and zero under BDF2, a sediment budget closes
+        with these weights, not as ``V^{n+1} - V^n = dt F`` (over a run the two
+        differ by ``sum [(1 - a) D_k + c D_{k-1}]``, ``D_k`` each step's change in
+        ``V``). The arrays are copies: changing them does not change the solver."""
+        if self._step_weights is None:
+            return None
+        return {k: np.array(v, dtype=float) for k, v in self._step_weights.items()}
+
+    # ------------------------------------------------------------------ #
     # Time stepping
     # ------------------------------------------------------------------ #
 
-    def _pull_z(self):
-        """Read the current elevation off the network into working arrays."""
-        return [np.asarray(self.network.get_segment_field(s, "z"), float).copy()
-                for s in self._segs]
-
-    def _push_z(self, Z):
-        """Write the solved elevation back onto the network."""
-        for si, s in enumerate(self._segs):
-            self.network.set_segment_field(s, "z", Z[si].copy())
-
     def evolve(self, nt, dt, niter=3, tol=None, max_iter=100,
-               source_rate=None, dynamic_source=None):
+               source_rate=None, dynamic_source=None, iteration="auto"):
         """
         Advance ``nt`` BDF2 steps of ``dt`` [s], writing ``z`` back to the network.
 
@@ -399,7 +884,19 @@ class DiffusionSolver(object):
         has no prior state to reach back to. The two-level history persists across
         ``evolve`` calls, so BDF2 engages from the second step onward even when the
         scheduler advances one step at a time; variable steps are exact (the weights
-        use ``omega = dt / dt_prev``).
+        use ``omega = dt / dt_prev``). A step more than ``1 + sqrt(2)`` times the one
+        before it (``MAX_BDF2_STEP_RATIO``, the zero-stability limit of variable-step
+        BDF2) is taken as backward Euler, and BDF2 resumes after it.
+
+        BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
+        whose outflow has shut off still moves by the extrapolated history term. A
+        node that a BDF2 iterate (Picard) or a converged BDF2 solve (Newton) leaves
+        below its floor is stepped as backward Euler for the rest of that step
+        (inflow >= 0, outflow 0 at zero cover, so the bound holds at convergence);
+        every other node stays BDF2. The step then
+        conserves ``a V^{n+1} - b V^n + c V^{n-1} = dt F`` at every node with per-node
+        weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``; the weights of the last
+        step are :attr:`step_weights`, with which a budget kept from outside closes.
 
         Picard iteration relinearizes the nonlinear conductance on the current
         iterate while the RHS history is frozen at the step's start. With
@@ -418,7 +915,18 @@ class DiffusionSolver(object):
         Picard iterate with the current per-segment elevation and returns a list of
         per-segment rates [m/s] added to the source term (as in GRLP's
         ``update_gravel_loss``). Both default ``None`` -- off, the common-module opt-in.
+
+        ``iteration`` chooses the nonlinear iteration of a valley-width mode with no
+        floor or the tapered floor (``floor_scale``); it needs ``tol``. ``"auto"``
+        (default): Picard, and a step Picard does not converge in ``max_iter`` is
+        retaken from its start by Newton (see :meth:`_newton_step`), so every step
+        Picard converges is unchanged. ``"picard"``: Picard alone. ``"newton"``: Newton
+        alone. Elsewhere (the self-formed stencil, the active-set floor, ``tol=None``)
+        it is Picard as before.
         """
+        if iteration not in ("auto", "picard", "newton"):
+            raise ValueError("iteration must be 'auto', 'picard' or 'newton'")
+        self._take_reach()
         nseg = len(self._segs)
         C0 = self._C0_per_dt * dt
         # static per-node source (m/s): the optional graph "source" field, plus the
@@ -433,30 +941,58 @@ class DiffusionSolver(object):
                 r = r + (source_rate if np.isscalar(source_rate)
                          else np.asarray(source_rate[si], float))
             src_rate.append(r)
+        self._name_unused_sources()
         Z = self._pull_z()
+        self._restart_where_changed(Z, self._flat_rate(src_rate))
+        floor = self._read_floor()
+        if floor is not None and self._active is None and self.floor_scale is None:
+            self._active = np.concatenate(Z) <= floor
+        newton_ok = tol is not None and self._newton_applies(floor)
+        if iteration == "newton" and not newton_ok:
+            raise ValueError("iteration='newton' needs tol and a valley-width mode with no "
+                             "floor or the tapered floor (floor_scale)")
+        newton_only = iteration == "newton"
         for _ in range(int(nt)):
+            if self._zold2 is not None and dt / self._dt_prev > MAX_BDF2_STEP_RATIO:
+                # variable-step BDF2 is zero-stable only for step ratios up to
+                # 1 + sqrt(2); a longer jump restarts it with a backward-Euler step
+                self._zold2, self._dt_prev = None, None
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
+            zn_flat = np.concatenate(zold)
+            Vn = self.geometry.storage_volume(zn_flat)
             if self._zold2 is not None:                 # BDF2: three-level history
-                w = dt / self._dt_prev
-                b, c = 1.0 + w, w * w / (1.0 + w)
-                time_diag = (1.0 + 2.0 * w) / (1.0 + w)
-                z_rhs = [b * zold[si] - c * self._zold2[si] for si in range(nseg)]
+                a_bdf, b, c = self._bdf2_weights(dt)
+                zm_flat = np.concatenate(self._zold2)
                 # V-space history: V is nonlinear in z, so difference the volumes,
                 # not the elevations (b V^n - c V^{n-1}).
-                Vhist = (b * self.geometry.storage_volume(np.concatenate(zold))
-                         - c * self.geometry.storage_volume(
-                             np.concatenate(self._zold2)))
-            else:                                       # self-start: one Euler step
-                time_diag = 1.0
-                z_rhs = zold
-                Vhist = self.geometry.storage_volume(np.concatenate(zold))
-            z_hist = np.concatenate(z_rhs)              # flat elevation history
-            # static part of the RHS history + source (frozen for the step); the
-            # dynamic source (if any) is added inside the Picard loop, recomputed
-            # on the current iterate.
-            static_src = [z_rhs[si] + src_rate[si] * dt for si in range(nseg)]
+                Vm = self.geometry.storage_volume(zm_flat)
+            # Nodes stepped as backward Euler this step: none, unless BDF2 leaves a
+            # node below a tapered floor (below).
+            euler = np.zeros(self._n, bool)
+
+            def history(euler):
+                """Per-node time weight and history (flat): BDF2, or backward Euler
+                on the nodes in ``euler``; Euler everywhere on a self-starting step."""
+                if self._zold2 is None:
+                    return 1.0, zn_flat.copy(), Vn.copy()
+                td = np.where(euler, 1.0, a_bdf) if euler.any() else a_bdf
+                zh = np.where(euler, zn_flat, b * zn_flat - c * zm_flat)
+                Vh = np.where(euler, Vn, b * Vn - c * Vm)
+                return td, zh, Vh
+
+            def static(z_hist):
+                """Static part of the RHS history + source (frozen for the step); the
+                dynamic source (if any) is added inside the Picard loop, recomputed
+                on the current iterate."""
+                return [zh + src_rate[si] * dt
+                        for si, zh in enumerate(self._split(z_hist))]
+
+            time_diag, z_hist, Vhist = history(euler)
+            static_src = static(z_hist)
             converged = tol is None
             cap = int(niter) if tol is None else int(max_iter)
+            if newton_only:
+                cap = 0
             change = 0.0
             for _k in range(cap):
                 if dynamic_source is not None:
@@ -464,22 +1000,88 @@ class DiffusionSolver(object):
                     src = [static_src[si] + dyn[si] * dt for si in range(nseg)]
                 else:
                     src = static_src
-                LHS, RHS = self._assemble(Z, dt, C0, src, time_diag, z_hist, Vhist)
+                if self.width_mode is None:
+                    LHS, RHS = self._assemble(Z, dt, C0, src, time_diag, z_hist,
+                                              Vhist)
+                else:
+                    LHS, RHS = self._assemble_faces(
+                        Z, dt, src, time_diag, z_hist, Vhist, floor, self._active)
                 out = spsolve(LHS, RHS)
+                set_changed = False
+                if floor is not None and self.floor_scale is None:
+                    # active set: hold nodes that would cut below the floor; release
+                    # nodes whose downstream face cannot carry what they must pass on
+                    info = self._floor_info
+                    newly = ~self._active & (out < floor)
+                    release = self._active & (info["cap_out"] < info["out_req"]
+                                              * (1 - 1e-9))
+                    set_changed = bool(newly.any() or release.any())
+                    self._active = (self._active | newly) & ~release
+                    out = np.where(self._active, floor, out)
+                if (floor is not None and self.floor_scale is not None
+                        and self._zold2 is not None):
+                    # BDF2 is not bound-preserving: a node whose outflow has shut off
+                    # (cover factor 0) still moves by the extrapolated history term.
+                    # Step such nodes as backward Euler, which is (inflow >= 0, and
+                    # outflow 0 at h <= 0, so z^{n+1} >= z^n >= floor at convergence),
+                    # and iterate on. The set only grows within a step.
+                    under = ~euler & (out < floor)
+                    if under.any():
+                        euler = euler | under
+                        time_diag, z_hist, Vhist = history(euler)
+                        static_src = static(z_hist)
+                        set_changed = True
                 change = 0.0
                 for si in range(nseg):
                     znew = out[self._starts[si]:self._starts[si] + self._lengths[si]]
                     if tol is not None:
                         change = max(change, float(np.max(np.abs(znew - Z[si]))))
                     Z[si] = znew
-                if tol is not None and change < tol:
+                if tol is not None and change < tol and not set_changed:
                     converged = True
                     break
+            method = "Picard"
+            if not converged and newton_ok and iteration != "picard":
+                method = "Newton"
+                start = zold
+                while True:
+                    def source(Zl, _s=static_src):
+                        if dynamic_source is None:
+                            return _s
+                        dyn = dynamic_source(Zl)
+                        return [_s[si] + dyn[si] * dt for si in range(nseg)]
+                    Z, converged, change = self._newton_step(
+                        start, dt, source, time_diag, z_hist, Vhist, floor, tol,
+                        max_iter)
+                    if not (converged and floor is not None
+                            and self.floor_scale is not None
+                            and self._zold2 is not None):
+                        break
+                    # the same fallback as in the Picard loop: a node that BDF2 leaves
+                    # below the tapered floor is stepped as backward Euler, and Newton
+                    # re-solves from its last bed. The set (Picard's, if Picard ran)
+                    # only grows within a step.
+                    under = ~euler & (np.concatenate(Z) < floor)
+                    if not under.any():
+                        break
+                    euler = euler | under
+                    time_diag, z_hist, Vhist = history(euler)
+                    static_src = static(z_hist)
+                    start = Z
             if not converged:
                 warnings.warn(
-                    "Picard did not converge to tol=%g in %d iterations "
+                    "%s did not converge to tol=%g in %d iterations "
                     "(last change %g m); result may be under-converged."
-                    % (tol, max_iter, change), RuntimeWarning)
+                    % (method, tol, max_iter, change), RuntimeWarning)
+            if not all(np.all(np.isfinite(zi)) for zi in Z):
+                raise NonFiniteBedError(self._non_finite_message(Z, method, dt))
+            # Per-node time weights of this step (read through ``step_weights``; a
+            # budget with BDF2 closes as sum (a V^{n+1} - b V^n + c V^{n-1}) = dt F,
+            # not V^{n+1} - V^n = dt F).
+            wa, wb, wc = self._bdf2_weights(dt)
+            self._step_weights = dict(a=np.where(euler, 1.0, wa),
+                                      b=np.where(euler, 1.0, wb),
+                                      c=np.where(euler, 0.0, wc))
             self._zold2 = zold                          # z^{n-1} for the next step
             self._dt_prev = dt
         self._push_z(Z)

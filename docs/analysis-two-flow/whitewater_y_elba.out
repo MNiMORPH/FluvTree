@@ -1,0 +1,49 @@
+
+Stage 2: the coupled bed-flow system (evolve) with the divided channel and with two flows, on the
+Whitewater Y starts of docs/analysis-whitewater-junctions (ybw_flow_diag.py's backwater start, GRADE "up";
+width mode "dynamic"; Beaver 93.63 0.00088 5.93 0.00238 and Elba 18.64 0.00321 36.5 0.00258), steps of
+1 yr. Per step: parts, wall time, channels born and erased, largest change of the thalweg since the
+start. Then the two runs' thalwegs, depths and widths compared.
+Run: PYTHONPATH=../../src python whitewater_y.py <beaver|elba> <steps>
+
+elba, flow_parts='divided'
+  t   1 yr: parts   1; 0.0 s; born 0 erased 0; max |z_t - z_t,0| 0.076 m; H min 0.363 m
+  t   2 yr: parts   1; 0.0 s; born 0 erased 0; max |z_t - z_t,0| 0.114 m; H min 0.394 m
+  t   3 yr: parts   1; 0.0 s; born 0 erased 0; max |z_t - z_t,0| 0.131 m; H min 0.406 m
+  t   4 yr: parts   1; 0.0 s; born 0 erased 0; max |z_t - z_t,0| 0.134 m; H min 0.402 m
+  t   5 yr: parts   1; 0.0 s; born 0 erased 0; max |z_t - z_t,0| 0.127 m; H min 0.390 m
+  t   6 yr: parts   1; 0.0 s; born 0 erased 0; max |z_t - z_t,0| 0.115 m; H min 0.374 m
+  t   7 yr: parts   2; 0.4 s; born 0 erased 0; max |z_t - z_t,0| 0.103 m; H min 0.358 m
+  t   8 yr: parts   7; 11.4 s; born 0 erased 0; max |z_t - z_t,0| 0.378 m; H min 0.020 m
+  t   9 yr: parts   6; 1.2 s; born 0 erased 0; max |z_t - z_t,0| 1.162 m; H min 0.004 m
+  t  10 yr: parts  31; 44.5 s; born 0 erased 0; max |z_t - z_t,0| 0.837 m; H min 0.000 m
+  total 57.8 s
+  z_t [3.862 3.372 2.81  2.15  1.907 3.375 2.885 2.261 1.956 1.67  1.429 1.184
+ 0.922 0.65  0.373]
+  H   [4.387e-01 3.537e-04 5.092e-03 2.221e-01 1.511e-01 1.559e-02 2.556e-02
+ 2.705e-01 3.177e-01 3.478e-01 3.205e-01 2.909e-01 2.764e-01 2.716e-01
+ 2.720e-01]
+  b   [ 25.5  58.5  64.1  64.4  65.   93.4  98.8  99.8  99.8  99.5 165.5 165.4
+ 165.3 165.3 165.3]
+elba, flow_parts='two'
+  t   1 yr: parts   1; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 0.076 m; H min 0.363 m
+  t   2 yr: parts   1; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 0.114 m; H min 0.394 m
+  t   3 yr: parts   1; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 0.131 m; H min 0.406 m
+  t   4 yr: parts   1; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 0.134 m; H min 0.402 m
+  t   5 yr: parts   1; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 0.127 m; H min 0.390 m
+  t   6 yr: parts   1; 0.1 s; born 0 erased 0; max |z_t - z_t,0| 0.115 m; H min 0.374 m
+  t   7 yr: parts   2; 1.2 s; born 0 erased 0; max |z_t - z_t,0| 0.103 m; H min 0.358 m
+  t   8 yr: parts   6; 32.2 s; born 0 erased 0; max |z_t - z_t,0| 0.358 m; H min 0.024 m
+  t   9 yr: parts   7; 5.5 s; born 0 erased 0; max |z_t - z_t,0| 1.034 m; H min 0.005 m
+  t  10 yr: parts  52; 327.4 s; born 0 erased 1; max |z_t - z_t,0| 0.775 m; H min 0.000 m
+  total 366.9 s
+  z_t [2.817 3.112 2.322 2.074 1.869 3.442 2.957 2.409 1.937 1.681 1.433 1.177
+ 0.901 0.63  0.344]
+  H   [1.721 0.    0.36  0.294 0.181 0.005 0.011 0.132 0.338 0.337 0.317 0.297
+ 0.299 0.291 0.301]
+  b   [ 19.6  64.7  64.7  64.5  65.   89.7  98.2  99.6  99.8  99.4 165.5 165.4
+ 165.3 165.3 165.3]
+two - divided, z_t: max |.| 1.045 at node 0
+two - divided, h: max |.| 0.4193 at node 0
+two - divided, b: max |.| 6.177 at node 1
+two - divided, z_f: max |.| 0.2597 at node 1

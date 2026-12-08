@@ -1,0 +1,70 @@
+
+Banks that fall along a reach (tests/mixed_regime_cases.py, F_banks_fall: banks from 2 m to 0.3 m between
+8 and 12 km of a 20 km reach, channel 100 m, gravel, width mode "fixed"), with the valley widened and the
+slope steepened: does the divided channel converge without the stability floor, and how far do the two-flow
+depths depart from the divided channel's (with the floor) and where. friction_fit None throughout.
+Run: PYTHONPATH=../../src python falling_banks.py
+
+in-bank Fr | valley [m] | dx [m] | divided, no floor | divided, floor 0.1 | two, no floor | max |h_two - h_div,floor| [m]
+       0.3 |        300 |     10 |         converges |          converges |     converges | 0.0021
+       0.3 |        300 |    100 |         converges |          converges |     converges | 0.0022
+       0.3 |       1000 |     10 |         converges |          converges |     converges | 0.0022
+       0.3 |       1000 |    100 |         converges |          converges |     converges | 0.0022
+       0.3 |       3000 |     10 |         converges |          converges |     converges | 0.0017
+       0.3 |       3000 |    100 |         converges |          converges |     converges | 0.0017
+       0.5 |        300 |     10 |         converges |          converges |     converges | 0.0015
+       0.5 |        300 |    100 |         converges |          converges |     converges | 0.0018
+       0.5 |       1000 |     10 |         converges |          converges |     converges | 0.0021
+       0.5 |       1000 |    100 |         converges |          converges |     converges | 0.0041
+       0.5 |       3000 |     10 |             FAILS |          converges |     converges | 0.0301
+       0.5 |       3000 |    100 |         converges |          converges |     converges | 0.0089
+       0.7 |        300 |     10 |         converges |          converges |     converges | 0.0019
+       0.7 |        300 |    100 |         converges |          converges |     converges | 0.0046
+       0.7 |       1000 |     10 |             FAILS |          converges |     converges | 0.0436
+       0.7 |       1000 |    100 |         converges |          converges |     converges | 0.0182
+       0.7 |       3000 |     10 |             FAILS |          converges |     converges | 0.1207
+       0.7 |       3000 |    100 |         converges |          converges |     converges | 0.0364
+
+Where they differ: depth difference two - divided (floor 0.1) by distance from the onset (the first node over
+the banks in the two-flow solve), dx 10 m.
+in-bank Fr 0.3, valley 300 m: onset at x = 10340 m (divided: 10350 m); nodes floored (divided): 0
+   -20000 to  -3000 m from the onset: max |dh| 2.66e-07 m (two above the divided)
+    -3000 to  -1000 m from the onset: max |dh| 7.26e-05 m (two above the divided)
+    -1000 to   -300 m from the onset: max |dh| 5.48e-04 m (two above the divided)
+     -300 to   -100 m from the onset: max |dh| 1.01e-03 m (two above the divided)
+     -100 to      0 m from the onset: max |dh| 1.40e-03 m (two above the divided)
+        0 to    100 m from the onset: max |dh| 1.80e-03 m (two above the divided)
+      100 to    300 m from the onset: max |dh| 2.11e-03 m (two above the divided)
+      300 to   1000 m from the onset: max |dh| 2.15e-03 m (two above the divided)
+     1000 to   3000 m from the onset: max |dh| 1.72e-03 m (two above the divided)
+     3000 to  20000 m from the onset: max |dh| 6.11e-15 m (two above the divided)
+   floodplain share, nodes onset-2 to onset+6: [0.0000e+00 0.0000e+00 1.8256e-05 2.0853e-04 5.3883e-04 9.7745e-04
+ 1.5167e-03 2.1367e-03 2.8435e-03]
+   max Froude channel, floodplain (two): 0.327 0.276
+in-bank Fr 0.7, valley 1000 m: onset at x = 11320 m (divided: 11360 m); nodes floored (divided): 864
+   -20000 to  -3000 m from the onset: max |dh| 5.10e-14 m (two below the divided)
+    -3000 to  -1000 m from the onset: max |dh| 2.33e-14 m (two below the divided)
+    -1000 to   -300 m from the onset: max |dh| 1.86e-11 m (two above the divided)
+     -300 to   -100 m from the onset: max |dh| 2.72e-06 m (two above the divided)
+     -100 to      0 m from the onset: max |dh| 1.09e-03 m (two above the divided)
+        0 to    100 m from the onset: max |dh| 4.36e-02 m (two above the divided)
+      100 to    300 m from the onset: max |dh| 1.32e-03 m (two above the divided)
+      300 to   1000 m from the onset: max |dh| 2.76e-03 m (two above the divided)
+     1000 to   3000 m from the onset: max |dh| 4.74e-14 m (two above the divided)
+     3000 to  20000 m from the onset: max |dh| 1.98e-14 m (two above the divided)
+   floodplain share, nodes onset-2 to onset+6: [0.0000e+00 0.0000e+00 2.1149e-05 1.1866e-03 3.5130e-03 6.4898e-03
+ 1.0208e-02 1.4298e-02 1.8836e-02]
+   max Froude channel, floodplain (two): 0.714 0.534
+in-bank Fr 0.7, valley 3000 m: onset at x = 11330 m (divided: 11330 m); nodes floored (divided): 866
+   -20000 to  -3000 m from the onset: max |dh| 6.06e-14 m (two below the divided)
+    -3000 to  -1000 m from the onset: max |dh| 2.36e-14 m (two below the divided)
+    -1000 to   -300 m from the onset: max |dh| 5.10e-10 m (two above the divided)
+     -300 to   -100 m from the onset: max |dh| 7.46e-05 m (two above the divided)
+     -100 to      0 m from the onset: max |dh| 8.51e-02 m (two above the divided)
+        0 to    100 m from the onset: max |dh| 1.21e-01 m (two above the divided)
+      100 to    300 m from the onset: max |dh| 1.54e-04 m (two above the divided)
+      300 to   1000 m from the onset: max |dh| 1.24e-03 m (two above the divided)
+     1000 to   3000 m from the onset: max |dh| 2.72e-14 m (two above the divided)
+     3000 to  20000 m from the onset: max |dh| 1.48e-14 m (two above the divided)
+   floodplain share, nodes onset-2 to onset+6: [0.     0.     0.0009 0.0038 0.0082 0.0135 0.0196 0.0261 0.0331]
+   max Froude channel, floodplain (two): 0.719 0.491

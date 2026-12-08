@@ -1,0 +1,10 @@
+--- all of Job A undone (the sources of 2726f1f):
+E       assert np.float64(0.5) == 1.0
+E               assert (np.float64(0.0) == 1.0)
+FAILED test_zero_discharge_limits.py::test_the_fitted_weight_tends_to_one_and_is_one_at_no_discharge
+FAILED test_zero_discharge_limits.py::test_the_load_above_the_banks_holds_its_limits_at_no_discharge
+2 failed in 0.87s
+--- the change to load_above alone undone (closures/base.py of 2726f1f):
+E               assert (np.float64(0.0) == 1.0)
+FAILED test_zero_discharge_limits.py::test_the_load_above_the_banks_holds_its_limits_at_no_discharge
+1 failed, 1 passed in 0.93s

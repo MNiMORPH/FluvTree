@@ -1,0 +1,29 @@
+Trial 2026-12-03 (AW's idea): the fading scaled by w = 2 (1 - psi(kappa_f L S / h)) of the node (`_fade_fit = kappa_f`): summary lines of scorecard.py for 'both' and the row of L_Fr0.95_high, FADE 10,1
+kappa_f 3.3333333
+  dx  1000 both     one answer 36   < 0.01: 28   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 35   < 0.05: 36
+  dx    10 both     one answer 21   < 0.01: 20   < 0.05: 20
+  dx  1000 both     conv yy  a-b 4.4e-16  max 0.0017  med 0.0000  far 0.0017  >5% 0.000
+  dx   100 both     conv yy  a-b 3.6e-15  max 0.0039  med 0.0000  far 0.0039  >5% 0.000
+  dx    10 both     conv yy  a-b 2.2e-10  max 0.0797  med 0.0000  far 0.0797  >5% 0.001
+kappa_f 1.1111111
+  dx  1000 both     one answer 36   < 0.01: 28   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 35   < 0.05: 36
+  dx    10 both     one answer 30   < 0.01: 29   < 0.05: 29
+  dx  1000 both     conv yy  a-b 3.3e-16  max 0.0015  med 0.0000  far 0.0015  >5% 0.000
+  dx   100 both     conv yy  a-b 2.2e-14  max 0.0075  med 0.0000  far 0.0075  >5% 0.000
+  dx    10 both     conv yy  a-b 5.3e-10  max 0.0819  med 0.0000  far 0.0819  >5% 0.002
+kappa_f 0.33333333
+  dx  1000 both     one answer 36   < 0.01: 30   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 both     one answer 36   < 0.01: 35   < 0.05: 35
+  dx  1000 both     conv yy  a-b 1.7e-12  max 0.0008  med 0.0000  far 0.0008  >5% 0.000
+  dx   100 both     conv yy  a-b 1.6e-11  max 0.0134  med 0.0000  far 0.0134  >5% 0.000
+  dx    10 both     conv yy  a-b 7.0e-10  max 0.0826  med 0.0000  far 0.0826  >5% 0.002
+kappa_f 0.1
+  dx  1000 both     one answer 36   < 0.01: 29   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 both     one answer 36   < 0.01: 35   < 0.05: 35
+  dx  1000 both     conv yy  a-b 1.3e-12  max 0.0007  med 0.0000  far 0.0007  >5% 0.000
+  dx   100 both     conv yy  a-b 5.8e-11  max 0.0151  med 0.0000  far 0.0151  >5% 0.000
+  dx    10 both     conv yy  a-b 7.5e-10  max 0.0828  med 0.0000  far 0.0828  >5% 0.002

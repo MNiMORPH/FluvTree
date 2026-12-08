@@ -1,0 +1,202 @@
+Shear stress, Shields stress, flow angle, bed-load vectors and the Exner tendency from an ANUGA run,
+and the cross-stream balance on bar margins (flow steering against the gravity term).
+
+Run: /home/awickert/anaconda3/envs/anuga/bin/python -I analyze.py runs/NAME.npz [--save]
+Writes: derived/NAME.out (this printout) and, with --save, derived/NAME_fields.npz (gridded fields).
+
+INPUT: centroid fields of run_anuga.py; the fields used are the MEAN OF THE LAST TWO OUTPUTS (the
+difference between them is printed as the convergence measure).
+GRID: the mesh is anuga.rectangular_cross (square cells of side dx, 4 triangles each); each field is
+the mean of the 4 triangles of a cell: a regular grid of spacing dx, no interpolation.
+DEFINITIONS (x down-valley, y across; rho = 1000 kg/m3, g = 9.81, R = 1.65, nu = 1e-6 m2/s):
+  h depth; u = (uh, vh) / h where h > H_WET, else 0. H_WET = 1e-4 m * scale (PROPOSED: 10 x the
+    solver's minimum height; 0.7 D at lab scale); 'wet' = h > H_WET.
+  bed slope: gradient (central differences) of the cell bed after a Gaussian of sigma = 1 cell
+    (PROPOSED, same for both beds).
+  flow angle phi = atan2(v, u) [deg], against the down-valley (x) direction.
+  tau = rho g n^2 |u| u / h^(1/3) (ANUGA's own friction law; vector); tau_DS = rho g h S_DS with
+    S_DS = 0.0704 (the slope used so far in docs/analysis-bank-balance; the valley slope is 0.077,
+    which would lower the ratio tau / tau_DS by 0.914).
+  Shields theta = |tau| / (rho R g D).
+  Bed load magnitude (Wong and Parker 2006, as in GRLP and cross_stream.py):
+    q = 3.97 sqrt(R g D^3) (theta - 0.0495)^1.5, zero below theta_c = 0.0495 or where dry.
+  Bed load VECTOR (the bed-slope correction of Struiksma et al. 1985 / Talmon et al. 1995 in its
+  linear form, as used in cross_stream.py; references FROM MEMORY, not opened here):
+    q_vec = q s - G q (dz/dn) n - l_d (dq/dn) n,
+    s = u / |u| (flow direction), n = (-sin phi, cos phi) (normal, to the left of the flow),
+    i.e. the direction of transport deviates from the flow by tan(psi) = - G dz/dn (+ diffusion);
+    the streamwise bed-slope effect is NOT included (as before). G = 0.25 and 0.88 (as before);
+    l_d = lambda G, lambda = 0.12 D (Abramian et al. 2019 as read by an agent; not read here).
+  Exner tendency E = - div(q_vec) [m/s of solids; bed rate = E / (1 - porosity)].
+  CROSS-STREAM TERMS (y components, valley frame) of the three parts:
+    advection by the turning flow  A = q sin(phi);
+    gravity term                   Gy = - G q (dz/dn) cos(phi);
+    diffusion                      Dy = - l_d (dq/dn) cos(phi).
+  MARGIN cells (PROPOSED): transporting (theta > theta_c) and |dz/dy| >= 0.02 (the 25th percentile of
+    the scanned floor's cross slope is 0.021; scan_spectrum.out).
+  phi_up = phi * sign(dz/dy) [deg]: positive where the flow climbs the flank (towards higher bed),
+    which is the direction that opposes the gravity term. Needed: sin(phi_req) = G |dz/dy|.
+  'advection offsets gravity within a factor of two': 0.5 <= A / (-Gy) <= 2.
+REGIONS, one classifier for both beds (PROPOSED), on the bed detrended by a least-squares plane over
+  the WETTED FLOOR of the analysis window (h > H_WET; so the scan's dry walls are left out) (z'), with slopes of z': lee face dz'/dx < -0.05; else bar head (stoss)
+  dz'/dx > 0.01 and z' > median; else margin |dz'/dy| >= 0.02; else bar top z' >= 70th percentile;
+  else deep thalweg / scour z' <= 10th percentile; else thalweg z' <= 30th percentile; else 'other'.
+  The schematic also gets its construction classes (bars.region_labels).
+SECONDARY (HELICAL) FLOW, a sensitivity: ANUGA gives the DEPTH-AVERAGED direction; in a curving flow the
+  near-bed flow turns towards the center of curvature by tan(delta) = A h kappa (Engelund 1974; A about
+  7 for a fully turbulent flow; FROM MEMORY, not opened), kappa = streamline curvature
+  (u^2 v_x - v^2 u_y + u v (v_y - u_x)) / |u|^3 (positive turning left). Near-bed angle
+  phi_b = phi + atan(A h kappa), A = 7 (PROPOSED; its validity at Re of order 100 is not known).
+  The margin statistics are repeated with phi_b, and the transport direction follows phi_b.
+MIGRATION / GROWTH: least-squares fit over the wetted floor of the window, E = a0 + a1 z' + a2 dz'/dx + a3 dz'/dy:
+  growth rate a1 [1/s, solids], down-valley migration speed c_x = -a2, cross-valley c_y = -a3 [m/s,
+  solids; divide by (1 - porosity) for the bed], and the fraction of the variance of E explained.
+
+RUN runs/sch_Q95_ks2.5.npz bed schematic scale 1.0 dx 0.005 m, D 0.000144 m, n 0.01051, Q 9.5e-05 m3/s, H_WET 0.0001 m
+CONVERGENCE: outputs at t = 25 30 35 40 s
+  discharge through sections x = 0.752 1.502 2.252 2.987 at the last output: 9.524e-05 9.533e-05 9.51e-05 9.425e-05 m3/s; inflow 9.5e-05; change of each since the output before: -7.07e-05 -9.57e-04 -8.69e-04 +6.10e-04
+  water volume last two outputs: 0.00118257, 0.00118249 m3 (relative change -7.54e-05)
+  depth change between the last two outputs over wet cells: max 0.000145 m, mean 1.27e-06 m, mean |dh|/h 1.63e-03
+ANALYSIS WINDOW x 1.000 to 2.897 m (PROPOSED: schematic from one wavelength below the inlet to 0.1 L above the outlet; scan 15 cm below the inlet line to 7 cm above the outlet)
+plane of the bed over the wetted floor of the window: dz/dx -0.0770, dz/dy 0.0000
+
+FLOW (wet cells in the window: 36480 of 36480; wet area / window length = 0.481 m)
+  depth h [mm] p10/25/50/75/90:       0.468 0.578 0.715 0.923 1.38
+  speed |u| [m/s] (lab-equivalent):    0.174 0.194 0.216 0.249 0.293
+  Froude:                              2.19 2.5 2.63 2.72 2.78
+  Reynolds |u| h / nu (lab-equiv.):    84.8 112 151 227 395
+  flow angle phi [deg]:                -25.8 -12.3 -0.00359 12.3 25.8 ; |phi|: 1.74 5.02 12.3 23.3 32
+  Shields theta:                       0.175 0.208 0.246 0.301 0.378 ; share of wet cells above theta_c: 1.000
+  wetted width (area / length) with h > 0.1 mm: 0.481 m (lab-equivalent)
+  wetted width (area / length) with h > 0.3 mm: 0.480 m (lab-equivalent)
+  wetted width (area / length) with h > 1.0 mm: 0.101 m (lab-equivalent)
+
+SHEAR STRESS AGAINST THE DEPTH-SLOPE PRODUCT (tau / rho g h S_DS) on wet cells:
+  ratio p10/25/50/75/90:  0.747 1.02 1.2 1.26 1.39
+  share of wet cells with ratio < 0.5: 0.038; 0.5 to 2: 0.923; > 2: 0.039
+  depth 0.1 to  0.5 mm: n   5105, ratio median 1.390 (IQR 1.319 to 2.063)
+  depth 0.5 to  1.0 mm: n  23745, ratio median 1.204 (IQR 1.107 to 1.243)
+  depth 1.0 to  2.0 mm: n   6456, ratio median 0.978 (IQR 0.755 to 1.090)
+  depth 2.0 to  4.0 mm: n   1174, ratio median 0.525 (IQR 0.478 to 0.662)
+  load-weighted: sum q(tau) / sum q(tau_DS) over the window = 1.032
+  streamline curvature kappa [1/m] on wet cells p10/50/90:  -2.6 -0.943 1.93e-05 0.943 2.6 ; helical deflection A h kappa [deg] p10/50/90: -0.676 -0.296 5.86e-06 0.296 0.676
+
+==== G = 0.25 (l_d = 0.030 D); transport direction: depth-averaged flow ====
+MARGIN cells: 17818 (0.488 of transporting cells in the window); |dz/dy| p25/50/75: 0.0290 0.0400 0.0556
+  needed angle phi_req = asin(G |dz/dy|) [deg] p10/25/50/75/90:  0.338 0.415 0.573 0.797 0.924
+  flow angle up the flank phi_up [deg]       p10/25/50/75/90:  -36.5 -30.2 -23.4 -17.2 -9.5
+  share of margin with phi_up > 0 (flow climbs, opposing gravity): 0.027; phi_up >= phi_req: 0.026
+  A / (-Gy): p10/25/50/75/90:  -744 -465 -306 -162 -13.5
+  share of margin where advection offsets the gravity term within a factor of two (0.5 <= A/(-Gy) <= 2): 0.002
+  share where A/(-Gy) > 2 (advection overwhelms gravity, net flux up the flank): 0.077; < 0 (both down the flank): 0.920
+  medians of |A|, |Gy|, |Dy| on margins [m2/s]: 8.72e-07 2.95e-09 5.84e-11; |Gy|/|Dy| median 51
+  net cross-stream flux on margins: share directed up the flank (sign of dz/dy): 0.026
+EXNER TENDENCY E = -div(q_vec) [m/s solids] by region (generic classifier); window total -3.54e-07 m3/s
+  region                  cells   share    E median      E mean    sum m3/s E>0 share
+  lee face                 1456   0.040   -0.000117      -8e-05   -2.91e-06    0.261
+  bar head (stoss)         3074   0.084   -8.47e-06   -8.65e-06   -6.65e-07    0.000
+  margin (flank)          16228   0.445   -1.32e-06    5.49e-06    2.23e-06    0.405
+  bar top                  9182   0.252    5.63e-07    -1.1e-06   -2.53e-07    0.630
+  deep thalweg / scour     1400   0.038    1.27e-06   -1.19e-05   -4.15e-07    0.547
+  thalweg                  2682   0.074    1.77e-06     2.8e-05    1.88e-06    0.547
+  other                    2458   0.067   -1.29e-05    -3.4e-06   -2.09e-07    0.160
+  by construction class (bars.region_labels):
+  thalweg                  1216   0.033    1.13e-05    5.13e-05    1.56e-06    0.970
+  confluence scour         5462   0.150    3.17e-06    8.54e-06    1.17e-06    0.592
+  bar top                 14174   0.389   -1.13e-07   -6.11e-06   -2.16e-06    0.486
+  bar head (stoss)         5560   0.152   -1.14e-05    4.38e-06    6.08e-07    0.185
+  lee face                  896   0.025   -0.000131   -9.27e-05   -2.08e-06    0.308
+  margin (flank)           9172   0.251   -3.13e-06     2.4e-06    5.51e-07    0.300
+  FIT E = a0 + a1 z' + a2 dz'/dx + a3 dz'/dy: a0 -4.21e-07 m/s, growth a1 -0.00437 1/s, c_x = -a2 = -0.000535 m/s, c_y = -a3 = -1.81e-08 m/s; R2 0.112
+  corr(E, z') = -0.197; corr(E, dz'/dx) = 0.272 (wetted floor of the window)
+  E on the wetted floor p10/25/50/75/90 [m/s]: -2.05e-05 -8.12e-06 -1.42e-06 1.16e-06 1.46e-05; share E > 0: 0.421
+
+==== G = 0.88 (l_d = 0.106 D); transport direction: depth-averaged flow ====
+MARGIN cells: 17818 (0.488 of transporting cells in the window); |dz/dy| p25/50/75: 0.0290 0.0400 0.0556
+  needed angle phi_req = asin(G |dz/dy|) [deg] p10/25/50/75/90:  1.19 1.46 2.02 2.81 3.26
+  flow angle up the flank phi_up [deg]       p10/25/50/75/90:  -36.5 -30.2 -23.4 -17.2 -9.5
+  share of margin with phi_up > 0 (flow climbs, opposing gravity): 0.027; phi_up >= phi_req: 0.023
+  A / (-Gy): p10/25/50/75/90:  -211 -132 -87 -45.9 -3.84
+  share of margin where advection offsets the gravity term within a factor of two (0.5 <= A/(-Gy) <= 2): 0.006
+  share where A/(-Gy) > 2 (advection overwhelms gravity, net flux up the flank): 0.071; < 0 (both down the flank): 0.920
+  medians of |A|, |Gy|, |Dy| on margins [m2/s]: 8.72e-07 1.04e-08 2.06e-10; |Gy|/|Dy| median 51
+  net cross-stream flux on margins: share directed up the flank (sign of dz/dy): 0.023
+EXNER TENDENCY E = -div(q_vec) [m/s solids] by region (generic classifier); window total -3.7e-07 m3/s
+  region                  cells   share    E median      E mean    sum m3/s E>0 share
+  lee face                 1456   0.040   -0.000117   -7.95e-05   -2.89e-06    0.262
+  bar head (stoss)         3074   0.084   -8.47e-06   -8.63e-06   -6.63e-07    0.001
+  margin (flank)          16228   0.445   -1.43e-06    5.35e-06    2.17e-06    0.397
+  bar top                  9182   0.252    5.54e-07   -1.11e-06   -2.55e-07    0.630
+  deep thalweg / scour     1400   0.038    1.55e-06   -1.12e-05   -3.93e-07    0.548
+  thalweg                  2682   0.074     1.9e-06     2.8e-05    1.88e-06    0.547
+  other                    2458   0.067   -1.31e-05   -3.52e-06   -2.16e-07    0.165
+  by construction class (bars.region_labels):
+  thalweg                  1216   0.033    1.17e-05    5.17e-05    1.57e-06    0.965
+  confluence scour         5462   0.150    3.31e-06    8.51e-06    1.16e-06    0.594
+  bar top                 14174   0.389   -1.76e-07   -6.19e-06   -2.19e-06    0.479
+  bar head (stoss)         5560   0.152   -1.14e-05    4.27e-06    5.94e-07    0.187
+  lee face                  896   0.025   -0.000129   -9.15e-05   -2.05e-06    0.310
+  margin (flank)           9172   0.251   -3.18e-06    2.38e-06    5.45e-07    0.297
+  FIT E = a0 + a1 z' + a2 dz'/dx + a3 dz'/dy: a0 -4.38e-07 m/s, growth a1 -0.00439 1/s, c_x = -a2 = -0.000532 m/s, c_y = -a3 = -1.8e-08 m/s; R2 0.111
+  corr(E, z') = -0.198; corr(E, dz'/dx) = 0.270 (wetted floor of the window)
+  E on the wetted floor p10/25/50/75/90 [m/s]: -2.08e-05 -8.08e-06 -1.46e-06 1.16e-06 1.48e-05; share E > 0: 0.418
+
+==== G = 0.25 (l_d = 0.030 D); transport direction: near-bed (helical) flow ====
+MARGIN cells: 17818 (0.488 of transporting cells in the window); |dz/dy| p25/50/75: 0.0290 0.0400 0.0556
+  needed angle phi_req = asin(G |dz/dy|) [deg] p10/25/50/75/90:  0.338 0.415 0.573 0.797 0.924
+  flow angle up the flank phi_up [deg]       p10/25/50/75/90:  -36.6 -30.3 -23.6 -17.4 -9.05
+  share of margin with phi_up > 0 (flow climbs, opposing gravity): 0.034; phi_up >= phi_req: 0.032
+  A / (-Gy): p10/25/50/75/90:  -801 -508 -334 -170 -7.14
+  share of margin where advection offsets the gravity term within a factor of two (0.5 <= A/(-Gy) <= 2): 0.003
+  share where A/(-Gy) > 2 (advection overwhelms gravity, net flux up the flank): 0.087; < 0 (both down the flank): 0.910
+  medians of |A|, |Gy|, |Dy| on margins [m2/s]: 8.82e-07 2.72e-09 5.8e-11; |Gy|/|Dy| median 49
+  net cross-stream flux on margins: share directed up the flank (sign of dz/dy): 0.032
+EXNER TENDENCY E = -div(q_vec) [m/s solids] by region (generic classifier); window total -3.5e-07 m3/s
+  region                  cells   share    E median      E mean    sum m3/s E>0 share
+  lee face                 1456   0.040   -0.000117   -7.93e-05   -2.89e-06    0.262
+  bar head (stoss)         3074   0.084   -8.68e-06   -8.86e-06   -6.81e-07    0.000
+  margin (flank)          16228   0.445   -1.34e-06    5.96e-06    2.42e-06    0.403
+  bar top                  9182   0.252    4.81e-07   -1.22e-06    -2.8e-07    0.615
+  deep thalweg / scour     1400   0.038   -2.67e-06   -1.69e-05    -5.9e-07    0.480
+  thalweg                  2682   0.074    2.46e-06    2.82e-05    1.89e-06    0.546
+  other                    2458   0.067   -1.29e-05   -3.57e-06   -2.19e-07    0.149
+  by construction class (bars.region_labels):
+  thalweg                  1216   0.033    1.21e-05    5.22e-05    1.59e-06    0.985
+  confluence scour         5462   0.150    2.81e-06    8.56e-06    1.17e-06    0.576
+  bar top                 14174   0.389   -2.61e-07    -6.3e-06   -2.23e-06    0.468
+  bar head (stoss)         5560   0.152   -1.15e-05    4.31e-06    5.99e-07    0.178
+  lee face                  896   0.025   -0.000131   -9.14e-05   -2.05e-06    0.310
+  margin (flank)           9172   0.251   -2.97e-06     2.5e-06    5.74e-07    0.308
+  FIT E = a0 + a1 z' + a2 dz'/dx + a3 dz'/dy: a0 -4.16e-07 m/s, growth a1 -0.00439 1/s, c_x = -a2 = -0.000527 m/s, c_y = -a3 = -1.78e-08 m/s; R2 0.107
+  corr(E, z') = -0.195; corr(E, dz'/dx) = 0.264 (wetted floor of the window)
+  E on the wetted floor p10/25/50/75/90 [m/s]: -2.07e-05 -8.42e-06 -1.54e-06 1.11e-06 1.45e-05; share E > 0: 0.413
+
+==== G = 0.88 (l_d = 0.106 D); transport direction: near-bed (helical) flow ====
+MARGIN cells: 17818 (0.488 of transporting cells in the window); |dz/dy| p25/50/75: 0.0290 0.0400 0.0556
+  needed angle phi_req = asin(G |dz/dy|) [deg] p10/25/50/75/90:  1.19 1.46 2.02 2.81 3.26
+  flow angle up the flank phi_up [deg]       p10/25/50/75/90:  -36.6 -30.3 -23.6 -17.4 -9.05
+  share of margin with phi_up > 0 (flow climbs, opposing gravity): 0.034; phi_up >= phi_req: 0.028
+  A / (-Gy): p10/25/50/75/90:  -228 -144 -94.8 -48.2 -2.03
+  share of margin where advection offsets the gravity term within a factor of two (0.5 <= A/(-Gy) <= 2): 0.011
+  share where A/(-Gy) > 2 (advection overwhelms gravity, net flux up the flank): 0.077; < 0 (both down the flank): 0.910
+  medians of |A|, |Gy|, |Dy| on margins [m2/s]: 8.82e-07 9.56e-09 2.04e-10; |Gy|/|Dy| median 49
+  net cross-stream flux on margins: share directed up the flank (sign of dz/dy): 0.028
+EXNER TENDENCY E = -div(q_vec) [m/s solids] by region (generic classifier); window total -3.66e-07 m3/s
+  region                  cells   share    E median      E mean    sum m3/s E>0 share
+  lee face                 1456   0.040   -0.000117   -7.88e-05   -2.87e-06    0.264
+  bar head (stoss)         3074   0.084   -8.67e-06   -8.82e-06   -6.78e-07    0.000
+  margin (flank)          16228   0.445   -1.44e-06    5.81e-06    2.36e-06    0.395
+  bar top                  9182   0.252    4.68e-07   -1.22e-06   -2.81e-07    0.613
+  deep thalweg / scour     1400   0.038   -1.56e-07    -1.6e-05    -5.6e-07    0.499
+  thalweg                  2682   0.074     2.6e-06    2.82e-05    1.89e-06    0.546
+  other                    2458   0.067    -1.3e-05   -3.68e-06   -2.26e-07    0.155
+  by construction class (bars.region_labels):
+  thalweg                  1216   0.033    1.23e-05    5.25e-05     1.6e-06    0.985
+  confluence scour         5462   0.150    2.93e-06    8.53e-06    1.17e-06    0.580
+  bar top                 14174   0.389   -3.05e-07   -6.36e-06   -2.25e-06    0.460
+  bar head (stoss)         5560   0.152   -1.15e-05    4.21e-06    5.85e-07    0.180
+  lee face                  896   0.025   -0.000128   -9.04e-05   -2.02e-06    0.312
+  margin (flank)           9172   0.251   -3.03e-06    2.47e-06    5.67e-07    0.305
+  FIT E = a0 + a1 z' + a2 dz'/dx + a3 dz'/dy: a0 -4.33e-07 m/s, growth a1 -0.00441 1/s, c_x = -a2 = -0.000524 m/s, c_y = -a3 = -1.78e-08 m/s; R2 0.106
+  corr(E, z') = -0.196; corr(E, dz'/dx) = 0.263 (wetted floor of the window)
+  E on the wetted floor p10/25/50/75/90 [m/s]: -2.11e-05 -8.39e-06 -1.57e-06 1.12e-06 1.44e-05; share E > 0: 0.410

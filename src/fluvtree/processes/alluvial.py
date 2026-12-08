@@ -1,12 +1,19 @@
 """
-Physics-named long-profile processes on the diffusion solver.
+Physics-named long-profile processes: a transport closure on a long-profile solver.
 
-``DiffusionProcess`` drives the :class:`DiffusionSolver`
-directly on the canonical :class:`RiverNetwork`: the solver walks the graph's own
-``x, z, Q, B`` fields, topology, and boundaries -- there is no separate engine
-object to build and no ``z`` to pull/push, because the solver reads and writes the
-graph in place. The transport **closure** selects the physics; ``GravelBed``
-and ``SandBed`` are thin presets.
+``DiffusionProcess`` drives a long-profile solver directly on the canonical
+:class:`RiverNetwork`: the solver walks the graph's own ``x, z, Q, B`` fields,
+topology, and boundaries -- there is no separate engine object to build and no
+``z`` to pull/push, because the solver reads and writes the graph in place. The
+transport **closure** selects the physics; ``GravelBed`` and ``SandBed`` are thin
+presets.
+
+**The river honors its valley width by default** (``valley_confined=True``): the
+:class:`FiniteVolumeSolver` lets the channel take its self-formed width until that
+would exceed the valley width ``B``, where the flow becomes wall-bound.
+``valley_confined=False`` returns to GRLP and SRLP -- the :class:`DiffusionSolver`,
+with the self-formed hydraulic geometry everywhere, even where it exceeds the valley
+width -- and says so in a warning. See docs/DESIGN-general-width.md.
 
 "Gravel"/"sand" are conventional shorthand -- the real discriminators are bank
 stability (noncohesive grain-threshold vs cohesive mud banks) and form drag; see
@@ -17,50 +24,185 @@ published ``grlp`` for cross-validation. Here the solver lives inside FluvTree a
 a closure picks the model, so gravel and sand are the *same* process.
 
 Time integration is **BDF2** (second-order, as in GRLP), self-started with one
-lower-order step. The nonlinear conductance is relinearized by Picard iteration: by
-default iterate-to-convergence (``tol``) -- GRLP's default; pass ``niter`` for a
+lower-order step. Confined, each step is solved by damped Newton iteration to
+``tol``. Unconfined, the nonlinear conductance is relinearized by Picard iteration:
+by default iterate-to-convergence (``tol``) -- GRLP's default; pass ``niter`` for a
 fixed count instead. Note sand still needs a sloped initial ``z`` (its conductance
 is singular at ``S = 0``; see the parked issue).
 """
 
+import warnings
+
 from fluvtree.processes.base import Process
 from fluvtree.solvers.diffusion import DiffusionSolver
+from fluvtree.solvers.finite_volume import FiniteVolumeSolver
+from fluvtree.hydraulics import (
+    GraduallyVariedFlow, CompoundChannelFlow, BackwaterWarning,
+)
 from fluvtree.closures.gravel import GravelClosure
 from fluvtree.closures.sand import SandClosure
 
 
+class UnconfinedValleyWarning(UserWarning):
+    """Issued when a process is set up with ``valley_confined=False``."""
+
+
+UNCONFINED_MESSAGE = (
+    "valley_confined=False: all long-profile evolution will be calculated using a "
+    "self-formed river hydraulic geometry, even where it exceeds the valley width. "
+    "No check will be made.")
+
+
 class DiffusionProcess(Process):
     """
-    Long-profile evolution with the diffusion solver and a transport closure.
+    Long-profile evolution with a transport closure.
 
     Parameters
     ----------
     network : RiverNetwork, optional
-        Canonical network carrying ``x, z, Q, B`` (edges) and ``S0`` (head nodes),
-        ``x_bl``/``z_bl`` (outlet node); optional ``Q_s_0`` (graph attribute). Omit
-        to bind later via a :class:`FluvTree` model or :class:`Scheduler`.
+        Canonical network carrying ``x, z, Q, B`` (edges), at each head node a
+        slope ``S0`` or a supply ``Q_s_0`` (or the network-level ``Q_s_0``, a
+        graph attribute, for every head), and ``x_bl``/``z_bl`` (outlet node);
+        all read before every step. Unconfined (GRLP's form) a supply is the
+        head slope that passes it at the step's discharge; confined, a supply
+        enters as a flux. Omit to bind later via a :class:`FluvTree` model or
+        :class:`Scheduler`.
     closure : TransportClosure
         The physics (e.g. ``GravelClosure`` or ``SandClosure``).
+    valley_confined : bool, optional
+        ``True`` (default): the channel honors its valley width (the
+        :class:`FiniteVolumeSolver`). The closure must then be able to say what
+        width it would form, so a gravel-bed river needs its grain size ``D``.
+        ``False``: the self-formed hydraulic geometry everywhere, as in GRLP and
+        SRLP (the :class:`DiffusionSolver`), with a warning; no check is made
+        against the valley width.
+    hydraulic_radius : bool, optional (on ``GravelBed`` and ``SandBed``)
+        Use the hydraulic radius of a rectangular channel in place of the flow depth
+        in the flow resistance and the bed stress (see ``fluvtree.closures.base``).
+        Default: ``True`` for a river confined by its valley under normal flow;
+        ``False`` with ``valley_confined=False`` (GRLP and SRLP use the depth) and,
+        for now, with ``backwater``.
+    backwater : bool, optional
+        ``False`` (default): normal flow, the friction slope equal to the bed slope.
+        ``True``: gradually varied flow by the standard step method
+        (:class:`~fluvtree.hydraulics.GraduallyVariedFlow`), with the bed and the
+        water surface solved together in each step. Needs ``valley_confined=True``.
+        Writes the fields ``h`` (flow depth) and ``water_surface``.
+    floodplain : bool, optional
+        With ``backwater``: the flow runs in a channel of given width and bank
+        height with a flat floodplain beside it
+        (:class:`~fluvtree.hydraulics.CompoundChannelFlow`); water above the bank
+        tops is overbank flow, and only the channel's share moves bed material.
+        ``floodplain_manning_n`` gives the floodplain its own roughness, and
+        ``floodplain_interaction="debord"`` adds the Debord formula for the drag
+        of the floodplain flow on the channel flow.
+    water_level : float or "normal", optional
+        With ``backwater``: the water-surface elevation at base level [m], or
+        ``"normal"`` for normal depth at the outlet. It is the network's field
+        ``water_surface_bl`` (``network.set_water_surface_bl``,
+        ``network.set_normal_flow_bl``); given here, it is written there. It
+        has no default: with ``backwater`` one of the two must give it.
     tol : float, optional
-        Picard convergence tolerance (default ``1e-4``): each step iterates the
-        nonlinear conductance until ``max|z_k - z_{k-1}| < tol``. Ignored when
-        ``niter`` is given.
+        Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
+        sediment imbalance of a cell, as the bed-elevation change it would cause.
+        Unconfined (default ``1e-4``): Picard iterates until
+        ``max|z_k - z_{k-1}| < tol``; ignored when ``niter`` is given.
     niter : int, optional
-        Fixed number of Picard iterations per step instead of iterating to ``tol``
-        (matches GRLP's ``set_niter``; useful for bit-for-bit comparison).
+        Unconfined only: a fixed number of Picard iterations per step instead of
+        iterating to ``tol`` (matches GRLP's ``set_niter``; useful for bit-for-bit
+        comparison).
     gravel_attrition : float, optional
         Turn on Sternberg downstream fining of the gravel load: the fractional load
         loss per km (``fluvtree.common.gravel_attrition``). Off by default. The
-        fining sink relinearizes each Picard iterate.
+        fining sink relinearizes each Picard iterate. Unconfined, or with a
+        ``width_mode``: the sink is written for the diffusion solver.
+    width_mode : {None, "valley", "capped"}, optional
+        The valley-wall width modes of the :class:`DiffusionSolver` (its
+        conservative face-flux assembly, with the optional bedrock floor), in place
+        of the :class:`FiniteVolumeSolver`. ``None`` (default): the solver chosen
+        by ``valley_confined``. ``"valley"``: the flow fills the valley (``B``)
+        wall to wall. ``"capped"``: the channel self-forms until its width reaches
+        the valley walls, then is wall-bound, so the regime follows discharge and
+        slope node by node. Needs a closure with a fixed-width law and
+        ``valley_confined=True``; normal flow only (no ``backwater``). Picard
+        iteration as unconfined: ``tol`` default ``1e-4``, ``niter`` allowed.
     """
 
-    reads = ("x", "z", "Q", "B", "S0", "x_bl", "z_bl")
-    writes = ("z",)
+    reads = ("x", "z", "Q", "B", "S0", "Q_s_0", "x_bl", "z_bl", "b_engineered")
+    #: ``b`` and ``wall_bound`` are written when the river is confined by its valley
+    #: ``h`` and ``water_surface`` are written with ``backwater``
+    writes = ("z", "b", "wall_bound", "h", "water_surface")
 
-    def __init__(self, network=None, closure=None, tol=1.0e-4, niter=None,
-                 gravel_attrition=None, uplift=None, source_sink=None):
+    def __init__(self, network=None, closure=None, tol=None, niter=None,
+                 gravel_attrition=None, uplift=None, source_sink=None,
+                 valley_confined=True, backwater=False, water_level=None,
+                 floodplain=False, floodplain_manning_n=None,
+                 floodplain_interaction=None, width_mode=None):
         self.closure = closure
-        self._tol = None if niter is not None else tol
+        self.valley_confined = bool(valley_confined)
+        self.backwater = bool(backwater)
+        self._hydraulics = None
+        self._width_mode = width_mode
+        if width_mode is not None:
+            if not self.valley_confined:
+                raise ValueError(
+                    "width_mode sets how the channel meets its valley walls and "
+                    "needs valley_confined=True")
+            if self.backwater or floodplain:
+                raise NotImplementedError(
+                    "width_mode is written for normal flow: no backwater or "
+                    "floodplain")
+        if getattr(closure, "hydraulic_radius", False):
+            if not self.valley_confined:
+                raise ValueError(
+                    "hydraulic_radius=True needs valley_confined=True: with "
+                    "valley_confined=False the river follows the wide-channel power "
+                    "law of GRLP and SRLP")
+            if self.backwater and not floodplain:
+                raise NotImplementedError(
+                    "backwater with the hydraulic radius needs a channel whose "
+                    "width is given: pass floodplain=True (a channel with a "
+                    "floodplain), or hydraulic_radius=False")
+        if self.backwater:
+            if not self.valley_confined:
+                raise ValueError("backwater needs valley_confined=True")
+            self._hydraulics = (
+                CompoundChannelFlow(water_level,
+                                    floodplain_manning_n=floodplain_manning_n,
+                                    floodplain_interaction=floodplain_interaction)
+                if floodplain else GraduallyVariedFlow(water_level))
+        elif floodplain:
+            raise ValueError("floodplain=True needs backwater=True")
+        elif water_level is not None:
+            warnings.warn("water_level is ignored without backwater=True: the flow "
+                          "is taken as normal flow", BackwaterWarning, stacklevel=3)
+        if width_mode is not None:
+            # Picard on the diffusion solver's face-flux assembly
+            self._tol = None if niter is not None else (1.0e-4 if tol is None
+                                                        else tol)
+        elif self.valley_confined:
+            if niter is not None:
+                raise ValueError(
+                    "niter (a fixed number of Picard iterations) applies only with "
+                    "valley_confined=False")
+            if gravel_attrition is not None:
+                raise NotImplementedError(
+                    "gravel attrition is written for the self-formed channel; use "
+                    "valley_confined=False")
+            if closure.self_formed:
+                try:
+                    closure.channel_width(1.0, 1.0e-3)
+                except ValueError as err:
+                    raise ValueError(
+                        "a river confined by its valley needs the width it would "
+                        "form on its own, and the closure cannot give it (%s). "
+                        "Supply what it needs (for a gravel-bed river, the grain "
+                        "size D), or set valley_confined=False." % err) from None
+            self._tol = 1.0e-6 if tol is None else tol
+        else:
+            warnings.warn(UNCONFINED_MESSAGE, UnconfinedValleyWarning, stacklevel=3)
+            self._tol = None if niter is not None else (1.0e-4 if tol is None
+                                                        else tol)
         self._niter = 3 if niter is None else int(niter)
         self._gravel_attrition = gravel_attrition
         self._uplift = uplift
@@ -69,7 +211,29 @@ class DiffusionProcess(Process):
         super().__init__(network)
 
     def _on_bind(self):
-        self.solver = DiffusionSolver(self.network, self.closure)
+        if self._width_mode is not None:
+            self.solver = DiffusionSolver(self.network, self.closure,
+                                          width_mode=self._width_mode)
+        elif self.valley_confined:
+            self.solver = FiniteVolumeSolver(self.network, self.closure,
+                                             hydraulics=self._hydraulics)
+        else:
+            self.solver = DiffusionSolver(self.network, self.closure)
+
+    def set_supply_from_slope(self, S0, head=None):
+        """Give the channel head of head segment ``head`` (default: every
+        head) the sediment supply that the slope ``S0`` passes under normal
+        flow at the discharge it now carries (the solver's own conversion,
+        :meth:`~fluvtree.solvers.base.LongProfileSolver.supply_from_slope`),
+        once, and write it to the network as that head's ``Q_s_0``
+        (:meth:`~fluvtree.network.RiverNetwork.set_Q_s_0`, which removes the
+        head's ``S0``). The supply is then held as the discharge changes.
+        Returns the supplies, head segment -> [m3/s]."""
+        self._require_bound()
+        supplies = self.solver.supply_from_slope(S0, head)
+        for seg, Q_s_0 in supplies.items():
+            self.network.set_Q_s_0(Q_s_0, head=seg)
+        return supplies
 
     def _static_source_rate(self):
         """Sum the static per-node forcings (uplift + distributed source/sink) into
@@ -91,6 +255,9 @@ class DiffusionProcess(Process):
         """Advance the long profile ``nt`` steps of ``dt`` [s], in place on the graph."""
         self._require_bound()
         source_rate = self._static_source_rate()
+        if self.valley_confined and self._width_mode is None:
+            self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=source_rate)
+            return
         dyn = None
         if self._gravel_attrition is not None:
             from fluvtree.common.gravel_attrition import dynamic_source
@@ -105,16 +272,27 @@ class GravelBed(DiffusionProcess):
     """Gravel-bed long-profile process (noncohesive banks, no form drag).
 
     Thin preset over :class:`DiffusionProcess` with a :class:`GravelClosure`. Grain
-    size ``D`` is optional (needed only to resolve width/depth, not to evolve).
+    size ``D`` is needed for a river confined by its valley (the default); with
+    ``valley_confined=False`` it is optional (it only resolves width and depth).
     ``gravel_attrition`` (fractional load loss per km) turns on Sternberg fining;
     ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing."""
 
-    def __init__(self, network=None, D=None, tol=1.0e-4, niter=None,
+    def __init__(self, network=None, D=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
+                 valley_confined=True, backwater=False, water_level=None,
+                 hydraulic_radius=None, floodplain=False,
+                 floodplain_manning_n=None, floodplain_interaction=None,
                  **closure_kwargs):
-        super().__init__(network, GravelClosure(D=D, **closure_kwargs),
+        if hydraulic_radius is None:
+            hydraulic_radius = bool(valley_confined) and (not backwater or floodplain)
+        super().__init__(network, GravelClosure(D=D, hydraulic_radius=hydraulic_radius,
+                                                **closure_kwargs),
                          tol=tol, niter=niter, gravel_attrition=gravel_attrition,
-                         uplift=uplift, source_sink=source_sink)
+                         uplift=uplift, source_sink=source_sink,
+                         valley_confined=valley_confined, backwater=backwater,
+                         water_level=water_level, floodplain=floodplain,
+                         floodplain_manning_n=floodplain_manning_n,
+                         floodplain_interaction=floodplain_interaction)
 
 
 class SandBed(DiffusionProcess):
@@ -123,12 +301,27 @@ class SandBed(DiffusionProcess):
     Thin preset over :class:`DiffusionProcess` with a :class:`SandClosure`. Requires
     grain size ``D``, Manning's ``n``, and the critical bank stress
     ``tau_crit_bank``. Use a sloped initial ``z`` (sand is singular at ``S=0``).
-    ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing."""
+    ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing.
+    ``width_mode`` ("valley" or "capped") lets the flow fill the valley ``B``
+    wall to wall, always or once the self-formed width reaches the walls."""
 
     def __init__(self, network=None, D=None, n=None, tau_crit_bank=None,
-                 tol=1.0e-4, niter=None, uplift=None, source_sink=None,
-                 **closure_kwargs):
+                 tol=None, niter=None, uplift=None, source_sink=None,
+                 valley_confined=True, backwater=False, water_level=None,
+                 hydraulic_radius=None, floodplain=False,
+                 floodplain_manning_n=None, floodplain_interaction=None,
+                 width_mode=None, **closure_kwargs):
+        if hydraulic_radius is None:
+            # the width modes were built and tested on the depth (wide channel)
+            hydraulic_radius = (bool(valley_confined) and (not backwater or floodplain)
+                                and width_mode is None)
         super().__init__(
             network,
-            SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank, **closure_kwargs),
-            tol=tol, niter=niter, uplift=uplift, source_sink=source_sink)
+            SandClosure(D=D, n=n, tau_crit_bank=tau_crit_bank,
+                        hydraulic_radius=hydraulic_radius, **closure_kwargs),
+            tol=tol, niter=niter, uplift=uplift, source_sink=source_sink,
+            valley_confined=valley_confined, backwater=backwater,
+            water_level=water_level, floodplain=floodplain,
+            floodplain_manning_n=floodplain_manning_n,
+            floodplain_interaction=floodplain_interaction,
+            width_mode=width_mode)

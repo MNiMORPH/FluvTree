@@ -1,0 +1,9 @@
+
+The older stall "fixed width at twice the supply", run again at a held width
+now that a filling channel is an error: tests/test_evolving_channel.py's
+gravel river at twice its supply (E._net(2.0)), the width held at the width
+law's balance at the start, steps of 50 yr, at most 60 s.
+Run: PYTHONPATH=src:tests python docs/analysis-small-discharge/held_twice_supply.py
+
+nodes 101; steps done 5 of 5; 0.1 s; ran
+parts of the last step 1; supply 0.01695, outflow 0.00859 m3/s; bank height 0.557..0.589 m; depth 0.565..0.589 m; thalweg at the head 517.675 m, floodplain there 518.232 m

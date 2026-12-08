@@ -1,0 +1,30 @@
+pixel 1.0 mm; sigma 10 mm; lambda 1.73e-05 m; Q 9.5e-05 m3/s; S 0.0704; k_s 0.000979 m
+sections used: 53; downstream load of a section, solids: median 1.51e-06 m3/s (the run's supply: 1.29 mL/s bulk = 8.38e-07 m3/s solids)
+greatest depth 3.57 mm, wetted width 13.7 cm (medians)
+
+G = 0.25 (l_d = 0.030 D)
+h / h_max    Shields    q_x m2/s |diff| m2/s |grav| m2/s   net in m/s        L m share net>0
+0.00 to 0.25    0.16    9.59e-07    5.68e-10    7.54e-09    -1.62e-06      0.313      0.00
+0.25 to 0.50    0.39    5.58e-06    1.35e-09    6.72e-08     -4.2e-06       1.28      0.00
+0.50 to 0.75    0.64    1.24e-05    2.64e-09    2.31e-07    -1.22e-05       1.02      0.06
+0.75 to 1.00    0.98     2.5e-05    2.43e-09    2.85e-07     2.11e-05       1.11      0.76
+places of no net cross-stream input: 290 over the sections; their h / h_max quartiles 0.45 0.59 0.83
+
+G = 0.88 (l_d = 0.106 D)
+h / h_max    Shields    q_x m2/s |diff| m2/s |grav| m2/s   net in m/s        L m share net>0
+0.00 to 0.25    0.16    9.59e-07       2e-09    2.66e-08    -5.68e-06     0.0889      0.00
+0.25 to 0.50    0.39    5.58e-06    4.74e-09    2.37e-07    -1.48e-05      0.364      0.00
+0.50 to 0.75    0.64    1.24e-05    9.31e-09    8.13e-07    -4.31e-05      0.289      0.06
+0.75 to 1.00    0.98     2.5e-05    8.56e-09       1e-06     7.41e-05      0.316      0.76
+places of no net cross-stream input: 290 over the sections; their h / h_max quartiles 0.45 0.59 0.83
+
+gravity over diffusion, greatest values per section (G 0.25): median 84
+
+Where the diffusion flux (outward) is at least the gravity flux (inward), cell by cell (the ratio of the two does not
+depend on G): share of the transporting width, median over sections 0.006; those cells lie at h / h_max 0.06 (median);
+their cross slope |dz/dy| is 0.0306 (median) against 0.0452 over the whole transporting width.
+
+Against the threshold of motion: threshold depth h_c = theta_c R D / S = 0.167 mm (1.16 D). The cells where diffusion
+is at least the gravity term (58 cells in all) stand 0.013 mm deeper than that (median; quartiles 0.008, 0.018), which is
+0.5 mm across the bed from the threshold line (median; quartiles 0.2, 0.9); the pixel is 1.0 mm, the smoothing 10 mm,
+the wetted width 137 mm (median).

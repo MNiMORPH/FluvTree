@@ -1,0 +1,15 @@
+R1: default face rule 'law', relief 0.1 m set after construction, one step of 1 yr
+  NotImplementedError: _face_rule 'law' with floodplain relief
+R2: flow_parts='two', relief 0.1 m, solve_flow on F_uniform_mild
+  ValueError: flow_parts="two" is not written for a floodplain with relief
+R3: start with relief set after construction (the start ignores it): width law at the start, cell 0
+  s = 0.00 m: b 93.037 m, h 0.6276 m, H 0.6276 m, bank stress / threshold 1.06719, widening*k_w 5.266e-06, narrowing*k_n 5.266e-06 m/s, Qf/(Qc+Qf) 0.0000
+  s = 0.03 m: b 93.037 m, h 0.6276 m, H 0.6276 m, bank stress / threshold 1.05625, widening*k_w 4.409e-06, narrowing*k_n 4.928e-06 m/s, Qf/(Qc+Qf) 0.0000
+  s = 0.10 m: b 93.037 m, h 0.6276 m, H 0.6276 m, bank stress / threshold 0.98970, widening*k_w 0.000e+00, narrowing*k_n 2.943e-06 m/s, Qf/(Qc+Qf) 0.0000
+  s = 0.20 m: b 93.037 m, h 0.6276 m, H 0.6276 m, bank stress / threshold 0.84780, widening*k_w 0.000e+00, narrowing*k_n 7.310e-07 m/s, Qf/(Qc+Qf) 0.0000
+  s = 0.30 m: b 93.037 m, h 0.6276 m, H 0.6276 m, bank stress / threshold 0.69440, widening*k_w 0.000e+00, narrowing*k_n 1.213e-07 m/s, Qf/(Qc+Qf) 0.0003
+R4: hydraulics_form='scaled' with relief: the face depth (scaled, flat) against the plain one (relief)
+  scaled face depth [0.62757252 0.62757252 0.62757252]  plain [0.59739781 0.59739781 0.59739781]  section S at the scaled depth [0.00397213 0.00397213 0.00397213]
+R5: width='fixed' start, F_uniform_mild (banks 0.5 m), relief set after: friction slope of start vs bed slope
+  s = 0.0: h 0.8377, S_f/S0 1.0000
+  s = 0.3: h 0.8377, S_f/S0 0.9147

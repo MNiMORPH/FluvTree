@@ -1,0 +1,45 @@
+uniform, dx 1000 m on 20 km: normal depth 0.3965 m (Fr 1.28) then 0.3965 m (Fr 1.28); critical depth 0.4672 m; reference supercritical at 20 of 20 nodes; jump at x = none km
+   fading none        ok yes yes it   0   5 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | a-b 2.3e-15 m | least dE/dh -0.636
+   fading m 10 F_T 1  ok yes yes it   0   5 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | a-b 5.0e-16 m | least dE/dh +1.000
+   fading m 4 F_T 1   ok yes yes it   0   5 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | a-b 7.2e-16 m | least dE/dh +1.000
+   fading m 4 F_T 0.8 ok yes yes it   0   5 | max 0.0000 at   8.000 km | far 0.0000 | wrong      0 m | a-b 5.0e-16 m | least dE/dh +1.000
+uniform, dx 100 m on 20 km: normal depth 0.3965 m (Fr 1.28) then 0.3965 m (Fr 1.28); critical depth 0.4672 m; reference supercritical at 200 of 200 nodes; jump at x = none km
+   fading none        ok yes NO  it   0 200 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | a-b 1.9e-01 m | least dE/dh -0.636
+   fading m 10 F_T 1  ok yes yes it   0   4 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | a-b 3.0e-11 m | least dE/dh +1.000
+   fading m 4 F_T 1   ok yes yes it   0   4 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | a-b 3.0e-11 m | least dE/dh +1.000
+   fading m 4 F_T 0.8 ok yes yes it   0   4 | max 0.0000 at   7.300 km | far 0.0000 | wrong      0 m | a-b 3.0e-11 m | least dE/dh +1.000
+uniform, dx 10 m on 2 km: normal depth 0.3965 m (Fr 1.28) then 0.3965 m (Fr 1.28); critical depth 0.4672 m; reference supercritical at 200 of 200 nodes; jump at x = none km
+   fading none        ok yes NO  it   0   1 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | a-b 1.1e-02 m | least dE/dh -0.636
+   fading m 10 F_T 1  ok yes yes it   0   4 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | a-b 3.0e-11 m | least dE/dh +1.000
+   fading m 4 F_T 1   ok yes yes it   0   4 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | a-b 3.0e-11 m | least dE/dh +1.000
+   fading m 4 F_T 0.8 ok yes yes it   0   4 | max 0.0000 at   0.020 km | far 0.0000 | wrong      0 m | a-b 3.0e-11 m | least dE/dh +1.000
+break, dx 1000 m on 20 km: normal depth 0.7911 m (Fr 0.45) then 0.3965 m (Fr 1.28); critical depth 0.4672 m; reference supercritical at 9 of 20 nodes; jump at x = none km
+   fading none        ok yes yes it  21  22 | max 10.0232 at   9.000 km | far 10.0232 | wrong   8000 m | a-b 1.7e-11 m | least dE/dh -0.636
+   fading m 10 F_T 1  ok yes yes it  20  21 | max 9.6131 at   9.000 km | far 9.6131 | wrong   8000 m | a-b 3.8e-11 m | least dE/dh +0.746
+   fading m 4 F_T 1   ok yes yes it  19  19 | max 9.6131 at   9.000 km | far 9.6131 | wrong   8000 m | a-b 6.6e-12 m | least dE/dh +0.811
+   fading m 4 F_T 0.8 ok yes yes it  18  21 | max 9.6131 at   9.000 km | far 9.6131 | wrong   8000 m | a-b 1.5e-11 m | least dE/dh +0.877
+break, dx 100 m on 20 km: normal depth 0.7911 m (Fr 0.45) then 0.3965 m (Fr 1.28); critical depth 0.4672 m; reference supercritical at 99 of 200 nodes; jump at x = none km
+   fading none        ok yes yes it   6   5 | max 1.0188 at   9.900 km | far 0.0718 | wrong    700 m | a-b 5.3e-09 m | least dE/dh -0.636
+   fading m 10 F_T 1  ok yes yes it   5   5 | max 0.5857 at   9.900 km | far 0.0104 | wrong    500 m | a-b 3.5e-13 m | least dE/dh +0.795
+   fading m 4 F_T 1   ok yes yes it   5   5 | max 0.5859 at   9.900 km | far 0.0115 | wrong    500 m | a-b 1.9e-13 m | least dE/dh +0.829
+   fading m 4 F_T 0.8 ok yes yes it   5   5 | max 0.5862 at   9.900 km | far 0.0130 | wrong    500 m | a-b 7.0e-14 m | least dE/dh +0.877
+break, dx 10 m on 2 km: normal depth 0.7911 m (Fr 0.45) then 0.3965 m (Fr 1.28); critical depth 0.4672 m; reference supercritical at 99 of 200 nodes; jump at x = none km
+   fading none        ok NO  NO  it   0   1 | max 0.3043 at   0.990 km | far 0.0006 | wrong    120 m | a-b 5.2e-02 m | least dE/dh -0.636
+   fading m 10 F_T 1  ok yes yes it   8   7 | max 0.2353 at   0.980 km | far 0.0003 | wrong     90 m | a-b 2.8e-11 m | least dE/dh +0.630
+   fading m 4 F_T 1   ok yes yes it   7   7 | max 0.2028 at   0.980 km | far 0.0006 | wrong    110 m | a-b 6.6e-12 m | least dE/dh +0.808
+   fading m 4 F_T 0.8 ok yes yes it   7   7 | max 0.1514 at   1.000 km | far 0.0014 | wrong    140 m | a-b 1.5e-14 m | least dE/dh +0.879
+jump, dx 1000 m on 20 km: normal depth 0.3965 m (Fr 1.28) then 0.7911 m (Fr 0.45); critical depth 0.4672 m; reference supercritical at 10 of 20 nodes; jump at x = 9.992 km
+   fading none        ok yes yes it   7   7 | max 0.9294 at   8.000 km | far 0.9294 | wrong  10000 m | a-b 3.8e-12 m | least dE/dh -1.906
+   fading m 10 F_T 1  ok yes yes it   7   6 | max 0.6258 at   8.000 km | far 0.6258 | wrong  10000 m | a-b 3.6e-11 m | least dE/dh +0.645
+   fading m 4 F_T 1   ok yes yes it   7   6 | max 0.6304 at   8.000 km | far 0.6304 | wrong  10000 m | a-b 7.4e-11 m | least dE/dh +0.829
+   fading m 4 F_T 0.8 ok yes yes it   7   6 | max 0.6372 at   8.000 km | far 0.6372 | wrong  10000 m | a-b 3.1e-11 m | least dE/dh +0.879
+jump, dx 100 m on 20 km: normal depth 0.3965 m (Fr 1.28) then 0.7911 m (Fr 0.45); critical depth 0.4672 m; reference supercritical at 100 of 200 nodes; jump at x = 9.992 km
+   fading none        ok NO  yes it  11   8 | max 0.6497 at   0.000 km | far 0.6497 | wrong   1500 m | a-b 3.0e-01 m | least dE/dh -2.695
+   fading m 10 F_T 1  ok yes yes it   4   5 | max 0.1150 at   9.800 km | far 0.0369 | wrong    400 m | a-b 8.1e-12 m | least dE/dh +0.795
+   fading m 4 F_T 1   ok yes yes it   4   5 | max 0.1162 at   9.800 km | far 0.0372 | wrong    400 m | a-b 9.3e-12 m | least dE/dh +0.829
+   fading m 4 F_T 0.8 ok yes yes it   4   5 | max 0.1179 at   9.800 km | far 0.0377 | wrong    400 m | a-b 1.1e-11 m | least dE/dh +0.879
+jump, dx 10 m on 2 km: normal depth 0.3965 m (Fr 1.28) then 0.7911 m (Fr 0.45); critical depth 0.4672 m; reference supercritical at 100 of 200 nodes; jump at x = 0.992 km
+   fading none        ok NO  NO  it   0   1 | max 0.0000 at   1.040 km | far 0.0000 | wrong      0 m | a-b 4.3e-02 m | least dE/dh -0.636
+   fading m 10 F_T 1  ok yes yes it   7   7 | max 0.4187 at   0.990 km | far 0.0000 | wrong     40 m | a-b 3.5e-10 m | least dE/dh +0.728
+   fading m 4 F_T 1   ok yes yes it   6   7 | max 0.5000 at   0.990 km | far 0.0000 | wrong     40 m | a-b 3.6e-12 m | least dE/dh +0.829
+   fading m 4 F_T 0.8 ok yes yes it   6   7 | max 0.5695 at   0.990 km | far 0.0000 | wrong     30 m | a-b 5.6e-13 m | least dE/dh +0.879

@@ -1,0 +1,7 @@
+  centered section -1:    5 yr at   17 s: parts 11, closings 2, failed solves 6; head b 81.16 H 0.0000; cells closed 2; least load at a face in any trial state 5.248e-05
+  centered section -1:   10 yr at   18 s: parts 16, closings 2, failed solves 6; head b 81.16 H 0.0000; cells closed 2; least load at a face in any trial state 5.248e-05
+  centered section -1:   20 yr at   45 s: parts 31, closings 5, failed solves 10; head b 81.16 H 0.0000; cells closed 3; least load at a face in any trial state 2.587e-07
+  centered section -1:   40 yr at   68 s: parts 55, closings 10, failed solves 14; head b 81.16 H 0.0000; cells closed 4; least load at a face in any trial state 2.587e-07
+  centered section -1:   60 yr at   79 s: parts 75, closings 12, failed solves 14; head b 81.16 H 0.0000; cells closed 4; least load at a face in any trial state 2.587e-07
+  centered section -1:   80 yr at  147 s: parts 104, closings 15, failed solves 21; head b 81.16 H 0.0000; cells closed 5; least load at a face in any trial state 2.587e-07
+centered section -1, law parker_1990: 99 yr in 243 s; parts 136; closings 16; failed solves 34; least load at a face [m3/s]: in any trial state 1.864e-10, at the end of any step 8.416e-04; head floodplain 559.883 m

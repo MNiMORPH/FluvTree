@@ -1,0 +1,67 @@
+/home/awickert/anaconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/home/awickert/anaconda3/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+==============================================================================
+Flow threads in the NC2 overhead frames (about 1 min apart), tracked in time, and the scan geometry of each
+tracked thread against its age.
+
+Run:  /home/awickert/anaconda3/bin/python -I savi_frames.py > savi_frames.out
+
+FRAME THREAD: the water is dyed blue, so the index s = (R - B)/mean(R, G, B) (median 3 px) is lowest where
+the water is deepest. A frame thread at a section is a local minimum of s with prominence >= PS, whose
+minimum is wet (savi_common.wet_mask), inside the valley floor of the scan nearest in time. Sections are
+the same 10 mm sections as savi_scan_tracks.py, carried into the frame by the registration in
+savi_register.txt (scan_mm = a frame_mm + b). Same chain filter (>= LMIN sections), same linking in time
+(MATCH x width), same definitions of complete track, birth and death (lifecycle.py, analyze_tracks.py).
+
+Time: frame index = minute (the file's time axis; 1466 video frames over 480 min, every third kept).
+Scans at t = 30 k min, taken with the flow stopped.
+
+SCAN GEOMETRY OF A FRAME-TRACKED THREAD: for every scan k inside a frame track's life (first frame <= 30 k - 2
+<= last frame), the scan thread (savi_scan_tracks.py rules, chain >= 10 sections) at the same section
+nearest to the frame thread's position in frame 30 k - 2, accepted within TOL mm. Age = 30 k - birth frame.
+FILL AT DEATH: for a frame track that ends at frame f1, scans kb (30 kb <= f1, the last before the end) and
+ka = kb + 1: (z of scan ka at the thread's last position, smoothed as for scan threads) minus (the thalweg z
+of its matched scan thread in kb), over that scan thread's relief.
+
+Registration a_x 1.163 b_x -25 a_y 1.278 b_y -225; frame pixel across = 4.82 mm. PS 0.05, LMIN 10, MATCH 0.5, TOL 30.0 mm (PROPOSED). Wet: 0.12 below the 75th percentile.
+
+REGISTRATION CHECK: frame 30k-2 threads vs scan k threads at the same sections: distance to the nearest scan thread [mm]; chance = same with the scan threads of a section 300 mm away
+  upstream (x 200-1100 mm): median 87 mm (IQR 36-194, n 2432); within 30 mm 0.21; chance: median 126 mm, within 0.15
+  downstream (x 2000-3200 mm): median 84 mm (IQR 42-145, n 2950); within 30 mm 0.17; chance: median 169 mm, within 0.10
+
+--- FRAMES, upstream (x 200-1100 mm): frame threads per frame median 172; tracks 29744; complete 29531
+  LIFETIME of complete frame tracks [min], percentiles 10/25/50/75/90: 1 1 2 3 6  (n 29531); fraction <= 2 min 0.66; >= 30 min 0.00; >= 60 min 0.00
+  BIRTHS of tracks living >= 5 min (n 4761): position wet in the frame before 0.84; beside an older live thread (within 2 widths) 0.29; reoccupied (a thread ended there earlier) 0.96
+  tracks living >= 5 min: n 4761; lifetime median 7 min; jump to the nearest thread (same lifetime class) born within 5 frames after the end, in mean frame widths: median 0.64 (IQR 0.26-1.98; n 2826)
+  BIRTHS of tracks living >= 30 min (n 68): position wet in the frame before 0.88; beside an older live thread (within 2 widths) 0.32; reoccupied (a thread ended there earlier) 0.82
+  tracks living >= 30 min: n 68; lifetime median 36 min; jump to the nearest thread (same lifetime class) born within 5 frames after the end, in mean frame widths: median 0.30 (IQR 0.10-0.60; n 4)
+
+--- FRAMES, downstream (x 2000-3200 mm): frame threads per frame median 210; tracks 61789; complete 61447
+  LIFETIME of complete frame tracks [min], percentiles 10/25/50/75/90: 1 1 1 2 3  (n 61447); fraction <= 2 min 0.85; >= 30 min 0.00; >= 60 min 0.00
+  BIRTHS of tracks living >= 5 min (n 2054): position wet in the frame before 0.80; beside an older live thread (within 2 widths) 0.18; reoccupied (a thread ended there earlier) 0.96
+  tracks living >= 5 min: n 2054; lifetime median 5 min; jump to the nearest thread (same lifetime class) born within 5 frames after the end, in mean frame widths: median 1.00 (IQR 0.46-2.19; n 483)
+  BIRTHS of tracks living >= 30 min (n 0): position wet in the frame before nan; beside an older live thread (within 2 widths) nan; reoccupied (a thread ended there earlier) nan
+  tracks living >= 30 min: n 0; lifetime median nan min; jump to the nearest thread (same lifetime class) born within 5 frames after the end, in mean frame widths: n 0
+
+==============================================================================
+SCAN GEOMETRY AGAINST AGE (frame-tracked threads whose birth was seen; one row per scan inside the life):
+  upstream (x 200-1100 mm): rows 678, tracks 667
+    age [min]   n     width [mm]  relief [mm]  w/d     z - section median [mm]  S - S_reach
+      0-  5    324     78.09      5.83     15.37     -4.04   +0.0025
+      5- 15    275     93.59      6.82     16.05     -5.22   +0.0073
+     15- 30     66    227.91     14.54     17.95     -5.31   +0.0097
+     30- 60     13     92.49      8.10     15.49     -5.92   +0.0188
+  downstream (x 2000-3200 mm): rows 632, tracks 632
+    age [min]   n     width [mm]  relief [mm]  w/d     z - section median [mm]  S - S_reach
+      0-  5    565     97.18      7.97     14.35     -4.23   -0.0012
+      5- 15     64    120.92      5.49     17.58     -5.69   -0.0023
+     15- 30      3     29.96      2.80     10.69     -1.55   +0.0652
+
+FILL AT DEATH (complete frame tracks matched to a scan thread in the scan before the end):
+  upstream (x 200-1100 mm), life >= 1 min: n 627; fill / relief median 0.74 (IQR 0.35-1.30); >= 0.5: 0.64; >= 1: 0.35; relief before 7.0 mm
+  upstream (x 200-1100 mm), life >= 5 min: n 440; fill / relief median 0.72 (IQR 0.33-1.39); >= 0.5: 0.65; >= 1: 0.35; relief before 7.7 mm
+  upstream (x 200-1100 mm), life >= 30 min: n 36; fill / relief median 0.70 (IQR 0.26-0.80); >= 0.5: 0.61; >= 1: 0.14; relief before 10.9 mm
+  downstream (x 2000-3200 mm), life >= 1 min: n 629; fill / relief median 0.29 (IQR 0.04-0.70); >= 0.5: 0.38; >= 1: 0.11; relief before 8.9 mm
+  downstream (x 2000-3200 mm), life >= 5 min: n 92; fill / relief median 0.53 (IQR 0.08-0.73); >= 0.5: 0.51; >= 1: 0.10; relief before 9.6 mm

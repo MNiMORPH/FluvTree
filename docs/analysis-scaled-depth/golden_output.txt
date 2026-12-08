@@ -1,0 +1,1 @@
+golden: 50 passed, 0 failed, 0 skipped or expected to fail, in 41 s (8 files, 13 jobs, 8 workers)

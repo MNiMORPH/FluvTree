@@ -1,0 +1,11 @@
+
+A1 on fine nodes where the floor acts: steep_cases.py's cobble reach with its
+width on its law (dyn-up-inc of critical_runs.py: S 0.04, Froude 1.37,
+supply 0.8), 10-m nodes over LEN m, one step of 1 yr, under "none" and "both";
+counted as cost.py counts (its `measure`).
+Columns as cost.py's.
+Run: PYTHONPATH=src:tests:docs/analysis-floor-mobile-bed python docs/analysis-floor-mobile-bed/fine_cost.py [LEN]
+
+LEN 2000 m
+none  wall    64.56 table     0.00 share 0.000 builds 0 calls 0 newton 416 sys 3954 jac 431 parts 8 done 1/1 
+both  wall   373.80 table   287.95 share 0.770 builds 3891 calls 4281 newton 388 sys 3472 jac 403 parts 8 done 1/1 

@@ -1,0 +1,15 @@
+
+Stage 2 on the aggrading cobble case (docs/analysis-floor-mobile-bed/agg_diag.py: dyn-up-agg of
+critical_runs.py; cobble D 300 mm, Q 1,000 m3/s, S 0.04, width mode "dynamic", supply 1.25 times the head's
+own load, solver defaults, 1,000-m nodes, steps of 1 yr), divided and two flows: parts, failures, events
+per step, and the states compared.
+Run: PYTHONPATH=../../src:../../tests:../analysis-floor-mobile-bed python cobble.py [nt]
+
+flow_parts='divided'
+  step 1 FAILED: StepStalledError: the step of 1 yr has been taken in 100 parts (max_parts) and is not done: it has come 0.7685 yr (0.769 of it), the part in use is 0.00185 yr long, and 69 solves failed on the way. The state on the net
+flow_parts='two'
+  step 1 FAILED: RuntimeError: the evolving-channel solver does not converge at any length of step down to 1.75 s, and the flow is supercritical in 6 cells (first: 0). The energy equation is solved from downstream, for subcritical 
+two - divided, z_t: max |.| 10.56 at node 0
+two - divided, z_f: max |.| 10.56 at node 0
+two - divided, h: max |.| 4.937 at node 7
+two - divided, b: max |.| 43.51 at node 9

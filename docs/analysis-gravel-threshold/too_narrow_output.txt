@@ -1,0 +1,21 @@
+When can no channel hold its banks at their threshold because it would be too
+narrow?  Gravel closure (D 30 mm), with the hydraulic radius. A rectangular channel
+of hydraulic radius R* = (1 + epsilon) tau*_c R D / S (banks at threshold) carries
+Q = K S**0.5 R***(2/3) b h with b h / (b + 2 h) = R*. For a given area A = b h the
+largest hydraulic radius a rectangle can have is that of b = 2 h, so widths exist
+only if A >= 8 R***2: Q >= Q_min = 8 K S**0.5 R***(8/3), which goes as S**(-13/6).
+At Q_min the channel is 4 R* wide and 2 R* deep (twice as wide as deep, the
+narrowest channel the solver holds).
+Run: PYTHONPATH=../../src python too_narrow.py
+slope | R* [m] | least discharge for a threshold channel [m3/s] | at Q = 100 m3/s: width [m], depth [m], width / depth (the wide root); wide-channel formula's width
+  0.0100 | 0.294 |     1.01 | 232.18, 0.295, 787.6 | 232.77
+  0.0050 | 0.588 |     4.54 | 102.50, 0.595, 172.3 | 103.69
+  0.0025 | 1.176 |    20.37 | 43.70, 1.243, 35.2 | 46.19
+  0.0015 | 1.960 |    61.62 | 20.61, 2.421, 8.5 | 25.45
+  0.0012 | 2.450 |    99.92 | 10.08, 4.768, 2.1 | 19.62
+  0.0011 | 2.673 |   120.65 | none: too narrow | 17.72
+  0.0010 | 2.940 |   148.33 | none: too narrow | 15.86
+  0.0005 | 5.881 |   665.97 | none: too narrow | 7.06
+for Q = 100 m3/s no threshold channel exists below a slope of 0.00120 (0.240 of the test river's 0.005)
+for the test river's slope 0.005 none exists below Q = 4.54 m3/s; with 3 % of the water in the channel (a closed cell of the runs) the channel has 3.0 m3/s
+the too-wide limit at Q = 100 m3/s: the wide root equals the 500 m valley at a slope of 0.01927 (3.85 of 0.005)

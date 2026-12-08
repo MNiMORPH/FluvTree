@@ -1,0 +1,18 @@
+
+Does the outcome of a raised supply (mobile_confluence.py's case, energy
+junction, defaults) depend on the length of the step? The same 1 yr is taken
+in steps of 1, 0.5, 0.25, 0.1 and 0.05 yr (each under a hard limit of 300 s,
+signal.alarm), and then 10 yr in steps of 1 and of 0.1 yr. Printed per run:
+how it ended, steps done, parts, failed solves, the thalweg change [m] at
+the node nearest x = 0, 100, 1500 m of tributary 1 and 2100 m of the trunk,
+and the least bank height [m] with its segment and x.
+Run: PYTHONPATH=src python docs/analysis-mobile-confluence-held/step_dependence.py RATIO DX FACTOR
+
+case 1:1 dx 100, supply of tributary 1 x 1.1
+ 1 yr in steps of 1.000 yr: 1/1 steps, parts 1, fail 0 | dzt +0.2752 +0.1872 +0.0124 +0.0043 | H min 0.4516 at seg 1 x 0 | ran
+ 1 yr in steps of 0.500 yr: 2/2 steps, parts 2, fail 0 | dzt +0.2849 +0.2691 +0.0100 +0.0032 | H min 0.4387 at seg 1 x 100 | ran
+ 1 yr in steps of 0.250 yr: 0/4 steps, parts 0, fail 15 | dzt +0.6027 -0.1409 +0.0008 +0.0001 | H min 0.0000 at seg 1 x 0 | ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 20 (segment 1, its node 0), 0.115 yr into the step: its banks are lower than 0.1 mm, and its
+ 1 yr in steps of 0.100 yr: 1/10 steps, parts 4, fail 13 | dzt +0.6028 -0.1394 +0.0008 +0.0001 | H min 0.0000 at seg 1 x 0 | ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 20 (segment 1, its node 0), 0.0186 yr into the step: its banks are lower than 0.1 mm, and it
+ 1 yr in steps of 0.050 yr: 2/20 steps, parts 4, fail 12 | dzt +0.6028 -0.1394 +0.0008 +0.0001 | H min 0.0000 at seg 1 x 0 | ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 20 (segment 1, its node 0), 0.0186 yr into the step: its banks are lower than 0.1 mm, and it
+10 yr in steps of 1.000 yr: 10/10 steps, parts 10, fail 0 | dzt +0.2168 +0.2088 +0.1005 +0.0607 | H min 0.5843 at seg 1 x 200 | ran
+10 yr in steps of 0.100 yr: 1/100 steps, parts 4, fail 13 | dzt +0.6028 -0.1394 +0.0008 +0.0001 | H min 0.0000 at seg 1 x 0 | ChannelFilledError: a held channel (width="fixed") has filled with bed material at node 20 (segment 1, its node 0), 0.0186 yr into the step: its banks are lower than 0.1 mm, and it

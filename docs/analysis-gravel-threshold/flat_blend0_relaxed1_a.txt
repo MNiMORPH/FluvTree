@@ -1,0 +1,6 @@
+channel blends into its floodplain: False
+bed material divided within a cell by: capacity
+width over a step: relaxation towards the balance of widening and narrowing
+The gravel fill case through the solver's own time stepping (evolve, steps of
+solver: git af57be0 (working tree); relief 0 m; switch; widening time 0.07 yr
+reached the end: 2000 yr in 239 s; 2012 parts of steps in all (12 beyond one per year); channels erased 2, formed 0; steps accepted unconverged 0; head: width 0.0 m, bank height 0.000 m; narrowest channel of the cells that have one 94.39 m; cells closed 2

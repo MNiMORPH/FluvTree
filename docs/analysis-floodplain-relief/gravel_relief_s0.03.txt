@@ -1,0 +1,14 @@
+relief 0.03 m: start, cell 0: b 92.556 m, h 0.6276 m, widening 5.2660e-06, narrowing 5.2660e-06 m/s; supply 0.01695 m3/s
+     1 yr at   17 s: parts 7, failed solves 7, erased 1, formed 0; head b 0.00 m, H 0.0000 m; cells without a channel 1; max bank 2.775 m
+     2 yr at   18 s: parts 9, failed solves 7, erased 1, formed 0; head b 0.00 m, H 0.0000 m; cells without a channel 1; max bank 2.084 m
+     5 yr at   19 s: parts 12, failed solves 7, erased 1, formed 0; head b 0.00 m, H 0.0000 m; cells without a channel 1; max bank 0.751 m
+    10 yr at   21 s: parts 17, failed solves 7, erased 1, formed 0; head b 0.00 m, H 0.0000 m; cells without a channel 1; max bank 1.703 m
+    20 yr at  266 s: parts 66, failed solves 44, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.778 m
+    40 yr at  279 s: parts 87, failed solves 45, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.858 m
+    60 yr at  283 s: parts 107, failed solves 45, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.766 m
+    80 yr at  288 s: parts 127, failed solves 45, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.719 m
+   100 yr at  292 s: parts 147, failed solves 45, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.692 m
+   150 yr at  301 s: parts 197, failed solves 45, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.659 m
+   200 yr at  310 s: parts 247, failed solves 45, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.644 m
+   300 yr at  327 s: parts 347, failed solves 45, erased 5, formed 3; head b 0.00 m, H 0.0000 m; cells without a channel 2; max bank 0.633 m
+relief 0.03 m: 300 yr in 327 s (done); parts 347; failed solves 45; erased 5; formed 3; head b 0.00 m, H 0.0000 m; widths 0.0 to 100.4 m; banks 0.000 to 0.633 m

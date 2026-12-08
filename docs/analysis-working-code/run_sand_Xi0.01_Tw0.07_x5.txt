@@ -1,0 +1,22 @@
+One run of the dynamic-channel solver with its defaults (no seed, bed material
+divided by capacity, width as a relaxation, flat floodplain, no blend) on a test
+river of tests/test_dynamic_against_base.py, supply = factor x the load of the
+solver's own initial channel.
+
+Arguments: river (gravel | sand); Xi; widening time of the banks [yr]; supply
+factor; step [yr]; years; wall-time budget [s].
+gravel: D 0.03 m, Q 100 m3/s, valley 500 m, slope 0.005, 101 nodes at 1 km, the
+tapered Wong and Parker law. sand: D 0.5 mm, n 0.035, bank threshold 6 Pa,
+Q 12,000 m3/s, valley 20 km, slope 1.5e-4, 101 nodes at 2 km (Engelund-Hansen).
+
+Printed at ten times through the run and at the end: years reached; wall time and
+MODEL YEARS PER WALL SECOND so far; parts of steps; solves not converged;
+channels erased and formed; cells without a channel; the budget (change of stored
+bed material against the sum over parts of (supply - outflow) x time, as a
+fraction of the change); the head's rise (valley mean) [m]; outflow over supply;
+range of width [m] and of bank height [m] over the cells that have a channel.
+Run: PYTHONPATH=../../src python run_river.py sand 0.1 0.07 2 1 2000 270
+river sand; Xi 0.01; widening time 0.07 yr; supply 5 x initial load = 2.88735 m3/s; step 1 yr; partition capacity; width relaxed True; blend False; relief 0
+initial channel: width 2428.34 m, bank height 4.897 m, depth 4.897 m
+at    200.0 yr |   108 s,    1.86 yr/s | parts 270 (200 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 1.2e-09 | head rise 37.060 m | out/supply 0.2005 | width 375.0..18172.7 m | bank 0.038..4.877 m
+BUDGET SPENT   203.0 yr |   162 s,    1.26 yr/s | parts 295 (203 steps) | not converged 0 | erased 2 formed 0 | no channel: [0, 1] | budget 1.2e-09 | head rise 37.341 m | out/supply 0.2005 | width 345.6..19712.0 m | bank 0.038..4.877 m

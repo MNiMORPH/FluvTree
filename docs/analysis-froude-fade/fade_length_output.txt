@@ -1,0 +1,26 @@
+
+The streamwise length of the Froude fade: the distance over which a profile
+crosses the band |1 - Fr^2| < delta.
+
+Within the band the depth follows w(x) dh/ds = dS, with x = 1 - Fr^2,
+Fr^2 = (h_c / h)^3, w the smoothed sensitivity (x + delta)^2 / (4 delta), and
+dS the bed slope less the friction slope there (held fixed across the band).
+So ds = w dh / dS, and for a small delta (dx = 3 dh / h_c):
+  L_fade = (h_c / (3 dS)) * integral of w dx over the band = (2 / 9) delta^2 h_c / dS.
+First table: that formula against the integral done numerically (h_c = 1,
+dS = 0.01; trapezoid, 200,001 points).
+Second table: grains alone, delta_g^2 = 9 (D / h)^3 (1 - 6 S) (the note's
+constants, assumed), a channel at the threshold of motion (tau*_cr = 0.06,
+R = 1.65), dS taken as the bed slope S:
+  L_fade / D = 2 (D / h)^3 B_D (1 - 6 S),  B_D = h / (D S).
+Run: python docs/analysis-froude-fade/fade_length.py
+
+delta   numerical [h_c]   (2/9) delta^2 h_c / dS
+0.05    0.05750           0.05556
+0.10    0.23855           0.22222
+0.30    2.55069           2.00000
+
+S       h/D    B_D     L_fade [D]  L_fade [h]  backwater length [D]  short cutoff 6 h [D]
+0.030     3.3     110     5.02       1.521           110                  20
+0.010     9.9     990     1.92       0.194           990                  59
+0.003    33.0   11000     0.60       0.018         11000                 198

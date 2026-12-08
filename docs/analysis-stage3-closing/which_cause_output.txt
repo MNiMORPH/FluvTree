@@ -1,0 +1,54 @@
+Which change let the sand head channel stay open?  (AW, 2026-11-27)
+
+Sand river of tests/test_dynamic_against_base.py, supply doubled, Xi = 1, k_n = 8,
+banks responding in 1e-6 yr: the run of check_head_cell.py. The solver is the
+committed one throughout; the parts of the arrival rule are switched off one at a
+time in a subclass, each with its Jacobian terms, so that every run is solved the
+same way:
+
+  A  water returning to a channel brings its share of the floodplain's load
+     (off: the floodplain's load stays on the floodplain)
+  B  the supply at the head is divided as the head section's transport
+     (off: the whole supply enters the head channel)
+  C  water leaving a channel carries the concentration above its banks, Rouse
+     (off: the channel's load stays in the channel)
+
+A, B, C all off is the first arrival rule (solver to 7f14146).
+Steps of 0.2 yr to 6 yr; a step that does not converge is halved, up to 6 times.
+Per run: whether it reached 6 yr or where it stopped; over the run, the lowest
+bank height / flow depth at the head cell and over all cells, with its time; the
+number of cells whose bank came down to one grain (the notch) and of cells held at
+the 2:1 width bound, at any time; at the end, H/h and width at the head, and the
+largest Newton iteration count.
+
+solver: git 29a6db0
+river: sand; D 5.0e-04 m, Q 12000 m3/s, valley 20000 m, slope 1.5e-04; supply x 2; widening time 1e-6 yr
+
+A on  B on  C on  | reached 6 yr
+     lowest H/h at head 0.6656 at 2.4 yr; over all cells 0.6656 at 2.4 yr (cell 0)
+     cells that became a notch 0; cells held at the 2:1 width bound 0; most iterations in a step 4
+     at the end (6.00 yr): head H/h 0.7463, H 1.4469 m, width 5706 m; cells 1, 2: H/h 0.8198, 0.8314
+A on  B on  C off | reached 6 yr
+     lowest H/h at head 0.6656 at 2.4 yr; over all cells 0.6656 at 2.4 yr (cell 0)
+     cells that became a notch 0; cells held at the 2:1 width bound 0; most iterations in a step 4
+     at the end (6.00 yr): head H/h 0.7463, H 1.4469 m, width 5706 m; cells 1, 2: H/h 0.8198, 0.8314
+A off B off C off | STOPPED at 2.300 yr (no step down to 0.0016 yr converges)
+     lowest H/h at head 0.0006 at 1.5 yr; over all cells 0.0006 at 1.5 yr (cell 0)
+     cells that became a notch 1; cells held at the 2:1 width bound 1; most iterations in a step 12
+     at the end (2.30 yr): head H/h 0.0006, H 0.0005 m, width 0 m; cells 1, 2: H/h 1.6297, 1.1115
+A on  B off C off | reached 6 yr
+     lowest H/h at head 0.0005 at 1.4 yr; over all cells 0.0005 at 1.4 yr (cell 0)
+     cells that became a notch 1; cells held at the 2:1 width bound 1; most iterations in a step 5
+     at the end (6.00 yr): head H/h 0.0005, H 0.0005 m, width 0 m; cells 1, 2: H/h 0.9067, 0.7899
+A off B on  C off | reached 6 yr
+     lowest H/h at head 0.6820 at 2.2 yr; over all cells 0.6820 at 2.2 yr (cell 0)
+     cells that became a notch 0; cells held at the 2:1 width bound 0; most iterations in a step 4
+     at the end (6.00 yr): head H/h 0.7493, H 1.4624 m, width 5677 m; cells 1, 2: H/h 0.9129, 0.7815
+A on  B off C on  | reached 6 yr
+     lowest H/h at head 0.0005 at 1.4 yr; over all cells 0.0005 at 1.4 yr (cell 0)
+     cells that became a notch 1; cells held at the 2:1 width bound 1; most iterations in a step 5
+     at the end (6.00 yr): head H/h 0.0005, H 0.0005 m, width 0 m; cells 1, 2: H/h 0.9067, 0.7900
+A off B on  C on  | reached 6 yr
+     lowest H/h at head 0.6820 at 2.2 yr; over all cells 0.6820 at 2.2 yr (cell 0)
+     cells that became a notch 0; cells held at the 2:1 width bound 0; most iterations in a step 4
+     at the end (6.00 yr): head H/h 0.7493, H 1.4624 m, width 5677 m; cells 1, 2: H/h 0.9129, 0.7815

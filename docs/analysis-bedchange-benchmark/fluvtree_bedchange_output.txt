@@ -1,0 +1,52 @@
+FluvTree side of the bed-change benchmark: fixed width, no floodplain (tier 1 of
+docs/PLAN-simple-models-and-width-bridge.md).
+
+FiniteVolumeSolver with GraduallyVariedFlow; the segment field b_engineered and the
+valley width both equal to the channel width B_CH, so the channel fills its valley
+(vertical walls) and the Exner balance stores sediment over B_CH.  Sand closure with
+the hydraulic radius of the rectangular section (as D-Flow FM uses it).
+
+River: Q = 12,000 m3/s, n = 0.035, D = 0.5 mm, initial bed z = S0 (x_bl - x) with
+S0 = 1.5e-4, base level at x_bl = 202 km with bed z_bl = 0 (fixed), nodes from x = 0
+every DX (2 km: 101 nodes to 200 km; 500 m: 404 nodes to 201.5 km).
+Cases (the downstream water level is held at base level, x_bl):
+  case0: level = normal depth h_n of the initial slope; supply Q_s,eq
+  caseA: level = h_n + RISE; supply Q_s,eq
+  caseB: level = h_n; supply 2 Q_s,eq
+Q_s,eq = the closure's load at S0 and B_CH.
+Output: fluvtree_<case>_dx<DX>.json with x, the bed and the water surface at the
+output times, the change in stored SOLID volume ((1 - lambda_p) b dz summed, the
+solver's stored_volume), and the solid volumes supplied and passed out.
+Run: PYTHONPATH=../../src python fluvtree_bedchange.py [case0|caseA|caseB ...] [dx=2000 dx=500]
+
+closure: D 0.0005 m, n 0.035, rho_s 2650.0, rho 1000.0, g 9.805, lambda_p 0.35, hydraulic_radius True; B_CH 2419.839098914469 m; RISE 3.0 m; year 31557600.0 s; step 0.05 yr
+case0 dx=2000 m: t = 1 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -1.117587e-08 m3; wall 0 s
+case0 dx=2000 m: t = 5 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -2.831221e-07 m3; wall 0 s
+case0 dx=2000 m: t = 20 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -2.980232e-07 m3; wall 1 s
+case0 dx=2000 m: t = 50 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -3.576279e-07 m3; wall 2 s
+case0 dx=2000 m: t = 200 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out 0.000000e+00 m3; wall 7 s
+case0 dx=500 m: t = 1 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -1.117587e-08 m3; wall 0 s
+case0 dx=500 m: t = 5 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -2.831221e-07 m3; wall 0 s
+case0 dx=500 m: t = 20 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -2.980232e-07 m3; wall 1 s
+case0 dx=500 m: t = 50 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out -3.576279e-07 m3; wall 2 s
+case0 dx=500 m: t = 200 yr; bed change max +0.0000 m, min +0.0000 m; stored solid volume 0.000000e+00 m3; supplied - out 0.000000e+00 m3; wall 9 s
+caseA dx=2000 m: t = 1 yr; bed change max +0.2899 m, min +0.0000 m; stored solid volume 1.652693e+07 m3; supplied - out 1.652714e+07 m3; wall 0 s
+caseA dx=2000 m: t = 5 yr; bed change max +1.3190 m, min +0.0006 m; stored solid volume 8.054053e+07 m3; supplied - out 8.054130e+07 m3; wall 0 s
+caseA dx=2000 m: t = 20 yr; bed change max +2.4126 m, min +0.0595 m; stored solid volume 2.149004e+08 m3; supplied - out 2.149004e+08 m3; wall 2 s
+caseA dx=2000 m: t = 50 yr; bed change max +2.6018 m, min +0.4424 m; stored solid volume 3.639864e+08 m3; supplied - out 3.639862e+08 m3; wall 4 s
+caseA dx=2000 m: t = 200 yr; bed change max +2.7752 m, min +2.0068 m; stored solid volume 7.212429e+08 m3; supplied - out 7.212428e+08 m3; wall 15 s
+caseA dx=500 m: t = 1 yr; bed change max +0.2946 m, min +0.0000 m; stored solid volume 1.672635e+07 m3; supplied - out 1.672649e+07 m3; wall 0 s
+caseA dx=500 m: t = 5 yr; bed change max +1.3864 m, min +0.0007 m; stored solid volume 8.246259e+07 m3; supplied - out 8.246290e+07 m3; wall 0 s
+caseA dx=500 m: t = 20 yr; bed change max +2.5108 m, min +0.0653 m; stored solid volume 2.227161e+08 m3; supplied - out 2.227159e+08 m3; wall 2 s
+caseA dx=500 m: t = 50 yr; bed change max +2.6985 m, min +0.4662 m; stored solid volume 3.765844e+08 m3; supplied - out 3.765841e+08 m3; wall 5 s
+caseA dx=500 m: t = 200 yr; bed change max +2.8676 m, min +2.0771 m; stored solid volume 7.449983e+08 m3; supplied - out 7.449980e+08 m3; wall 25 s
+caseB dx=2000 m: t = 1 yr; bed change max +1.2323 m, min -0.0000 m; stored solid volume 1.814290e+07 m3; supplied - out 1.814290e+07 m3; wall 0 s
+caseB dx=2000 m: t = 5 yr; bed change max +2.5775 m, min -0.0000 m; stored solid volume 9.071450e+07 m3; supplied - out 9.071450e+07 m3; wall 1 s
+caseB dx=2000 m: t = 20 yr; bed change max +5.0160 m, min +0.0009 m; stored solid volume 3.628316e+08 m3; supplied - out 3.628316e+08 m3; wall 3 s
+caseB dx=2000 m: t = 50 yr; bed change max +7.8494 m, min +0.1065 m; stored solid volume 8.830441e+08 m3; supplied - out 8.830441e+08 m3; wall 6 s
+caseB dx=2000 m: t = 200 yr; bed change max +14.1901 m, min +0.5323 m; stored solid volume 2.245524e+09 m3; supplied - out 2.245524e+09 m3; wall 23 s
+caseB dx=500 m: t = 1 yr; bed change max +1.3368 m, min -0.0000 m; stored solid volume 1.814290e+07 m3; supplied - out 1.814290e+07 m3; wall 0 s
+caseB dx=500 m: t = 5 yr; bed change max +2.6719 m, min -0.0000 m; stored solid volume 9.071450e+07 m3; supplied - out 9.071450e+07 m3; wall 1 s
+caseB dx=500 m: t = 20 yr; bed change max +5.1066 m, min +0.0005 m; stored solid volume 3.628470e+08 m3; supplied - out 3.628470e+08 m3; wall 3 s
+caseB dx=500 m: t = 50 yr; bed change max +7.9387 m, min +0.0964 m; stored solid volume 8.842813e+08 m3; supplied - out 8.842814e+08 m3; wall 8 s
+caseB dx=500 m: t = 200 yr; bed change max +14.2683 m, min +0.4864 m; stored solid volume 2.248397e+09 m3; supplied - out 2.248397e+09 m3; wall 30 s

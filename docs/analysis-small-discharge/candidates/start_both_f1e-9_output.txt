@@ -1,0 +1,33 @@
+
+Candidates for the start of the solve after a change of discharge, measured on
+the network of parts_table.py (two steps of 20 yr on, then six with tributary 1
+at f times its discharge, the trunk carrying the sum), with the sources given
+on PYTHONPATH (the baseline: the candidates are put in by a wrapper of
+``_take_state``, which acts where the discharge read differs from the last):
+
+  last    the solver's own: the depth of the last step
+  scaled  h (Q_new / Q_old)^(3/5) where the discharge changed (0 where Q_new
+          is 0; where Q_old is 0 the solver's start from critical depth)
+  flow    the flow alone on the present bed at the new discharge
+          (``_flow_only``, tol 1e-9 m, max_iter 40) from the last depth, its
+          depths taken where it converged
+  both    scaled, then the flow alone from there
+
+Columns: as parts_table.py (step 1 is the first after the change; parts,
+failed solves, Newton iterations summed over every solve of the step,
+every accepted part converged, smallest depth in tributary 1 [m], wall time
+[s]), and "flow ok": whether the flow alone converged (flow, both; first
+step).
+
+    PYTHONPATH=<src>:. python start_candidates.py <form> <candidate> <f>
+
+form plain, start both, f = 1e-09
+  step  parts  fail  iters  conv   min h [m]     sec
+     1     18    18    521  True    2.0853e-06   132.7
+     2      2     0      8  True    2.0849e-06     0.7
+     3      2     1     58  True    2.0846e-06    20.8
+     4      1     0      6  True    2.0834e-06     0.6
+     5    428   373  10694  True    1.9797e-06  3828.7
+     6     24    39    680  False   2.2324e-06   385.6
+  stopped: the evolving-channel solver does not converge at any length of step down to 27.1 s, and the flow is supercritical in 3 cells (first: 7). The energy equation is 
+  flow ok: True

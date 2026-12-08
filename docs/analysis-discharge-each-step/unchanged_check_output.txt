@@ -1,0 +1,7 @@
+diffusion          identical to the bit: True   max |difference| 0.000e+00   (60 values)
+ec_slope           identical to the bit: True   max |difference| 0.000e+00   (240 values)
+ec_supply          identical to the bit: True   max |difference| 0.000e+00   (240 values)
+fv_gravel          identical to the bit: True   max |difference| 0.000e+00   (60 values)
+fv_sand_backwater  identical to the bit: True   max |difference| 0.000e+00   (100 values)
+fv_gravel max |z - initial| 6.253 m
+ec_slope max |z_f - initial| 0.2193 m

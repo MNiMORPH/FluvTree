@@ -1,0 +1,67 @@
+
+Step 3: the reversed creek from different starts, along a continuation in base level, and the
+floodplain's energy balance across the creek's last reach into the trunk (the light Y, flow_parts "two",
+no floor, friction_fit None, split_weight None unless named; rows.py's prepare and solve).
+  (a) starts at +1.0 m: the solver's (h of the state, sigma of the divided split); h and sigma of the
+      split-weight solution (phi9 0.83); the solver's h with sigma 0; the solver's h times 1.1 and 0.9;
+      the split-weight solution's h with sigma of the divided split there. Printed: converged, phi9,
+      max |h - h_reversed| over the nodes.
+  (b) continuation: base level +0.50 to +1.00 m by 0.05, each solve from the one before, both junctions.
+      Printed: phi9, Q_c9, ws9 - ws10 (the creek's last water surface less the trunk's first).
+  (c) junction "energy": the trunk's first floodplain row Gf[10] is a sum, by each tributary's share of
+      the discharge w, of each tributary's floodplain row across its last reach. Each term alone is
+      measured by evaluating the rows with the other tributary's share set to 0 (and divided by w).
+      junction "level": the creek's floodplain level at node 9 against the trunk's water surface at 10
+      (no row joins them).
+Run: PYTHONPATH=../../src:../analysis-two-flow python starts.py
+
+
+=== junction level
+  (a) reversed root phi9 1.9547 (converged True); split-weight root phi9 0.8332 (converged True)
+      from solver's                       (phi9 at start   0.000): converged True  it   8 phi9 1.9547  max|h - h_rev| 0.00e+00
+      from split-weight solution          (phi9 at start   0.833): converged True  it   7 phi9 0.4867  max|h - h_rev| 2.03e-02
+      from sigma 0                        (phi9 at start   0.000): converged False it   0 phi9 0.0000  max|h - h_rev| 1.00e+00
+      from h x 1.1                        (phi9 at start   0.372): converged True  it  10 phi9 2.9515  max|h - h_rev| 9.26e-02
+      from h x 0.9                        (phi9 at start   0.000): converged True  it   9 phi9 2.9515  max|h - h_rev| 9.26e-02
+      from split-weight h, divided sigma  (phi9 at start   0.915): converged True  it   6 phi9 0.4867  max|h - h_rev| 2.03e-02
+  (b) continuation in base level, each from the last:
+      +0.50 m: converged True  phi9  0.2437 Q_c9   +4.485 ws9 - ws10 +0.0271 m | phi 5-9 [5.618e-05 0.000e+00 9.161e-03 0.000e+00 2.437e-01]
+      +0.55 m: converged True  phi9  0.2576 Q_c9   +4.403 ws9 - ws10 +0.0201 m | phi 5-9 [1.182e-05 0.000e+00 3.434e-03 0.000e+00 2.576e-01]
+      +0.60 m: converged True  phi9  0.2557 Q_c9   +4.414 ws9 - ws10 +0.0151 m | phi 5-9 [4.367e-08 0.000e+00 7.253e-05 0.000e+00 2.557e-01]
+      +0.65 m: converged True  phi9  0.3189 Q_c9   +4.039 ws9 - ws10 +0.0093 m | phi 5-9 [0.    0.001 0.    0.036 0.319]
+      +0.70 m: converged True  phi9  0.4983 Q_c9   +2.975 ws9 - ws10 +0.0037 m | phi 5-9 [0.    0.003 0.    0.097 0.498]
+      +0.75 m: converged True  phi9  1.2980 Q_c9   -1.767 ws9 - ws10 -0.0043 m | phi 5-9 [0.    0.008 0.    0.164 1.298]
+      +0.80 m: converged True  phi9  1.8528 Q_c9   -5.057 ws9 - ws10 -0.0326 m | phi 5-9 [0.    0.009 0.    0.196 1.853]
+      +0.85 m: converged True  phi9  2.2137 Q_c9   -7.197 ws9 - ws10 -0.0615 m | phi 5-9 [0.    0.01  0.    0.223 2.214]
+      +0.90 m: converged True  phi9  2.5141 Q_c9   -8.979 ws9 - ws10 -0.0882 m | phi 5-9 [0.    0.009 0.    0.246 2.514]
+      +0.95 m: converged True  phi9  2.7615 Q_c9  -10.446 ws9 - ws10 -0.1068 m | phi 5-9 [0.    0.005 0.    0.258 2.761]
+      +1.00 m: converged True  phi9  2.9515 Q_c9  -11.573 ws9 - ws10 -0.1124 m | phi 5-9 [0.000e+00 7.833e-05 0.000e+00 2.558e-01 2.952e+00]
+  (c) the floodplain across the creek's last reach, at +1.0 m:
+      reversed (split None)  floodplain energy at 9 2.1279, trunk ws at 10 2.1475 (difference -0.0196 m)
+      split weight           floodplain energy at 9 2.1476, trunk ws at 10 2.1475 (difference +0.0000 m)
+
+=== junction energy
+  (a) reversed root phi9 2.9699 (converged True); split-weight root phi9 0.8350 (converged True)
+      from solver's                       (phi9 at start   0.000): converged True  it  10 phi9 2.9699  max|h - h_rev| 0.00e+00
+      from split-weight solution          (phi9 at start   0.835): converged True  it   7 phi9 -0.0675  max|h - h_rev| 1.04e-01
+      from sigma 0                        (phi9 at start   0.000): converged False it   0 phi9 0.0000  max|h - h_rev| 1.00e+00
+      from h x 1.1                        (phi9 at start   0.372): converged True  it   8 phi9 2.9699  max|h - h_rev| 3.27e-11
+      from h x 0.9                        (phi9 at start   0.000): converged True  it  11 phi9 2.9699  max|h - h_rev| 2.73e-11
+      from split-weight h, divided sigma  (phi9 at start   0.917): converged True  it   5 phi9 -0.0675  max|h - h_rev| 1.04e-01
+  (b) continuation in base level, each from the last:
+      +0.50 m: converged True  phi9  0.2577 Q_c9   +4.402 ws9 - ws10 +0.0671 m | phi 5-9 [4.872e-06 0.000e+00 1.934e-03 0.000e+00 2.577e-01]
+      +0.55 m: converged True  phi9  0.2555 Q_c9   +4.415 ws9 - ws10 +0.0566 m | phi 5-9 [1.548e-08 0.000e+00 3.283e-05 0.000e+00 2.555e-01]
+      +0.60 m: converged True  phi9  0.3025 Q_c9   +4.136 ws9 - ws10 +0.0458 m | phi 5-9 [0.    0.    0.    0.028 0.303]
+      +0.65 m: converged True  phi9  0.4267 Q_c9   +3.400 ws9 - ws10 +0.0356 m | phi 5-9 [0.    0.002 0.    0.077 0.427]
+      +0.70 m: converged True  phi9  0.7109 Q_c9   +1.714 ws9 - ws10 +0.0267 m | phi 5-9 [0.    0.006 0.    0.137 0.711]
+      +0.75 m: converged True  phi9  1.6160 Q_c9   -3.653 ws9 - ws10 +0.0048 m | phi 5-9 [0.    0.009 0.    0.18  1.616]
+      +0.80 m: converged True  phi9  2.0133 Q_c9   -6.009 ws9 - ws10 -0.0245 m | phi 5-9 [0.    0.01  0.    0.208 2.013]
+      +0.85 m: converged True  phi9  2.3312 Q_c9   -7.894 ws9 - ws10 -0.0533 m | phi 5-9 [0.    0.01  0.    0.232 2.331]
+      +0.90 m: converged True  phi9  2.6052 Q_c9   -9.519 ws9 - ws10 -0.0785 m | phi 5-9 [0.    0.008 0.    0.251 2.605]
+      +0.95 m: converged True  phi9  2.8249 Q_c9  -10.822 ws9 - ws10 -0.0933 m | phi 5-9 [0.000e+00 2.654e-03 0.000e+00 2.584e-01 2.825e+00]
+      +1.00 m: converged True  phi9  2.9699 Q_c9  -11.682 ws9 - ws10 -0.0927 m | phi 5-9 [8.252e-05 0.000e+00 1.160e-02 2.724e-01 2.970e+00]
+  (c) the floodplain across the creek's last reach, at +1.0 m:
+      reversed (split None)  floodplain energy at 9 2.0541, trunk ws at 10 2.1462 (difference -0.0922 m)
+                             Gf[10] = w_creek x -0.09598 m (w 0.0596) + w_trib x +0.00608 m (w 0.9404): the creek's floodplain row alone is off by -0.0960 m
+      split weight           floodplain energy at 9 2.1575, trunk ws at 10 2.1473 (difference +0.0102 m)
+                             Gf[10] = w_creek x +0.00639 m (w 0.0596) + w_trib x -0.00040 m (w 0.9404): the creek's floodplain row alone is off by +0.0064 m

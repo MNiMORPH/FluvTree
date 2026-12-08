@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Channel width as a relaxation towards the balance of widening and narrowing}
+\author{Note for A.~Wickert, FluvTree dynamic-channel model}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Purpose.} The dynamic-channel model changes its channel width by two laws that pull in opposite
+directions: widening by bank erosion and narrowing by bank building. Over a long time step, or with fast banks,
+taking these as rates gives the width equation several solutions. This note recasts the two laws as a single
+relaxation towards the width at which they balance. The idea is A.~Wickert's (29 November 2026): to substitute
+time for the two rates, so that the equation is about disequilibrium and equilibrium, and so that rates that grow
+without bound carry the width to its balance and no further.
+
+\section{The law as it stands}
+
+With the flow in the cell held fixed, the channel width $b$ changes at the rate
+\begin{equation}
+  \frac{\mathrm{d}b}{\mathrm{d}t} = G(b) = W(b) - N(b),
+  \label{eq:law}
+\end{equation}
+where widening and narrowing are
+\begin{align}
+  W &= 2\,k_w\,\frac{\min(h, H)}{H}\,\max\!\left(\tau_\beta - \tau_c,\; 0\right), \label{eq:W}\\
+  N &= \frac{k_n}{4\,(1-\lambda_p)\,H}\,\bigl[\,q_s(\tau_b) - q_s(\tau_\beta)\,\bigr]. \label{eq:N}
+\end{align}
+Here $h$ is the flow depth, $H$ the bank height, $\tau_b$ the stress on the bed, $\tau_\beta = \tau_b/(1+\epsilon)$
+the stress on the banks, $\tau_c$ the banks' threshold, $q_s$ the bed-load discharge per unit width, $\lambda_p$
+the porosity, and $k_w$ and $k_n$ the widening and narrowing coefficients. Both terms depend on $b$ through the
+stress: a wider channel is shallower and has less stress on its bed and banks.
+
+\section{The balance}
+
+The equilibrium width $b_\mathrm{eq}$ is the width at which the two cancel,
+\begin{equation}
+  G(b_\mathrm{eq}) = 0 .
+  \label{eq:balance}
+\end{equation}
+For $b > b_\mathrm{eq}$ narrowing exceeds widening and $G < 0$; for $b < b_\mathrm{eq}$ widening exceeds narrowing
+and $G > 0$. The balance therefore attracts.
+
+\section{The relaxation}
+
+Between the width at the start of a step, $b_0$, and the balance, replace $G$ by the straight line through its
+two known points, $(b_0, G(b_0))$ and $(b_\mathrm{eq}, 0)$:
+\begin{equation}
+  G(b) \approx G(b_0)\,\frac{b_\mathrm{eq} - b}{b_\mathrm{eq} - b_0} .
+  \label{eq:line}
+\end{equation}
+Equation~\eqref{eq:law} then reads
+\begin{equation}
+  \frac{\mathrm{d}b}{\mathrm{d}t} = \frac{b_\mathrm{eq} - b}{\tau},
+  \qquad
+  \tau = \frac{b_\mathrm{eq} - b_0}{G(b_0)},
+  \label{eq:relax}
+\end{equation}
+and its exact solution after a time $\Delta t$ is
+\begin{equation}
+  \boxed{\; b = b_\mathrm{eq} + \left(b_0 - b_\mathrm{eq}\right)\exp\!\left(-\frac{\Delta t}{\tau}\right) \;}
+  \label{eq:solution}
+\end{equation}
+The time $\tau$ is the time that the channel would take to reach its balance at its present rate. Two things are
+exact by construction: the rate at the start of the step is the law's own, $G(b_0)$, and the destination is the
+law's own balance, $b_\mathrm{eq}$.
+
+\section{Time in place of the two rates}
+
+Define the stretched time
+\begin{equation}
+  \theta = \frac{\Delta t}{\tau} .
+\end{equation}
+Then Equation~\eqref{eq:solution} is
+\begin{equation}
+  \frac{b - b_\mathrm{eq}}{b_0 - b_\mathrm{eq}} = e^{-\theta} .
+  \label{eq:theta}
+\end{equation}
+The left-hand side is the fraction of the disequilibrium that remains. The two rates enter only through $\theta$.
+
+\begin{itemize}
+  \item \emph{Slow banks or a short step} ($\theta \to 0$): $b = b_0 + \Delta t\,G(b_0)$, the law as a rate.
+  \item \emph{Fast banks or a long step} ($\theta \to \infty$): $b = b_\mathrm{eq}$, the channel at its balance.
+  \item \emph{Both coefficients multiplied by the same factor}: $b_\mathrm{eq}$ does not move, and $\tau$ is
+        divided by that factor. As the rates grow without bound, $\theta$ runs to infinity and the width follows
+        the same curve to the same end. The rates set only how far along that curve one step goes.
+\end{itemize}
+
+\section{What it replaces}
+
+The solver has taken the width over a step by backward Euler, as the root of
+\begin{equation}
+  b - b_0 = \Delta t\,G(b) .
+  \label{eq:BE}
+\end{equation}
+Narrowing strengthens as the channel narrows, so $G$ is not monotonic, and over a long step
+Equation~\eqref{eq:BE} can have more than one root. The solver then jumps between them from one trial state to
+the next, and its Newton iteration fails. Equation~\eqref{eq:solution} has one value for any step, and that value
+lies between $b_0$ and $b_\mathrm{eq}$.
+
+\section{A test on one cell}
+
+Gravel river of the tests (discharge 100~m$^3$\,s$^{-1}$, slope 0.005, grain size 30~mm), tapered transport law,
+$k_n = 0.08$, banks widening in 0.07~yr, flow in bank at normal depth with the banks as high as the flow is deep.
+There $G$ changes sign once, at $b_\mathrm{eq} = 93.037$~m (the closure's threshold width is 103.687~m). The
+reference is Equation~\eqref{eq:law} integrated in 20,000 small steps.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$b_0$ [m] & $\Delta t$ [yr] & Reference [m] & Backward Euler [m] & Relaxation [m] \\
+\midrule
+ 30 &  0.01 &  45.715 &  42.986 &  48.637 \\
+ 30 &  0.10 &  82.236 &  69.219 &  91.142 \\
+ 30 &  1.00 &  93.036 &  88.206 &  93.037 \\
+ 60 &  0.10 &  85.374 &  79.171 &  88.158 \\
+150 &  0.10 & 148.098 & 148.034 & 148.184 \\
+150 &  1.00 & 120.918 &  97.877 & 134.237 \\
+150 & 10.00 &  93.037 &  93.537 &  95.269 \\
+250 &  1.00 & 248.386 & 248.360 & 248.419 \\
+250 & 10.00 & 230.939 & 94.429, 188.737, 221.725 & 234.885 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Over 10~yr from 250~m, backward Euler has three roots. The relaxation has one, and it is the nearest of the three
+methods to the reference in that row. Its error has a known direction: where the law slows as it nears the
+balance (widening from a narrow channel) the relaxation arrives early, and where the law speeds up (narrowing from
+a wide one) it arrives late. That error comes from the straight line of Equation~\eqref{eq:line}.
+
+\section{The exact form}
+
+With the flow held fixed, Equation~\eqref{eq:law} has one unknown and separates:
+\begin{equation}
+  T(b) = \int_{b_0}^{b} \frac{\mathrm{d}b'}{G(b')} ,
+  \label{eq:T}
+\end{equation}
+the time that the law itself takes to carry the width from $b_0$ to $b$. The width at the end of the step is the
+$b$ for which $T(b) = \Delta t$. This is the substitution of time for the two rates carried out exactly. It has
+one value for any step, and $T \to \infty$ as $b \to b_\mathrm{eq}$, so the balance is approached and never
+passed. It costs one numerical integral per cell. Equation~\eqref{eq:solution} is Equation~\eqref{eq:T} with $G$
+taken as one straight segment.
+
+\section{Open points}
+
+\begin{enumerate}
+  \item Inside the solver the flow can be over the banks, and $G$ can then change sign more than once. Proposed
+        rule: the channel relaxes towards the nearest balance in the direction in which it is already moving, and
+        towards its least width or the valley wall where there is none. Not yet tested.
+  \item The balance $b_\mathrm{eq}$ depends on the flow of the trial state, so it must be found at every trial
+        state of the iteration. This is one root per cell, as the solver's present width equation is.
+  \item None of this is in the solver yet. The test above is one cell at fixed flow
+        (script \path{width_relaxation.py} in \path{docs/analysis-gravel-threshold/}).
+\end{enumerate}
+
+\section{The same form elsewhere in the model}
+
+The exchange of sediment between channel and floodplain by lateral migration was recast the same way on the same
+day: the gap between the bank top and the water surface relaxes at the rate set by migration, and over a step the
+transfer follows an exponential that cannot exceed what closes the gap. That form is the one of Wickert et
+al.\ (2013, \emph{J.~Geophys.\ Res.\ Earth Surf.}, Equations 14, 23, and 25) for the reworking of a fluvial
+surface. In both places a rate that could grow without bound becomes a clock on a relaxation towards the state
+that the rate is driving at.
+
+\end{document}

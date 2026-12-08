@@ -1,0 +1,23 @@
+A tributary with no channel where it meets the trunk. Confluence of
+confluence_runs.py (two equal tributaries; sand: Xi 0.1; gravel: tapered law, Xi
+0.01; banks 0.07 yr; solver defaults). Before the run, the channels of tributary 1
+are taken away by hand over its last `ncells` cells (all 31 with ncells = 31):
+thalweg and floodplain put at their mean over the valley (bed material kept), the
+water surface kept, the cells marked as having no channel. Tributary 0 and the
+trunk keep theirs. Supply at each head: factor x the initial tributary load.
+Arguments: river; factor; ncells; step [yr]; years; wall budget [s].
+Printed at five times and the end: years; wall s; parts; solves not converged;
+channels erased and formed so far; how many cells of tributary 1 have no channel,
+and whether its last cell (at the junction) has one; budget error over the
+throughput; loads of the two tributary faces at the junction and of the trunk's
+first face [m3/s]; floodplain of the last cell of tributary 1 less that of
+tributary 0 [m]; bank height and width of the last cell of each tributary.
+Run: PYTHONPATH=../../src python channelless_tributary.py sand 1 31 5 1000 120
+river sand; factor 1; no channel in the last 3 cells of tributary 1; supply per head 0.290862 m3/s; step 5 yr
+start      0 yr |    0 s | parts 0 (0 steps) | not converged 0 | erased 0 formed 0 | tributary 1: 3 cells without a channel, junction cell has none | budget/throughput 0.0e+00 | junction loads 0.29086 + 0.1211 -> 0.58172 | floodplain, trib 1 less trib 0 at the junction -0.5921 m | bank 4.928, 0.000 m; width 1201.5, 1201.5 m
+at     200 yr |    2 s | parts 40 (40 steps) | not converged 0 | erased 0 formed 3 | tributary 1: 0 cells without a channel, junction cell has one | budget/throughput 3.2e-09 | junction loads 0.29054 + 0.29173 -> 0.58223 | floodplain, trib 1 less trib 0 at the junction -0.0038 m | bank 4.932, 4.905 m; width 1200.1, 1206.2 m
+at     400 yr |    3 s | parts 80 (80 steps) | not converged 0 | erased 0 formed 3 | tributary 1: 0 cells without a channel, junction cell has one | budget/throughput 1.7e-08 | junction loads 0.29074 + 0.2912 -> 0.58194 | floodplain, trib 1 less trib 0 at the junction +0.0003 m | bank 4.930, 4.922 m; width 1201.0, 1203.3 m
+at     600 yr |    4 s | parts 120 (120 steps) | not converged 0 | erased 0 formed 3 | tributary 1: 0 cells without a channel, junction cell has one | budget/throughput 1.2e-08 | junction loads 0.29082 + 0.29101 -> 0.58182 | floodplain, trib 1 less trib 0 at the junction +0.0001 m | bank 4.929, 4.925 m; width 1201.3, 1202.3 m
+at     800 yr |    5 s | parts 160 (160 steps) | not converged 0 | erased 0 formed 3 | tributary 1: 0 cells without a channel, junction cell has one | budget/throughput 9.4e-09 | junction loads 0.29085 + 0.29093 -> 0.58178 | floodplain, trib 1 less trib 0 at the junction +0.0000 m | bank 4.928, 4.927 m; width 1201.5, 1201.9 m
+at    1000 yr |    6 s | parts 200 (200 steps) | not converged 0 | erased 0 formed 3 | tributary 1: 0 cells without a channel, junction cell has one | budget/throughput 7.5e-09 | junction loads 0.29086 + 0.29089 -> 0.58175 | floodplain, trib 1 less trib 0 at the junction +0.0000 m | bank 4.928, 4.927 m; width 1201.5, 1201.7 m
+END   1000 yr |    6 s | parts 200 (200 steps) | not converged 0 | erased 0 formed 3 | tributary 1: 0 cells without a channel, junction cell has one | budget/throughput 7.5e-09 | junction loads 0.29086 + 0.29089 -> 0.58175 | floodplain, trib 1 less trib 0 at the junction +0.0000 m | bank 4.928, 4.927 m; width 1201.5, 1201.7 m

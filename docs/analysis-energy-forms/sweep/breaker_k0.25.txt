@@ -1,0 +1,1 @@
+head - | kappa 0.25 limiter none | step     w 1.00 psi 0.50 | faces law     a_u 0.50 | breaker      | parts per step [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] | not converged 0; alternation: width 0.1928, bank 0.1662, energy drop 0.1208 | 2 s

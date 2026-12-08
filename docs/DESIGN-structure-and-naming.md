@@ -36,11 +36,15 @@ src/fluvtree/
   network.py           RiverNetwork — topology; holds variables, does not own them.
                        Explicit constructors: from_segment_lists, from_arrays.
   valley.py            ValleyGeometry / RectangularValley — valley-storage B(x, z)
+  width.py             select_channel_width – channel width b from the closure's
+                       proposal, the valley width B, and any imposed width
   model.py             FluvTree
   scheduler.py         Scheduler (the machinery inside FluvTree.run)
   plot.py              matplotlib views — the ONLY matplotlib importer; consumes analysis
   solvers/
+    base.py            LongProfileSolver – what the long-profile solvers share
     diffusion.py       DiffusionSolver   — power-law nonlinear diffusion (volume-first)
+    finite_volume.py   FiniteVolumeSolver – the Exner balance in flux form, any closure
     advection.py       AdvectionSolver   — power-law nonlinear advection (n=1 rung built)
   closures/
     base.py            TransportClosure
@@ -94,6 +98,12 @@ tests/  docs/  pyproject.toml
    line. Promote precision into the identifier only when a sibling forces
    disambiguation (e.g. a future *linear* hillslope diffusion).
 
+**Amendment, 2026-11-26.** `FiniteVolumeSolver` is named for its method, not its
+math, by the author's decision: "computer science terms are good because they're
+clear and ... developer-facing". What sets it apart from `DiffusionSolver` is not
+the equation but that the flux law is kept explicit instead of substituted and
+expanded.
+
 ## Analysis, views, and inputs
 
 - **Analysis is separate from plotting.** `analysis/` derives quantities from a
@@ -123,7 +133,10 @@ tests/  docs/  pyproject.toml
 | package / alias | `fluvtree` / `ft` |
 | model | `FluvTree` |
 | structure | `RiverNetwork` |
-| solvers | `DiffusionSolver`, `AdvectionSolver` |
+| solvers | `DiffusionSolver`, `FiniteVolumeSolver`, `AdvectionSolver` |
+| long-profile solver base | `LongProfileSolver` |
+| width selection | `fluvtree.width` (`select_channel_width`) |
+| hydraulics (added 2026-11-26, branch `feature/backwater`) | `fluvtree.hydraulics` (`GraduallyVariedFlow`, `BackwaterWarning`) |
 | closure interface | `TransportClosure` |
 | transport closures | `GravelClosure`, `SandClosure` |
 | processes | `GravelBed`, `SandBed`, `StreamPower`, `FixedBed`, `Rule` |

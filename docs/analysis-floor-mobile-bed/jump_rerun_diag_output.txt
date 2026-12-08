@@ -1,0 +1,66 @@
+=== held-jump opt=none dx=1000: steps done 0/10, wall 0.7 s
+   exception class: ChannelFilledError
+   message: a held channel (width="fixed") has filled with bed material at node 5 (segment 0, its node 5), 0.00351 yr into the step: its banks are lower than 0.1 mm, and its load there is 0 m3/s. This is a known limit of the held-width channel with one grain size, not a fault of the solve: where the bed is below its threshold of motion, or more load arrives than the channel carries, the channel fills, the flow leaves it for the floodplain, and it carries still less; bed load does not leave with the water, and a held channel can neither widen nor move. The state on the network is that of the moment it filled. What changes it: a discharge, width or slope at which the bed moves along the whole river (Shields number above critical); a smaller supply; or the width on its law (width="dynamic").
+   least bank height: node 5, x - 5000 m = +0.0 m, bank 3.6906e-06 m, depth h 0.286616 m, thalweg change +0.997676 m
+=== held-jump opt=none dx=100: steps done 0/10, wall 28.1 s
+   exception class: RuntimeError
+   message: the evolving-channel solver does not converge at any length of step down to 1.13 s, and the flow is supercritical in 52 cells (first: 0). The energy equation is solved from downstream, for subcritical flow.
+   least bank height: node 50, x - 5000 m = +0.0 m, bank 0.0125361 m, depth h 0.232296 m, thalweg change +2.25336 m
+=== held-jump opt=none dx=10: steps done 0/10, wall 13.4 s
+   exception class: RuntimeError
+   message: the evolving-channel solver does not converge at any length of step down to 1.16 s, and the flow is supercritical in 503 cells (first: 0). The energy equation is solved from downstream, for subcritical flow.
+   least bank height: node 499, x - 5000 m = -10.0 m, bank 0.101367 m, depth h 0.275361 m, thalweg change +0.926754 m
+=== held-jump opt=both dx=1000: steps done 0/10, wall 2.1 s
+   exception class: ChannelFilledError
+   message: a held channel (width="fixed") has filled with bed material at node 5 (segment 0, its node 5), 0.00654 yr into the step: its banks are lower than 0.1 mm, and its load there is 0 m3/s. This is a known limit of the held-width channel with one grain size, not a fault of the solve: where the bed is below its threshold of motion, or more load arrives than the channel carries, the channel fills, the flow leaves it for the floodplain, and it carries still less; bed load does not leave with the water, and a held channel can neither widen nor move. The state on the network is that of the moment it filled. What changes it: a discharge, width or slope at which the bed moves along the whole river (Shields number above critical); a smaller supply; or the width on its law (width="dynamic").
+   least bank height: node 5, x - 5000 m = +0.0 m, bank 2.63455e-06 m, depth h 0.296271 m, thalweg change +0.997442 m
+=== held-jump opt=both dx=100: steps done 0/10, wall 49.8 s
+   exception class: ChannelFilledError
+   message: a held channel (width="fixed") has filled with bed material at node 51 (segment 0, its node 51), 0.0106 yr into the step: its banks are lower than 0.1 mm, and its load there is 0 m3/s. This is a known limit of the held-width channel with one grain size, not a fault of the solve: where the bed is below its threshold of motion, or more load arrives than the channel carries, the channel fills, the flow leaves it for the floodplain, and it carries still less; bed load does not leave with the water, and a held channel can neither widen nor move. The state on the network is that of the moment it filled. What changes it: a discharge, width or slope at which the bed moves along the whole river (Shields number above critical); a smaller supply; or the width on its law (width="dynamic").
+   least bank height: node 51, x - 5000 m = +100.0 m, bank 1.1437e-05 m, depth h 0.258437 m, thalweg change +0.987828 m
+=== held-jump opt=both dx=10: steps done 0/10, wall 120.0 s
+   exception class: TimeoutError
+   message: 120 s alarm
+   least bank height: node 0, x - 5000 m = -5000.0 m, bank 1 m, depth h 0.392243 m, thalweg change +0 m
+=== held-jump-deep opt=none dx=1000: steps done 0/10, wall 3.5 s
+   exception class: ChannelFilledError
+   message: a held channel (width="fixed") has filled with bed material at node 0 (segment 0, its node 0), 0.00687 yr into the step: its banks are lower than 0.1 mm, and its load there is 0 m3/s. This is a known limit of the held-width channel with one grain size, not a fault of the solve: where the bed is below its threshold of motion, or more load arrives than the channel carries, the channel fills, the flow leaves it for the floodplain, and it carries still less; bed load does not leave with the water, and a held channel can neither widen nor move. The state on the network is that of the moment it filled. What changes it: a discharge, width or slope at which the bed moves along the whole river (Shields number above critical); a smaller supply; or the width on its law (width="dynamic").
+   least bank height: node 0, x - 5000 m = -5000.0 m, bank 3.2775e-06 m, depth h 0.449428 m, thalweg change +20.2667 m
+   thalweg change at the 12 nodes around the break (x-5000 [m]: dz [m]):
+   -5000: +20.267  -4000: +18.832  -3000: +14.504  -2000: +22.519  -1000: +18.091  +0: +14.974  +1000: +17.449  +2000: +5.0885  +3000: +10.675  +4000: +6.1083
+   sign of successive differences: --+--+-+-
+=== held-jump-deep opt=none dx=100: steps done 0/10, wall 55.2 s
+   exception class: RuntimeError
+   message: the evolving-channel solver does not converge at any length of step down to 1.88 s, and the flow is supercritical in 25 cells (first: 3). The energy equation is solved from downstream, for subcritical flow.
+   least bank height: node 45, x - 5000 m = -500.0 m, bank 19.8703 m, depth h 0.269342 m, thalweg change +5.68912 m
+   thalweg change at the 12 nodes around the break (x-5000 [m]: dz [m]):
+   -600: +1.4911  -500: +5.6891  -400: +3.2502  -300: +2.3838  -200: +4.4038  -100: +3.7924  +0: +3.3693  +100: +1.1269  +200: +0.082926  +300: +0.047944  +400: +0.052719  +500: +0.053121
+   sign of successive differences: +--+-----++
+=== held-jump-deep opt=none dx=10: steps done 4/10, wall 120.0 s
+   exception class: TimeoutError
+   message: 120 s alarm
+   least bank height: node 995, x - 5000 m = +4950.0 m, bank 0.000111737 m, depth h 0.253637 m, thalweg change +25.1255 m
+   thalweg change at the 12 nodes around the break (x-5000 [m]: dz [m]):
+   -60: +56.687  -50: +56.751  -40: +56.817  -30: +56.882  -20: +56.947  -10: +57.013  +0: +57.078  +10: +56.989  +20: +56.9  +30: +56.811  +40: +56.722  +50: +56.634
+   sign of successive differences: ++++++-----
+=== held-jump-deep opt=both dx=1000: steps done 0/10, wall 19.7 s
+   exception class: ChannelFilledError
+   message: a held channel (width="fixed") has filled with bed material at node 8 (segment 0, its node 8), 0.295 yr into the step: its banks are lower than 0.1 mm, and its load there is 0 m3/s. This is a known limit of the held-width channel with one grain size, not a fault of the solve: where the bed is below its threshold of motion, or more load arrives than the channel carries, the channel fills, the flow leaves it for the floodplain, and it carries still less; bed load does not leave with the water, and a held channel can neither widen nor move. The state on the network is that of the moment it filled. What changes it: a discharge, width or slope at which the bed moves along the whole river (Shields number above critical); a smaller supply; or the width on its law (width="dynamic").
+   least bank height: node 8, x - 5000 m = +3000.0 m, bank 1.91813e-05 m, depth h 0.293759 m, thalweg change +16.2627 m
+   thalweg change at the 12 nodes around the break (x-5000 [m]: dz [m]):
+   -5000: +19.803  -4000: +19.988  -3000: +20.242  -2000: +21.099  -1000: +23  +0: +26.577  +1000: +18.497  +2000: +23.33  +3000: +16.263  +4000: +15.099
+   sign of successive differences: +++++-+--
+=== held-jump-deep opt=both dx=100: steps done 0/10, wall 66.3 s
+   exception class: ChannelFilledError
+   message: a held channel (width="fixed") has filled with bed material at node 33 (segment 0, its node 33), 0.00296 yr into the step: its banks are lower than 0.1 mm, and its load there is 0 m3/s. This is a known limit of the held-width channel with one grain size, not a fault of the solve: where the bed is below its threshold of motion, or more load arrives than the channel carries, the channel fills, the flow leaves it for the floodplain, and it carries still less; bed load does not leave with the water, and a held channel can neither widen nor move. The state on the network is that of the moment it filled. What changes it: a discharge, width or slope at which the bed moves along the whole river (Shields number above critical); a smaller supply; or the width on its law (width="dynamic").
+   least bank height: node 33, x - 5000 m = -1700.0 m, bank 2.16942e-06 m, depth h 2.28874 m, thalweg change +17.0994 m
+   thalweg change at the 12 nodes around the break (x-5000 [m]: dz [m]):
+   -600: +7.7072  -500: +14.683  -400: +16.741  -300: +18.089  -200: +19.236  -100: +19.19  +0: +18.349  +100: +16.18  +200: +11.116  +300: +6.0079  +400: +14.486  +500: +8.584
+   sign of successive differences: ++++-----+-
+=== held-jump-deep opt=both dx=10: steps done 0/10, wall 120.0 s
+   exception class: TimeoutError
+   message: 120 s alarm
+   least bank height: node 0, x - 5000 m = -5000.0 m, bank 30 m, depth h 0.392243 m, thalweg change +0 m
+   thalweg change at the 12 nodes around the break (x-5000 [m]: dz [m]):
+   -60: +0  -50: +0  -40: +0  -30: +0  -20: +0  -10: +0  +0: +0  +10: +0  +20: +0  +30: +0  +40: +0  +50: +0
+   sign of successive differences: -----------

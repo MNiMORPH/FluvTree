@@ -1,0 +1,14 @@
+trout_graded_beds: Q 103.31+6.13=109.44 m3/s; S 0.00053 0.00251 trunk 0.00063 (graded); junction beds; N 5 M 5; start: arriving 2.4149e-03, trunk top capacity 2.4063e-03 m3/s (ratio 1.00); h trib ends 1.87 0.41, trunk top 1.59 m; b 47.3 16.5 60.7 m
+t    1 yr: ok; wall 31.6 s; parts 11; births 0 erased 0; max |dz_t|/dt 68.27 cm/yr (sign -1) at node 6; total change max 0.683 m; H min 0.002 m
+t    2 yr: ok; wall 1.4 s; parts 3; births 0 erased 0; max |dz_t|/dt 38.00 cm/yr (sign -1) at node 7; total change max 1.046 m; H min 0.005 m
+t    3 yr: ok; wall 1.9 s; parts 1; births 0 erased 1; max |dz_t|/dt 43.33 cm/yr (sign +1) at node 5; total change max 1.434 m; H min 0.000 m
+t    4 yr: ok; wall 67.3 s; parts 9; births 1 erased 0; max |dz_t|/dt 194.34 cm/yr (sign +1) at node 6; total change max 1.287 m; H min 0.003 m
+t    5 yr: ok; wall 3.7 s; parts 3; births 0 erased 2; max |dz_t|/dt 48.42 cm/yr (sign +1) at node 7; total change max 1.510 m; H min 0.000 m
+t    6 yr: ok; wall 186.3 s; parts 17; births 1 erased 0; max |dz_t|/dt 66.30 cm/yr (sign +1) at node 7; total change max 1.024 m; H min 0.000 m
+t    7 yr: ok; wall 2.4 s; parts 3; births 0 erased 0; max |dz_t|/dt 109.12 cm/yr (sign +1) at node 0; total change max 1.385 m; H min 0.000 m
+t    8 yr: ok; wall 0.7 s; parts 1; births 0 erased 0; max |dz_t|/dt 66.16 cm/yr (sign +1) at node 1; total change max 1.861 m; H min 0.000 m
+t    9 yr: ok; wall 37.2 s; parts 5; births 1 erased 0; max |dz_t|/dt 49.00 cm/yr (sign +1) at node 3; total change max 2.102 m; H min 0.000 m
+t   10 yr: ok; wall 7.7 s; parts 4; births 0 erased 1; max |dz_t|/dt 33.60 cm/yr (sign +1) at node 4; total change max 2.231 m; H min 0.000 m
+t   20 yr: ok; wall 202.6 s; parts 24; births 9 erased 10; max |dz_t|/dt 31.12 cm/yr (sign -1) at node 0; total change max 2.768 m; H min 0.000 m
+t   30 yr: FAILED StepStalledError: the step of 10 yr has been taken in 100 parts (max_parts) and is not done: it has come 8.983 yr (0.898 of it), the part in use is 0.0069 yr long, and 107 solves failed on the way. The state on the net; wall 832.1 s; parts 100; births 8 erased 6; max |dz_t|/dt 32.49 cm/yr (sign +1) at node 0; total change max 2.984 m; H min 0.001 m
+DONE

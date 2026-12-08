@@ -1,0 +1,22 @@
+cat 18 dynamic: 36 nodes, dx 100.4 m, Q 4.18-5.93 m3/s, S 0.00238, B 200-200 m; tau_c 8.0 Xi 0.00404 k_w 3.1491e-07 k_n 0.001; start b 10.6-15.1 m, h 0.43-0.43 m, head supply 2.8788e-04 m3/s
+step 1 (1 yr, t 1 yr): ok; wall 0.2 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.163 m (sign -1) at node 18/36; max |db| 0.36 m; H 0.457-0.584 m; b 10.6-15.0 m; warnings -
+step 2 (1 yr, t 2 yr): ok; wall 0.2 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.050 m (sign -1) at node 18/36; max |db| 0.27 m; H 0.470-0.624 m; b 10.6-15.0 m; warnings -
+step 3 (1 yr, t 3 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.026 m (sign -1) at node 18/36; max |db| 0.21 m; H 0.474-0.639 m; b 10.6-14.8 m; warnings -
+step 4 (1 yr, t 4 yr): ok; wall 0.2 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.018 m (sign -1) at node 18/36; max |db| 0.17 m; H 0.468-0.645 m; b 10.6-14.7 m; warnings -
+step 5 (1 yr, t 5 yr): ok; wall 0.2 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.015 m (sign -1) at node 18/36; max |db| 0.16 m; H 0.463-0.648 m; b 10.6-14.6 m; warnings -
+step 6 (1 yr, t 6 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.014 m (sign -1) at node 18/36; max |db| 0.14 m; H 0.461-0.649 m; b 10.7-14.4 m; warnings -
+step 7 (1 yr, t 7 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.013 m (sign -1) at node 18/36; max |db| 0.12 m; H 0.461-0.649 m; b 10.7-14.3 m; warnings -
+step 8 (1 yr, t 8 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.012 m (sign -1) at node 18/36; max |db| 0.10 m; H 0.461-0.649 m; b 10.7-14.2 m; warnings -
+step 9 (1 yr, t 9 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.011 m (sign -1) at node 18/36; max |db| 0.09 m; H 0.462-0.649 m; b 10.7-14.2 m; warnings -
+step 10 (1 yr, t 10 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.011 m (sign -1) at node 18/36; max |db| 0.08 m; H 0.463-0.647 m; b 10.7-14.1 m; warnings -
+step 11 (10 yr, t 20 yr): ok; wall 0.5 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.089 m (sign -1) at node 18/36; max |db| 0.53 m; H 0.474-0.628 m; b 10.7-13.6 m; warnings -
+step 12 (10 yr, t 30 yr): ok; wall 0.2 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.068 m (sign -1) at node 18/36; max |db| 0.32 m; H 0.483-0.606 m; b 10.7-13.3 m; warnings -
+step 13 (10 yr, t 40 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.061 m (sign -1) at node 15/36; max |db| 0.30 m; H 0.480-0.592 m; b 10.7-13.0 m; warnings -
+step 14 (10 yr, t 50 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.057 m (sign -1) at node 12/36; max |db| 0.25 m; H 0.469-0.582 m; b 10.7-12.7 m; warnings -
+step 15 (10 yr, t 60 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.054 m (sign -1) at node 8/36; max |db| 0.22 m; H 0.462-0.580 m; b 10.7-12.5 m; warnings -
+step 16 (10 yr, t 70 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.053 m (sign -1) at node 2/36; max |db| 0.20 m; H 0.457-0.579 m; b 10.7-12.4 m; warnings -
+step 17 (10 yr, t 80 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.051 m (sign -1) at node 1/36; max |db| 0.18 m; H 0.453-0.579 m; b 10.7-12.3 m; warnings -
+step 18 (10 yr, t 90 yr): ok; wall 0.0 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.049 m (sign -1) at node 1/36; max |db| 0.17 m; H 0.450-0.579 m; b 10.7-12.2 m; warnings -
+step 19 (10 yr, t 100 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.047 m (sign -1) at node 1/36; max |db| 0.15 m; H 0.448-0.580 m; b 10.7-12.1 m; warnings -
+step 20 (10 yr, t 110 yr): ok; wall 0.1 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.045 m (sign -1) at node 1/36; max |db| 0.14 m; H 0.446-0.581 m; b 10.7-12.1 m; warnings -
+DONE

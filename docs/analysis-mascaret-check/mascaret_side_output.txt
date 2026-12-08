@@ -1,0 +1,71 @@
+MASCARET's side of the check: the same fixed bed, steady kernel (SARAP), through
+TelApy.  Reads case_<name>_m<m>.json (ours.py), writes MASCARET's files into
+work_<name>/ (two cross-sections, at the head and at base level, between which
+MASCARET interpolates; sections every `DX` m), runs it, and prints the two water
+surfaces at FluvTree's cell centers.
+
+Section: rectangular channel of width b in the middle of a flat floodplain of
+total width B - b, vertical valley walls.  Strickler coefficient 1 / n in channel
+and floodplain.  MASCARET composes channel and floodplain by the Debord formula
+(compositionLits = 1), FluvTree by the divided-channel method; in bank the two are
+the same resistance law.  Columns: x [km]; water level, MASCARET [m]; FluvTree
+minus MASCARET [mm] on cells of 2 km, 1 km and 500 m.
+Run: conda run -n mascaret python mascaret_side.py
+
+== normal_flow: level at base level 0.0000 m; MASCARET 2021 sections every 100 m
+     x      MASCARET   2 km    1 km   500 m  | floodplain's share of the water: MASCARET, FluvTree (2 km)
+      0     30.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     20     27.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     40     24.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     60     21.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     80     18.2967     3.3     3.3     3.3  | 0.0000 0.0000
+    100     15.2967     3.3     3.3     3.3  | 0.0000 0.0000
+    120     12.2967     3.3     3.3     3.3  | 0.0000 0.0000
+    140      9.2967     3.3     3.3     3.3  | 0.0000 0.0000
+    160      6.2969     3.1     3.1     3.1  | 0.0000 0.0000
+    180      3.2975     2.5     2.5     2.5  | 0.0000 0.0000
+    200      0.2996     0.4     0.4     0.4  | 0.0000 0.0000
+    192      1.4984     1.6     1.6     1.6  | 0.0000 0.0000
+    196      0.8989     1.1     1.1     1.1  | 0.0000 0.0000
+    198      0.5993     0.7     0.7     0.7  | 0.0000 0.0000
+    200      0.2996     0.4     0.4     0.4  | 0.0000 0.0000
+largest |difference| [mm]: 2000 m cells 3.3, 1000 m cells 3.3, 500 m cells 3.3
+
+== drawdown: level at base level -1.5000 m; MASCARET 2021 sections every 100 m
+     x      MASCARET   2 km    1 km   500 m  | floodplain's share of the water: MASCARET, FluvTree (2 km)
+      0     30.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     20     27.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     40     24.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     60     21.2966     3.3     3.3     3.3  | 0.0000 0.0000
+     80     18.2966     3.4     3.4     3.4  | 0.0000 0.0000
+    100     15.2964     3.6     3.6     3.6  | 0.0000 0.0000
+    120     12.2955     4.3     4.3     4.3  | 0.0000 0.0000
+    140      9.2926     6.0     6.1     6.1  | 0.0000 0.0000
+    160      6.2820     7.0     7.6     7.7  | 0.0000 0.0000
+    180      3.2089     1.5     5.4     6.6  | 0.0000 0.0000
+    200     -0.6960   -33.6   -10.0    -1.2  | 0.0000 0.0000
+    192      1.1692   -12.8    -0.1     3.9  | 0.0000 0.0000
+    196      0.3540   -23.4    -4.3     1.9  | 0.0000 0.0000
+    198     -0.1230   -29.9    -7.3     0.5  | 0.0000 0.0000
+    200     -0.6960   -33.6   -10.0    -1.2  | 0.0000 0.0000
+largest |difference| [mm]: 2000 m cells 33.6, 1000 m cells 10.0, 500 m cells 7.8
+
+== backwater_overbank: level at base level 3.0000 m; MASCARET 2021 sections every 100 m
+     x      MASCARET   2 km    1 km   500 m  | floodplain's share of the water: MASCARET, FluvTree (2 km)
+      0     30.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     20     27.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     40     24.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     60     21.2967     3.3     3.3     3.3  | 0.0000 0.0000
+     80     18.2968     3.2     3.2     3.2  | 0.0000 0.0000
+    100     15.2972     2.9     2.9     2.9  | 0.0000 0.0000
+    120     12.2985     1.9     1.9     1.8  | 0.0000 0.0000
+    140      9.3032    -0.0    -0.1    -0.1  | 0.0000 0.0000
+    160      6.3268     2.7     2.1     1.9  | 0.0010 0.0014
+    180      3.7309   -27.0   -25.6   -25.3  | 0.1025 0.0902
+    200      3.0118    -0.8    -0.7    -0.6  | 0.5988 0.5651
+    192      3.1097    -8.9    -7.8    -7.5  | 0.4488 0.4124
+    196      3.0471    -3.4    -3.0    -2.9  | 0.5362 0.4998
+    198      3.0271    -1.9    -1.6    -1.5  | 0.5699 0.5349
+    200      3.0118    -0.8    -0.7    -0.6  | 0.5988 0.5651
+largest |difference| [mm]: 2000 m cells 28.6, 1000 m cells 26.3, 500 m cells 25.8
+

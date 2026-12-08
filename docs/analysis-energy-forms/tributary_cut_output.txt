@@ -1,0 +1,60 @@
+centered section plain, 3 cells stripped, 1000 yr: formed 3, erased 0; without a channel at the end: []
+    10 yr: +2 -0 (parts 1); 15 yr: +1 -0 (parts 1) 
+    junction cells of the twins: floodplain 21.1513 21.1513 m, width 1201.51 1201.74 m
+step centers plain, 3 cells stripped, 1000 yr: formed 4, erased 2; without a channel at the end: [59]
+    10 yr: +2 -0 (parts 1); 15 yr: +1 -1 (parts 1); 60 yr: +1 -1 (parts 1) 
+    junction cells of the twins: floodplain 21.0868 21.0866 m, width 1200.06 1197.53 m
+step kappa -1 upwind2 plain, 3 cells stripped, 1000 yr: formed 3, erased 2; without a channel at the end: [59, 60]
+    5 yr: +3 -2 (parts 2) 
+    cell 59 erased: filled; bank 0.000 m (was 1.890), width 0.0 m (was 153.5) of valley 10000, depth 1.119 m; neighbors' banks 5.598, 0.000 m
+    cell 60 erased: too narrow; bank 0.000 m (was 1.814), width 0.0 m (was 1103.7) of valley 10000, depth 1.103 m; neighbors' banks 0.000, 3.112 m
+    junction cells of the twins: floodplain 21.0202 21.0200 m, width 1197.22 1194.56 m
+step kappa 0 upwind2 plain, 3 cells stripped, 1000 yr: formed 4, erased 3; without a channel at the end: [55, 60]
+    5 yr: +0 -2 (parts 1); 10 yr: +3 -1 (parts 1); 15 yr: +1 -0 (parts 1) 
+    cell 55 erased: filled; bank 0.000 m (was 4.928), width 0.0 m (was 1201.5) of valley 10000, depth 1.193 m; neighbors' banks 4.849, 0.000 m
+    cell 56 erased: too narrow; bank 0.000 m (was 4.928), width 0.0 m (was 1201.5) of valley 10000, depth 1.181 m; neighbors' banks 0.000, 5.825 m
+    cell 60 erased: filled; bank 0.000 m (was 1.811), width 0.0 m (was 1179.0) of valley 10000, depth 1.098 m; neighbors' banks 3.385, 3.033 m
+    junction cells of the twins: floodplain 21.0300 21.0297 m, width 1197.83 1195.12 m
+centered section plain, 31 cells stripped, 200 yr: formed 42, erased 15; without a channel at the end: [38, 39, 43, 61]
+    10 yr: +4 -1 (parts 1); 15 yr: +4 -1 (parts 1); 20 yr: +4 -1 (parts 1); 25 yr: +3 -1 (parts 1); 30 yr: +5 -1 (parts 1); 35 yr: +1 -1 (parts 1); 40 yr: +3 -0 (parts 2); 45 yr: +2 -2 (parts 1); 50 yr: +1 -1 (parts 2); 60 yr: +1 -0 (parts 1); 65 yr: +1 -1 (parts 1); 70 yr: +2 -1 (parts 1); 75 yr: +1 -1 (parts 1); 85 yr: +2 -0 (parts 2) ...
+    cell 61 erased: filled; bank 0.000 m (was 1.873), width 0.0 m (was 361.2) of valley 10000, depth 1.184 m; neighbors' banks 2.692, 4.960 m
+    cell 47 erased: filled; bank 0.000 m (was 3.437), width 0.0 m (was 38.1) of valley 10000, depth 1.343 m; neighbors' banks 0.000, 0.000 m
+    cell 51 erased: filled; bank 0.000 m (was 2.539), width 0.0 m (was 114.9) of valley 10000, depth 1.189 m; neighbors' banks 0.000, 3.440 m
+    cell 50 erased: filled; bank 0.000 m (was 1.898), width 0.0 m (was 50.0) of valley 10000, depth 1.171 m; neighbors' banks 3.103, 0.000 m
+    cell 44 erased: too narrow; bank 0.001 m (was 2.538), width 0.0 m (was 130.5) of valley 10000, depth 1.186 m; neighbors' banks 0.000, 3.153 m
+    cell 43 erased: too narrow; bank 0.000 m (was 1.880), width 0.0 m (was 277.7) of valley 10000, depth 1.146 m; neighbors' banks 0.000, 0.000 m
+    cell 40 erased: too narrow; bank 0.001 m (was 1.411), width 0.0 m (was 243.8) of valley 10000, depth 1.103 m; neighbors' banks 0.000, 0.000 m
+    cell 43 erased: filled; bank 0.000 m (was 1.808), width 0.0 m (was 1178.3) of valley 10000, depth 1.130 m; neighbors' banks 2.180, 2.803 m
+    junction cells of the twins: floodplain 20.9127 19.8862 m, width 1227.44 0.00 m
+step kappa -1 upwind2 plain, 31 cells stripped, 200 yr: formed 39, erased 26; without a channel at the end: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 45, 52, 55, 57, 61]
+    10 yr: +5 -4 (parts 1); 15 yr: +3 -2 (parts 1); 20 yr: +4 -1 (parts 1); 25 yr: +4 -2 (parts 1); 30 yr: +4 -1 (parts 1); 35 yr: +3 -2 (parts 1); 40 yr: +5 -4 (parts 1); 45 yr: +3 -3 (parts 1); 50 yr: +4 -4 (parts 1); 55 yr: +2 -2 (parts 1); 60 yr: +2 -1 (parts 1) 
+    cell 51 erased: filled; bank 0.000 m (was 3.442), width 0.0 m (was 11.9) of valley 10000, depth 1.352 m; neighbors' banks 0.000, 0.000 m
+    cell 58 erased: filled; bank 0.000 m (was 2.502), width 0.0 m (was 434.8) of valley 10000, depth 1.191 m; neighbors' banks 0.000, 0.000 m
+    cell 59 erased: filled; bank 0.000 m (was 2.417), width 0.0 m (was 1120.9) of valley 10000, depth 1.165 m; neighbors' banks 0.000, 5.874 m
+    cell 61 erased: too narrow; bank 0.001 m (was 1.405), width 0.0 m (was 367.3) of valley 10000, depth 1.134 m; neighbors' banks 5.874, 5.831 m
+    cell 48 erased: filled; bank 0.000 m (was 3.441), width 0.0 m (was 19.4) of valley 10000, depth 1.355 m; neighbors' banks 0.000, 0.000 m
+    cell 57 erased: too narrow; bank 0.000 m (was 2.449), width 0.0 m (was 871.0) of valley 10000, depth 1.193 m; neighbors' banks 6.269, 0.000 m
+    cell 55 erased: too narrow; bank 0.000 m (was 2.441), width 0.0 m (was 927.7) of valley 10000, depth 1.170 m; neighbors' banks 6.189, 6.773 m
+    cell 52 erased: too narrow; bank 0.000 m (was 2.466), width 0.0 m (was 720.7) of valley 10000, depth 1.162 m; neighbors' banks 5.642, 4.733 m
+    junction cells of the twins: floodplain 20.5561 19.5852 m, width 1274.92 0.00 m
+step kappa 0 upwind2 plain, 31 cells stripped, 200 yr: formed 27, erased 13; without a channel at the end: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 47, 50, 53, 57, 59, 61]
+    10 yr: +5 -3 (parts 1); 15 yr: +3 -1 (parts 1); 20 yr: +3 -1 (parts 1); 25 yr: +3 -1 (parts 1); 30 yr: +4 -2 (parts 1); 35 yr: +1 -1 (parts 1); 40 yr: +3 -0 (parts 1); 45 yr: +1 -1 (parts 1); 50 yr: +3 -2 (parts 1); 70 yr: +1 -1 (parts 1) 
+    cell 51 erased: filled; bank 0.000 m (was 3.442), width 0.0 m (was 12.7) of valley 10000, depth 1.344 m; neighbors' banks 0.000, 0.000 m
+    cell 59 erased: filled; bank 0.000 m (was 2.417), width 0.0 m (was 1120.8) of valley 10000, depth 1.146 m; neighbors' banks 6.210, 4.886 m
+    cell 61 erased: too narrow; bank 0.000 m (was 1.405), width 0.0 m (was 367.2) of valley 10000, depth 1.135 m; neighbors' banks 4.886, 5.747 m
+    cell 57 erased: filled; bank 0.000 m (was 1.878), width 0.0 m (was 316.8) of valley 10000, depth 1.151 m; neighbors' banks 5.723, 6.729 m
+    cell 53 erased: filled; bank 0.000 m (was 2.444), width 0.0 m (was 870.5) of valley 10000, depth 1.166 m; neighbors' banks 6.034, 4.202 m
+    cell 50 erased: too narrow; bank 0.000 m (was 2.468), width 0.0 m (was 720.9) of valley 10000, depth 1.162 m; neighbors' banks 5.551, 4.721 m
+    cell 45 erased: filled; bank 0.000 m (was 2.552), width 0.0 m (was 10.3) of valley 10000, depth 1.184 m; neighbors' banks 0.000, 5.577 m
+    cell 47 erased: filled; bank 0.000 m (was 2.461), width 0.0 m (was 767.8) of valley 10000, depth 1.155 m; neighbors' banks 5.577, 4.663 m
+    junction cells of the twins: floodplain 20.5341 19.5633 m, width 1316.64 0.00 m
+centered centers plain, 3 cells stripped, 1000 yr: formed 4, erased 1; without a channel at the end: []
+    5 yr: +4 -1 (parts 8) 
+    cell 60 erased: filled; bank 0.000 m (was 1.897), width 0.0 m (was 57.0) of valley 10000, depth 1.174 m; neighbors' banks 0.000, 2.215 m
+    junction cells of the twins: floodplain 21.1483 21.1535 m, width 1201.29 1201.89 m
+blend centers plain, 3 cells stripped, 1000 yr: formed 4, erased 3; without a channel at the end: [58, 59]
+    5 yr: +0 -1 (parts 1); 10 yr: +2 -0 (parts 1); 15 yr: +1 -1 (parts 1); 25 yr: +1 -1 (parts 1) 
+    cell 58 erased: filled; bank 0.000 m (was 4.928), width 0.0 m (was 1201.5) of valley 10000, depth 1.174 m; neighbors' banks 4.961, 0.000 m
+    cell 59 erased: too narrow; bank 0.001 m (was 1.408), width 0.0 m (was 320.4) of valley 10000, depth 1.105 m; neighbors' banks 0.000, 4.535 m
+    cell 58 erased: filled; bank 0.000 m (was 1.065), width 0.0 m (was 173.4) of valley 10000, depth 1.063 m; neighbors' banks 5.894, 0.000 m
+    junction cells of the twins: floodplain 21.0252 21.0242 m, width 1198.92 1193.28 m

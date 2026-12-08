@@ -1,0 +1,19 @@
+flow solve: 0.0 s; keys ['energy_head', 'floored', 'friction_slope', 'froude', 'h', 'overbank', 'supercritical', 'velocity', 'water_surface']
+h [1.1336 1.1334 1.1332 1.1328 1.1324 0.4274 0.4274 0.427  0.421  0.4371
+ 1.0389 1.0389 1.0389 1.0389 1.0389]
+froude [0.3227 0.3228 0.3229 0.323  0.3232 0.4507 0.4508 0.4514 0.4611 1.1194
+ 0.3323 0.7815 0.7815 0.3323 0.3323]
+friction_slope [0.0009 0.0009 0.0009 0.0009 0.0009 0.0024 0.0024 0.0024 0.0025 0.002
+ 0.001  0.001  0.001  0.001  0.001 ]
+supercritical [0. 0. 0. 0. 0. 0. 0. 0. 0. 1. 0. 0. 0. 0. 0.]
+start h [1.134 1.133 1.133 1.133 1.132 0.427 0.427 0.427 0.421 0.437 1.039 1.039
+ 1.039 1.039 1.039]
+thalweg [0.83  0.742 0.654 0.566 0.478 2.212 1.974 1.736 1.498 1.26  0.481 0.385
+ 0.289 0.192 0.096]
+floodplain [1.964 1.876 1.788 1.7   1.612 2.639 2.401 2.163 1.925 1.687 1.52  1.424
+ 1.327 1.231 1.135]
+node 8: Q 5.93 b 15.0 B 500 H 0.427 h 0.421 over-bank 0.000 m; Fr channel-only Q/(b h)/sqrt(g h) 0.46; Fr as returned 0.46; floodplain area 0.00 m2
+node 9: Q 5.93 b 15.0 B 500 H 0.427 h 0.437 over-bank 0.010 m; Fr channel-only Q/(b h)/sqrt(g h) 0.44; Fr as returned 1.12; floodplain area 4.70 m2
+node 10: Q 99.56 b 90.4 B 500 H 1.039 h 1.039 over-bank 0.000 m; Fr channel-only Q/(b h)/sqrt(g h) 0.33; Fr as returned 0.33; floodplain area 0.00 m2
+node 11: Q 99.56 b 90.4 B 500 H 1.039 h 1.039 over-bank 0.000 m; Fr channel-only Q/(b h)/sqrt(g h) 0.33; Fr as returned 0.78; floodplain area 0.00 m2
+node 14: Q 99.56 b 90.4 B 500 H 1.039 h 1.039 over-bank 0.000 m; Fr channel-only Q/(b h)/sqrt(g h) 0.33; Fr as returned 0.33; floodplain area 0.00 m2

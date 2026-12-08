@@ -1,0 +1,57 @@
+
+Item 3: where the two tributaries are identical and the trunk has their
+combined width and discharge (the confluence harness's validation, 1:1:
+100 m3/s in 100 m each, trunk 200 m3/s in 200 m; depth for radius, in bank),
+the level rule must be the energy rule (one unit discharge everywhere), and
+the network the single reach of the same bed (validate.py's case).
+
+Per combination of validate.py, both option sets, nodes 1,000 / 100 / 10 m:
+largest |h(level) - h(energy)| over all nodes [m] from start A (normal
+depth), whether each converged; largest |h(level) - h(single reach)| [m];
+and at the solution of the energy rule, the largest |residual| of the level
+rule's rows [m] (the two rows evaluated at the same depths).
+
+Run: PYTHONPATH=src:tests python docs/analysis-junction-level/reduce.py
+
+Provenance: worktree HEAD 5a61a83, src modified, evolving_channel.py sha1 582ec809b7a6
+sub+sub>sub_1:1  floor+fit dx  1000: |level - energy| 0.00e+00  |level - single| 1.33e-15  level rows at the energy solution 7.11e-15  converged level True energy True single True
+sub+sub>sub_1:1  floor+fit dx   100: |level - energy| 0.00e+00  |level - single| 1.28e-14  level rows at the energy solution 1.07e-14  converged level True energy True single True
+sub+sub>sub_1:1  floor+fit dx    10: |level - energy| 0.00e+00  |level - single| 1.27e-13  level rows at the energy solution 9.95e-14  converged level True energy True single True
+sub+sub>sub_1:1  defaults  dx  1000: |level - energy| 0.00e+00  |level - single| 1.33e-15  level rows at the energy solution 7.11e-15  converged level True energy True single True
+sub+sub>sub_1:1  defaults  dx   100: |level - energy| 0.00e+00  |level - single| 1.28e-14  level rows at the energy solution 1.07e-14  converged level True energy True single True
+sub+sub>sub_1:1  defaults  dx    10: |level - energy| 0.00e+00  |level - single| 1.27e-13  level rows at the energy solution 9.95e-14  converged level True energy True single True
+sup+sup>sup_1:1  floor+fit dx  1000: |level - energy| 0.00e+00  |level - single| 3.33e-16  level rows at the energy solution 2.84e-14  converged level True energy True single True
+sup+sup>sup_1:1  floor+fit dx   100: |level - energy| 0.00e+00  |level - single| 3.22e-15  level rows at the energy solution 5.68e-14  converged level True energy True single True
+sup+sup>sup_1:1  floor+fit dx    10: |level - energy| 0.00e+00  |level - single| 3.23e-14  level rows at the energy solution 5.68e-14  converged level True energy True single True
+sup+sup>sup_1:1  defaults  dx  1000: |level - energy| 0.00e+00  |level - single| 3.33e-16  level rows at the energy solution 5.68e-14  converged level True energy True single True
+sup+sup>sup_1:1  defaults  dx   100: |level - energy| 0.00e+00  |level - single| 3.22e-15  level rows at the energy solution 5.68e-14  converged level True energy True single True
+sup+sup>sup_1:1  defaults  dx    10: |level - energy| 0.00e+00  |level - single| 3.23e-14  level rows at the energy solution 1.14e-13  converged level True energy True single True
+sub+sub>sup_1:1  floor+fit dx  1000: |level - energy| 0.00e+00  |level - single| 2.78e-16  level rows at the energy solution 2.84e-14  converged level True energy True single True
+sub+sub>sup_1:1  floor+fit dx   100: |level - energy| 0.00e+00  |level - single| 6.16e-14  level rows at the energy solution 8.53e-14  converged level True energy True single True
+sub+sub>sup_1:1  floor+fit dx    10: |level - energy| 0.00e+00  |level - single| 2.40e-13  level rows at the energy solution 4.71e-10  converged level True energy True single True
+sub+sub>sup_1:1  defaults  dx  1000: |level - energy| 0.00e+00  |level - single| 1.12e-14  level rows at the energy solution 2.84e-14  converged level True energy True single True
+sub+sub>sup_1:1  defaults  dx   100: |level - energy| 0.00e+00  |level - single| 2.65e-07  level rows at the energy solution 1.21e-11  converged level True energy True single True
+sub+sub>sup_1:1  defaults  dx    10: |level - energy| 0.00e+00  |level - single| 5.10e-13  level rows at the energy solution 1.94e-02  converged level False energy False single False
+sup+sup>sub_1:1  floor+fit dx  1000: |level - energy| 0.00e+00  |level - single| 3.33e-16  level rows at the energy solution 1.42e-14  converged level True energy True single True
+sup+sup>sub_1:1  floor+fit dx   100: |level - energy| 0.00e+00  |level - single| 1.64e-14  level rows at the energy solution 4.87e-13  converged level True energy True single True
+sup+sup>sub_1:1  floor+fit dx    10: |level - energy| 0.00e+00  |level - single| 5.18e-11  level rows at the energy solution 4.90e-10  converged level True energy True single True
+sup+sup>sub_1:1  defaults  dx  1000: |level - energy| 0.00e+00  |level - single| 6.33e-15  level rows at the energy solution 4.45e-12  converged level True energy True single True
+sup+sup>sub_1:1  defaults  dx   100: |level - energy| 0.00e+00  |level - single| 8.42e-14  level rows at the energy solution 1.63e-11  converged level True energy True single True
+sup+sup>sub_1:1  defaults  dx    10: |level - energy| 0.00e+00  |level - single| 2.55e-13  level rows at the energy solution 1.94e-02  converged level False energy False single False
+ms+ms>sm_1:1     floor+fit dx  1000: |level - energy| 0.00e+00  |level - single| 2.78e-16  level rows at the energy solution 2.84e-14  converged level True energy True single True
+ms+ms>sm_1:1     floor+fit dx   100: |level - energy| 0.00e+00  |level - single| 3.87e-14  level rows at the energy solution 5.68e-14  converged level True energy True single True
+ms+ms>sm_1:1     floor+fit dx    10: |level - energy| 0.00e+00  |level - single| 1.16e-11  level rows at the energy solution 4.66e-10  converged level True energy True single True
+ms+ms>sm_1:1     defaults  dx  1000: |level - energy| 0.00e+00  |level - single| 9.66e-15  level rows at the energy solution 2.77e-10  converged level True energy True single True
+ms+ms>sm_1:1     defaults  dx   100: |level - energy| 0.00e+00  |level - single| 5.08e-14  level rows at the energy solution 8.02e-01  converged level False energy False single False
+ms+ms>sm_1:1     defaults  dx    10: |level - energy| 0.00e+00  |level - single| 5.10e-13  level rows at the energy solution 1.94e-02  converged level False energy False single False
+sm+sm>ms_1:1     floor+fit dx  1000: |level - energy| 0.00e+00  |level - single| 2.22e-16  level rows at the energy solution 4.26e-14  converged level True energy True single True
+sm+sm>ms_1:1     floor+fit dx   100: |level - energy| 0.00e+00  |level - single| 2.61e-14  level rows at the energy solution 2.84e-14  converged level True energy True single True
+sm+sm>ms_1:1     floor+fit dx    10: |level - energy| 0.00e+00  |level - single| 2.55e-11  level rows at the energy solution 4.73e-10  converged level True energy True single True
+sm+sm>ms_1:1     defaults  dx  1000: |level - energy| 0.00e+00  |level - single| 1.78e-14  level rows at the energy solution 2.84e-14  converged level True energy True single True
+sm+sm>ms_1:1     defaults  dx   100: |level - energy| 0.00e+00  |level - single| 7.26e-11  level rows at the energy solution 1.60e-11  converged level True energy True single True
+sm+sm>ms_1:1     defaults  dx    10: |level - energy| 0.00e+00  |level - single| 5.10e-13  level rows at the energy solution 1.94e-02  converged level False energy False single False
+Where both converged: largest |level - energy| 0.00e+00 m, |level - single| 2.65e-07 m, level rows at the energy solution 4.90e-10 m
+
+real	0m23.312s
+user	0m23.968s
+sys	0m0.269s

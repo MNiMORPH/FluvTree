@@ -1,0 +1,29 @@
+
+Step 5 (a measurement for a proposal, nothing in src): does a guard in Newton's line search that refuses
+any trial state with Q_c < 0 or Q_f < 0 at a wet node (0 <= phi <= 1) steer the solver's start to the
+good root? The guard is applied here by wrapping _energy_rows_two on the instance: a trial with a part
+flowing upstream returns non-finite rows, which the line search already refuses.
+The start is the solver's (sigma of the divided split, 0 <= phi <= 1).
+Cases (no floor): the Y at +1.0 m, fit None, split None, both junctions; the creek alone, split fitted,
+fit None, at the levels where the solver's start found phi4 > 1 or < 0 (+0.75, +0.90, +0.95 m) and fit
+10/3 (+0.75, +0.90, +1.00 m).
+Run: PYTHONPATH=../../src:../analysis-two-flow python guard.py
+
+the Y, +1.0 m, fit None, split None:
+  level  guard False converged True  it   8 phi9 1.9547
+  level  guard True  converged False it  19 phi9 1.0000
+  energy guard False converged True  it  10 phi9 2.9699
+  energy guard True  converged False it  14 phi9 0.1243
+the creek alone, solver's start:
+  fit None, split fitted +0.75 m guard False phi4 2.8304, ws4 - level -0.0527
+  fit None, split fitted +0.75 m guard True  FAILED
+  fit None, split fitted +0.90 m guard False phi4 4.5785, ws4 - level -0.2001
+  fit None, split fitted +0.90 m guard True  FAILED
+  fit None, split fitted +0.95 m guard False phi4 -0.1120, ws4 - level +0.0008
+  fit None, split fitted +0.95 m guard True  FAILED
+  fit 10/3               +0.75 m guard False phi4 1.5576, ws4 - level -0.0030
+  fit 10/3               +0.75 m guard True  FAILED
+  fit 10/3               +0.90 m guard False phi4 1.2339, ws4 - level -0.0004
+  fit 10/3               +0.90 m guard True  FAILED
+  fit 10/3               +1.00 m guard False phi4 1.1873, ws4 - level -0.0002
+  fit 10/3               +1.00 m guard True  FAILED

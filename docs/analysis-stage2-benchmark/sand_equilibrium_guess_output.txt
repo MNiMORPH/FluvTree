@@ -1,0 +1,5 @@
+Trial: first guess from the solution of a longer step (towards the next equilibrium), then shorter ones
+target dt=25.0: 400 yr: ok it 5 min H/h 0.960 head b 6275 | 100 yr: ok it 4 min H/h 0.915 head b 6167 | 25 yr: FAIL it 8 min H/h 0.798 head b 5919  [0.2s]
+target dt=5.0: 320 yr: ok it 5 min H/h 0.955 head b 6261 | 80 yr: ok it 4 min H/h 0.903 head b 6145 | 20 yr: FAIL it 12 min H/h 0.795 head b 5745  [0.3s]
+target dt=1.0: 256 yr: ok it 5 min H/h 0.949 head b 6246 | 64 yr: ok it 4 min H/h 0.889 head b 6121 | 16 yr: FAIL it 18 min H/h 0.794 head b 5678  [0.5s]
+target dt=0.3: 307.2 yr: ok it 5 min H/h 0.954 head b 6258 | 76.8 yr: ok it 4 min H/h 0.901 head b 6140 | 19.2 yr: FAIL it 9 min H/h 0.795 head b 5721  [0.2s]

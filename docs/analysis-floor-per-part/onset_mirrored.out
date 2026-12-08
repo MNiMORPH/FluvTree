@@ -1,0 +1,13 @@
+w = 1 - psi, psi = 0.9:   (psi - 1/2) L sigma^2 = 4.000000e-01 m
+weight on the upper node w = 0.5
+  y = 1e-01 m  Fr_f = 1.966e-01  n_f(y) = 0.9614 >= mu: D_f = 0
+  y = 1e-02 m  Fr_f = 1.339e-01  n_f(y) = 0.9821 >= mu: D_f = 0
+  y = 1e-03 m  Fr_f = 9.124e-02  n_f(y) = 0.9917 >= mu: D_f = 0
+  y = 1e-04 m  Fr_f = 6.216e-02  n_f(y) = 0.9961 >= mu: D_f = 0
+  y = 1e-05 m  Fr_f = 4.235e-02  n_f(y) = 0.9982 >= mu: D_f = 0
+weight on the upper node w = 0.1
+  y = 1e-01 m  Fr_f = 1.966e-01  n_f(y) = -1.2372e+01  top of range 1.8656e-01 m  D_f = 2.734314e-01 m
+  y = 1e-02 m  Fr_f = 1.339e-01  n_f(y) = -1.3235e+02  top of range 3.1695e-02 m  D_f = 3.720028e-01 m
+  y = 1e-03 m  Fr_f = 9.124e-02  n_f(y) = -1.3323e+03  top of range 5.3914e-03 m  D_f = 3.945961e-01 m
+  y = 1e-04 m  Fr_f = 6.216e-02  n_f(y) = -1.3332e+04  top of range 9.1721e-04 m  D_f = 3.990171e-01 m
+  y = 1e-05 m  Fr_f = 4.235e-02  n_f(y) = -1.3333e+05  top of range 1.5604e-04 m  D_f = 3.998264e-01 m

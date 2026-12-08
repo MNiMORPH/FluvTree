@@ -1,0 +1,33 @@
+Which part of the machinery makes the light Y's one-step odd-even bed? The 0.1-yr step from the
+solver's normal-flow start (N = 1) and the same 0.1 yr in 200 steps (N = 200, the step-converged
+answer), divided channel, with the face rule varied (everything else the default):
+  law (default)        the transport law at the face, carried from three cells (Fromm, kappa = 0)
+  law, kappa = 1       carried from the cell and the cell below (their geometric mean)
+  law, kappa = -1      carried from the cell and the cell above (second-order upwind)
+  centers, a_u = 1     the capacity of the cell above alone (first-order upwind)
+  centers, a_u = 1/2   the mean of the two cells' capacities
+Odd-even amplitude: least squares of dz_t on a + b j + c (-1)^j over nodes 5-9 (Beaver Creek), c.
+Run: python diag_face_rules.py
+
+friction_fit None
+  law (default)        N   1 (  5 parts) dz_t 4-9 [-0.016   0.3557 -0.1346  0.0732  0.2704  0.18  ]  odd-even -0.0675 m
+  law (default)        N 200 (200 parts) dz_t 4-9 [-0.0145  0.0831  0.0902  0.0557  0.3355  0.2638]  odd-even +0.0393 m
+  law, kappa = 1       N   1 (  3 parts) dz_t 4-9 [-0.0133  0.3245 -0.1073  0.0959  0.1382  0.1643]  odd-even -0.0897 m
+  law, kappa = 1       N 200 (200 parts) dz_t 4-9 [-0.0121  0.1117  0.1156  0.1502  0.181   0.1862]  odd-even -0.0005 m
+  law, kappa = -1      N   1 (  2 parts) dz_t 4-9 [-0.0106  0.3113 -0.1258 -0.0394  0.0794  0.0056]  odd-even -0.0579 m
+  law, kappa = -1      N 200 (200 parts) dz_t 4-9 [-0.0155 -0.019  -0.0124 -0.0037  0.3698  0.3408]  odd-even +0.0363 m
+  centers, a_u = 1     N   1 (  3 parts) dz_t 4-9 [-0.015   0.2543 -0.051   0.1709  0.1519  0.2613]  odd-even -0.0892 m
+  centers, a_u = 1     N 200 (200 parts) dz_t 4-9 [-0.0141 -0.0213 -0.0162 -0.011   0.3326  0.3622]  odd-even +0.0241 m
+  centers, a_u = 1/2   N   1 (  2 parts) dz_t 4-9 [-0.0162  0.3101 -0.1544  0.0249  0.1526  0.082 ]  odd-even -0.0700 m
+  centers, a_u = 1/2   N 200 (200 parts) dz_t 4-9 [-0.0132  0.0671  0.1155  0.1328  0.1692  0.1601]  odd-even +0.0112 m
+friction_fit 3.3333333333333335
+  law (default)        N   1 (  4 parts) dz_t 4-9 [-0.0166  0.2362 -0.0556  0.2413 -0.0577  0.3836]  odd-even -0.1719 m
+  law (default)        N 200 (200 parts) dz_t 4-9 [-0.0154  0.0088  0.0676  0.2247  0.2341  0.3669]  odd-even -0.0247 m
+  law, kappa = 1       N   1 (  4 parts) dz_t 4-9 [-0.0107  0.2887 -0.0727  0.1907  0.103   0.2905]  odd-even -0.1207 m
+  law, kappa = 1       N 200 (200 parts) dz_t 4-9 [-0.0101  0.054   0.1329  0.193   0.2247  0.2663]  odd-even +0.0039 m
+  law, kappa = -1      N   1 (  3 parts) dz_t 4-9 [-0.0181  0.0983 -0.0115  0.1816 -0.0396  0.3898]  odd-even -0.1244 m
+  law, kappa = -1      N 200 (200 parts) dz_t 4-9 [-0.0172 -0.0175 -0.0114 -0.0052  0.2692  0.4084]  odd-even +0.0002 m
+  centers, a_u = 1     N   1 (  4 parts) dz_t 4-9 [-0.0179  0.1506 -0.0286  0.1536 -0.0383  0.3957]  odd-even -0.1334 m
+  centers, a_u = 1     N 200 (200 parts) dz_t 4-9 [-0.0162 -0.0176 -0.0117 -0.0064  0.1943  0.4138]  odd-even -0.0193 m
+  centers, a_u = 1/2   N   1 (  3 parts) dz_t 4-9 [-0.0139  0.2654 -0.0306  0.1487  0.1117  0.1584]  odd-even -0.0751 m
+  centers, a_u = 1/2   N 200 (200 parts) dz_t 4-9 [-0.014   0.0981  0.1229  0.1551  0.1835  0.1215]  odd-even +0.0141 m

@@ -1,0 +1,9 @@
+wrote /home/awickert/models/FluvTree-backwater/docs/analysis-tofelde-2019/supplement_all_runs.csv 499 rows
+  Ctrl_1     88 rows
+  Ctrl_2     70 rows
+  IQw        62 rows
+  DQw_IQw    70 rows
+  DQs        79 rows
+  IQs_DQs    74 rows
+  BLF        56 rows
+CHECK against supplement_IQs_DQs.csv (hand transcription): IDENTICAL (74 vs 74 rows)

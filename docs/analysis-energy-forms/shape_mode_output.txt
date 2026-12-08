@@ -1,0 +1,29 @@
+Part 1. condition number of the Jacobian at the starting state
+banks [yr]  step [yr]   centered    step psi 0.5   psi 0.6    psi 0.75   psi 1
+1e-06       0.01       2.49e+03   1.32e+18   5.46e+17   3.97e+17   2.75e+17
+1e-06       0.1        5.96e+02   1.44e+17   2.74e+17   1.39e+18   1.04e+18
+1e-06       1          1.12e+03   1.73e+09   7.30e+08   2.01e+08   2.38e+07
+1e-06       10         1.06e+04   1.98e+03   1.69e+03   1.35e+03   9.80e+02
+1e-06       100        7.62e+04   6.71e+02   6.60e+02   6.44e+02   6.18e+02
+0.001       0.01       2.49e+03   2.44e+17   6.95e+17   7.75e+17   2.72e+17
+0.001       0.1        5.96e+02   1.45e+17   2.38e+17   1.35e+18   3.18e+18
+0.001       1          1.12e+03   1.73e+09   7.31e+08   2.01e+08   2.39e+07
+0.001       10         1.06e+04   1.98e+03   1.69e+03   1.36e+03   9.81e+02
+0.001       100        7.63e+04   6.72e+02   6.61e+02   6.44e+02   6.19e+02
+0.07        0.01       1.12e+02   1.22e+02   1.22e+02   1.22e+02   1.22e+02
+0.07        0.1        6.00e+02   1.13e+17   4.19e+17   3.68e+17   7.92e+17
+0.07        1          1.26e+03   1.89e+09   8.18e+08   2.34e+08   2.96e+07
+0.07        10         1.22e+04   2.18e+03   1.86e+03   1.49e+03   1.08e+03
+0.07        100        8.41e+04   7.17e+02   7.05e+02   6.88e+02   6.61e+02
+Traceback (most recent call last):
+  File "/home/awickert/models/FluvTree-backwater/docs/analysis-energy-forms/shape_mode.py", line 34, in <module>
+    row = [np.linalg.cond(jac(Tw, dt, "centered", 0.5)[1])] + [np.linalg.cond(jac(Tw, dt, "step", p)[1]) for p in (0.5, 0.6, 0.75, 1.0)]
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/models/FluvTree-backwater/docs/analysis-energy-forms/shape_mode.py", line 25, in jac
+    s = EvolvingChannelSolver(net(r, 2.0), r["c"], Xi=1.0, k_w=k_w_for_widening_time(r, Tw))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 369, in __init__
+    self._read_initial_channel()
+  File "/home/awickert/models/FluvTree-backwater/src/fluvtree/solvers/evolving_channel.py", line 433, in _read_initial_channel
+    raise ValueError(
+ValueError: the width law has no equilibrium on the initial bed: the banks build (k_n = 8) faster than they can retreat (k_w = 1.071e-05 m/(Pa s)), and the channel would narrow past twice its depth, the narrowest channel the model holds. On this bed that needs k_w / k_n above about 2.22e-06 m/(Pa s): give k_w above 1.776e-05 m/(Pa s), or k_n below 4.826 (with the default k_n = 8 Xi, Xi below 0.6033). A channel at 90 % of its self-formed width needs k_w / k_n of 1.08e-05 m/(Pa s), and one at 99 %, 0.0001049 m/(Pa s).

@@ -1,0 +1,169 @@
+Collect the per-run summaries and pooled thread sections across the matrix.
+Run: /home/awickert/anaconda3/bin/python -I collect.py > collect.out
+Reads derived/*_summary.json and derived/*_threads.csv (from analyze_field.py); skips test_* runs.
+
+PRINTS
+1. One row per run: configuration, stage measures, stress ratio, thread medians, margin balance
+   (margin frame, threshold-bounded margins): F/q = sum of the net inward flux at the margin lines over
+   the sum of q there (> 0: margins cut, threads widen; < 0: margins accrete, threads narrow);
+   A/q (advection by flow crossing the margin), G/q (gravity on the stress-driven load), D/q (diffusion);
+   share of margins with F > 0; Exner adjustment length l_E / L = mean(q) / mean|div q| / L.
+2. POOLED thread margins: F/q in bins of the thread's b_perp / h_mean, mean theta / theta_c, thalweg
+   theta / theta_c, and h_max / h_t, for the case G = r / sqrt(theta), l_d = lambda G (and G = 0.25).
+   A margin row = one threshold-bounded side of one thread section.
+
+run                Q  m    L H/ht    Sm   dx | hbar/H  bt_tr     tr |  rWet   rTr | thr/s   b_p   h_m   b/h   thM   thT |    F/q    A/q    G/q    D/q   F>0  phim |   lE/L
+Hr0.5_Q200       200  2  400  0.5  0.04  4.0 |  0.933  0.236  0.193 |  0.91  1.67 |  0.81  41.1  0.57    84  1.18  1.07 | -0.661 -0.646 -0.0111 -0.0036  0.20 -16.3 |  0.027
+Hr2_Q200         200  2  400  2.0  0.04  4.0 |  0.025  0.030  0.228 |  1.08  1.78 |  1.04  39.5  0.72    51  1.60  1.04 | -0.390 -0.430 0.0415 -0.0007  0.52   3.3 |  0.029
+L200_Q200        200  2  200  1.0  0.04  4.0 |  0.436  0.333  0.247 |  0.96  1.65 |  1.59  28.9  0.51    53  1.22  1.06 | -0.638 -0.627 -0.0090 -0.0020  0.50   3.5 |  0.026
+L800_Q200        200  2  800  1.0  0.04  4.0 |  0.196  0.080  0.346 |  0.89  0.90 |  1.90  30.0  1.10    28  1.19  1.23 | -0.197 -0.242 0.0475 -0.0027  0.49  -1.5 |  0.027
+Sm0.02_Q200      200  2  400  1.0  0.02  4.0 |  0.266  0.155  0.285 |  0.98  1.35 |  0.94  56.2  0.67    79  1.20  1.03 | -0.564 -0.572 0.0114 -0.0028  0.33 -16.0 |  0.037
+Sm0.08_Q200      200  2  400  1.0  0.08  4.0 |  0.315  0.184  0.232 |  1.08  1.42 |  1.02  36.1  0.65    75  1.32  1.02 | -0.258 -0.272 0.0149 -0.0011  0.48  -7.3 |  0.016
+base_Q100        100  2  400  1.0  0.04  4.0 |  0.136  0.016  0.077 |  1.24  2.40 |  0.57  16.8  0.47    36  1.41  1.23 | -0.532 -0.545 0.0145 -0.0015  0.59  22.3 |  0.020
+base_Q200        200  2  400  1.0  0.04  4.0 |  0.290  0.175  0.244 |  1.03  1.46 |  0.89  44.3  0.61    76  1.27  1.02 | -0.708 -0.718 0.0113 -0.0017  0.39 -18.0 |  0.024
+base_Q400        400  2  400  1.0  0.04  4.0 |  0.616  0.501  0.630 |  0.97  1.20 |  2.05  56.0  1.01    61  1.36  1.11 |  0.308  0.272 0.0371 -0.0016  0.54   1.4 |  0.052
+base_Q50          50  2  400  1.0  0.04  4.0 |  0.065  0.000  0.043 |  1.21  2.36 |  0.34  11.9  0.38    29  1.21  1.21 | -0.069 -0.094 0.0272 -0.0020  0.60   9.3 |  0.022
+base_Q800        800  2  400  1.0  0.04  4.0 |  1.184  1.000  0.951 |  1.03  1.05 |  1.66  95.7  1.47    63  1.97  1.19 | -0.218 -0.204 -0.0079 -0.0064  0.70   7.1 |  0.076
+bw0.5_Q200       200  2  400  1.0  0.04  4.0 |  0.103  0.036  0.275 |  1.01  1.30 |  1.17  43.0  0.75    54  1.28  1.09 | -0.250 -0.295 0.0473 -0.0024  0.53   3.9 |  0.041
+bw0.85_Q200      200  2  400  1.0  0.04  4.0 |  0.381  0.228  0.301 |  1.13  1.33 |  1.25  38.3  0.65    69  1.15  1.09 | -0.731 -0.733 0.0035 -0.0015  0.39 -19.6 |  0.026
+m1_Q100          100  1  400  1.0  0.04  4.0 |  0.290  0.174  0.244 |  1.03  1.46 |  0.48  50.9  0.64    78  1.27  1.02 | -0.708 -0.718 0.0113 -0.0018  0.39 -18.0 |  0.024
+mesh_m1_dx2.5    100  1  400  1.0  0.04  2.5 |  0.278  0.155  0.238 |  1.00  1.37 |  0.57  36.1  0.64    65  1.29  1.02 | -0.762 -0.769 0.0088 -0.0021  0.39  -8.7 |  0.021
+mesh_m1_dx4      100  1  400  1.0  0.04  4.0 |  0.278  0.142  0.231 |  1.00  1.40 |  0.45  50.9  0.69    76  1.26  1.02 | -0.610 -0.625 0.0168 -0.0021  0.46 -10.6 |  0.025
+th_b120_Q100     100  1  400  1.5  0.04  4.0 |  0.000  0.000  0.054 |  0.91  1.21 |  0.43  26.6  0.62    42  1.05  1.01 |  0.053  0.036 0.0217 -0.0044  0.52   2.2 |  0.054
+th_b25_Q100      100  1  400  1.5  0.04  4.0 |  0.151  0.000  0.140 |  1.05  0.89 |  1.00  26.7  1.00    27  1.23  1.32 |  0.069  0.002 0.0735 -0.0063  0.89   0.3 |  0.206
+th_b40_Q100      100  1  400  1.5  0.04  4.0 |  0.065  0.000  0.174 |  1.02  0.91 |  1.00  33.0  1.03    32  1.27  1.40 |  0.070  0.006 0.0697 -0.0061  0.83   0.6 |  0.282
+th_b56_Q100      100  1  400  1.5  0.04  4.0 |  0.000  0.000  0.196 |  0.92  0.91 |  1.00  36.9  0.97    38  1.24  1.32 |  0.050  0.002 0.0550 -0.0061  0.75   0.6 |  0.301
+th_b56_Q200      200  1  400  1.5  0.04  4.0 |  0.172  0.000  0.290 |  1.06  0.92 |  1.00  54.9  1.18    47  1.48  1.69 |  0.089  0.025 0.0681 -0.0035  0.86   1.0 |  0.483
+th_b80_Q100      100  1  400  1.5  0.04  4.0 |  0.000  0.000  0.200 |  0.91  0.95 |  1.00  38.2  0.84    45  1.12  1.12 |  0.030  0.002 0.0340 -0.0056  0.60   0.2 |  0.173
+columns: hbar/H median depth on construction bar tops over bar relief; bt_tr share of bar tops transporting; tr share of window transporting; rWet, rTr median tau/(rho g h S_V) on wet and on transporting cells; thr/s threads per section; b_p, h_m, b/h medians of b_perp [m], h_mean [m], b_perp/h_mean; thM, thT medians of section-mean and thalweg theta/theta_c; margin terms for G = r/sqrt(theta), l_d = lambda G; phim median flow angle into the thread at the margin line [deg].
+
+Same margin balance with G = 0.25 (l_d = lambda G) and with the helical correction:
+  Hr0.5_Q200     G0.25: F/q -0.648 A/q -0.646 G/q -0.0013 D/q -0.00041 F>0 0.22 | helical: F/q -0.634 A/q -0.632 F>0 0.22
+  Hr2_Q200       G0.25: F/q -0.424 A/q -0.430 G/q 0.0064 D/q -0.00011 F>0 0.52 | helical: F/q -0.444 A/q -0.451 F>0 0.52
+  L200_Q200      G0.25: F/q -0.628 A/q -0.627 G/q -0.0011 D/q -0.00024 F>0 0.53 | helical: F/q -0.616 A/q -0.615 F>0 0.50
+  L800_Q200      G0.25: F/q -0.236 A/q -0.242 G/q 0.0061 D/q -0.00033 F>0 0.47 | helical: F/q -0.244 A/q -0.250 F>0 0.44
+  Sm0.02_Q200    G0.25: F/q -0.571 A/q -0.572 G/q 0.0014 D/q -0.00034 F>0 0.33 | helical: F/q -0.577 A/q -0.578 F>0 0.30
+  Sm0.08_Q200    G0.25: F/q -0.270 A/q -0.272 G/q 0.0022 D/q -0.00016 F>0 0.47 | helical: F/q -0.245 A/q -0.247 F>0 0.49
+  base_Q100      G0.25: F/q -0.543 A/q -0.545 G/q 0.0018 D/q -0.00018 F>0 0.59 | helical: F/q -0.542 A/q -0.544 F>0 0.59
+  base_Q200      G0.25: F/q -0.717 A/q -0.718 G/q 0.0014 D/q -0.00022 F>0 0.38 | helical: F/q -0.721 A/q -0.723 F>0 0.41
+  base_Q400      G0.25: F/q 0.277 A/q 0.272 G/q 0.0051 D/q -0.00019 F>0 0.54 | helical: F/q 0.244 A/q 0.239 F>0 0.56
+  base_Q50       G0.25: F/q -0.091 A/q -0.094 G/q 0.0033 D/q -0.00023 F>0 0.53 | helical: F/q -0.098 A/q -0.102 F>0 0.53
+  base_Q800      G0.25: F/q -0.205 A/q -0.204 G/q -0.0009 D/q -0.00075 F>0 0.75 | helical: F/q -0.157 A/q -0.155 F>0 0.75
+  bw0.5_Q200     G0.25: F/q -0.289 A/q -0.295 G/q 0.0061 D/q -0.00030 F>0 0.51 | helical: F/q -0.314 A/q -0.319 F>0 0.52
+  bw0.85_Q200    G0.25: F/q -0.733 A/q -0.733 G/q 0.0004 D/q -0.00018 F>0 0.39 | helical: F/q -0.731 A/q -0.731 F>0 0.39
+  m1_Q100        G0.25: F/q -0.717 A/q -0.718 G/q 0.0014 D/q -0.00022 F>0 0.38 | helical: F/q -0.721 A/q -0.723 F>0 0.41
+  mesh_m1_dx2.5  G0.25: F/q -0.768 A/q -0.769 G/q 0.0010 D/q -0.00026 F>0 0.41 | helical: F/q -0.768 A/q -0.769 F>0 0.40
+  mesh_m1_dx4    G0.25: F/q -0.623 A/q -0.625 G/q 0.0021 D/q -0.00026 F>0 0.44 | helical: F/q -0.632 A/q -0.634 F>0 0.46
+  th_b120_Q100   G0.25: F/q 0.038 A/q 0.036 G/q 0.0025 D/q -0.00050 F>0 0.56 | helical: F/q 0.021 A/q 0.019 F>0 0.59
+  th_b25_Q100    G0.25: F/q 0.010 A/q 0.002 G/q 0.0087 D/q -0.00074 F>0 0.64 | helical: F/q 0.003 A/q -0.005 F>0 0.51
+  th_b40_Q100    G0.25: F/q 0.014 A/q 0.006 G/q 0.0082 D/q -0.00071 F>0 0.64 | helical: F/q 0.010 A/q 0.002 F>0 0.72
+  th_b56_Q100    G0.25: F/q 0.007 A/q 0.002 G/q 0.0064 D/q -0.00071 F>0 0.70 | helical: F/q 0.002 A/q -0.004 F>0 0.71
+  th_b56_Q200    G0.25: F/q 0.033 A/q 0.025 G/q 0.0085 D/q -0.00043 F>0 0.67 | helical: F/q 0.016 A/q 0.008 F>0 0.70
+  th_b80_Q100    G0.25: F/q 0.005 A/q 0.002 G/q 0.0039 D/q -0.00064 F>0 0.56 | helical: F/q -0.008 A/q -0.011 F>0 0.66
+
+POOLED threshold-bounded margins (bar field; see POOL): 3528 rows from 13 runs
+
+  F/q against b_perp / h_mean (G = r/sqrt(theta)); n, sum F / sum q, A/q, G/q, share F > 0, median phim [deg], share E_strip < 0, F/q with G = 0.25
+          0 to      20: n   446  F/q -0.171  A/q -0.186  G/q +0.0176  F>0 0.63  phim +6.8  E<0 0.59  F/q(G0.25) -0.184
+         20 to      40: n   865  F/q -0.663  A/q -0.672  G/q +0.0104  F>0 0.60  phim +9.3  E<0 0.65  F/q(G0.25) -0.671
+         40 to      60: n   794  F/q -0.309  A/q -0.341  G/q +0.0330  F>0 0.57  phim +7.1  E<0 0.59  F/q(G0.25) -0.336
+         60 to      80: n   735  F/q -0.317  A/q -0.356  G/q +0.0416  F>0 0.39  phim -7.8  E<0 0.46  F/q(G0.25) -0.351
+         80 to     100: n   307  F/q -0.025  A/q -0.042  G/q +0.0184  F>0 0.27  phim -19.6  E<0 0.29  F/q(G0.25) -0.039
+        100 to     150: n   257  F/q -0.188  A/q -0.204  G/q +0.0173  F>0 0.17  phim -43.5  E<0 0.17  F/q(G0.25) -0.201
+        150 to     250: n   124  F/q -0.037  A/q -0.072  G/q +0.0395  F>0 0.21  phim -17.2  E<0 0.24  F/q(G0.25) -0.067
+
+  F/q against section-mean theta / theta_c (G = r/sqrt(theta)); n, sum F / sum q, A/q, G/q, share F > 0, median phim [deg], share E_strip < 0, F/q with G = 0.25
+          1 to     1.1: n   478  F/q +0.030  A/q +0.014  G/q +0.0210  F>0 0.64  phim +34.6  E<0 0.68  F/q(G0.25) +0.015
+        1.1 to     1.2: n   893  F/q -0.143  A/q -0.172  G/q +0.0305  F>0 0.56  phim +2.6  E<0 0.58  F/q(G0.25) -0.168
+        1.2 to     1.3: n   720  F/q -0.376  A/q -0.393  G/q +0.0190  F>0 0.40  phim -9.8  E<0 0.42  F/q(G0.25) -0.391
+        1.3 to     1.4: n   492  F/q -0.369  A/q -0.391  G/q +0.0231  F>0 0.40  phim -16.0  E<0 0.42  F/q(G0.25) -0.388
+        1.4 to     1.6: n   535  F/q -0.020  A/q -0.061  G/q +0.0415  F>0 0.51  phim -0.1  E<0 0.52  F/q(G0.25) -0.055
+        1.6 to       2: n   308  F/q -0.669  A/q -0.689  G/q +0.0217  F>0 0.15  phim -15.9  E<0 0.29  F/q(G0.25) -0.686
+          2 to       3: n   102  F/q -0.311  A/q -0.297  G/q -0.0075  F>0 0.71  phim +7.1  E<0 0.71  F/q(G0.25) -0.299
+
+  F/q against thalweg theta / theta_c (G = r/sqrt(theta)); n, sum F / sum q, A/q, G/q, share F > 0, median phim [deg], share E_strip < 0, F/q with G = 0.25
+          1 to     1.1: n  2002  F/q -0.402  A/q -0.425  G/q +0.0247  F>0 0.46  phim -3.8  E<0 0.49  F/q(G0.25) -0.422
+        1.1 to     1.2: n   632  F/q -0.435  A/q -0.434  G/q +0.0026  F>0 0.44  phim -3.4  E<0 0.48  F/q(G0.25) -0.434
+        1.2 to     1.4: n   458  F/q -0.260  A/q -0.280  G/q +0.0226  F>0 0.50  phim -2.6  E<0 0.53  F/q(G0.25) -0.277
+        1.4 to     1.6: n   228  F/q +0.255  A/q +0.203  G/q +0.0530  F>0 0.65  phim +18.2  E<0 0.68  F/q(G0.25) +0.210
+        1.6 to       2: n   192  F/q -0.433  A/q -0.468  G/q +0.0380  F>0 0.57  phim -1.7  E<0 0.51  F/q(G0.25) -0.464
+
+  F/q against h_max / h_t (G = r/sqrt(theta)); n, sum F / sum q, A/q, G/q, share F > 0, median phim [deg], share E_strip < 0, F/q with G = 0.25
+          0 to    0.25: n   146  F/q -0.693  A/q -0.698  G/q +0.0052  F>0 0.38  phim -64.6  E<0 0.42  F/q(G0.25) -0.697
+       0.25 to     0.5: n   516  F/q -0.937  A/q -0.937  G/q +0.0003  F>0 0.27  phim -63.4  E<0 0.33  F/q(G0.25) -0.937
+        0.5 to    0.75: n   554  F/q -0.023  A/q -0.038  G/q +0.0162  F>0 0.41  phim -32.1  E<0 0.42  F/q(G0.25) -0.035
+       0.75 to       1: n   450  F/q -0.210  A/q -0.248  G/q +0.0418  F>0 0.37  phim -9.8  E<0 0.42  F/q(G0.25) -0.242
+          1 to    1.25: n   870  F/q -0.035  A/q -0.099  G/q +0.0660  F>0 0.61  phim +12.6  E<0 0.63  F/q(G0.25) -0.089
+       1.25 to     1.5: n   348  F/q -0.406  A/q -0.423  G/q +0.0186  F>0 0.45  phim -7.6  E<0 0.55  F/q(G0.25) -0.421
+        1.5 to       2: n   336  F/q +0.579  A/q +0.530  G/q +0.0496  F>0 0.49  phim -0.1  E<0 0.51  F/q(G0.25) +0.537
+          2 to       3: n   308  F/q +0.141  A/q +0.119  G/q +0.0273  F>0 0.80  phim +8.1  E<0 0.74  F/q(G0.25) +0.122
+
+THREAD LEVEL (both sides threshold-bounded): 1276 thread sections
+  all: widening index sum(F_L+F_R)/sum(q_L+q_R) = -0.420; migration index sum|F_L-F_R|/sum(q) = 0.653; share widening 0.429
+  against b_perp / h_mean: bin, n, widening index, migration index, share widening
+         0 to     20: n  156  Wi -0.181  Mi 0.677  widening 0.54
+        20 to     40: n  341  Wi -0.764  Mi 0.881  widening 0.43
+        40 to     60: n  329  Wi -0.365  Mi 0.695  widening 0.50
+        60 to     80: n  290  Wi -0.332  Mi 0.559  widening 0.37
+        80 to    100: n   59  Wi -0.512  Mi 0.729  widening 0.34
+       100 to    150: n   40  Wi +0.155  Mi 0.233  widening 0.30
+       150 to  1e+09: n   61  Wi -0.012  Mi 0.030  widening 0.20
+  against section-mean theta/theta_c: bin, n, widening index, migration index, share widening
+         1 to    1.1: n  186  Wi +0.039  Mi 0.595  widening 0.72
+       1.1 to    1.2: n  344  Wi -0.031  Mi 0.555  widening 0.51
+       1.2 to    1.3: n  279  Wi -0.378  Mi 0.730  widening 0.37
+       1.3 to    1.4: n  166  Wi -0.581  Mi 0.732  widening 0.31
+       1.4 to    1.6: n  190  Wi -0.171  Mi 0.454  widening 0.38
+       1.6 to      2: n  103  Wi -0.657  Mi 0.736  widening 0.10
+  against h_max / h_t: bin, n, widening index, migration index, share widening
+         0 to   0.25: n   62  Wi -0.647  Mi 0.873  widening 0.10
+      0.25 to    0.5: n  242  Wi -0.933  Mi 0.958  widening 0.07
+       0.5 to   0.75: n  190  Wi -0.234  Mi 0.627  widening 0.52
+      0.75 to      1: n  174  Wi -0.194  Mi 0.326  widening 0.39
+         1 to    1.5: n  465  Wi -0.152  Mi 0.513  widening 0.58
+       1.5 to      2: n   62  Wi +0.659  Mi 0.000  widening 0.65
+         2 to     99: n   81  Wi +0.120  Mi 0.028  widening 0.60
+  per run: n, Wi, Mi
+    Hr0.5_Q200       28  -0.702  0.352
+    Hr2_Q200        182  -0.390  0.675
+    L200_Q200       124  -0.393  0.634
+    L800_Q200        98  -0.405  0.559
+    Sm0.02_Q200      86  -0.699  0.648
+    Sm0.08_Q200     126  -0.640  0.788
+    base_Q100       100  -0.532  0.825
+    base_Q200       100  -0.759  0.830
+    base_Q400        99  +0.524  0.006
+    base_Q50         60  -0.069  0.476
+    base_Q800        10  -0.506  0.000
+    bw0.5_Q200      177  -0.248  0.503
+    bw0.85_Q200      86  -0.637  0.673
+  against the along-stream change of theta/theta_c (dthds [1/m]; > 0 accelerating): bin, n, Wi, share widening
+     -1.000 to  -0.010: n  264  Wi -0.916  widening 0.02  median theta/theta_c 1.21
+     -0.010 to  -0.003: n  253  Wi -0.709  widening 0.13  median theta/theta_c 1.32
+     -0.003 to  -0.001: n   93  Wi -0.747  widening 0.10  median theta/theta_c 1.19
+     -0.001 to  +0.001: n   68  Wi -0.564  widening 0.54  median theta/theta_c 1.17
+     +0.001 to  +0.003: n   61  Wi -0.470  widening 0.41  median theta/theta_c 1.30
+     +0.003 to  +0.010: n  157  Wi -0.573  widening 0.50  median theta/theta_c 1.21
+     +0.010 to  +1.000: n  380  Wi +0.368  widening 0.95  median theta/theta_c 1.18
+  correlation over sections: corr(sign of Wi section, dthds) = 0.653; corr(thM, dthds) = -0.113
+  per run, split at section-mean theta/theta_c = 1.15 (PROPOSED split): n, Wi below | n, Wi above
+    Hr0.5_Q200       18 +0.625 |   10 -0.774
+    Hr2_Q200         16 +0.951 |  166 -0.406
+    L200_Q200        34 -0.069 |   90 -0.406
+    L800_Q200        51 -0.004 |   47 -0.432
+    Sm0.02_Q200      36 -0.413 |   50 -0.754
+    Sm0.08_Q200      36 -0.277 |   90 -0.643
+    base_Q100         8 +0.853 |   92 -0.543
+    base_Q200        24 +0.747 |   76 -0.779
+    base_Q400        43 +0.046 |   56 +0.567
+    base_Q50         20 -0.597 |   40 +0.011
+    base_Q800         0 +nan |   10 -0.506
+    bw0.5_Q200       21 +0.567 |  156 -0.270
+    bw0.85_Q200      54 -0.809 |   32 -0.491
+
+The base stage series (m 2, L 400, H/h_t 1, Sm 0.04):
+  Q    50: bar-top depth / H 0.065, bar tops transporting 0.000, window transporting 0.043, F/q -0.069
+  Q   100: bar-top depth / H 0.136, bar tops transporting 0.016, window transporting 0.077, F/q -0.532
+  Q   200: bar-top depth / H 0.290, bar tops transporting 0.175, window transporting 0.244, F/q -0.708
+  Q   400: bar-top depth / H 0.616, bar tops transporting 0.501, window transporting 0.630, F/q 0.308
+  Q   800: bar-top depth / H 1.184, bar tops transporting 1.000, window transporting 0.951, F/q -0.218

@@ -1,0 +1,22 @@
+J_south_fp1: cats [8, 16, 17], 183 nodes; tau_c 8.0 Xi 0.00404 k_w 3.1491e-07 k_n 0.001; floodplain_source 1.0 cm/yr; start b 71.3-91.1 m
+step 1 (1 yr, t 1 yr): ok; wall 0.5 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.705 m (sign +1) at cat 16 node 0; max |db| 0.63 m at cat 16 node 0; H min 0.105 m; warnings {"the discharge below the junction ('jcn', 2) (Q = 87.151678661 m3/s, first node of segment ": 1}
+step 2 (1 yr, t 2 yr): ok; wall 0.8 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.452 m (sign +1) at cat 16 node 2; max |db| 1.44 m at cat 16 node 0; H min 0.022 m; warnings -
+step 3 (1 yr, t 3 yr): ok; wall 0.5 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.310 m (sign +1) at cat 16 node 5; max |db| 2.83 m at cat 16 node 0; H min 0.010 m; warnings -
+step 4 (1 yr, t 4 yr): ok; wall 11.0 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.226 m (sign +1) at cat 16 node 6; max |db| 3.27 m at cat 16 node 0; H min 0.008 m; warnings -
+step 5 (1 yr, t 5 yr): ok; wall 0.4 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.181 m (sign +1) at cat 16 node 0; max |db| 3.08 m at cat 16 node 0; H min 0.009 m; warnings -
+step 6 (1 yr, t 6 yr): ok; wall 0.4 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.162 m (sign +1) at cat 16 node 0; max |db| 2.80 m at cat 16 node 0; H min 0.010 m; warnings -
+step 7 (1 yr, t 7 yr): ok; wall 0.3 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.149 m (sign +1) at cat 16 node 0; max |db| 2.55 m at cat 16 node 0; H min 0.011 m; warnings -
+step 8 (1 yr, t 8 yr): ok; wall 0.2 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.138 m (sign +1) at cat 16 node 0; max |db| 2.35 m at cat 16 node 0; H min 0.011 m; warnings -
+step 9 (1 yr, t 9 yr): ok; wall 0.3 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.129 m (sign +1) at cat 16 node 0; max |db| 2.18 m at cat 16 node 0; H min 0.012 m; warnings -
+step 10 (1 yr, t 10 yr): ok; wall 0.3 s; parts 1; births 0; erased 0; supercritical 0; max |dz_t| 0.122 m (sign +1) at cat 16 node 0; max |db| 2.05 m at cat 16 node 0; H min 0.013 m; warnings -
+step 11 (10 yr, t 20 yr): ok; wall 1.3 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.967 m (sign +1) at cat 16 node 0; max |db| 15.34 m at cat 16 node 0; H min 0.020 m; warnings -
+step 12 (10 yr, t 30 yr): ok; wall 1.6 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.730 m (sign +1) at cat 16 node 1; max |db| 10.85 m at cat 16 node 3; H min 0.027 m; warnings -
+step 13 (10 yr, t 40 yr): ok; wall 31.6 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.916 m (sign +1) at cat 8 node 0; max |db| 9.55 m at cat 8 node 0; H min 0.035 m; warnings -
+step 14 (10 yr, t 50 yr): ok; wall 1.7 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.767 m (sign +1) at cat 8 node 4; max |db| 11.88 m at cat 8 node 0; H min 0.046 m; warnings -
+step 15 (10 yr, t 60 yr): ok; wall 1.6 s; parts 2; births 0; erased 0; supercritical 0; max |dz_t| 0.670 m (sign +1) at cat 8 node 8; max |db| 10.29 m at cat 8 node 3; H min 0.057 m; warnings -
+step 16 (10 yr, t 70 yr): ok; wall 18.0 s; parts 3; births 0; erased 0; supercritical 0; max |dz_t| 0.598 m (sign +1) at cat 8 node 12; max |db| 9.92 m at cat 8 node 6; H min 0.067 m; warnings -
+step 17 (10 yr, t 80 yr): ok; wall 22.8 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.556 m (sign +1) at cat 8 node 18; max |db| 9.31 m at cat 8 node 12; H min 0.076 m; warnings -
+step 18 (10 yr, t 90 yr): ok; wall 17.1 s; parts 3; births 0; erased 0; supercritical 0; max |dz_t| 0.524 m (sign +1) at cat 8 node 23; max |db| 8.21 m at cat 8 node 16; H min 0.084 m; warnings -
+step 19 (10 yr, t 100 yr): ok; wall 23.5 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.500 m (sign +1) at cat 8 node 26; max |db| 7.87 m at cat 8 node 22; H min 0.093 m; warnings -
+step 20 (10 yr, t 110 yr): ok; wall 18.4 s; parts 4; births 0; erased 0; supercritical 0; max |dz_t| 0.468 m (sign +1) at cat 8 node 31; max |db| 7.01 m at cat 8 node 26; H min 0.103 m; warnings -
+DONE

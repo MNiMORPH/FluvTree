@@ -1,0 +1,21 @@
+Longer runs of a confluence at realistic bank speeds, defaults of the dynamic
+solver. Two equal tributaries join a trunk; supply at each head `factor` x the
+load of the solver's own initial tributary channel.
+  sand:   tributaries Q 6,000 m3/s in 10-km valleys, trunk 12,000 in 20 km; 31 and
+          70 nodes at 2 km; slope 1.5e-4; Xi 0.1; banks 0.07 yr.
+  gravel: tributaries Q 50 m3/s in 250-m valleys, trunk 100 in 500 m; 31 and 70
+          nodes at 1 km; slope 0.005; tapered law; Xi 0.01; banks 0.07 yr.
+Arguments: river; factor; step [yr]; years; wall budget [s].
+Printed at five times and the end: years; wall s and model yr per wall s; parts;
+solves not converged; erased and formed; cells without a channel; budget error
+over the throughput (supply x time); head rise [m]; largest difference between
+the two tributaries' floodplains [m] (they are alike, so it should be zero); the
+loads of the two tributary faces at the junction and of the trunk's first face.
+Run: PYTHONPATH=../../src python confluence_runs.py gravel 2 1 500 200
+river sand; factor 2; supply per head 0.581724 m3/s; Xi 0.1; step 1 yr; initial widths: tributary 1201.51 m, trunk 2403.02 m
+at     400 yr |   18 s,  22.74 yr/s | parts 400 (400 steps) | not converged 0 | erased 0 formed 0 | no channel: [] | budget/throughput 1.4e-08 | head rise 12.837 m | tributaries differ 1.4e-13 m | junction loads 0.39387 + 0.39387 -> 0.77936
+at     800 yr |   29 s,  27.18 yr/s | parts 800 (800 steps) | not converged 0 | erased 0 formed 0 | no channel: [] | budget/throughput 1.1e-06 | head rise 17.774 m | tributaries differ 3.7e-12 m | junction loads 0.45263 + 0.45263 -> 0.89942
+at    1200 yr |   40 s,  30.03 yr/s | parts 1200 (1200 steps) | not converged 0 | erased 0 formed 0 | no channel: [] | budget/throughput 8.0e-07 | head rise 21.432 m | tributaries differ 1.4e-12 m | junction loads 0.48151 + 0.48151 -> 0.95843
+at    1600 yr |   50 s,  31.95 yr/s | parts 1600 (1600 steps) | not converged 0 | erased 0 formed 0 | no channel: [] | budget/throughput 5.9e-07 | head rise 24.338 m | tributaries differ 8.8e-13 m | junction loads 0.50095 + 0.50095 -> 0.99822
+at    2000 yr |   60 s,  33.44 yr/s | parts 2000 (2000 steps) | not converged 0 | erased 0 formed 0 | no channel: [] | budget/throughput 4.7e-07 | head rise 26.704 m | tributaries differ 7.7e-13 m | junction loads 0.51566 + 0.51566 -> 1.0283
+END   2000 yr |   60 s,  33.44 yr/s | parts 2000 (2000 steps) | not converged 0 | erased 0 formed 0 | no channel: [] | budget/throughput 4.7e-07 | head rise 26.704 m | tributaries differ 7.7e-13 m | junction loads 0.51566 + 0.51566 -> 1.0283

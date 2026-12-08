@@ -1,0 +1,8 @@
+depth_break_1000           identical: True   largest relative change 0.00e+00
+depth_jump_1000            identical: True   largest relative change 0.00e+00
+depth_steepens_100         identical: True   largest relative change 0.00e+00
+depth_uniform_100          identical: True   largest relative change 0.00e+00
+depth_uniform_1000         identical: True   largest relative change 0.00e+00
+face_follows_fit           identical: False  largest relative change 9.37e-15
+incision_fixed_width       identical: True   largest relative change 0.00e+00
+largest relative change: 9.37e-15

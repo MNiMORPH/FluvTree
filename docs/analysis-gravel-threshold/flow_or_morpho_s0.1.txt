@@ -1,0 +1,141 @@
+Is a failed solve hard in the flow or in the morphodynamics?
+Gravel fill case (tapered transport, Xi = 0.01, banks 0.07 yr, supply doubled,
+width as a relaxation, no seed; solver as committed), relief from the command
+line, through evolve in steps of a year. Every call of the solver's Newton
+iteration is watched. For a failed one:
+  - the length of the part [yr], the iterations it took, the residual it ended
+    with [m], and the row (whole cell, floodplain, energy) and cell of the largest
+    residual at the state it ended in;
+  - FLOW ALONE, two tests with the bed and the widths held fixed, Newton on the
+    depths only, the Jacobian of the energy rows by differences, from the depths
+    at the start of the part: (a) on the bed at the start of the part; (b) on the
+    bed and widths of the failed solve's last iterate. Reported: converged or
+    not, and iterations (limit 60, same tolerance as the solver).
+At the end: counts of failed and converged solves; failed solves by row; the
+lengths of the parts that failed; how the flow-alone tests came out.
+Arguments: relief [m]; wall-time budget [s]; most failures to test (the rest are
+only counted).
+Run: WIDTH_RELAXED=1 PYTHONPATH=../../src python flow_or_morpho_probe.py 0.1 200 25
+relief 0.1 m; width relaxed True
+fail at 0.0000 yr: part 1.00e+00 yr, 6 iterations, residual 1.31e-01 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 3 its (7.1e-12 m); on the failed iterate's bed: converged in 3 its (1.8e-10 m)
+fail at 0.0000 yr: part 5.00e-01 yr, 8 iterations, residual 6.21e-02 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 3 its (7.1e-12 m); on the failed iterate's bed: converged in 3 its (3.1e-09 m)
+fail at 0.0000 yr: part 2.50e-01 yr, 50 iterations, residual 2.57e-02 m, largest in energy of cell 0; flow alone on the bed at the start: converged in 3 its (7.1e-12 m); on the failed iterate's bed: converged in 3 its (3.5e-07 m)
+fail at 0.0000 yr: part 2.50e-01 yr, 5 iterations, residual 4.41e-02 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 0 its (3.2e-12 m); on the failed iterate's bed: converged in 4 its (9.0e-12 m)
+fail at 13.0000 yr: part 1.00e+00 yr, 50 iterations, residual 1.67e-02 m, largest in energy of cell 0; flow alone on the bed at the start: converged in 0 its (3.1e-07 m); on the failed iterate's bed: converged in 3 its (2.6e-08 m)
+fail at 13.0000 yr: part 5.00e-01 yr, 50 iterations, residual 2.36e-02 m, largest in energy of cell 0; flow alone on the bed at the start: converged in 0 its (3.1e-07 m); on the failed iterate's bed: converged in 3 its (3.0e-09 m)
+fail at 58.0000 yr: part 1.00e+00 yr, 12 iterations, residual 6.26e-03 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 0 its (2.1e-09 m); on the failed iterate's bed: converged in 3 its (1.1e-07 m)
+fail at 58.0000 yr: part 5.00e-01 yr, 50 iterations, residual 8.42e-04 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (2.1e-09 m); on the failed iterate's bed: converged in 3 its (3.6e-09 m)
+fail at 58.0000 yr: part 2.50e-01 yr, 13 iterations, residual 3.52e-03 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (2.1e-09 m); on the failed iterate's bed: converged in 3 its (6.7e-11 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 9 iterations, residual 6.11e-03 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (2.1e-09 m); on the failed iterate's bed: converged in 2 its (1.4e-08 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 6 iterations, residual 1.54e-02 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (2.6e-08 m); on the failed iterate's bed: converged in 2 its (3.7e-08 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 50 iterations, residual 4.26e-02 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (6.0e-12 m); on the failed iterate's bed: converged in 2 its (1.1e-07 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 7 iterations, residual 8.41e-02 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (3.2e-09 m); on the failed iterate's bed: converged in 2 its (1.9e-07 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 3 iterations, residual 1.29e-01 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (7.1e-09 m); on the failed iterate's bed: converged in 2 its (1.5e-07 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 5 iterations, residual 2.04e-01 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (6.8e-07 m); on the failed iterate's bed: converged in 3 its (2.9e-13 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 16 iterations, residual 3.73e-01 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (1.6e-07 m); on the failed iterate's bed: converged in 3 its (2.7e-10 m)
+fail at 58.0000 yr: part 1.25e-01 yr, 14 iterations, residual 5.58e-01 m, largest in energy of cell 1; flow alone on the bed at the start: converged in 0 its (5.1e-08 m); on the failed iterate's bed: converged in 3 its (1.6e-07 m)
+fail at 60.0000 yr: part 5.00e-01 yr, 8 iterations, residual 1.57e-02 m, largest in energy of cell 4; flow alone on the bed at the start: converged in 0 its (5.9e-10 m); on the failed iterate's bed: converged in 4 its (1.0e-12 m)
+fail at 60.0000 yr: part 5.00e-01 yr, 17 iterations, residual 2.91e-02 m, largest in energy of cell 4; flow alone on the bed at the start: converged in 0 its (3.8e-09 m); on the failed iterate's bed: converged in 4 its (2.7e-08 m)
+fail at 60.0000 yr: part 2.50e-01 yr, 10 iterations, residual 1.18e-02 m, largest in energy of cell 4; flow alone on the bed at the start: converged in 0 its (3.8e-09 m); on the failed iterate's bed: converged in 4 its (1.8e-10 m)
+fail at 68.0000 yr: part 1.00e+00 yr, 26 iterations, residual 5.04e-01 m, largest in whole cell of cell 1; flow alone on the bed at the start: converged in 2 its (1.8e-09 m); on the failed iterate's bed: converged in 6 its (7.1e-13 m)
+fail at 68.0000 yr: part 5.00e-01 yr, 17 iterations, residual 2.51e-01 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 2 its (1.8e-09 m); on the failed iterate's bed: converged in 6 its (7.9e-13 m)
+fail at 68.0000 yr: part 2.50e-01 yr, 18 iterations, residual 1.72e-01 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 2 its (1.8e-09 m); on the failed iterate's bed: converged in 4 its (4.2e-08 m)
+fail at 68.0000 yr: part 1.25e-01 yr, 15 iterations, residual 1.26e-01 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 2 its (1.8e-09 m); on the failed iterate's bed: converged in 3 its (1.9e-08 m)
+fail at 68.0000 yr: part 1.25e-01 yr, 10 iterations, residual 8.56e-01 m, largest in energy of cell 0; flow alone on the bed at the start: converged in 2 its (1.7e-10 m); on the failed iterate's bed: converged in 6 its (4.1e-09 m)
+fail at 71.0000 yr: part 1.00e+00 yr, 50 iterations, residual 6.41e-02 m, largest in energy of cell 2; flow alone on the bed at the start: converged in 0 its (7.3e-08 m); on the failed iterate's bed: converged in 4 its (7.0e-13 m)
+fail at 71.0000 yr: part 5.00e-01 yr, 12 iterations, residual 1.38e-01 m, largest in energy of cell 2; flow alone on the bed at the start: converged in 0 its (1.3e-09 m); on the failed iterate's bed: converged in 3 its (1.3e-07 m)
+fail at 71.0000 yr: part 2.50e-01 yr, 50 iterations, residual 5.32e-02 m, largest in energy of cell 2; flow alone on the bed at the start: converged in 0 its (1.3e-09 m); on the failed iterate's bed: converged in 4 its (4.5e-13 m)
+fail at 71.0000 yr: part 2.50e-01 yr, 15 iterations, residual 9.26e-02 m, largest in energy of cell 2; flow alone on the bed at the start: converged in 0 its (1.6e-08 m); on the failed iterate's bed: converged in 3 its (6.9e-09 m)
+fail at 73.0000 yr: part 1.00e+00 yr, 14 iterations, residual 4.76e-02 m, largest in whole cell of cell 0; flow alone on the bed at the start: converged in 0 its (6.0e-10 m); on the failed iterate's bed: converged in 3 its (5.5e-10 m)
+fail at 73.0000 yr: part 5.00e-01 yr, 21 iterations, residual 3.52e-02 m, largest in energy of cell 2
+fail at 73.0000 yr: part 2.50e-01 yr, 15 iterations, residual 6.83e-02 m, largest in energy of cell 2
+fail at 74.0000 yr: part 5.00e-01 yr, 11 iterations, residual 3.15e-02 m, largest in whole cell of cell 0
+fail at 74.0000 yr: part 2.50e-01 yr, 8 iterations, residual 7.44e-02 m, largest in energy of cell 2
+fail at 74.0000 yr: part 2.50e-01 yr, 29 iterations, residual 4.76e-02 m, largest in energy of cell 2
+fail at 74.0000 yr: part 1.25e-01 yr, 10 iterations, residual 1.39e-01 m, largest in energy of cell 2
+fail at 75.0000 yr: part 6.25e-01 yr, 34 iterations, residual 4.91e-02 m, largest in energy of cell 2
+fail at 75.0000 yr: part 3.12e-01 yr, 50 iterations, residual 3.28e-02 m, largest in energy of cell 2
+fail at 75.0000 yr: part 1.56e-01 yr, 19 iterations, residual 1.16e-02 m, largest in energy of cell 1
+fail at 75.0000 yr: part 1.56e-01 yr, 9 iterations, residual 2.12e-02 m, largest in energy of cell 2
+fail at 76.0000 yr: part 6.25e-01 yr, 38 iterations, residual 3.38e-01 m, largest in energy of cell 1
+fail at 76.0000 yr: part 6.25e-01 yr, 6 iterations, residual 2.53e-02 m, largest in whole cell of cell 0
+fail at 76.0000 yr: part 3.12e-01 yr, 31 iterations, residual 2.28e-02 m, largest in energy of cell 2
+fail at 77.0000 yr: part 4.38e-01 yr, 15 iterations, residual 2.53e-02 m, largest in whole cell of cell 0
+fail at 77.0000 yr: part 2.19e-01 yr, 11 iterations, residual 3.69e-02 m, largest in energy of cell 2
+fail at 77.0000 yr: part 2.19e-01 yr, 11 iterations, residual 2.46e-02 m, largest in energy of cell 1
+fail at 78.0000 yr: part 5.00e-01 yr, 11 iterations, residual 3.56e-03 m, largest in energy of cell 2
+fail at 78.0000 yr: part 5.00e-01 yr, 50 iterations, residual 1.05e-02 m, largest in energy of cell 2
+fail at 79.0000 yr: part 5.00e-01 yr, 6 iterations, residual 1.06e-01 m, largest in energy of cell 2
+fail at 79.0000 yr: part 2.50e-01 yr, 20 iterations, residual 1.04e-01 m, largest in energy of cell 2
+fail at 79.0000 yr: part 2.50e-01 yr, 18 iterations, residual 5.34e-02 m, largest in energy of cell 2
+fail at 79.0000 yr: part 2.50e-01 yr, 12 iterations, residual 2.67e-02 m, largest in energy of cell 2
+fail at 79.0000 yr: part 1.25e-01 yr, 50 iterations, residual 4.49e-01 m, largest in energy of cell 0
+fail at 79.0000 yr: part 1.25e-01 yr, 19 iterations, residual 4.28e-02 m, largest in energy of cell 2
+fail at 79.0000 yr: part 1.25e-01 yr, 50 iterations, residual 5.75e-02 m, largest in energy of cell 2
+fail at 79.0000 yr: part 1.25e-01 yr, 50 iterations, residual 1.96e-01 m, largest in energy of cell 0
+fail at 79.0000 yr: part 1.25e-01 yr, 7 iterations, residual 9.18e-02 m, largest in energy of cell 0
+fail at 81.0000 yr: part 2.50e-01 yr, 19 iterations, residual 2.11e-03 m, largest in whole cell of cell 0
+fail at 81.0000 yr: part 5.00e-01 yr, 14 iterations, residual 2.34e-02 m, largest in energy of cell 1
+fail at 81.0000 yr: part 3.75e-01 yr, 11 iterations, residual 2.92e-02 m, largest in energy of cell 2
+fail at 81.0000 yr: part 1.88e-01 yr, 10 iterations, residual 1.02e-02 m, largest in energy of cell 1
+fail at 81.0000 yr: part 1.88e-01 yr, 10 iterations, residual 1.38e-02 m, largest in whole cell of cell 0
+fail at 81.0000 yr: part 1.88e-01 yr, 17 iterations, residual 1.74e-02 m, largest in energy of cell 1
+fail at 82.0000 yr: part 1.88e-01 yr, 15 iterations, residual 2.56e-02 m, largest in energy of cell 1
+fail at 82.0000 yr: part 1.88e-01 yr, 26 iterations, residual 9.05e-02 m, largest in energy of cell 2
+fail at 84.0000 yr: part 1.00e+00 yr, 50 iterations, residual 4.93e-01 m, largest in whole cell of cell 1
+fail at 84.0000 yr: part 5.00e-01 yr, 23 iterations, residual 2.45e-01 m, largest in whole cell of cell 1
+fail at 84.0000 yr: part 2.50e-01 yr, 17 iterations, residual 1.66e-01 m, largest in whole cell of cell 0
+fail at 84.0000 yr: part 1.25e-01 yr, 10 iterations, residual 1.26e-01 m, largest in whole cell of cell 0
+fail at 84.0000 yr: part 1.25e-01 yr, 50 iterations, residual 8.01e-01 m, largest in energy of cell 1
+fail at 84.0000 yr: part 1.25e-01 yr, 26 iterations, residual 8.55e-02 m, largest in energy of cell 4
+fail at 85.0000 yr: part 1.88e-01 yr, 9 iterations, residual 7.42e-02 m, largest in energy of cell 5
+fail at 85.0000 yr: part 9.38e-02 yr, 8 iterations, residual 6.91e-02 m, largest in energy of cell 0
+fail at 86.0000 yr: part 3.43e-01 yr, 30 iterations, residual 1.46e-01 m, largest in energy of cell 0
+fail at 86.0000 yr: part 1.72e-01 yr, 47 iterations, residual 1.98e-01 m, largest in energy of cell 0
+fail at 87.0000 yr: part 1.72e-01 yr, 31 iterations, residual 2.87e-01 m, largest in energy of cell 0
+fail at 89.0000 yr: part 5.96e-01 yr, 16 iterations, residual 1.39e-01 m, largest in whole cell of cell 0
+fail at 89.0000 yr: part 2.98e-01 yr, 16 iterations, residual 1.49e-01 m, largest in whole cell of cell 0
+fail at 89.0000 yr: part 1.49e-01 yr, 16 iterations, residual 2.40e-01 m, largest in energy of cell 3
+fail at 89.0000 yr: part 2.98e-01 yr, 33 iterations, residual 1.37e-01 m, largest in energy of cell 3
+fail at 89.0000 yr: part 1.42e-01 yr, 13 iterations, residual 5.33e-02 m, largest in energy of cell 4
+fail at 89.0000 yr: part 1.42e-01 yr, 25 iterations, residual 5.95e-02 m, largest in energy of cell 3
+fail at 89.0000 yr: part 1.42e-01 yr, 42 iterations, residual 2.24e-01 m, largest in energy of cell 4
+fail at 90.0000 yr: part 2.81e-01 yr, 25 iterations, residual 2.22e-02 m, largest in energy of cell 2
+fail at 91.0000 yr: part 6.67e-01 yr, 10 iterations, residual 7.44e-02 m, largest in whole cell of cell 0
+fail at 91.0000 yr: part 3.33e-01 yr, 10 iterations, residual 5.36e-02 m, largest in energy of cell 2
+fail at 91.0000 yr: part 3.33e-01 yr, 12 iterations, residual 3.53e-02 m, largest in whole cell of cell 0
+fail at 91.0000 yr: part 1.67e-01 yr, 23 iterations, residual 2.37e-01 m, largest in energy of cell 1
+fail at 91.0000 yr: part 1.67e-01 yr, 50 iterations, residual 2.96e-02 m, largest in energy of cell 2
+fail at 91.0000 yr: part 3.33e-01 yr, 24 iterations, residual 4.52e-02 m, largest in energy of cell 1
+fail at 91.0000 yr: part 1.67e-01 yr, 7 iterations, residual 4.98e-01 m, largest in energy of cell 0
+fail at 91.0000 yr: part 1.67e-01 yr, 23 iterations, residual 1.44e-01 m, largest in energy of cell 0
+fail at 91.0000 yr: part 1.67e-01 yr, 10 iterations, residual 2.74e-01 m, largest in energy of cell 0
+fail at 94.0000 yr: part 1.00e+00 yr, 39 iterations, residual 3.60e-01 m, largest in whole cell of cell 1
+fail at 94.0000 yr: part 5.00e-01 yr, 10 iterations, residual 1.66e-01 m, largest in whole cell of cell 0
+fail at 94.0000 yr: part 2.50e-01 yr, 10 iterations, residual 1.50e-01 m, largest in whole cell of cell 0
+fail at 94.0000 yr: part 2.50e-01 yr, 15 iterations, residual 4.69e-01 m, largest in energy of cell 4
+fail at 94.0000 yr: part 2.50e-01 yr, 19 iterations, residual 5.74e-02 m, largest in energy of cell 2
+fail at 94.0000 yr: part 2.50e-01 yr, 50 iterations, residual 1.07e-01 m, largest in energy of cell 4
+fail at 96.0000 yr: part 1.00e+00 yr, 9 iterations, residual 9.93e-02 m, largest in whole cell of cell 0
+fail at 96.0000 yr: part 5.00e-01 yr, 15 iterations, residual 5.09e-02 m, largest in energy of cell 0
+fail at 96.0000 yr: part 2.50e-01 yr, 11 iterations, residual 3.72e-01 m, largest in energy of cell 0
+fail at 96.0000 yr: part 2.50e-01 yr, 9 iterations, residual 3.97e-01 m, largest in energy of cell 0
+fail at 96.0000 yr: part 2.50e-01 yr, 15 iterations, residual 3.89e-02 m, largest in energy of cell 4
+fail at 97.0000 yr: part 2.50e-01 yr, 26 iterations, residual 7.14e-02 m, largest in energy of cell 2
+fail at 98.0000 yr: part 2.50e-01 yr, 50 iterations, residual 7.28e-02 m, largest in energy of cell 0
+fail at 98.0000 yr: part 2.50e-01 yr, 17 iterations, residual 3.76e-02 m, largest in energy of cell 0
+fail at 98.0000 yr: part 1.25e-01 yr, 32 iterations, residual 3.89e-01 m, largest in energy of cell 0
+fail at 100.0000 yr: part 2.50e-01 yr, 11 iterations, residual 1.35e-01 m, largest in whole cell of cell 0
+fail at 100.0000 yr: part 1.25e-01 yr, 10 iterations, residual 1.25e-01 m, largest in whole cell of cell 0
+fail at 100.0000 yr: part 1.25e-01 yr, 25 iterations, residual 3.07e-01 m, largest in energy of cell 0
+fail at 101.0000 yr: part 2.50e-01 yr, 29 iterations, residual 2.49e-02 m, largest in energy of cell 0
+fail at 101.0000 yr: part 1.25e-01 yr, 50 iterations, residual 1.34e-02 m, largest in energy of cell 0
+fail at 101.0000 yr: part 1.25e-01 yr, 37 iterations, residual 1.42e-01 m, largest in energy of cell 0
+fail at 101.0000 yr: part 1.25e-01 yr, 16 iterations, residual 2.86e-01 m, largest in energy of cell 0
+
+stopped at 102 yr after 244 s
+solves converged: 245 (iterations: median 5, largest 47); solves failed: 115
+failed solves by row of the largest residual: {'whole cell': 28, 'energy': 87}
+lengths of the parts that failed [yr]: median 2.50e-01, smallest 9.38e-02, largest 1.00e+00; shorter than 1e-3 yr: 0 of 115
+flow alone, bed at the start of the part: converged in 30 of 30 tested
+flow alone, bed of the failed iterate: converged in 30 of 30 tested

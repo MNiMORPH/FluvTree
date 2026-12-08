@@ -58,7 +58,7 @@ def test_uplift_matches_grlp():
 
     rn_ext, rn_new = _confluence(), _confluence()
     GRLP(rn_ext, configure=_cfg).step(3.15e10, nt=6)
-    GravelBed(rn_new, niter=3, uplift=_U).step(3.15e10, nt=6)
+    GravelBed(rn_new, niter=3, valley_confined=False, uplift=_U).step(3.15e10, nt=6)
     for s in rn_new.segment_ids:
         assert np.allclose(rn_ext.get_segment_field(s, "z"),
                            rn_new.get_segment_field(s, "z"), rtol=0, atol=1e-9)
@@ -67,16 +67,16 @@ def test_uplift_matches_grlp():
 def test_uplift_raises_subsidence_lowers_and_off_by_default():
     # off by default
     rn_none, rn_default = _confluence(), _confluence()
-    GravelBed(rn_none, niter=3, uplift=None).step(3.15e10, nt=6)
-    GravelBed(rn_default, niter=3).step(3.15e10, nt=6)
+    GravelBed(rn_none, niter=3, valley_confined=False, uplift=None).step(3.15e10, nt=6)
+    GravelBed(rn_default, niter=3, valley_confined=False).step(3.15e10, nt=6)
     for s in rn_none.segment_ids:
         assert np.array_equal(rn_none.get_segment_field(s, "z"),
                               rn_default.get_segment_field(s, "z"))
 
     # +uplift raises the bed, -subsidence lowers it, relative to no forcing
     rn_up, rn_sub = _confluence(), _confluence()
-    GravelBed(rn_up, niter=3, uplift=_U).step(3.15e10, nt=6)
-    GravelBed(rn_sub, niter=3, uplift=-_U).step(3.15e10, nt=6)
+    GravelBed(rn_up, niter=3, valley_confined=False, uplift=_U).step(3.15e10, nt=6)
+    GravelBed(rn_sub, niter=3, valley_confined=False, uplift=-_U).step(3.15e10, nt=6)
     base = np.mean(rn_default.get_segment_field(0, "z"))
     assert np.mean(rn_up.get_segment_field(0, "z")) > base
     assert np.mean(rn_sub.get_segment_field(0, "z")) < base

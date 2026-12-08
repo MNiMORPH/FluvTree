@@ -1,0 +1,12 @@
+diffusion-both         identical to the bit: True
+diffusion-field        identical to the bit: True
+diffusion-none         identical to the bit: True
+diffusion-source_sink  identical to the bit: True
+diffusion-uplift       identical to the bit: True
+ec-dynamic             identical to the bit: True
+ec-fixed               identical to the bit: True
+fv-both                identical to the bit: True
+fv-field               identical to the bit: True
+fv-none                identical to the bit: True
+fv-source_sink         identical to the bit: True
+fv-uplift              identical to the bit: True

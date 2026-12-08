@@ -1,0 +1,15 @@
+E 64
+E 16
+E 4
+E 1
+E 1 --stall
+D 64
+D 16
+D 4
+D 1
+D 1 --stall
+C 64
+C 16
+C 4
+C 1
+C 1 --stall

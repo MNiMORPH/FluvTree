@@ -1,0 +1,47 @@
+Mobile bed at fixed width (plan T6): the gravel river of the tests at three bed
+slopes (Froude number 0.68, 1.08, 1.37), width = the closure's own at that slope,
+flow in bank at the start, supply 0.8, 0.5 and 2 times the load at the initial
+slope, as supercritical_fade.py; with the fading of the velocity head
+(`_inertia_fade = (10, 1)`), the fitted friction weight (`_friction_fit = 10/3`),
+both, or neither, against the finite-volume solver with normal flow (FV).
+Run from the repository root: PYTHONPATH=src python docs/analysis-partial-inertia/fixed_width_mobile.py <S0> <factor>
+Columns: S0 bed slope; Fr = V / sqrt(g h) of the starting flow; supply factor;
+options; yr = model years reached of 50 (1-yr steps, 60-s limit); parts = sum of
+parts of steps; warn = warnings raised; dz head, dz mid = change of thalweg at
+cell 0 and cell 50 [m]; FV = the same from FiniteVolumeSolver.
+S0 0.005 Fr 0.68 | x0.5 neither yr 50 parts    50 warn   0 | dz head  -3.0709 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 Fr 0.68 | x0.5 fade    yr 50 parts    50 warn   0 | dz head  -3.0715 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 Fr 0.68 | x0.5 fit     yr 50 parts    50 warn   0 | dz head  -3.0656 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 Fr 0.68 | x0.5 both    yr 50 parts    50 warn   0 | dz head  -3.0661 mid  -0.0000 | FV  -3.0514  -0.0000 
+S0 0.005 Fr 0.68 | x0.8 neither yr 50 parts    50 warn   0 | dz head  -1.2052 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 Fr 0.68 | x0.8 fade    yr 50 parts    50 warn   0 | dz head  -1.2054 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 Fr 0.68 | x0.8 fit     yr 50 parts    50 warn   0 | dz head  -1.2034 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 Fr 0.68 | x0.8 both    yr 50 parts    50 warn   0 | dz head  -1.2037 mid  -0.0000 | FV  -1.1992  -0.0000 
+S0 0.005 Fr 0.68 | x2.0 neither yr  0 parts     0 warn   0 | dz head   0.5891 mid   0.0000 | FV   5.7244   0.0000 TIME LIMIT
+S0 0.005 Fr 0.68 | x2.0 fade    yr  0 parts     0 warn   0 | dz head   0.5892 mid   0.0000 | FV   5.7244   0.0000 TIME LIMIT
+S0 0.005 Fr 0.68 | x2.0 fit     yr  0 parts     0 warn   0 | dz head   0.5888 mid   0.0000 | FV   5.7244   0.0000 TIME LIMIT
+S0 0.005 Fr 0.68 | x2.0 both    yr  0 parts     0 warn   0 | dz head   0.5888 mid   0.0000 | FV   5.7244   0.0000 TIME LIMIT
+S0 0.020 Fr 1.08 | x0.5 neither yr 50 parts    50 warn  50 | dz head  -5.7457 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 Fr 1.08 | x0.5 fade    yr 50 parts    50 warn   0 | dz head  -5.7476 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 Fr 1.08 | x0.5 fit     yr 50 parts    50 warn  50 | dz head  -5.7128 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 Fr 1.08 | x0.5 both    yr 50 parts    50 warn   0 | dz head  -5.7145 mid   0.0000 | FV  -5.6972   0.0000 
+S0 0.020 Fr 1.08 | x0.8 neither yr 50 parts    50 warn  50 | dz head  -2.2595 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 Fr 1.08 | x0.8 fade    yr 50 parts    50 warn   0 | dz head  -2.2602 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 Fr 1.08 | x0.8 fit     yr 50 parts    50 warn  50 | dz head  -2.2483 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 Fr 1.08 | x0.8 both    yr 50 parts    50 warn   0 | dz head  -2.2489 mid   0.0000 | FV  -2.2448   0.0000 
+S0 0.020 Fr 1.08 | x2.0 neither yr  0 parts     0 warn   0 | dz head   0.1471 mid   0.0000 | FV  10.7741   0.0000 TIME LIMIT
+S0 0.020 Fr 1.08 | x2.0 fade    yr  0 parts     0 warn   0 | dz head   0.1471 mid   0.0000 | FV  10.7741   0.0000 TIME LIMIT
+S0 0.020 Fr 1.08 | x2.0 fit     yr  0 parts     0 warn   0 | dz head   0.1471 mid   0.0000 | FV  10.7741   0.0000 TIME LIMIT
+S0 0.020 Fr 1.08 | x2.0 both    yr  0 parts     0 warn   0 | dz head   0.1471 mid   0.0000 | FV  10.7741   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x0.5 neither yr  0 parts     0 warn   0 | dz head  -0.1169 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x0.5 fade    yr  0 parts     0 warn   0 | dz head  -0.1482 mid   0.0000 | FV  -7.6030   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x0.5 fit     yr 50 parts    50 warn  50 | dz head  -7.6291 mid   0.0000 | FV  -7.6030   0.0000 
+S0 0.040 Fr 1.37 | x0.5 both    yr 50 parts    50 warn   0 | dz head  -7.6303 mid   0.0000 | FV  -7.6030   0.0000 
+S0 0.040 Fr 1.37 | x0.8 neither yr  3 parts     3 warn   3 | dz head  -0.5161 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x0.8 fade    yr  3 parts     3 warn   0 | dz head  -0.5093 mid   0.0000 | FV  -3.0021   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x0.8 fit     yr 50 parts    50 warn  50 | dz head  -3.0082 mid   0.0000 | FV  -3.0021   0.0000 
+S0 0.040 Fr 1.37 | x0.8 both    yr 50 parts    50 warn   0 | dz head  -3.0086 mid   0.0000 | FV  -3.0021   0.0000 
+S0 0.040 Fr 1.37 | x2.0 neither yr  0 parts     0 warn   0 | dz head   0.0735 mid   0.0000 | FV  14.4745   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x2.0 fade    yr  0 parts     0 warn   0 | dz head   0.0735 mid   0.0000 | FV  14.4745   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x2.0 fit     yr  0 parts     0 warn   0 | dz head   0.0434 mid   0.0000 | FV  14.4745   0.0000 TIME LIMIT
+S0 0.040 Fr 1.37 | x2.0 both    yr  0 parts     0 warn   0 | dz head   0.0366 mid   0.0000 | FV  14.4745   0.0000 TIME LIMIT

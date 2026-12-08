@@ -68,7 +68,7 @@ def test_sand_engine_reproduces_srlp_steady_state():
         [[]], [[]],
         x=[x.copy()], z=[S0 * (x_bl - x)],   # sloped IC (sand conductance ~ S**-1/6)
         Q=[Q.copy()], B=[B.copy()],
-        S0=S0, x_bl=x_bl, z_bl=0.0, Q_s_0=Qs0)
+        x_bl=x_bl, z_bl=0.0, Q_s_0=Qs0)
     solver = DiffusionSolver(rn, closure)
     solver.evolve(nt=200, dt=1e13, tol=1e-4)
     z_new = rn.get_segment_field(0, "z")

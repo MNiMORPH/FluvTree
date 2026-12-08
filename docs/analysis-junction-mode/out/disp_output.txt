@@ -1,0 +1,30 @@
+single_dx4000 (dx 4 km): 6 growing pairs
+   Re 5.576 Im 11.957 /yr  phase/node -1.459 rad  wavelength 4.31 nodes = 17.2 km  |z_t|/|b| 0.0042
+   Re 5.077 Im 11.805 /yr  phase/node -1.382 rad  wavelength 4.55 nodes = 18.2 km  |z_t|/|b| 0.0042
+   Re 4.260 Im 11.497 /yr  phase/node -1.264 rad  wavelength 4.97 nodes = 19.9 km  |z_t|/|b| 0.0042
+   Re 3.169 Im 10.965 /yr  phase/node -1.180 rad  wavelength 5.33 nodes = 21.3 km  |z_t|/|b| 0.0042
+   Re 1.905 Im 10.155 /yr  phase/node -0.939 rad  wavelength 6.69 nodes = 26.8 km  |z_t|/|b| 0.0041
+   Re 0.624 Im 9.066 /yr  phase/node -0.811 rad  wavelength 7.75 nodes = 31.0 km  |z_t|/|b| 0.0041
+   Re 3.169 Im 10.965 /yr  phase/node -1.180 rad  wavelength 5.33 nodes = 21.3 km  |z_t|/|b| 0.0042
+   Re 1.905 Im 10.155 /yr  phase/node -0.939 rad  wavelength 6.69 nodes = 26.8 km  |z_t|/|b| 0.0041
+   Re 0.624 Im 9.066 /yr  phase/node -0.811 rad  wavelength 7.75 nodes = 31.0 km  |z_t|/|b| 0.0041
+single_off (dx 2 km): 11 growing pairs
+   Re 6.398 Im 13.806 /yr  phase/node -0.852 rad  wavelength 7.38 nodes = 14.8 km  |z_t|/|b| 0.0042
+   Re 6.377 Im 13.637 /yr  phase/node -0.807 rad  wavelength 7.79 nodes = 15.6 km  |z_t|/|b| 0.0042
+   Re 6.373 Im 14.069 /yr  phase/node -0.925 rad  wavelength 6.79 nodes = 13.6 km  |z_t|/|b| 0.0042
+   Re 6.261 Im 14.385 /yr  phase/node -1.003 rad  wavelength 6.26 nodes = 12.5 km  |z_t|/|b| 0.0042
+   Re 5.996 Im 14.707 /yr  phase/node -1.090 rad  wavelength 5.76 nodes = 11.5 km  |z_t|/|b| 0.0042
+   Re 5.520 Im 14.973 /yr  phase/node -1.137 rad  wavelength 5.53 nodes = 11.1 km  |z_t|/|b| 0.0042
+   Re 2.793 Im 14.897 /yr  phase/node -1.194 rad  wavelength 5.26 nodes = 10.5 km  |z_t|/|b| 0.0041
+   Re 1.595 Im 14.435 /yr  phase/node -1.223 rad  wavelength 5.14 nodes = 10.3 km  |z_t|/|b| 0.0041
+   Re 0.377 Im 13.725 /yr  phase/node -0.965 rad  wavelength 6.51 nodes = 13.0 km  |z_t|/|b| 0.0040
+single_dx1000 (dx 1 km): 18 growing pairs
+   Re 7.171 Im 17.649 /yr  phase/node -0.646 rad  wavelength 9.73 nodes = 9.7 km  |z_t|/|b| 0.0043
+   Re 7.132 Im 18.567 /yr  phase/node -0.709 rad  wavelength 8.87 nodes = 8.9 km  |z_t|/|b| 0.0043
+   Re 7.120 Im 16.770 /yr  phase/node -0.561 rad  wavelength 11.19 nodes = 11.2 km  |z_t|/|b| 0.0043
+   Re 6.994 Im 15.954 /yr  phase/node -0.497 rad  wavelength 12.64 nodes = 12.6 km  |z_t|/|b| 0.0043
+   Re 6.984 Im 19.503 /yr  phase/node -0.790 rad  wavelength 7.95 nodes = 7.9 km  |z_t|/|b| 0.0043
+   Re 6.817 Im 15.241 /yr  phase/node -0.448 rad  wavelength 14.02 nodes = 14.0 km  |z_t|/|b| 0.0043
+   Re 2.461 Im 24.118 /yr  phase/node -1.395 rad  wavelength 4.51 nodes = 4.5 km  |z_t|/|b| 0.0042
+   Re 1.363 Im 24.206 /yr  phase/node -1.392 rad  wavelength 4.51 nodes = 4.5 km  |z_t|/|b| 0.0041
+   Re 0.195 Im 24.094 /yr  phase/node -1.511 rad  wavelength 4.16 nodes = 4.2 km  |z_t|/|b| 0.0040

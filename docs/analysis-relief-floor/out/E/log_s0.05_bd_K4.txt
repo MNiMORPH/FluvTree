@@ -1,0 +1,1 @@
+E_s0.05_bd_K4_n31: 46.0 s, 72 parts, 23 failed, 0 births, 0 erased; stripped cells at the end: H 4.58-5.31 m, b 1.18e+03-1.28e+03 m; 31 of 31 above 0.5 m

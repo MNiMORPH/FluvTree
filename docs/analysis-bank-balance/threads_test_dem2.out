@@ -1,0 +1,383 @@
+
+Thread by thread: net lateral bed-load input to the thalweg against downstream export
+(AW, 2026-12-07). Does a minor thread fill faster, relative to what it exports, than
+the main thread of the same section?
+
+INPUT: a laser-scan DEM (1 mm pixels, 1 mm vertical resolution; flow STOPPED, so no
+water surface). Default: ~/Dropbox/151210_T_and_MC_IW_DW_01__DEM__0008.tif, reach
+x = 0.45 to 1.50 m, y window 0.80 to 1.70 m (docs/analysis-tofelde-2019/scan_geometry.py),
+Q = 95 mL/s (protocol, assumed), S = 0.0704 along the thread (scan_geometry.out).
+Second DEM: argument "dem2" (151121_T_IWMC_01 scan 15; Q 126 mL/s from the run log;
+reach x = 0.45 to 1.45 m, above the tributary fan; S from this script's long profile,
+computed the same way as scan_geometry.py and checked on DEM 1 against 0.0704).
+
+DEFINITIONS (every one PROPOSED unless it is taken from the named script):
+- Valley floor of a section: between the wall feet of scan_geometry.py (5-mm running
+  median; first cell outward of the thalweg from which z rises >= 10 mm in the next 20 mm).
+- Section smoothing for everything below: Gaussian across the section, SIGMA (5, 10, 20 mm;
+  cross_stream.py used 10 mm).
+- Thread: a local minimum of the smoothed floor with prominence >= PROM (1, 2, 3 mm;
+  scan_geometry.py used 2 mm on a 5-mm running median). A floor with no such minimum
+  is one thread at its lowest point. Threads are divided at the highest point of the
+  floor between neighboring thalwegs (the dividing bar top).
+- Water, two ways:
+  (a) ONE STAGE: every floor cell below the stage eta is wet; eta carries Q in all.
+  (b) CONNECTED (as cross_stream.py): only the wet cells connected to the deepest point.
+  Per-cell discharge q = 8.1 (h/k_s)^(1/6) sqrt(g h S) h, k_s = 6.8 D (also 2.5 D).
+- theta = h S / (R D) from the local depth; q_x = 3.97 sqrt(R g D^3) (theta - 0.0495)^1.5
+  (Wong-Parker as in GRLP); also LMC: 10.6 sqrt(R g D^3) (theta - tc)(sqrt(theta) - sqrt(tc)
+  + 0.025), tc = Soulsby-Whitehouse, printed below (Lajeunesse et al. 2010 Eq. 35 as in equilibria.py).
+- q_y = - l_d dq_x/dy - G q_x dz/dy, l_d = LAMBDA G, LAMBDA = 0.12 D, G = 0.25 and 0.88.
+  Both terms are proportional to G, so every lateral input below scales exactly as G.
+- Thread quantities: Q_w (its discharge); h_max = greatest depth; hbar = mean depth over its
+  wet cells; W = wet width; theta_mean = hbar S/(R D); theta_thal = h_max S/(R D);
+  Q_x = sum of q_x dy over the thread [m3/s of solids].
+- Thalweg zone: cells of the thread with h >= F h_max (F = 0.6; also 0.5, 0.75).
+  I = net lateral input to it per unit downstream length = sum of (- dq_y/dy) dy over
+  the zone [m2/s of solids]. Ratio r = I / Q_x [1/m]; filling length L_fill = Q_x / I [m]
+  (defined only where I > 0). Filling time T_fill = A_zone (1 - 0.35) / I, A_zone =
+  sum over the zone of (h - F h_max) dy (the area of the section below the level F h_max
+  under the stage) [s].
+- Main thread: the largest Q_w in the section; the others are minor.
+Run: python threads_test.py > threads_test.out ; python threads_test.py dem2 > threads_test_dem2.out
+
+INPUT DEM: /home/awickert/Dropbox/151121_T_IWMC_01__DEM__0015.tif
+reach x 0.45 to 1.45 m, y 0.80 to 1.70 m; Q 126 mL/s; pixel 1.0 mm
+D 144 um, R 1.65, LAMBDA 1.73e-05 m, porosity 0.35, WP theta_c 0.0495, LMC tc (Soulsby-Whitehouse) 0.0597
+LONG PROFILE (scan_geometry.py method): S_t = 0.0533 along x, sinuosity 1.061, S along the thread = 0.0502 (used)
+
+====================================================================================================
+CASE A (sigma 10, prom 2: scan_geometry's threshold): sigma 10 mm, prominence 2 mm, stage (a), k_s 6.8 D, G 0.25, F 0.60, Wong-Parker; sections every 2 cm
+sections 50; threads found (incl. dry) 58; active threads (wet, Q_x > 0) 56; sections with >= 2 active threads 5; pairs 6
+threads found per section: 1:43 2:6 3:1 4:0 5:0
+dry threads (stage below their thalweg): 2; wet but below threshold (Q_x = 0): 0
+multi-thread sections in which the main (largest-discharge) thread is not the deepest: 2 of 5
+PER THREAD in sections with >= 2 active threads (M = main). share of Q_w; h_max, hbar [mm]; W [cm]; theta mean, thalweg;
+Q_x [m3/s solids] (WP; LMC); I = net lateral input to the zone h >= F h_max [m2/s]; r = I/Q_x [1/m] (WP; LMC); L_fill [m]; T_fill [s]
+     x      y     share  hmax  hbar     W   th_m   th_t    Q_x WP   Q_x LMC          I       r   r LMC  L_fill   T_fill
+ 0.851  1.217  M  0.756  2.47  1.60  22.2  0.338  0.523  1.03e-06  1.86e-06   1.62e-07    0.16    0.15    6.36      285
+ 0.851  1.474     0.244  2.62  1.43   7.8  0.303  0.553  3.31e-07  6.07e-07   2.32e-07    0.70    0.66    1.43     68.6
+ 1.230  1.204     0.443  3.85  2.50   6.2  0.529  0.813  6.06e-07  1.19e-06   4.48e-07    0.74    0.71    1.35     46.8
+ 1.230  1.297  M  0.480  4.10  1.54  12.1  0.326  0.866  6.46e-07  1.25e-06   6.85e-07    1.06    1.04   0.943     27.2
+ 1.230  1.529     0.079  1.57  1.03   4.7  0.217  0.332  1.03e-07  1.68e-07   6.47e-08    0.63    0.55    1.59      120
+ 1.351  1.345  M  0.701  2.82  1.10  32.1  0.233  0.596  9.25e-07  1.65e-06   9.61e-08    0.10    0.10    9.63      344
+ 1.351  1.535     0.299  2.93  1.74   7.0  0.368  0.619  4.09e-07  7.72e-07   2.96e-07    0.72    0.68    1.38     65.3
+ 1.371  1.345  M  0.789  3.17  1.18  31.3  0.248  0.670  1.05e-06  1.93e-06   1.43e-07    0.14    0.13    7.34      244
+ 1.371  1.536     0.211  2.48  1.50   6.4  0.316  0.524  2.87e-07  5.25e-07   1.98e-07    0.69    0.63    1.45     77.3
+ 1.391  1.345  M  0.876  3.38  1.48  26.1  0.313  0.714  1.18e-06  2.18e-06   1.61e-07    0.14    0.14    7.31      221
+ 1.391  1.535     0.124  1.93  1.23   5.4  0.259  0.407  1.66e-07  2.87e-07   1.12e-07    0.68    0.61    1.48     95.9
+(written to threads_test_threads_A_dem2.csv)
+DISCHARGE SHARE: main median 0.73 (range 0.48 to 0.88); minor median 0.228 (range 0.079 to 0.443); n pairs 6
+MAIN AGAINST MINOR, paired within sections (one pair per minor thread; sections 2 cm apart share threads, so the
+pairs are NOT independent): medians, and the number of pairs in which minor > main
+  r = I/Q_x [1/m]  main      0.147  minor     0.6941  minor > main in 4 of 6
+  L_fill [m]       main      6.835  minor      1.441  minor > main in 2 of 6
+  T_fill [s]       main      232.3  minor      72.92  minor > main in 2 of 6
+  theta_mean       main     0.3196  minor     0.3095  minor > main in 3 of 6
+  theta_thal       main     0.6924  minor     0.5385  minor > main in 2 of 6
+  h_max [mm]       main      3.276  minor      2.548  minor > main in 2 of 6
+  W [cm]           main      24.15  minor        6.3  minor > main in 0 of 6
+  Q_x [m3/s]       main  9.788e-07  minor  3.092e-07  minor > main in 0 of 6
+  I [m2/s]         main  1.619e-07  minor  2.148e-07  minor > main in 3 of 6
+  I <= 0 (no net lateral input to the thalweg zone): main 0 of 6, minor 0 of 6
+A (sigma 10, prom 2: scan_geometry's threshold) sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.156); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.21 (n 6)  median T minor/main 0.38 (n 6)
+A (sigma 10, prom 2: scan_geometry's threshold) but G 0.88 sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.156); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.21 (n 6)  median T minor/main 0.38 (n 6)
+A (sigma 10, prom 2: scan_geometry's threshold) but LMC transport sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.219); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.22 (n 6)  median T minor/main 0.43 (n 6)
+ACROSS ALL ACTIVE THREADS (every section, single-thread sections included; n 56):
+  Spearman: r vs discharge share  rho -0.10 (p 0.48, n 56);  T_fill vs it rho -0.08 (p 0.58, n 56)
+  Spearman: r vs h_max            rho +0.50 (p 8.9e-05, n 56);  T_fill vs it rho -0.66 (p 2.5e-08, n 56)
+  Spearman: r vs theta_mean       rho +0.03 (p 0.83, n 56);  T_fill vs it rho -0.11 (p 0.41, n 56)
+  Spearman: r vs wet width W      rho -0.51 (p 5.9e-05, n 56);  T_fill vs it rho +0.25 (p 0.061, n 56)
+  multi-thread sections only: r vs discharge share  rho -0.43 (p 0.19, n 11);  T_fill vs it rho +0.40 (n 11)
+  multi-thread sections only: r vs h_max            rho +0.31 (p 0.36, n 11);  T_fill vs it rho -0.41 (n 11)
+  multi-thread sections only: r vs theta_mean       rho +0.65 (p 0.029, n 11);  T_fill vs it rho -0.57 (n 11)
+  multi-thread sections only: r vs wet width W      rho -0.55 (p 0.077, n 11);  T_fill vs it rho +0.53 (n 11)
+
+====================================================================================================
+CASE B (sigma 10, prom 1): sigma 10 mm, prominence 1 mm, stage (a), k_s 6.8 D, G 0.25, F 0.60, Wong-Parker; sections every 2 cm
+sections 50; threads found (incl. dry) 73; active threads (wet, Q_x > 0) 68; sections with >= 2 active threads 17; pairs 18
+threads found per section: 1:32 2:13 3:5 4:0 5:0
+dry threads (stage below their thalweg): 5; wet but below threshold (Q_x = 0): 0
+multi-thread sections in which the main (largest-discharge) thread is not the deepest: 6 of 17
+PER THREAD in sections with >= 2 active threads (M = main). share of Q_w; h_max, hbar [mm]; W [cm]; theta mean, thalweg;
+Q_x [m3/s solids] (WP; LMC); I = net lateral input to the zone h >= F h_max [m2/s]; r = I/Q_x [1/m] (WP; LMC); L_fill [m]; T_fill [s]
+     x      y     share  hmax  hbar     W   th_m   th_t    Q_x WP   Q_x LMC          I       r   r LMC  L_fill   T_fill
+ 0.810  1.216  M  0.509  1.93  1.35  20.6  0.285  0.408  6.83e-07  1.16e-06   9.81e-08    0.14    0.13    6.96      396
+ 0.810  1.460     0.491  3.43  2.11   8.6  0.446  0.726  6.71e-07   1.3e-06   3.94e-07    0.59    0.55     1.7     72.1
+ 0.831  1.217  M  0.641  2.25  1.50  21.5  0.316  0.475   8.7e-07  1.53e-06    1.3e-07    0.15    0.14    6.68      320
+ 0.831  1.468     0.359  2.98  1.78   8.3  0.376  0.630   4.9e-07  9.24e-07   2.78e-07    0.57    0.53    1.77       79
+ 0.851  1.217  M  0.756  2.47  1.60  22.2  0.338  0.523  1.03e-06  1.86e-06   1.62e-07    0.16    0.15    6.36      285
+ 0.851  1.474     0.244  2.62  1.43   7.8  0.303  0.553  3.31e-07  6.07e-07   2.32e-07    0.70    0.66    1.43     68.6
+ 1.111  1.225     0.386  3.16  2.57   5.5  0.543  0.667  5.34e-07  1.03e-06   2.79e-07    0.52    0.48    1.91     88.3
+ 1.111  1.319  M  0.618  3.40  2.20  10.6  0.466  0.719  8.51e-07  1.64e-06   1.27e-07    0.15    0.14    6.68      233
+ 1.131  1.224     0.367  3.11  2.48   5.5  0.525  0.658  5.07e-07  9.76e-07   3.01e-07    0.59    0.56    1.68     74.8
+ 1.131  1.317  M  0.637  3.66  2.29  10.2  0.484  0.774  8.75e-07   1.7e-06   2.27e-07    0.26    0.25    3.86      125
+ 1.151  1.222     0.323  3.02  2.28   5.5  0.481  0.638  4.45e-07  8.48e-07   3.07e-07    0.69    0.65    1.45     65.3
+ 1.151  1.313  M  0.680  4.00  2.37  10.0  0.502  0.846  9.29e-07  1.83e-06   3.78e-07    0.41    0.39    2.46     79.3
+ 1.171  1.220     0.310  3.04  2.08   5.9  0.439  0.642  4.26e-07  8.09e-07    3.2e-07    0.75    0.71    1.33     60.7
+ 1.171  1.310  M  0.691  4.31  2.54   8.9  0.536  0.912  9.39e-07  1.88e-06   6.09e-07    0.65    0.63    1.54     51.7
+ 1.230  1.204     0.443  3.85  2.50   6.2  0.529  0.813  6.06e-07  1.19e-06   4.48e-07    0.74    0.71    1.35     46.8
+ 1.230  1.297  M  0.480  4.10  1.54  12.1  0.326  0.866  6.46e-07  1.25e-06   6.85e-07    1.06    1.04   0.943     27.2
+ 1.230  1.529     0.079  1.57  1.03   4.7  0.217  0.332  1.03e-07  1.68e-07   6.47e-08    0.63    0.55    1.59      120
+ 1.250  1.196  M  0.795  3.51  1.69  20.5  0.357  0.741  1.08e-06     2e-06   4.52e-07    0.42    0.42    2.39     51.9
+ 1.250  1.530     0.205  2.42  1.58   5.9  0.335  0.512  2.79e-07  5.09e-07   1.92e-07    0.69    0.64    1.45     79.2
+ 1.270  1.190  M  0.723  2.91  1.59  21.7  0.335  0.615  9.84e-07  1.76e-06   2.34e-07    0.24    0.23     4.2     93.1
+ 1.270  1.532     0.277  2.79  1.80   6.4  0.380  0.590  3.79e-07  7.12e-07   2.73e-07    0.72    0.67    1.39     68.5
+ 1.310  1.343  M  0.642  2.05  1.42  23.8  0.301  0.432  8.66e-07  1.49e-06      1e-07    0.12    0.11    8.62      421
+ 1.310  1.534     0.358  3.20  1.98   6.9  0.419  0.676  4.91e-07  9.44e-07   3.82e-07    0.78    0.73    1.29     57.8
+ 1.331  1.344  M  0.660  2.46  1.38  24.7  0.293  0.519  8.87e-07  1.54e-06   6.38e-08    0.07    0.07    13.9      482
+ 1.331  1.535     0.340  3.11  1.89   7.0  0.400  0.658  4.65e-07   8.9e-07    3.5e-07    0.75    0.71    1.33     60.4
+ 1.351  1.345  M  0.701  2.82  1.10  32.1  0.233  0.596  9.25e-07  1.65e-06   9.61e-08    0.10    0.10    9.63      344
+ 1.351  1.535     0.299  2.93  1.74   7.0  0.368  0.619  4.09e-07  7.72e-07   2.96e-07    0.72    0.68    1.38     65.3
+ 1.371  1.345  M  0.789  3.17  1.18  31.3  0.248  0.670  1.05e-06  1.93e-06   1.43e-07    0.14    0.13    7.34      244
+ 1.371  1.536     0.211  2.48  1.50   6.4  0.316  0.524  2.87e-07  5.25e-07   1.98e-07    0.69    0.63    1.45     77.3
+ 1.391  1.345  M  0.876  3.38  1.48  26.1  0.313  0.714  1.18e-06  2.18e-06   1.61e-07    0.14    0.14    7.31      221
+ 1.391  1.535     0.124  1.93  1.23   5.4  0.259  0.407  1.66e-07  2.87e-07   1.12e-07    0.68    0.61    1.48     95.9
+ 1.411  1.345  M  0.946  3.55  1.65  24.3  0.349  0.751  1.28e-06   2.4e-06   1.47e-07    0.11    0.11    8.75      243
+ 1.411  1.534     0.054  1.31  0.86   4.3  0.182  0.277   6.8e-08  1.05e-07   4.23e-08    0.62    0.53    1.61      146
+ 1.431  1.345  M  0.983  3.57  1.78  22.8  0.376  0.755  1.34e-06  2.52e-06   1.41e-07    0.11    0.10    9.51      258
+ 1.431  1.533     0.017  0.76  0.52   3.2  0.110  0.161  1.67e-08  2.03e-08   7.56e-09    0.45    0.31    2.22      372
+(written to threads_test_threads_B_dem2.csv)
+DISCHARGE SHARE: main median 0.69 (range 0.48 to 0.98); minor median 0.304 (range 0.017 to 0.491); n pairs 18
+MAIN AGAINST MINOR, paired within sections (one pair per minor thread; sections 2 cm apart share threads, so the
+pairs are NOT independent): medians, and the number of pairs in which minor > main
+  r = I/Q_x [1/m]  main     0.1497  minor     0.6879  minor > main in 16 of 18
+  L_fill [m]       main      6.678  minor      1.454  minor > main in 2 of 18
+  T_fill [s]       main      237.8  minor      73.43  minor > main in 5 of 18
+  theta_mean       main     0.3304  minor     0.3782  minor > main in 10 of 18
+  theta_thal       main     0.7169  minor     0.6244  minor > main in 6 of 18
+  h_max [mm]       main      3.392  minor      2.955  minor > main in 6 of 18
+  W [cm]           main       21.6  minor       6.05  minor > main in 0 of 18
+  Q_x [m3/s]       main  9.271e-07  minor  4.171e-07  minor > main in 0 of 18
+  I [m2/s]         main   1.54e-07  minor  2.785e-07  minor > main in 10 of 18
+  I <= 0 (no net lateral input to the thalweg zone): main 0 of 18, minor 0 of 18
+B (sigma 10, prom 1)                     sections  50  multi  17  threads  68  pairs  18  minor r > main r  16 (sign p 0.001, Wilcoxon p 0.001); chains  6, minor r > main r in  4 (sign p 0.69);  median L minor/main 0.25 (n 18)  median T minor/main 0.52 (n 18)
+B (sigma 10, prom 1) but G 0.88          sections  50  multi  17  threads  68  pairs  18  minor r > main r  16 (sign p 0.001, Wilcoxon p 0.001); chains  6, minor r > main r in  4 (sign p 0.69);  median L minor/main 0.25 (n 18)  median T minor/main 0.52 (n 18)
+B (sigma 10, prom 1) but LMC transport   sections  50  multi  17  threads  68  pairs  18  minor r > main r  16 (sign p 0.001, Wilcoxon p 0.002); chains  6, minor r > main r in  4 (sign p 0.69);  median L minor/main 0.28 (n 18)  median T minor/main 0.56 (n 18)
+ACROSS ALL ACTIVE THREADS (every section, single-thread sections included; n 68):
+  Spearman: r vs discharge share  rho -0.25 (p 0.039, n 68);  T_fill vs it rho -0.11 (p 0.39, n 68)
+  Spearman: r vs h_max            rho +0.32 (p 0.0086, n 68);  T_fill vs it rho -0.65 (p 2.5e-09, n 68)
+  Spearman: r vs theta_mean       rho +0.08 (p 0.51, n 68);  T_fill vs it rho -0.23 (p 0.054, n 68)
+  Spearman: r vs wet width W      rho -0.56 (p 5.8e-07, n 68);  T_fill vs it rho +0.23 (p 0.06, n 68)
+  multi-thread sections only: r vs discharge share  rho -0.69 (p 3.7e-06, n 35);  T_fill vs it rho +0.29 (n 35)
+  multi-thread sections only: r vs h_max            rho +0.07 (p 0.67, n 35);  T_fill vs it rho -0.49 (n 35)
+  multi-thread sections only: r vs theta_mean       rho +0.31 (p 0.071, n 35);  T_fill vs it rho -0.57 (n 35)
+  multi-thread sections only: r vs wet width W      rho -0.71 (p 2.2e-06, n 35);  T_fill vs it rho +0.43 (n 35)
+
+====================================================================================================
+CASE C (sigma 5, prom 1): sigma 5 mm, prominence 1 mm, stage (a), k_s 6.8 D, G 0.25, F 0.60, Wong-Parker; sections every 2 cm
+sections 50; threads found (incl. dry) 71; active threads (wet, Q_x > 0) 66; sections with >= 2 active threads 14; pairs 16
+threads found per section: 1:33 2:13 3:4 4:0 5:0
+dry threads (stage below their thalweg): 5; wet but below threshold (Q_x = 0): 0
+multi-thread sections in which the main (largest-discharge) thread is not the deepest: 5 of 14
+PER THREAD in sections with >= 2 active threads (M = main). share of Q_w; h_max, hbar [mm]; W [cm]; theta mean, thalweg;
+Q_x [m3/s solids] (WP; LMC); I = net lateral input to the zone h >= F h_max [m2/s]; r = I/Q_x [1/m] (WP; LMC); L_fill [m]; T_fill [s]
+     x      y     share  hmax  hbar     W   th_m   th_t    Q_x WP   Q_x LMC          I       r   r LMC  L_fill   T_fill
+ 0.831  1.212  M  0.622  2.29  1.43  22.2  0.301  0.484  8.42e-07  1.47e-06   1.86e-07    0.22    0.21    4.52      191
+ 0.831  1.472     0.378  3.17  1.88   7.9  0.397  0.670  5.18e-07  9.88e-07    3.4e-07    0.66    0.62    1.52     63.6
+ 0.851  1.214  M  0.735  2.50  1.59  22.0  0.335  0.529     1e-06   1.8e-06   2.41e-07    0.24    0.23    4.16      168
+ 0.851  1.478     0.265  2.87  1.62   7.0  0.342  0.606  3.61e-07  6.73e-07    3.2e-07    0.89    0.84    1.13     49.9
+ 1.151  1.225     0.331  3.30  2.27   5.5  0.480  0.697  4.54e-07  8.74e-07   2.98e-07    0.66    0.63    1.53     63.7
+ 1.151  1.315  M  0.671  4.48  2.33   9.9  0.492  0.948  9.13e-07   1.8e-06   5.24e-07    0.57    0.57    1.74     44.5
+ 1.171  1.222     0.310  3.41  2.00   5.9  0.422  0.720  4.25e-07   8.2e-07   3.42e-07    0.80    0.77    1.24     46.7
+ 1.171  1.312  M  0.690  4.71  2.51   8.7  0.531  0.996  9.35e-07  1.88e-06   6.85e-07    0.73    0.71    1.37     39.3
+ 1.230  1.204     0.427  4.54  2.51   5.6  0.530  0.959  5.79e-07  1.16e-06   1.31e-06    2.27    2.22   0.441     13.4
+ 1.230  1.298  M  0.489  5.34  1.53  11.1  0.324  1.128   6.5e-07  1.29e-06   2.26e-06    3.47    3.48   0.288     7.22
+ 1.230  1.532     0.085  1.63  1.11   4.5  0.235  0.345  1.11e-07  1.83e-07   7.73e-08    0.70    0.61    1.43      104
+ 1.250  1.197  M  0.418  4.22  2.51   5.8  0.530  0.891  5.71e-07  1.12e-06   7.59e-07    1.33    1.29   0.753     20.7
+ 1.250  1.294     0.355  2.65  1.27  14.6  0.269  0.559  4.73e-07  8.22e-07   1.45e-07    0.31    0.31    3.26     84.1
+ 1.250  1.534     0.230  2.52  1.75   5.7  0.369  0.533  3.15e-07  5.82e-07    2.6e-07    0.83    0.75    1.21       67
+ 1.270  1.192  M  0.692  3.38  1.54  21.5  0.325  0.715  9.38e-07  1.68e-06   2.55e-07    0.27    0.28    3.68     55.4
+ 1.270  1.535     0.308  2.92  2.02   6.0  0.427  0.616  4.23e-07  8.06e-07   3.64e-07    0.86    0.79    1.16     58.2
+ 1.310  1.347  M  0.607  2.16  1.38  23.6  0.292  0.456  8.16e-07  1.39e-06    7.5e-08    0.09    0.09    10.9      423
+ 1.310  1.538     0.393  3.32  2.31   6.1  0.489  0.702   5.4e-07  1.05e-06   5.75e-07    1.06    1.00   0.939     44.2
+ 1.331  1.348  M  0.626  2.63  1.33  24.8  0.280  0.555  8.38e-07  1.45e-06   6.05e-08    0.07    0.07    13.9      376
+ 1.331  1.540     0.374  3.24  2.23   6.1  0.471  0.686  5.13e-07  9.98e-07   5.52e-07    1.08    1.01   0.928     44.6
+ 1.351  1.348  M  0.670  3.02  1.10  30.7  0.233  0.638  8.82e-07  1.58e-06   9.99e-08    0.11    0.11    8.83      257
+ 1.351  1.540     0.330  3.05  2.05   6.1  0.434  0.644  4.53e-07  8.73e-07   4.43e-07    0.98    0.90    1.02     51.5
+ 1.371  1.348  M  0.761  3.37  1.16  30.6  0.244  0.712  1.01e-06  1.86e-06   1.72e-07    0.17    0.17     5.9      169
+ 1.371  1.542     0.239  2.63  1.82   5.5  0.384  0.556  3.28e-07  6.13e-07    3.3e-07    1.01    0.92   0.993     54.8
+ 1.391  1.349  M  0.850  3.62  1.46  25.6  0.309  0.766  1.14e-06  2.12e-06   2.86e-07    0.25    0.25       4      104
+ 1.391  1.543     0.150  2.05  1.48   4.9  0.313  0.433  2.04e-07  3.62e-07   2.17e-07    1.07    0.97   0.938     63.8
+ 1.411  1.349  M  0.926  3.80  1.63  24.1  0.344  0.803  1.25e-06  2.35e-06   3.26e-07    0.26    0.26    3.85     92.6
+ 1.411  1.527     0.074  1.40  1.08   4.2  0.228  0.296  9.62e-08  1.56e-07   8.06e-08    0.84    0.70    1.19      114
+ 1.431  1.349  M  0.971  3.86  1.76  22.7  0.373  0.816  1.32e-06  2.49e-06   3.07e-07    0.23    0.23     4.3     98.3
+ 1.431  1.542     0.029  0.86  0.68   3.6  0.143  0.182  3.21e-08  4.28e-08   1.74e-08    0.54    0.38    1.84      283
+(written to threads_test_threads_C_dem2.csv)
+DISCHARGE SHARE: main median 0.67 (range 0.42 to 0.97); minor median 0.309 (range 0.029 to 0.427); n pairs 16
+MAIN AGAINST MINOR, paired within sections (one pair per minor thread; sections 2 cm apart share threads, so the
+pairs are NOT independent): medians, and the number of pairs in which minor > main
+  r = I/Q_x [1/m]  main     0.2548  minor     0.8489  minor > main in 12 of 16
+  L_fill [m]       main      3.926  minor      1.178  minor > main in 4 of 16
+  T_fill [s]       main      95.45  minor      60.91  minor > main in 9 of 16
+  theta_mean       main     0.3244  minor     0.3908  minor > main in 9 of 16
+  theta_thal       main     0.7847  minor     0.6114  minor > main in 5 of 16
+  h_max [mm]       main      3.713  minor      2.893  minor > main in 5 of 16
+  W [cm]           main       22.1  minor        5.8  minor > main in 1 of 16
+  Q_x [m3/s]       main  8.974e-07  minor  4.243e-07  minor > main in 0 of 16
+  I [m2/s]         main  2.964e-07  minor   3.25e-07  minor > main in 7 of 16
+  I <= 0 (no net lateral input to the thalweg zone): main 0 of 16, minor 0 of 16
+C (sigma 5, prom 1)                      sections  50  multi  14  threads  66  pairs  16  minor r > main r  12 (sign p 0.077, Wilcoxon p 0.375); chains  7, minor r > main r in  4 (sign p 1.00);  median L minor/main 0.33 (n 16)  median T minor/main 1.12 (n 16)
+C (sigma 5, prom 1) but G 0.88           sections  50  multi  14  threads  66  pairs  16  minor r > main r  12 (sign p 0.077, Wilcoxon p 0.375); chains  7, minor r > main r in  4 (sign p 1.00);  median L minor/main 0.33 (n 16)  median T minor/main 1.12 (n 16)
+C (sigma 5, prom 1) but LMC transport    sections  50  multi  14  threads  66  pairs  16  minor r > main r  12 (sign p 0.077, Wilcoxon p 0.433); chains  7, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.36 (n 16)  median T minor/main 1.18 (n 16)
+ACROSS ALL ACTIVE THREADS (every section, single-thread sections included; n 66):
+  Spearman: r vs discharge share  rho -0.33 (p 0.0061, n 66);  T_fill vs it rho -0.03 (p 0.83, n 66)
+  Spearman: r vs h_max            rho +0.46 (p 0.00011, n 66);  T_fill vs it rho -0.81 (p 2.6e-16, n 66)
+  Spearman: r vs theta_mean       rho +0.20 (p 0.11, n 66);  T_fill vs it rho -0.44 (p 0.00019, n 66)
+  Spearman: r vs wet width W      rho -0.57 (p 6.1e-07, n 66);  T_fill vs it rho +0.32 (p 0.0096, n 66)
+  multi-thread sections only: r vs discharge share  rho -0.54 (p 0.0021, n 30);  T_fill vs it rho +0.10 (n 30)
+  multi-thread sections only: r vs h_max            rho +0.21 (p 0.26, n 30);  T_fill vs it rho -0.66 (n 30)
+  multi-thread sections only: r vs theta_mean       rho +0.53 (p 0.0027, n 30);  T_fill vs it rho -0.80 (n 30)
+  multi-thread sections only: r vs wet width W      rho -0.69 (p 2.3e-05, n 30);  T_fill vs it rho +0.34 (n 30)
+
+====================================================================================================
+SENSITIVITY GRID (r = I/Q_x; sign test of minor r > main r; L and T ratios minor/main where both defined). G scales I exactly
+(both lateral terms carry G), so it multiplies L_fill and T_fill by 0.25/0.88 and leaves every comparison unchanged.
+sig  5 prom 1 stage a ks 6.8D F 0.50     sections  50  multi  14  threads  66  pairs  16  minor r > main r  12 (sign p 0.077, Wilcoxon p 0.175); chains  7, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.29 (n 16)  median T minor/main 0.56 (n 16)
+sig  5 prom 1 stage a ks 6.8D F 0.60     sections  50  multi  14  threads  66  pairs  16  minor r > main r  12 (sign p 0.077, Wilcoxon p 0.375); chains  7, minor r > main r in  4 (sign p 1.00);  median L minor/main 0.33 (n 16)  median T minor/main 1.12 (n 16)
+sig  5 prom 1 stage a ks 6.8D F 0.75     sections  50  multi  14  threads  66  pairs  16  minor r > main r  11 (sign p 0.210, Wilcoxon p 0.669); chains  7, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.44 (n 16)  median T minor/main 1.43 (n 16)
+sig  5 prom 1 stage a ks 2.5D F 0.50     sections  50  multi  14  threads  66  pairs  16  minor r > main r  11 (sign p 0.210, Wilcoxon p 0.231); chains  7, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.31 (n 16)  median T minor/main 0.78 (n 16)
+sig  5 prom 1 stage a ks 2.5D F 0.60     sections  50  multi  14  threads  66  pairs  16  minor r > main r  11 (sign p 0.210, Wilcoxon p 0.464); chains  7, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.37 (n 16)  median T minor/main 1.29 (n 16)
+sig  5 prom 1 stage a ks 2.5D F 0.75     sections  50  multi  14  threads  66  pairs  16  minor r > main r  11 (sign p 0.210, Wilcoxon p 0.669); chains  7, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.56 (n 16)  median T minor/main 1.50 (n 16)
+sig  5 prom 1 stage b ks 6.8D F 0.50     sections  50  multi   9  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.359); chains  5, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.35 (n 9)  median T minor/main 0.32 (n 9)
+sig  5 prom 1 stage b ks 6.8D F 0.60     sections  50  multi   9  threads  59  pairs   9  minor r > main r   7 (sign p 0.180, Wilcoxon p 0.359); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.34 (n 9)  median T minor/main 0.33 (n 9)
+sig  5 prom 1 stage b ks 6.8D F 0.75     sections  50  multi   9  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.652); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.26 (n 9)  median T minor/main 0.44 (n 9)
+sig  5 prom 1 stage b ks 2.5D F 0.50     sections  50  multi   9  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.359); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.34 (n 9)  median T minor/main 0.32 (n 9)
+sig  5 prom 1 stage b ks 2.5D F 0.60     sections  50  multi   9  threads  59  pairs   9  minor r > main r   7 (sign p 0.180, Wilcoxon p 0.426); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.31 (n 9)  median T minor/main 0.33 (n 9)
+sig  5 prom 1 stage b ks 2.5D F 0.75     sections  50  multi   9  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.652); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.26 (n 9)  median T minor/main 0.44 (n 9)
+sig  5 prom 2 stage a ks 6.8D F 0.50     sections  50  multi   8  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.652); chains  5, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.26 (n 9)  median T minor/main 0.58 (n 9)
+sig  5 prom 2 stage a ks 6.8D F 0.60     sections  50  multi   8  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.652); chains  5, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.34 (n 9)  median T minor/main 1.23 (n 9)
+sig  5 prom 2 stage a ks 6.8D F 0.75     sections  50  multi   8  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.652); chains  5, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.41 (n 9)  median T minor/main 1.90 (n 9)
+sig  5 prom 2 stage a ks 2.5D F 0.50     sections  50  multi   8  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.652); chains  5, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.34 (n 9)  median T minor/main 1.04 (n 9)
+sig  5 prom 2 stage a ks 2.5D F 0.60     sections  50  multi   8  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.734); chains  5, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.35 (n 9)  median T minor/main 1.46 (n 9)
+sig  5 prom 2 stage a ks 2.5D F 0.75     sections  50  multi   8  threads  59  pairs   9  minor r > main r   6 (sign p 0.508, Wilcoxon p 0.734); chains  5, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.46 (n 9)  median T minor/main 2.00 (n 9)
+sig  5 prom 2 stage b ks 6.8D F 0.50     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.35 (n 3)  median T minor/main 0.30 (n 3)
+sig  5 prom 2 stage b ks 6.8D F 0.60     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.34 (n 3)  median T minor/main 0.33 (n 3)
+sig  5 prom 2 stage b ks 6.8D F 0.75     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.26 (n 3)  median T minor/main 0.44 (n 3)
+sig  5 prom 2 stage b ks 2.5D F 0.50     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.34 (n 3)  median T minor/main 0.30 (n 3)
+sig  5 prom 2 stage b ks 2.5D F 0.60     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.31 (n 3)  median T minor/main 0.31 (n 3)
+sig  5 prom 2 stage b ks 2.5D F 0.75     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.26 (n 3)  median T minor/main 0.44 (n 3)
+sig  5 prom 3 stage a ks 6.8D F 0.50     sections  50  multi   2  threads  52  pairs   2  minor r > main r   1 (sign p 1.000, Wilcoxon p nan); chains  2, minor r > main r in  1 (sign p 1.00);  median L minor/main 2.23 (n 2)  median T minor/main 6.60 (n 2)
+sig  5 prom 3 stage a ks 6.8D F 0.60     sections  50  multi   2  threads  52  pairs   2  minor r > main r   1 (sign p 1.000, Wilcoxon p nan); chains  2, minor r > main r in  1 (sign p 1.00);  median L minor/main 2.39 (n 2)  median T minor/main 7.69 (n 2)
+sig  5 prom 3 stage a ks 6.8D F 0.75     sections  50  multi   2  threads  52  pairs   2  minor r > main r   1 (sign p 1.000, Wilcoxon p nan); chains  2, minor r > main r in  1 (sign p 1.00);  median L minor/main 2.35 (n 2)  median T minor/main 9.49 (n 2)
+sig  5 prom 3 stage a ks 2.5D F 0.50     sections  50  multi   2  threads  52  pairs   2  minor r > main r   1 (sign p 1.000, Wilcoxon p nan); chains  2, minor r > main r in  1 (sign p 1.00);  median L minor/main 2.61 (n 2)  median T minor/main 8.41 (n 2)
+sig  5 prom 3 stage a ks 2.5D F 0.60     sections  50  multi   2  threads  52  pairs   2  minor r > main r   1 (sign p 1.000, Wilcoxon p nan); chains  2, minor r > main r in  1 (sign p 1.00);  median L minor/main 2.65 (n 2)  median T minor/main 9.29 (n 2)
+sig  5 prom 3 stage a ks 2.5D F 0.75     sections  50  multi   2  threads  52  pairs   2  minor r > main r   1 (sign p 1.000, Wilcoxon p nan); chains  2, minor r > main r in  1 (sign p 1.00);  median L minor/main 2.54 (n 2)  median T minor/main 11.21 (n 2)
+sig  5 prom 3 stage b ks 6.8D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig  5 prom 3 stage b ks 6.8D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig  5 prom 3 stage b ks 6.8D F 0.75     sections  50  multi   0  threads  50  pairs   0
+sig  5 prom 3 stage b ks 2.5D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig  5 prom 3 stage b ks 2.5D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig  5 prom 3 stage b ks 2.5D F 0.75     sections  50  multi   0  threads  50  pairs   0
+sig 10 prom 1 stage a ks 6.8D F 0.50     sections  50  multi  17  threads  68  pairs  18  minor r > main r  16 (sign p 0.001, Wilcoxon p 0.000); chains  6, minor r > main r in  4 (sign p 0.69);  median L minor/main 0.23 (n 18)  median T minor/main 0.36 (n 18)
+sig 10 prom 1 stage a ks 6.8D F 0.60     sections  50  multi  17  threads  68  pairs  18  minor r > main r  16 (sign p 0.001, Wilcoxon p 0.001); chains  6, minor r > main r in  4 (sign p 0.69);  median L minor/main 0.25 (n 18)  median T minor/main 0.52 (n 18)
+sig 10 prom 1 stage a ks 6.8D F 0.75     sections  50  multi  17  threads  68  pairs  18  minor r > main r  16 (sign p 0.001, Wilcoxon p 0.005); chains  6, minor r > main r in  4 (sign p 0.69);  median L minor/main 0.29 (n 18)  median T minor/main 0.68 (n 18)
+sig 10 prom 1 stage a ks 2.5D F 0.50     sections  50  multi  17  threads  68  pairs  18  minor r > main r  14 (sign p 0.031, Wilcoxon p 0.014); chains  7, minor r > main r in  4 (sign p 1.00);  median L minor/main 0.29 (n 18)  median T minor/main 0.60 (n 18)
+sig 10 prom 1 stage a ks 2.5D F 0.60     sections  50  multi  17  threads  68  pairs  18  minor r > main r  15 (sign p 0.008, Wilcoxon p 0.030); chains  7, minor r > main r in  4 (sign p 1.00);  median L minor/main 0.37 (n 18)  median T minor/main 0.72 (n 18)
+sig 10 prom 1 stage a ks 2.5D F 0.75     sections  50  multi  17  threads  68  pairs  18  minor r > main r  15 (sign p 0.008, Wilcoxon p 0.034); chains  7, minor r > main r in  4 (sign p 1.00);  median L minor/main 0.38 (n 18)  median T minor/main 0.85 (n 18)
+sig 10 prom 1 stage b ks 6.8D F 0.50     sections  50  multi  12  threads  62  pairs  12  minor r > main r  11 (sign p 0.006, Wilcoxon p 0.002); chains  4, minor r > main r in  3 (sign p 0.62);  median L minor/main 0.23 (n 12)  median T minor/main 0.23 (n 12)
+sig 10 prom 1 stage b ks 6.8D F 0.60     sections  50  multi  12  threads  62  pairs  12  minor r > main r  11 (sign p 0.006, Wilcoxon p 0.003); chains  4, minor r > main r in  3 (sign p 0.62);  median L minor/main 0.25 (n 12)  median T minor/main 0.27 (n 12)
+sig 10 prom 1 stage b ks 6.8D F 0.75     sections  50  multi  12  threads  62  pairs  12  minor r > main r  11 (sign p 0.006, Wilcoxon p 0.003); chains  4, minor r > main r in  3 (sign p 0.62);  median L minor/main 0.23 (n 12)  median T minor/main 0.38 (n 12)
+sig 10 prom 1 stage b ks 2.5D F 0.50     sections  50  multi  11  threads  61  pairs  11  minor r > main r   9 (sign p 0.065, Wilcoxon p 0.054); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.24 (n 11)  median T minor/main 0.29 (n 11)
+sig 10 prom 1 stage b ks 2.5D F 0.60     sections  50  multi  11  threads  61  pairs  11  minor r > main r   9 (sign p 0.065, Wilcoxon p 0.067); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.37 (n 11)  median T minor/main 0.49 (n 11)
+sig 10 prom 1 stage b ks 2.5D F 0.75     sections  50  multi  11  threads  61  pairs  11  minor r > main r   9 (sign p 0.065, Wilcoxon p 0.067); chains  5, minor r > main r in  3 (sign p 1.00);  median L minor/main 0.47 (n 11)  median T minor/main 0.69 (n 11)
+sig 10 prom 2 stage a ks 6.8D F 0.50     sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.156); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.20 (n 6)  median T minor/main 0.27 (n 6)
+sig 10 prom 2 stage a ks 6.8D F 0.60     sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.156); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.21 (n 6)  median T minor/main 0.38 (n 6)
+sig 10 prom 2 stage a ks 6.8D F 0.75     sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.562); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.25 (n 6)  median T minor/main 0.53 (n 6)
+sig 10 prom 2 stage a ks 2.5D F 0.50     sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.156); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.20 (n 6)  median T minor/main 0.31 (n 6)
+sig 10 prom 2 stage a ks 2.5D F 0.60     sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.438); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.23 (n 6)  median T minor/main 0.42 (n 6)
+sig 10 prom 2 stage a ks 2.5D F 0.75     sections  50  multi   5  threads  56  pairs   6  minor r > main r   4 (sign p 0.688, Wilcoxon p 0.562); chains  4, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.27 (n 6)  median T minor/main 0.57 (n 6)
+sig 10 prom 2 stage b ks 6.8D F 0.50     sections  50  multi   4  threads  54  pairs   4  minor r > main r   3 (sign p 0.625, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.20 (n 4)  median T minor/main 0.23 (n 4)
+sig 10 prom 2 stage b ks 6.8D F 0.60     sections  50  multi   4  threads  54  pairs   4  minor r > main r   3 (sign p 0.625, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.20 (n 4)  median T minor/main 0.26 (n 4)
+sig 10 prom 2 stage b ks 6.8D F 0.75     sections  50  multi   4  threads  54  pairs   4  minor r > main r   3 (sign p 0.625, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.22 (n 4)  median T minor/main 0.38 (n 4)
+sig 10 prom 2 stage b ks 2.5D F 0.50     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.22 (n 3)  median T minor/main 0.22 (n 3)
+sig 10 prom 2 stage b ks 2.5D F 0.60     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.22 (n 3)  median T minor/main 0.25 (n 3)
+sig 10 prom 2 stage b ks 2.5D F 0.75     sections  50  multi   3  threads  53  pairs   3  minor r > main r   2 (sign p 1.000, Wilcoxon p nan); chains  3, minor r > main r in  2 (sign p 1.00);  median L minor/main 0.20 (n 3)  median T minor/main 0.37 (n 3)
+sig 10 prom 3 stage a ks 6.8D F 0.50     sections  50  multi   1  threads  51  pairs   1  minor r > main r   0 (sign p 1.000, Wilcoxon p nan); chains  1, minor r > main r in  0 (sign p 1.00);  median L minor/main 1.31 (n 1)  median T minor/main 3.20 (n 1)
+sig 10 prom 3 stage a ks 6.8D F 0.60     sections  50  multi   1  threads  51  pairs   1  minor r > main r   0 (sign p 1.000, Wilcoxon p nan); chains  1, minor r > main r in  0 (sign p 1.00);  median L minor/main 1.52 (n 1)  median T minor/main 3.97 (n 1)
+sig 10 prom 3 stage a ks 6.8D F 0.75     sections  50  multi   1  threads  51  pairs   1  minor r > main r   0 (sign p 1.000, Wilcoxon p nan); chains  1, minor r > main r in  0 (sign p 1.00);  median L minor/main 1.77 (n 1)  median T minor/main 5.21 (n 1)
+sig 10 prom 3 stage a ks 2.5D F 0.50     sections  50  multi   1  threads  51  pairs   1  minor r > main r   0 (sign p 1.000, Wilcoxon p nan); chains  1, minor r > main r in  0 (sign p 1.00);  median L minor/main 1.60 (n 1)  median T minor/main 4.27 (n 1)
+sig 10 prom 3 stage a ks 2.5D F 0.60     sections  50  multi   1  threads  51  pairs   1  minor r > main r   0 (sign p 1.000, Wilcoxon p nan); chains  1, minor r > main r in  0 (sign p 1.00);  median L minor/main 1.73 (n 1)  median T minor/main 4.90 (n 1)
+sig 10 prom 3 stage a ks 2.5D F 0.75     sections  50  multi   1  threads  51  pairs   1  minor r > main r   0 (sign p 1.000, Wilcoxon p nan); chains  1, minor r > main r in  0 (sign p 1.00);  median L minor/main 1.88 (n 1)  median T minor/main 6.04 (n 1)
+sig 10 prom 3 stage b ks 6.8D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig 10 prom 3 stage b ks 6.8D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig 10 prom 3 stage b ks 6.8D F 0.75     sections  50  multi   0  threads  50  pairs   0
+sig 10 prom 3 stage b ks 2.5D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig 10 prom 3 stage b ks 2.5D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig 10 prom 3 stage b ks 2.5D F 0.75     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 1 stage a ks 6.8D F 0.50     sections  50  multi  12  threads  63  pairs  13  minor r > main r  12 (sign p 0.003, Wilcoxon p 0.000); chains  6, minor r > main r in  6 (sign p 0.03);  median L minor/main 0.22 (n 12)  median T minor/main 0.25 (n 12)
+sig 20 prom 1 stage a ks 6.8D F 0.60     sections  50  multi  12  threads  63  pairs  13  minor r > main r  12 (sign p 0.003, Wilcoxon p 0.000); chains  6, minor r > main r in  6 (sign p 0.03);  median L minor/main 0.22 (n 13)  median T minor/main 0.34 (n 13)
+sig 20 prom 1 stage a ks 6.8D F 0.75     sections  50  multi  12  threads  63  pairs  13  minor r > main r  13 (sign p 0.000, Wilcoxon p 0.000); chains  6, minor r > main r in  6 (sign p 0.03);  median L minor/main 0.20 (n 13)  median T minor/main 0.42 (n 13)
+sig 20 prom 1 stage a ks 2.5D F 0.50     sections  50  multi  12  threads  63  pairs  13  minor r > main r  12 (sign p 0.003, Wilcoxon p 0.000); chains  6, minor r > main r in  6 (sign p 0.03);  median L minor/main 0.23 (n 13)  median T minor/main 0.34 (n 13)
+sig 20 prom 1 stage a ks 2.5D F 0.60     sections  50  multi  12  threads  63  pairs  13  minor r > main r  12 (sign p 0.003, Wilcoxon p 0.000); chains  6, minor r > main r in  6 (sign p 0.03);  median L minor/main 0.22 (n 12)  median T minor/main 0.32 (n 12)
+sig 20 prom 1 stage a ks 2.5D F 0.75     sections  50  multi  12  threads  63  pairs  13  minor r > main r  12 (sign p 0.003, Wilcoxon p 0.000); chains  6, minor r > main r in  6 (sign p 0.03);  median L minor/main 0.21 (n 13)  median T minor/main 0.45 (n 13)
+sig 20 prom 1 stage b ks 6.8D F 0.50     sections  50  multi   8  threads  58  pairs   8  minor r > main r   8 (sign p 0.008, Wilcoxon p 0.008); chains  4, minor r > main r in  4 (sign p 0.12);  median L minor/main 0.20 (n 8)  median T minor/main 0.21 (n 8)
+sig 20 prom 1 stage b ks 6.8D F 0.60     sections  50  multi   8  threads  58  pairs   8  minor r > main r   8 (sign p 0.008, Wilcoxon p 0.008); chains  4, minor r > main r in  4 (sign p 0.12);  median L minor/main 0.20 (n 8)  median T minor/main 0.20 (n 8)
+sig 20 prom 1 stage b ks 6.8D F 0.75     sections  50  multi   8  threads  58  pairs   8  minor r > main r   8 (sign p 0.008, Wilcoxon p 0.008); chains  4, minor r > main r in  4 (sign p 0.12);  median L minor/main 0.18 (n 8)  median T minor/main 0.18 (n 8)
+sig 20 prom 1 stage b ks 2.5D F 0.50     sections  50  multi   8  threads  58  pairs   8  minor r > main r   8 (sign p 0.008, Wilcoxon p 0.008); chains  4, minor r > main r in  4 (sign p 0.12);  median L minor/main 0.20 (n 8)  median T minor/main 0.21 (n 8)
+sig 20 prom 1 stage b ks 2.5D F 0.60     sections  50  multi   8  threads  58  pairs   8  minor r > main r   8 (sign p 0.008, Wilcoxon p 0.008); chains  4, minor r > main r in  4 (sign p 0.12);  median L minor/main 0.20 (n 8)  median T minor/main 0.21 (n 8)
+sig 20 prom 1 stage b ks 2.5D F 0.75     sections  50  multi   8  threads  58  pairs   8  minor r > main r   8 (sign p 0.008, Wilcoxon p 0.008); chains  4, minor r > main r in  4 (sign p 0.12);  median L minor/main 0.19 (n 8)  median T minor/main 0.18 (n 8)
+sig 20 prom 2 stage a ks 6.8D F 0.50     sections  50  multi   6  threads  56  pairs   6  minor r > main r   6 (sign p 0.031, Wilcoxon p 0.031); chains  3, minor r > main r in  3 (sign p 0.25);  median L minor/main 0.28 (n 6)  median T minor/main 0.28 (n 6)
+sig 20 prom 2 stage a ks 6.8D F 0.60     sections  50  multi   6  threads  56  pairs   6  minor r > main r   6 (sign p 0.031, Wilcoxon p 0.031); chains  3, minor r > main r in  3 (sign p 0.25);  median L minor/main 0.25 (n 6)  median T minor/main 0.27 (n 6)
+sig 20 prom 2 stage a ks 6.8D F 0.75     sections  50  multi   6  threads  56  pairs   6  minor r > main r   6 (sign p 0.031, Wilcoxon p 0.031); chains  3, minor r > main r in  3 (sign p 0.25);  median L minor/main 0.24 (n 6)  median T minor/main 0.41 (n 6)
+sig 20 prom 2 stage a ks 2.5D F 0.50     sections  50  multi   6  threads  56  pairs   6  minor r > main r   6 (sign p 0.031, Wilcoxon p 0.031); chains  3, minor r > main r in  3 (sign p 0.25);  median L minor/main 0.28 (n 6)  median T minor/main 0.29 (n 6)
+sig 20 prom 2 stage a ks 2.5D F 0.60     sections  50  multi   6  threads  56  pairs   6  minor r > main r   6 (sign p 0.031, Wilcoxon p 0.031); chains  3, minor r > main r in  3 (sign p 0.25);  median L minor/main 0.25 (n 6)  median T minor/main 0.28 (n 6)
+sig 20 prom 2 stage a ks 2.5D F 0.75     sections  50  multi   6  threads  56  pairs   6  minor r > main r   6 (sign p 0.031, Wilcoxon p 0.031); chains  3, minor r > main r in  3 (sign p 0.25);  median L minor/main 0.24 (n 6)  median T minor/main 0.45 (n 6)
+sig 20 prom 2 stage b ks 6.8D F 0.50     sections  50  multi   3  threads  53  pairs   3  minor r > main r   3 (sign p 0.250, Wilcoxon p nan); chains  2, minor r > main r in  2 (sign p 0.50);  median L minor/main 0.23 (n 3)  median T minor/main 0.19 (n 3)
+sig 20 prom 2 stage b ks 6.8D F 0.60     sections  50  multi   3  threads  53  pairs   3  minor r > main r   3 (sign p 0.250, Wilcoxon p nan); chains  2, minor r > main r in  2 (sign p 0.50);  median L minor/main 0.21 (n 3)  median T minor/main 0.17 (n 3)
+sig 20 prom 2 stage b ks 6.8D F 0.75     sections  50  multi   3  threads  53  pairs   3  minor r > main r   3 (sign p 0.250, Wilcoxon p nan); chains  2, minor r > main r in  2 (sign p 0.50);  median L minor/main 0.17 (n 3)  median T minor/main 0.18 (n 3)
+sig 20 prom 2 stage b ks 2.5D F 0.50     sections  50  multi   3  threads  53  pairs   3  minor r > main r   3 (sign p 0.250, Wilcoxon p nan); chains  2, minor r > main r in  2 (sign p 0.50);  median L minor/main 0.23 (n 3)  median T minor/main 0.19 (n 3)
+sig 20 prom 2 stage b ks 2.5D F 0.60     sections  50  multi   3  threads  53  pairs   3  minor r > main r   3 (sign p 0.250, Wilcoxon p nan); chains  2, minor r > main r in  2 (sign p 0.50);  median L minor/main 0.21 (n 3)  median T minor/main 0.17 (n 3)
+sig 20 prom 2 stage b ks 2.5D F 0.75     sections  50  multi   3  threads  53  pairs   3  minor r > main r   3 (sign p 0.250, Wilcoxon p nan); chains  2, minor r > main r in  2 (sign p 0.50);  median L minor/main 0.17 (n 3)  median T minor/main 0.18 (n 3)
+sig 20 prom 3 stage a ks 6.8D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage a ks 6.8D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage a ks 6.8D F 0.75     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage a ks 2.5D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage a ks 2.5D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage a ks 2.5D F 0.75     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage b ks 6.8D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage b ks 6.8D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage b ks 6.8D F 0.75     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage b ks 2.5D F 0.50     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage b ks 2.5D F 0.60     sections  50  multi   0  threads  50  pairs   0
+sig 20 prom 3 stage b ks 2.5D F 0.75     sections  50  multi   0  threads  50  pairs   0
+
+====================================================================================================
+ALONG THE FLUME, case B (sigma 10, prom 1): sections every 1 cm. Threads linked section to section by the nearest active thread
+within JUMP = 2 cm (scan_geometry.py); a thread ENDS at a section where no active thread lies within JUMP in
+either of the next two sections (a gap of one section is bridged; PROPOSED). The last 2 cm of the reach cannot end.
+active thread-sections 135; ends 5 (minor 1, main 4); continuing 130 (minor 36)
+  ending     minor n   1  r median 0.365 [1/m] (quartiles 0.365, 0.365); L_fill median 2.74 m; share median 0.395
+  ending     main  n   4  r median 0.234 [1/m] (quartiles 0.17, 0.572); L_fill median 4.6 m; share median 0.802
+  continuing minor n  36  r median 0.689 [1/m] (quartiles 0.612, 0.733); L_fill median 1.45 m; share median 0.306
+  continuing main  n  94  r median 0.323 [1/m] (quartiles 0.198, 0.499); L_fill median 3.1 m; share median 1.000
+  minor threads, ending against continuing, r: Mann-Whitney p = 0.108 (n 1, 36)
+  every ending thread: its last section x, y, main/minor, share, h_max [mm], r [1/m], L_fill [m]; r of the same
+  thread 1 and 2 cm upstream where linked; the nearest active thread in the next section (a main thread 'ending'
+  is usually a thalweg jump of > 2 cm, not a thread dying; a minor thread whose nearest next thread is a few cm
+  away has joined it at a confluence)
+    x 0.861 y 1.217 main  share 0.808 hmax 2.58 r   0.17 L    5.82 | upstream r 0.16,0.16    | next: y 1.480 (26.3 cm away) share 1.000 (main)
+    x 1.071 y 1.516 main  share 1.000 hmax 3.20 r   0.30 L    3.38 | upstream r 0.30,0.28    | next: y 1.226 (29.0 cm away) share 1.000 (main)
+    x 1.181 y 1.309 main  share 0.795 hmax 5.46 r   1.40 L   0.714 | upstream r 0.65,0.46    | next: y 1.216 (9.3 cm away) share 1.000 (main)
+    x 1.240 y 1.295 minor share 0.395 hmax 2.96 r   0.36 L    2.74 | upstream r 1.06,2.24    | next: y 1.196 (9.9 cm away) share 0.795 (main)
+    x 1.280 y 1.188 main  share 0.690 hmax 2.55 r   0.17 L    6.05 | upstream r 0.24,0.31    | next: y 1.533 (34.6 cm away) share 1.000 (main)
+
+====================================================================================================
+ALONG THE FLUME, case C (sigma 5, prom 1): sections every 1 cm. Threads linked section to section by the nearest active thread
+within JUMP = 2 cm (scan_geometry.py); a thread ENDS at a section where no active thread lies within JUMP in
+either of the next two sections (a gap of one section is bridged; PROPOSED). The last 2 cm of the reach cannot end.
+active thread-sections 131; ends 5 (minor 1, main 4); continuing 126 (minor 32)
+  ending     minor n   1  r median 0.116 [1/m] (quartiles 0.116, 0.116); L_fill median 8.6 m; share median 0.361
+  ending     main  n   4  r median 0.249 [1/m] (quartiles 0.212, 0.696); L_fill median 4.02 m; share median 0.906
+  continuing minor n  32  r median 0.881 [1/m] (quartiles 0.77, 1.03); L_fill median 1.13 m; share median 0.309
+  continuing main  n  94  r median 0.566 [1/m] (quartiles 0.213, 0.849); L_fill median 1.77 m; share median 1.000
+  minor threads, ending against continuing, r: Mann-Whitney p = 0.0606 (n 1, 32)
+  every ending thread: its last section x, y, main/minor, share, h_max [mm], r [1/m], L_fill [m]; r of the same
+  thread 1 and 2 cm upstream where linked; the nearest active thread in the next section (a main thread 'ending'
+  is usually a thalweg jump of > 2 cm, not a thread dying; a minor thread whose nearest next thread is a few cm
+  away has joined it at a confluence)
+    x 0.881 y 1.215 main  share 1.000 hmax 2.86 r   0.26 L    3.85 | upstream r -            | next: y 1.489 (27.4 cm away) share 1.000 (main)
+    x 1.071 y 1.518 main  share 1.000 hmax 3.31 r   0.24 L    4.19 | upstream r 0.24,0.18    | next: y 1.325 (19.3 cm away) share 1.000 (main)
+    x 1.181 y 1.313 main  share 0.811 hmax 5.78 r   2.00 L   0.499 | upstream r 0.73,0.56    | next: y 1.219 (9.4 cm away) share 1.000 (main)
+    x 1.260 y 1.293 minor share 0.361 hmax 2.21 r   0.12 L     8.6 | upstream r 0.31,1.17    | next: y 1.192 (10.2 cm away) share 0.692 (main)
+    x 1.280 y 1.188 main  share 0.657 hmax 2.90 r   0.13 L    7.54 | upstream r 0.27,0.98    | next: y 1.537 (34.9 cm away) share 1.000 (main)

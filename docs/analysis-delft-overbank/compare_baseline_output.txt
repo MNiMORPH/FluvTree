@@ -1,0 +1,35 @@
+Baseline D-Flow FM (benchmark run, nodes every 100 m) and stored FluvTree profiles
+against the independent continuous integrations (gvf_profiles.json).
+Columns:
+  A - B      : the two water surfaces differenced (A minus B), at the D-Flow FM nodes (for D)
+               or at FluvTree's cell centers (for FT500 = FluvTree 500-m cells, FT2000 = 2-km cells);
+               the continuous profile (every 25 m) is interpolated linearly to those points
+  max|d| [m] : largest absolute difference over x = 0 to 200 km
+  at x [km]  : where
+  d(181.5)   : signed difference at x = 181.5 km [m]
+  med|d| [m] : median absolute difference
+Names of continuous profiles: <form>_<coefficient>_eps<bank-step height in m>
+  form: energy or momentum; coefficient: alpha (Coriolis), beta (Boussinesq), one, zero.
+
+                                           A - B max|d| [m] at x [km]   d(181.5) med|d| [m]
+                           D - energy_alpha_eps0     0.0119    181.2     0.0119     0.0000
+                             D - energy_one_eps0     0.0030    179.0     0.0029     0.0000
+                           D - momentum_one_eps0     0.0030    179.0     0.0029     0.0000
+                          D - momentum_beta_eps0     0.0067    181.4     0.0067     0.0000
+                            D - energy_beta_eps0     0.0064    180.0     0.0062     0.0000
+                            D - energy_zero_eps0     0.0111    171.5    -0.0066     0.0000
+                       D - momentum_one_eps0.001     0.0028    179.3     0.0027     0.0000
+                       D - energy_alpha_eps0.001     0.0118    181.3     0.0118     0.0000
+                        D - energy_zero_eps0.001     0.0114    171.5    -0.0067     0.0000
+                        D - momentum_one_eps0.01     0.0011    182.3     0.0011     0.0000
+                         D - momentum_one_eps0.1     0.0186    174.7    -0.0144     0.0000
+                       FT500 - energy_alpha_eps0     0.0002    184.5    -0.0002     0.0000
+                         FT500 - energy_one_eps0     0.0092    181.5    -0.0092     0.0000
+                      FT2000 - energy_alpha_eps0     0.0036    184.0    -0.0027     0.0000
+                        FT2000 - energy_one_eps0     0.0121    182.0    -0.0117     0.0000
+           momentum_one_eps0 - energy_alpha_eps0     0.0091    181.5     0.0091     0.0000
+          momentum_beta_eps0 - energy_alpha_eps0     0.0053    181.0     0.0053     0.0000
+            energy_beta_eps0 - energy_alpha_eps0     0.0057    182.1     0.0057     0.0000
+       momentum_one_eps0.001 - momentum_one_eps0     0.0002    175.0     0.0002     0.0000
+        momentum_one_eps0.01 - momentum_one_eps0     0.0022    175.0     0.0017     0.0000
+         momentum_one_eps0.1 - momentum_one_eps0     0.0213    175.4     0.0173     0.0001

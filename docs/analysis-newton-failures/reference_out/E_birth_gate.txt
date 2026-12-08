@@ -1,0 +1,34 @@
+per node: parts before its birth, cut [m] just before birth, resets of cut to 0 before birth (cut fell to 0 from > 0)
+== K16 (part 0.3125 yr)
+  node 61: birth after 1 parts (t 0.625 yr), cut before 0.2074 m, resets 0, parts with cut>0 1
+  node 59: birth after 4 parts (t 1.562 yr), cut before 0.09981 m, resets 0, parts with cut>0 4
+  node 55: birth after 11 parts (t 3.750 yr), cut before 0.05275 m, resets 0, parts with cut>0 11
+  node 51: birth after 20 parts (t 6.562 yr), cut before 0.06132 m, resets 0, parts with cut>0 20
+  node 50: birth after 22 parts (t 7.188 yr), cut before 0.05708 m, resets 0, parts with cut>0 22
+  node 47: birth after 29 parts (t 9.375 yr), cut before 0.05578 m, resets 0, parts with cut>0 29
+  node 45: birth after 34 parts (t 10.938 yr), cut before 0.05616 m, resets 0, parts with cut>0 34
+  node 40: birth after 52 parts (t 16.562 yr), cut before 0.0644 m, resets 1, parts with cut>0 11
+  node 35: birth after 82 parts (t 25.938 yr), cut before 0.02796 m, resets 0, parts with cut>0 7
+  node 31: birth after 104 parts (t 32.812 yr), cut before 0.1481 m, resets 0, parts with cut>0 13
+== K256 (part 0.0195 yr)
+  node 61: birth after 2 parts (t 0.059 yr), cut before 0.06841 m, resets 0, parts with cut>0 2
+  node 59: birth after 22 parts (t 0.449 yr), cut before 0.01489 m, resets 0, parts with cut>0 22
+  node 55: birth after 190 parts (t 3.730 yr), cut before 0.04208 m, resets 0, parts with cut>0 190
+  node 51: birth after 312 parts (t 6.113 yr), cut before 0.005175 m, resets 1, parts with cut>0 255
+  node 50: birth after 197 parts (t 3.867 yr), cut before 0.003284 m, resets 0, parts with cut>0 197
+  node 47: birth after 413 parts (t 8.086 yr), cut before 0.005916 m, resets 1, parts with cut>0 359
+  node 45: birth after 480 parts (t 9.395 yr), cut before 0.04945 m, resets 0, parts with cut>0 480
+  node 40: birth after 652 parts (t 12.754 yr), cut before 0.00968 m, resets 1, parts with cut>0 199
+  node 35: birth after 1110 parts (t 21.699 yr), cut before 0.04261 m, resets 0, parts with cut>0 120
+  node 31: birth after 1443 parts (t 28.203 yr), cut before 0.1114 m, resets 0, parts with cut>0 200
+== K1024 (part 0.0049 yr)
+  node 61: birth after 2 parts (t 0.015 yr), cut before 0.02112 m, resets 0, parts with cut>0 2
+  node 59: birth after 84 parts (t 0.415 yr), cut before 0.01411 m, resets 0, parts with cut>0 83
+  node 55: birth after 699 parts (t 3.418 yr), cut before 0.03992 m, resets 0, parts with cut>0 698
+  node 51: birth after 600 parts (t 2.935 yr), cut before 0.002621 m, resets 0, parts with cut>0 599
+  node 50: birth after 1234 parts (t 6.030 yr), cut before 0.00598 m, resets 1, parts with cut>0 1074
+  node 47: birth after 947 parts (t 4.629 yr), cut before 0.002588 m, resets 0, parts with cut>0 946
+  node 45: birth after 1124 parts (t 5.493 yr), cut before 0.002617 m, resets 0, parts with cut>0 1123
+  node 40: birth after 2455 parts (t 11.992 yr), cut before 0.01639 m, resets 1, parts with cut>0 1350
+  node 35: birth after 4305 parts (t 21.025 yr), cut before 0.04362 m, resets 0, parts with cut>0 487
+  node 31: birth after 5632 parts (t 27.505 yr), cut before 0.1056 m, resets 0, parts with cut>0 794

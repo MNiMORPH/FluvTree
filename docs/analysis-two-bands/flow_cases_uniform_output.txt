@@ -1,0 +1,321 @@
+
+Step 2b: flow solves on sections with two bands. Cases are built as
+tests/mixed_regime_cases.py builds them (C.Case; 20-km reach, GravelClosure D 0.03
+in channel and floodplain, divided channel without interaction, b 100 m, Q 100
+m3/s, hc 0.4672 m), with bank height H and valley width B chosen from
+static_map_output.txt so that the floor leaves n < 0 on 10-m nodes.
+
+Each case is solved as tests/test_fixed_channel_flow.py `solve` does (Newton,
+tol 1e-9, max_iter 200, `_outlet_fit = True`), from two starts (the solver's
+normal depths at the local bed slope, and 1.3 times them), under:
+  floor+fit  `_energy_floor = 0.1`, `_friction_fit = 10/3` (the suite's settings)
+  fit        `_friction_fit = 10/3` alone
+Reference: C.reference(case) (the method of HEC-RAS for mixed flow on 2-m nodes
+with the section's own E and S; it does not use the solver's energy equation or
+the floor; not an outside model, and it shares the section formulas with the
+solver, checked by C.check_section).
+
+Columns:
+  case, dx, setting
+  conv   y/N for start 1 and start 2 (Newton reached 1e-9 m)
+  a-b    largest |h_start1 - h_start2| [m]
+  max    largest |h - h_ref| / h_ref over the nodes (start 1)
+  far    the same more than 500 m from every change of the case and every jump of
+         the reference ("-" if none)
+  nsol   least n at the solved depths (start 1) with the solver's own E of that
+         setting (central difference 1e-6 h), as `_stability_quantity`
+  h/hc   least and greatest reference depth over in-bank critical depth
+  H/hc   bank height over hc
+
+Usage: PYTHONPATH=src:tests python docs/analysis-two-bands/flow_cases.py GROUP
+GROUP selects the list of cases defined below.
+
+group uniform, spacings [10.0, 30.0, 100.0], mu 0.1, fit 10/3
+
+U2_Fr1.1_H1.5_B20 dx 10: uniform, Froude 1.1, H 1.500 hc, B 20 b; ref h/hc 0.938 to 0.938; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+  fit       conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+
+U2_Fr1.1_H1.5_B20 dx 30: uniform, Froude 1.1, H 1.500 hc, B 20 b; ref h/hc 0.938 to 0.938; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+
+U2_Fr1.1_H1.5_B20 dx 100: uniform, Froude 1.1, H 1.500 hc, B 20 b; ref h/hc 0.938 to 0.938; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+
+U2_Fr1.3_H1.5_B20 dx 10: uniform, Froude 1.3, H 1.500 hc, B 20 b; ref h/hc 0.840 to 0.840; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+  fit       conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+
+U2_Fr1.3_H1.5_B20 dx 30: uniform, Froude 1.3, H 1.500 hc, B 20 b; ref h/hc 0.840 to 0.840; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+
+U2_Fr1.3_H1.5_B20 dx 100: uniform, Froude 1.3, H 1.500 hc, B 20 b; ref h/hc 0.840 to 0.840; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+
+U2_Fr1.5_H1.5_B20 dx 10: uniform, Froude 1.5, H 1.500 hc, B 20 b; ref h/hc 0.763 to 0.763; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+  fit       conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+
+U2_Fr1.5_H1.5_B20 dx 30: uniform, Froude 1.5, H 1.500 hc, B 20 b; ref h/hc 0.763 to 0.763; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+
+U2_Fr1.5_H1.5_B20 dx 100: uniform, Froude 1.5, H 1.500 hc, B 20 b; ref h/hc 0.763 to 0.763; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+
+U2_Fr2_H1.5_B20 dx 10: uniform, Froude 2, H 1.500 hc, B 20 b; ref h/hc 0.630 to 0.630; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol 0.0998
+  fit       conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol -0.9287
+
+U2_Fr2_H1.5_B20 dx 30: uniform, Froude 2, H 1.500 hc, B 20 b; ref h/hc 0.630 to 0.630; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+  fit       conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+
+U2_Fr2_H1.5_B20 dx 100: uniform, Froude 2, H 1.500 hc, B 20 b; ref h/hc 0.630 to 0.630; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 5.44e-15  max 0.0000  far 0.0000  nsol 26.5778
+  fit       conv yy  a-b 5.44e-15  max 0.0000  far 0.0000  nsol 26.5778
+
+U2_Fr1.1_H1.5_B50 dx 10: uniform, Froude 1.1, H 1.500 hc, B 50 b; ref h/hc 0.938 to 0.938; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+  fit       conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+
+U2_Fr1.1_H1.5_B50 dx 30: uniform, Froude 1.1, H 1.500 hc, B 50 b; ref h/hc 0.938 to 0.938; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+
+U2_Fr1.1_H1.5_B50 dx 100: uniform, Froude 1.1, H 1.500 hc, B 50 b; ref h/hc 0.938 to 0.938; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+
+U2_Fr1.3_H1.5_B50 dx 10: uniform, Froude 1.3, H 1.500 hc, B 50 b; ref h/hc 0.840 to 0.840; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+  fit       conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+
+U2_Fr1.3_H1.5_B50 dx 30: uniform, Froude 1.3, H 1.500 hc, B 50 b; ref h/hc 0.840 to 0.840; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+
+U2_Fr1.3_H1.5_B50 dx 100: uniform, Froude 1.3, H 1.500 hc, B 50 b; ref h/hc 0.840 to 0.840; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+
+U2_Fr1.5_H1.5_B50 dx 10: uniform, Froude 1.5, H 1.500 hc, B 50 b; ref h/hc 0.763 to 0.763; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+  fit       conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+
+U2_Fr1.5_H1.5_B50 dx 30: uniform, Froude 1.5, H 1.500 hc, B 50 b; ref h/hc 0.763 to 0.763; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+
+U2_Fr1.5_H1.5_B50 dx 100: uniform, Froude 1.5, H 1.500 hc, B 50 b; ref h/hc 0.763 to 0.763; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+
+U2_Fr2_H1.5_B50 dx 10: uniform, Froude 2, H 1.500 hc, B 50 b; ref h/hc 0.630 to 0.630; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol 0.0997
+  fit       conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol -0.9287
+
+U2_Fr2_H1.5_B50 dx 30: uniform, Froude 2, H 1.500 hc, B 50 b; ref h/hc 0.630 to 0.630; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+  fit       conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+
+U2_Fr2_H1.5_B50 dx 100: uniform, Froude 2, H 1.500 hc, B 50 b; ref h/hc 0.630 to 0.630; H/hc 1.500; two minima of E in ref True
+  floor+fit conv yy  a-b 5.44e-15  max 0.0000  far 0.0000  nsol 26.5778
+  fit       conv yy  a-b 5.44e-15  max 0.0000  far 0.0000  nsol 26.5778
+
+U2_Fr1.1_H1.75_B50 dx 10: uniform, Froude 1.1, H 1.750 hc, B 50 b; ref h/hc 0.938 to 0.938; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+  fit       conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+
+U2_Fr1.1_H1.75_B50 dx 30: uniform, Froude 1.1, H 1.750 hc, B 50 b; ref h/hc 0.938 to 0.938; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+
+U2_Fr1.1_H1.75_B50 dx 100: uniform, Froude 1.1, H 1.750 hc, B 50 b; ref h/hc 0.938 to 0.938; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+
+U2_Fr1.3_H1.75_B50 dx 10: uniform, Froude 1.3, H 1.750 hc, B 50 b; ref h/hc 0.840 to 0.840; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+  fit       conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+
+U2_Fr1.3_H1.75_B50 dx 30: uniform, Froude 1.3, H 1.750 hc, B 50 b; ref h/hc 0.840 to 0.840; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+
+U2_Fr1.3_H1.75_B50 dx 100: uniform, Froude 1.3, H 1.750 hc, B 50 b; ref h/hc 0.840 to 0.840; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+
+U2_Fr1.5_H1.75_B50 dx 10: uniform, Froude 1.5, H 1.750 hc, B 50 b; ref h/hc 0.763 to 0.763; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+  fit       conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+
+U2_Fr1.5_H1.75_B50 dx 30: uniform, Froude 1.5, H 1.750 hc, B 50 b; ref h/hc 0.763 to 0.763; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+
+U2_Fr1.5_H1.75_B50 dx 100: uniform, Froude 1.5, H 1.750 hc, B 50 b; ref h/hc 0.763 to 0.763; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+
+U2_Fr2_H1.75_B50 dx 10: uniform, Froude 2, H 1.750 hc, B 50 b; ref h/hc 0.630 to 0.630; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol -0.9287
+  fit       conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol -0.9287
+
+U2_Fr2_H1.75_B50 dx 30: uniform, Froude 2, H 1.750 hc, B 50 b; ref h/hc 0.630 to 0.630; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+  fit       conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+
+U2_Fr2_H1.75_B50 dx 100: uniform, Froude 2, H 1.750 hc, B 50 b; ref h/hc 0.630 to 0.630; H/hc 1.750; two minima of E in ref True
+  floor+fit conv yy  a-b 2.72e-15  max 0.0000  far 0.0000  nsol 26.5778
+  fit       conv yy  a-b 2.72e-15  max 0.0000  far 0.0000  nsol 26.5778
+
+U2_Fr1.1_H1.2_B5 dx 10: uniform, Froude 1.1, H 1.200 hc, B 5 b; ref h/hc 0.938 to 0.938; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yN  a-b 6.34e-03  max 0.0000  far 0.0000  nsol -0.1134
+  fit       conv yN  a-b 6.34e-03  max 0.0000  far 0.0000  nsol -0.1134
+
+U2_Fr1.1_H1.2_B5 dx 30: uniform, Froude 1.1, H 1.200 hc, B 5 b; ref h/hc 0.938 to 0.938; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 6.15e-13  max 0.0000  far 0.0000  nsol 0.1562
+  fit       conv yy  a-b 1.95e-13  max 0.0000  far 0.0000  nsol 0.1562
+
+U2_Fr1.1_H1.2_B5 dx 100: uniform, Froude 1.1, H 1.200 hc, B 5 b; ref h/hc 0.938 to 0.938; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 1.45e-13  max 0.0000  far 0.0000  nsol 4.2270
+  fit       conv yy  a-b 1.45e-13  max 0.0000  far 0.0000  nsol 4.2270
+
+U2_Fr1.3_H1.2_B5 dx 10: uniform, Froude 1.3, H 1.200 hc, B 5 b; ref h/hc 0.840 to 0.840; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 5.08e-11  max 0.0000  far 0.0000  nsol 0.0994
+  fit       conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+
+U2_Fr1.3_H1.2_B5 dx 30: uniform, Froude 1.3, H 1.200 hc, B 5 b; ref h/hc 0.840 to 0.840; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+
+U2_Fr1.3_H1.2_B5 dx 100: uniform, Froude 1.3, H 1.200 hc, B 5 b; ref h/hc 0.840 to 0.840; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+
+U2_Fr1.5_H1.2_B5 dx 10: uniform, Froude 1.5, H 1.200 hc, B 5 b; ref h/hc 0.763 to 0.763; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 8.26e-11  max 0.0000  far 0.0000  nsol 0.0997
+  fit       conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+
+U2_Fr1.5_H1.2_B5 dx 30: uniform, Froude 1.5, H 1.200 hc, B 5 b; ref h/hc 0.763 to 0.763; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+
+U2_Fr1.5_H1.2_B5 dx 100: uniform, Froude 1.5, H 1.200 hc, B 5 b; ref h/hc 0.763 to 0.763; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+
+U2_Fr2_H1.2_B5 dx 10: uniform, Froude 2, H 1.200 hc, B 5 b; ref h/hc 0.630 to 0.630; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 1.28e-10  max 0.0000  far 0.0000  nsol 0.0996
+  fit       conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol -0.9287
+
+U2_Fr2_H1.2_B5 dx 30: uniform, Froude 2, H 1.200 hc, B 5 b; ref h/hc 0.630 to 0.630; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+  fit       conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+
+U2_Fr2_H1.2_B5 dx 100: uniform, Froude 2, H 1.200 hc, B 5 b; ref h/hc 0.630 to 0.630; H/hc 1.200; two minima of E in ref True
+  floor+fit conv yy  a-b 2.16e-15  max 0.0000  far 0.0000  nsol 26.5778
+  fit       conv yy  a-b 2.16e-15  max 0.0000  far 0.0000  nsol 26.5778
+
+U2_Fr1.1_H1.3_B10 dx 10: uniform, Froude 1.1, H 1.300 hc, B 10 b; ref h/hc 0.938 to 0.938; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+  fit       conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+
+U2_Fr1.1_H1.3_B10 dx 30: uniform, Froude 1.1, H 1.300 hc, B 10 b; ref h/hc 0.938 to 0.938; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+
+U2_Fr1.1_H1.3_B10 dx 100: uniform, Froude 1.1, H 1.300 hc, B 10 b; ref h/hc 0.938 to 0.938; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+
+U2_Fr1.3_H1.3_B10 dx 10: uniform, Froude 1.3, H 1.300 hc, B 10 b; ref h/hc 0.840 to 0.840; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+  fit       conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+
+U2_Fr1.3_H1.3_B10 dx 30: uniform, Froude 1.3, H 1.300 hc, B 10 b; ref h/hc 0.840 to 0.840; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+
+U2_Fr1.3_H1.3_B10 dx 100: uniform, Froude 1.3, H 1.300 hc, B 10 b; ref h/hc 0.840 to 0.840; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+
+U2_Fr1.5_H1.3_B10 dx 10: uniform, Froude 1.5, H 1.300 hc, B 10 b; ref h/hc 0.763 to 0.763; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 7.78e-11  max 0.0000  far 0.0000  nsol 0.1002
+  fit       conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+
+U2_Fr1.5_H1.3_B10 dx 30: uniform, Froude 1.5, H 1.300 hc, B 10 b; ref h/hc 0.763 to 0.763; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+
+U2_Fr1.5_H1.3_B10 dx 100: uniform, Froude 1.5, H 1.300 hc, B 10 b; ref h/hc 0.763 to 0.763; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+
+U2_Fr2_H1.3_B10 dx 10: uniform, Froude 2, H 1.300 hc, B 10 b; ref h/hc 0.630 to 0.630; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 1.62e-10  max 0.0000  far 0.0000  nsol 0.0996
+  fit       conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol -0.9287
+
+U2_Fr2_H1.3_B10 dx 30: uniform, Froude 2, H 1.300 hc, B 10 b; ref h/hc 0.630 to 0.630; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+  fit       conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+
+U2_Fr2_H1.3_B10 dx 100: uniform, Froude 2, H 1.300 hc, B 10 b; ref h/hc 0.630 to 0.630; H/hc 1.300; two minima of E in ref True
+  floor+fit conv yy  a-b 2.16e-15  max 0.0000  far 0.0000  nsol 26.5778
+  fit       conv yy  a-b 2.16e-15  max 0.0000  far 0.0000  nsol 26.5778
+
+U2_Fr1.1_H64.2102_B3 dx 10: uniform, Froude 1.1, H 64.210 hc, B 3 b; ref h/hc 0.938 to 0.938; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 3.86e-11  max 0.0000  far 0.0000  nsol 0.1000
+  fit       conv yN  a-b 1.20e-02  max 0.0000  far 0.0000  nsol -0.1134
+
+U2_Fr1.1_H64.2102_B3 dx 30: uniform, Froude 1.1, H 64.210 hc, B 3 b; ref h/hc 0.938 to 0.938; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 0.1562
+
+U2_Fr1.1_H64.2102_B3 dx 100: uniform, Froude 1.1, H 64.210 hc, B 3 b; ref h/hc 0.938 to 0.938; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+  fit       conv yy  a-b 3.37e-11  max 0.0000  far 0.0000  nsol 4.2270
+
+U2_Fr1.3_H64.2102_B3 dx 10: uniform, Froude 1.3, H 64.210 hc, B 3 b; ref h/hc 0.840 to 0.840; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 4.42e-11  max 0.0000  far 0.0000  nsol 0.1000
+  fit       conv yN  a-b 1.08e-02  max 0.0000  far 0.0000  nsol -0.4438
+
+U2_Fr1.3_H64.2102_B3 dx 30: uniform, Froude 1.3, H 64.210 hc, B 3 b; ref h/hc 0.840 to 0.840; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 0.1789
+
+U2_Fr1.3_H64.2102_B3 dx 100: uniform, Froude 1.3, H 64.210 hc, B 3 b; ref h/hc 0.840 to 0.840; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+  fit       conv yy  a-b 3.01e-11  max 0.0000  far 0.0000  nsol 7.1191
+
+U2_Fr1.5_H64.2102_B3 dx 10: uniform, Froude 1.5, H 64.210 hc, B 3 b; ref h/hc 0.763 to 0.763; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 6.55e-11  max 0.0000  far 0.0000  nsol 0.1000
+  fit       conv yN  a-b 9.78e-03  max 0.0000  far 0.0000  nsol -0.7186
+
+U2_Fr1.5_H64.2102_B3 dx 30: uniform, Froude 1.5, H 64.210 hc, B 3 b; ref h/hc 0.763 to 0.763; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 0.4398
+
+U2_Fr1.5_H64.2102_B3 dx 100: uniform, Froude 1.5, H 64.210 hc, B 3 b; ref h/hc 0.763 to 0.763; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+  fit       conv yy  a-b 2.74e-11  max 0.0000  far 0.0000  nsol 11.0690
+
+U2_Fr2_H64.2102_B3 dx 10: uniform, Froude 2, H 64.210 hc, B 3 b; ref h/hc 0.630 to 0.630; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 1.16e-10  max 0.0000  far 0.0000  nsol 0.1000
+  fit       conv yN  a-b 8.83e-02  max 0.0000  far 0.0000  nsol -0.9287
+
+U2_Fr2_H64.2102_B3 dx 30: uniform, Froude 2, H 64.210 hc, B 3 b; ref h/hc 0.630 to 0.630; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+  fit       conv yy  a-b 2.26e-11  max 0.0000  far 0.0000  nsol 2.1156
+
+U2_Fr2_H64.2102_B3 dx 100: uniform, Froude 2, H 64.210 hc, B 3 b; ref h/hc 0.630 to 0.630; H/hc 64.210; two minima of E in ref False
+  floor+fit conv yy  a-b 3.61e-15  max 0.0000  far 0.0000  nsol 26.5778
+  fit       conv yy  a-b 3.61e-15  max 0.0000  far 0.0000  nsol 26.5778

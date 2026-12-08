@@ -1,0 +1,82 @@
+
+Checks of the network reference itself.
+(a) Spacing: the reference on 2-m nodes against the same method on 1-m nodes,
+    largest relative depth difference per reach over all nodes and more than
+    100 m from every jump and the junction (100 m: the single-reach suite's
+    choice for this check), and over the far nodes of the scoring.
+(b) Junction rule: the reference with the solver's energy rule against "stage"
+    (equal water surface at the junction) and "momentum" (both tributaries at
+    one depth, sum of their specific forces = the trunk's): largest relative
+    depth difference per reach, at the tributaries' last node, and how far
+    upstream it is above 1e-3.
+
+Run: PYTHONPATH=src:tests python docs/analysis-confluence-flow/ref_checks.py
+
+Provenance: worktree HEAD ea4712b, src clean, evolving_channel.py sha1 5ffccddd3743
+(a) spacing. Columns: case; per reach k (0, 1 tributaries; 2 trunk): largest relative
+    |h(2 m) - h(1 m)| / h(1 m) over all nodes / over nodes > 100 m from jumps and junction /
+    over the scoring's far nodes (> 500 m from junction, slope breaks and jumps).
+  sub+sub>sub_1:1    k0 3.8e-13 / 3.8e-13 / 3.8e-13   k1 3.8e-13 / 3.8e-13 / 3.8e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sub+sup>sub_1:1    k0 3.8e-13 / 3.8e-13 / 3.8e-13   k1 5.8e-04 / 3.8e-13 / 3.8e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sub+sup>sup_1:1    k0 6.1e-03 / 1.5e-04 / 3.3e-07   k1 5.6e-13 / 5.6e-13 / 5.6e-13   k2 2.5e-03 / 3.8e-13 / 3.8e-13
+  sup+sup>sub_1:1    k0 5.8e-04 / 3.8e-13 / 3.8e-13   k1 5.8e-04 / 3.8e-13 / 3.8e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sup+sup>sup_1:1    k0 5.6e-13 / 5.6e-13 / 5.6e-13   k1 5.6e-13 / 5.6e-13 / 5.6e-13   k2 3.8e-13 / 3.8e-13 / 3.8e-13
+  sub+sub>sup_1:1    k0 6.1e-03 / 1.5e-04 / 3.3e-07   k1 6.1e-03 / 1.5e-04 / 3.3e-07   k2 6.2e-03 / 3.8e-13 / 3.8e-13
+  ms+sub>sub_1:1     k0 6.2e-03 / 6.2e-03 / 3.3e-07   k1 3.8e-13 / 3.8e-13 / 3.8e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sm+sup>sub_1:1     k0 5.8e-04 / 3.8e-13 / 3.8e-13   k1 5.8e-04 / 3.8e-13 / 3.8e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sub+sub>sm_1:1     k0 6.1e-03 / 1.5e-04 / 3.3e-07   k1 6.1e-03 / 1.5e-04 / 3.3e-07   k2 6.2e-03 / 2.8e-13 / 2.4e-13
+  sup+sup>ms_1:1     k0 5.8e-04 / 5.6e-13 / 5.6e-13   k1 5.8e-04 / 5.6e-13 / 5.6e-13   k2 6.2e-03 / 6.2e-03 / 3.3e-07
+  sub+sub>sub_4:1    k0 8.2e-02 / 5.4e-04 / 7.0e-06   k1 1.6e-03 / 1.6e-03 / 2.2e-08   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sub+sup>sub_4:1    k0 8.2e-02 / 5.4e-04 / 7.0e-06   k1 7.2e-03 / 4.3e-13 / 4.3e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sub+sup>sup_4:1    k0 8.2e-02 / 5.4e-04 / 7.0e-06   k1 2.1e-02 / 4.3e-13 / 4.3e-13   k2 6.2e-03 / 3.8e-13 / 3.8e-13
+  sup+sup>sub_4:1    k0 3.2e-13 / 3.2e-13 / 3.2e-13   k1 7.2e-03 / 4.3e-13 / 4.3e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sup+sup>sup_4:1    k0 5.6e-13 / 5.6e-13 / 5.6e-13   k1 2.1e-02 / 4.3e-13 / 4.3e-13   k2 1.9e-02 / 1.9e-12 / 3.8e-13
+  sub+sub>sup_4:1    k0 8.2e-02 / 5.4e-04 / 7.0e-06   k1 8.8e-03 / 6.7e-03 / 2.9e-08   k2 6.2e-03 / 3.8e-13 / 3.8e-13
+  ms+sub>sub_4:1     k0 4.0e-03 / 4.0e-03 / 2.1e-06   k1 1.6e-03 / 1.6e-03 / 2.2e-08   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sm+sup>sub_4:1     k0 8.2e-02 / 5.4e-04 / 7.0e-06   k1 7.2e-03 / 4.3e-13 / 4.3e-13   k2 4.6e-14 / 4.6e-14 / 4.6e-14
+  sub+sub>sm_4:1     k0 8.2e-02 / 5.4e-04 / 7.0e-06   k1 8.8e-03 / 6.7e-03 / 2.9e-08   k2 6.2e-03 / 2.8e-13 / 2.4e-13
+  sup+sup>ms_4:1     k0 5.6e-13 / 5.6e-13 / 5.6e-13   k1 7.2e-03 / 4.3e-13 / 4.3e-13   k2 6.2e-03 / 6.2e-03 / 3.3e-07
+
+(b) junction rule. Columns: case, rule; per reach: largest relative |h(rule) - h(energy)| /
+    h(energy); at each tributary's last node; and the length [m] upstream of the junction over
+    which it exceeds 1e-3 (tributaries).
+  sub+sub>sub_1:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sub>sub_1:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sup>sub_1:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sup>sub_1:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sup>sup_1:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sup>sup_1:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 4.3e-02
+  sup+sup>sub_1:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sup+sup>sub_1:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sup+sup>sup_1:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sup+sup>sup_1:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 2.0e-13
+  sub+sub>sup_1:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sub>sup_1:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  ms+sub>sub_1:1     stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  ms+sub>sub_1:1     momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sm+sup>sub_1:1     stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sm+sup>sub_1:1     momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sub>sm_1:1     stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sub>sm_1:1     momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sup+sup>ms_1:1     stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sup+sup>ms_1:1     momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 0.0e+00 end 0.0e+00 len 0 | k2 max 0.0e+00
+  sub+sub>sub_4:1    stage    k0 max 1.9e-01 end 1.9e-01 len 208 | k1 max 1.1e-01 end 1.0e-01 len 302 | k2 max 0.0e+00
+  sub+sub>sub_4:1    momentum k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 2.4e-01 end 2.3e-01 len 314 | k2 max 0.0e+00
+  sub+sup>sub_4:1    stage    k0 max 1.9e-01 end 1.9e-01 len 208 | k1 max 4.6e-01 end 1.1e-01 len 18 | k2 max 0.0e+00
+  sub+sup>sub_4:1    momentum k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 5.8e-01 end 2.4e-01 len 18 | k2 max 0.0e+00
+  sub+sup>sup_4:1    stage    k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 6.0e-01 end 3.6e-01 len 12 | k2 max 0.0e+00
+  sub+sup>sup_4:1    momentum k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 4.1e-01 end 8.8e-02 len 12 | k2 max 0.0e+00
+  sup+sup>sub_4:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 4.6e-01 end 1.1e-01 len 18 | k2 max 0.0e+00
+  sup+sup>sub_4:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 5.8e-01 end 2.4e-01 len 18 | k2 max 6.4e-01
+  sup+sup>sup_4:1    stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 6.0e-01 end 3.6e-01 len 12 | k2 max 4.1e-02
+  sup+sup>sup_4:1    momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 4.1e-01 end 8.8e-02 len 12 | k2 max 7.5e-02
+  sub+sub>sup_4:1    stage    k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 3.3e-01 end 3.3e-01 len 268 | k2 max 0.0e+00
+  sub+sub>sup_4:1    momentum k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 8.2e-02 end 8.1e-02 len 250 | k2 max 0.0e+00
+  ms+sub>sub_4:1     stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 1.1e-01 end 1.0e-01 len 302 | k2 max 0.0e+00
+  ms+sub>sub_4:1     momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 2.4e-01 end 2.3e-01 len 314 | k2 max 6.5e-01
+  sm+sup>sub_4:1     stage    k0 max 1.9e-01 end 1.9e-01 len 208 | k1 max 4.6e-01 end 1.1e-01 len 18 | k2 max 0.0e+00
+  sm+sup>sub_4:1     momentum k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 5.8e-01 end 2.4e-01 len 18 | k2 max 0.0e+00
+  sub+sub>sm_4:1     stage    k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 3.3e-01 end 3.3e-01 len 268 | k2 max 0.0e+00
+  sub+sub>sm_4:1     momentum k0 max 1.3e-01 end 1.3e-01 len 124 | k1 max 8.2e-02 end 8.1e-02 len 250 | k2 max 0.0e+00
+  sup+sup>ms_4:1     stage    k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 4.6e-01 end 1.1e-01 len 18 | k2 max 0.0e+00
+  sup+sup>ms_4:1     momentum k0 max 0.0e+00 end 0.0e+00 len 0 | k1 max 5.8e-01 end 2.4e-01 len 18 | k2 max 6.4e-01

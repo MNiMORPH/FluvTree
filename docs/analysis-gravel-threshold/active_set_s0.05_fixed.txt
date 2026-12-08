@@ -1,0 +1,13 @@
+Forecast the closing of a channel and switch its state between steps, not inside
+solver: git 37a0079 (working tree); floodplain relief 0.05 m; state of each cell fixed through a solve
+  t 1.05 yr at 36 s: 21 steps, 10 failed solves, 22 steps retaken to an event, 34 switches of state; cells closed 0; head width 64.6 m, bank 0.205 m; narrowest 64.63 m
+  t 2.13 yr at 42 s: 28 steps, 15 failed solves, 29 steps retaken to an event, 48 switches of state; cells closed 0; head width 4.1 m, bank 0.205 m; narrowest 4.09 m
+  t 5.91 yr at 43 s: 32 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 4.1 m, bank 0.243 m; narrowest 4.09 m
+  t 10.91 yr at 44 s: 37 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 11.7 m, bank 0.248 m; narrowest 11.67 m
+  t 20.91 yr at 44 s: 47 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 22.6 m, bank 0.250 m; narrowest 16.31 m
+  t 50.91 yr at 47 s: 77 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 82.3 m, bank 0.300 m; narrowest 4.09 m
+  t 100.91 yr at 52 s: 127 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 101.0 m, bank 0.415 m; narrowest 21.59 m
+  t 200.91 yr at 61 s: 227 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 102.4 m, bank 0.428 m; narrowest 31.45 m
+  t 500.91 yr at 83 s: 527 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 107.5 m, bank 0.441 m; narrowest 69.98 m
+  t 1000.91 yr at 110 s: 1027 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state; cells closed 0; head width 111.2 m, bank 0.451 m; narrowest 91.91 m
+reached the end at 2000.000 yr after 2027 steps, 15 failed solves, 31 steps retaken to an event, 52 switches of state, 154 s; head: width 114.5 m, bank height 0.460 m; narrowest channel 92.66 m

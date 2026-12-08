@@ -1,0 +1,12 @@
+sources out of the two balances of _system:
+   14 failed, 5 passed, 2 warnings in 21.87s
+   failed: test_a_source_given_to_the_channel_raises_the_thalweg_alone, test_a_source_over_the_valley_raises_thalweg_and_floodplain_alike, test_a_steady_state_under_uplift_carries_the_supply_and_the_uplifted_material, test_channel_and_floodplain_sources_each_raise_their_own_surface[-1.0], test_channel_and_floodplain_sources_each_raise_their_own_surface[1.0], test_the_jacobian_holds_the_sources[by, test_the_jacobian_holds_the_sources[channel, test_the_jacobian_holds_the_sources[fraction], test_the_stored_bed_material_changes_by_what_the_sources_bring[channel, test_the_stored_bed_material_changes_by_what_the_sources_bring[fraction], test_the_stored_bed_material_changes_by_what_the_sources_bring[sink], test_the_stored_bed_material_changes_by_what_the_sources_bring[source], test_the_stored_bed_material_changes_by_what_the_sources_bring[uplift], test_uplift_through_the_process_is_the_source_field_to_the_bit
+the partials of the sources out of the Jacobian:
+   2 failed, 17 passed in 22.64s
+   failed: test_the_jacobian_holds_the_sources[channel, test_the_jacobian_holds_the_sources[fraction]
+the warning for the two-store sources off:
+   2 failed, 17 passed in 18.59s
+   failed: test_sources_for_one_store_are_named_once_and_not_used[diffusion], test_sources_for_one_store_are_named_once_and_not_used[finite-volume]
+the source left out of what restarts BDF2:
+   2 failed, 17 passed in 22.18s
+   failed: test_a_source_changed_between_steps_restarts_the_history[diffusion], test_a_source_changed_between_steps_restarts_the_history[finite-volume]

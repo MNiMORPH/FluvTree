@@ -1,0 +1,31 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index b2a8bf4..78ad552 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -300,14 +300,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+ 
+     def _section_with_partials(self, h, H, b):
+         """The section at ``(h, H, b)`` and the derivatives of each of its outputs
+-        with respect to each of the three (forward differences; every output of a
+-        cell depends on that cell's own state alone)."""
++        with respect to each of the three (one-sided differences; every output of a
++        cell depends on that cell's own state alone).
++
++        The section has a kink at bankfull, ``h = H`` (the floodplain wets, and the
++        banks are attacked over ``min(h, H)``), and a river in full exchange sits on
++        it. The differences in ``h`` and in ``H`` are therefore both taken on the
++        side the cell is on, away from the kink: overbank (``h >= H``) by raising
++        ``h`` and lowering ``H``, within the banks by the reverse. Mixed sides give
++        a Jacobian that belongs to neither."""
+         s0 = self._section(h, H, b)
+         dh, db = 1e-7 * h, 1e-7 * b
++        side = np.where(h >= np.maximum(H, 0.0), 1.0, -1.0)
+         keys = ("S", "E", "Qc", "Qf", "X", "dbdt")
+         d = {}
+-        for name, s1, step in (("h", self._section(h + dh, H, b), dh),
+-                               ("H", self._section(h, H + dh, b), dh),
++        for name, s1, step in (("h", self._section(h + side * dh, H, b), side * dh),
++                               ("H", self._section(h, H - side * dh, b), -side * dh),
+                                ("b", self._section(h, H, b + db), db)):
+             d[name] = {k: (s1[k] - s0[k]) / step for k in keys}
+         return s0, d

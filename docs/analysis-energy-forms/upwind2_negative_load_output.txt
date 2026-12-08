@@ -1,0 +1,20 @@
+that face, their bank heights, and which cells have no channel.
+Run: PYTHONPATH=../../src python upwind2_negative_load.py
+
+year 1: face below cell 1, load -1.925e-04 m3/s
+  cells [0, 1, 2, 3]
+  own loads Qc + Qf: [3.85079e-04 1.80877e-12 2.61242e-04 1.27529e-02]
+  Qc: [3.85079e-04 1.35330e-12 2.61242e-04 1.27529e-02]  Qf: [0.00000e+00 4.55471e-13 5.59627e-10 1.15240e-13]
+  bank height: [1.014 0.151 0.498 0.595]  depth: [0.76  0.609 0.621 0.626]  without a channel: [False False False False]
+
+year 1: face below cell 1, load -5.388e-03 m3/s
+  cells [0, 1, 2, 3]
+  own loads Qc + Qf: [1.07757e-02 2.20683e-07 1.24159e-02 1.27703e-02]
+  Qc: [1.07757e-02 2.20515e-07 1.24159e-02 1.27703e-02]  Qf: [0.00000e+00 1.68810e-10 1.26732e-10 5.37955e-16]
+  bank height: [0.769 0.381 0.557 0.61 ]  depth: [0.686 0.617 0.623 0.627]  without a channel: [False False False False]
+
+year 1: face below cell 1, load -5.631e-03 m3/s
+  cells [0, 1, 2, 3]
+  own loads Qc + Qf: [0.0119  0.00021 0.01276 0.01274]
+  Qc: [0.0119  0.00021 0.01276 0.01274]  Qf: [6.28563e-24 5.20902e-10 8.28701e-13 5.00432e-18]
+  bank height: [0.647 0.496 0.586 0.617]  depth: [0.65  0.621 0.625 0.627]  without a channel: [False False False False]

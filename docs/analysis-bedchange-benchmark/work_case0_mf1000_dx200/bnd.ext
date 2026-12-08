@@ -1,0 +1,13 @@
+[General]
+    fileVersion = 2.01
+    fileType    = extForce
+
+[Boundary]
+    quantity    = dischargebnd
+    nodeId      = up
+    forcingFile = boundaries.bc
+
+[Boundary]
+    quantity    = waterlevelbnd
+    nodeId      = down
+    forcingFile = boundaries.bc

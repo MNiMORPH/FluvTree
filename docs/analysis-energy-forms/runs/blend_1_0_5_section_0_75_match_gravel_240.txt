@@ -1,0 +1,1 @@
+blend    w 1.00 psi 0.50 | faces section a_u 0.75 | match_gravel | steps 20 of 20; floodplain - bed 1.8773 m; valley mean - bed 1.7434 m; head floodplain 596.983 m; parts 20 | not converged 0; alternation: width 0.0022, bank 0.0019, energy drop 0.0014 | 3 s

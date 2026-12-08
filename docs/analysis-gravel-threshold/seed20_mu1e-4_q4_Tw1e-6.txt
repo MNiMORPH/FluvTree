@@ -1,0 +1,13 @@
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 4068f15 (working tree)
+law wong_parker_tapered; bank taper none; widening time 1e-06 yr (k_w 0.1142 m/(Pa s)); k_n 0.08
+smallest channel kept: bank 0.2045 m, width 4.090 m (8.18e-03 of the valley); bound on the bank height comes on over 0.0001 m; narrowing fades with power 4
+initial channel: width 103.687 m (GRLP's 103.687), depth 0.5881 m, bank stress over its threshold 1.0000, load 0.00847456 m3/s; supply 0.0169491 m3/s
+  t 1.094 yr: head width 78.43 m, bank height 0.205 m, depth 0.3800 m, bank stress / threshold 0.785; narrowest channel 78.43 m (cell 0); cells with bank within 1 mm of its least 1, width within 5 % of its least 0
+  t 2.469 yr: head width 4.10 m, bank height 0.205 m, depth 0.4084 m, bank stress / threshold 0.985; narrowest channel 4.10 m (cell 0); cells with bank within 1 mm of its least 1, width within 5 % of its least 1
+  t 5.469 yr: head width 128.57 m, bank height 0.205 m, depth 0.3306 m, bank stress / threshold 1.000; narrowest channel 8.57 m (cell 1); cells with bank within 1 mm of its least 2, width within 5 % of its least 0
+  t 20.719 yr: head width 160.83 m, bank height 0.205 m, depth 0.3113 m, bank stress / threshold 1.000; narrowest channel 65.79 m (cell 2); cells with bank within 1 mm of its least 3, width within 5 % of its least 0
+  t 100.219 yr: head width 183.86 m, bank height 0.205 m, depth 0.2977 m, bank stress / threshold 1.000; narrowest channel 25.67 m (cell 6); cells with bank within 1 mm of its least 7, width within 5 % of its least 0
+  t 500.219 yr: head width 197.02 m, bank height 0.205 m, depth 0.2900 m, bank stress / threshold 1.000; narrowest channel 86.91 m (cell 13); cells with bank within 1 mm of its least 14, width within 5 % of its least 0
+  t 820.219 yr: head width 199.52 m, bank height 0.205 m, depth 0.2885 m, bank stress / threshold 1.000; narrowest channel 102.16 m (cell 28); cells with bank within 1 mm of its least 13, width within 5 % of its least 0
+wall-time budget spent at 820.219 yr after 845 steps and 35 failed solves, 240 s; first failed solve at 0.000 yr; narrowest channel of the run 4.09 m

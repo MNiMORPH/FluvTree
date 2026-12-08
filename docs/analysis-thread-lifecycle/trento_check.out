@@ -1,0 +1,38 @@
+==============================================================================
+INPUT: /home/awickert/models/FluvTree-backwater/docs/analysis-thread-lifecycle/data/trento/DEMs/DEMs
+Grid spacing taken as 50 mm streamwise (columns) x 5 mm across (rows): TOC.ods and the survey_9 headers. NOTE: survey_0..8 headers give extents (east-west 2790 or 2784 over 278-279 cols = 10 mm; north-south 710 or 730 over 144-148 rows = 4.93 mm) that disagree with the TOC; the TOC is used.
+Values: mm, detrended (initial slope removed), quantized to 0.1 mm.
+  Q = 0.7 L/s: shapes [(148, 278)], header rows/cols [(148.0, 278.0)], interval 47 min, span 423 min
+  Q = 1.0 L/s: shapes [(144, 279)], header rows/cols [(144.0, 279.0)], interval 25 min, span 225 min
+  Q = 1.5 L/s: shapes [(148, 278)], header rows/cols [(148.0, 278.0)], interval 19 min, span 171 min
+  Q = 2.0 L/s: shapes [(144, 279)], header rows/cols [(144.0, 279.0)], interval 15 min, span 135 min
+
+==============================================================================
+NOISE PROXY: std of (z - running median over 3 cells across) on valid cells; includes grain roughness (d50 1 mm) and real small forms, so it is an UPPER bound on instrument noise. Also the same along x (3 cells = 15 cm).
+  Q = 0.7: across 0.96 mm, along 2.19 mm (median over 10 DEMs)
+  Q = 1.0: across 0.93 mm, along 1.72 mm (median over 10 DEMs)
+  Q = 1.5: across 0.77 mm, along 2.13 mm (median over 10 DEMs)
+  Q = 2.0: across 0.95 mm, along 2.26 mm (median over 10 DEMs)
+
+==============================================================================
+DEM-TO-DEM CHANGE between consecutive DEMs (same grid indices): Pearson r of z, median |dz|, fraction of cells with |dz| > 5 mm; and r at lag 2 and lag 9.
+  Q = 0.7 (dt 47 min): r lag1 median 0.91 (range 0.88-0.93); median |dz| 1.4 mm; frac |dz|>5 mm 0.10; r lag2 0.86; r lag9 0.72
+  Q = 1.0 (dt 25 min): r lag1 median 0.82 (range 0.78-0.87); median |dz| 1.6 mm; frac |dz|>5 mm 0.13; r lag2 0.74; r lag9 0.55
+  Q = 1.5 (dt 19 min): r lag1 median 0.88 (range 0.85-0.90); median |dz| 1.9 mm; frac |dz|>5 mm 0.17; r lag2 0.80; r lag9 0.60
+  Q = 2.0 (dt 15 min): r lag1 median 0.87 (range 0.84-0.91); median |dz| 2.0 mm; frac |dz|>5 mm 0.17; r lag2 0.85; r lag9 0.75
+
+==============================================================================
+THREADS: local minima of each section (every column, 50 mm apart), running median 3 cells (15 mm) across, prominence >= 3 mm (PROPOSED). Width at half relief.
+CHANCE rate: the same test against the next DEM at a section 40 columns (2 m) downstream (wrapping).
+MATCH: a DEM-k thread is matched if DEM k+1 has a thread at the same section within 0.5 x its half-relief width (PROPOSED).
+  Q = 0.7: threads per section median 4 (IQR 3-4); relief median 6.6 mm (IQR 4.3-11.1); width at half relief median 46 mm (IQR 28-73); matched in next DEM 5780/9082 = 0.64; chance (next DEM, section 2 m away) 0.28; DEM 0 to DEM 9 0.39
+  Q = 1.0: threads per section median 3 (IQR 2-4); relief median 5.7 mm (IQR 3.9-9.4); width at half relief median 45 mm (IQR 28-70); matched in next DEM 4091/7427 = 0.55; chance (next DEM, section 2 m away) 0.24; DEM 0 to DEM 9 0.34
+  Q = 1.5: threads per section median 3 (IQR 2-3); relief median 6.1 mm (IQR 4.0-12.1); width at half relief median 46 mm (IQR 25-80); matched in next DEM 3123/6747 = 0.46; chance (next DEM, section 2 m away) 0.21; DEM 0 to DEM 9 0.25
+  Q = 2.0: threads per section median 2 (IQR 2-3); relief median 5.3 mm (IQR 3.8-9.5); width at half relief median 45 mm (IQR 27-82); matched in next DEM 2680/6146 = 0.44; chance (next DEM, section 2 m away) 0.23; DEM 0 to DEM 9 0.31
+THREADS: local minima of each section (every column, 50 mm apart), running median 3 cells (15 mm) across, prominence >= 5 mm (PROPOSED). Width at half relief.
+CHANCE rate: the same test against the next DEM at a section 40 columns (2 m) downstream (wrapping).
+MATCH: a DEM-k thread is matched if DEM k+1 has a thread at the same section within 0.5 x its half-relief width (PROPOSED).
+  Q = 0.7: threads per section median 2 (IQR 2-3); relief median 9.2 mm (IQR 6.6-14.4); width at half relief median 58 mm (IQR 38-87); matched in next DEM 4067/5979 = 0.68; chance (next DEM, section 2 m away) 0.23; DEM 0 to DEM 9 0.38
+  Q = 1.0: threads per section median 2 (IQR 1-2); relief median 8.5 mm (IQR 6.4-12.2); width at half relief median 58 mm (IQR 39-86); matched in next DEM 2593/4385 = 0.59; chance (next DEM, section 2 m away) 0.18; DEM 0 to DEM 9 0.29
+  Q = 1.5: threads per section median 2 (IQR 1-2); relief median 10.1 mm (IQR 6.7-16.6); width at half relief median 61 mm (IQR 38-104); matched in next DEM 2102/4152 = 0.51; chance (next DEM, section 2 m away) 0.15; DEM 0 to DEM 9 0.19
+  Q = 2.0: threads per section median 1 (IQR 1-2); relief median 8.8 mm (IQR 6.2-17.4); width at half relief median 68 mm (IQR 39-119); matched in next DEM 1580/3329 = 0.47; chance (next DEM, section 2 m away) 0.19; DEM 0 to DEM 9 0.32

@@ -1,0 +1,36 @@
+# Sources checked
+
+- `docs/analysis-outside-solvers/dflowfm_morphology/REPORT.md` Q6 (read; prior study, not redone)
+- `docs/analysis-outside-solvers/hecras/REPORT.md` C7 (read)
+- `docs/analysis-fixed-channel/README.md:60-110` (read)
+- `src/fluvtree/solvers/evolving_channel.py` `_boundary`, `_faces`, `_fitted_outlet`, :448 (read)
+- `docs/analysis-existing-codes/morphodynamics-codes.md` (read: sources log, MAST-1D, AgDegBW/stm, Elv boundary notes) and `delft3d-sobek.md:95-112, 455-500` (read)
+- `docs/analysis-sobek-implicit1d/REPORT.md` (read: lines 1-30, 200-250)
+- `tests/golden/generate_sobekre_reference.py` (grep only; flow and bed reference generator, no boundary logic)
+- SOBEK-RE source `~/models/Delft3D-build/src-gnu/src/utils_gpl/flow1d_implicit/morpho/src/`: `MOITIP.f90`, `MOITEP.f90` (to :460), `MOIBOU.f90`, `MOITNO.f90`, `MODAEP.f90`, `MOINTN.f90` (header); `MORPH.f90:78-81, 239-242` (read)
+- grep `morpar(6)` over `~/models/Delft3D-build/src-gnu/src`: default of `mopta` not found (dead end)
+- `find / -iname "*courlis*" -o -iname "*mascaret*"`: only compiled `.mod` files in `~/anaconda3/pkgs/opentelemac-v9.1.1...`, no Courlis Fortran source on disk; `mascaret.dico`, `gaia.dico` present
+- HEC-6 User's Manual CPD-6 (local txt): grep transmissive, control volume, downstream; read :1330-1380, :1470-1530, :3145-3160, :5750-5762, :7460-7490
+- HEC-RAS 5.0 User's Manual (local txt): grep transmissive, control volume, downstream boundary; read :27305-27325. 5.0 Reference Manual: grep "control volume" (ch. 13 hits :15054-15077, not boundary-specific)
+- HEC-RAS Confluence pages (local, 199 txt): grep "downstream boundary|transmissive|last cross section|pass.through|downstream-most|most downstream"; read sediment-continuity, single-CV, set-pass-through-nodes, stepwise-modeling-process. No downstream sediment boundary page exists (dead end)
+- BASEMENT: `/doc/basement/doc_BASEMENT.html` (tag-stripped to scratchpad; grep boundary, outflow, IODown, upwind; read BEDLOAD BOUNDARY and PARAMETER blocks, hydraulics BOUNDARY block); `/doc/basement/doc_BASECHAIN_GEOMETRY.html` (grep; nothing on boundaries); `50_Reference_Manual_BASEMD.pdf` 4.2.0 via `dpkg-deb -x` to scratchpad (read Sect. 1.2.3.6, 2.2.2.4, 2.3.2.1-2.3.2.2.4, 2.3.3.2.2). The 1D edge-flux formula itself is not written in BASEMD 2.3.2 (it points to "Section 2.3.2.3.1", which is External Sources); the upwind weighting is from the command reference
+- `Clinic_BASEMENT/` directory listing (course files, no manual)
+- TELEMAC-MASCARET GitLab API (project 75): tree `sources/mascaret/Courlis` listed; sparse clone of `sources/mascaret` at bab369ad (scratchpad). Read `Courlis/compute_bedload.f90` :360-480, :555-760; `Courlis/calcul_pente_energie.f90` (grep); `Modules/m_parametre_c.f90:52`; `mascaret.dico` keywords 677-684; `PretraitCourlis/lecparamsedim.f90:260, 328`. Local `~/anaconda3/pkgs/opentelemac-v9.1.1.../mascaret.dico` (same labels)
+- GitLab blob search API: requires auth (dead end; used the clone instead)
+- csdms-contrib/stm cloned (28c1c54e): AgDegBW `FindNewEta.c`, `FindSlopes.c`, `FluvialBackwater.c`, `main.c:43` (read)
+- csdms-contrib/Elv-GST cloned (ae0296a2): `main/bed_level_update.m:56-106` (read)
+- `~/models/GRLP/grlp/grlp.py` grep ghost/z_bl (read :73-82, :183-233)
+- WebSearch "boundary conditions Saint-Venant-Exner subcritical outflow ... Sieben": UCLouvain DIAL PDFs, arXiv 2303.03810, 1907.10713, 2102.00852, 1112.1582 (only listed)
+- WebSearch "Lyn Altinakar 2002 ...": ASCE page https://ascelibrary.com/doi/10.1061/(ASCE)0733-9429(2002)128:6(579) (paywalled; not read; bibliographic data only: J. Hydraul. Eng. 128(6), 579-587)
+- WebSearch "Mosselman boundary conditions morphodynamic models review": no boundary-condition review by Mosselman found (dead end); hits: Mosselman and Le (2016) "Five common mistakes" (TU Delft repository), Tritthart et al. (2024) AWR 193:104831
+- Tritthart et al. 2024 (iris.unitn.it PDF): about transverse bed slope; no downstream boundary content (dead end)
+- UCLouvain DIAL bitstream 448a1b28 (Savary thesis ch. 7): read passages cited
+- WebSearch Cordier et al. 2011; HAL preprint hal-00536267 downloaded and grepped (no boundary-condition content)
+- WebSearch Stecca Siviglia Blom; Wiley PDF of doi:10.1002/2014WR015251 (got HTML, dead end); TU Delft record (metadata only)
+- WebSearch "finite volume diffusion Dirichlet ghost cell ...": LBL EJA.pdf (redirect to cs.lbl.gov returned HTML, dead end); no FV textbook text reached
+- WebSearch SRH-1D manual: usbr.gov refused by curl (HTTP 000, also with -4); WebFetch of the SRH-1D page OK (one package link); package zip exceeded the WebFetch size limit; SRH-1D-VEG2D 1.0 manual (data.usbr.gov) fetched and grepped (nothing); UNT web archive of the 2009 SRH-1D page returned empty
+- WebSearch GSTARS: Ahn (2011) CSU dissertation downloaded, Sect. 3.2.1 read; Scribd GSTARS4 Appendix A (not opened, login)
+- WebSearch Sieben: TU Delft files 6b763cd7 (Rivers on volcano slopes, 1990), d2333edf (Hoeboer 1996), 45aea330 (mountain-river review) downloaded: not Sieben's report, not relevant (dead ends); Sieben 1994 report record seen only in search summary
+- WebSearch MIKE 11 sediment downstream boundary: DHI data-requirements PDF (search summary only)
+- Tritthart et al. (2024) and UCLouvain DIAL bitstream 8a990ca2 (listed in search, not opened)
+- Model-problem scripts written and run in this directory (section 8)

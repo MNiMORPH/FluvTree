@@ -1,0 +1,6 @@
+gravel: bed slope 5.00e-03, width 103.7 m, bankfull depth 0.588 m, cells 1000 m
+   Samuels: dx <= 0.15 D / S0 = 18 m; the cells are 56.7 times that
+   d ln Qs / d ln S = 6.30; bed-slope diffusivity over the flow's own: 1.4e-03
+sand: bed slope 1.50e-04, width 2429.7 m, bankfull depth 4.895 m, cells 2000 m
+   Samuels: dx <= 0.15 D / S0 = 4895 m; the cells are 0.4 times that
+   d ln Qs / d ln S = 1.65; bed-slope diffusivity over the flow's own: 1.6e-04

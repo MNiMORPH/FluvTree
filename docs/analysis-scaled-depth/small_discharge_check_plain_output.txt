@@ -1,0 +1,96 @@
+
+Small and zero discharge in the two forms of the hydraulics (``hydraulics_form``
+"plain" and "scaled"), on the network of
+docs/analysis-discharge-each-step/zero_discharge_check.py (copied here): gravel
+(D = 0.03 m), Xi 0.1, k_w 4.880e-4, two tributaries of 100 m3/s, 20 km each (20
+nodes), joining a trunk of 20 km; slope 0.005; valley 500 m; normal flow at base
+level; no floor, no fitted weight (the solver's defaults); steps of 20 yr. Two
+steps on, then four with tributary 1 at f times its discharge (the trunk carrying
+the sum). The whole run is made under numpy's errstate(all="call",
+under="ignore"): every floating-point event but underflow is logged with the
+line of the solver where it arose, and the run goes on (under "raise" the
+first event ends the step, which leaves the runs unequal in length).
+
+Columns (per step with tributary 1 at f)
+  step     0, 1 on; 2 to 5 at f
+  ok       the step finished (no exception) and its last part converged (no
+           "Newton did not converge" warning)
+  it       Newton iterations of the step's last part
+  parts    parts the step was taken in
+  sec      seconds
+  min h    smallest depth in tributary 1 [m]
+  min eta  smallest h / h_ref in tributary 1, h_ref of ``_depth_scale`` (Newton's
+           scaled depth; h_ref = 1 where there is no discharge)
+  bed vs 0 (summary line) largest |thalweg - thalweg at f = 0|, the same of the
+           floodplain [m], and width [m], over the whole network after the four
+           steps, against the run of the same form at f = 0
+  events   numpy floating-point events (kind, count, the solver's line), and
+           whether the state after the run is finite
+
+    PYTHONPATH=src python docs/analysis-scaled-depth/small_discharge_check.py <form> [f ...]
+
+form plain, f = 1
+  step  ok     it  parts     sec     min h [m]     min eta
+     0  True    2      1     0.0   5.89148e-01  1.1783e+00
+     1  True    2      1     0.0   5.89149e-01  1.1783e+00
+     2  True    2      1     0.0   5.89153e-01  1.1783e+00
+     3  True    2      1     0.0   5.89162e-01  1.1783e+00
+     4  True    2      1     0.0   5.89176e-01  1.1784e+00
+     5  True    2      1     0.0   5.89196e-01  1.1784e+00
+  events: none; state finite: True
+form plain, f = 0.001
+  step  ok     it  parts     sec     min h [m]     min eta
+     0  True    2      1     0.0   5.89148e-01  1.1783e+00
+     1  True    2      1     0.0   5.89149e-01  1.1783e+00
+     2  True    4     18    16.4   8.31148e-03  1.0639e+00
+     3  True    4      2     0.1   8.30802e-03  1.0634e+00
+     4  True    4      2     2.4   8.25461e-03  1.0566e+00
+     5  True    7      1     0.1   8.19933e-03  1.0495e+00
+  events: none; state finite: True
+form plain, f = 1e-06
+  step  ok     it  parts     sec     min h [m]     min eta
+     0  True    2      1     0.0   5.89148e-01  1.1783e+00
+     1  True    2      1     0.0   5.89149e-01  1.1783e+00
+     2  False   4     30    21.6   1.31580e-04  1.0779e+00
+     3  True    4      2     0.1   1.31553e-04  1.0777e+00
+     4  True    4      2     2.3   1.31534e-04  1.0775e+00
+     5  True   10      1     0.1   1.31458e-04  1.0769e+00
+  events: none; state finite: True
+form plain, f = 1e-09
+  step  ok     it  parts     sec     min h [m]     min eta
+     0  True    2      1     0.0   5.89148e-01  1.1783e+00
+     1  True    2      1     0.0   5.89149e-01  1.1783e+00
+     2  False   4     31    21.3   2.08536e-06  1.0933e+00
+     3  True    4      2     0.1   2.08494e-06  1.0931e+00
+     4  True    4      2     2.3   2.08463e-06  1.0929e+00
+     5  True   10      1     0.1   2.08343e-06  1.0923e+00
+  events: none; state finite: True
+form plain, f = 1e-12
+  step  ok     it  parts     sec     min h [m]     min eta
+     0  True    2      1     0.0   5.89148e-01  1.1783e+00
+     1  True    2      1     0.0   5.89149e-01  1.1783e+00
+     2  False   4     33    22.9   3.30507e-08  1.1090e+00
+     3  True    4      2     0.1   3.30440e-08  1.1088e+00
+     4  True    4      2     2.3   3.30391e-08  1.1086e+00
+     5  True   10      1     0.1   3.30201e-08  1.1080e+00
+  events: none; state finite: True
+form plain, f = 0
+  step  ok     it  parts     sec     min h [m]     min eta
+     0  True    2      1     0.0   5.89148e-01  1.1783e+00
+     1  True    2      1     0.0   5.89149e-01  1.1783e+00
+     2  True    4     18    23.7   0.00000e+00  0.0000e+00
+     3  True    4      2     0.1   0.00000e+00  0.0000e+00
+     4  True    4      2     2.6   0.00000e+00  0.0000e+00
+     5  True    6      1     0.1   0.00000e+00  0.0000e+00
+  events: ; state finite: True
+    overflow       14  evolving_channel.py:2756 _width_relaxation
+
+bed vs 0 (form plain): largest |difference| against f = 0 after the steps at f
+  f         thalweg [m]   floodplain [m]   width [m]
+  1           1.2460e+01      1.3275e+01  3.9164e+02
+  0.001       3.2150e-01      1.8614e-04  9.0161e-04
+  1e-06       4.5355e-03      6.7622e-03  3.4012e-02
+  1e-09       4.5357e-03      6.7623e-03  3.4012e-02
+  1e-12       4.5365e-03      6.7632e-03  3.4013e-02
+  0           0.0000e+00      0.0000e+00  0.0000e+00
+time 120 s

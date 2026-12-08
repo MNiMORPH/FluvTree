@@ -1,0 +1,16 @@
+
+Cost of the two forms of the hydraulics. Best of five, each form in turn in one
+process:
+  section     one call of ``_section`` at the state (60 nodes), and with
+              ``only_width=True`` (the width law's call) [microseconds]
+  step        one ``evolve`` step of 20 yr from the same state on
+              tests/test_scaled_depth.py's network (gravel, 60 nodes, one part) [s]
+  mobile      the three mobile-bed runs of agreement_check.py (gravel 20 steps
+              of 50 yr, sand 20 of 5 yr, sand Y 10 of 25 yr), one each [s]
+
+    PYTHONPATH=src:tests python docs/analysis-scaled-depth/timing_check.py
+
+plain   section   174.1 us   only_width   26.8 us   step 0.0246 s
+scaled  section   190.4 us   only_width   35.6 us   step 0.0322 s
+plain   mobile gravel 0.68 s   sand 6.28 s   Y 2.04 s
+scaled  mobile gravel 0.82 s   sand 7.64 s   Y 2.46 s

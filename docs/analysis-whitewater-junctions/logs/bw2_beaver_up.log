@@ -1,0 +1,11 @@
+bw2_beaver_up: Q 93.63+5.93=99.56 m3/s; graded up: S 0.00088 0.00238 trunk 0.00096; supplies 2.6865e-03 3.8985e-04 m3/s; b 76.8 15.0 90.4 m; h 1.13 0.43 1.04 m; bed step at the junction -0.099 and 0.682 m above the trunk's slope
+t    1 yr: ok; wall 197.7 s; parts 28; births 0 erased 0; max |dz_t|/dt 89.33 cm/yr (sign -1) at node 6; total change max 0.893 m; H min 0.002 m
+t    2 yr: ok; wall 0.8 s; parts 2; births 0 erased 0; max |dz_t|/dt 32.65 cm/yr (sign +1) at node 5; total change max 1.062 m; H min 0.013 m
+t    3 yr: ok; wall 3.7 s; parts 2; births 0 erased 1; max |dz_t|/dt 129.17 cm/yr (sign +1) at node 6; total change max 1.274 m; H min 0.000 m
+t    4 yr: ok; wall 1.1 s; parts 1; births 1 erased 1; max |dz_t|/dt 73.11 cm/yr (sign -1) at node 7; total change max 1.465 m; H min 0.000 m
+t    5 yr: ok; wall 37.2 s; parts 7; births 2 erased 1; max |dz_t|/dt 63.08 cm/yr (sign +1) at node 7; total change max 1.442 m; H min 0.008 m
+t    6 yr: ok; wall 3.8 s; parts 5; births 0 erased 0; max |dz_t|/dt 79.91 cm/yr (sign +1) at node 0; total change max 1.583 m; H min 0.000 m
+t    7 yr: ok; wall 44.2 s; parts 10; births 0 erased 0; max |dz_t|/dt 74.42 cm/yr (sign +1) at node 7; total change max 1.656 m; H min 0.000 m
+t    8 yr: ok; wall 0.9 s; parts 2; births 0 erased 0; max |dz_t|/dt 37.45 cm/yr (sign +1) at node 4; total change max 1.734 m; H min 0.000 m
+t    9 yr: ok; wall 1.1 s; parts 1; births 0 erased 1; max |dz_t|/dt 22.11 cm/yr (sign +1) at node 10; total change max 1.830 m; H min 0.000 m
+t   10 yr: ok; wall 0.3 s; parts 1; births 0 erased 0; max |dz_t|/dt 14.27 cm/yr (sign +1) at node 11; total change max 1.885 m; H min 0.000 m

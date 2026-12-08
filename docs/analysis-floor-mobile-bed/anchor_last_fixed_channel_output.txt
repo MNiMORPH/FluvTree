@@ -1,0 +1,37 @@
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       assert (False)
+E       AssertionError: assert (True and True and np.float64(4.5355281419467985e-07) < 1e-08)
+E        +  where np.float64(4.5355281419467985e-07) = <function max at 0x7e682477ef70>(array([1.11022302e-16, 1.11022302e-15, 4.07451850e-14, 9.32587341e-15,\n       3.25295346e-14, 4.99600361e-16, 2
+E        +    where <function max at 0x7e682477ef70> = np.max
+E        +    and   array([1.11022302e-16, 1.11022302e-15, 4.07451850e-14, 9.32587341e-15,\n       3.25295346e-14, 4.99600361e-16, 2.442490...0.00000000e+00, 5.55111512e-17, 0.00000000e+00,\n       1.
+E        +      where <ufunc 'absolute'> = np.abs
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[L_Fr1.3_drowned-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[S_Fr1.28_to_0.45-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[S_Fr1.2_to_2-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[S_Fr2_to_1.2-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[S_Fr1.1_to_0.8-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[S_steep_step-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[S_mild_step-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[W_narrows_Fr1.5-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[W_widens_Fr1.5-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[W_waves_Fr1.3-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[F_jump-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_converges_to_the_reference[Q_rises_Fr1.3-10]
+FAILED tests/test_fixed_channel_flow.py::test_flow_over_a_rough_floodplain_and_with_debord[10.0-F_jump-rough]
+FAILED tests/test_fixed_channel_flow.py::test_flow_over_a_rough_floodplain_and_with_debord[10.0-F_jump-debord]
+FAILED tests/test_fixed_channel_flow.py::test_flow_over_a_rough_floodplain_and_with_debord[10.0-F_jump-rough_debord]
+FAILED tests/test_mixed_regime_flow.py::test_the_fading_lets_the_flow_solve_pass_critical_flow[steepens]
+16 failed, 187 passed in 642.15s (0:10:42)

@@ -1,0 +1,29 @@
+The fading ending at the derived stability limit (`_fade_fit = 'limit'`): summary lines of scorecard.py for 'both' and the row of L_Fr0.95_high, under four choices of FADE = m,F_T (2026-12-03)
+FADE 10,1
+  dx  1000 both     one answer 36   < 0.01: 28   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 both     one answer 36   < 0.01: 35   < 0.05: 35
+  dx  1000 both     conv yy  a-b 3.3e-16  max 0.0018  med 0.0000  far 0.0018  >5% 0.000
+  dx   100 both     conv yy  a-b 8.7e-11  max 0.0153  med 0.0000  far 0.0153  >5% 0.000
+  dx    10 both     conv yy  a-b 5.2e-11  max 0.0789  med 0.0000  far 0.0789  >5% 0.001
+FADE 4,0.8
+  dx  1000 both     one answer 36   < 0.01: 28   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 both     one answer 36   < 0.01: 34   < 0.05: 34
+  dx  1000 both     conv yy  a-b 3.9e-16  max 0.0023  med 0.0000  far 0.0023  >5% 0.000
+  dx   100 both     conv yy  a-b 1.5e-14  max 0.0103  med 0.0000  far 0.0103  >5% 0.000
+  dx    10 both     conv yy  a-b 8.7e-14  max 0.1907  med 0.0000  far 0.1907  >5% 0.003
+FADE 4,1
+  dx  1000 both     one answer 36   < 0.01: 28   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 35   < 0.05: 36
+  dx    10 both     one answer 36   < 0.01: 34   < 0.05: 35
+  dx  1000 both     conv yy  a-b 3.9e-16  max 0.0020  med 0.0000  far 0.0020  >5% 0.000
+  dx   100 both     conv yy  a-b 1.9e-13  max 0.0133  med 0.0000  far 0.0133  >5% 0.000
+  dx    10 both     conv yy  a-b 5.2e-14  max 0.1275  med 0.0000  far 0.1275  >5% 0.002
+FADE 32,1
+  dx  1000 both     one answer 36   < 0.01: 28   < 0.05: 36
+  dx   100 both     one answer 36   < 0.01: 34   < 0.05: 36
+  dx    10 both     one answer 33   < 0.01: 32   < 0.05: 33
+  dx  1000 both     conv yy  a-b 3.9e-16  max 0.0018  med 0.0000  far 0.0018  >5% 0.000
+  dx   100 both     conv yy  a-b 7.8e-11  max 0.0153  med 0.0000  far 0.0153  >5% 0.000
+  dx    10 both     conv yy  a-b 8.8e-12  max 0.0223  med 0.0000  far 0.0223  >5% 0.000

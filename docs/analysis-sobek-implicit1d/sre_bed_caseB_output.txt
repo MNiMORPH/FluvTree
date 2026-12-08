@@ -1,0 +1,27 @@
+Bed-change cases (../analysis-bedchange-benchmark: case0 equilibrium, caseA base level +3 m,
+caseB supply doubled) rerun with D-Flow FM's morphology on top of FlowSolver = implicit1d.
+
+The input is written by the benchmark's own delft_bedchange.write (imported read-only; its
+module variable HERE is pointed at THIS directory so nothing is written there), then changed
+in these stated respects only:
+  1. [numerics] FlowSolver = implicit1d, and an [implicit1d] block (IMP below: fixed pseudo
+     time step, dhtyp 0, cflpse 10, the setting that wandered least in the flow cases,
+     REPORT.md Q1-Q2; flitmx as given).
+  2. Time: implicit1d takes dt = DtMax and solves a steady flow each step (setdt.f90:157,
+     m_initialize_flow1d_implicit.f90:190), so the hydrodynamic spin-up of the benchmark is
+     not needed: MorStt = SPIN_STEPS x DT.  MorFac = 1 by default and DT = DtUser = DtMax =
+     YR / STEPS_PER_YR, so the bed advances DT per step (an explicit Exner step, as in the
+     default solver).  Map output every model year.
+  Everything else (section, transport law, ACal, boundaries, Idensform, ISlope, MorCFL) is the
+  benchmark's.  Runs use the second patched binary (SOFLOW locals initialized, heap overwrite guarded;
+  REPORT.md Q1) unless
+  unpatched=1.
+Run: python sre_bedchange.py <case> [dx=200] [years=50] [spy=400] [morfac=1] [flitmx=100] [tag=<t>] [unpatched=1] [write|extract]
+Writes work_bed_<case>_dx<DX>_spy<spy>[_tag]/ and bed_<case>_dx<DX>_spy<spy>[_tag].json in the
+benchmark's JSON layout (x, times_yr, bed, water, ...) so its comparison method applies.
+
+case caseB, dx 200.0, years 50.0, steps per yr 400, MorFac 1.0, DT 78894.0 s, MorStt 157788.0 s, flitmx 100, runner /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/bin/run_fm1dsrep2.sh
+written /home/awickert/models/FluvTree-backwater/docs/analysis-sobek-implicit1d/work_bed_caseB_dx200_spy400 {'level': 4.915351832199288, 'supply': 1.149827642206694, 'tstop': 1578037788.0}
+dflowfm exit code 0
+extracted /home/awickert/models/FluvTree-backwater/docs/analysis-sobek-implicit1d/work_bed_caseB_dx200_spy400 52 maps; times (yr): [-0.005, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0] ; solves 20002, of which at flitmx 20002
+bed change since first map, max / min [m]: 7.965118408203125 0.08873382955789566

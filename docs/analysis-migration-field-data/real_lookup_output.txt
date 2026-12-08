@@ -1,0 +1,49 @@
+INPUT FILE: /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/real_shp/REAL_reach.dbf (role: reach attribute table of Langhorst and Pavelsky (2023), Zenodo 7045021)
+RECORDS: 80254 reaches; with ERate: 30871
+PARAMETER: RADIUS_KM = 15 (choice of this analysis)
+
+CHECK of the meaning of ERate: ratio ERate / [EDiff / (n_nodes_y * (reach_len/n_nodes_x) * (bestYear2 - bestYear1))]
+  mask: reaches with ERate > 0.5 m/yr and at least 10 nodes with data (choice, to keep rounding out of the ratio): 24140 reaches
+  percentiles 5, 25, 50, 75, 95 of the ratio: 0.989, 1.000, 1.006, 1.012, 1.026
+
+SITE Tanana River, E. Fairbanks reach  (point 64.7520 N, -147.4670 E; Brown et al. (2020) Table 1 (site coordinate))
+  reaches named 'Tanana' within 15 km: 2
+  reach_id     dist km     len m width m  n_chan nodes     ERate ERate_max     EDiff m2  years slope m/km
+  81247100071      5.7     19297     391       3    96      8.08     21.79      2655436 2002-2019     0.795
+  81247100081     12.2     19393     443       4    90      9.01     30.49      2725653 2002-2019     1.171
+  site value: sum(EDiff) / sum(length with data x years) = 5381089 m2 / 633926 m yr = 8.49 m/yr
+  mean of the reach widths (width_y, Landsat water-mask width): 417 m
+
+SITE Chippewa River at Durand  (point 44.6310 N, -91.9713 E; USGS-05369500 gauge geometry (usgs_depth_output.txt))
+  reaches named 'Chippewa' within 15 km: 2
+  reach_id     dist km     len m width m  n_chan nodes     ERate ERate_max     EDiff m2  years slope m/km
+  74287600031      3.9     18158     203       1    45      0.99      3.73       147938 2001-2018     0.422
+  74287600021      9.1     12252     262       1    57      1.52      6.31       302005 2001-2018     0.301
+  site value: sum(EDiff) / sum(length with data x years) = 449943 m2 / 347278 m yr = 1.30 m/yr
+  mean of the reach widths (width_y, Landsat water-mask width): 233 m
+
+SITE Powder River at Moorhead  (point 45.0572 N, -105.8784 E; USGS-06324500 gauge geometry (usgs_depth_output.txt))
+  reaches named 'Powder' within 15 km: 0
+  reach_id     dist km     len m width m  n_chan nodes     ERate ERate_max     EDiff m2  years slope m/km
+  site value: none (no reach with erosion data)
+
+SITE Fraser River near Agassiz  (point 49.2000 N, -121.7800 E; APPROXIMATE, typed by the analyst, not from a source)
+  reaches named 'Fraser' within 15 km: 5
+  reach_id     dist km     len m width m  n_chan nodes     ERate ERate_max     EDiff m2  years slope m/km
+  78321000071      4.2     10602       -       1     -         -         -            -      -     0.418
+  78321000061      5.9     10346       -       1     -         -         -            -      -     0.472
+  78321000161     12.1      3456       -       1     -         -         -            -      -     0.019
+  78321000173     13.0     10313       -       1     -         -         -            -      -     0.043
+  78321000081     13.8     10573       -       1     -         -         -            -      -     0.660
+  site value: none (no reach with erosion data)
+
+SITE Sacramento River near Butte City  (point 39.4600 N, -121.9900 E; APPROXIMATE, typed by the analyst, not from a source)
+  reaches named 'Sacramento' within 15 km: 0
+  reach_id     dist km     len m width m  n_chan nodes     ERate ERate_max     EDiff m2  years slope m/km
+  site value: none (no reach with erosion data)
+
+SITE Minnesota River near Jordan  (point 44.6900 N, -93.6400 E; APPROXIMATE, typed by the analyst, not from a source)
+  reaches named 'Minnesota' within 15 km: 0
+  reach_id     dist km     len m width m  n_chan nodes     ERate ERate_max     EDiff m2  years slope m/km
+  site value: none (no reach with erosion data)
+

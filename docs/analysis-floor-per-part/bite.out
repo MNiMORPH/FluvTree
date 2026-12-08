@@ -1,0 +1,29 @@
+
+Each test of tests/test_floor_per_part.py run with a fault put into the per-part
+floor (by patching the solver's methods in this process), to show that it fails
+with the fault. One line per (fault, test case): FAILS (the test bites) or passes.
+Run: PYTHONPATH=../../src:../../tests python bite.py
+
+Fault: each part's n floored to 0 in place of mu (y* without the factor 1 - mu)
+  FAILS    identity channel fit None
+  FAILS    identity floodplain fit None
+  passes   in bank U_Fr1.3 100 fit None
+  FAILS    in bank S_Fr0.45_to_1.28 100 fit None
+Fault: the channel's fitted floor without its friction term
+  FAILS    identity channel fit 10/3
+  passes   in bank U_Fr1.3 100 fit 10/3
+  FAILS    in bank S_Fr0.45_to_1.28 100 fit 10/3
+  passes   in bank U_Fr1.3 10 fit 10/3
+Fault: no floor on the floodplain's row
+  FAILS    sheet fit None
+  FAILS    sheet fit 3.3333333333333335
+Fault: the floodplain's floor with the mirrored fitted weight (its onset limit)
+  FAILS    the floodplain's floor vanishes with K_f
+Fault: the offsets' derivative in the part's discharge left out (dD/dQ = 0)
+  FAILS    Jacobian break_1000
+  passes   Jacobian steep_in_bank_10_fit
+  FAILS    Jacobian sheet_10_fit
+Fault: the offsets' derivative in the depth left out (dD/dh = 0; in bank Q_c does not move with h)
+  FAILS    Jacobian steep_in_bank_10_fit
+Fault: the floodplain's row mirrored under the floor (as without it)
+  FAILS    one half under the floor

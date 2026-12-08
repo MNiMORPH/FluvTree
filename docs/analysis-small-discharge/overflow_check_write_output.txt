@@ -1,0 +1,34 @@
+
+The overflow change of ``_width_relaxation`` (exp of the kept cells' arg alone)
+over whole steps: every run made with the sources on PYTHONPATH and its state
+written ("write", with the baseline sources, under numpy's default errstate) or
+compared with what was written ("compare", with the changed sources, under
+errstate(all="raise", under="ignore"): any floating-point event but underflow
+ends the run and is printed).
+
+Runs, each in both hydraulics forms:
+  gravel, sand, Y  the three mobile-bed runs of
+                   docs/analysis-energy-refusal/with_and_without.py (gravel at
+                   twice the supply, 20 steps of 50 yr; sand at twice the
+                   supply, 20 steps of 5 yr; sand Y, 10 steps of 25 yr)
+  cut f            the network of parts_table.py: two steps of 20 yr on, then
+                   three with tributary 1 at f (1e-9, 1e-12, 0) of its discharge
+
+Printed per run: steps, parts summed, and with "compare" whether the run ended
+without an event, and the largest |difference| of thalweg, floodplain, width
+and depth from the written run [m] (0 everywhere: equal to the bit).
+
+    PYTHONPATH=<src>:<tests>:. python overflow_check.py write|compare <outdir>
+
+plain  gravel     steps 20  parts   20  
+plain  sand       steps 20  parts   22  
+plain  Y          steps 10  parts   13  
+plain  cut 1e-09  steps  5  parts   37  
+plain  cut 1e-12  steps  5  parts   39  
+plain  cut 0      steps  5  parts   24  
+scaled gravel     steps 20  parts   20  
+scaled sand       steps 20  parts   22  
+scaled Y          steps 10  parts   13  
+scaled cut 1e-09  steps  5  parts   37  
+scaled cut 1e-12  steps  5  parts   39  
+scaled cut 0      steps  5  parts   24  

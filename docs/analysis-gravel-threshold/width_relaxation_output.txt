@@ -1,0 +1,37 @@
+One cell, fixed slope and discharge, normal flow in bank: the width law
+db/dt = widening - narrowing, taken over a step three ways.
+(AW, 2026-11-29: "simplify our joint widening and narrowing equations ... into
+what the equilibrium width will be as we allow time to go to infinity ... a
+variable substitution from widening and narrowing into time.")
+
+  reference   the law integrated in 20,000 small explicit steps
+  backward    backward Euler: the roots of (b - b0) - dt G(b), G = widening -
+              narrowing at the new width (what the solver does); how many roots
+  relaxed     b = b_eq + (b0 - b_eq) exp(-dt / tau), with b_eq the width at which
+              widening equals narrowing and tau = (b_eq - b0) / G(b0): the law's
+              own rate at the start, its own equilibrium at the end, one answer
+
+Gravel test river (Q 100 m3/s, slope 0.005), tapered transport, k_n = 0.08, banks
+widening in 0.07 yr; bank height equal to the flow depth (bankfull) at every width.
+Run: PYTHONPATH=../../src python width_relaxation.py
+equilibrium (widening = narrowing): b_eq = 93.037 m; the closure's threshold width 103.687 m
+rate G [m/yr] at widths 10, 30, 60, 90, 100, 110, 150, 250 m: 6.73e+03, 2.21e+03, 632, 35.8, -73.4, -81.8, -18.5, -1.59
+sign changes of G between 5 and 300 m: at 93.0
+
+start width, step [yr] | reference | backward Euler root(s) | relaxed
+     30 m  0.01 |   45.715 | 42.986 |   48.637
+     30 m  0.10 |   82.236 | 69.219 |   91.142
+     30 m  1.00 |   93.036 | 88.206 |   93.037
+     30 m 10.00 |   93.037 | 92.489 |   93.037
+     60 m  0.01 |   65.513 | 64.956 |   65.752
+     60 m  0.10 |   85.374 | 79.171 |   88.158
+     60 m  1.00 |   93.036 | 90.437 |   93.037
+     60 m 10.00 |   93.037 | 92.749 |   93.037
+    150 m  0.01 |  149.815 | 149.814 |  149.816
+    150 m  0.10 |  148.098 | 148.034 |  148.184
+    150 m  1.00 |  120.918 | 97.877 |  134.237
+    150 m 10.00 |   93.037 | 93.537 |   95.269
+    250 m  0.01 |  249.984 | 249.984 |  249.984
+    250 m  0.10 |  249.841 | 249.841 |  249.841
+    250 m  1.00 |  248.386 | 248.360 |  248.419
+    250 m 10.00 |  230.939 | 94.429, 188.737, 221.725 |  234.885

@@ -1,0 +1,55 @@
+diff --git a/src/fluvtree/solvers/evolving_channel.py b/src/fluvtree/solvers/evolving_channel.py
+index f6b8e10..97e85cf 100644
+--- a/src/fluvtree/solvers/evolving_channel.py
++++ b/src/fluvtree/solvers/evolving_channel.py
+@@ -378,6 +378,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+         # A trial: the share of the velocity head kept in the specific energy
+         # (1: all of it; 0: the water surface alone drives the flow).
+         self._velocity_head_factor = 1.0
++        self._inertia_fade = None          # trial: the exponent m of 1 - Fr^m; None: no fading
++        self._alpha_unity = False
++        self._head_width_lagged = False
+         # The exchange between channel and floodplain is taken over the step as
+         # the relaxation it is (AW, 2026-11-29); False: as its end-of-step rate
+         # times the step, the older way, which at a large Xi or a long step makes
+@@ -692,7 +695,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             alpha = (K_c ** 3 / A_c ** 2
+                      + np.where(wet, K_f ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0)) \
+                 / (Kt ** 3 / A ** 2)
+-        E = h + self._velocity_head_factor * alpha * u * u / (2.0 * self.g)
++        if self._alpha_unity:              # trial switch-off: no velocity-distribution coefficient
++            alpha = 1.0
++        head = alpha * u * u / (2.0 * self.g)
++        if self._inertia_fade is not None:
++            # trial (2026-12-03): the velocity head fades as the flow nears
++            # critical, by 1 - Fr^m (the local partial inertia of Fread and
++            # others, 1996, which HEC-RAS uses for mixed flow), Fr^2 the
++            # velocity head over half the depth. Above critical flow the
++            # energy equation is then the diffusive wave: friction slope =
++            # slope of the water surface, solved from downstream at any
++            # Froude number
++            head = head * np.maximum(
++                1.0 - (2.0 * head / h) ** (0.5 * self._inertia_fade), 0.0)
++        E = h + self._velocity_head_factor * head
+         Qc = self.intermittency * b * q_bed
+         X = self.Xi * Qc * (h - Hp) / (b * h)
+         relax = self.Xi * Qc / (b * h)                     # X per unit of h - H
+@@ -1143,6 +1159,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
+             s, d = self._section_with_partials(h, H, b, b_old, dt)
+         else:
+             s = self._section(h, H, b)
++        if self._head_width_lagged:
++            # trial (2026-12-03; SOBEK-RE under-relaxes the width in its flow
++            # equation): the specific energy from the width before the step,
++            # so that the energy line does not answer to the width inside
++            # the solve
++            s = dict(s)
++            s["E"] = self._section(h, H, b_old)["E"]
++            if jacobian:
++                d = {k: dict(v) for k, v in d.items()}
++                e = 1e-7 * h
++                d["h"]["E"] = (self._section(h + e, H, b_old)["E"] - s["E"]) / e
++                d["H"]["E"] = (self._section(h, H + e, b_old)["E"] - s["E"]) / e
+         c_B = dt / ((1.0 - lam) * B * Lc)                  # volume rate -> mean elevation
+         c_f = dt / ((1.0 - lam) * (B - b) * Lc)            # -> floodplain elevation
+         inner = self._inner

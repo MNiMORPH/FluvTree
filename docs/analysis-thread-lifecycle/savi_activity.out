@@ -1,0 +1,81 @@
+==============================================================================
+When was each scanned thread carrying water? Frame timing of the births and deaths of scan-tracked threads.
+
+Run:  /home/awickert/anaconda3/bin/python -I savi_activity.py > savi_activity.out
+
+Why this and not frame-only tracking: savi_frames.out shows that minima of the frame index flicker (median
+life 1-2 min) and sit near scan thalwegs only a little more often than chance, so frame minima are not
+threads. Instead each SCAN thread (savi_scan_tracks.py rules, chain >= 10 sections) is followed in the
+frames AT ITS OWN THALWEG.
+
+ACTIVE: a thread at a section is active in a frame if the frame index s (savi_common.frame_index) at its
+thalweg, taken as the minimum of s within +-TOLA mm across (registration slack), is below the frame's 75th
+percentile minus DROP. Two levels: DROP = 0.12 ('wet', = savi_common.WET_DROP) and DROP = 0.25 ('deep',
+strongly dyed water). Frames 30 k - 30 .. 30 k + 28 around scan k.
+
+BIRTH FRAME of a scan track first seen in scan k0 (absent in scan k0 - 1): the first frame of the last
+unbroken active run that reaches frame 30 k0 - 2; if the position was active in every frame since
+30 (k0 - 1), the birth is 'flow before relief' and the birth frame is set to 30 (k0 - 1) (a lower bound
+on age). If inactive at 30 k0 - 2: 'not active at birth'.
+DEATH FRAME of a scan track last seen in scan k1 (absent in k1 + 1): at its k1 thalweg, the first frame after
+30 k1 that begins an inactive run lasting to 30 (k1 + 1) - 2; if still active at 30 (k1 + 1) - 2, the thread
+'filled while active' (relief gone, water still there).
+
+TOLA 20.0 mm, DROPS {'wet': 0.12, 'deep': 0.25} (PROPOSED); registration 1.163 -25 1.278 -225.
+
+==============================================================================
+upstream (x 200-1100 mm)
+  [wet] scan threads (all observations): fraction of frames active within +-15 min of the scan: median 0.97 (IQR 0.86-1.00; n 2000); fraction of threads active >= 90 % of frames 0.63; <= 10 % 0.01
+  [wet] BIRTHS (scan tracks first seen after scan 1, n 1041): run 722 (0.69), flow before relief 231 (0.22), not active at birth 88 (0.08)
+    time from the onset of flow to the first scan showing the thread [min]: median 21.00 (IQR 13.00-26.00; n 953)
+  [wet] DEATHS (scan tracks gone before scan 16, n 982): abandoned 43 (0.04), filled while active 887 (0.90), not active at last scan 52 (0.05)
+    abandoned: minutes after the last scan showing it until the water left: median 25.00 (IQR 23.00-25.00; n 43)
+    LIFETIME (birth frame to abandonment frame, both timed) [min]: median 68.00 (IQR 47.00-72.00; n 43); percentiles 10/90 47 166
+    fill at death / max relief, abandoned: median 0.78 (IQR 0.35-1.06; n 43); >= 1: 0.30
+    fill at death / max relief, all deaths: median 1.00 (IQR 0.52-1.48; n 981); >= 1: 0.49
+  [deep] scan threads (all observations): fraction of frames active within +-15 min of the scan: median 0.69 (IQR 0.24-0.93; n 2000); fraction of threads active >= 90 % of frames 0.27; <= 10 % 0.14
+  [deep] BIRTHS (scan tracks first seen after scan 1, n 1041): run 608 (0.58), flow before relief 43 (0.04), not active at birth 390 (0.37)
+    time from the onset of flow to the first scan showing the thread [min]: median 9.00 (IQR 6.00-19.00; n 651)
+  [deep] DEATHS (scan tracks gone before scan 16, n 982): abandoned 230 (0.23), filled while active 439 (0.45), not active at last scan 313 (0.32)
+    abandoned: minutes after the last scan showing it until the water left: median 27.00 (IQR 23.00-28.00; n 230)
+    LIFETIME (birth frame to abandonment frame, both timed) [min]: median 35.00 (IQR 31.00-41.00; n 216); percentiles 10/90 26 64
+    fill at death / max relief, abandoned: median 0.84 (IQR 0.31-1.43; n 229); >= 1: 0.42
+    fill at death / max relief, all deaths: median 1.00 (IQR 0.52-1.48; n 981); >= 1: 0.49
+
+==============================================================================
+downstream (x 2000-3200 mm)
+  [wet] scan threads (all observations): fraction of frames active within +-15 min of the scan: median 0.93 (IQR 0.79-0.97; n 3576); fraction of threads active >= 90 % of frames 0.58; <= 10 % 0.01
+  [wet] BIRTHS (scan tracks first seen after scan 1, n 1692): run 1099 (0.65), flow before relief 366 (0.22), not active at birth 227 (0.13)
+    time from the onset of flow to the first scan showing the thread [min]: median 19.00 (IQR 8.00-29.00; n 1465)
+  [wet] DEATHS (scan tracks gone before scan 16, n 1545): abandoned 161 (0.10), filled while active 1181 (0.76), not active at last scan 203 (0.13)
+    abandoned: minutes after the last scan showing it until the water left: median 26.00 (IQR 24.00-27.00; n 161)
+    LIFETIME (birth frame to abandonment frame, both timed) [min]: median 40.50 (IQR 28.75-86.25; n 140); percentiles 10/90 27 114
+    fill at death / max relief, abandoned: median 0.49 (IQR 0.20-0.81; n 154); >= 1: 0.19
+    fill at death / max relief, all deaths: median 0.45 (IQR 0.05-0.93; n 1502); >= 1: 0.21
+  [deep] scan threads (all observations): fraction of frames active within +-15 min of the scan: median 0.55 (IQR 0.24-0.76; n 3576); fraction of threads active >= 90 % of frames 0.05; <= 10 % 0.16
+  [deep] BIRTHS (scan tracks first seen after scan 1, n 1692): run 934 (0.55), flow before relief 18 (0.01), not active at birth 740 (0.44)
+    time from the onset of flow to the first scan showing the thread [min]: median 5.00 (IQR 3.00-8.00; n 952)
+  [deep] DEATHS (scan tracks gone before scan 16, n 1545): abandoned 322 (0.21), filled while active 547 (0.35), not active at last scan 676 (0.44)
+    abandoned: minutes after the last scan showing it until the water left: median 25.00 (IQR 20.00-27.00; n 322)
+    LIFETIME (birth frame to abandonment frame, both timed) [min]: median 32.00 (IQR 26.00-39.00; n 261); percentiles 10/90 11 95
+    fill at death / max relief, abandoned: median 0.67 (IQR 0.28-1.17; n 312); >= 1: 0.30
+    fill at death / max relief, all deaths: median 0.45 (IQR 0.05-0.93; n 1502); >= 1: 0.21
+
+==============================================================================
+GEOMETRY AGAINST AGE [min since the onset of flow at the thalweg, 'wet' level] (scan threads with a timed birth):
+  upstream (x 200-1100 mm): rows 1606, tracks 953
+    age [min]   n     width [mm]  relief [mm]  w/d     z - section median [mm]  S - S_reach (median, IQR)
+      0- 10    203     60.82      3.52     12.56     -3.36   -0.0002 (-0.0101 to +0.0115)
+     10- 20    171     67.48      3.26     20.83     -1.92   +0.0018 (-0.0053 to +0.0139)
+     20- 30    348     58.55      3.49     15.45     -3.03   +0.0084 (-0.0062 to +0.0175)
+     30- 60    412     68.06      4.08     16.71     -3.22   +0.0044 (-0.0056 to +0.0153)
+     60-120    225     69.22      6.84     12.07     -4.73   -0.0039 (-0.0147 to +0.0079)
+    120-500    247    118.25      7.89     10.75     -5.66   -0.0045 (-0.0108 to +0.0022)
+  downstream (x 2000-3200 mm): rows 2873, tracks 1465
+    age [min]   n     width [mm]  relief [mm]  w/d     z - section median [mm]  S - S_reach (median, IQR)
+      0- 10    389     85.69      6.79     12.76     -3.54   +0.0049 (-0.0150 to +0.0217)
+     10- 20    355     69.73      6.14     13.05     -3.27   -0.0024 (-0.0244 to +0.0189)
+     20- 30    355     81.99      6.02     14.39     -3.74   -0.0050 (-0.0175 to +0.0147)
+     30- 60    761    108.97      6.89     16.41     -3.99   +0.0031 (-0.0206 to +0.0217)
+     60-120    641    132.84      7.66     16.11     -4.56   -0.0031 (-0.0265 to +0.0265)
+    120-500    372    140.62      9.22     16.53     -5.72   +0.0012 (-0.0172 to +0.0363)

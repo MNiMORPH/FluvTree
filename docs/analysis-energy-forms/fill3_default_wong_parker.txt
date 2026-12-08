@@ -1,0 +1,5 @@
+  centered section -1:    5 yr at   17 s: parts 28, closings 1, failed solves 14; head b 89.45 H 0.0000; cells closed 1; least load at a face in any trial state 0.000e+00
+  centered section -1:   10 yr at   18 s: parts 33, closings 1, failed solves 14; head b 89.45 H 0.0000; cells closed 1; least load at a face in any trial state 0.000e+00
+  centered section -1:   20 yr at   20 s: parts 43, closings 2, failed solves 14; head b 89.45 H 0.0000; cells closed 2; least load at a face in any trial state 0.000e+00
+  centered section -1:   40 yr at   22 s: parts 63, closings 2, failed solves 14; head b 89.45 H 0.0000; cells closed 2; least load at a face in any trial state 0.000e+00
+centered section -1, law wong_parker: 49 yr in 292 s; parts 178; closings 15; failed solves 108; least load at a face [m3/s]: in any trial state 0.000e+00, at the end of any step 2.819e-03; head floodplain 537.724 m

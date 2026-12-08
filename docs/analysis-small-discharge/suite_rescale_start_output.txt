@@ -1,0 +1,41 @@
+============================== tests/test_discharge_each_step.py 
+..F...................                                                   [100%]
+=================================== FAILURES ===================================
+_ test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_it _
+
+    def test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_it():
+        # one solver, the discharge doubled on the network after three steps; against
+        # a second solver that takes up the same state with the doubled discharge
+        # already in place
+        dt = 50 * YR
+        net = _valley(2.0)
+        s = _channel(net)
+        _quiet(s.evolve, 3, dt)
+        twin = _valley(2.0)
+        for name in ("z", "thalweg", "b", "h"):
+            twin.set_segment_field(0, name, np.asarray(net.get_segment_field(0, name)).copy())
+        _double(net)
+        _double(twin)
+        t = _channel(twin, resume=True)
+        before = s.z_t.copy()
+        _quiet(s.evolve, 2, dt)
+        _quiet(t.evolve, 2, dt)
+        assert np.array_equal(s._Qn, t._Qn) and s._Qn[0] == 200.0
+        moved = np.max(np.abs(s.z_t - before))
+        assert moved > 0.01
+>       assert np.max(np.abs(s.z_t - t.z_t)) < 1e-6 * moved
+E       AssertionError: assert np.float64(0.36964089151331336) < (1e-06 * np.float64(13.485602132348504))
+E        +  where np.float64(0.36964089151331336) = <function max at 0x76b37deb5870>(array([3.69640892e-01, 3.44737450e-01, 2.97856486e-01, 2.34700896e-01,\n       1.62434255e-01, 8.81038648e-02, 1.771665...510e-03, 3.00468486e-03,\n       3.09289049e-03, 2.96947763e-03, 2.59753568e-03, 1.97373156e-03,\n       1.11302260e-03]))
+E        +    where <function max at 0x76b37deb5870> = np.max
+E        +    and   array([3.69640892e-01, 3.44737450e-01, 2.97856486e-01, 2.34700896e-01,\n       1.62434255e-01, 8.81038648e-02, 1.771665...510e-03, 3.00468486e-03,\n       3.09289049e-03, 2.96947763e-03, 2.59753568e-03, 1.97373156e-03,\n       1.11302260e-03]) = <ufunc 'absolute'>((array([513.66373929, 508.62304345, 503.47800595, 498.23586366,\n       492.90755756, 487.50641722, 482.04716258, 476.54...46101,  34.4840991 ,  29.47588211,\n        24.46683253,  19.45700694,  14.44649542,   9.43543255,\n         4.42394286]) - array([514.03338019, 508.96778089, 503.77586244, 498.47056456,\n       493.06999181, 487.59452108, 482.06487923, 476.50...85935,  34.48685425,  29.4788868 ,\n        24.46992542,  19.45997642,  14.44909296,   9.43740628,\n         4.42505589])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([513.66373929, 508.62304345, 503.47800595, 498.23586366,\n       492.90755756, 487.50641722, 482.04716258, 476.54...46101,  34.4840991 ,  29.47588211,\n        24.46683253,  19.45700694,  14.44649542,   9.43543255,\n         4.42394286]) = <fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x76b3290ffa40>.z_t
+E        +      and   array([514.03338019, 508.96778089, 503.77586244, 498.47056456,\n       493.06999181, 487.59452108, 482.06487923, 476.50...85935,  34.48685425,  29.4788868 ,\n        24.46992542,  19.45997642,  14.44909296,   9.43740628,\n         4.42505589]) = <fluvtree.solvers.evolving_channel.EvolvingChannelSolver object at 0x76b352a8f080>.z_t
+
+tests/test_discharge_each_step.py:117: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_discharge_each_step.py::test_the_evolving_channel_takes_a_doubled_discharge_as_a_solver_set_up_with_it
+1 failed, 21 passed in 275.17s (0:04:35)
+
+all: 648 passed, 1 failed, 0 skipped or expected to fail, in 1260 s (57 files, 104 jobs, 8 workers)
+longest: 709 s test_scaled_hydraulics.py; 468 s test_mixed_regime_flow.py; 440 s test_evolving_channel.py::test_full_exchange_and_fast_widening_follow_the_self_formed_solver[0.5]

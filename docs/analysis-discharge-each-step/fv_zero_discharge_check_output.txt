@@ -1,0 +1,16 @@
+finite-volume, f = 0: largest change of the tributary's bed in each step while off [m]: 1.641e-01 5.471e-02 1.824e-02 6.078e-03
+   ratio of each to the one before: 0.333333 0.333333 0.333333
+finite-volume, f = 1e-09: largest change of the tributary's bed in each step while off [m]: 1.641e-01 5.471e-02 1.824e-02 6.078e-03
+   ratio of each to the one before: 0.333333 0.333333 0.333333
+   against f = 0, end of the off period: max |dz| 6.490e-08 m
+finite-volume, f = 1e-06: largest change of the tributary's bed in each step while off [m]: 1.641e-01 5.471e-02 1.824e-02 6.078e-03
+   ratio of each to the one before: 0.333334 0.333334 0.333336
+   against f = 0, end of the off period: max |dz| 6.489e-05 m
+diffusion, f = 0: largest change of the tributary's bed in each step while off [m]: 1.649e-01 5.497e-02 1.832e-02 6.108e-03
+   ratio of each to the one before: 0.333333 0.333333 0.333333
+diffusion, f = 1e-09: largest change of the tributary's bed in each step while off [m]: 1.649e-01 5.497e-02 1.832e-02 6.108e-03
+   ratio of each to the one before: 0.333333 0.333333 0.333333
+   against f = 0, end of the off period: max |dz| 1.047e-07 m
+diffusion, f = 1e-06: largest change of the tributary's bed in each step while off [m]: 1.649e-01 5.497e-02 1.832e-02 6.108e-03
+   ratio of each to the one before: 0.333333 0.333334 0.333334
+   against f = 0, end of the off period: max |dz| 1.046e-04 m

@@ -1,0 +1,13 @@
+narrowing in the width equation at the width of the start of the step
+floodplain relief: elevations spread evenly over +/- 0 m about the bank top
+A taper on the widening law below the bank threshold (AW, 2026-11-28: "Could we
+solver: git 37a0079 (working tree)
+law wong_parker_tapered; bank taper none; widening time 1e-06 yr (k_w 0.1142 m/(Pa s)); k_n 0.08
+smallest channel kept: bank 0.2045 m, width 4.090 m (8.18e-03 of the valley); bound on the bank height comes on over 0 m; narrowing fades with power 0
+initial channel: width 103.687 m (GRLP's 103.687), depth 0.5881 m, bank stress over its threshold 1.0000, load 0.00847456 m3/s; supply 0.0169491 m3/s
+  t 1.031 yr: head width 85.39 m, bank height 0.205 m, depth 0.3770 m, bank stress / threshold 0.774; narrowest channel 85.39 m (cell 0); cells with bank within 1 mm of its least 1, width within 5 % of its least 0
+  t 2.000 yr: head width 23.13 m, bank height 0.205 m, depth 0.4013 m, bank stress / threshold 0.923; narrowest channel 23.13 m (cell 0); cells with bank within 1 mm of its least 1, width within 5 % of its least 0
+  t 5.102 yr: head width 121.53 m, bank height 0.205 m, depth 0.3348 m, bank stress / threshold 1.000; narrowest channel 31.79 m (cell 1); cells with bank within 1 mm of its least 2, width within 5 % of its least 0
+  t 20.102 yr: head width 160.59 m, bank height 0.205 m, depth 0.3114 m, bank stress / threshold 1.000; narrowest channel 60.66 m (cell 2); cells with bank within 1 mm of its least 3, width within 5 % of its least 0
+  t 90.664 yr: head width 183.37 m, bank height 0.205 m, depth 0.2979 m, bank stress / threshold 1.000; narrowest channel 35.29 m (cell 6); cells with bank within 1 mm of its least 6, width within 5 % of its least 0
+wall-time budget spent at 90.664 yr after 235 steps and 199 failed solves, 240 s; first failed solve at 0.000 yr; narrowest channel of the run 4.09 m

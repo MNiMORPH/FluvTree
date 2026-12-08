@@ -1,0 +1,2 @@
+noadv200 D - DZ (discrete no-advection emulator, upwind link depth): max|d| 9.53e-07 m at x = 25.6 km, median|d| 2.17e-07 m
+noadv100 D - DZ (discrete no-advection emulator, upwind link depth): max|d| 9.52e-07 m at x = 60.8 km, median|d| 2.36e-07 m
