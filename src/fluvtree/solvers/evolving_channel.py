@@ -1189,7 +1189,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 # the depth is that at which the whole section carries the
                 # discharge at the bed's slope, bankfull or under the given bed
                 h = self._normal_depth_relief(S, b, np.where(given, zf - zt, np.nan), h)
-            return self._section(h, np.where(given, zf - zt, h), b), h
+            return self._section(h, np.where(given, zf - zt, h), b,
+                                 floor=not self._section_fast), h
 
         def rate(b):
             sec, h = section(b)
@@ -1988,14 +1989,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             E_s[c] = one(h_s[c])
         return h_s, E_f, E_s
 
-    def _section(self, h, H, b, Q=None, B=None, rouse=True, only_width=False):
+    def _section(self, h, H, b, Q=None, B=None, rouse=True, only_width=False, floor=True):
         """The section at channel depths ``h``, bank heights ``H`` (negative bank
         heights are taken as zero) and channel widths ``b``: the friction slope,
         specific energy, sediment discharge of the channel and of the floodplain,
         the exchange per unit length, and the rate of change of the width.
         ``rouse=False`` leaves out the load above the banks (``top``, ``lift``),
         which the width law does not use; ``only_width=True`` returns the rate of
-        change of the width and its two parts alone."""
+        change of the width and its two parts alone. ``floor=False``: E without
+        the stability floor's drop, which nothing else depends on (the initial
+        channel's search, which reads the width's rate alone and would build the
+        floor's table anew at each trial width; ``_section_fast``)."""
         c = self.closure
         # the split carried as a state (``flow_parts="two"``): at the nodes'
         # own sections, with sigma of the trial state (``_sig_now``)
@@ -2103,7 +2107,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # trial (2026-12-04): see _floor_table. It replaced the fading of
             # the velocity head by the factor of the local partial inertia
             # technique (docs/NOTE-velocity-head-fade.md; removed 2026-12-04)
-            if np.size(h) == self._n and Q is self._Qn and B is self._Bn:
+            if np.size(h) == self._n and Q is self._Qn and B is self._Bn and floor:
                 E = E - self._floor_drop(h, E, Hp, b, self._energy_floor)[0]
         Qc = self.intermittency * b * q_bed
         h_d = _flowing(dry, h, 1.0)
