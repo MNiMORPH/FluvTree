@@ -145,3 +145,17 @@ def width_asks_the_closure():
             return f(self, *a, **k)
         return width
     return lambda: wrap(S, "_width", make)
+
+
+def energy_floor_off():
+    """The section built as if no energy floor were set (``_energy_floor`` None)."""
+    def make(f):
+        def section(self, *a, **k):
+            held = self._energy_floor
+            self._energy_floor = None
+            try:
+                return f(self, *a, **k)
+            finally:
+                self._energy_floor = held
+        return section
+    return lambda: wrap(S, "_section", make)
