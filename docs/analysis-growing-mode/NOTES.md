@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: COMPLETE (question answered; open items at the end)
 
 # Is there a growing mode that only short parts let grow? (analysis/growing-mode)
 
@@ -38,3 +38,48 @@ differences of the solver's own one-part solve (_newton), about states early in 
     dt 1e-3: 6.1237 +- 14.4i, 6.0856 +- 14.69i, 6.0802 +- 14.42i
   So yes: a cluster of complex pairs with Re lambda ~ +6.1/yr, Im ~ 14/yr, the same at
   both short dt (it is the rate, not the step).
+- lin.py, the one-part maps (same outputs): largest |mu| of D at dt = 5/256 yr:
+  1.0683 +- 0.4864i (|1.174|), state K256_1; 1.0687 +- 0.4861i (|1.174|), K256_4.
+  At dt = 5/64 yr: -3.38833 (real), then 1.29218, K256_1; -3.07168, then 1.00138, K256_4.
+- analyze.py K256_4 (out/analyze_K256_4_output.txt): A = (D - I)/dt at 1e-3 yr has 55 of 396
+  eigenvalues with Re > 0 (50 with Re > 0.5/yr). Leading: 6.124 + 14.4i /yr; crossing dt
+  (|1 - lambda dt| = 1) 0.05002 yr (K ~ 100). BE factor |1/(1 - lambda dt)|: 5-yr part
+  0.01285, K64 0.8065, K256 1.082. Eigenvector: width b (z_t 0.00428 m per m of b, z_f
+  3.9e-6), tributary 0 (never stripped) nodes 24-30 at the junction, H ~ 4.9 m (full
+  banks, NOT the floor/bank top); phase turns ~60 deg node to node (a wave about 6 nodes
+  long), not odd-even (2 of 8 adjacent pairs alternate). Over all 55 Re>0 modes the b
+  weight is on trunk 127-130 and trib0 27-30 (the junction).
+  D at K256: 52 eigenvalues |mu| > 1.001; top 1.0687+0.4861i on the same fields, trib0
+  22-28. D's factor on A's leading mode: |1.189| at K256, |0.3224| at K64.
+  D at K64: 2 eigenvalues |mu| > 1.001: mu = -3.0717 (real), b at node 30 (trib0's
+  junction node) = 1, nodes 21-25 alternate in sign (-0.306, 0.201, -0.196, 0.179, -0.164);
+  and 1.0014. A second, different mode that only the long part shows (unexpected).
+  (d) dead end: the departure's coefficients in A's eigenbasis are meaningless (V near
+  defective: |d along Re>0| 84.68 against |d| 0.1986 for z_t, cancellation).
+- check.py (out/check_output.txt): both modes are linear, not differences across a corner.
+  K64 mode (mu = -3.0717): forward/backward quotient -3.072 for eps 1e-6 to 1e-2 m of
+  width (-3.072/-3.11 at 0.1 m). K256 mode: on Re v, 1.064 for eps 1e-6 to 0.1 m.
+  (d) Departure K256 - K64 at t = 0.0781 yr against the 55-dim Re>0 invariant subspace of
+  A (ordered real Schur, orthonormal basis): per field |proj|/|d|: b 0.882 (b/240), 0.855
+  (b in m); z_t 0.364, 0.366; random vector expectation sqrt(55/396) = 0.37. Share of |d|^2:
+  0.2595 (b/240), 0.7313 (b in m), random 0.1389. So the width part of the departure lies
+  along the growing modes, the thalweg part no more than chance; both are largest at node
+  30, inside the modes' support (trib0 24-30).
+
+## Answer
+The hypothesis holds in its essentials, with two corrections. The semi-discrete system
+(A = (D - I)/dt, dt = 1e-4 and 1e-3 yr, which agree) has growing modes: 55 eigenvalues with
+Re > 0, the leading cluster 6.1 +- 14.4i /yr, complex (oscillatory, period ~0.44 yr), not
+real. For complex lambda the backward-Euler test is |1 - lambda dt| > 1 (damped), which
+crosses at dt = 2 Re/|lambda|^2 = 0.050 yr, between K = 64 (0.078 yr) and K = 256
+(0.0195 yr), at K ~ 100. Measured one-part maps agree in sign: the factor on A's leading
+mode is |0.32| for a K = 64 part and |1.19| for a K = 256 part (BE of A predicts 0.81
+and 1.08; the scheme is not pure BE: width and exchange relax exponentially in dt).
+Correction 1: the mode is NOT at the bank top or the floor: it is a width-bed wave (b
+dominant, z_t 4 mm per m of width, z_f ~ 0) on the never-stripped tributary 0, nodes
+22-30 at the junction, banks full (H ~ 4.9 m), phase turning ~60 deg per node, not
+odd-even. Correction 2 (open): the K = 64 one-part map has its own growing mode,
+mu = -3.07 per part (real, sign-flipping), on the width of node 30 with odd-even tails
+on 21-25; it is not BE of any eigenvalue of A (that would need a real lambda ~ 17/yr; A
+has none), so it is a property of the long-part scheme itself, measured at a state on
+K = 256's path, not yet at a state on K = 64's own path.
