@@ -24,11 +24,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   is not written for `width="fixed"`, `channel_blend`, or a valley narrower
   than about 20 s; these raise a ValueError that names `floodplain_relief=0`
   or `relief_floor=False`.
-- `EvolvingChannelSolver(floodplain_relief=...)`: relief of the floodplain in
-  meters, its elevations spread evenly over that height above and below the bank
-  top, and the vertical scale of the relief floor. Default 0.1 m (AW,
-  2026-12-08); `0` is a flat floodplain with no floor, the model before the
-  floor to the bit. It was the private trial `_floodplain_relief`.
+- `EvolvingChannelSolver(floodplain_relief=...)`: relief of the floodplain s
+  in meters, its ground spread evenly from the bank top to 2 s above it, so
+  that water leaves the channel only above the bank top (AW, 2026-12-08:
+  "Ground above bank top makes sense"), and the vertical scale of the relief
+  floor. Default 0.1 m (AW, 2026-12-08); `0` is a flat floodplain with no
+  floor, the model before the floor to the bit. It was the private trial
+  `_floodplain_relief`, whose ground was spread over the bank top plus and
+  minus s: at bankfull half of it was wet, and it carried 55 % of the water of
+  a Beaver-scale sand reach, which started half as wide as on a flat
+  floodplain and stalled (`docs/analysis-relief-floor/NOTES.md`, P8 and P9).
 - `DiffusionSolver.step_weights` (read-only): the per-node time weights
   `(a, b, c)` of the last step, BDF2 or backward Euler node by node. BDF2
   conserves `a V^{n+1} - b V^n + c V^{n-1} = dt F`, not `V^{n+1} - V^n = dt F`,
