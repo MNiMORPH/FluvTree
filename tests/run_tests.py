@@ -243,7 +243,7 @@ def main():
         with open(a.times, "w") as f:
             f.writelines("%s\t%.1f\n" % (job, dt) for dt, job in slowest)
     print("%s: %d passed, %d failed, %d skipped or expected to fail, in %.0f s (%d files, %d jobs, %d workers)"
-          % (" ".join(a.what) + " (tier %s)" % tier + (" (width %s)" % a.width if a.width else ""), passed, failed, other, time.time() - t0, len(chosen), len(jobs), a.j))
+          % ((" ".join(a.what) if a.what != ["quick"] else "every file") + " (tier %s)" % tier + (" (width %s)" % a.width if a.width else ""), passed, failed, other, time.time() - t0, len(chosen), len(jobs), a.j))
     print("longest: " + "; ".join("%.0f s %s" % (dt, job.split("/")[-1]) for dt, job in slowest[:3]))
     return 1 if bad else 0
 
