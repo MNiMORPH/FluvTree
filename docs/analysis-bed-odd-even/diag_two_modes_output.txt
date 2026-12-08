@@ -1,0 +1,19 @@
+At the end state of the two-flow modal one-step run (diag_two_ratios.py), per node 5-9: the two-row
+system's coefficients (c2 = det M; M = d(l_c, l_f)/d(h, sigma)), the depth mode's length lam_h, the
+split mode's lam_s, phi; per reach: psi_h, psi_s, Psi. Then the departure ratios A_8..A_6 with the
+modal weights recomputed at the state (as solve_flow does) against: every reach's Psi = I (the
+upper node's slopes alone) and Psi = I/2 (the trapezoid), held through the solve.
+Run: python diag_two_modes.py
+
+y       [ 0.0406 -0.0826  0.0265  0.025   0.0508]
+dlc_dh  [-5.2074  0.8815 -0.882  -0.7778 -2.9464]  dlc_ds [-2.2687 -0.     -0.5235 -0.5267 -2.5096]
+dlf_dh  [1.1068 1.     1.0621 1.0454 1.06  ]  dlf_ds [0.1013 0.     0.047  0.0376 0.0987]
+c2      [1.9833 0.     0.5146 0.5215 2.3693]
+lam_h   [  2.6388 103.643    4.2335   5.2308   6.7524]  lam_s [3.1573 0.     8.4518 8.3841 3.1565]
+reach 5-6 psi_h 0.9485 psi_s 1.0000 Psi [0.503  0.2626 0.5868 0.4455]
+reach 6-7 psi_h 0.9187 psi_s 1.0000 Psi [0.5321 0.1002 0.8019 0.3865]
+reach 7-8 psi_h 0.9532 psi_s 0.9158 Psi [0.2313 0.2043 0.5202 0.8061]
+reach 8-9 psi_h 0.9410 psi_s 0.9541 Psi [0.1581 0.4428 0.3021 0.8288]
+A_9..6 modal (recomputed) [-0.4678  0.0061 -1.6731  0.0321]
+A_9..6 Psi = I   flow failed: the flow solve did not converge in 200 iterations 
+A_9..6 Psi = I/2 [-2.8672 -0.3502 -5.757   0.0372]
