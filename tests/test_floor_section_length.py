@@ -71,3 +71,28 @@ def test_the_floor_finds_a_range_narrower_than_its_scan(monkeypatch):
     s._energy_floor = F.FLOOR
     n = np.array([F._stability_quantity(s, d / s.h)[0] for d in depths])
     assert n.min() > F.FLOOR - 1e-4
+
+
+def test_jacobian_of_the_divided_rows_with_the_floor_acting_over_the_false_control(monkeypatch):
+    # the depths in the upper range (0.709-0.753 m), each node different, the anchor off the state;
+    # the rows' Jacobian (a forward difference over 1e-7 h of the floored energy) against central
+    # differences. Measured 7.1e-6 of the largest entry (exact 2.3e-7), the same against central
+    # differences over 1e-5, 1e-6, 1e-7 h, and 4.5e-6 without the floor: the length's derivative
+    # (central over 1e-5 h of a secant over 1e-6 h), not the floor (jacobian_false_control.out)
+    s = _solver(monkeypatch)
+    s._energy_floor, s._outlet_fit = F.FLOOR, True
+    k = np.arange(s._n)
+    h = 0.731 + 0.018 * np.sin(1.3 * k + 0.5)
+    s._floor_anchor = h * (1.0 + 0.01 * np.cos(k))
+    H = np.maximum(s.z_f - s.z_t, 0.0)
+    under = s._floor_drop(h, s._floor_raw(h, H, s.b)[0], H, s.b, F.FLOOR)[1]
+    assert under.sum() > s._n // 2
+    J = s._energy_rows(s.z_t, s.z_f, h, s.b, True)[1].toarray()
+    Jn = np.zeros_like(J)
+    for c in range(s._n):
+        d = 1e-6 * h[c]
+        hp, hm = h.copy(), h.copy()
+        hp[c] += d
+        hm[c] -= d
+        Jn[:, c] = (s._energy_rows(s.z_t, s.z_f, hp, s.b)[0] - s._energy_rows(s.z_t, s.z_f, hm, s.b)[0]) / (2 * d)
+    assert np.max(np.abs(J - Jn)) < 2e-5 * np.max(np.abs(J))
