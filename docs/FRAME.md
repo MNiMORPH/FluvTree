@@ -17,10 +17,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   3. A cap on bed change per step (HEC-6 1 ft or 10 % of depth; Delft3D 0.1 m) behind a switch, off;
      measured against the 200-step answers on the Y and the short fills, with cost; result to AW before
      any default.
+     OUT: agent a69fac1c1ffaf98c6, ~/models/FluvTree-bed-cap, feature/bed-change-cap (diagnostic first).
   4. Re-pin the light-Y test where the alternation shows: 20 short steps, at most one reversal along the
      creek; fails under the old weighting; no larger than needed.
   5. The next evolve cost: diagnose why Newton solves fail (two-thirds of the work in one case); any fix
      that changes results goes to AW first.
+     OUT: agent aced1cffafe5e8e14, ~/models/FluvTree-newton-fail, analysis/newton-failures (analysis only).
+     Item 4 waits on item 1 (the light-Y test under the new default).
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
