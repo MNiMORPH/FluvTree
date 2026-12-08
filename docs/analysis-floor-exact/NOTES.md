@@ -1,6 +1,6 @@
 # The stability floor with the corrected fitted length (decision 5, option b)
 
-STATUS: IN PROGRESS (built and committed through 9b98218; suite and default hash running)
+STATUS: COMPLETE (built, tested, measured; open items at the end)
 
 Branch feature/floor-exact-length (worktree ~/models/FluvTree-floor-exact), from feature/dynamic-width
 at 369fc2b. AW (2026-12-08), decision 5 of the depth-weight work, option "b": re-derive the stability
@@ -193,3 +193,29 @@ L_Fr0.95_high at 10 m.
 - Derivation, condition.py; the outlet (outlet_near_critical.py); S_Fr2_to_1.2's anchor passes
   (diag_s2.py); built and committed the three changes and the default; tests moved file by file;
   test_floor_exact_length.py; bites.
+- 700ecce's split called the friction term once per part (4 hydraulics calls in _floor_drop against
+  test_floor_on_a_mobile_bed's 2) and split at an interval's end where the corner lay outside (last-bit
+  changes): fixed in 27bec31 (one call; one interval where the corner is outside).
+
+## At the end
+
+- Full suite (`python tests/run_tests.py -j 4`, at a549d7a): "all: 1043 passed, 0 failed, 0 skipped or
+  expected to fail, in 558 s" (1027 at the base plus the 16 new cases).
+- Default runs without a fitted weight (default_hash.py nofit, .out): all
+  0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcdb59bbaf42a547176da82 at 369fc2b and here (rerun after
+  27bec31: the same).
+- Bites (bite.py, .out, rerun after 27bec31): every new test fails under its fault; the divided rows'
+  Jacobian test checks assembly only.
+
+## Open, for AW
+
+1. The near-critical outlet (L_Fr0.95_high): the corrected length misses a large backwater near base
+   level (10 m: 0.0157 against 0.0109; 50 m: 2.3 cm at the outlet node against 3.0 mm). A weight for a
+   large departure would need the reach's bed slope; not built. The same mechanism is the likely cause
+   (hypothesis) of the larger 1000-m errors in L_Fr0.5_high, S_Fr0.3_to_0.7, S_Fr0.45_to_1.28.
+2. Proposals built: psi = 1 at Fr_c >= 1 (kept); the anchor below the lowest range at the range's top
+   (`_floor_anchor_low`); 40 more scan depths between 1 and 1.1 critical depths; the quadrature split at the
+   corner. Whether the anchor change also cures the relief F_jump anchor-pass front: not checked.
+3. The divided rows' Jacobian (a forward difference) misses central differences by 2.4e-6 with the floor
+   acting under the corrected length (4.9e-7 before); rounding of the floored energy, not chased.
+4. Not run: evolve on mobile beds with the floor under the corrected length (modest runs asked for).

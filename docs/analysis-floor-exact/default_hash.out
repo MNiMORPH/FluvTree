@@ -1,0 +1,13 @@
+nofit at 369fc2b (git archive of src):
+(1) solve_flow divided       f1c42fc2525af9c921790f9db30a565f1b4d2a2fd9a7ef659cac969ac11e1b3e
+(2) Beaver Y divided evolve  9e664d5a7101a42c165c8ba03ed3fa7ce86ed305425ae6e40c349a6bec1c4228
+(3a) two-flow solve_flow     c5e39e310f8bb97dd18fc4b9374d740e0b91006e6598e29fc9428cb36d8e9fd3
+(4) Beaver Y two-flow evolve c35536d28f65a84895e305432d4208122ebdefa019641dc81d72b705c06ac979
+all 0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcdb59bbaf42a547176da82
+
+nofit at this branch (9b98218 source; no source change after it):
+(1) solve_flow divided       f1c42fc2525af9c921790f9db30a565f1b4d2a2fd9a7ef659cac969ac11e1b3e
+(2) Beaver Y divided evolve  9e664d5a7101a42c165c8ba03ed3fa7ce86ed305425ae6e40c349a6bec1c4228
+(3a) two-flow solve_flow     c5e39e310f8bb97dd18fc4b9374d740e0b91006e6598e29fc9428cb36d8e9fd3
+(4) Beaver Y two-flow evolve c35536d28f65a84895e305432d4208122ebdefa019641dc81d72b705c06ac979
+all 0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcdb59bbaf42a547176da82
