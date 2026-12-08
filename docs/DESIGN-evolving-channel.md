@@ -33,7 +33,8 @@ river and that the water flows over. A cell whose channel fills its valley ($b =
 
 ## 4. Hydraulics (built: `CompoundChannelFlow`)
 
-Step backwater on the channel and its flat floodplain together (divided-channel method), solved with the bed in one
+Step backwater on the channel and its floodplain together (divided-channel method; flat here, with relief $s$ by
+default since 2026-12-08, Sect. 7), solved with the bed in one
 Newton system. It gives, per cell, the flow depth $h$ in the channel, the friction slope $S_f$, and the channel's
 share of the discharge. Water above the bank tops ($h > H$) is overbank flow. The hydraulic radius is available.
 
@@ -90,6 +91,13 @@ balances of Sect. 5 this is a term $+(1-\lambda_p) H\,\dot b$ on the channel's s
 floodplain's, since the floodplain keeps its elevation and changes its width.
 
 ## 7. Bounds, and a channel that forms anew
+
+**Built since (AW, 2026-12-08), and the default: the relief floor.** The floodplain has relief $s$
+(`floodplain_relief`, default 0.1 m), and $s$ is the vertical scale of the small-scale topography that softens
+the forming of a channel. Every cell keeps a channel: $H \ge s$ and $b \ge 20\,s$, held inside the solve
+(`relief_floor`, `docs/analysis-relief-floor/NOTES.md`). A channel that fills stops at the floor, and its
+floodplain takes what would have filled it below; none is erased or formed. The bounds below are those of a
+flat floodplain (`floodplain_relief=0`), the design as it was first written.
 
 - **$H \ge 0$.** A channel that has filled to the level of its floodplain is no channel: the cell is one surface of
   width $B$, and its deposit spreads over it. The model cannot perch a channel above its floodplain; where nature

@@ -7,10 +7,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `EvolvingChannelSolver(relief_floor=True)`, the relief floor, on by default
+  (AW, 2026-12-08: "I believe that we found our answer in this relief floor";
+  `docs/analysis-relief-floor/NOTES.md`): small-scale topography softens the
+  forming of a channel, and its vertical scale is the floodplain's relief s.
+  No cell is ever without a channel: the bank height is held at `H >= s` and
+  the width at `b >= 20 s` (AW: "arbitrary but intentionally so"), both inside
+  the Newton solve, rounded over a band of 1 % of each floor and exact outside
+  it; a channel that fills stops at the floor, and none is erased or formed.
+  On the twin-tributary case with one tributary stripped of its channel (31
+  cells, 60 yr in 5-yr steps, s = 0.05 m), the stripped channels grow from
+  the floor, their banks passing 10 s by the end of the first part (0.018 yr;
+  the junction's by 0.35 yr) at every step length tried (1 to 256 parts per step), in place of births that
+  moved with the step length (at 5-yr steps up to 34 yr later than at 256
+  parts per step). The floor
+  is not written for `width="fixed"`, `channel_blend`, or a valley narrower
+  than about 20 s; these raise a ValueError that names `floodplain_relief=0`
+  or `relief_floor=False`.
 - `EvolvingChannelSolver(floodplain_relief=...)`: relief of the floodplain in
   meters, its elevations spread evenly over that height above and below the bank
-  top (default 0, a flat floodplain). It was the private trial
-  `_floodplain_relief`.
+  top, and the vertical scale of the relief floor. Default 0.1 m (AW,
+  2026-12-08); `0` is a flat floodplain with no floor, the model before the
+  floor to the bit. It was the private trial `_floodplain_relief`.
 - `DiffusionSolver.step_weights` (read-only): the per-node time weights
   `(a, b, c)` of the last step, BDF2 or backward Euler node by node. BDF2
   conserves `a V^{n+1} - b V^n + c V^{n-1} = dt F`, not `V^{n+1} - V^n = dt F`,
