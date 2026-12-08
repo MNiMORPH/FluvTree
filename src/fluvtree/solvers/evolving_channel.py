@@ -1744,7 +1744,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         "section"`` (:meth:`_fit_section`) and a fitted weight, 62 more over
         each bank top, sorted in: Hp (1 + 10**k) for k from -6 to 0, and the
         depth of the least ``f`` (a function of depths by nodes: n - mu, or e)
-        over the banks there, by 60 steps of golden section in the log of the
+        over the banks there, by 30 steps of golden section in the log of the
         floodplain's depth. There e falls from its value at the bank top as
         the floodplain's depth to the 2/3, and n - mu or e can be under zero
         over a few millimeters only, between two depths of a scan
@@ -1762,7 +1762,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             k = 0.5 * (np.sqrt(5.0) - 1.0)
             x1, x2 = c - k * (c - a), a + k * (c - a)
             f1, f2 = at(x1), at(x2)
-            for _ in range(60):
+            for _ in range(30):                        # to 0.618**30 = 5e-7 of the log
                 left = f1 < f2                         # the least lies in (a, x2)
                 a, c = np.where(left, a, x1), np.where(left, x2, c)
                 x1n = np.where(left, c - k * (c - a), x2)
