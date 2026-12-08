@@ -117,7 +117,10 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      +5.8 /yr tracks the growth on dx 4/2/1 km (4.1/5.8/6.8 vs max Re 5.6/6.4/7.2): growth rises with
      refinement (ill-posed for short waves). Banks of 0.7 yr: stable. Fix is AW's physics choice (agent's
      option: bank law sees a reach-scale stress). For the dynamic-channel phase; note in v0.1.0's
-     known issues.
+     known issues. AW (2026-12-08): a real finding (rivers do this; perhaps dynamic stability rather
+     than a route to braiding, his impression); recorded in docs/NOTES-for-publication.md. For FluvTree:
+     "integrate across these fluctuations and focus on the larger response to external forcing without
+     internal oscillations" (to design in the dynamic-channel phase).
      DEFAULT RELIEF (AW, 2026-12-08): "Let's default to 0.1 m floodplain elevation variability." For the
      even shape s is the half-amplitude (ground over bank top +- s); s = 0.1 m -> floor 0.1 m, width
      floor 2 m. Changing the default re-pins tests and goldens: do it in the relief floor's precision
