@@ -63,3 +63,66 @@ characteristic directions: two rows, two unknowns per node, the split mode still
 A form that would set the split locally needs an exchange LAW (dQ/dx from a lateral water-surface
 difference across the route, i.e. two water surfaces and a third unknown per node); not built, a
 proposal: it raises the order rather than lowering the special cases.
+
+## 3. Measurements
+
+### 3a. The creek-backflow table (measure.py, summary.py; the option-B harness, same cases, modes, starts)
+"clean": converged, max phi <= 1, min Q_c >= 0, no last node's water surface more than 0.1 mm below
+its level. "old" is re-run here at 493d785's rows (option B's old was at 369fc2b: 240 / 220 / 48 / 31 /
+172; the corrected fitted length, default since 4cd952f, moves it by a few solves).
+Pasted totals (measure_summary.out, measure_head_summary.out, measure_route_summary.out):
+
+| rows | solves | converged | max phi > 1 | ws below level | clean |
+|---|---|---|---|---|---|
+| old (no cost, 493d785) | 240 | 218 | 47 | 30 | 171 |
+| option B (its notes, at 369fc2b) | 278 | 169 | 38 | 9 | 131 |
+| head only | 278 | 254 | 51 | 34 | 203 |
+| route only | 278 | 100 | 8 | 3 | 92 |
+| both terms | 278 | 96 | 11 | 4 | 85 |
+
+By case, both terms (measure_summary.out): the light Y, level junction, phi > 1 in 1 of 32 converged
+solves (old 12 of 70); energy junction 0 of 21 (old 12 of 67); the creek alone 10 of 43 (old 23 of 81).
+- HEAD ALONE does not remove the circulation: light Y, level, +0.75 m, fit None split None, every start:
+  phi9 1.311, ws9 4.7 mm below the trunk's (old 1.298, 4.3 mm below). The circulation's velocities are
+  small (the channel near rest over the reach that reverses), so its velocity-head deficit is small.
+- THE ROUTE removes most of it, and costs convergence: 100 of 278 converge from the six starts.
+  Diagnosis (diag_fail.py, diag_scan.py, diag_cont.py): the stall is at a film onset, a node over its
+  banks by millimeters beside an in-bank node (light Y +0.5 m: y at nodes 5 to 9 +0.0001, -0.0019,
+  +0.0032, -0.0247, +0.0503 m). There the floodplain's share changes by order one across one reach and
+  must cross half the floodplain (W 485 m, so 242 m each side) within L = 100 m: lateral velocities
+  2 to 5 times the downstream ones, and a route loss that rises with q^3 / y^(10/3) as the film thins.
+  The Jacobian there is exact (1.5e-7 against differences) but the Newton step is 728 m in h9 and the
+  rows grow to 1e14 at a full step; 1e-6 of it still raises max|G|. Continuation in the cost's strength
+  fails at lam 0.1 on that case.
+- HOMOTOPY IN THE COST'S STRENGTH (homotopy.py, .out; from the root without the cost, lam 0 to 1, the
+  step halved on a failure): pasted counts by mode, cases reached lam 1 / clean of 10 cases each:
+  fit None split None 5 / 3; fit None split fitted 8 / 8; fit 10/3 10 / 10; fit 10/3 modal 10 / 10.
+  The two not clean are the constant weight (energy +1.00 m phi9 1.723; creek alone +0.50 m phi4
+  1.643). Every root reached with a fitted or split weight is clean, the creek's last water surface on
+  or above its level (to 1e-4 m), phi at the last node 0.199 to 0.923.
+  Interpretation (HYPOTHESIS): with the route the clean roots exist where the direct solves fail; the
+  failures are the basin (the film onsets), not the absence of a root.
+
+### 3b. Issue #2 (issue2.py, issue2_cont.py; light Y +0.5 m, modal weight, energy junction)
+Pasted: off, node 8 over its banks +1.0455e-02 m (solver's start) and -5.0615e-03 m (divided start);
+head, +1.0556e-02 and -3.6564e-03 (two remain); route, +1.2815e-02 and the divided start FAILS; both,
++1.2972e-02 and FAILS. Continued in the route's strength from the in-bank root: node 8 rises to
+-2.5553e-03 m at lam 0.1 and the next solve (lam 0.158) lands on the overbank branch (+1.0854e-02),
+which it follows to lam 1 (+1.2815e-02). HYPOTHESIS: the in-bank branch turns over between lam 0.1 and
+0.16 (a fold), so with the route issue #2 has one solution; not proven (no arc-length continuation).
+
+### 3c. The fixed-channel suite (fixed.py, .out; dx 200 m, plain and rough + Debord, no floor)
+- In bank (U_ and L_ cases, 22 solves): on minus off exactly 0; on minus the divided channel at most
+  2.349e-12 m. Uniform over the banks (F_uniform_mild, F_uniform_steeper): exactly 0 change.
+- Non-uniform overbank: max |h_on - h_off| 5.0e-05 m (F_backwater), 1.2e-03 (F_banks_fall plain),
+  2.6e-03 (rough Debord), 9.5e-04 (F_valley_narrows), 6.6e-03 / 7.4e-03 (F_break).
+- F_jump converges under two flows without the floor (off and on) with phi up to 3.248 (off) and 5.298
+  (on): spurious, both; the divided channel needs the floor there. Not chased.
+
+### 3d. Stage-discharge over the banks
+In uniform flow no water crosses (dQ = 0), so the cost changes nothing: F_uniform_mild's water surface
+16.6191 m on, off and divided alike. The divided channel's known over-prediction of conveyance in
+uniform overbank flow is from the interface shear, which this term does not carry; only the apparent
+shear (item 3 of the brief, one coefficient: psi_t 0.16 in the EDM, Bousmar 2002; 0.02 in the ISM,
+Kaddi et al. 2024; LITERATURE.md) would move it. Non-uniform: the stage at the node of largest share
+moves by at most 0.4 mm (F_valley_narrows 10.4130 on against 10.4127 off).
