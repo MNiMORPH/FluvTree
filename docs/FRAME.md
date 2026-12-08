@@ -33,6 +33,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      ITEM 4 DONE (8b08864): default-tier test, light Y 20 steps over 0.1 yr, 0 alternations under "section",
      fails with "exact" (2), 1.5 s. EXTRA (mine, autonomous): the default tier slowed 80 -> 140 s with
      "section": profile and speed up the section length's evaluation, results unchanged to round-off.
+     EXTRA DONE (4e0e459, merged feature/section-speed; agent a369cb57dd38b66fd, notes in
+     docs/analysis-section-speed/NOTES.md): the secants' depths in one stacked call, E and S without the
+     geometry's derivatives, the initial channel's width search without the floor, the floor's corner
+     halving stopped at its fixed point, quadratures only where the floor acts. Bit-identical (agent: 432
+     depth arrays, light Y sha256; old path kept as `_section_fast = False`, tests/test_section_speed.py).
+     Both tiers pass (mine, 8 workers): default 1183 in 87 s (was 140 s), long 43 in 167 s. Run tests with
+     the anaconda python: the system python's numpy 1.26.4 differs by one ulp and fails 3 bit-identity tests.
   5. The next evolve cost: diagnose why Newton solves fail (two-thirds of the work in one case); any fix
      that changes results goes to AW first.
      OUT: agent aced1cffafe5e8e14, ~/models/FluvTree-newton-fail, analysis/newton-failures (analysis only).
