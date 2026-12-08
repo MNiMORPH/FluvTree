@@ -60,6 +60,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  ROUND 4 MERGED. RECOMMENDATION (agent's) FOR AW: divided channel with `_fit_length = "section"` for overbank
+  morphodynamics (only method smooth at 200 steps in every case; identical to "exact" in bank), after three
+  fixes: floor re-derived for it (least n 0.089 < 0.1), a gravel Jacobian bite moved in bank, the half-meter
+  light-Y test re-pinned. 36-case table: 99 of 108 identical; overbank backwater far errors +15-40 %;
+  F_valley_narrows better. Two-flow `_modal_rows` not proposed (junction reach amplifies +1.35). No method
+  makes one long step match: keep steps short across the bank top.
   BED ODD-EVEN ROUND 3 MERGED (`_cut_at_bank_top` private, off: closer to the 200-step answer where it
   completes, but chatters under "exact" (49,813 parts) and half the cases hit max_parts). KEY: step-converged
   answers on short fills are smooth only under "section"; "exact" and two-flow modal alternate even
