@@ -61,7 +61,8 @@ SUBSETS = {
         "and that the defaults did not move",
         _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_fixed_width_dynamic.py",
                "test_golden_flow.py", "test_golden_sobekre.py", "test_backwater.py",
-               "test_compound_backwater.py", "test_floor_on_a_mobile_bed.py", "test_floor_per_part.py")),
+               "test_compound_backwater.py", "test_floor_on_a_mobile_bed.py", "test_floor_per_part.py",
+               "test_floor_exact_length.py")),
     "fixed-channel": (
         "steady flow over a fixed bed between fixed banks, across Froude number and geometry",
         _named("test_fixed_channel_flow.py", "test_mixed_regime_flow.py", "test_solve_flow.py", "test_backwater.py",
@@ -72,7 +73,7 @@ SUBSETS = {
                     "test_flow_after_edit.py", "test_junction_level.py", "test_section_below.py",
                     "test_subsection_criticality.py", "test_two_flow.py", "test_floodplain_relief.py",
                     "test_split_weight.py", "test_two_flow_level_scaled.py", "test_floor_per_part.py",
-                    "test_depth_weight.py")),
+                    "test_depth_weight.py", "test_floor_exact_length.py")),
     "fixed-width": ("bed change at a held width, with and without a floodplain",
                     _named("test_fixed_width_dynamic.py", "test_held_channel_fills.py", "test_mobile_confluence_held.py",
                            "test_golden_sobekre.py",

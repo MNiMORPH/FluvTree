@@ -194,6 +194,56 @@ def _fitted_pair(lam_u, S_u, lam_d, S_d, half, dry_u):
     return psi, dpsi, c_u, c_d
 
 
+def _gauss_split(fric, lo, span, kink=None):
+    """Gauss's 16-point rule of ``fric`` (a function of an array of depths
+    whose first axis is the points) over (lo, lo + span), ``lo`` and ``span``
+    arrays of one shape whose last axis is the nodes; split in two at the
+    depth ``kink`` of each node (an array of nodes) where it lies inside, so
+    that a corner of the integrand there is not integrated across (None: one
+    interval, the arithmetic as it was). The points of both parts are taken
+    in one call of ``fric``."""
+    xg, wg = _GAUSS_16
+    shape = (-1,) + (1,) * np.ndim(lo)
+    if kink is None:
+        parts = [(lo, span)]
+    else:                                  # (where the corner is outside: as one interval)
+        inside = (kink > lo) & (kink < lo + span)
+        m = np.where(inside, kink, lo + span)
+        parts = [(lo, np.where(inside, m - lo, span)), (m, np.where(inside, lo + span - m, 0.0))]
+    f = fric(np.concatenate([a[None] + sp[None] * 0.5 * (xg.reshape(shape) + 1.0) for a, sp in parts]))
+    total = 0
+    for j, (a, sp) in enumerate(parts):
+        g = 0
+        for q in range(xg.size):                              # in the order of the points
+            g = g + 0.5 * wg[q] * f[j * xg.size + q]
+        total = total + g * sp
+    return total
+
+
+def _anchor_below_lowest(edges, unstable, ha):
+    """Where the anchors ``ha`` of the floor lie below the lowest range of
+    n < mu of their node (in a band of n > mu with every range above it), and
+    the index of that range's interval (its top is ``edges[k]``), from a
+    floor table's ``edges`` (nodes, edges; greatest first, zeros to fill)
+    and ``unstable`` (whether n < mu below each edge). Such a band
+    opens under the critical range only with a fitted weight (its friction
+    term, psi -> 1, grows as the depth falls); an anchor there stands at the
+    top of the range above it, as an anchor inside the range does, so that
+    the floored energy of a node is one function of the depth across the
+    range's lower edge whichever side its depth of the part before lay on
+    (docs/analysis-floor-exact/NOTES.md: with the anchor at its own depth
+    there, a departure that crossed that edge at S_Fr2_to_1.2's break on
+    10-m nodes made a stationary odd-even pattern that the anchor passes
+    carried 12 nodes upstream per pass)."""
+    rows = np.arange(edges.shape[0])
+    above = (edges > ha[:, None]).sum(axis=1)
+    k = np.maximum(above - 1, 0)
+    any_un = unstable.any(axis=1)
+    k_low = np.where(any_un, edges.shape[1] - 1 - np.argmax(unstable[:, ::-1], axis=1), 0)
+    low = (above > 0) & any_un & ~unstable[rows, k] & (k > k_low)
+    return low, k_low
+
+
 def _wet_bands(over, rel):
     """The floodplain's bands for the mean of a function of their depths: with
     the ground spread evenly over the bank top plus and minus ``rel`` and the
@@ -662,6 +712,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # range, the older rule, under which flow below a range carries that
         # range's D and unlike neighbors do not cancel it.
         self._floor_anchor_rule = "last"
+        # With "last": an anchor below the lowest range of n < mu (a band of
+        # n > mu that the fitted weight's friction term opens under the
+        # critical range) stands at the top of that range, as one inside it
+        # does (docs/analysis-floor-exact/NOTES.md; a proposal for AW).
+        # False: at its own depth, the rule as it was.
+        self._floor_anchor_low = True
         # trial, off: the avulsion reset as a rate (``_section``)
         self._reset_rate = False
         self._agg_rate = None
@@ -1293,9 +1349,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _floor_parts(self, h, Hp, b):
         """dE/dh with all of the velocity head, and (psi(r) - 1/2) L s of the
-        reach below each node: s = -dS/dh, r = kappa L S / h, taken as
-        rho = 1 / r = h / (kappa L S) (no friction slope: rho without bound,
-        psi = 1/2)."""
+        reach below each node: s = -dS/dh, r = kappa L S / X, taken as
+        rho = 1 / r = X / (kappa L S) (no friction slope: rho without bound,
+        psi = 1/2), X the depth of the fitted length (``_fit_length``: h, or
+        (1 - Fr_c**2) h_K, zero at Fr_c >= 1)."""
         d = 1e-5 * h
         Ea, Sa = self._floor_raw(h + d, Hp, b)
         Eb, Sb = self._floor_raw(h - d, Hp, b)
@@ -1308,6 +1365,21 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         rho = np.where(S2 > 0, 2.0 * X / (self._friction_fit * self._Ldown
                                          * np.where(S2 > 0, S2, 1.0)), np.inf)
         return (Ea - Eb) / (2.0 * d), (_fitted_psi(rho)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
+
+    def _floor_scan(self):
+        """The depths, as multiples of the critical depth, on which the floor's
+        ranges of n < mu are sought (``_floor_table``, ``_floor_part_fitted``):
+        241 from 0.05 to 20, a step of 2.5 %. With the corrected fitted length
+        (``_fit_length = "exact"``) and a fitted weight, 40 more between 1 and
+        1.1: there X = 0 below the depth at which the channel's Froude number
+        is 1 (psi = 1), n has a corner at that depth (n = L s / 2 there, wide
+        and in bank) and falls just above it before it rises, a dip that can
+        lie under mu over less than one step of the coarser scan
+        (docs/analysis-floor-exact/NOTES.md)."""
+        f = np.logspace(np.log10(0.05), np.log10(20.0), 241)
+        if self._friction_fit is not None and self._fit_exact():
+            f = np.unique(np.concatenate([f, np.linspace(1.0, 1.1, 41)[1:]]))
+        return f
 
     def _floor_table(self, Hp, b, mu):
         """Trial (2026-12-04; docs/note-stability-limit). The step from the node
@@ -1345,7 +1417,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # every depth of the scan, every range of the bisection and every
         # point of the quadrature is taken in one call of the hydraulics
         # (arrays of (depths, nodes)); the sums keep the order of the points
-        grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
+        grid = hc[None, :] * self._floor_scan()[:, None]
         n_grid = n_of(grid)
         below = n_grid < 0.0
         change = below[:-1] != below[1:]
@@ -1388,22 +1460,50 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         real = edges > 0
         lower = np.concatenate([edges[:, 1:], np.zeros((self._n, 1))], axis=1)
         lower = np.where(lower > 0, lower, 0.5 * edges)           # under the last: to half of it
-        xg, wg = _GAUSS_16                                        # points and weights on (-1, 1)
         top = np.where(real, edges, hc[:, None]).T                # (edges, nodes)
         bot = np.where(real, lower, 0.5 * hc[:, None]).T
         E = self._floor_raw(top, Hp, b)[0].T
         unstable = real & (n_of(0.5 * (top + bot)) < 0.0).T
         span = top - bot
-        f = self._floor_parts(bot[None] + span[None] * 0.5 * (xg[:, None, None] + 1.0), Hp, b)[1]
-        g = 0
-        for q in range(xg.size):
-            g = g + 0.5 * wg[q] * f[q]
-        g = (g * span).T
+        kink = self._floor_kink(Hp, b, self._Qn, self._Bn)
+        g = _gauss_split(lambda pts: self._floor_parts(pts, Hp, b)[1], bot, span, kink).T
         I = np.where(unstable, mu * span.T - (E - self._floor_raw(bot, Hp, b)[0].T) - g, 0.0)
         D = np.concatenate([np.zeros((self._n, 1)), np.cumsum(I, axis=1)[:, :-1]], axis=1)
         self._floor_key = key
-        self._floor_kept = dict(edges=edges, E=E, D=D, unstable=unstable)
+        self._floor_kept = dict(edges=edges, E=E, D=D, unstable=unstable, kink=kink)
         return self._floor_kept
+
+    def _floor_kink(self, Hp, b, Q, B):
+        """With the corrected fitted length (``_fit_length = "exact"``) and a
+        fitted weight: the depth of each node at which the channel's Froude
+        number, of its share of the discharge ``Q`` by conveyance, is 1 (as
+        :meth:`_fit_ratio` forms it), where X turns from zero (psi = 1, above
+        critical flow) to positive and the floor's friction term has a corner;
+        the quadratures of the floor are split there (:func:`_gauss_split`). In
+        bank it is the critical depth of the channel; where that is above the
+        banks, by 60 halvings between the bank height and it. Zero where there
+        is no discharge. None otherwise."""
+        if self._friction_fit is None or not self._fit_exact():
+            return None
+        Q = np.asarray(Q, float)
+        on = Q > 0
+        hc = np.where(on, (np.where(on, Q, 1.0) ** 2 / (self.g * b * b)) ** (1.0 / 3.0), 0.0)
+        over = on & (hc > Hp) & (Hp > 0)
+        if not over.any():
+            return hc
+
+        def fr2(h):
+            g = self._geometry_two(h, Hp, b, B)
+            Kt = g["K_c"] + g["K_f"]
+            ok = on & (Kt > 0) & (h > 0)
+            Qc = np.where(ok, Q * g["K_c"] / np.where(ok, Kt, 1.0), 0.0)
+            return Qc * Qc / (self.g * b * b * np.where(ok, h, 1.0) ** 3)
+        lo, hi = np.where(over, Hp, 1.0), np.where(over, hc, 1.0)
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            sup = fr2(mid) >= 1.0
+            lo, hi = np.where(sup, mid, lo), np.where(sup, hi, mid)
+        return np.where(over, 0.5 * (lo + hi), hc)
 
     def _floor_drop(self, h, E, Hp, b, mu):
         """The floor's offset D at the depths ``h``, where the specific energy
@@ -1421,6 +1521,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # solves through critical flow on 10-m nodes do not close)
             Da = self._floor_drop_from_above(ha, self._floor_raw(ha, Hp, b)[0], Hp, b, mu,
                                              within=False)[0]
+            # an anchor below the lowest range (the band of n > mu that the
+            # friction term opens under it with the fitted weight) stands at
+            # the top of that range too (``_floor_anchor_low``)
+            t = self._floor_table(Hp, b, mu)
+            low, k_low = _anchor_below_lowest(t["edges"], t["unstable"], ha)
+            low &= self._floor_anchor_low
+            Da = np.where(low, t["D"][np.arange(self._n), k_low], Da)
             D = D - np.where(self._floor_anchor > 0, Da, 0.0)
         return D, under
 
@@ -1438,16 +1545,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         under = inside & t["unstable"][rows, k]
         if within and np.any(under):
             span = np.where(under, top - h, 0.0)
-            xg, wg = _GAUSS_16                                    # points and weights on (-1, 1)
             # the points of a node where the floor does not act are discarded;
             # they are taken at 1 m, where none is undefined (a node with no
             # discharge has depth zero, over which n's difference divides)
             low = np.where(under, h, 1.0)
-            f = self._floor_parts(low[None] + span[None] * 0.5 * (xg[:, None] + 1.0), Hp, b)[1]
-            g = 0
-            for q in range(xg.size):                              # in the order of the points
-                g = g + 0.5 * wg[q] * f[q]
-            g = g * span
+            g = _gauss_split(lambda pts: self._floor_parts(pts, Hp, b)[1], low, span, t["kink"])
             D = D + np.where(under, mu * span - (t["E"][rows, k] - E) - g, 0.0)
         return D, under
 
@@ -3489,12 +3591,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # two flows in bank are the divided channel; over the banks Fr_c of the
     # channel's share of the discharge by conveyance and h_K / h held at its
     # value at the bank top (both continuous there). Where Fr_c >= 1, X = 0:
-    # psi = 1. "depth" (the default for now): h / (kappa S), the length as it
-    # was. Not the default (a proposal for AW): measured, "exact" in place of
-    # it moves 16 tests of the floor and of flow at and above critical, and
-    # coupling it to the floor's absence moves 8 that compare runs with and
-    # without the floor (docs/analysis-depth-weight/BUILD.md, decision 5).
-    _fit_length = "depth"
+    # psi = 1, the limit of psi as the length falls to zero at critical flow,
+    # so that the step's stability quantity n is continuous there (L s / 2).
+    # The default (AW, 2026-12-08, after the floor was derived again for it:
+    # docs/analysis-floor-exact/NOTES.md): below critical flow the step then
+    # damps a departure at any cell length, n = (L s / 2) coth(L s / (2 e)),
+    # and above it where Fr**2 < 1 + L s / 2, the floor acting beyond.
+    # "depth": h / (kappa S), the length as it was.
+    _fit_length = "exact"
 
     def _fit_exact(self):
         """Whether the divided channel's fitted length is X / (kappa S) of
@@ -3776,20 +3880,24 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """c_c(h) of the channel's n_c = 1 - Q_c**2 c_c (see the block above):
             c_c = b / (g A_c**3) - (psi - 1/2) 2 L K_c' / K_c**3 ,
         psi the fitted weight of the node's own reach formed from the divided
-        section's friction slope, rho = h / (kappa L S) (as ``_floor_parts``
-        has it; ``fitted=False``: 1/2), at the depths ``hh`` (arrays of
-        depths by nodes, or of nodes). Returns the two terms of c_c apart,
-        the kinetic one and the friction one (with its sign: c_c is their
-        sum)."""
+        section's friction slope, rho = X / (kappa L S), X the depth of the
+        divided channel's fitted length (:meth:`_fit_depth`: h, or with
+        ``_fit_length = "exact"`` (1 - Fr_c**2) h_K, zero at Fr_c >= 1, its
+        Fr_c from the node's discharge ``Q`` shared by conveyance, so that
+        psi is a function of the depth alone), as ``_floor_parts`` has it
+        (``fitted=False``: 1/2), at the depths ``hh`` (arrays of depths by
+        nodes, or of nodes). Returns the two terms of c_c apart, the kinetic
+        one and the friction one (with its sign: c_c is their sum)."""
         kin = 1.0 / (self.g * b * b * hh ** 3)
         if not fitted:
             return kin, np.zeros(np.shape(hh))
         p = self._geometry_two(hh, Hp, b, B)
         K_c, dK_c = p["K_c"], p["dK_c"]
         Kt = K_c + p["K_f"]
+        X = self._fit_depth(hh, Hp, b, Q, B)[0]    # the fitted length's depth (``_fit_length``)
         with np.errstate(divide="ignore", invalid="ignore"):
             S = np.where(Kt > 0, (Q / np.where(Kt > 0, Kt, 1.0)) ** 2, 0.0)
-            rho = np.where(S > 0, hh / (self._friction_fit * L * np.where(S > 0, S, 1.0)), np.inf)
+            rho = np.where(S > 0, X / (self._friction_fit * L * np.where(S > 0, S, 1.0)), np.inf)
             psi = _fitted_psi(rho)[0]
             fric = np.where(K_c > 0, -(psi - 0.5) * 2.0 * L * dK_c
                             / np.where(K_c > 0, K_c, 1.0) ** 3, 0.0)
@@ -3811,7 +3919,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         c_of = lambda hh: sum(self._floor_c_channel(hh, Hp, b, B, Q, L, fitted))
         n_of = lambda hh: (1.0 - mu) - q2 * c_of(hh)              # n - mu
         hc = np.where(q2 > 0, (np.where(q2 > 0, q2, 1.0) / (g * b * b)) ** (1.0 / 3.0), 1.0)
-        grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
+        grid = hc[None, :] * self._floor_scan()[:, None]
         n_grid = n_of(grid)
         below = n_grid < 0.0
         change = below[:-1] != below[1:]
@@ -3853,6 +3961,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         top = np.where(real, edges, hc[:, None]).T                # (edges, nodes)
         bot = np.where(real, lower, 0.5 * hc[:, None]).T
         unstable = real & (n_of(0.5 * (top + bot)) < 0.0).T
+        kink = self._floor_kink(Hp, b, Q, B)                      # the friction term's corner
 
         def c_int(lo_, hi_):
             """The integral of c_c from lo_ to hi_ (arrays whose last axis is
@@ -3861,14 +3970,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             kin = (1.0 / lo_ ** 2 - 1.0 / hi_ ** 2) / (2.0 * g * b * b)
             if not fitted:
                 return kin
-            xg, wg = _GAUSS_16
-            span = hi_ - lo_
-            pts = lo_[None] + span[None] * 0.5 * (xg.reshape((-1,) + (1,) * lo_.ndim) + 1.0)
-            f = self._floor_c_channel(pts, Hp, b, B, Q, L)[1]
-            s = 0
-            for k in range(xg.size):                              # in the order of the points
-                s = s + 0.5 * wg[k] * f[k]
-            return kin + s * span
+            return kin + _gauss_split(lambda pts: self._floor_c_channel(pts, Hp, b, B, Q, L)[1],
+                                      lo_, hi_ - lo_, kink)
 
         Gk = np.where(unstable, c_int(bot, top).T, 0.0)
         Ik = np.where(unstable, q2[:, None] * Gk - (1.0 - mu) * (top - bot).T, 0.0)
@@ -3898,6 +4001,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         if anchor is not None:
             ha = np.where(anchor > 0, anchor, 1.0)
             Da, Ga, _ = at(ha, False)
+            # below the lowest range: at the top of that range (``_floor_anchor_low``)
+            low, k_low = _anchor_below_lowest(edges, unstable, ha)
+            low &= self._floor_anchor_low
+            Da = np.where(low, Dt[cols, k_low], Da)
+            Ga = np.where(low, Gt[cols, k_low], Ga)
             D = D - np.where(anchor > 0, Da, 0.0)
             G = G - np.where(anchor > 0, Ga, 0.0)
         return D, D_h, 2.0 * Qc * G, under
@@ -3928,9 +4036,6 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                                  'depth_weight="modal": its weights couple the two parts '
                                  '(P_h), and each part\'s floor is derived for a row with its '
                                  'own weight (docs/analysis-depth-weight/BUILD.md)')
-            if self._friction_fit is not None and self._fit_exact():
-                raise ValueError('the floor per part (flow_parts="two") is derived for the '
-                                 'fitted length h / (kappa S): not for _fit_length="exact"')
 
     def _sigma_dcm(self, h, H, b):
         """sigma of the divided-channel split at the depths ``h``: the root of

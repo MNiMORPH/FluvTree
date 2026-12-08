@@ -259,3 +259,8 @@ the floor's derivation needs; at or above 1/2 the friction term is stabilizing a
 as n_f -> +infinity at Q_f held); (3) the mean-slope term of the split weight is the open piece: it
 couples the parts' friction and would need the 2 x 2 step (M, R of the derivation above) rather than
 a per-part n before the floor is allowed with it.
+
+## With the corrected fitted length (2026-12-08)
+The refusal of the floor per part with `_fit_length = "exact"` is gone: the channel's fitted floor forms psi
+from X / (kappa L S), X of the node's discharge shared by conveyance, so n_c = 1 - Q_c^2 c_c(h) and the
+exact dD/dQ_c hold as derived above (docs/analysis-floor-exact/NOTES.md).
