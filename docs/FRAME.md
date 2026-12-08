@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  EXCHANGE COST MERGED (exchange_cost="dissipative", off; suite 1080 passed). Route drag clears most
+  circulation roots but direct solves converge 96/278; continuation in the cost's strength reaches a clean
+  root in all 20 fitted-weight cases; removes no structural special case; uniform stage-discharge
+  unchanged (needs interface shear). QUESTIONS TO AW: build continuation into the solve; narrower active
+  width at film onset; two-water-surface exchange law; interface shear.
   EXCHANGE COST OUT (AW: "Try your idea ... full drag along the integrated route ... Lateral motion
   always costs energy without gaining any ... a more generalizable way ... so we don't need special
   cases"): agent ac36be086eaeefdb4, ~/models/FluvTree-exchange-cost, branch feature/exchange-cost from
