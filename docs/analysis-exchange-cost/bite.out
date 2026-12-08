@@ -1,0 +1,48 @@
+0 none (control): 23 passed in 3.62s
+1 the route term's derivatives left out: 16 failed, 7 passed in 7.13s
+    test_jacobian_against_differences[F_banks_fall-plain-None]
+    test_jacobian_against_differences[F_banks_fall-plain-3.3333333333333335]
+    test_jacobian_against_differences[F_backwater-rough_debord-None]
+    test_jacobian_against_differences[F_backwater-rough_debord-3.3333333333333335]
+    test_jacobian_against_differences[F_uniform_steeper-debord-None]
+    test_jacobian_against_differences[F_uniform_steeper-debord-3.3333333333333335]
+    test_jacobian_with_the_floodplain_receiving_and_faster[plain]
+    test_jacobian_with_the_floodplain_receiving_and_faster[scaled]
+    test_jacobian_at_a_junction_plain_and_scaled[None-None]
+    test_jacobian_at_a_junction_plain_and_scaled[None-3.3333333333333335]
+    test_jacobian_at_a_junction_plain_and_scaled[0.5-None]
+    test_jacobian_at_a_junction_plain_and_scaled[0.5-3.3333333333333335]
+    test_jacobian_at_a_level_junction
+    test_jacobian_with_the_modal_weights_held
+    test_jacobian_with_the_floor_per_part
+    test_the_circulation_at_the_creeks_mouth_is_not_a_root_with_the_cost
+2 the channel's head term's derivatives left out: 13 failed, 10 passed in 3.18s
+    test_jacobian_against_differences[F_banks_fall-plain-None]
+    test_jacobian_against_differences[F_banks_fall-plain-3.3333333333333335]
+    test_jacobian_against_differences[F_backwater-rough_debord-None]
+    test_jacobian_against_differences[F_backwater-rough_debord-3.3333333333333335]
+    test_jacobian_against_differences[F_uniform_steeper-debord-None]
+    test_jacobian_against_differences[F_uniform_steeper-debord-3.3333333333333335]
+    test_jacobian_at_a_junction_plain_and_scaled[None-None]
+    test_jacobian_at_a_junction_plain_and_scaled[None-3.3333333333333335]
+    test_jacobian_at_a_junction_plain_and_scaled[0.5-None]
+    test_jacobian_at_a_junction_plain_and_scaled[0.5-3.3333333333333335]
+    test_jacobian_at_a_level_junction
+    test_jacobian_with_the_modal_weights_held
+    test_jacobian_with_the_floor_per_part
+2b the floodplain's head term's derivatives left out: 2 failed, 21 passed in 3.74s
+    test_jacobian_with_the_floodplain_receiving_and_faster[plain]
+    test_jacobian_with_the_floodplain_receiving_and_faster[scaled]
+3 the cost not charged in the rows (switch read as off): 1 failed, 22 passed in 2.38s
+    test_the_circulation_at_the_creeks_mouth_is_not_a_root_with_the_cost
+4 a route charged without crossing water (|dQ|/2L + 1e-3 m2/s): 8 failed, 15 passed in 5.12s
+    test_jacobian_against_differences[F_banks_fall-plain-None]
+    test_jacobian_against_differences[F_banks_fall-plain-3.3333333333333335]
+    test_in_bank_it_is_the_divided_channel[U_Fr0.5]
+    test_in_bank_it_is_the_divided_channel[L_Fr0.5_high]
+    test_in_bank_it_is_the_divided_channel[L_Fr0.5_low]
+    test_uniform_flow_over_the_banks_is_unchanged[plain]
+    test_uniform_flow_over_the_banks_is_unchanged[rough_debord]
+    test_the_circulation_at_the_creeks_mouth_is_not_a_root_with_the_cost
+5 the refusal of a floodplain with relief removed: 1 failed, 22 passed in 3.58s
+    test_options_it_is_not_written_for_are_refused
