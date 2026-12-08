@@ -60,6 +60,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  EXCHANGE WITH RELIEF MERGED (suite 1109 passed, 324 s at -j 14): `_floodplain_shape` "even"/"exponential",
+  `_depression_position` p (default 0 proposed; AW to decide); relief 0.1-0.2 m: fitted/split weights
+  converge 187-193 of ~210 without continuation (82 at relief 0); issue #2 one solution from all four
+  starts at relief >= 0.05 m (not a proof); constant weight's circulation persists. TEST SPEED
+  (2026-12-08, mine): one test 459 s sets the floor (depth-weight light Y 3 yr); 14 tests > 60 s = 52 %;
+  76 % of an evolve test's time is the width root (~49 section evaluations per call); proposals A1
+  shorten that test (AW), A2 16 workers + longest first (~196 s simulated), B faster width root.
   EXCHANGE WITH RELIEF OUT (agent aebb54f4cd3ca401b, ~/models/FluvTree-exchange-relief, from 01bd858):
   AW: floodplains flood first in depressions (deeper, smaller area, no thin film); "parameterize the
   floodplain"; "your tapering ... with shallower flows" = the floor taper's exponential CDF for the
