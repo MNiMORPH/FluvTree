@@ -1,0 +1,31 @@
+Where the cap binds on the filling gravel river (long_cost.py's gravel run), cap 0.1 of depth,
+the first year: for every converged solve, the node of the largest |dz_t| / h0, its depth h0, its
+|dz_t|, whether it has a channel, and whether the part was taken again.
+Run: python gravel_binding.py
+nodes 101 depths at start [0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628 0.628
+ 0.628 0.628 0.628 0.628 0.628]
+parts 145 cuts 8 closed after [0]
+binding node (node, no channel): count {(0, False): 39, (0, True): 114}
+  part 3.12e-02 yr node 0 h0 0.6276 |dz| 0.33428 ratio 0.533 no-channel False
+  part 5.28e-03 yr node 0 h0 0.6276 |dz| 0.03481 ratio 0.055 no-channel False
+  part 8.57e-03 yr node 0 h0 0.6183 |dz| 0.05898 ratio 0.095 no-channel False
+  part 8.08e-03 yr node 0 h0 0.5931 |dz| 0.06245 ratio 0.105 no-channel False
+  part 6.91e-03 yr node 0 h0 0.5931 |dz| 0.05193 ratio 0.088 no-channel False
+  part 7.10e-03 yr node 0 h0 0.5660 |dz| 0.06289 ratio 0.111 no-channel False
+  part 5.75e-03 yr node 0 h0 0.5660 |dz| 0.04932 ratio 0.087 no-channel False
+  part 5.94e-03 yr node 0 h0 0.5369 |dz| 0.05828 ratio 0.109 no-channel False
+  part 8.15e-03 yr node 0 h0 0.1669 |dz| 0.01498 ratio 0.090 no-channel True
+  part 8.17e-03 yr node 0 h0 0.1668 |dz| 0.01498 ratio 0.090 no-channel True
+  part 8.19e-03 yr node 0 h0 0.1668 |dz| 0.01497 ratio 0.090 no-channel True
+  part 8.21e-03 yr node 0 h0 0.1667 |dz| 0.01497 ratio 0.090 no-channel True
+  part 8.23e-03 yr node 0 h0 0.1666 |dz| 0.01496 ratio 0.090 no-channel True
+  part 8.25e-03 yr node 0 h0 0.1666 |dz| 0.01496 ratio 0.090 no-channel True
+  part 8.27e-03 yr node 0 h0 0.1665 |dz| 0.01495 ratio 0.090 no-channel True
+  part 6.88e-03 yr node 0 h0 0.1665 |dz| 0.01241 ratio 0.075 no-channel True

@@ -795,6 +795,17 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._cut_at_bank_top = False
         self._bank_top_band = 1e-3
         self.last_bank_cuts = 0
+        # A trial, off (docs/analysis-bed-change-cap/NOTES.md): a part of the march
+        # may not change any node's bed by more than ``_bed_cap``, measured by
+        # ``_bed_cap_form`` (``_bed_change_measure``); where it does it is taken
+        # again, at the length that the part's own change, taken as linear in
+        # time, says meets the cap, and the next part grows no further than that
+        # forecast allows. No part is cut below ``_bed_cap_least`` of the step:
+        # a part that long is accepted as it is (the guard against chatter).
+        self._bed_cap = None
+        self._bed_cap_form = "depth"
+        self._bed_cap_least = 2.0 ** -10
+        self.last_bed_cuts = 0
         self._fill_rate = None
         self._net_accepted = None
         # A trial (AW, 2026-11-29): the width over a step as a relaxation towards
@@ -3111,6 +3122,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             self.last_erased = 0
             self.last_flow_solves = 0
             self.last_bank_cuts = 0
+            self.last_bed_cuts = 0
             # said before the step, which may be slow or fail for this reason
             self.last_supercritical = int(self._supercritical().sum())
             # (not with the floor on the step's stability quantity: the solve
@@ -5421,6 +5433,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     if self.flow_parts == "two":
                         self._sig_now = self._sig
                     continue
+            bed_worst = 0.0
+            if ok and self._bed_cap is not None:
+                # a part may not change a node's bed by more than the cap: where
+                # it does, it is taken again at the length that its own change,
+                # linear in time, says meets the cap (0.9 of it), but not below
+                # the least part, which is accepted as it is
+                least = dt * self._bed_cap_least
+                bed_worst = float(np.max(self._bed_change_measure(zt)))
+                if bed_worst > self._bed_cap and step > least * (1.0 + 1e-9):
+                    self.last_bed_cuts += 1
+                    part = max(0.9 * step * self._bed_cap / bed_worst, least)
+                    if self.flow_parts == "two":
+                        self._sig_now = self._sig
+                    continue
             taken += int(ok)
             failed += int(not ok)
             if not ok:
@@ -5509,8 +5535,27 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             left -= step
             if step == part:               # a part cut by the end of the step does not
                 part = min(2.0 * part, dt) # shorten the next step's
+                if bed_worst > 0.0:        # nor grow past the cap's forecast
+                    part = min(part, max(0.9 * step * self._bed_cap / bed_worst,
+                                         dt * self._bed_cap_least))
         self._part = part
         self._tell_supercritical_junctions(self.h, self._sig if self.flow_parts == "two" else None)
+
+    def _bed_change_measure(self, zt):
+        """The bed change of a converged part at every node
+        with discharge, from the solver's state at the part's start to the
+        thalweg ``zt`` at its end, in the measure ``_bed_cap_form``:
+        "absolute", |dz_t| [m]; "depth", |dz_t| / h at the part's start. Zero at
+        a node with no discharge."""
+        dz = np.abs(zt - self.z_t)
+        wet = self._Qn > 0
+        if self._bed_cap_form == "absolute":
+            m = dz
+        elif self._bed_cap_form == "depth":
+            m = dz / np.where(wet, np.maximum(self.h, 1e-12), 1.0)
+        else:
+            raise ValueError('_bed_cap_form must be "absolute" or "depth"')
+        return np.where(wet, m, 0.0)
 
     def _bank_top_crossing(self, H0, zt, zf, h, step):
         """The time into a part of length ``step`` at which the first node with a

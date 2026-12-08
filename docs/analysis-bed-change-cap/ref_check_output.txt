@@ -1,0 +1,13 @@
+How converged is the 200-step reference? 0.1 yr in 1000 steps (no Courant evaluation) against
+200 steps, max |difference| of the channel bed's change over the nodes reported, for every case
+and method of diag_parts.py. Run: python ref_check.py (8 processes).
+Y         exact  1000 steps dz [0.0074 0.0643 0.2232 0.2391 0.3671]  max|200 - 1000| 0.0051  flips 0  87 s
+Y         modal  1000 steps dz [0.0839 0.1033 0.1995 0.1809 0.3001]  max|200 - 1000| 0.0028  flips 2  74 s
+(5, 0.1)  exact  1000 steps dz [0.0069 0.0652 0.2295 0.1773 0.3716]  max|200 - 1000| 0.0094  flips 2  264 s
+(5, 0.1)  modal  1000 steps dz [0.0985 0.1074 0.2086 0.1886 0.2447]  max|200 - 1000| 0.0026  flips 2  88 s
+(5, 0.3)  exact  1000 steps dz [ 0.221   0.2129  0.2687 -0.0578  0.313 ]  max|200 - 1000| 0.0053  flips 3  274 s
+(5, 0.3)  modal  1000 steps dz [0.2607 0.0967 0.3003 0.3128 0.1417]  max|200 - 1000| 0.0054  flips 2  112 s
+(8, 0.1)  exact  1000 steps dz [-0.0159 -0.0095 -0.0017  0.031   0.1153  0.1791  0.1565  0.3781]  max|200 - 1000| 0.0067  flips 2  260 s
+(8, 0.1)  modal  1000 steps dz [-0.0114 -0.0031  0.0295  0.0834  0.1048  0.1921  0.2331  0.2012]  max|200 - 1000| 0.0035  flips 1  87 s
+(8, 0.3)  exact  1000 steps dz [-0.0109 -0.0028  0.0355  0.1472  0.2939  0.1604  0.0003  0.3171]  max|200 - 1000| 0.0096  flips 2  219 s
+(8, 0.3)  modal  1000 steps dz [-0.0034  0.0197  0.0906  0.1236  0.1764  0.2684  0.3202  0.1396]  max|200 - 1000| 0.0016  flips 1  107 s
