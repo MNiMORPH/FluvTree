@@ -1,0 +1,36 @@
+diff valley floor=None head=S0               ddca039d90f54612
+diff valley floor=None head=Qs0              8f80f14240ebab52
+diff valley floor=active head=S0             f3ba7991e2df2860
+diff valley floor=active head=Qs0            8f80f14240ebab52
+diff valley floor=2.0 head=S0                664fdc5d498b80db
+diff valley floor=2.0 head=Qs0               16c2a5440269e0ab
+diff capped floor=None head=S0               b375f3f5cbf4fb70
+diff capped floor=None head=Qs0              b998f24eb9b32828
+diff capped floor=active head=S0             b375f3f5cbf4fb70
+diff capped floor=active head=Qs0            b998f24eb9b32828
+diff capped floor=2.0 head=S0                e112f62407a614da
+diff capped floor=2.0 head=Qs0               000478cde1f3a162
+diff R_h valley floor=None head=S0           e9222c9189928253
+diff R_h valley floor=None head=Qs0          99f87522d8db8c27
+diff R_h valley floor=active head=S0         f3ba7991e2df2860
+diff R_h valley floor=active head=Qs0        99f87522d8db8c27
+diff R_h valley floor=2.0 head=S0            cbd3c5a5e9ba9c76
+diff R_h valley floor=2.0 head=Qs0           ad691da1c792610d
+diff R_h capped floor=None head=S0           6097a76dafbc94e4
+diff R_h capped floor=None head=Qs0          dac8cc87692435cb
+diff R_h capped floor=active head=S0         6097a76dafbc94e4
+diff R_h capped floor=active head=Qs0        dac8cc87692435cb
+diff R_h capped floor=2.0 head=S0            7caf815dfb9a9f98
+diff R_h capped floor=2.0 head=Qs0           56b02171d7422580
+diff narrow sand valley                      fec237118f925a9b
+diff narrow sand capped                      90246147156f20ca
+diff narrow sand R_h valley                  8772d5397182f11d
+diff narrow sand R_h capped                  951c6a24e5192d87
+diff narrow gravel valley                    c58ccc6ae1b7cb33
+diff narrow gravel capped                    2d4a08610e37d6c6
+FV SandBed default                           d6df772ac1a2493d
+FV narrow sand                               b21c683dda901555
+FV narrow sand R_h                           afa83d83e23daaf9
+FV narrow gravel                             4fbbd01cdf43f9a1
+FV imposed width                             90fd14ecb4cadb8d
+FV backwater                                 6b52212a65760293
