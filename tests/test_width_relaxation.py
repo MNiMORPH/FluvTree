@@ -104,8 +104,9 @@ def test_the_width_relaxation_is_its_reference_to_the_last_bit():
     Expected: the same widths and brackets, bitwise, over steps from 1e-4 to
     5e4 yr, in one flow (cells that narrow and widen to a balance; and, with
     depths of 0.3 to 3 times the normal flow's, 67 of 101 with no balance, which
-    go to their bounds) and in two, and at any number of cell-points to a call (1: one at a time, as the
-    reference; 10**6: every bisection of a phase in one call)."""
+    go to their bounds) and in two, and at any number of cell-points to a call
+    (1: the march one width at a time, as in the reference; 10**6: the whole
+    march in a few calls)."""
     s1, h1, H1, b1, _ = _case()
     s2, h2, H2, b2 = _two_flow_case()
     checked = 0
