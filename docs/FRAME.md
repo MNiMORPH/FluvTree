@@ -2,6 +2,25 @@
 
 The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and in git.
 
+- WORK QUEUE (AW, 2026-12-08: "Save this whole list. I will be back in 8 hours. Continue working on items
+  through it."). In order; merge each only with both tiers passing (8 workers); no push, no merge to main.
+  1. Switch to "section" (agent abad0e76a5f72ece8, ~/models/FluvTree-section-default): check its account of
+     the system's stability (modes, what damps each, whether n predicts the measured damping) against its
+     runs; check every moved test; merge.
+  2. Reruns with today's code, runs only: (a) the bankfull start (bank heights alternated; does the fitted
+     weight, with "section", remove it?) in ~/models/FluvTree-bankfull-rerun (analysis/bankfull-rerun, today's
+     code merged in at 6a8d097, bankfull tests 15 pass); (b) the F_jump floor anchor with relief. Report
+     each before proposing a change.
+  3. A cap on bed change per step (HEC-6 1 ft or 10 % of depth; Delft3D 0.1 m) behind a switch, off;
+     measured against the 200-step answers on the Y and the short fills, with cost; result to AW before
+     any default.
+  4. Re-pin the light-Y test where the alternation shows: 20 short steps, at most one reversal along the
+     creek; fails under the old weighting; no larger than needed.
+  5. The next evolve cost: diagnose why Newton solves fail (two-thirds of the work in one case); any fix
+     that changes results goes to AW first.
+  6. Keep FRAME current, granular commits, a short report per step.
+  NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
+  creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
 - WORKTREE AND BRANCH: `~/models/FluvTree-backwater`, branch `feature/dynamic-width`. PUSHED to origin
   (MNiMORPH/FluvTree) up to b2e6562; about 55 LOCAL commits since then, NOT pushed (push only on AW's
   word in the current message; the hook needs `CLAUDE_ALLOW=push` once he has said so).
