@@ -56,7 +56,7 @@ def test_with_full_exchange_and_instant_banks_a_run_follows_the_base_model():
     and the floodplain within 0.2 m (0.283 m and 0.149 m when written)."""
     r = RIVERS["gravel"]
     rn, rb = net(r, 2.0), net(r, 2.0)
-    s = EvolvingChannelSolver(rn, r["c"], Xi=1.0, k_w=k_w_for_widening_time(r, 1e-6))
+    s = EvolvingChannelSolver(rn, r["c"], Xi=1.0, k_w=k_w_for_widening_time(r, 1e-6), floodplain_relief=0.0)
     fv = FiniteVolumeSolver(rb, r["c"])
     assert s.sediment_partition == "capacity" and s._width_relaxed and not s.channel_blend
     supply = rn.graph.graph["Q_s_0"]
@@ -95,10 +95,10 @@ def _filling_river():
             Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])],
             x_bl=x_bl(r), z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
     k_w = k_w_for_widening_time(r, 0.07)
-    first = EvolvingChannelSolver(network(1e-3), c, Xi=0.01, k_w=k_w)
+    first = EvolvingChannelSolver(network(1e-3), c, Xi=0.01, k_w=k_w, floodplain_relief=0.0)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
     Qs = 2.0 * float((sec["Qc"] + sec["Qf"])[0])
-    return EvolvingChannelSolver(network(Qs), c, Xi=0.01, k_w=k_w), Qs
+    return EvolvingChannelSolver(network(Qs), c, Xi=0.01, k_w=k_w, floodplain_relief=0.0), Qs
 
 
 @pytest.mark.long
@@ -156,7 +156,7 @@ def test_the_sand_river_with_full_exchange_and_instant_banks_follows_the_base_mo
     area over the valley's width, about 0.6 m here, from the start)."""
     r = RIVERS["sand"]
     rn, rb = net(r, factor), net(r, factor)
-    s = EvolvingChannelSolver(rn, r["c"], Xi=1.0, k_w=k_w_for_widening_time(r, 1e-6))
+    s = EvolvingChannelSolver(rn, r["c"], Xi=1.0, k_w=k_w_for_widening_time(r, 1e-6), floodplain_relief=0.0)
     fv = FiniteVolumeSolver(rb, r["c"])
     assert s._supply.sum() == pytest.approx(rn.graph.graph["Q_s_0"], rel=1e-12)
     budget = _count_budget(s)
@@ -188,10 +188,10 @@ def _sand_river(factor):
             Q=[np.full(X.size, r["Q"])], B=[np.full(X.size, r["B"])],
             x_bl=x_bl(r), z_bl=0.0, water_surface_bl="normal", Q_s_0=Qs)
     k_w = k_w_for_widening_time(r, 0.07)
-    first = EvolvingChannelSolver(network(1e-3), r["c"], Xi=0.1, k_w=k_w)
+    first = EvolvingChannelSolver(network(1e-3), r["c"], Xi=0.1, k_w=k_w, floodplain_relief=0.0)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
     Qs = factor * float((sec["Qc"] + sec["Qf"])[0])
-    return EvolvingChannelSolver(network(Qs), r["c"], Xi=0.1, k_w=k_w)
+    return EvolvingChannelSolver(network(Qs), r["c"], Xi=0.1, k_w=k_w, floodplain_relief=0.0)
 
 
 @pytest.mark.long

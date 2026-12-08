@@ -221,7 +221,7 @@ def _gap_to_the_self_formed_solver(face_follows):
     test_full_exchange_and_fast_widening_follow_the_self_formed_solver)."""
     import test_evolving_channel as T
     rn, rn1 = T._net(2.0), T._net(2.0)
-    s = EvolvingChannelSolver(rn, T.GRAVEL, Xi=1.0, k_w=1.0)
+    s = EvolvingChannelSolver(rn, T.GRAVEL, Xi=1.0, k_w=1.0, floodplain_relief=0.0)   # as the self-formed solver
     s._friction_fit, s._face_fit = FIT, face_follows
     fv = FiniteVolumeSolver(rn1, T.GRAVEL)
     with warnings.catch_warnings():
