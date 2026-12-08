@@ -48,3 +48,30 @@ Identity: bitwise, by construction and by check:
 - every width relaxation of cases B and D computed both ways and compared bitwise
   (4,389 calls, all equal); end states of B and D bitwise equal to the baseline's.
 - default tier: 1100 passed in 88 s (load from two background checks).
+
+### 3. Simplified (2426713), and the first exact saving in Newton (447edb0)
+- Trees of bisection midpoints (several bisections per call) cost more in their own
+  bookkeeping than the calls they saved: on the 389 width solves captured from case D
+  (every tenth), reference 3088 us a solve, batched march + trees 2707, batched march +
+  the reference's own sequential bisections 2593 (bitwise equal on all 389). Kept: the
+  batched march and the two bracket ends in one call; the bisections one call each.
+- On cases A and B (captured, every tenth solve) the batched march gains a few per cent
+  only: their march is about one step (A: 49.0 -> 30.2 calls a solve, 2534 -> 2485 us;
+  B: 51.2 -> 33.5, 2818 -> 2631 us, under load ~5). It pays where the march is long
+  (case D, 23 steps a solve).
+- A call of the width's rate (`_section`, only_width, n = 101) is 31.5 us, nearly all of
+  it numpy operations on short arrays (`_section` own 16 us, two calls of the transport
+  law 9 us, `_flow` 6 us): no single part to remove.
+- Newton recomputed, for each iteration's Jacobian, the width of the trial it had just
+  accepted. The relaxed (and the held) width is a function of the state alone, so it is
+  now passed on (447edb0); the root of the width equation (`_width_relaxed = False`)
+  starts from the guess and is still solved again. B and D end states: bitwise equal to
+  the baseline's.
+
+### Finding for the main session: most of case D's work is in Newton solves that fail
+Instrumented `_newton` (scratch newtonstats.py), case D: 44 Newton solves, 25 converged;
+2,697 residual evaluations, 1,791 of them (66 %) in the 19 solves that failed (each then
+halves the part). Typical failures: 11 to 19 iterations of one trial each, then a step
+whose 30 halvings all leave a depth or a bank height negative; or 15 to 20 trials an
+iteration. Case B: 40 solves, all converged, 0.70 trials an iteration. Not changed here:
+abandoning a failing solve sooner changes which parts are taken.
