@@ -319,3 +319,13 @@ No run failed. At 0.2 m the run is slow, not failed (24 failed solves by 20 yr, 
 a channel with a bank of 0.145 to 0.155 m, under the relief, which widens from 43.37 m (20 yr) to 97.76 m
 (155 yr). Reading (hypothesis): that is section 7, item 2, a channel whose bank is lower than the relief;
 not examined further.
+
+## Rerun of F_jump with today's code (main session, 2026-12-08)
+
+`fjump_rerun_2026-12-08.py`, `.out`: F_jump, plain floodplain, 10-m nodes, floor 0.1, fit 10/3. With the floor
+derived again for the corrected length and the anchor below the lowest range set at that range's top
+(docs/analysis-floor-exact/NOTES.md, acf4984), every relief from 0 to 0.3 m converges, under "exact" and
+"section" alike, and the upper reach stays on the supercritical branch: at x = 5,000 m 0.3435, 0.3347,
+0.3170, 0.3066 and 0.2953 m at relief 0, 0.1, 0.2, 0.25 and 0.3 m (0.2953 m is the first pass's answer at
+0.3 m that the old anchor passes had left for the subcritical 0.4089 m). Section 7 item 1 is resolved by the
+anchor change; nothing further built.
