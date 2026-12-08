@@ -89,6 +89,21 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      (feature/part-error): E with the floor at dt 5/20/60 yr should land on the plateau; (b) the
      K = 256 growing-mode hypothesis by eigenvalues, ~/models/FluvTree-growing-mode; (c) time scales
      per case and plateau checks of C and D with the floor, ~/models/FluvTree-time-scales.
+     RESULTS (all three stopped after the decisive result; analysis branches, nothing merged):
+     (c) time scales: step error follows what is changing (D: one channel filling in 0.0024 yr), not
+     the fastest relaxation (E plateaus at 5-yr parts though width/bed relax in ~0.02 yr); D with the
+     floor converges at first order (1.00, 0.27, 0.054 m vs K 64); C nodes 6-7 jump (two-flow roots).
+     (a) error control (feature/part-error, `_part_error`, off): parts ~0.012 yr at any dt, lands on the
+     K = 256 side, z_t 0.8-1.1 m off the plateau, 10x cost: FAILED the decisive test; keep off.
+     (b) eigenvalues (analysis/growing-mode): growing oscillatory width-bed modes, lambda ~ 6 +- 14i /yr
+     (period 0.44 yr), at tributary 0's junction (nodes 22-30, full banks), damped by BE parts longer
+     than 0.050 yr; K 64 map also has a transient sign-flipping mode at node 30's width (mu -2.67 at
+     0.078 yr, gone by 0.31 yr) and mu 1.19 at node 60 (stripped tributary, channel still growing). The
+     plateau (K 1-64, 4 mm) is empirical, not proven by the linearization. Junction mode: for later.
+     DEFAULT RELIEF (AW, 2026-12-08): "Let's default to 0.1 m floodplain elevation variability." For the
+     even shape s is the half-amplitude (ground over bank top +- s); s = 0.1 m -> floor 0.1 m, width
+     floor 2 m. Changing the default re-pins tests and goldens: do it in the relief floor's precision
+     work before the merge.
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
