@@ -31,7 +31,7 @@ def _held():
         for si, seg in enumerate(s._segs):
             sl = slice(s._starts[si], s._starts[si] + s._lengths[si])
             s.network.set_segment_field(seg, "b_engineered", s.b[sl].copy())
-        s = EvolvingChannelSolver(s.network, GRAVEL, Xi=0.1, width="fixed", resume=True)
+        s = EvolvingChannelSolver(s.network, GRAVEL, Xi=0.1, width="fixed", floodplain_relief=0.0, resume=True)
         s.evolve(2, 20 * YR)
     return s
 

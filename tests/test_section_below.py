@@ -101,7 +101,7 @@ def _reach(water_level, form="plain"):
     from fluvtree.closures.gravel import GravelClosure
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+        return EvolvingChannelSolver(nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                                      hydraulics_form=form)
 
 

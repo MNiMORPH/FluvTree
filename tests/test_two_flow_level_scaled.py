@@ -224,7 +224,7 @@ def _overbank_y(dx, junction, bank=0.5):
     for k in range(3):
         nw.set_segment_field(k, "b_engineered", np.full(xs[k].size, bs[k]))
         nw.set_segment_field(k, "thalweg", zts[k])
-    s = _quiet(EvolvingChannelSolver, nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", g=C.G,
+    s = _quiet(EvolvingChannelSolver, nw, GravelClosure(D=C.D), Xi=0.1, width="fixed", floodplain_relief=0.0, g=C.G,
                junction=junction, flow_parts="two")
     s.h = s.h * (1.0 + 0.1 * np.sin(np.arange(s._n)))     # a start off the solution
     return s

@@ -34,7 +34,7 @@ def _width(r):
 def _fixed(r, factor, b, Xi=0.1, **kw):
     nw = net(r, factor)
     nw.set_segment_field(0, "b_engineered", np.full(r["X"].size, b))
-    return EvolvingChannelSolver(nw, r["c"], Xi=Xi, width="fixed", **kw)
+    return EvolvingChannelSolver(nw, r["c"], Xi=Xi, width="fixed", floodplain_relief=0.0, **kw)
 
 
 def _to_steady(solver, read, dt=2e4 * YR, max_steps=400):
@@ -95,7 +95,7 @@ def test_a_held_channel_is_not_erased_where_the_dynamic_model_erases_one():
     b = np.full(n, 4.0)
     nw.set_segment_field(0, "b_engineered", b)
     nw.set_segment_field(0, "thalweg", np.asarray(nw.get_segment_field(0, "z")) - 3.0)
-    s = EvolvingChannelSolver(nw, r["c"], Xi=0.1, width="fixed")
+    s = EvolvingChannelSolver(nw, r["c"], Xi=0.1, width="fixed", floodplain_relief=0.0)
     assert np.all(s.b <= 2.0 * (s.z_f - s.z_t))    # the condition under which one is erased
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -113,7 +113,7 @@ def test_the_starting_flow_over_low_banks_is_normal_flow_in_the_whole_section():
     n = r["X"].size
     nw.set_segment_field(0, "b_engineered", np.full(n, 4.0))
     nw.set_segment_field(0, "thalweg", np.asarray(nw.get_segment_field(0, "z")) - 3.0)
-    s = EvolvingChannelSolver(nw, r["c"], Xi=0.1, width="fixed")
+    s = EvolvingChannelSolver(nw, r["c"], Xi=0.1, width="fixed", floodplain_relief=0.0)
     assert np.all(s.h > s.z_f - s.z_t)
     S_f = s._section(s.h, s.z_f - s.z_t, s.b)["S"]
     assert np.allclose(S_f, r["S0"], rtol=1e-9, atol=0.0)
@@ -122,12 +122,12 @@ def test_the_starting_flow_over_low_banks_is_normal_flow_in_the_whole_section():
 def test_fixed_width_needs_its_width_and_takes_no_bank_coefficients():
     r = RIVERS["sand"]
     with pytest.raises(ValueError, match="b_engineered"):
-        EvolvingChannelSolver(net(r), r["c"], Xi=0.1, width="fixed")
+        EvolvingChannelSolver(net(r), r["c"], Xi=0.1, width="fixed", floodplain_relief=0.0)
     nw = net(r)
     nw.set_segment_field(0, "b_engineered", np.full(r["X"].size, _width(r)))
     with pytest.raises(ValueError, match="no meaning"):
         EvolvingChannelSolver(nw, r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07),
-                              width="fixed")
+                              width="fixed", floodplain_relief=0.0)
     with pytest.raises(TypeError, match="k_w is required"):
         EvolvingChannelSolver(net(r), r["c"], Xi=0.1)
     with pytest.raises(ValueError, match='"dynamic" or "fixed"'):
