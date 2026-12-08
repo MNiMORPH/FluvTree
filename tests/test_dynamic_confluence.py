@@ -224,12 +224,15 @@ def test_two_segments_in_series_are_the_river_they_make(river, Xi, factor, dt_yr
     r = RIVERS[river]
     c = r["c"] if river == "sand" else GravelClosure(D=0.03, transport_law="wong_parker_tapered")
     k_w = k_w_for_widening_time(r, 0.07)
-    first = EvolvingChannelSolver(_one_and_two_segments(r, 1e-6, cut)[0], c, Xi=Xi, k_w=k_w)
+    # the gravel case carries the series through the erasing of a channel,
+    # which needs a flat floodplain (the relief floor erases none)
+    flat = dict(floodplain_relief=0.0) if river == "gravel" else {}
+    first = EvolvingChannelSolver(_one_and_two_segments(r, 1e-6, cut)[0], c, Xi=Xi, k_w=k_w, **flat)
     sec = first._section(first.h, first.z_f - first.z_t, first.b)
     Qs = factor * float((sec["Qc"] + sec["Qf"])[0])
 
     def run(network):
-        s = EvolvingChannelSolver(network, c, Xi=Xi, k_w=k_w)
+        s = EvolvingChannelSolver(network, c, Xi=Xi, k_w=k_w, **flat)
         parts = erased = 0
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
