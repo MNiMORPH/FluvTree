@@ -3,24 +3,24 @@ depth_length  4 failed in 0.18s
     failed: test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[10.0]
     failed: test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[100.0]
     failed: test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[1000.0]
-psi_above     4 failed in 0.19s
+psi_above     4 failed in 0.20s
     failed: test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[1.0]
     failed: test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[10.0]
     failed: test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[100.0]
     failed: test_in_bank_n_is_its_closed_form_below_and_above_critical_flow[1000.0]
-depth_length  4 failed, 2 passed in 0.58s
+depth_length  4 failed, 2 passed in 0.64s
     failed: test_without_the_floor_one_answer_where_the_condition_says[U_Fr1.05-10.0]
     failed: test_without_the_floor_one_answer_where_the_condition_says[U_Fr1.3-10.0]
     failed: test_without_the_floor_one_answer_where_the_condition_says[U_Fr2-10.0]
     failed: test_without_the_floor_one_answer_where_the_condition_says[U_Fr1.05-5.0]
-anchor_low    2 failed in 25.10s
+anchor_low    2 failed in 24.32s
     failed: test_an_anchor_below_the_lowest_range_gives_the_floored_energy_of_one_inside_it
     failed: test_a_departure_across_the_lowest_ranges_lower_edge_reaches_one_answer
-coarse_scan   2 failed, 2 passed in 0.49s
+coarse_scan   2 failed, 2 passed in 0.44s
     failed: test_the_floor_holds_n_at_mu_in_the_dip_just_above_critical_depth
     failed: test_each_parts_floored_quantity_is_mu_where_the_floor_acts_and_n_elsewhere[channel-3.3333333333333335]
-no_kink       1 failed in 0.15s
+no_kink       1 failed in 0.13s
     failed: test_the_floors_offset_where_its_range_spans_the_corner_at_critical_depth
-part_old_rho  1 failed, 19 passed in 10.33s
+part_old_rho  1 failed, 19 passed in 9.73s
     failed: test_in_bank_the_floor_per_part_is_the_divided_channels[S_Fr0.45_to_1.28-10.0-3.3333333333333335]
-none          16 passed in 2.83s
+none          16 passed in 2.44s
