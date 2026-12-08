@@ -3804,8 +3804,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         """The Froude numbers of the channel and of the floodplain, each of its
         own flow: Fr = u / sqrt(g A / T) with the part's discharge (the
         section's, divided by conveyance as in the energy rows), its area and
-        its width at the water surface (b for the channel, B - b for the
-        floodplain); zero where the part carries no water.
+        its width at the water surface (b for the channel; for the
+        floodplain its wetted width, B - b on a flat floodplain and the
+        wetted bands' share of it with relief, so that its hydraulic depth
+        A / T is the wetted bands' own mean depth d = y / F, ``_bands``);
+        zero where the part carries no water. (With relief, the mean depth
+        over the whole floodplain y in its place made Fr grow without bound
+        at the onset of overbank flow, as x**(-1/3) in the stage x over the
+        lowest ground; docs/analysis-relief-floor/NOTES.md, P9.)
 
         Criticality is judged part by part (AW, 2026-12-07: "split
         criticality between channel and floodplain, and calculate them per
@@ -3816,7 +3822,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         (docs/analysis-subsection-criticality)."""
         Q, B = self._Qn, self._Bn
         h = np.asarray(h, float)
-        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, np.maximum(H, 0.0), b, Q, B)
+        Hp = np.maximum(H, 0.0)
+        W, y, A_c, R_c, K_c, A_f, R_f, K_f = self._flow(h, Hp, b, Q, B)
+        D_f = y                                # the floodplain's hydraulic depth A / T
+        if self._floodplain_relief > 0:        # the wetted bands' mean depth
+            D_f = self._bands(h - Hp)[4]
         Kt = K_c + K_f
         on = (Q > 0) & (Kt > 0) & (h > 0)
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -3831,7 +3841,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                             / np.sqrt(self.g * np.where(A_c > 0, A_c, 1.0) / b), 0.0)
             wet = on & (y > 0) & (W > 0) & (A_f > 0)
             Fr_f = np.where(wet, (Q_f / np.where(wet, A_f, 1.0))
-                            / np.sqrt(self.g * np.where(wet, y, 1.0)), 0.0)
+                            / np.sqrt(self.g * np.where(wet, D_f, 1.0)), 0.0)
         return Fr_c, Fr_f
 
     def _supercritical(self, h=None, sig=None):
