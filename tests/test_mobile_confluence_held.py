@@ -41,7 +41,7 @@ def _held():
                        water_surface_bl="normal")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(nw, GRAVEL, Xi=0.1, k_w=4.880e-4)
+        s = EvolvingChannelSolver(nw, GRAVEL, Xi=0.1, k_w=4.880e-4, floodplain_relief=0.0)
         for si, seg in enumerate(s._segs):
             sl = slice(s._starts[si], s._starts[si] + s._lengths[si])
             s.network.set_segment_field(seg, "b_engineered", s.b[sl].copy())
