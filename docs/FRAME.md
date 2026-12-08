@@ -11,6 +11,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   -> annotated tag < 1. NO GitHub release (no Zenodo DOI). Push, merge to main and tag each need AW's
   word in the message at the time. Then door 3 (docs/DESIGN-coupled-implicit-engine.md); its open
   questions come back then.
+  AW clarified: "this component" = the current flow / flow+morphodynamics solver work ("There is more
+  to come, of course"). The goal of door 3: "I want the SRLP, GRLP, Stream Power, and Fixed Bedrock
+  options to all be able to work together in a single solver, in any combination, to the point that I
+  can produce runs on the Whitewater River valley to demonstrate FluvTree." Only after that, back to
+  backwater hydraulics and dynamic channel adjustment.
 
 - WORK QUEUE (AW, 2026-12-08: "Save this whole list. I will be back in 8 hours. Continue working on items
   through it."). In order; merge each only with both tiers passing (8 workers); no push, no merge to main.
