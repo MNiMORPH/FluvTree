@@ -1,0 +1,4 @@
+single_years0.7: n = 31; rate of the state itself [per yr]: max |dz_t/dt| 0 m (node 0), |dz_f/dt| 0 m, |db/dt| 0 m
+single_years0.7: D in 4 s, worst residual 4.3e-13; 0 of 93 with Re > 0 (0 > 0.5/yr); largest: -0.006483+0i, -0.02328+0.004529i, -0.02328-0.004529i, -0.02333+0i, -0.02628+0.004105i, -0.02628-0.004105i
+single_years0.7: leading vector: |z_t| 0.0207, |z_f| 0.0178, |b| 3.9 (norms, b scaled to 1 at max); b largest at nodes [23, 24, 25, 26, 27, 28, 29, 30]
+single_years0.7: H at those nodes [5.262 5.262 5.262 5.262 5.262 5.262 5.262 5.262]; b [1077.1 1077.1 1077.1 1077.1 1077.1 1077.1 1077.1 1077.1]

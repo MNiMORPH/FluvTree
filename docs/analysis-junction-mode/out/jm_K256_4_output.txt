@@ -1,0 +1,4 @@
+K256_4: n = 132; rate of the state itself [per yr]: max |dz_t/dt| 21 m (node 59), |dz_f/dt| 0.551 m, |db/dt| 1.64e+03 m
+K256_4: D in 57 s, worst residual 1.4e-14; 55 of 396 with Re > 0 (50 > 0.5/yr); largest: 6.124-14.4i, 6.124+14.4i, 6.086+14.69i, 6.086-14.69i, 6.08+14.42i, 6.08-14.42i
+K256_4: leading vector: |z_t| 0.0104, |z_f| 9.76e-06, |b| 2.45 (norms, b scaled to 1 at max); b largest at nodes [23, 24, 25, 26, 27, 28, 29, 30]
+K256_4: H at those nodes [4.928 4.928 4.927 4.925 4.921 4.912 4.903 4.822]; b [1200.7 1200.8 1201.  1201.6 1202.7 1204.9 1207.6 1227.2]
