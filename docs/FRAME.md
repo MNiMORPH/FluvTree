@@ -60,6 +60,10 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  TEST TIERS OUT (AW: "Do not run on all cores. Make the tests unit test like if possible. You can have
+  longer tests that are rarely run."): agent a475a366638f3c72a, ~/models/FluvTree-test-tiers, branch
+  feature/test-tiers; default tier unit-like, `long` marker tier for rare runs; never above 8 workers;
+  tests and runner only. The faster width root (B) not yet asked.
   AW 2026-12-08 (German, on depressions): levees noted, but floodplain channels nearly always connect the
   river to ground far from it, so water can reach anywhere; one exponential with a position parameter
   can stand for practically everything: a parameterization with little information that still says
