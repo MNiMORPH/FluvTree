@@ -60,13 +60,14 @@ def test_the_guard_catches_a_call(monkeypatch):
 
 def test_evolving_channel_solver_does_not_call_the_equilibrium_relation_in_a_step(monkeypatch):
     """Unit-like form of the next test (in the long tier): one step of a year,
-    which the solver takes in one part (the next test's first step of 10 yr is
-    taken in 6, and its run passes the halving of a part as well)."""
+    which the solver takes in two parts (one solve fails and the part is
+    halved: with the default relief and its floor; in one part on a flat
+    floodplain), so that the halving of a part is passed here as well."""
     closure = GravelClosure(D=0.03)
     solver = EvolvingChannelSolver(_gravel_river(closure, 0.5), closure, Xi=1.0, k_w=1e-2)
     _forbid_equilibrium_relation(closure, monkeypatch)       # after initialization
     solver.evolve(nt=1, dt=YR)
-    assert solver.last_substeps == 1
+    assert solver.last_substeps == 2
 
 
 @pytest.mark.long
