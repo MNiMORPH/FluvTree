@@ -1537,9 +1537,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return h_ref * (self._K ** 2 * h_ref ** (1 / 3.0) / self.g) ** (1 / 3.0)
         return ((Q / b) ** 2 / self.g) ** (1.0 / 3.0)
 
-    def _floor_raw(self, h, Hp, b):
-        """Specific energy with all of its velocity head, and friction slope."""
+    def _floor_raw(self, h, Hp, b, nodes=None):
+        """Specific energy with all of its velocity head, and friction slope.
+        ``nodes``: of those nodes alone (an array of indices; ``Hp`` and ``b``
+        theirs), by the same arithmetic."""
         Q, B = self._Qn, self._Bn
+        if nodes is not None:
+            Q, B = Q[nodes], B[nodes]
         if self.hydraulics_form == "scaled":
             hy = self._hydraulics_scaled(h, Hp, b, Q, B, None, True)
             return h + hy["head"], hy["S"]
@@ -1554,26 +1558,30 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return (h + np.where(dry, 0.0, alpha * (Q / A) ** 2 / (2.0 * self.g)),
                     np.where(dry, 0.0, (Q / Kt) ** 2))
 
-    def _floor_parts(self, h, Hp, b):
+    def _floor_parts(self, h, Hp, b, nodes=None):
         """dE/dh with all of the velocity head, and (psi(r) - 1/2) L s of the
         reach below each node: s = -dS/dh, r = kappa L S / X, taken as
         rho = 1 / r = X / (kappa L S) (no friction slope: rho without bound,
         psi = 1/2), X the depth of the fitted length (``_fit_length``: h, or
-        (1 - Fr_c**2) h_K, zero at Fr_c >= 1)."""
+        (1 - Fr_c**2) h_K, zero at Fr_c >= 1). ``nodes``: of those nodes alone
+        (an array of indices; ``Hp`` and ``b`` theirs), by the same arithmetic."""
+        Q, B, L = self._Qn, self._Bn, self._Ldown
+        if nodes is not None:
+            Q, B, L = Q[nodes], B[nodes], L[nodes]
         d = 1e-5 * h
-        Ea, Sa = self._floor_raw(h + d, Hp, b)
-        Eb, Sb = self._floor_raw(h - d, Hp, b)
+        Ea, Sa = self._floor_raw(h + d, Hp, b, nodes)
+        Eb, Sb = self._floor_raw(h - d, Hp, b, nodes)
         if self._friction_fit is None:         # the mean of two friction slopes: psi = 1/2
             return (Ea - Eb) / (2.0 * d), np.zeros_like(h)
         S2 = Sa + Sb
         X = h                                  # the fitted length's depth (``_fit_length``)
         if self._fit_section():                # (X / h alone, without its derivative)
-            X = h * self._fit_ratio_section(h, Hp, b, self._Qn, self._Bn)
+            X = h * self._fit_ratio_section(h, Hp, b, Q, B)
         elif self._fit_exact():
-            X = h * self._fit_ratio(h, Hp, b, self._Qn, self._Bn)[0]
-        rho = np.where(S2 > 0, 2.0 * X / (self._friction_fit * self._Ldown
+            X = h * self._fit_ratio(h, Hp, b, Q, B)[0]
+        rho = np.where(S2 > 0, 2.0 * X / (self._friction_fit * L
                                          * np.where(S2 > 0, S2, 1.0)), np.inf)
-        return (Ea - Eb) / (2.0 * d), (_fitted_psi(rho)[0] - 0.5) * self._Ldown * (Sb - Sa) / (2.0 * d)
+        return (Ea - Eb) / (2.0 * d), (_fitted_psi(rho)[0] - 0.5) * L * (Sb - Sa) / (2.0 * d)
 
     def _floor_scan(self):
         """The depths, as multiples of the critical depth, on which the floor's
@@ -1830,7 +1838,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         top = t["edges"][rows, k]
         D = np.where(inside, t["D"][rows, k], 0.0)
         under = inside & t["unstable"][rows, k]
-        if within and np.any(under):
+        if within and np.any(under) and self._section_fast:
+            # the quadrature at the nodes where the floor acts alone (the others'
+            # points were discarded): the same arithmetic on each of them
+            at = np.flatnonzero(under)
+            span = top[at] - h[at]
+            kink = t["kink"]
+            kink = (None if kink is None else [kk[at] for kk in kink] if isinstance(kink, list)
+                    else kink[at])
+            g = np.zeros(self._n)
+            g[at] = _gauss_split(lambda pts: self._floor_parts(pts, Hp[at], b[at], at)[1],
+                                 h[at], span, kink)
+            D = D + np.where(under, mu * np.where(under, top - h, 0.0) - (t["E"][rows, k] - E) - g, 0.0)
+        elif within and np.any(under):
             span = np.where(under, top - h, 0.0)
             # the points of a node where the floor does not act are discarded;
             # they are taken at 1 m, where none is undefined (a node with no

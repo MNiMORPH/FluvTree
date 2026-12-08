@@ -16,7 +16,11 @@ What each test reads is what the faster code returns, against the same quantity 
 - the floor's table (its bounds, E and D at each, where n < mu, and the corners of n), whose corners
   are halved until a halving moves no bound: TWO_STEEP of test_fixed_channel_flow.py on 20 5-m nodes
   (both ends of a false control just over the banks) and F_banks_fall on 100-m nodes, plain and
-  scaled.
+  scaled;
+- the floor's drop D and where it acts (``_floor_drop_from_above``), whose quadrature is taken at the
+  nodes where it acts alone, on TWO_STEEP and F_banks_fall (200 10-m nodes; on 100-m nodes its
+  floor does not act) at 41 depths from 0.3 to 2 times the starting depth, with the
+  fitted length "section", "exact" and with no fitted weight (corners as a list, an array, none).
 """
 
 import numpy as np
@@ -114,5 +118,35 @@ def test_the_floors_table_is_the_references(monkeypatch, form, case):
         t = s._floor_table(Hp, s.b, F.FLOOR)
         out[fast] = [t[k] for k in ("edges", "E", "D", "unstable")] + list(t["kink"])
     assert len(out[True]) == len(out[False]) > 5          # (corners: in bank and over the banks)
+    for a, b in zip(out[True], out[False]):
+        assert np.array_equal(a, b)
+
+
+@pytest.mark.parametrize("form", ["plain", "scaled"])
+@pytest.mark.parametrize("case", ["two_steep", "F_banks_fall"])
+@pytest.mark.parametrize("length", ["section", "exact", "none"])
+def test_the_floors_drop_is_the_references(monkeypatch, form, case, length):
+    if case == "two_steep":
+        monkeypatch.setattr(C, "LENGTH", 100.0)
+        s, x = C.solver(F.TWO_STEEP, F.DX_TWO)
+    else:
+        monkeypatch.setattr(C, "LENGTH", 2000.0)            # (200 nodes)
+        s, x = C.solver(C.CASES[case], 10.0)
+    s.hydraulics_form = form
+    s._energy_floor = F.FLOOR
+    s._friction_fit = None if length == "none" else F.FIT
+    if length != "none":
+        s._fit_length = length
+    Hp = np.maximum(s.z_f - s.z_t, 0.0)
+    out, acts = {True: [], False: []}, 0
+    for f in np.linspace(0.3, 2.0, 41):
+        h = f * s.h
+        E = s._floor_raw(h, Hp, s.b)[0]
+        for fast in (True, False):
+            s._section_fast = fast
+            D, under = s._floor_drop_from_above(h, E, Hp, s.b, F.FLOOR)
+            out[fast] += [D, under]
+        acts += int(under.sum())
+    assert acts > 0
     for a, b in zip(out[True], out[False]):
         assert np.array_equal(a, b)
