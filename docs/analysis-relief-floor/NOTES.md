@@ -410,7 +410,7 @@ of the water at the start; a modeling choice for AW, not a bug).
 STATUS: COMPLETE (time-boxed at 30 min; cause narrowed, not pinned; no fix)
 
 ### P9. Ground above the bank top
-STATUS: COMPLETE (phase 1; tiers not run, phase 2)
+STATUS: IN PROGRESS (phase 2: tiers and re-pins)
 Task (2026-12-08, AW via the coordinator): "Ground above bank top makes sense. Keep the channel
 min seed. And keep the floodplain elevation variability." The floodplain's ground is spread
 evenly from the bank top to bank top + 2 s (s = floodplain_relief, 0.1 m by default), so water
@@ -541,5 +541,11 @@ s 0.1, 20 steps of 0.1 yr: in - out -1.795861e+04 m3; dM -1.795861e+04 (dM - bud
 9. (d) The name: "even" is replaced, not added to (the default, and the centered form is
    what stalled). The centered form is gone from the code; this note and P8 record it.
 
-STATUS: COMPLETE (phase 1). Open: the test tiers (re-pins expected, phase 2); the bookkeeping
-decision of item 7; K = 256 on case E at s = 0.1.
+Phase 1 done. Open then: the test tiers (phase 2); the bookkeeping decision of item 7; K = 256 on
+case E at s = 0.1.
+
+Phase 2 (2026-12-08, authorized by AW via the coordinator).
+10. Bookkeeping, decided (AW, via the coordinator): "leave it as it is. The relief is not counted
+    as sediment, and the model conserves its own count." The ground-volume drift of item 7 (7.687 m3
+    on the Beaver-scale reach over 2 yr, about 0.05 % of the outflow) is a KNOWN ISSUE, recorded in
+    CHANGELOG [Unreleased]. The accounting is not changed.
