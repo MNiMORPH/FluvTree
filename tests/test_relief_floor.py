@@ -1,22 +1,27 @@
 """
-The relief floor (``_relief_floor``, a private trial, off; AW, 2026-12-08;
-docs/analysis-relief-floor/NOTES.md): no cell is without a channel; the bank
-height is held at H >= s, the floodplain's relief, by the floodplain's row
-min(H - s, F) inside the solve, and the width at b >= b_r (20 s by default) by a
-smooth max in ``_width``.
+The relief floor, on by default (``relief_floor=True`` with the default
+``floodplain_relief`` s = 0.1 m; AW, 2026-12-08; docs/analysis-relief-floor/NOTES.md):
+no cell is without a channel; the bank height is held at H >= s by the
+floodplain's row min(H - s, F) inside the solve, and the width at b >= b_r
+(20 s by default) by a smooth max in ``_width``.
 
 What each test reads is where the mechanism acts:
-- the switch on with no relief: the state after two steps, bit for bit that of
-  the switch off (the floor acts only with s > 0);
+- floodplain_relief = 0: the state after two steps, bit for bit that of the code
+  before the floor (a sha256 recorded at fbf857b; the head's channel fills and is
+  erased, as on a flat floodplain);
 - a gravel channel that fills at its head (doubled supply): its bank height,
-  which today goes to zero and the channel is erased, stays at s;
-- the cells of case E's 3-cell variant, put at the floor (b = b_r = 1 m) and
-  narrowing there: their width, which the width law alone takes below b_r;
+  which on a flat floodplain goes to zero and the channel is erased, stays at s;
+- case E's 3-cell variant (twin tributaries, one stripped of its channel over its
+  last three cells): the stripped cells start at the floor (b = b_r) and narrow
+  there; their width, which the width law alone takes below b_r;
+- the same cells: they grow from the floor within the first part, with no
+  channel formed (births) and none erased;
 - the floodplain's row of a cell on, near and away from the floor: the
   Jacobian's entries against one-sided differences;
-- b_r at 0.99 of a valley: refused, not capped (AW, 2026-12-08).
+- what the floor is not written for, at construction: a ValueError that names
+  floodplain_relief=0.
 """
-import functools
+import hashlib
 import os
 import sys
 import warnings
@@ -32,79 +37,72 @@ from fluvtree.solvers.evolving_channel import EvolvingChannelSolver  # noqa: E40
 from test_evolving_channel import GRAVEL, YR, S0, Q, QS_EQ    # noqa: E402
 import test_dynamic_confluence as TD                         # noqa: E402
 
-S_R = 0.05
+S_R = 0.1                       # the default relief [m]
 
 
-def _filling_gravel(relief, floor):
-    """Six cells of gravel, the supply doubled, no exchange; the head's channel
-    0.07 m deep, which fills within the first step of 0.1 yr."""
-    x = np.linspace(0.0, 100e3, 6)
+def _gravel_net(n=6, valley=500.0):
+    x = np.linspace(0.0, 100e3, n)
     x_bl = x[-1] + (x[1] - x[0])
-    net = build_network([[]], [[]], x=[x], z=[S0 * (x_bl - x)], Q=[np.full(x.size, Q)],
-                        B=[np.full(x.size, 500.0)], x_bl=x_bl, z_bl=0.0,
-                        water_surface_bl="normal", Q_s_0=2.0 * QS_EQ)
+    return build_network([[]], [[]], x=[x], z=[S0 * (x_bl - x)], Q=[np.full(x.size, Q)],
+                         B=[np.full(x.size, valley)], x_bl=x_bl, z_bl=0.0,
+                         water_surface_bl="normal", Q_s_0=2.0 * QS_EQ)
+
+
+def _filling_gravel(depth, **kw):
+    """Six cells of gravel, the supply doubled, no exchange; the head's channel
+    ``depth`` deep, which fills within the first step of 0.1 yr."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s = EvolvingChannelSolver(net, GRAVEL, Xi=0.0, k_w=0.1, floodplain_relief=relief)
-    s._relief_floor = floor
+        s = EvolvingChannelSolver(_gravel_net(), GRAVEL, Xi=0.0, k_w=0.1, **kw)
     zt = s.z_t.copy()
-    zt[0] = s.z_f[0] - 0.07
+    zt[0] = s.z_f[0] - depth
     s.z_t = zt
     return s
 
 
-def _twin_three(floor=True):
-    """Case E's 3-cell variant with relief S_R, the floor on."""
+def _twin_three():
+    """Case E's 3-cell variant with the default relief and floor."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        TD_solver = TD.EvolvingChannelSolver
-        TD.EvolvingChannelSolver = functools.partial(EvolvingChannelSolver,
-                                                     floodplain_relief=S_R)
-        try:
-            s = TD._twin_tributaries_one_without_a_channel(3)
-        finally:
-            TD.EvolvingChannelSolver = TD_solver
-    s._relief_floor = floor
-    return s
+        return TD._twin_tributaries_one_without_a_channel(3, floodplain_relief=S_R)
 
 
-def test_the_floor_with_no_relief_is_todays_code_to_the_bit():
-    """Switch on, s = 0: the state after two steps of 0.1 yr is bitwise that of
-    the switch off (here the head's channel fills and is erased in both)."""
-    states = []
-    for floor in (False, True):
-        s = _filling_gravel(0.0, floor)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            s.evolve(2, 0.1 * YR)
-        states.append(b"".join(np.ascontiguousarray(a).tobytes() for a in
-                               (s.z_t, s.z_f, s.b, s.h, np.asarray(s._closed, bool))))
-        erased = s.last_erased + int(np.asarray(s._closed, bool)[0])
-    assert erased >= 1
-    assert states[0] == states[1]
+def test_a_flat_floodplain_is_the_code_before_the_floor_to_the_bit():
+    """floodplain_relief = 0, the floor left at its default: the state after two
+    steps of 0.1 yr hashes as at fbf857b, before the defaults changed (the
+    head's channel, 0.07 m deep, fills and is erased)."""
+    s = _filling_gravel(0.07, floodplain_relief=0.0)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s.evolve(2, 0.1 * YR)
+    blob = b"".join(np.ascontiguousarray(a).tobytes() for a in
+                    (s.z_t, s.z_f, s.b, s.h, np.asarray(s._closed, bool)))
+    assert bool(np.asarray(s._closed, bool)[0])
+    assert hashlib.sha256(blob).hexdigest() == (
+        "23829e5cf9b4387d2798b6f005b6a825cd59416b3b1585174419904415ce5ecc")
 
 
 def test_a_filling_channel_keeps_its_banks_at_the_relief():
-    """s = 0.05 m: the head's banks, 0.07 m high, come down to s and stay there
-    through three steps (within the floor's band, 1 % of s); no cell is without
-    a channel and none is erased. Without the floor the same run erases the
-    head's channel (bank height zero)."""
-    s = _filling_gravel(S_R, True)
+    """The defaults: the head's banks, 0.15 m high, come down towards s in a
+    step of 0.1 yr (0.109 m), and to s in the next (within the floor's band,
+    1 % of s), never below it; no cell is without a channel and none is
+    erased."""
+    s = _filling_gravel(0.15)
     eps = s._relief_floor_band * S_R
     heads = []
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        for _ in range(3):
+        for _ in range(2):
             s.evolve(1, 0.1 * YR)
             assert s.last_erased == 0 and not np.asarray(s._closed, bool).any()
             heads.append(float(s.z_f[0] - s.z_t[0]))
     assert min(heads) >= S_R * (1.0 - 1e-9)
-    assert max(heads[1:]) <= S_R + eps
+    assert heads[-1] <= S_R + eps
 
 
 def test_a_channel_at_the_floor_does_not_narrow_below_its_width():
     """Case E's three stripped cells start at the floor (H = s, b = b_r = 20 s =
-    1 m) and narrow there (narrowing beats widening on banks below threshold;
+    2 m) and narrow there (narrowing beats widening on banks below threshold;
     docs/analysis-newton-failures/seed_out): after a step of 0.001 yr the
     two upper cells are held at b_r to the band's rounding (b_r <= b <= 1.01 b_r)
     while they deepen."""
@@ -118,6 +116,22 @@ def test_a_channel_at_the_floor_does_not_narrow_below_its_width():
     assert np.all(s.b[j] >= b_r)
     assert np.all(s.b[j[:2]] <= 1.01 * b_r)
     assert np.all((s.z_f - s.z_t)[j] > S_R)
+
+
+def test_stripped_cells_grow_from_the_floor_with_no_channel_formed():
+    """Case E's three stripped cells, marked as having no channel: in a step of
+    0.02 yr they are put at the floor and grow from it (bank height above 2 s),
+    and no channel is formed or erased: the floor takes the place of the
+    births (which on a flat floodplain come 10 to 35 yr late with 5-yr steps)."""
+    s = _twin_three()
+    j = np.arange(2 * TD.NT - 3, 2 * TD.NT)
+    assert np.asarray(s._closed, bool)[j].all()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s.evolve(1, 0.02 * 3.15576e7)
+    assert s.last_births == 0 and s.last_erased == 0
+    assert not np.asarray(s._closed, bool).any()
+    assert np.all((s.z_f - s.z_t)[j] > 2.0 * S_R)
 
 
 @pytest.mark.parametrize("target", [-3.0, 0.3, 3.0])
@@ -167,10 +181,27 @@ def test_the_floodplain_row_at_the_floor_matches_differences(target):
             assert abs(J[n + j, c] - fd[n + j]) < 1e-5 * scale, (c, J[n + j, c], fd[n + j])
 
 
-def test_a_floor_width_that_reaches_the_valley_is_refused():
-    """b_r at 0.99 of a valley: a ValueError naming the node, not a cap
-    (AW, 2026-12-08: the treatment of very narrow valleys is his)."""
-    s = _filling_gravel(S_R, True)
-    s._relief_floor_width = 0.99 * 500.0
-    with pytest.raises(ValueError, match="reaches 0.99 of the valley at node 0"):
-        s._floor_width()
+def test_a_valley_too_narrow_for_the_floors_width_is_refused():
+    """b_r = 20 s = 2 m in a valley 2 m wide: a ValueError at construction that
+    names the node and floodplain_relief=0, not a cap (AW, 2026-12-08: the
+    treatment of very narrow valleys is his)."""
+    with pytest.raises(ValueError, match=r"reaches 0.99 of the valley at node 0.*floodplain_relief=0"):
+        EvolvingChannelSolver(_gravel_net(valley=2.0), GRAVEL, Xi=0.0, k_w=0.1)
+
+
+def test_what_the_floor_is_not_written_for_is_refused_by_name():
+    """A held width and the channel blend, with the defaults: a ValueError at
+    construction naming floodplain_relief=0; and a held width given a relief
+    after construction (a private attribute): the same at its first step."""
+    net = _gravel_net()
+    net.set_segment_field(0, "b_engineered", np.full(6, 20.0))
+    with pytest.raises(ValueError, match=r'width="fixed".*floodplain_relief=0'):
+        EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed")
+    with pytest.raises(ValueError, match=r"channel_blend.*floodplain_relief=0"):
+        EvolvingChannelSolver(_gravel_net(), GRAVEL, Xi=0.1, k_w=0.1, channel_blend=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = EvolvingChannelSolver(net, GRAVEL, Xi=0.1, width="fixed", floodplain_relief=0.0)
+    s._floodplain_relief = S_R
+    with pytest.raises(ValueError, match=r'width="fixed".*floodplain_relief=0'):
+        s.evolve(1, 0.1 * YR)
