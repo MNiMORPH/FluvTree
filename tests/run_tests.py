@@ -15,6 +15,10 @@ Run the tests, or a named subset of them, in parallel.
 ``--width dynamic`` those that run a held width alone; tests that build no
 evolving channel run under either (tests/conftest.py, tests/width_modes.json).
 
+Each worker runs one thread of linear algebra (OPENBLAS_NUM_THREADS and its
+siblings set to 1 unless already set), so ``-j`` is the number of cores the
+run takes.
+
 It needs pytest alone. Files run whole, one to a worker, except those named
 in SLOW, whose tests are run one to a worker so that the longest of them, and
 not their sum, sets the time of the whole run. The exit status is 0 only if
@@ -113,6 +117,11 @@ SUBSETS = {
 
 def _env():
     env = dict(os.environ)
+    # one thread of linear algebra per worker, so that -j sets the number of
+    # cores the run takes (OpenBLAS would otherwise start a thread per core in
+    # every worker); a value already set in the environment is kept
+    for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        env.setdefault(name, "1")
     env["PYTHONPATH"] = os.pathsep.join(
         [os.path.join(ROOT, "src")] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
     return env
