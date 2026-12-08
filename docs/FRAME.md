@@ -121,6 +121,13 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      than a route to braiding, his impression); recorded in docs/NOTES-for-publication.md. For FluvTree:
      "integrate across these fluctuations and focus on the larger response to external forcing without
      internal oscillations" (to design in the dynamic-channel phase).
+     AW's CHOICE (2026-12-08): keep the time-step filter and state it: "the time steps should be noted to
+     need to be long enough to dampen oscillations. Shorter time steps could result in a warning. Or:
+     could be a decision that the user wants to investigate these oscillations themselves." So: a
+     minimum part length tied to the oscillation's time scale, a warning below it, and a user switch to
+     resolve the oscillations on purpose. v0.1.0: document it (README, CHANGELOG known issues). Build
+     the warning and switch in the dynamic-channel phase (needs a cheap estimate of the critical part,
+     2 Re lambda / |lambda|^2, 0.050 yr in case E).
      DEFAULT RELIEF (AW, 2026-12-08): "Let's default to 0.1 m floodplain elevation variability." For the
      even shape s is the half-amplitude (ground over bank top +- s); s = 0.1 m -> floor 0.1 m, width
      floor 2 m. Changing the default re-pins tests and goldens: do it in the relief floor's precision
