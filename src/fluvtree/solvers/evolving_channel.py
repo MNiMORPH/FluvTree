@@ -4178,10 +4178,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             raise ValueError('depth_weight must be None or "modal"')
         if self.exchange_cost not in (None, "dissipative"):
             raise ValueError('exchange_cost must be None or "dissipative"')
-        if self.exchange_cost is not None and self._floodplain_relief > 0:
-            raise ValueError('the exchange cost (exchange_cost) is not written for a floodplain '
-                             'with relief: its route takes the floodplain flat '
-                             '(docs/analysis-exchange-cost/NOTES.md)')
+        if not 0.0 <= self._depression_position <= 1.0:
+            raise ValueError('_depression_position must lie in [0, 1]')
         if self._energy_floor is not None:
             if self._friction_fit is None and self._friction_weight != 0.5:
                 raise ValueError('the floor per part (flow_parts="two") is written for the '
@@ -4248,8 +4246,22 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # the parts' loss of energy flux over a reach is |dQ| |H_c - H_f| + L P >= 0.
     # The reaches that end on a level (the outlet's, the level junction's last)
     # have no term: their lower end is not a state.
+    # With relief (``floodplain_relief``; docs/analysis-exchange-relief/NOTES.md;
+    # AW, 2026-12-08: the floodplain floods first in its depressions, deeper
+    # water over a smaller area, not a thin film): the floodplain's route
+    # is that of its WETTED bands, of width W F (F the wetted share, ``_bands``)
+    # at their own mean depth d, and the crossing water's route reaches over
+    # a length l of each half-width, l = W F / 2 + p (W - W F) / 2, the wetted
+    # bands spread evenly along it (share F_r = W F / (2 l) of each lateral
+    # line, so the lateral velocity at the bank is v_0 = |dQ| / (2 L F_r d)):
+    # p = ``_depression_position``, 0 the wetted bands beside the channel
+    # (l = W F / 2, F_r = 1), 1 scattered over the whole half-width (l = W /
+    # 2, F_r = F). Bed friction acts over the wetted area alone: P_f =
+    # K_fp**-2 d**(-1/3) W F [(u_f**2 + v_0**2 / 3)**(3/2) - |u_f|**3]. Without
+    # relief (F = 1, d = y) it is the route as before, whatever p.
     exchange_cost = None
     _exchange_terms = ("head", "route")       # the terms charged (a check)
+    _depression_position = 0.0
 
     def _exchange_two(self, h, sig, Hp, b, Q, B, p, i, dn, w, L):
         """The lateral exchange's heads (``exchange_cost``) of the reaches
@@ -4276,6 +4288,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         duf_s = np.where(wet, rg, 0.0)
         y = G["y"]
         dy = (y > 0).astype(float)
+        rel = self._floodplain_relief > 0
+        if rel:      # the wetted bands (``_bands``): their share F and mean depth d
+            _, F, _, _, dw, ddw, dF = self._bands(h - Hp)
+            dy = F
         zero = np.zeros(np.size(h))
         one = np.ones(np.size(h))
 
@@ -4310,11 +4326,26 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 Wb, bb = 0.5 * (W[i] + W[dn]), 0.5 * (b[i] + b[dn])
                 q2 = dQ * dQ / (4.0 * L * L)               # (|dQ| / (2 L))**2, each side's
                 P = _Fwd(np.zeros(i.size), np.zeros((4, i.size)))
-                for d, K, wd, u in ((yb, self._Kfp, Wb, ubf), (hb, self._K, bb, ubc)):
+                fr2 = None
+                if rel:      # the wetted bands' width, depth and share of the route
+                    F_u, F_d = ends(F, dF, zero)
+                    d_u, d_d = ends(dw, ddw, zero)
+                    Wfb = 0.5 * (W[i] * F_u + W[dn] * F_d)
+                    yb = 0.5 * (d_u + d_d)
+                    kf_ = Wfb.v > 0
+                    fb = Wfb.where(kf_, 1.0) / Wb
+                    pos = self._depression_position
+                    fr = fb / (fb + pos * (1.0 - fb))
+                    fr2 = (fr * fr).where(kf_, 1.0)
+                    Wb = Wfb
+                for d, K, wd, u, fpl in ((yb, self._Kfp, Wb, ubf, True),
+                                         (hb, self._K, bb, ubc, False)):
                     k = d.v > 0
                     ds = d.where(k, 1.0)
                     s = u * u
                     v2 = q2 / (ds * ds)
+                    if fr2 is not None and fpl:        # the route's wetted share
+                        v2 = v2 / fr2
                     part = (ds.power(-1.0 / 3.0) * (wd / K ** 2)
                             * ((s + v2 / 3.0).power(1.5) - s.power(1.5)))
                     P = P + part.where(k)

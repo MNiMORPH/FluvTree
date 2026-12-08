@@ -241,7 +241,8 @@ def test_options_it_is_not_written_for_are_refused():
     with pytest.raises(ValueError):
         s.solve_flow(stability_floor=None, friction_fit=None, store=False)
     s.exchange_cost = "dissipative"
-    s._floodplain_relief = 0.2
+    s._floodplain_relief = 0.2            # relief is written for (test_exchange_relief.py);
+    s._depression_position = 1.5          # a position off [0, 1] is not
     with pytest.raises(ValueError):
         s.solve_flow(stability_floor=None, friction_fit=None, store=False)
     net, s = T._beaver_y("two")
