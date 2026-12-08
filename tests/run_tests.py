@@ -33,9 +33,9 @@ siblings set to 1 unless already set), so ``-j`` is the number of cores the
 run takes.
 
 It needs pytest alone. In the default tier, files run whole, one to a worker,
-except those named in SPLIT, whose tests are run one to a worker so that the
-longest of them, and not their sum, sets the time of the whole run; every test
-of the long tier is a job of its own, started first. ``--times FILE`` writes
+except those named in SPLIT, whose tests are shared among a few jobs so that
+no one file sets the time of the whole run; every test of the long tier is a
+job of its own, started first. ``--times FILE`` writes
 each job's time. The exit status is 0 only if every test passed; the output of
 a job that failed is printed.
 
@@ -53,12 +53,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-# files whose default tier is run a test to a worker: as files, each took the
-# longest of all the jobs of a run (over 20 s on a quiet machine, 2026-12-08)
-SPLIT = ("test_fixed_channel_flow.py", "test_scaled_hydraulics.py", "test_floor_per_part.py",
-         "test_discharge_each_step.py", "test_floodplain_relief.py", "test_mixed_regime_flow.py",
-         "test_gravel_width_modes.py", "test_depth_weight.py", "test_dynamic_against_base.py",
-         "test_evolving_channel.py", "test_dynamic_confluence.py", "test_dynamic_runs.py")
+# files whose default tier is run in this many jobs, a share of their tests to
+# each: as whole files they set the time of the run (55 s and 41 s of a
+# default tier of 66 s, quiet machine, 8 workers, 2026-12-08). Every other
+# file is one job: a job per test costs a start of Python and pytest each,
+# which doubled the sum of the jobs' times when the long files were split so
+SPLIT = {"test_fixed_channel_flow.py": 4, "test_floor_per_part.py": 3}
 
 
 def _all_files():
@@ -157,12 +157,14 @@ def _tests_of(paths, tier):
 
 
 def _run(job):
-    """``job``: (what pytest is given, the tier)."""
+    """``job``: (what pytest is given: a list of files or test ids, the tier)."""
     t0 = time.time()
     what, tier = job
-    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tier", tier, what] + WIDTH, cwd=ROOT,
+    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tier", tier] + what + WIDTH, cwd=ROOT,
                        env=_env(), capture_output=True, text=True)
-    return what, p.returncode, time.time() - t0, p.stdout + p.stderr
+    name = what[0] if len(what) == 1 else "%s (%d tests from %s)" % (
+        what[0].split("::")[0], len(what), what[0].split("::")[1][:40])
+    return name, p.returncode, time.time() - t0, p.stdout + p.stderr
 
 
 def _count(text, word):
@@ -213,11 +215,15 @@ def main():
     rel = [os.path.relpath(f, ROOT) for f in chosen]
     jobs = []
     if tier in ("long", "all"):              # first, so that the longest start first
-        jobs += [(test, "long") for test in _tests_of(rel, "long")]
+        jobs += [([test], "long") for test in _tests_of(rel, "long")]
     if tier in ("default", "all"):
         split = [f for f in rel if os.path.basename(f) in SPLIT]
-        jobs += [(test, "default") for test in (_tests_of(split, "default") if split else [])]
-        jobs += [(f, "default") for f in rel if f not in split]
+        tests = _tests_of(split, "default") if split else []
+        for f in split:
+            mine = [i for i in tests if i.split("::")[0] == f]
+            k = SPLIT[os.path.basename(f)]
+            jobs += [(mine[c::k], "default") for c in range(k) if mine[c::k]]
+        jobs += [([f], "default") for f in rel if f not in split]
     t0 = time.time()
     passed = failed = other = 0
     bad, slowest = [], []
