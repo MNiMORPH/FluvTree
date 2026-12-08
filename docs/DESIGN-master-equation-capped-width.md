@@ -9,6 +9,10 @@ the general master-equation refactor below is still a proposal.
   (`SandClosure.sediment_discharge_fixed_width`; `k_w = 0.05 n^-0.3 / (g^0.5 R^2 D)`).
 - `"capped"`: the channel self-forms until its width reaches the valley walls, then is wall-bound
   (`TransportClosure.sediment_discharge_capped`, width `min(b_thr, B)`), so the regime follows discharge and slope.
+  Since 2026-12-08 this is the one rule of both solvers, `TransportClosure.width_and_flux_in_valley` (AW: the valley
+  width is "the widest the channel can be"); it had taken the larger of the two fluxes, which differs from the width
+  rule only where the fixed-width flux rises with width (with the hydraulic radius, in valleys much narrower than the
+  self-formed channel; docs/analysis-diffusion-decisions/NOTES.md).
 
 It departs from the per-node-`p` stencil plan below: the width modes use a **conservative face-flux assembly**
 (each face evaluates the flux law from its own `Q`, `S` and valley width; Picard relinearizes `Q_s / (S dx)`), which

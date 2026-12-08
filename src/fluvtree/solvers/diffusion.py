@@ -65,6 +65,11 @@ from fluvtree.valley import RectangularValley
 MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
 
 
+class NonFiniteBedError(FloatingPointError):
+    """A step of :meth:`DiffusionSolver.evolve` left the bed not finite (NaN or
+    infinite). The step is not written to the network."""
+
+
 class DiffusionSolver(LongProfileSolver):
     """
     Implicit power-law nonlinear-diffusion solver on a :class:`RiverNetwork`: the
@@ -817,6 +822,32 @@ class DiffusionSolver(LongProfileSolver):
                 return Z, True, change
         return Z, False, change
 
+    def _non_finite_message(self, Z, method, dt):
+        """What the error says when a step leaves the bed not finite: where, and,
+        in a width mode, how many faces carried no sediment downhill at the start of
+        the step (a transport law with a threshold of motion gives none below it)."""
+        bad = np.nonzero(~np.isfinite(np.concatenate(Z)))[0]
+        si = int(np.searchsorted(self._starts, bad[0], side="right") - 1)
+        msg = ("DiffusionSolver: the %s solve of a step of %g s left the bed not finite "
+               "at %d of %d nodes (first: segment %r, node %d); the step is not written to "
+               "the network." % (method, dt, bad.size, self._n, self._segs[si],
+                                 int(bad[0] - self._starts[si])))
+        if self.width_mode is not None:
+            z0 = np.concatenate(self._pull_z())
+            S, Bv = self._face_slope_width(z0)
+            live = (self._fu >= 0) & (S > 0)
+            with np.errstate(all="ignore"):
+                F = self._face_flux_law(self._fQ[live], S[live], Bv[live])
+            idle = int(np.sum(F == 0))
+            if idle:
+                msg += (" At the start of the step %d of %d downhill faces carried no "
+                        "sediment (below the threshold of motion of %s in "
+                        "width_mode=%r?); the slope derivative of the Newton retake is "
+                        "0/0 there."
+                        % (idle, int(live.sum()), type(self.closure).__name__,
+                           self.width_mode))
+        return msg
+
     @property
     def step_weights(self):
         """Per-node time weights ``(a, b, c)`` of the last step taken (read-only).
@@ -1042,6 +1073,8 @@ class DiffusionSolver(LongProfileSolver):
                     "%s did not converge to tol=%g in %d iterations "
                     "(last change %g m); result may be under-converged."
                     % (method, tol, max_iter, change), RuntimeWarning)
+            if not all(np.all(np.isfinite(zi)) for zi in Z):
+                raise NonFiniteBedError(self._non_finite_message(Z, method, dt))
             # Per-node time weights of this step (read through ``step_weights``; a
             # budget with BDF2 closes as sum (a V^{n+1} - b V^n + c V^{n-1}) = dt F,
             # not V^{n+1} - V^n = dt F).

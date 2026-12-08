@@ -6,8 +6,10 @@ river cannot be wider than its valley whatever its bed is made of, so this carri
 no transport or erosion physics. A closure *proposes* the width it would form on its
 own; this module *selects* the channel width ``b`` from that proposal, the valley
 width ``B``, and any width imposed from outside, and says where the flow is
-wall-bound. The closure is then asked for its rate at that ``b``. A closure never
-reads ``B`` and never limits a width.
+wall-bound. The closure is then asked for its rate at that ``b``. The closures'
+transport laws never read ``B`` and never limit a width; the one place where the
+width selected here meets the flux of its regime is
+``TransportClosure.width_and_flux_in_valley``, which both long-profile solvers use.
 
 Selection, in order:
 

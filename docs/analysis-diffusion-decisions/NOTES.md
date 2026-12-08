@@ -1,4 +1,4 @@
-STATUS: COMPLETE (items 2, 3, 4 built; item 1 stopped as a question; item 4 found one failure, kept as a strict xfail)
+STATUS: COMPLETE (round 2: fold built, NaN raises, scaled-depth reference regenerated under option A; suite 1041 passed)
 
 # Diffusion-side decisions: notes
 
@@ -173,3 +173,70 @@ Result: 2 passed, 1 xfailed (13 s alone). Bites (mutation, run, restored, `cmp`)
 pyflakes on the touched files: only the pre-existing unused `p` in `_assemble`.
 Commits: 022bd10 (item 1 notes), 2bf35e0 + c9008dc (item 2 and its CHANGELOG), d1e341d (item 3), 436efd2 + 4cc0f30
 (item 4 and the runner subset). Not pushed.
+
+## Round 2 (main session, after merge of feature/dynamic-width at 388dba3)
+
+AW's decision, relayed: the WIDTH rule, b = min(b_thr, B), "the widest the channel can be", and the flux of the
+regime that width puts the channel in.
+
+### Item 1, the fold: built
+
+`TransportClosure.width_and_flux_in_valley(Q, S, B, intermittency, imposed=None, valley_confined=True)` returns
+(b, wall_bound, Q_s): b from `fluvtree.width.select_channel_width` (self-formed width at |S|, limited to B, or an
+imposed width), Q_s = `sediment_discharge` (the self-formed law) where the channel keeps its own width, else
+`sediment_discharge_fixed_width` at b. `sediment_discharge_capped` and `effective_channel_width` (the DiffusionSolver
+width modes) are its flux and its width; `FiniteVolumeSolver._width_and_flux` calls it (its unconfined branch with no
+imposed width is unchanged). The self-formed regime uses the self-formed law, not the fixed-width law at b_thr, so
+that the diffusion side (the Mississippi runs) stays bit-identical; the finite-volume side takes the rounding.
+
+Hashes (`fold_hash.py`, 36 runs; before `fold_hash_388dba3.txt`, after the fold): unchanged except
+    diff narrow sand R_h capped   951c6a24e5192d87 -> 09f720022331abb8, max|dz| 1.416e+00 m (the intended change)
+    FV narrow sand                b21c683dda901555 -> 956d10bae0f2a7cb, max|dz| 5.329e-15 m
+    FV narrow sand R_h            afa83d83e23daaf9 -> 88b6dfc0b5a2458d, max|dz| 3.553e-15 m
+    FV narrow gravel              4fbbd01cdf43f9a1 -> f5a77f00629100ca, max|dz| 5.684e-14 m
+    FV imposed width              90fd14ecb4cadb8d -> 3f1fc5b34a9cc064, max|dz| 3.553e-15 m
+The 12 width-mode (Mississippi) hashes of width_hash.py are identical (ddca039d90f54612 ... 000478cde1f3a162), and so
+are the same 12 with hydraulic_radius True (wide valley: no face where the rules differ), the narrow-valley diffusion
+runs without R_h (sand valley/capped, gravel valley/capped), FV SandBed default and FV backwater.
+With hydraulic_radius True, the one case that moves is "diff narrow sand R_h capped" (valley 3 b_thr narrowing to 1 %).
+The FV round-off: self-formed faces now evaluate k_Qs I Q S^p, not the fixed-width law at b_thr (2e-15 relative per
+face, `compare_rules.py`).
+
+`solver_faces.py` after the fold: both solvers' face fluxes equal (max rel diff 0.000e+00) for sand, sand R_h,
+gravel, gravel R_h (before: 1.7e-15, 8.4e-01, 3.1e-15, 3.6e+01).
+
+Test `tests/test_one_wall_cap.py`: both solvers' face fluxes `np.array_equal` on one bed with both regimes (4
+closures), and the R_h narrow valley (Q 10, S 2e-4, B 0.63 b_thr) held at the walls (capped flux == fixed-width flux
+at B, which is smaller than the self-formed one; width == B). Bite, the fold stashed: 5 failed (all); with it: 5
+passed. Related files (closures, width modes, network width modes, finite volume, width, hanging junction, backwater):
+99 passed. Docs reframed: finite_volume module and `_width_and_flux` docstrings, width.py, the design note, CHANGELOG.
+
+### Item 4 follow-up: the gravel NaN now raises
+
+`DiffusionSolver.evolve` raises `NonFiniteBedError` (a FloatingPointError) when a step leaves any node not finite, before
+writing the step to the network. Message on the gravel case: "the Newton solve of a step of 1.57788e+10 s left the bed
+not finite at 41 of 41 nodes (first: segment 0, node 0); the step is not written to the network. At the start of the
+step 12 of 41 downhill faces carried no sediment (below the threshold of motion of GravelClosure in
+width_mode='valley'?); the slope derivative of the Newton retake is 0/0 there."
+The strict xfail is now `test_valley_gravel_below_the_threshold_of_motion_raises_and_keeps_the_bed` (the error, and
+the network's bed unchanged). Bite, the raise replaced by `pass`: "DID NOT RAISE", 1 failed; restored (`cmp`): 3 passed.
+`step_hash.py`: identical to 369fc2b. Physical fixes stay proposals (above: no tangent on a zero-flux face; and the
+Picard swing below threshold is not addressed).
+
+### Round 2 full suite: one bit-reference test fails at round-off (question)
+
+`python tests/run_tests.py` at b290127: "all: 1040 passed, 1 failed, 0 skipped or expected to fail, in 615 s".
+Failed: `tests/test_scaled_depth.py::test_results_at_ordinary_discharge_are_those_of_the_iteration_in_h`, which
+compares the EvolvingChannelSolver (a FiniteVolumeSolver) to the bit against hex values from 2726f1f. It passes at
+388dba3 (checked on an archive) and fails after the fold: z_t at index 0 199.21923821421998 against ...993.
+Measured over its 6 nodes: z_t max abs 2.558e-13 m (rel 3.6e-15), z_f 2.558e-13 m, b 1.705e-12 m (rel 2.3e-14),
+h 1.188e-14 m. Cause: the head supply at S0 (`_head_supply` -> `_width_and_flux`) of a self-formed head is now the
+self-formed law k_Qs I Q S^p, not the fixed-width law at b_thr; equal algebraically, 2e-15 apart.
+Not changed by me (another area's frozen reference). Options: (A) regenerate that test's hex reference with the fold
+(its "equal to 2726f1f" provenance then reads "equal to 2726f1f up to the fold's rounding"); (B) take the self-formed
+regime's flux as the fixed-width law at b_thr in the one rule: the finite-volume and evolving-channel results stay
+bit-identical, and the Mississippi (diffusion) width-mode hashes move at rounding instead.
+
+Decision (main session): option A. The test's reference was regenerated in 4364d52 (reason and size in its message).
+Full suite at 4364d52: "all: 1041 passed, 0 failed, 0 skipped or expected to fail, in 377 s (79 files, 196 jobs,
+8 workers)".
