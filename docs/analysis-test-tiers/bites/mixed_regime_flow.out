@@ -1,0 +1,10 @@
+==============================================================================
+broken: the fitted weight's derivative left out of the Jacobian
+   test: tests/test_mixed_regime_flow.py::test_jacobian_with_the_fitted_weight_on_26_nodes
+   as it stands:  exit 0  (1 passed in 1.95s)
+   broken:        exit 1  (1 failed in 1.03s
+      why: assert np.float64(0.014269362746520797) < 2e-05)
+   BITES
+   restored:      exit 0  (1 passed in 1.93s)
+==============================================================================
+ALL BITE
