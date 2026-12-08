@@ -1,0 +1,14 @@
+Diagnostic (e): cell size. The lone reach's bankfull backwater fill (diag_d_fill.py: 3 km, Beaver
+Creek's discharge and slope, water level at base level 0.3 m over the outlet's normal surface),
+0.2 yr in 200 steps (step-converged; the alternation there is not the long step's), cells of 50,
+100 and 200 m. Printed: the change of the channel bed over the lower 800 m, at the nodes there, and
+its odd-even amplitude over those nodes; and the depth over the banks.
+Run: python diag_e_cells.py [none|fit]
+
+friction_fit 3.3333333333333335
+dx   50: dz_t lower 800 m [-0.0258  0.0324  0.2165  0.3044  0.309   0.0137  0.0203  0.0082  0.1764  0.3046  0.3356  0.3753  0.3646  0.379   0.3897  0.0062]  oe +0.0104
+          y [-0.0005  0.0108  0.0393  0.0462  0.0453  0.0078  0.0072  0.0048  0.0353  0.0461  0.0485  0.0496  0.0496  0.0507  0.07    0.1819]
+dx  100: dz_t lower 800 m [ 0.281   0.1374 -0.0343  0.3909  0.2221 -0.126   0.294   0.3693]  oe +0.0283
+          y [ 0.0451  0.0264 -0.0102  0.0507  0.0324 -0.0513  0.0449  0.0863]
+dx  200: dz_t lower 800 m [0.1068 0.2498 0.0894 0.39  ]  oe +0.0759
+          y [0.0257 0.0419 0.0224 0.0616]
