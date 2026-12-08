@@ -1,0 +1,603 @@
+
+With the lateral exchange's cost (rows "new", `exchange_cost = "dissipative"`, terms as set by TERMS)
+and without it (rows "old", as at 493d785), does any root with phi > 1, Q_c < 0 or a water surface below
+the level it drains to remain? The harness of docs/analysis-floodplain-row-at-level/measure.py, the same
+cases, modes and starts; its new rows replaced by the exchange cost.
+
+Cases: the light Y (docs/analysis-creek-backflow/persist.py; Beaver Creek nodes 5-9, the larger
+tributary 0-4, trunk 10-14), junction "level" and "energy", base level raised +0.5, +0.75, +1.0 m above
+the outlet node's normal water surface; and Beaver Creek alone (docs/analysis-creek-backflow/
+outlet_alone.py) raised +0.25, +0.5, +0.75, +1.0 m. No floor. Modes: fit None split None; fit None split
+"fitted"; fit 10/3 (the split weight carried); fit 10/3 depth_weight "modal".
+Starts (each a solve_flow, store=False, from the state as set):
+  solver    the solver's own (the state's depths, sigma of the divided split)
+  divided   the divided channel's solution of the same case (same fit, no floor), sigma of its split
+  h*1.1, h*0.9, h wavy (h (1 + 0.1 sin(k + 0.5))), sigma*3 (the solver's h, three times the split)
+  old root  (new rows only) the old rows' solution from the solver's start
+Printed per solve: converged and iterations (modal: passes); at the last node above each level (the
+creek's 9 and the larger tributary's 4 under "level", the outlet 14, the creek alone's 4): phi, and the
+water surface less the level it drains to (the trunk's water surface at 10, or the level given); over
+all wet nodes the largest phi and the smallest Q_c; with the new rows the sections' split s_v and the
+floodplain's Froude number there (u_f / (g y)**(1/2)).
+Run from this folder: PYTHONPATH=../../src:../analysis-two-flow:../analysis-creek-backflow python measure.py [head|route|both]
+
+
+=== level, base level +0.50 m
+  -- fit None, split None
+    old solver   it   6 | phi9 0.244 ws9-lvl +0.0271 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.485 | min phi +0.000
+    old divided  it   4 | phi9 0.244 ws9-lvl +0.0271 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.485 | min phi +0.000
+    old h*1.1    it   6 | phi9 0.244 ws9-lvl +0.0271 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.485 | min phi +0.000
+    old h*0.9    it   8 | phi9 0.244 ws9-lvl +0.0271 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.485 | min phi +0.000
+    old h wavy   it   8 | phi9 0.244 ws9-lvl +0.0271 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.485 | min phi +0.000
+    old sigma*3  it   7 | phi9 0.244 ws9-lvl +0.0271 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.485 | min phi +0.000
+    new solver   it   6 | phi9 0.241 ws9-lvl +0.0273 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.498 | min phi +0.000
+    new divided  it   4 | phi9 0.241 ws9-lvl +0.0273 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.498 | min phi +0.000
+    new h*1.1    it   6 | phi9 0.241 ws9-lvl +0.0273 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.498 | min phi +0.000
+    new h*0.9    it   8 | phi9 0.241 ws9-lvl +0.0273 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.498 | min phi +0.000
+    new h wavy   it   9 | phi9 0.241 ws9-lvl +0.0273 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.498 | min phi +0.000
+    new sigma*3  it   7 | phi9 0.241 ws9-lvl +0.0273 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.498 | min phi +0.000
+    new old root it   2 | phi9 0.241 ws9-lvl +0.0273 phi4 0.132 ws4-lvl +0.0595 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.498 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it   6 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    old divided  it   3 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    old h*1.1    it   7 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    old h*0.9    it   7 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    old h wavy   it   7 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    old sigma*3  it   7 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    new solver   it   6 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    new divided  it   3 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    new h*1.1    it   6 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    new h*0.9    it   7 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    new h wavy   it   7 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    new sigma*3  it   7 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+    new old root it   2 | phi9 0.327 ws9-lvl +0.0224 phi4 0.132 ws4-lvl +0.0594 phi14 0.378 ws14-lvl +0.0067 | max phi 0.378 min Qc +3.991 | min phi +0.000
+  -- fit 10/3
+    old solver   it   7 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    old divided  it   3 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    old h*1.1    it   6 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    old h*0.9    it   7 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    old h wavy   it   6 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    old sigma*3  it  12 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    new solver   it   7 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    new divided  it   3 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    new h*1.1    it   6 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    new h*0.9    it   7 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    new h wavy   it   6 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    new sigma*3  it  11 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+    new old root it   0 | phi9 0.333 ws9-lvl +0.0235 phi4 0.131 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.958 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  13 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    old divided  it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    old h*1.1    it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    old h*0.9    it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    old h wavy   it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    old sigma*3  it  13 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    new solver   it  13 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    new divided  it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    new h*1.1    it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    new h*0.9    it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    new h wavy   it  15 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    new sigma*3  it  13 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+    new old root it   1 | phi9 0.284 ws9-lvl +0.0262 phi4 0.130 ws4-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.244 | min phi +0.000
+
+=== level, base level +0.75 m
+  -- fit None, split None
+    old solver   it  11 | phi9 1.298 ws9-lvl -0.0043 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.298 min Qc -1.767 | min phi +0.000
+    old divided  it   5 | phi9 1.298 ws9-lvl -0.0043 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.298 min Qc -1.767 | min phi +0.000
+    old h*1.1    it   9 | phi9 1.298 ws9-lvl -0.0043 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.298 min Qc -1.767 | min phi +0.000
+    old h*0.9    it  10 | phi9 1.298 ws9-lvl -0.0043 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.298 min Qc -1.767 | min phi +0.000
+    old h wavy   it  11 | phi9 1.298 ws9-lvl -0.0043 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.298 min Qc -1.767 | min phi +0.000
+    old sigma*3  it   9 | phi9 1.298 ws9-lvl -0.0043 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.298 min Qc -1.767 | min phi +0.000
+    new solver   it  11 | phi9 1.311 ws9-lvl -0.0047 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.311 min Qc -1.844 | min phi +0.000
+    new divided  it   5 | phi9 1.311 ws9-lvl -0.0047 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.311 min Qc -1.844 | min phi +0.000
+    new h*1.1    it  10 | phi9 1.311 ws9-lvl -0.0047 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.311 min Qc -1.844 | min phi +0.000
+    new h*0.9    it  11 | phi9 1.311 ws9-lvl -0.0047 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.311 min Qc -1.844 | min phi +0.000
+    new h wavy   it  10 | phi9 1.311 ws9-lvl -0.0047 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.311 min Qc -1.844 | min phi +0.000
+    new sigma*3  it   9 | phi9 1.311 ws9-lvl -0.0047 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.311 min Qc -1.844 | min phi +0.000
+    new old root it   3 | phi9 1.311 ws9-lvl -0.0047 phi4 0.281 ws4-lvl +0.0204 phi14 0.483 ws14-lvl +0.0026 | max phi 1.311 min Qc -1.844 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it   9 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    old divided  it   5 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    old h*1.1    it   8 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    old h*0.9    it   9 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    old h wavy   it  10 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    old sigma*3  it  15 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    new solver   it   9 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    new divided  it   5 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    new h*1.1    it   8 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    new h*0.9    it   9 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    new h wavy   it   9 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   2 | phi9 0.496 ws9-lvl +0.0026 phi4 0.279 ws4-lvl +0.0203 phi14 0.481 ws14-lvl +0.0026 | max phi 0.496 min Qc +2.988 | min phi +0.000
+  -- fit 10/3
+    old solver   it   9 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    old divided  it   5 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    old h*1.1    it   8 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    old h*0.9    it   8 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    old h wavy   it   9 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it   9 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    new divided  it   5 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    new h*1.1    it   8 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    new h*0.9    it   8 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    new h wavy   it   9 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   0 | phi9 0.502 ws9-lvl +0.0025 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.502 min Qc +2.954 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    old divided  it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    old h*1.1    it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    old h*0.9    it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    old h wavy   it  22 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    old sigma*3  it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    new solver   it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    new divided  it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    new h*1.1    it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    new h*0.9    it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    new h wavy   it  22 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    new sigma*3  it  21 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+    new old root it   1 | phi9 0.439 ws9-lvl +0.0032 phi4 0.278 ws4-lvl +0.0204 phi14 0.481 ws14-lvl +0.0019 | max phi 0.481 min Qc +3.329 | min phi +0.000
+
+=== level, base level +1.00 m
+  -- fit None, split None
+    old solver   it   8 | phi9 1.955 ws9-lvl -0.0198 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 1.955 min Qc -5.661 | min phi +0.000
+    old divided  it   6 | phi9 0.487 ws9-lvl +0.0001 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 1.288 min Qc -1.709 | min phi +0.000
+    old h*1.1    it  10 | phi9 2.952 ws9-lvl -0.1124 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 2.952 min Qc -11.573 | min phi +0.000
+    old h*0.9    it   9 | phi9 2.952 ws9-lvl -0.1124 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 2.952 min Qc -11.573 | min phi +0.000
+    old h wavy   it   9 | phi9 2.952 ws9-lvl -0.1124 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 2.952 min Qc -11.573 | min phi +0.000
+    old sigma*3  it  16 | phi9 0.487 ws9-lvl +0.0001 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 1.288 min Qc -1.709 | min phi +0.000
+    new solver   it   8 | phi9 1.973 ws9-lvl -0.0206 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 1.973 min Qc -5.771 | min phi +0.000
+    new divided  it   6 | phi9 0.438 ws9-lvl +0.0001 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 1.323 min Qc -1.914 | min phi +0.000
+    new h*1.1    it  10 | phi9 2.952 ws9-lvl -0.1124 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 2.952 min Qc -11.573 | min phi +0.000
+    new h*0.9    it   8 | phi9 2.952 ws9-lvl -0.1124 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 2.952 min Qc -11.573 | min phi +0.000
+    new h wavy   it  10 | phi9 2.952 ws9-lvl -0.1124 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 2.952 min Qc -11.573 | min phi +0.000
+    new sigma*3  it  13 | phi9 2.952 ws9-lvl -0.1124 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 2.952 min Qc -11.573 | min phi +0.000
+    new old root it   2 | phi9 1.973 ws9-lvl -0.0206 phi4 0.421 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 1.973 min Qc -5.771 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it  15 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    old divided  it   5 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    old h*1.1    it  11 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    old h*0.9    it  14 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    old h wavy   it  13 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    old sigma*3  it  25 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    new solver   it  12 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    new divided  it   5 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    new h*1.1    it  13 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    new h*0.9    it  12 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    new h wavy   it  11 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   2 | phi9 0.833 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0012 | max phi 0.833 min Qc +0.989 | min phi +0.000
+  -- fit 10/3
+    old solver   it  11 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    old divided  it   5 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    old h*1.1    it  16 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    old h*0.9    it  12 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    old h wavy   it  10 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  12 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    new divided  it   5 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    new h*1.1    it  10 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    new h*0.9    it  12 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    new h wavy   it  13 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    new sigma*3  it  21 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+    new old root it   0 | phi9 0.835 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.835 min Qc +0.981 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  21 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    old divided  it  20 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    old h*1.1    it  21 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    old h*0.9    it  22 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    old h wavy   it  22 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    old sigma*3  it  21 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    new solver   it  21 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    new divided  it  20 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    new h*1.1    it  21 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    new h*0.9    it  22 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    new h wavy   it  22 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    new sigma*3  it  21 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+    new old root it   1 | phi9 0.849 ws9-lvl +0.0000 phi4 0.419 ws4-lvl +0.0068 phi14 0.550 ws14-lvl +0.0009 | max phi 0.849 min Qc +0.895 | min phi +0.000
+
+=== energy, base level +0.50 m
+  -- fit None, split None
+    old solver   it   7 | phi9 0.258 ws9-lvl +0.0671 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.402 | min phi +0.000
+    old divided  it   5 | phi9 0.258 ws9-lvl +0.0671 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.402 | min phi +0.000
+    old h*1.1    it   6 | phi9 0.258 ws9-lvl +0.0671 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.402 | min phi +0.000
+    old h*0.9    it   8 | phi9 0.258 ws9-lvl +0.0671 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.402 | min phi +0.000
+    old h wavy   it   7 | phi9 0.258 ws9-lvl +0.0671 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.402 | min phi +0.000
+    old sigma*3  it   8 | phi9 0.258 ws9-lvl +0.0671 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.402 | min phi +0.000
+    new solver   it   7 | phi9 0.257 ws9-lvl +0.0694 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.406 | min phi +0.000
+    new divided  it   5 | phi9 0.257 ws9-lvl +0.0694 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.406 | min phi +0.000
+    new h*1.1    it   6 | phi9 0.257 ws9-lvl +0.0694 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.406 | min phi +0.000
+    new h*0.9    it   8 | phi9 0.257 ws9-lvl +0.0694 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.406 | min phi +0.000
+    new h wavy   it   7 | phi9 0.257 ws9-lvl +0.0694 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.406 | min phi +0.000
+    new sigma*3  it   8 | phi9 0.257 ws9-lvl +0.0694 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.406 | min phi +0.000
+    new old root it   3 | phi9 0.257 ws9-lvl +0.0694 phi14 0.380 ws14-lvl +0.0067 | max phi 0.380 min Qc +4.406 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it   9 | phi9 0.405 ws9-lvl +0.0570 phi14 0.378 ws14-lvl +0.0067 | max phi 0.405 min Qc +3.530 | min phi +0.000
+    old divided  it   4 | phi9 0.405 ws9-lvl +0.0570 phi14 0.378 ws14-lvl +0.0067 | max phi 0.405 min Qc +3.530 | min phi +0.000
+    old h*1.1    it   6 | phi9 0.405 ws9-lvl +0.0570 phi14 0.378 ws14-lvl +0.0067 | max phi 0.405 min Qc +3.530 | min phi +0.000
+    old h*0.9    it   6 | phi9 0.405 ws9-lvl +0.0570 phi14 0.378 ws14-lvl +0.0067 | max phi 0.405 min Qc +3.530 | min phi +0.000
+    old h wavy   it   7 | phi9 0.405 ws9-lvl +0.0570 phi14 0.378 ws14-lvl +0.0067 | max phi 0.405 min Qc +3.530 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it   8 | phi9 0.408 ws9-lvl +0.0624 phi14 0.378 ws14-lvl +0.0067 | max phi 0.408 min Qc +3.513 | min phi +0.000
+    new divided  it   4 | phi9 0.408 ws9-lvl +0.0624 phi14 0.378 ws14-lvl +0.0067 | max phi 0.408 min Qc +3.513 | min phi +0.000
+    new h*1.1    it   6 | phi9 0.408 ws9-lvl +0.0624 phi14 0.378 ws14-lvl +0.0067 | max phi 0.408 min Qc +3.513 | min phi +0.000
+    new h*0.9    it   7 | phi9 0.408 ws9-lvl +0.0624 phi14 0.378 ws14-lvl +0.0067 | max phi 0.408 min Qc +3.513 | min phi +0.000
+    new h wavy   it   8 | phi9 0.408 ws9-lvl +0.0624 phi14 0.378 ws14-lvl +0.0067 | max phi 0.408 min Qc +3.513 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   3 | phi9 0.408 ws9-lvl +0.0624 phi14 0.378 ws14-lvl +0.0067 | max phi 0.408 min Qc +3.513 | min phi +0.000
+  -- fit 10/3
+    old solver   it   8 | phi9 0.416 ws9-lvl +0.0571 phi14 0.377 ws14-lvl +0.0048 | max phi 0.416 min Qc +3.466 | min phi +0.000
+    old divided  it   4 | phi9 0.416 ws9-lvl +0.0571 phi14 0.377 ws14-lvl +0.0048 | max phi 0.416 min Qc +3.466 | min phi +0.000
+    old h*1.1    it   6 | phi9 0.416 ws9-lvl +0.0571 phi14 0.377 ws14-lvl +0.0048 | max phi 0.416 min Qc +3.466 | min phi +0.000
+    old h*0.9    it   7 | phi9 0.416 ws9-lvl +0.0571 phi14 0.377 ws14-lvl +0.0048 | max phi 0.416 min Qc +3.466 | min phi +0.000
+    old h wavy   it   6 | phi9 0.416 ws9-lvl +0.0571 phi14 0.377 ws14-lvl +0.0048 | max phi 0.416 min Qc +3.466 | min phi +0.000
+    old sigma*3  it  12 | phi9 0.416 ws9-lvl +0.0571 phi14 0.377 ws14-lvl +0.0048 | max phi 0.416 min Qc +3.466 | min phi +0.000
+    new solver   it   8 | phi9 0.419 ws9-lvl +0.0627 phi14 0.377 ws14-lvl +0.0048 | max phi 0.419 min Qc +3.445 | min phi +0.000
+    new divided  it   4 | phi9 0.419 ws9-lvl +0.0627 phi14 0.377 ws14-lvl +0.0048 | max phi 0.419 min Qc +3.445 | min phi +0.000
+    new h*1.1    it   6 | phi9 0.419 ws9-lvl +0.0627 phi14 0.377 ws14-lvl +0.0048 | max phi 0.419 min Qc +3.445 | min phi +0.000
+    new h*0.9    it   7 | phi9 0.419 ws9-lvl +0.0627 phi14 0.377 ws14-lvl +0.0048 | max phi 0.419 min Qc +3.445 | min phi +0.000
+    new h wavy   it   6 | phi9 0.419 ws9-lvl +0.0627 phi14 0.377 ws14-lvl +0.0048 | max phi 0.419 min Qc +3.445 | min phi +0.000
+    new sigma*3  it  13 | phi9 0.419 ws9-lvl +0.0627 phi14 0.377 ws14-lvl +0.0048 | max phi 0.419 min Qc +3.445 | min phi +0.000
+    new old root it   3 | phi9 0.419 ws9-lvl +0.0627 phi14 0.377 ws14-lvl +0.0048 | max phi 0.419 min Qc +3.445 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  27 | phi9 0.194 ws9-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.779 | min phi +0.000
+    old divided  it  11 | phi9 0.349 ws9-lvl +0.0581 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.863 | min phi +0.000
+    old h*1.1    it  25 | phi9 0.194 ws9-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.779 | min phi +0.000
+    old h*0.9    it  26 | phi9 0.194 ws9-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.779 | min phi +0.000
+    old h wavy   it  26 | phi9 0.194 ws9-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.779 | min phi +0.000
+    old sigma*3  it  27 | phi9 0.194 ws9-lvl +0.0596 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.779 | min phi +0.000
+    new solver   it  23 | phi9 0.194 ws9-lvl +0.0606 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.778 | min phi +0.000
+    new divided  it  10 | phi9 0.352 ws9-lvl +0.0624 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +3.844 | min phi +0.000
+    new h*1.1    it  24 | phi9 0.194 ws9-lvl +0.0606 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.778 | min phi +0.000
+    new h*0.9    it  24 | phi9 0.194 ws9-lvl +0.0606 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.778 | min phi +0.000
+    new h wavy   it  24 | phi9 0.194 ws9-lvl +0.0606 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.778 | min phi +0.000
+    new sigma*3  it  23 | phi9 0.194 ws9-lvl +0.0606 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.778 | min phi +0.000
+    new old root it  18 | phi9 0.194 ws9-lvl +0.0606 phi14 0.377 ws14-lvl +0.0048 | max phi 0.377 min Qc +4.778 | min phi +0.000
+
+=== energy, base level +0.75 m
+  -- fit None, split None
+    old solver   it   9 | phi9 1.616 ws9-lvl +0.0048 phi14 0.483 ws14-lvl +0.0026 | max phi 1.616 min Qc -3.653 | min phi +0.000
+    old divided  it   4 | phi9 1.616 ws9-lvl +0.0048 phi14 0.483 ws14-lvl +0.0026 | max phi 1.616 min Qc -3.653 | min phi +0.000
+    old h*1.1    it   8 | phi9 1.616 ws9-lvl +0.0048 phi14 0.483 ws14-lvl +0.0026 | max phi 1.616 min Qc -3.653 | min phi +0.000
+    old h*0.9    it   9 | phi9 1.616 ws9-lvl +0.0048 phi14 0.483 ws14-lvl +0.0026 | max phi 1.616 min Qc -3.653 | min phi +0.000
+    old h wavy   it   9 | phi9 1.616 ws9-lvl +0.0048 phi14 0.483 ws14-lvl +0.0026 | max phi 1.616 min Qc -3.653 | min phi +0.000
+    old sigma*3  it  10 | phi9 1.616 ws9-lvl +0.0048 phi14 0.483 ws14-lvl +0.0026 | max phi 1.616 min Qc -3.653 | min phi +0.000
+    new solver   it   8 | phi9 1.624 ws9-lvl +0.0043 phi14 0.483 ws14-lvl +0.0026 | max phi 1.624 min Qc -3.698 | min phi +0.000
+    new divided  it   5 | phi9 1.624 ws9-lvl +0.0043 phi14 0.483 ws14-lvl +0.0026 | max phi 1.624 min Qc -3.698 | min phi +0.000
+    new h*1.1    it   8 | phi9 1.624 ws9-lvl +0.0043 phi14 0.483 ws14-lvl +0.0026 | max phi 1.624 min Qc -3.698 | min phi +0.000
+    new h*0.9    it   9 | phi9 1.624 ws9-lvl +0.0043 phi14 0.483 ws14-lvl +0.0026 | max phi 1.624 min Qc -3.698 | min phi +0.000
+    new h wavy   it   8 | phi9 1.624 ws9-lvl +0.0043 phi14 0.483 ws14-lvl +0.0026 | max phi 1.624 min Qc -3.698 | min phi +0.000
+    new sigma*3  it  10 | phi9 1.624 ws9-lvl +0.0043 phi14 0.483 ws14-lvl +0.0026 | max phi 1.624 min Qc -3.698 | min phi +0.000
+    new old root it   2 | phi9 1.624 ws9-lvl +0.0043 phi14 0.483 ws14-lvl +0.0026 | max phi 1.624 min Qc -3.698 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it   8 | phi9 0.546 ws9-lvl +0.0227 phi14 0.481 ws14-lvl +0.0026 | max phi 0.546 min Qc +2.691 | min phi +0.000
+    old divided  it   5 | phi9 0.546 ws9-lvl +0.0227 phi14 0.481 ws14-lvl +0.0026 | max phi 0.546 min Qc +2.691 | min phi +0.000
+    old h*1.1    it   9 | phi9 0.546 ws9-lvl +0.0227 phi14 0.481 ws14-lvl +0.0026 | max phi 0.546 min Qc +2.691 | min phi +0.000
+    old h*0.9    it  11 | phi9 0.546 ws9-lvl +0.0227 phi14 0.481 ws14-lvl +0.0026 | max phi 0.546 min Qc +2.691 | min phi +0.000
+    old h wavy   it   9 | phi9 0.546 ws9-lvl +0.0227 phi14 0.481 ws14-lvl +0.0026 | max phi 0.546 min Qc +2.691 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it   8 | phi9 0.554 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0026 | max phi 0.554 min Qc +2.644 | min phi +0.000
+    new divided  it   5 | phi9 0.554 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0026 | max phi 0.554 min Qc +2.644 | min phi +0.000
+    new h*1.1    it   8 | phi9 0.554 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0026 | max phi 0.554 min Qc +2.644 | min phi +0.000
+    new h*0.9    it  10 | phi9 0.554 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0026 | max phi 0.554 min Qc +2.644 | min phi +0.000
+    new h wavy   it   8 | phi9 0.554 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0026 | max phi 0.554 min Qc +2.644 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   3 | phi9 0.554 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0026 | max phi 0.554 min Qc +2.644 | min phi +0.000
+  -- fit 10/3
+    old solver   it   9 | phi9 0.548 ws9-lvl +0.0228 phi14 0.481 ws14-lvl +0.0019 | max phi 0.548 min Qc +2.680 | min phi +0.000
+    old divided  it   5 | phi9 0.548 ws9-lvl +0.0228 phi14 0.481 ws14-lvl +0.0019 | max phi 0.548 min Qc +2.680 | min phi +0.000
+    old h*1.1    it   8 | phi9 0.548 ws9-lvl +0.0228 phi14 0.481 ws14-lvl +0.0019 | max phi 0.548 min Qc +2.680 | min phi +0.000
+    old h*0.9    it   8 | phi9 0.548 ws9-lvl +0.0228 phi14 0.481 ws14-lvl +0.0019 | max phi 0.548 min Qc +2.680 | min phi +0.000
+    old h wavy   it   8 | phi9 0.548 ws9-lvl +0.0228 phi14 0.481 ws14-lvl +0.0019 | max phi 0.548 min Qc +2.680 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it   9 | phi9 0.555 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0019 | max phi 0.555 min Qc +2.637 | min phi +0.000
+    new divided  it   5 | phi9 0.555 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0019 | max phi 0.555 min Qc +2.637 | min phi +0.000
+    new h*1.1    it   9 | phi9 0.555 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0019 | max phi 0.555 min Qc +2.637 | min phi +0.000
+    new h*0.9    it   8 | phi9 0.555 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0019 | max phi 0.555 min Qc +2.637 | min phi +0.000
+    new h wavy   it   8 | phi9 0.555 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0019 | max phi 0.555 min Qc +2.637 | min phi +0.000
+    new sigma*3  it  15 | phi9 0.555 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0019 | max phi 0.555 min Qc +2.637 | min phi +0.000
+    new old root it   3 | phi9 0.555 ws9-lvl +0.0255 phi14 0.481 ws14-lvl +0.0019 | max phi 0.555 min Qc +2.637 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  18 | phi9 0.516 ws9-lvl +0.0229 phi14 0.481 ws14-lvl +0.0019 | max phi 0.516 min Qc +2.872 | min phi +0.000
+    old divided  it  17 | phi9 0.516 ws9-lvl +0.0229 phi14 0.481 ws14-lvl +0.0019 | max phi 0.516 min Qc +2.872 | min phi +0.000
+    old h*1.1    it  17 | phi9 0.516 ws9-lvl +0.0229 phi14 0.481 ws14-lvl +0.0019 | max phi 0.516 min Qc +2.872 | min phi +0.000
+    old h*0.9    it  20 | phi9 0.516 ws9-lvl +0.0229 phi14 0.481 ws14-lvl +0.0019 | max phi 0.516 min Qc +2.872 | min phi +0.000
+    old h wavy   it  17 | phi9 0.516 ws9-lvl +0.0229 phi14 0.481 ws14-lvl +0.0019 | max phi 0.516 min Qc +2.872 | min phi +0.000
+    old sigma*3  it  18 | phi9 0.516 ws9-lvl +0.0229 phi14 0.481 ws14-lvl +0.0019 | max phi 0.516 min Qc +2.872 | min phi +0.000
+    new solver   it  16 | phi9 0.527 ws9-lvl +0.0254 phi14 0.481 ws14-lvl +0.0019 | max phi 0.527 min Qc +2.806 | min phi +0.000
+    new divided  it  16 | phi9 0.527 ws9-lvl +0.0254 phi14 0.481 ws14-lvl +0.0019 | max phi 0.527 min Qc +2.806 | min phi +0.000
+    new h*1.1    it  16 | phi9 0.527 ws9-lvl +0.0254 phi14 0.481 ws14-lvl +0.0019 | max phi 0.527 min Qc +2.806 | min phi +0.000
+    new h*0.9    it  20 | phi9 0.527 ws9-lvl +0.0254 phi14 0.481 ws14-lvl +0.0019 | max phi 0.527 min Qc +2.806 | min phi +0.000
+    new h wavy   it  19 | phi9 0.527 ws9-lvl +0.0254 phi14 0.481 ws14-lvl +0.0019 | max phi 0.527 min Qc +2.806 | min phi +0.000
+    new sigma*3  it  16 | phi9 0.527 ws9-lvl +0.0254 phi14 0.481 ws14-lvl +0.0019 | max phi 0.527 min Qc +2.806 | min phi +0.000
+    new old root it  13 | phi9 0.527 ws9-lvl +0.0254 phi14 0.481 ws14-lvl +0.0019 | max phi 0.527 min Qc +2.806 | min phi +0.000
+
+=== energy, base level +1.00 m
+  -- fit None, split None
+    old solver   it  10 | phi9 2.970 ws9-lvl -0.0927 phi14 0.549 ws14-lvl +0.0012 | max phi 2.970 min Qc -11.682 | min phi +0.000
+    old divided  it   5 | phi9 -0.068 ws9-lvl +0.0103 phi14 0.550 ws14-lvl +0.0012 | max phi 1.672 min Qc -3.983 | min phi -0.068
+    old h*1.1    it   8 | phi9 2.970 ws9-lvl -0.0927 phi14 0.549 ws14-lvl +0.0012 | max phi 2.970 min Qc -11.682 | min phi +0.000
+    old h*0.9    it  11 | phi9 2.970 ws9-lvl -0.0927 phi14 0.549 ws14-lvl +0.0012 | max phi 2.970 min Qc -11.682 | min phi +0.000
+    old h wavy   it  12 | phi9 2.970 ws9-lvl -0.0927 phi14 0.549 ws14-lvl +0.0012 | max phi 2.970 min Qc -11.682 | min phi +0.000
+    old sigma*3  it  16 | phi9 -0.068 ws9-lvl +0.0103 phi14 0.550 ws14-lvl +0.0012 | max phi 1.672 min Qc -3.983 | min phi -0.068
+    new solver   it  10 | phi9 2.938 ws9-lvl -0.1145 phi14 0.549 ws14-lvl +0.0012 | max phi 2.938 min Qc -11.492 | min phi +0.000
+    new divided  it   5 | phi9 -0.098 ws9-lvl +0.0103 phi14 0.550 ws14-lvl +0.0012 | max phi 1.692 min Qc -4.105 | min phi -0.098
+    new h*1.1    it   9 | phi9 2.938 ws9-lvl -0.1145 phi14 0.549 ws14-lvl +0.0012 | max phi 2.938 min Qc -11.492 | min phi +0.000
+    new h*0.9    it  11 | phi9 -0.098 ws9-lvl +0.0103 phi14 0.550 ws14-lvl +0.0012 | max phi 1.692 min Qc -4.105 | min phi -0.098
+    new h wavy   it   9 | phi9 2.938 ws9-lvl -0.1145 phi14 0.549 ws14-lvl +0.0012 | max phi 2.938 min Qc -11.492 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   5 | phi9 2.938 ws9-lvl -0.1145 phi14 0.549 ws14-lvl +0.0012 | max phi 2.938 min Qc -11.492 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it  11 | phi9 0.835 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.978 | min phi +0.000
+    old divided  it   5 | phi9 0.835 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.978 | min phi +0.000
+    old h*1.1    it  14 | phi9 0.835 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.978 | min phi +0.000
+    old h*0.9    it  11 | phi9 0.835 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.978 | min phi +0.000
+    old h wavy   it  12 | phi9 0.835 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.978 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  12 | phi9 0.835 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.976 | min phi +0.000
+    new divided  it   5 | phi9 0.835 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.976 | min phi +0.000
+    new h*1.1    it  16 | phi9 0.835 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.976 | min phi +0.000
+    new h*0.9    it  10 | phi9 0.835 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.976 | min phi +0.000
+    new h wavy   it  11 | phi9 0.835 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.976 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   3 | phi9 0.835 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0012 | max phi 0.835 min Qc +0.976 | min phi +0.000
+  -- fit 10/3
+    old solver   it  11 | phi9 0.836 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.972 | min phi +0.000
+    old divided  it   5 | phi9 0.836 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.972 | min phi +0.000
+    old h*1.1    it  14 | phi9 0.836 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.972 | min phi +0.000
+    old h*0.9    it  13 | phi9 0.836 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.972 | min phi +0.000
+    old h wavy   it  13 | phi9 0.836 ws9-lvl +0.0102 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.972 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  11 | phi9 0.836 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.970 | min phi +0.000
+    new divided  it   5 | phi9 0.836 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.970 | min phi +0.000
+    new h*1.1    it  12 | phi9 0.836 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.970 | min phi +0.000
+    new h*0.9    it  13 | phi9 0.836 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.970 | min phi +0.000
+    new h wavy   it  15 | phi9 0.836 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.970 | min phi +0.000
+    new sigma*3  it  24 | phi9 0.836 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.970 | min phi +0.000
+    new old root it   3 | phi9 0.836 ws9-lvl +0.0120 phi14 0.549 ws14-lvl +0.0009 | max phi 0.836 min Qc +0.970 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  20 | phi9 0.847 ws9-lvl +0.0103 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    old divided  it  19 | phi9 0.847 ws9-lvl +0.0103 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    old h*1.1    it  19 | phi9 0.847 ws9-lvl +0.0103 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    old h*0.9    it  20 | phi9 0.847 ws9-lvl +0.0103 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    old h wavy   it  21 | phi9 0.847 ws9-lvl +0.0103 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    old sigma*3  it  20 | phi9 0.847 ws9-lvl +0.0103 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    new solver   it  19 | phi9 0.847 ws9-lvl +0.0121 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    new divided  it  19 | phi9 0.847 ws9-lvl +0.0121 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    new h*1.1    it  19 | phi9 0.847 ws9-lvl +0.0121 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    new h*0.9    it  20 | phi9 0.847 ws9-lvl +0.0121 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    new h wavy   it  21 | phi9 0.847 ws9-lvl +0.0121 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    new sigma*3  it  19 | phi9 0.847 ws9-lvl +0.0121 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+    new old root it  15 | phi9 0.847 ws9-lvl +0.0121 phi14 0.549 ws14-lvl +0.0009 | max phi 0.847 min Qc +0.905 | min phi +0.000
+
+=== alone, base level +0.25 m
+  -- fit None, split None
+    old solver   it   7 | phi4 1.537 ws4-lvl -0.0218 | max phi 1.537 min Qc -3.186 | min phi +0.000
+    old divided  it   4 | phi4 1.537 ws4-lvl -0.0218 | max phi 1.537 min Qc -3.186 | min phi +0.000
+    old h*1.1    it   7 | phi4 1.537 ws4-lvl -0.0218 | max phi 1.537 min Qc -3.186 | min phi +0.000
+    old h*0.9    it   9 | phi4 1.537 ws4-lvl -0.0218 | max phi 1.537 min Qc -3.186 | min phi +0.000
+    old h wavy   it   9 | phi4 1.537 ws4-lvl -0.0218 | max phi 1.537 min Qc -3.186 | min phi +0.000
+    old sigma*3  it  12 | phi4 1.537 ws4-lvl -0.0218 | max phi 1.537 min Qc -3.186 | min phi +0.000
+    new solver   it   7 | phi4 1.543 ws4-lvl -0.0223 | max phi 1.543 min Qc -3.221 | min phi +0.000
+    new divided  it   4 | phi4 1.543 ws4-lvl -0.0223 | max phi 1.543 min Qc -3.221 | min phi +0.000
+    new h*1.1    it   7 | phi4 1.543 ws4-lvl -0.0223 | max phi 1.543 min Qc -3.221 | min phi +0.000
+    new h*0.9    it   9 | phi4 1.543 ws4-lvl -0.0223 | max phi 1.543 min Qc -3.221 | min phi +0.000
+    new h wavy   it   9 | phi4 1.543 ws4-lvl -0.0223 | max phi 1.543 min Qc -3.221 | min phi +0.000
+    new sigma*3  it  11 | phi4 1.543 ws4-lvl -0.0223 | max phi 1.543 min Qc -3.221 | min phi +0.000
+    new old root it   2 | phi4 1.543 ws4-lvl -0.0223 | max phi 1.543 min Qc -3.221 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it   9 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    old divided  it   5 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    old h*1.1    it   9 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    old h*0.9    it   7 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    old h wavy   it   8 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    old sigma*3  it  17 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    new solver   it   9 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    new divided  it   5 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    new h*1.1    it   7 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    new h*0.9    it   7 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    new h wavy   it   8 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    new sigma*3  it  10 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+    new old root it   2 | phi4 0.567 ws4-lvl +0.0062 | max phi 0.567 min Qc +2.566 | min phi +0.000
+  -- fit 10/3
+    old solver   it   6 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    old divided  it   5 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    old h*1.1    it   8 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    old h*0.9    it   7 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    old h wavy   it   7 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it   6 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    new divided  it   5 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    new h*1.1    it   8 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    new h*0.9    it   7 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    new h wavy   it   7 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    new sigma*3  it 100 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+    new old root it   0 | phi4 0.557 ws4-lvl +0.0017 | max phi 0.557 min Qc +2.626 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    old divided  it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    old h*1.1    it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    old h*0.9    it  20 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    old h wavy   it  24 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    old sigma*3  it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    new solver   it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    new divided  it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    new h*1.1    it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    new h*0.9    it  20 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    new h wavy   it  24 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    new sigma*3  it  17 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+    new old root it   1 | phi4 0.532 ws4-lvl +0.0019 | max phi 0.532 min Qc +2.778 | min phi +0.000
+
+=== alone, base level +0.50 m
+  -- fit None, split None
+    old solver   it   9 | phi4 2.865 ws4-lvl -0.1730 | max phi 2.865 min Qc -11.060 | min phi +0.000
+    old divided  it   6 | phi4 -1.599 ws4-lvl +0.0467 | max phi 2.772 min Qc -10.506 | min phi -1.599
+    old h*1.1    it  14 | phi4 -1.599 ws4-lvl +0.0467 | max phi 2.772 min Qc -10.506 | min phi -1.599
+    old h*0.9    it  13 | phi4 -1.599 ws4-lvl +0.0467 | max phi 2.772 min Qc -10.506 | min phi -1.599
+    old h wavy   it  14 | phi4 -1.599 ws4-lvl +0.0467 | max phi 2.772 min Qc -10.506 | min phi -1.599
+    old sigma*3  it  12 | phi4 2.475 ws4-lvl -0.0758 | max phi 2.475 min Qc -8.747 | min phi +0.000
+    new solver   it   9 | phi4 2.866 ws4-lvl -0.1734 | max phi 2.866 min Qc -11.063 | min phi +0.000
+    new divided  it   7 | phi4 -1.577 ws4-lvl +0.0461 | max phi 2.772 min Qc -10.510 | min phi -1.577
+    new h*1.1    it  16 | phi4 2.479 ws4-lvl -0.0764 | max phi 2.479 min Qc -8.771 | min phi +0.000
+    new h*0.9    it  13 | phi4 -1.577 ws4-lvl +0.0461 | max phi 2.772 min Qc -10.510 | min phi -1.577
+    new h wavy   it  14 | phi4 -1.577 ws4-lvl +0.0461 | max phi 2.772 min Qc -10.510 | min phi -1.577
+    new sigma*3  it  13 | phi4 -1.577 ws4-lvl +0.0461 | max phi 2.772 min Qc -10.510 | min phi -1.577
+    new old root it   2 | phi4 2.866 ws4-lvl -0.1734 | max phi 2.866 min Qc -11.063 | min phi +0.000
+  -- fit None, split fitted
+    old solver   it  13 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    old divided  it   5 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    old h*1.1    it  10 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    old h*0.9    it  15 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    old h wavy   it  16 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  12 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    new divided  it   5 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    new h*1.1    it  11 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    new h*0.9    it  10 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    new h wavy   it  11 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   2 | phi4 0.845 ws4-lvl +0.0002 | max phi 0.845 min Qc +0.918 | min phi +0.000
+  -- fit 10/3
+    old solver   it  11 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    old divided  it   5 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    old h*1.1    it  11 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    old h*0.9    it  10 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    old h wavy   it   8 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  10 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    new divided  it   5 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    new h*1.1    it  10 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    new h*0.9    it  10 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    new h wavy   it  11 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   0 | phi4 0.845 ws4-lvl +0.0000 | max phi 0.845 min Qc +0.917 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  16 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    old divided  it  15 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    old h*1.1    it  16 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    old h*0.9    it  21 | phi4 0.862 ws4-lvl +0.0000 | max phi 0.862 min Qc +0.816 | min phi +0.000
+    old h wavy   it  22 | phi4 0.862 ws4-lvl +0.0000 | max phi 0.862 min Qc +0.816 | min phi +0.000
+    old sigma*3  it  16 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    new solver   it  16 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    new divided  it  15 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    new h*1.1    it  16 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    new h*0.9    it  21 | phi4 0.862 ws4-lvl +0.0000 | max phi 0.862 min Qc +0.816 | min phi +0.000
+    new h wavy   it  22 | phi4 0.862 ws4-lvl +0.0000 | max phi 0.862 min Qc +0.816 | min phi +0.000
+    new sigma*3  it  16 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+    new old root it   1 | phi4 0.854 ws4-lvl +0.0000 | max phi 0.854 min Qc +0.868 | min phi +0.000
+
+=== alone, base level +0.75 m
+  -- fit None, split None
+    old solver   FAILED (the flow solve did not converge in 200 iterations )
+    old divided  it   7 | phi4 0.630 ws4-lvl +0.0003 | max phi 2.298 min Qc -7.696 | min phi -0.952
+    old h*1.1    it  14 | phi4 -10.993 ws4-lvl +0.1429 | max phi 10.318 min Qc -55.255 | min phi -10.993
+    old h*0.9    FAILED (the flow solve did not converge in 200 iterations )
+    old h wavy   it  13 | phi4 1.743 ws4-lvl -0.0078 | max phi 2.172 min Qc -6.947 | min phi -0.775
+    old sigma*3  it  24 | phi4 2.884 ws4-lvl -0.0563 | max phi 2.884 min Qc -11.174 | min phi +0.000
+    new solver   FAILED (the flow solve did not converge in 200 iterations )
+    new divided  it   7 | phi4 0.635 ws4-lvl +0.0003 | max phi 2.286 min Qc -7.624 | min phi -0.925
+    new h*1.1    FAILED (the flow solve did not converge in 200 iterations )
+    new h*0.9    FAILED (the flow solve did not converge in 200 iterations )
+    new h wavy   it  15 | phi4 0.635 ws4-lvl +0.0003 | max phi 2.286 min Qc -7.624 | min phi -0.925
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root no old root
+  -- fit None, split fitted
+    old solver   it  13 | phi4 2.830 ws4-lvl -0.0527 | max phi 2.830 min Qc -10.854 | min phi +0.000
+    old divided  it   5 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.573 | min phi +0.000
+    old h*1.1    it  18 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.573 | min phi +0.000
+    old h*0.9    it  13 | phi4 2.830 ws4-lvl -0.0527 | max phi 2.830 min Qc -10.854 | min phi +0.000
+    old h wavy   it  16 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.573 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  13 | phi4 2.830 ws4-lvl -0.0527 | max phi 2.830 min Qc -10.854 | min phi +0.000
+    new divided  it   5 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.573 | min phi +0.000
+    new h*1.1    it  16 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.573 | min phi +0.000
+    new h*0.9    it  22 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.573 | min phi +0.000
+    new h wavy   it  19 | phi4 1.567 ws4-lvl -0.0045 | max phi 1.567 min Qc -3.361 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   0 | phi4 2.830 ws4-lvl -0.0527 | max phi 2.830 min Qc -10.854 | min phi +0.000
+  -- fit 10/3
+    old solver   it  13 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.574 | min phi +0.000
+    old divided  it   5 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.574 | min phi +0.000
+    old h*1.1    it  14 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.574 | min phi +0.000
+    old h*0.9    it  12 | phi4 3.215 ws4-lvl -0.0541 | max phi 3.215 min Qc -13.133 | min phi +0.000
+    old h wavy   it  14 | phi4 3.215 ws4-lvl -0.0541 | max phi 3.215 min Qc -13.133 | min phi +0.000
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  13 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.574 | min phi +0.000
+    new divided  it   5 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.574 | min phi +0.000
+    new h*1.1    it  14 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.574 | min phi +0.000
+    new h*0.9    it  16 | phi4 3.215 ws4-lvl -0.0541 | max phi 3.215 min Qc -13.133 | min phi +0.000
+    new h wavy   it  14 | phi4 3.215 ws4-lvl -0.0541 | max phi 3.215 min Qc -13.133 | min phi +0.000
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   0 | phi4 0.903 ws4-lvl +0.0000 | max phi 0.903 min Qc +0.574 | min phi +0.000
+  -- fit 10/3, modal
+    old solver   it  14 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    old divided  it  14 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    old h*1.1    it  16 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    old h*0.9    it  22 | phi4 0.911 ws4-lvl +0.0000 | max phi 0.911 min Qc +0.527 | min phi +0.047
+    old h wavy   it  21 | phi4 0.911 ws4-lvl +0.0000 | max phi 0.911 min Qc +0.527 | min phi +0.047
+    old sigma*3  it  14 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    new solver   it  14 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    new divided  it  14 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    new h*1.1    it  16 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    new h*0.9    it  22 | phi4 0.911 ws4-lvl +0.0000 | max phi 0.911 min Qc +0.527 | min phi +0.047
+    new h wavy   it  21 | phi4 0.911 ws4-lvl +0.0000 | max phi 0.911 min Qc +0.527 | min phi +0.047
+    new sigma*3  it  14 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+    new old root it   1 | phi4 0.907 ws4-lvl +0.0000 | max phi 0.907 min Qc +0.554 | min phi +0.000
+
+=== alone, base level +1.00 m
+  -- fit None, split None
+    old solver   FAILED (the flow solve did not converge in 200 iterations )
+    old divided  FAILED (the flow solve did not converge in 200 iterations )
+    old h*1.1    FAILED (the flow solve did not converge in 200 iterations )
+    old h*0.9    FAILED (the flow solve did not converge in 200 iterations )
+    old h wavy   FAILED (the flow solve did not converge in 200 iterations )
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   FAILED (the flow solve did not converge in 200 iterations )
+    new divided  FAILED (the flow solve did not converge in 200 iterations )
+    new h*1.1    it  14 | phi4 5.411 ws4-lvl -0.3177 | max phi 5.411 min Qc -26.154 | min phi +0.000
+    new h*0.9    FAILED (the flow solve did not converge in 200 iterations )
+    new h wavy   FAILED (the flow solve did not converge in 200 iterations )
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root no old root
+  -- fit None, split fitted
+    old solver   it  17 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    old divided  it   4 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    old h*1.1    it  16 | phi4 0.429 ws4-lvl +0.0001 | max phi 1.492 min Qc -2.917 | min phi +0.429
+    old h*0.9    it  18 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    old h wavy   it  44 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   it  18 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    new divided  it   4 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    new h*1.1    it  20 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    new h*0.9    it  18 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+    new h wavy   it  19 | phi4 0.429 ws4-lvl +0.0001 | max phi 1.492 min Qc -2.917 | min phi +0.429
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   0 | phi4 0.924 ws4-lvl +0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.523
+  -- fit 10/3
+    old solver   it  23 | phi4 0.924 ws4-lvl -0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.524
+    old divided  it   4 | phi4 0.924 ws4-lvl -0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.524
+    old h*1.1    it  12 | phi4 6.158 ws4-lvl -0.2746 | max phi 6.158 min Qc -30.585 | min phi +0.000
+    old h*0.9    it  33 | phi4 2.545 ws4-lvl -0.0148 | max phi 2.545 min Qc -9.162 | min phi +0.462
+    old h wavy   it  29 | phi4 0.924 ws4-lvl -0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.524
+    old sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new solver   FAILED (the flow solve did not converge in 200 iterations )
+    new divided  it   4 | phi4 0.924 ws4-lvl -0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.524
+    new h*1.1    it  14 | phi4 -4.781 ws4-lvl -0.0593 | max phi 6.031 min Qc -29.832 | min phi -4.781
+    new h*0.9    FAILED (the flow solve did not converge in 200 iterations )
+    new h wavy   it  16 | phi4 0.924 ws4-lvl -0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.524
+    new sigma*3  FAILED (the flow solve did not converge in 200 iterations )
+    new old root it   0 | phi4 0.924 ws4-lvl -0.0000 | max phi 0.924 min Qc +0.450 | min phi +0.524
+  -- fit 10/3, modal
+    old solver   it   7 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    old divided  it   6 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    old h*1.1    it   7 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    old h*0.9    it   8 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    old h wavy   it   8 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    old sigma*3  it   7 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    new solver   it   7 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    new divided  it   6 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    new h*1.1    it   7 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    new h*0.9    it   8 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    new h wavy   it   8 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    new sigma*3  it   7 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529
+    new old root it   1 | phi4 0.925 ws4-lvl -0.0000 | max phi 0.925 min Qc +0.446 | min phi +0.529

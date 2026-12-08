@@ -272,6 +272,73 @@ def _flowing(dry, value, limit):
     return value if dry is None else np.where(dry, limit, value)
 
 
+class _Fwd:
+    """A value with its derivatives in a few unknowns (forward differentiation,
+    exact to round-off): ``v`` of shape (m,), ``d`` of shape (k, m), one row per
+    unknown. Used for the lateral exchange's terms of the two-flow rows
+    (:meth:`EvolvingChannelSolver._exchange_two`), each a function of the two
+    ends of a reach, (h, sigma) above and (h, sigma) below."""
+
+    __slots__ = ("v", "d")
+    __array_ufunc__ = None             # an array on the left defers to these operators
+
+    def __init__(self, v, d):
+        self.v, self.d = np.asarray(v, float), np.asarray(d, float)
+
+    @classmethod
+    def node(cls, v, dv, slots, k=4):
+        """A quantity of one end of each reach: its value ``v`` and its
+        derivatives ``dv`` (a pair, in h and sigma) placed in rows ``slots``."""
+        d = np.zeros((k, np.size(v)))
+        for s, x in zip(slots, dv):
+            d[s] = x
+        return cls(v, d)
+
+    @staticmethod
+    def _of(x, like):
+        return x if isinstance(x, _Fwd) else _Fwd(np.broadcast_to(np.asarray(x, float),
+                                                                  like.v.shape),
+                                                  np.zeros_like(like.d))
+
+    def __add__(self, o):
+        o = _Fwd._of(o, self)
+        return _Fwd(self.v + o.v, self.d + o.d)
+
+    __radd__ = __add__
+
+    def __sub__(self, o):
+        o = _Fwd._of(o, self)
+        return _Fwd(self.v - o.v, self.d - o.d)
+
+    def __rsub__(self, o):
+        return _Fwd._of(o, self) - self
+
+    def __neg__(self):
+        return _Fwd(-self.v, -self.d)
+
+    def __mul__(self, o):
+        o = _Fwd._of(o, self)
+        return _Fwd(self.v * o.v, self.d * o.v + self.v * o.d)
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, o):
+        o = _Fwd._of(o, self)
+        return _Fwd(self.v / o.v, (self.d * o.v - self.v * o.d) / o.v ** 2)
+
+    def __rtruediv__(self, o):
+        return _Fwd._of(o, self) / self
+
+    def power(self, a):
+        """self**a, for a value that is positive (or zero with a > 1)."""
+        return _Fwd(self.v ** a, a * self.v ** (a - 1.0) * self.d)
+
+    def where(self, cond, other=0.0):
+        """self where ``cond``, else ``other`` (its value and derivatives)."""
+        o = _Fwd._of(other, self)
+        return _Fwd(np.where(cond, self.v, o.v), np.where(cond, self.d, o.d))
+
+
 class ChannelFilledError(RuntimeError):
     """A held channel (``width="fixed"``) has filled with bed material to the
     level of its floodplain, or is filling where the solve has stopped
@@ -4019,6 +4086,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             raise ValueError('split_weight must be None or "fitted"')
         if self.depth_weight not in (None, "modal"):
             raise ValueError('depth_weight must be None or "modal"')
+        if self.exchange_cost not in (None, "dissipative"):
+            raise ValueError('exchange_cost must be None or "dissipative"')
+        if self.exchange_cost is not None and self._floodplain_relief > 0:
+            raise ValueError('the exchange cost (exchange_cost) is not written for a floodplain '
+                             'with relief: its route takes the floodplain flat '
+                             '(docs/analysis-exchange-cost/NOTES.md)')
         if self._energy_floor is not None:
             if self._friction_fit is None and self._friction_weight != 0.5:
                 raise ValueError('the floor per part (flow_parts="two") is written for the '
@@ -4045,6 +4118,122 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         Kt = p["K_c"] + p["K_f"]
         on = (self._Qn > 0) & (Kt > 0)
         return np.where(on, self._Qn / np.where(on, Kt, 1.0), 0.0)
+
+    # The cost of the lateral exchange in two flows (``flow_parts="two"``; AW,
+    # 2026-12-08: "Lateral motion always costs energy without gaining any";
+    # docs/analysis-exchange-cost/NOTES.md). Without it the rows charge nothing
+    # for water moving between the parts: water that crosses into the slower
+    # part loses its excess velocity head (each row has its own level), but
+    # water that crosses into the faster part is raised to that part's level
+    # for free, and water crosses at no cost of friction. The rows then admit
+    # circulations (the floodplain down, the channel back up) that no energy
+    # pays for (docs/analysis-creek-backflow/NOTES.md). None: no term (the rows
+    # as they were). "dissipative": over each reach whose two ends are states,
+    # with dQ = w Q_f(below) - Q_f(above) the water that crosses into the
+    # floodplain (w the reach's share of the discharge below), each part's row
+    # gains a head T_p on the side of its friction:
+    #   "head" (the part that receives pays the deficit): the receiving part r,
+    #       the floodplain where dQ > 0 and the channel where dQ < 0, raises the
+    #       water it receives from the other part's velocity head to its own,
+    #           T_r = |dQ| max(u_r**2 - u_s**2, 0) / (2 g u_r A_r) ,
+    #       u the reach's mean velocity of each part (signed), A_r the receiving
+    #       part's mean area (its share w below); an excess is lost, as before;
+    #   "route" (the drag of the crossing water on its way): the crossing
+    #       water's lateral discharge |dQ| / L, spread evenly over each part's
+    #       width (each part carries its discharge evenly over its width, so
+    #       it gains or loses water evenly over it), falls linearly from the
+    #       bank to the valley wall over the floodplain (half its width on
+    #       each side) and to the channel's center over the channel, at a
+    #       lateral velocity v = (discharge) / (depth); the power of bed
+    #       friction it adds, per unit of length and weight, is
+    #           P = sum over the parts of  K_p**-2 d_p**(-1/3) w_p
+    #               [(u_p**2 + v_0,p**2 / 3)**(3/2) - |u_p|**3] ,
+    #       v_0,p = |dQ| / (2 L d_p) at the bank, d_p the part's mean depth,
+    #       w_p its width (the mean of |V|**3 - |u|**3 over the width with V =
+    #       (u, v), exact to second order in v / u), and it is charged to the
+    #       parts in proportion to their discharges, each losing in the
+    #       direction it flows: T_p = L P Q_p / (Q_c**2 + Q_f**2) (sum of Q_p
+    #       T_p = L P; never divides by a part's own discharge).
+    # Both terms are losses in the direction each part flows and the sum of
+    # the parts' loss of energy flux over a reach is |dQ| |H_c - H_f| + L P >= 0.
+    # The reaches that end on a level (the outlet's, the level junction's last)
+    # have no term: their lower end is not a state.
+    exchange_cost = None
+    _exchange_terms = ("head", "route")       # the terms charged (a check)
+
+    def _exchange_two(self, h, sig, Hp, b, Q, B, p, i, dn, w, L):
+        """The lateral exchange's heads (``exchange_cost``) of the reaches
+        below nodes ``i`` (the nodes below ``dn``, the reaches' shares ``w``
+        of the discharge there, lengths ``L``), from the parts ``p`` of
+        :meth:`_parts_two` at the state (h, sigma): the channel's T_c and the
+        floodplain's T_f, each a :class:`_Fwd` in (h, sigma) above and (h,
+        sigma) below. Each row holds ... - L (friction) - T_p."""
+        g = self.g
+        G = self._geometry_two(h, Hp, b, B)
+        W = B - b
+        Qf, dQf_h, dQf_s = p["Qf"], p["dQf_dh"], p["dQf_ds"]
+        A_c = b * h
+        on = A_c > 0
+        Acs = np.where(on, A_c, 1.0)
+        Qc = Q - Qf
+        uc = np.where(on, Qc / Acs, 0.0)
+        duc_h = np.where(on, -dQf_h / Acs - Qc * b / Acs ** 2, 0.0)
+        duc_s = np.where(on, -dQf_s / Acs, 0.0)
+        wet = G["g2"] > 0
+        rg = np.sqrt(np.where(wet, G["g2"], 1.0))     # K_f / A_f
+        uf = np.where(wet, rg * sig, 0.0)
+        duf_h = np.where(wet, G["dg2"] / (2.0 * rg) * sig, 0.0)
+        duf_s = np.where(wet, rg, 0.0)
+        y = G["y"]
+        dy = (y > 0).astype(float)
+        zero = np.zeros(np.size(h))
+        one = np.ones(np.size(h))
+
+        def ends(v, dh, ds):
+            return (_Fwd.node(v[i], (dh[i], ds[i]), (0, 1)),
+                    _Fwd.node(v[dn], (dh[dn], ds[dn]), (2, 3)))
+
+        Qf_u, Qf_d = ends(Qf, dQf_h, dQf_s)
+        uc_u, uc_d = ends(uc, duc_h, duc_s)
+        uf_u, uf_d = ends(uf, duf_h, duf_s)
+        y_u, y_d = ends(y, dy, zero)
+        h_u, h_d = ends(h, one, zero)
+        dQ = w * Qf_d - Qf_u
+        Qbc = 0.5 * ((Q[i] - Qf_u) + w * (Q[dn] - Qf_d))
+        Qbf = 0.5 * (Qf_u + w * Qf_d)
+        ubc, ubf = 0.5 * (uc_u + uc_d), 0.5 * (uf_u + uf_d)
+        Tc = _Fwd(np.zeros(i.size), np.zeros((4, i.size)))
+        Tf = _Fwd(np.zeros(i.size), np.zeros((4, i.size)))
+        terms = self._exchange_terms
+        with np.errstate(divide="ignore", invalid="ignore"):
+            if "head" in terms:
+                dc = ubc * ubc - ubf * ubf                 # > 0 where the channel is the faster
+                Abc = 0.5 * (b[i] * h_u + w * b[dn] * h_d)
+                Abf = 0.5 * (W[i] * y_u + w * W[dn] * y_d)
+                kc = (dQ.v < 0) & (dc.v > 0)               # the channel receives, and is faster
+                kf = (dQ.v > 0) & (dc.v < 0)               # the floodplain receives, and is faster
+                safe = lambda x, k: x.where(k, 1.0)
+                Tc = Tc + ((-dQ) * dc / (2.0 * g * safe(ubc, kc) * safe(Abc, kc))).where(kc)
+                Tf = Tf + (dQ * (-dc) / (2.0 * g * safe(ubf, kf) * safe(Abf, kf))).where(kf)
+            if "route" in terms:
+                yb, hb = 0.5 * (y_u + y_d), 0.5 * (h_u + h_d)
+                Wb, bb = 0.5 * (W[i] + W[dn]), 0.5 * (b[i] + b[dn])
+                q2 = dQ * dQ / (4.0 * L * L)               # (|dQ| / (2 L))**2, each side's
+                P = _Fwd(np.zeros(i.size), np.zeros((4, i.size)))
+                for d, K, wd, u in ((yb, self._Kfp, Wb, ubf), (hb, self._K, bb, ubc)):
+                    k = d.v > 0
+                    ds = d.where(k, 1.0)
+                    s = u * u
+                    v2 = q2 / (ds * ds)
+                    part = (ds.power(-1.0 / 3.0) * (wd / K ** 2)
+                            * ((s + v2 / 3.0).power(1.5) - s.power(1.5)))
+                    P = P + part.where(k)
+                den = Qbc * Qbc + Qbf * Qbf
+                k = den.v > 0
+                dens = den.where(k, 1.0)
+                Tc = Tc + (L * P * Qbc / dens).where(k)
+                Tf = Tf + (L * P * Qbf / dens).where(k)
+        return Tc, Tf
 
     def _energy_rows_two(self, zt, zf, h, sig, b, partials=False):
         """The two energy rows of every node (``flow_parts="two"``) at fixed bed
@@ -4152,6 +4341,11 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             Gc, Gf = np.zeros(n), np.zeros(n)
             Gc[i] = Lc[i] - Lc[dn] - L[i] * fc
             np.add.at(Gf, dn, w * (Lf[i] - Lf[dn] - L[i] * ff))
+        ex = self.exchange_cost is not None
+        if ex:     # the lateral exchange's cost (``exchange_cost``), on the side of friction
+            Tc, Tf = self._exchange_two(h, sig, Hp, b, Q, B, p, i, dn, w, L[i])
+            Gc[i] = Gc[i] - Tc.v
+            np.add.at(Gf, dn, -w * Tf.v)
         if level:      # the channel's row of each tributary's last reach
             Lt, pt = L[t], psi[t]
             Gc[t] = Lc[t] - (zt[m] + v["lc"]) - Lt * (pt * p["Sc"][t] + (1.0 - pt) * v["Sc"])
@@ -4233,6 +4427,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     q = -wr * L[i] * (Sb[i] - Sb[dn]) * dpsi[i]
                     add(r, i, q * c_u[i] * rate[i])
                     add(r, dn, q * c_d[i] * rate[dn])
+        if ex:
+            for T, r, wr in ((Tc, i, 1.0), (Tf, n + dn, w)):
+                for k, col in enumerate((i, n + i, dn, n + dn)):
+                    add(r, col, -wr * T.d[k])
         if level:      # each tributary's last reach: node t, and the section below in h_m
             add(t, t, p["dlc_dh"][t] - Lt * pt * p["dSc_dh"][t])
             add(t, n + t, p["dlc_ds"][t] - Lt * pt * p["dSc_ds"][t])
@@ -5298,6 +5496,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 raise ValueError('flow_parts="two" in evolve is written for no fitted '
                                  'friction weight (or the modal depth weight, depth_weight="modal"), '
                                  'the face rule "law" and junction="energy"')
+            if self.exchange_cost is not None:
+                raise ValueError('the exchange cost (exchange_cost) is written for the flow '
+                                 'alone (solve_flow), not for the coupled system of evolve '
+                                 '(docs/analysis-exchange-cost/NOTES.md)')
             sig = self._sigma_start(h)
             if self._modal_on():
                 # the modal weights of the part, from the state it starts from, held
