@@ -64,3 +64,43 @@ for an error near 1 cm, near 0.03.
 
 Absolute against depth: here every depth is near 0.43 m (one creek), so the two are the same
 measure scaled (rank correlations 0.929 and 0.928) and these cases cannot choose between them.
+
+### Step 2: the cap (built, private, off)
+
+`_bed_cap` (None: off), `_bed_cap_form` ("depth" by default, or "absolute"), `_bed_cap_least`
+(2^-10 of the step), counter `last_bed_cuts`; `_bed_change_measure`, and a block in `_march`
+after the converged solve (src/fluvtree/solvers/evolving_channel.py). A converged part whose
+largest measure m exceeds the cap is taken again at 0.9 cap / m of its length (the part's own
+change taken as linear in time, as the channel-closing forecast does); after an accepted part the
+next grows (doubling, as before) no further than that same forecast. Guard against chatter: no
+part is cut below `_bed_cap_least` of the step, and a part that long is accepted whatever its
+change, so a step is at most 1024 accepted parts and each part is taken again at most about 66
+times (0.9^66 < 2^-10). The retaken solves do not count toward `max_parts`. 0.9 and 2^-10 are my
+choices.
+
+Form, and why (proposal; from step 1): the bed change over the depth at the part's start, the
+HEC-6 form without its 1-ft term. (1) The bed change separates good from bad parts and the
+Courant number of the diagonal does not, and it needs no Jacobian (the Courant number needs the
+flow eliminated for every node, an n x n solve). (2) Over the depth rather than in meters: a
+dimensionless cap carries across rivers of different size; the cases here cannot tell the two
+apart (one depth). HEC-6's "lesser of 1 ft or 10 %" adds the absolute term only for depths over
+3 m. (3) Not a Courant limit: c_b changes sign at the bank top (the trap), so a limit on it either
+ignores the growing side or needs both.
+
+### Step 3: its effect (cap_measure.py, _output.txt)
+
+One 0.1-yr step under the cap against 200 steps (cap off), the ten case-method pairs, against
+uniform steps of the same count (diag_parts):
+
+| cap (of depth) | parts | error [m] | uniform steps: N, error [m] |
+|---|---|---|---|
+| off | 1-7 | 0.124-0.516 | |
+| 0.1 | 11-20 | 0.032-0.164 | 20: 0.023-0.177 |
+| 0.05 | 22-41 | 0.016-0.058 | 50: 0.007-0.043 |
+| 0.02 | 53-106 | 0.005-0.016 | 100: 0.0025-0.013 |
+
+Parts taken again: 1-7 per step; the least part (9.8e-5 yr) was never reached (shortest 1.5e-4
+yr). Flips at 0.02 are those of the reference (0-3, where the reference has them). So the cap does
+what equal steps of the same count do, and sets the count itself: the error is about proportional
+to the cap. On these fills the whole reach is active the whole 0.1 yr, so adaptivity buys nothing
+here; it buys where the bed is quiet most of the time.
