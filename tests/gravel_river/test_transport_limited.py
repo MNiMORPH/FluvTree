@@ -71,7 +71,8 @@ def test_during_flood_Qs_matches_golden(name):
     assert np.allclose(np.hstack(qs), _REF["%s__qs" % name], rtol=0, atol=1e-9)
 
 
-@pytest.mark.parametrize("name", ["single_segment", "symmetric_confluence"])
+@pytest.mark.parametrize("name", [
+    "single_segment", pytest.param("symmetric_confluence", marks=pytest.mark.long)])
 def test_cold_start_relaxes_to_grlp(name):
     """From a flat bed, explicit stepping relaxes to GRLP's steady state."""
     spec = SPECS[name]

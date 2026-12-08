@@ -9,6 +9,7 @@ import sys
 import warnings
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, os.path.dirname(__file__))
 from test_dynamic_confluence import (                        # noqa: E402
@@ -68,6 +69,7 @@ def _run(flow_after_edit, steps=40):
     return s, formed, np.array(seen)
 
 
+@pytest.mark.long
 def test_a_solve_after_a_channel_is_cut_starts_from_a_flow_that_holds():
     """Expected with the flow solved after edits: at the start of every solve
     that follows a cutting, the energy equation holds to 1e-8 m, the three

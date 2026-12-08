@@ -64,8 +64,9 @@ def test_divided_channel_water_surface_matches_stored_sobekre(case):
     np.testing.assert_allclose(w, ref, rtol=0, atol=TOL_FLOW[case])
 
 
-def _bed(case, supply_factor=1.0):
-    """FluvTree's bed on the reference's nodes at the reference's times."""
+def _bed(case, supply_factor=1.0, times=None):
+    """FluvTree's bed on the reference's nodes at the reference's times (the
+    first ``times`` of them, or all)."""
     b, level, supply = (float(_REF["bed__%s__%s" % (case, k)]) for k in ("b", "level", "supply"))
     closure = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0, hydraulic_radius=True)
     assert closure.lambda_p == float(_REF["bed__%s__lambda_p" % case])
@@ -81,7 +82,7 @@ def _bed(case, supply_factor=1.0):
     beds, t = [], 0.0
     with warnings.catch_warnings():
         warnings.simplefilter("error")                   # every solve converges
-        for T in _REF["bed__times_yr"]:
+        for T in _REF["bed__times_yr"][:times]:
             while t < T * YR - 1e-6 * YR:
                 dt = min(0.05 * YR, T * YR - t)
                 solver.evolve(1, dt)
@@ -90,6 +91,20 @@ def _bed(case, supply_factor=1.0):
     return x, beds
 
 
+@pytest.mark.parametrize("case", ["case0", "caseA", "caseB"])
+def test_bed_at_fixed_width_matches_stored_sobekre_after_a_year(case):
+    """Unit-like part of the next test (in the long tier: 1,000 steps to 50 yr):
+    the bed after the first stored time, 1 yr (20 steps), against the same
+    reference, at the same tolerance."""
+    x, beds = _bed(case, times=1)
+    assert float(_REF["bed__%s__year_s" % case]) == YR
+    assert float(_REF["bed__times_yr"][0]) == 1.0
+    ref = _at(x, _REF["bed__%s__x" % case], _REF["bed__%s__bed" % case][0])
+    np.testing.assert_allclose(beds[0], ref, rtol=0, atol=TOL_BED[case][0],
+                               err_msg="%s at 1 yr" % case)
+
+
+@pytest.mark.long
 @pytest.mark.parametrize("case", ["case0", "caseA", "caseB"])
 def test_bed_at_fixed_width_matches_stored_sobekre(case):
     x, beds = _bed(case)

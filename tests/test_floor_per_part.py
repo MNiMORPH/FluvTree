@@ -185,8 +185,11 @@ IN_BANK = [("U_Fr1.3", 100.0), ("S_Fr0.45_to_1.28", 100.0), ("S_Fr1.28_to_0.45",
            ("U_Fr1.3", 10.0), ("S_Fr0.45_to_1.28", 10.0)]
 
 
-@pytest.mark.parametrize("fit", [None, FIT])
-@pytest.mark.parametrize("name, dx", IN_BANK)
+# on 10-m cells with the fit, the long tier (15 s and 6 s under load); the same
+# cases on 100-m cells and on 10-m cells without the fit stay in the default
+@pytest.mark.parametrize("name, dx, fit", [
+    pytest.param(name, dx, fit, marks=[pytest.mark.long] if (dx == 10.0 and fit) else [])
+    for name, dx in IN_BANK for fit in (None, FIT)])
 def test_in_bank_the_floor_per_part_is_the_divided_channels(name, dx, fit):
     s, x = _case(name, dx)
     (ha, oka), (hb, okb) = _two_starts(s, MU, fit)
@@ -257,6 +260,7 @@ def test_jacobian_with_the_floor_acting_against_differences(which):
 # The floodplain row's weight under the floor
 
 
+@pytest.mark.long
 def test_with_the_fit_the_floodplains_row_takes_one_half_under_the_floor():
     s, x = _case("F_break", 10.0)
     s.flow_parts = "two"

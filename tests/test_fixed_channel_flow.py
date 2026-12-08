@@ -103,6 +103,7 @@ def test_the_reference_does_not_hang_on_its_spacing():
     assert max(float(REF["refine_" + name]) for name in C.CASES) < 3e-3
 
 
+@pytest.mark.long
 def test_without_the_two_options_a_third_of_the_cases_are_lost():
     # the suite bites: under the solver's defaults, on 100-m nodes, the flow
     # solve reaches one answer within the tolerances in 20 of the 36 cases
@@ -213,8 +214,7 @@ def _two_starts(case, floor, dx=10.0):
 DX_TWO = 5.0
 
 
-def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain():
-    s, x = C.solver(TWO_STEEP, DX_TWO)
+def _floor_holds_in_both_ranges(s):
     s._friction_fit = FIT
     H = s.z_f - s.z_t
     depths = np.linspace(0.2, 1.0, 81)                       # m; the ranges: 0.15-0.45, 0.71-0.75
@@ -229,6 +229,23 @@ def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain():
     lowered = [a - E_of(d) for a, d in zip(plain, (0.5, 0.6, 0.7, 0.9))]
     # between the ranges: lowered by one constant; above both: untouched
     assert lowered[0] > 1e-3 and max(lowered[:3]) - min(lowered[:3]) < 1e-12 and lowered[3] == 0.0
+
+
+def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain_on_a_short_reach(monkeypatch):
+    # unit-like form of the next test (in the long tier): the quantity is read at
+    # the head node alone, of a uniform reach; on a reach of 100 m (20 nodes) in
+    # place of 20 km (4,000) it differs by at most 5.2e-7 (1.4e-9 without the
+    # floor; energies by 4e-15), against margins of 1e-4 and more
+    monkeypatch.setattr(C, "LENGTH", 100.0)
+    s, x = C.solver(TWO_STEEP, DX_TWO)
+    assert s._n == 20
+    _floor_holds_in_both_ranges(s)
+
+
+@pytest.mark.long
+def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain():
+    s, x = C.solver(TWO_STEEP, DX_TWO)
+    _floor_holds_in_both_ranges(s)
 
 
 def test_flow_in_the_lower_range_of_two_reaches_one_answer():

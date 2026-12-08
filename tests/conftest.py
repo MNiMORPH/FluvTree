@@ -1,6 +1,18 @@
 """
-Which width mode of the evolving channel a test runs, and a way to run one
-mode alone.
+Two tiers of tests, and which width mode of the evolving channel a test runs.
+
+    pytest                    # the default tier: unit-like tests, each a few seconds
+    pytest --tier long        # the long tier alone: whole runs, marked @pytest.mark.long
+    pytest --tier all         # both
+    pytest tests/test_x.py::test_y   # a test named by its id runs whatever its tier
+
+The long tier holds the integration runs (multi-year evolves, comparisons with
+the base models and stored references) and is run rarely: before a push, and
+before a merge to main. A test goes there by the marker ``long`` (registered in
+pyproject.toml); the mechanism it checks has, where one could be written, a
+unit-like test of its own in the default tier.
+
+The width mode, and a way to run one mode alone:
 
     pytest --width fixed      # leave out the tests that run the width on its law alone
     pytest --width dynamic    # leave out the tests that run a held width alone
@@ -38,21 +50,38 @@ def pytest_addoption(parser):
     parser.addoption("--width", choices=("fixed", "dynamic"), default=None,
                      help="run the tests of this width mode of the evolving channel, "
                           "and those that build no evolving channel")
+    parser.addoption("--tier", choices=("default", "long", "all"), default="default",
+                     help="default: the unit-like tests, leaving out those marked long "
+                          "(whole runs, rarely run: before a push or a merge to main); "
+                          "long: those alone; all: both")
+
+
+def _deselect(config, items, keep_it):
+    keep, out = [], []
+    for item in items:
+        (keep if keep_it(item) else out).append(item)
+    if out:
+        config.hook.pytest_deselected(items=out)
+        items[:] = keep
 
 
 def pytest_collection_modifyitems(config, items):
+    tier = config.getoption("--tier")
+    if tier == "default" and any("::" in a for a in config.args):
+        tier = "all"                       # a test asked for by name runs, whatever its tier
+    if tier != "all":
+        _deselect(config, items,
+                  lambda item: (item.get_closest_marker("long") is not None) == (tier == "long"))
     want = config.getoption("--width")
     if want is None:
         return
     with open(MODES) as f:
         modes = json.load(f)
-    keep, out = [], []
-    for item in items:
+
+    def wanted(item):
         m = modes.get(_key(item.nodeid))
-        (keep if m is None or want in m else out).append(item)
-    if out:
-        config.hook.pytest_deselected(items=out)
-        items[:] = keep
+        return m is None or want in m
+    _deselect(config, items, wanted)
 
 
 def pytest_configure(config):

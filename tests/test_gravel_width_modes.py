@@ -36,11 +36,20 @@ QS0 = G.sediment_discharge(Q, S)
 DT = 500 * 3.15576e7
 
 
-def _run(mode, widest, steps):
+def _run(mode, widest, steps, at_prediction=False):
+    """``steps`` steps from the steeper start, or, ``at_prediction``, from the bed
+    on which every face has the slope that ``_predicted`` gives it."""
     B = np.linspace(widest, 0.3, X.size) * B_THR
     rn = build_network([[]], [[]], x=[X.copy()], z=[1.5 * S * (X_BL - X)],
                        Q=[np.full(X.size, Q)], B=[B], x_bl=X_BL, z_bl=0.0, Q_s_0=QS0)
     sv = DiffusionSolver(rn, G, width_mode=mode)
+    if at_prediction:
+        # face k from node k to k + 1, the last from the last node to base level
+        # (to rounding: at brentq's default xtol, 2e-12 on a slope of 2e-3, the
+        # flux is off by 1e-9 of itself, the tolerance of the budget below)
+        slope = _predicted(sv.face_state(), capped=mode == "capped", xtol=1e-18)[1]
+        L = np.append(np.diff(X), X_BL - X[-1])
+        rn.set_segment_field(0, "z", np.cumsum((slope * L)[::-1])[::-1])
     A = (1.0 - G.lambda_p) * sv._node_area
     outlet = sv._fd[sv._fu >= 0] < 0
     zm = zn = rn.get_segment_field(0, "z").copy()
@@ -55,7 +64,7 @@ def _run(mode, widest, steps):
     return sv, sv.face_state()
 
 
-def _predicted(fs, capped):
+def _predicted(fs, capped, xtol=2e-12):
     """Regime and slope at which each face passes the supply, from the closure alone:
     self-formed at S (the supply is the self-formed load at S, and every face carries
     Q) wherever B exceeds b_thr at S, else wall-bound at the slope where Wickert and
@@ -64,10 +73,32 @@ def _predicted(fs, capped):
     slope = np.full(fs["Q"].size, S)
     for i in np.nonzero(wall)[0]:
         slope[i] = brentq(lambda s: float(G.sediment_discharge_fixed_width(
-            fs["Q"][i], s, fs["B_valley"][i])) - QS0, 1e-7, 1.0)
+            fs["Q"][i], s, fs["B_valley"][i])) - QS0, 1e-7, 1.0, xtol=xtol)
     return wall, slope
 
 
+def test_capped_gravel_at_the_predicted_slopes_stays_there_and_switches_regime_at_the_walls():
+    """Unit-like form of the next test (in the long tier, 40 steps from the
+    steeper start): started on the slopes predicted face by face, two steps of
+    the solver keep them, with the same regimes, to the same tolerance, the
+    budget of each step closing as there."""
+    sv, fs = _run("capped", 3.0, 2, at_prediction=True)
+    wall, slope = _predicted(fs, capped=True)
+    assert wall.any() and not wall.all()
+    assert np.array_equal(fs["wall_bound"], wall)
+    assert np.allclose(fs["S"], slope, rtol=1e-6)
+
+
+def test_valley_gravel_at_the_predicted_slopes_is_wall_bound_and_stays_there():
+    """Unit-like form of the valley test below (in the long tier), as above."""
+    sv, fs = _run("valley", 1.0, 2, at_prediction=True)
+    wall, slope = _predicted(fs, capped=False)
+    assert np.all(fs["wall_bound"])
+    assert np.allclose(fs["S"], slope, rtol=1e-6)
+    assert np.all(np.diff(fs["S"]) < 0)
+
+
+@pytest.mark.long
 def test_capped_gravel_switches_regime_where_the_channel_meets_the_walls():
     sv, fs = _run("capped", 3.0, 40)
     wall, slope = _predicted(fs, capped=True)
@@ -76,6 +107,7 @@ def test_capped_gravel_switches_regime_where_the_channel_meets_the_walls():
     assert np.allclose(fs["S"], slope, rtol=1e-6)
 
 
+@pytest.mark.long
 def test_valley_gravel_is_wall_bound_and_carries_its_supply():
     sv, fs = _run("valley", 1.0, 40)
     wall, slope = _predicted(fs, capped=False)

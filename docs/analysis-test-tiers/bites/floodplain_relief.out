@@ -1,0 +1,10 @@
+==============================================================================
+broken: the plain form's friction slope x(1 + 1e-12)
+   test: tests/test_floodplain_relief.py::test_relief_zero_starts_and_solves_the_flow_bit_identical_to_4143c3c
+   as it stands:  exit 0  (1 passed in 0.35s)
+   broken:        exit 1  (1 failed in 0.14s
+      why: AssertionError:)
+   BITES
+   restored:      exit 0  (1 passed in 0.23s)
+==============================================================================
+ALL BITE
