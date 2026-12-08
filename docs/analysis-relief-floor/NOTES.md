@@ -98,3 +98,43 @@ small, and z_f_old enters F only through F0 phi), so the states have H - s of -0
 The floor works: the three cells start at H = 0.05 m, b = 1 m and grow to the parent's
 size (4.7 m, 1.2 km) inside the solves; nothing is formed or erased. (Run at the same time
 as the baseline tiers on 6 workers: wall times are under load.)
+
+### 4. Decisive run: case E, all 31 cells, s = 0.05 m, b_r = 1 m, K = 1, 16, 256 (out/E/)
+`python docs/analysis-relief-floor/trial.py docs/analysis-relief-floor/out/E 0.05 d K` (3 in
+parallel); `compare.py docs/analysis-relief-floor/out/E 0.05 d 256 1 16 256` ->
+out/E/compare_s0.05_bd.txt; by segment -> out/E/compare_by_segment_s0.05_bd.txt.
+  E_s0.05_bd_K1_n31: 55.6 s, 40 parts, 28 failed, 0 births, 0 erased; stripped cells at the
+    end: H 4.59-5.3 m, b 1.18e+03-1.28e+03 m
+  E_s0.05_bd_K16_n31: 40.3 s, 210 parts, 16 failed; H 4.58-5.31 m, b 1.18e+03-1.28e+03 m
+  E_s0.05_bd_K256_n31: 189.3 s, 3076 parts, 4 failed; H 4.13-4.98 m, b 1.19e+03-1.54e+03 m
+End-state |z_t(K) - z_t(256)|, max (node), median [m]:
+  floor on : K1 0.7394 (28) 0.251;  K16 0.7435 (28) 0.253
+  floor off: K1 2.7414 (38) 0.359;  K16 0.9899 (33) 0.263   (reference_out, s = 0)
+By segment (max (node), median):
+  trib 0 (0-30, never stripped): on K1 0.7394 (28) 0.437, K16 0.7435 (28) 0.439;
+                                 off K1 0.9915 (26) 0.379, K16 0.9798 (26) 0.373
+  trib 1 (31-61, stripped):      on K1 0.6913 (34) 0.150, K16 0.6808 (34) 0.139;
+                                 off K1 2.7414 (38) 0.409, K16 0.9899 (33) 0.118
+  trunk (62-):                   on K1 0.6163 (122) 0.217, K16 0.6166 (122) 0.219;
+                                 off K1 0.7623 (73) 0.275, K16 0.6536 (73) 0.239
+Per 5-yr step, max |z_t(K1) - z_t(K256)|, floor on: 0.68 after the first step, 0.67, 0.85,
+0.87, 0.83, 0.72, 0.99, 0.78, 0.89, 0.89, 1.10, 0.74 m.
+Growth: with the floor, every stripped cell's bank height passes 0.5 m (10 s) by the end of
+the first part (0.018 yr) at every K; node 61 (junction) last, at 0.29-0.35 yr. No front,
+no alternate nodes (1 reversal, node 60/61, at every K; off: 5, 2, 6 at K = 1, 16, 256 from
+the birth times). Birth delay with the floor off was 10-35 yr at K = 1.
+
+Reading (measurement first, then hypothesis):
+- The floor removes the 2.74 m error of K = 1 and the 34-yr birth delays: K = 1 and
+  K = 16 end within 0.01 m of each other everywhere (same max node 28, same medians).
+- But K = 256 differs from both by 0.74 m, and the difference is already 0.68 m after the
+  first 5-yr step, and is as large in tributary 0, which never lost its channel, and in
+  the trunk. The floor-off reference has the same: tributary 0 differs by 0.99 m between
+  K = 1/16 and K = 256. So part of E's non-convergence by step length is NOT channel
+  forming; it is present in the unstripped twin. Hypothesis (untested): the fine-step runs
+  take another branch early (K = 256's bank heights along tributary 1 are bumpy, 4.13 to
+  4.98 m, K = 1's smooth, 4.59 to 5.30 m), e.g. an odd-even or bank-top mode that short
+  parts follow. Next check, not run (AW stopped the run here): K = 4 and 64 with the floor,
+  to see which side K = 256 is on, and tributary 0 alone across K.
+- t_up at 10 s saturates (all cells pass it in the first part); a higher level (e.g. 2 m or
+  half the parent's 4.9 m) would show growth by K. Not run.
