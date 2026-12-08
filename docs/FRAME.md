@@ -109,6 +109,15 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      than 0.050 yr; K 64 map also has a transient sign-flipping mode at node 30's width (mu -2.67 at
      0.078 yr, gone by 0.31 yr) and mu 1.19 at node 60 (stripped tributary, channel still growing). The
      plateau (K 1-64, 4 mm) is empirical, not proven by the linearization. Junction mode: for later.
+     JUNCTION MODE TRACED (analysis/junction-mode, docs/analysis-junction-mode/NOTES.md): NOT the
+     junction. A single steady uniform reach grows the same cluster (6.40 +- 13.8i /yr, floor off).
+     Width law at fixed cell volume: widening puts bank material on the bed, the water surface (held
+     from below for waves shorter than the 33-km backwater length) barely follows (p = 0.926), the
+     channel shallows, bank stress rises, the bank widens more. Loop gain G = A_bb + (H/b) A_bt =
+     +5.8 /yr tracks the growth on dx 4/2/1 km (4.1/5.8/6.8 vs max Re 5.6/6.4/7.2): growth rises with
+     refinement (ill-posed for short waves). Banks of 0.7 yr: stable. Fix is AW's physics choice (agent's
+     option: bank law sees a reach-scale stress). For the dynamic-channel phase; note in v0.1.0's
+     known issues.
      DEFAULT RELIEF (AW, 2026-12-08): "Let's default to 0.1 m floodplain elevation variability." For the
      even shape s is the half-amplitude (ground over bank top +- s); s = 0.1 m -> floor 0.1 m, width
      floor 2 m. Changing the default re-pins tests and goldens: do it in the relief floor's precision
