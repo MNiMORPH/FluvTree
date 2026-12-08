@@ -1,0 +1,77 @@
+file                               mode                     solves converged  phi > 1 ws < level  clean
+measure_r0.05_even_p0.5.out        fit None, split None         66        33       15          6     18
+measure_r0.05_even_p0.5.out        fit None, split fitted       70        27        2          2     25
+measure_r0.05_even_p0.5.out        fit 10/3                     70        45        2          2     43
+measure_r0.05_even_p0.5.out        fit 10/3, modal              70        47        0          0     47
+measure_r0.05_even_p0.out          fit None, split None         66        20       16          9      4
+measure_r0.05_even_p0.out          fit None, split fitted       70        37        1          0     36
+measure_r0.05_even_p0.out          fit 10/3                     70        57        2          2     55
+measure_r0.05_even_p0.out          fit 10/3, modal              70        63        0          0     63
+measure_r0.05_even_p1.out          fit None, split None         66        26        9          1     17
+measure_r0.05_even_p1.out          fit None, split fitted       70        27        0          0     27
+measure_r0.05_even_p1.out          fit 10/3                     70        34        3          3     31
+measure_r0.05_even_p1.out          fit 10/3, modal              70        40        0          0     40
+measure_r0.05_exponential_p0.5.out fit None, split None         65        28       12          2     16
+measure_r0.05_exponential_p0.5.out fit None, split fitted       69        35        0          0     35
+measure_r0.05_exponential_p0.5.out fit 10/3                     69        34        1          1     33
+measure_r0.05_exponential_p0.5.out fit 10/3, modal              70        48        0          0     48
+measure_r0.05_exponential_p0.out   fit None, split None         65        34       19          8     15
+measure_r0.05_exponential_p0.out   fit None, split fitted       69        43        2          2     41
+measure_r0.05_exponential_p0.out   fit 10/3                     69        53        1          1     52
+measure_r0.05_exponential_p0.out   fit 10/3, modal              70        57        0          0     57
+measure_r0.05_exponential_p1.out   fit None, split None         65        31       14          4     17
+measure_r0.05_exponential_p1.out   fit None, split fitted       69        28        2          2     26
+measure_r0.05_exponential_p1.out   fit 10/3                     69        27        3          3     24
+measure_r0.05_exponential_p1.out   fit 10/3, modal              70        46        0          0     46
+measure_r0.1_even_p0.5.out         fit None, split None         67        25       14          7     11
+measure_r0.1_even_p0.5.out         fit None, split fitted       70        49        1          0     48
+measure_r0.1_even_p0.5.out         fit 10/3                     70        57        1          1     56
+measure_r0.1_even_p0.5.out         fit 10/3, modal              70        65        0          0     65
+measure_r0.1_even_p0.out           fit None, split None         67        60       18         12     42
+measure_r0.1_even_p0.out           fit None, split fitted       70        60        2          0     58
+measure_r0.1_even_p0.out           fit 10/3                     70        62        0          0     62
+measure_r0.1_even_p0.out           fit 10/3, modal              70        68        0          0     68
+measure_r0.1_even_p1.out           fit None, split None         67        36       13          2     23
+measure_r0.1_even_p1.out           fit None, split fitted       70        34        2          1     32
+measure_r0.1_even_p1.out           fit 10/3                     70        52        1          1     51
+measure_r0.1_even_p1.out           fit 10/3, modal              70        60        0          0     60
+measure_r0.1_exponential_p0.5.out  fit None, split None         67        29       13          9     16
+measure_r0.1_exponential_p0.5.out  fit None, split fitted       70        43        1          1     42
+measure_r0.1_exponential_p0.5.out  fit 10/3                     70        58        2          2     56
+measure_r0.1_exponential_p0.5.out  fit 10/3, modal              70        65        0          0     65
+measure_r0.1_exponential_p0.out    fit None, split None         67        56       43         13     13
+measure_r0.1_exponential_p0.out    fit None, split fitted       70        58        3          1     55
+measure_r0.1_exponential_p0.out    fit 10/3                     70        61        2          2     59
+measure_r0.1_exponential_p0.out    fit 10/3, modal              70        68        0          0     68
+measure_r0.1_exponential_p1.out    fit None, split None         67        36       17          5     19
+measure_r0.1_exponential_p1.out    fit None, split fitted       70        28        1          1     27
+measure_r0.1_exponential_p1.out    fit 10/3                     70        51        1          1     50
+measure_r0.1_exponential_p1.out    fit 10/3, modal              70        57        0          0     57
+measure_r0.2_even_p0.5.out         fit None, split None         69        66       52         17     14
+measure_r0.2_even_p0.5.out         fit None, split fitted       70        62        3          3     59
+measure_r0.2_even_p0.5.out         fit 10/3                     70        64        0          0     64
+measure_r0.2_even_p0.5.out         fit 10/3, modal              70        68        0          0     68
+measure_r0.2_even_p0.out           fit None, split None         69        67       53         17     14
+measure_r0.2_even_p0.out           fit None, split fitted       70        62        1          0     61
+measure_r0.2_even_p0.out           fit 10/3                     70        61        2          2     59
+measure_r0.2_even_p0.out           fit 10/3, modal              70        67        0          0     67
+measure_r0.2_even_p1.out           fit None, split None         69        60       19          3     41
+measure_r0.2_even_p1.out           fit None, split fitted       70        64        4          2     60
+measure_r0.2_even_p1.out           fit 10/3                     70        64        2          2     62
+measure_r0.2_even_p1.out           fit 10/3, modal              70        69        0          0     69
+measure_r0.2_exponential_p0.5.out  fit None, split None         70        69       48         15     21
+measure_r0.2_exponential_p0.5.out  fit None, split fitted       70        61        1          1     60
+measure_r0.2_exponential_p0.5.out  fit 10/3                     69        62        3          3     59
+measure_r0.2_exponential_p0.5.out  fit 10/3, modal              70        67        0          0     67
+measure_r0.2_exponential_p0.out    fit None, split None         70        70       49         15     21
+measure_r0.2_exponential_p0.out    fit None, split fitted       70        62        0          0     62
+measure_r0.2_exponential_p0.out    fit 10/3                     69        64        0          0     64
+measure_r0.2_exponential_p0.out    fit 10/3, modal              70        67        0          0     67
+measure_r0.2_exponential_p1.out    fit None, split None         70        65       44         14     21
+measure_r0.2_exponential_p1.out    fit None, split fitted       70        58        1          1     57
+measure_r0.2_exponential_p1.out    fit 10/3                     69        60        2          2     58
+measure_r0.2_exponential_p1.out    fit 10/3, modal              70        68        0          0     68
+measure_r0_even.out                fit None, split None         68        14        9          2      5
+measure_r0_even.out                fit None, split fitted       70        27        1          1     26
+measure_r0_even.out                fit 10/3                     70        29        1          1     28
+measure_r0_even.out                fit 10/3, modal              70        26        0          0     26

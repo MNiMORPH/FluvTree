@@ -1,0 +1,27 @@
+file                               rows solves converged  phi > 1 ws < level  clean
+measure_r0.05_even_p0.5.out        new     276       152       19         10    133
+measure_r0.05_even_p0.out          old     240       208       34         28    174
+measure_r0.05_even_p0.out          new     276       177       19         11    158
+measure_r0.05_even_p1.out          new     276       127       12          4    115
+measure_r0.05_exponential_p0.5.out new     273       145       13          3    132
+measure_r0.05_exponential_p0.out   old     240       205       31         23    174
+measure_r0.05_exponential_p0.out   new     273       187       22         11    165
+measure_r0.05_exponential_p1.out   new     273       132       19          9    113
+measure_r0.1_even_p0.5.out         new     277       196       16          8    180
+measure_r0.1_even_p0.out           old     240       205       33         23    172
+measure_r0.1_even_p0.out           new     277       250       20         12    230
+measure_r0.1_even_p1.out           new     277       182       16          4    166
+measure_r0.1_exponential_p0.5.out  new     277       195       16         12    179
+measure_r0.1_exponential_p0.out    old     240       207       35         27    172
+measure_r0.1_exponential_p0.out    new     277       243       48         16    195
+measure_r0.1_exponential_p1.out    new     277       172       19          7    153
+measure_r0.2_even_p0.5.out         new     279       260       55         20    205
+measure_r0.2_even_p0.out           old     240       221       43         23    178
+measure_r0.2_even_p0.out           new     279       257       56         19    201
+measure_r0.2_even_p1.out           new     279       257       25          7    232
+measure_r0.2_exponential_p0.5.out  new     279       259       52         19    207
+measure_r0.2_exponential_p0.out    old     240       222       46         20    176
+measure_r0.2_exponential_p0.out    new     279       263       49         15    214
+measure_r0.2_exponential_p1.out    new     279       251       47         17    204
+measure_r0_even.out                old     240       218       47         30    171
+measure_r0_even.out                new     278        96       11          4     85
