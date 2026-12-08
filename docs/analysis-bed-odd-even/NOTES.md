@@ -250,3 +250,55 @@ top. And it does nothing for the head node's trap, which dominates every relief 
 3. Next candidate (not tried): a part-length rule from the time a node takes to fill its remaining
    bank height at its present net rate (the march's channel-closing forecast, applied to the water
    reaching the bank top: H - h over the rate of rise of the bed), cutting a part at the crossing.
+
+## Round 3 (2026-12-08): the march cut at the bank top
+
+STATUS of round 3: COMPLETE (the unlimited-parts run, diag_bank_cut_unlimited.py, was still going
+when this was written; its output file holds what it had).
+
+Built: `_cut_at_bank_top` (private, off; `_bank_top_band` = 1 mm, my choice). After a converged
+part, `_bank_top_crossing` forecasts from the part itself (y = h - H linear in time over it) when the
+first node with a channel and discharge passes up through +1 mm or down through -1 mm; if that is
+before 0.95 of the part, the part is taken again ending at 1.05 of that time (`last_bank_cuts`
+counts them; floor dt 2^-20). The bed reaching the water surface (h -> 0) never occurs in these
+cases and is not added; the channel-closing forecast already covers H -> 0.
+
+Measured (diag_bank_cut.py, one 0.1-yr step; reference 200 steps, switch off; max |dz - ref|):
+
+| case | method | off: flips, parts, max diff | on: flips, parts (cuts), max diff |
+|---|---|---|---|
+| Y | divided exact | 3, 4, 0.292 | stalls at 100 parts; unlimited: 0 flips, 49,813 parts, 797 s, 0.226 |
+| Y | divided section | 1, 10, 0.134 | 0, 62 (23), 0.085 |
+| Y | two modal | 3, 4, 0.270 | stalls at 100; unlimited: 3, 114 (34), 0.063 |
+| 5, +0.1 | exact | 1, 3, 0.335 | 2, 64 (26), 0.194 |
+| 5, +0.1 | section | 3, 4, 0.419 | 1, 33 (11), 0.088 |
+| 5, +0.1 | two modal | 3, 4, 0.258 | 3, 64 (35), 0.192 |
+| 5, +0.3 | exact | 2, 2, 0.516 | 3, 58 (28), 0.232 |
+| 5, +0.3 | section | 1, 7, 0.095 | stalls at 100 |
+| 5, +0.3 | two modal | 2, 1, 0.378 | stalls at 100 |
+| 8, +0.1 | exact | 2, 4, 0.154 | stalls at 100 |
+| 8, +0.1 | section | 4, 5, 0.411 | 0, 59 (19), 0.112 |
+| 8, +0.1 | two modal | 5, 4, 0.124 | stalls at 100 |
+| 8, +0.3 | exact | 4, 7, 0.222 | stalls at 100 |
+| 8, +0.3 | section | 3, 6, 0.084 | stalls at 100 |
+| 8, +0.3 | two modal | 6, 5, 0.314 | 3, 95 (55), 0.029 |
+
+The references themselves are not all smooth: exact 2-3 flips on the short fills, two modal 1-2.
+
+Reading: the cut brings the one step closer to the 200-step answer where it finishes (max
+difference down 1.5-10x), at 15-60 parts, and makes the "section" Y and 8-node +0.1 m fill
+monotone. It is not a cure: under "exact" a node chatters across the 1-mm band (the Y took 49,813
+parts), half the cases pass the 100 parts of the default limit, and flips remain where the
+reference has them. It acts on step accuracy, while part of the pattern is in the step-converged
+answer of the method itself (exact and two modal references alternate).
+
+Tests: tests/test_bed_odd_even.py, 4 more (off by default; the forecast against a hand
+interpolation; with the cut no early-crossing solve is accepted, fails with the refusal disabled).
+Defaults hash-identical (same sha256 as before). Default tier 1118 passed, 0 failed (78 s); long
+tier 41 passed, 0 failed (182 s), both 8 workers, switch off. The long tier's cost with the switch
+on was not measured: the cut does not work well enough to be a default.
+
+Proposal: keep it off and do not make it the default. If AW wants the one-step answer to approach
+the converged one, the cheaper and surer lever is the step length itself (the light-Y test at 20
+steps, round 2 proposal 2); the method question (exact and two modal alternate even converged on
+short fills; "section" does not) is the one worth his decision.

@@ -212,3 +212,65 @@ def test_light_y_one_step_bed_does_not_alternate_with_the_section_length():
     d = (s.z_t - z0)[5:10]
     assert _alternations(d) <= 1
     assert abs(R.oe_amp(s.z_t - z0, np.arange(5, 10))) < 0.02
+
+
+# ---------------------------------------------------------------------------------------------------
+# Round 3: the march cut at the bank top (``_cut_at_bank_top``, private, off)
+
+
+def test_cut_at_bank_top_is_off_by_default():
+    s, *_ = _creek()
+    assert s._cut_at_bank_top is False
+
+
+def test_bank_top_crossing_is_the_linear_crossing_of_the_band():
+    # read where the mechanism acts: the forecast against y = h - H interpolated by hand
+    s, H, b, Q, B = _creek()
+    n = s._n
+    s._closed_fixed = np.zeros(n, bool)
+    e = s._bank_top_band
+    H0 = np.full(n, H)
+    s.h = H0 + np.array([-0.010, 0.020, -0.002, 0.004, 0.0])        # y at the part's start
+    y1 = np.array([0.006, -0.030, -0.001, 0.010, 0.0004])           # and at its end
+    zt, zf = s.z_t.copy(), s.z_t + H0
+    h1 = H0 + y1
+    step = 100.0
+    t = s._bank_top_crossing(H0, zt, zf, h1, step)
+    y0 = s.h - H0
+    up = (e - y0[0]) / (y1[0] - y0[0])                               # node 0 rises through +e
+    down = (y0[1] + e) / (y0[1] - y1[1])                             # node 1 falls through -e
+    assert t == pytest.approx(min(up, down) * step, rel=1e-12)
+    s._closed_fixed[:2] = True                                       # no channel: not asked
+    assert s._bank_top_crossing(H0, zt, zf, h1, step) == np.inf      # nodes 2-4 stay in the band
+
+
+@pytest.mark.parametrize("cut", [False, True])
+def test_with_the_cut_no_accepted_part_carries_water_across_a_bank_top(cut):
+    # the lone 5-node bankfull fill, water level 0.3 m over the outlet's normal surface, one
+    # 0.02-yr step: with the cut every converged solve whose own forecast crossing comes before 0.95
+    # of it is taken again, so none is accepted; without it such parts are accepted
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        net, s = R.build(n=5, rise=0.3, fit=10.0 / 3.0)
+    s._fit_length = "section"
+    s._cut_at_bank_top = cut
+    s.max_parts = None
+    early = []
+    inner = s._newton
+
+    def logged(dt, tol, max_iter):
+        H0 = s.z_f - s.z_t
+        out = inner(dt, tol, max_iter)
+        if out[4]:
+            early.append(s._bank_top_crossing(H0, *out[:3], dt) < 0.95 * dt and dt > 0.02 * YR * 2.0 ** -20)
+        return out
+    s._newton = logged
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s.evolve(1, 0.02 * YR)
+    # every converged solve whose water crosses early was taken again (with the cut), or accepted
+    # as it is (without it)
+    if cut:
+        assert s.last_bank_cuts > 0 and sum(early) == s.last_bank_cuts
+    else:
+        assert s.last_bank_cuts == 0 and any(early)
