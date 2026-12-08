@@ -56,6 +56,30 @@ def _sand(relief):
                                      floodplain_relief=relief)
 
 
+def test_relief_zero_starts_and_solves_the_flow_bit_identical_to_4143c3c():
+    """Unit-like part of the next test (in the long tier, whose two years of
+    evolution take 7 parts in the first): the start of the gravel river and the
+    solves of the flow on F_backwater, against the same stored arrays, bit for
+    bit."""
+    ref = np.load(os.path.join(HERE, "golden", "relief_zero_4143c3c.npz"))
+    exact = np.load(os.path.join(HERE, "golden", "relief_zero_exact_length.npz"))
+    s = _gravel(0.0)
+    for k in ("z_f", "z_t", "b", "h"):
+        np.testing.assert_array_equal(getattr(s, k), ref["start_" + k])
+    for length in ("depth", "exact"):
+        for fp in ("plain", "rough_debord"):
+            s, x = M.solver(M.CASES["F_backwater"], 1000.0, fp)
+            s._fit_length = length
+            np.testing.assert_array_equal(s.solve_flow(store=False)["h"],
+                                          (ref if length == "depth" else exact)["flow_F_backwater_" + fp])
+        s, x = M.solver(M.CASES["F_backwater"], 1000.0, "plain")
+        s.flow_parts, s._fit_length = "two", length
+        now = (np.load(os.path.join(HERE, "golden", "two_F_backwater_split_weight.npz"))["two_F_backwater"]
+               if length == "depth" else exact["two_F_backwater"])
+        np.testing.assert_array_equal(s.solve_flow(stability_floor=None, store=False)["h"], now)
+
+
+@pytest.mark.long
 def test_relief_zero_is_bit_identical_to_4143c3c():
     """The arrays of tests/golden/relief_zero_4143c3c.npz were written by
     docs/analysis-floodplain-relief/make_golden.py from a checkout of 4143c3c:
