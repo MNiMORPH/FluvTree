@@ -1,0 +1,30 @@
+every one defined here (end state of the case):
+  dz_t max [m] (node), med   max and median over all nodes of |z_t(K) - z_t(ref)|
+  dz_f, db                   the same for z_f and the width b
+  parts, failed              parts accepted; Newton solves that did not converge
+                             (failed is -1 for the floor-off references: not counted)
+  wall [s]                   wall time (three runs at once)
+Tables: (1) floor on against floor on at K_REF; (2) floor off against floor off at
+K_REF; (3) floor on against floor off, each at the same K (their starts differ: the
+floor-on start is built with relief 0.05 m).
+
+== D floor on, s = 0.05 m, against floor on at K = 64
+    K   dz_t max (node)   med     dz_f max (node)   med     db max (node)     med      parts failed   wall
+    1    1.0003 (  1) 1.17e-03    1.0043 (  1) 1.03e-03   10.4336 (  5) 1.24e-01       6     1    3.3
+    4    0.2713 (  1) 1.48e-04    0.2721 (  1) 1.14e-04    2.7558 (  6) 1.76e-02      21     1    2.8
+   16    0.0541 (  1) 2.65e-05    0.0542 (  1) 1.41e-05    0.5338 (  6) 5.72e-03     124    42  104.0
+   64    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00     370    47  152.7
+
+== D floor off, against floor off at K = 64
+    K   dz_t max (node)   med     dz_f max (node)   med     db max (node)     med      parts failed   wall
+    1    1.9369 (  0) 2.32e-04    2.1088 (  0) 1.57e-04  431.8903 (  1) 1.33e-02      25    -1   13.1
+    4    2.5054 (  0) 1.58e-04    2.4042 (  0) 1.08e-04   81.2551 (  1) 1.08e-02      21    -1    1.3
+   16    0.0888 (  1) 3.46e-05    0.0867 (  0) 1.75e-05   17.1488 (  0) 5.21e-03     119    -1   72.0
+   64    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00     470    -1  159.8
+
+== D floor on against floor off, same K
+    K   dz_t max (node)   med     dz_f max (node)   med     db max (node)     med      parts failed   wall
+    1    1.4457 (  2) 1.33e-03    1.1478 (  2) 8.00e-04  353.3627 (  1) 1.14e+00       6     1    3.3
+    4    0.5004 (  0) 3.35e-04    0.4969 (  0) 1.64e-04    4.2328 (  1) 1.03e+00      21     1    2.8
+   16    1.7638 (  0) 3.37e-04    1.6153 (  0) 1.74e-04   87.1132 (  0) 1.02e+00     124    42  104.0
+   64    1.7533 (  0) 3.45e-04    1.6508 (  0) 1.71e-04   76.7458 (  1) 1.02e+00     370    47  152.7

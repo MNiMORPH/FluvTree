@@ -1,0 +1,27 @@
+every one defined here (end state of the case):
+  dz_t max [m] (node), med   max and median over all nodes of |z_t(K) - z_t(ref)|
+  dz_f, db                   the same for z_f and the width b
+  parts, failed              parts accepted; Newton solves that did not converge
+                             (failed is -1 for the floor-off references: not counted)
+  wall [s]                   wall time (three runs at once)
+Tables: (1) floor on against floor on at K_REF; (2) floor off against floor off at
+K_REF; (3) floor on against floor off, each at the same K (their starts differ: the
+floor-on start is built with relief 0.05 m).
+
+== D floor on, s = 0.05 m, against floor on at K = 16
+    K   dz_t max (node)   med     dz_f max (node)   med     db max (node)     med      parts failed   wall
+    1    0.9462 (  1) 1.15e-03    0.9500 (  1) 1.02e-03    9.9230 (  5) 1.21e-01       6     1    3.3
+    4    0.2172 (  1) 1.16e-04    0.2179 (  1) 9.97e-05    2.2220 (  6) 1.18e-02      21     1    2.8
+   16    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00     124    42  104.0
+
+== D floor off, against floor off at K = 16
+    K   dz_t max (node)   med     dz_f max (node)   med     db max (node)     med      parts failed   wall
+    1    1.8972 (  0) 2.21e-04    2.0221 (  0) 1.31e-04  417.1021 (  1) 7.90e-03      25    -1   13.1
+    4    2.4657 (  0) 1.24e-04    2.3175 (  0) 9.01e-05   88.8811 (  0) 5.96e-03      21    -1    1.3
+   16    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00    0.0000 (  0) 0.00e+00     119    -1   72.0
+
+== D floor on against floor off, same K
+    K   dz_t max (node)   med     dz_f max (node)   med     db max (node)     med      parts failed   wall
+    1    1.4457 (  2) 1.33e-03    1.1478 (  2) 8.00e-04  353.3627 (  1) 1.14e+00       6     1    3.3
+    4    0.5004 (  0) 3.35e-04    0.4969 (  0) 1.64e-04    4.2328 (  1) 1.03e+00      21     1    2.8
+   16    1.7638 (  0) 3.37e-04    1.6153 (  0) 1.74e-04   87.1132 (  0) 1.02e+00     124    42  104.0
