@@ -5692,14 +5692,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             lo, hi = np.where(below & ~done, b, lo), np.where(~below & ~done, b, hi)
         return np.where(bad, np.nan, b)
 
-    def _reduced(self, zt, zf, h, b, old, dt, jacobian):
+    def _reduced(self, zt, zf, h, b, old, dt, jacobian, width_known=False):
         """The system at a trial state: the width of every cell is first put on its
         own equation (:meth:`_width`, from the guess ``b``), then the residuals and
         the Jacobian are those of :meth:`_system`. Solving the width equation
         exactly at every trial state keeps a fast-responding width on its
         constraint, which a Newton step in all four unknowns leaves by an amount
-        that grows with the square of the step."""
-        b = self._width(h, zf - zt, b, old[2], dt)
+        that grows with the square of the step. ``width_known``: ``b`` is already
+        the width of this state (:meth:`_newton`, at a trial it has accepted)."""
+        if not width_known:
+            b = self._width(h, zf - zt, b, old[2], dt)
         if not np.all(np.isfinite(b)):
             return None, b, None
         res, s, J = self._system(zt, zf, h, b, *old, dt, jacobian)
@@ -5779,7 +5781,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if two:
                 sv = sv2
                 self._sig_now = self._sig_newton = s_ref * sv
-            res, b, J = self._reduced(zt, zf, h, b2, old, dt, True)
+            # the width of the accepted trial is that of this state: the
+            # relaxation (and a held width) depends on the state alone, not on
+            # the guess, so it is not solved again (the root of the width
+            # equation, which starts from the guess, is)
+            res, b, J = self._reduced(zt, zf, h, b2, old, dt, True,
+                                      width_known=self._width_relaxed or self.width == "fixed")
             if res is None:        # far from the solution a cell can have two widths
                 return zt, zf, h, b2, False, np.inf
             norm = np.max(np.abs(res))
