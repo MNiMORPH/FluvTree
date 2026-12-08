@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  BED ODD-EVEN ROUND 3 MERGED (`_cut_at_bank_top` private, off: closer to the 200-step answer where it
+  completes, but chatters under "exact" (49,813 parts) and half the cases hit max_parts). KEY: step-converged
+  answers on short fills are smooth only under "section"; "exact" and two-flow modal alternate even
+  converged. Round 4 out (same agent): two-flow analog of "section"; full effect of "section" as the divided
+  default. AW decides the method.
   WIDTH SPEED MERGED (bitwise unchanged; long tier 247 -> 163-168 s; light Y two-flow run 164 -> 78 s; default
   tier 1114 passed, long 41). Next cost: failed Newton solves (66 % of evaluations in one case).
   BED ODD-EVEN ROUND 2 (docs merged): two flows have their own false control at sigma held (dl_c/dh -0.78
