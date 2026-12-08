@@ -389,8 +389,12 @@ def test_the_channel_that_forms_is_the_smallest_that_does_not_heal():
     that forms there (AW, 2026-11-29) has, with its own share of the water,
     banks that retreat and widening no less than narrowing; it is no narrower
     than twice its bank height and narrower than its valley; and with a bank four
-    fifths as high, no width has both: a smaller channel does not hold."""
-    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=0.1)
+    fifths as high, no width has both: a smaller channel does not hold. On a flat
+    floodplain: channels form only without the relief floor (the default floor
+    forms none), and with the ground above the bank top the relief alone puts
+    the nucleus at the scan's lowest bank (docs/analysis-relief-floor/NOTES.md,
+    P9)."""
+    solver = EvolvingChannelSolver(_net(1.0), GRAVEL, Xi=0.01, k_w=0.1, floodplain_relief=0.0)
     j, S = 3, 0.011
     h = solver.h.copy()
     h[j] = 0.18                                            # the sheet of water there
