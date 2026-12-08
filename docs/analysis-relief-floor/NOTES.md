@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: PAUSED (see the end)
 
 # A floor on bank height at the floodplain relief, and on width (feature/relief-floor)
 
@@ -138,3 +138,16 @@ Reading (measurement first, then hypothesis):
   to see which side K = 256 is on, and tributary 0 alone across K.
 - t_up at 10 s saturates (all cells pass it in the first part); a higher level (e.g. 2 m or
   half the parent's 4.9 m) would show growth by K. Not run.
+
+### 5. Test tiers so far
+- Clean baseline, f0d9128 exported (git archive) to the scratchpad, 6 workers: default 1183
+  passed in 96 s, long 43 passed in 191 s (out/tests_base_f0d9128_*.txt).
+- out/tests_before_*.txt (default 1183 passed, long 43 passed, 8 workers) ran in this
+  worktree while the first edits were being made: they are a mix of before and after, not a
+  baseline. The after-run of both tiers on the committed code is NOT done yet (AW stopped
+  the run after section 4), nor are the tests' bites (revert each mechanism, see it fail).
+
+STATUS: PAUSED after section 4 (AW: answers first). Open, in order: K = 4, 64 with the floor
+(which side is K = 256 on); the other s values; the width check (b_r = 12.2 m, 1 km);
+both tiers after; bites of tests/test_relief_floor.py; the default tier's new tests take
+11 s and 6 s (filling gravel; s = 0 identity), to be cut to a few seconds.
