@@ -48,7 +48,7 @@ def _table_by_rows(s, Hp, b, mu):
     n_of = lambda h: sum(s._floor_parts(h, Hp, b)) - mu
     hc = s._critical_depth(s._Qn, b)
     hc = np.where(s._Qn == 0, 1.0, hc)
-    grid = hc[None, :] * np.logspace(np.log10(0.05), np.log10(20.0), 241)[:, None]
+    grid = hc[None, :] * s._floor_scan()[:, None]          # the solver's depths (``_floor_scan``)
     below = np.array([n_of(row) for row in grid]) < 0.0
     change = below[:-1] != below[1:]
     rank = np.cumsum(change[::-1], axis=0)[::-1]
@@ -87,9 +87,14 @@ def _table_by_rows(s, Hp, b, mu):
     return dict(edges=edges, E=E, D=D, unstable=unstable)
 
 
-# a supercritical reach on 10-m nodes (one range of n < mu), and a channel
-# with a floodplain (two ranges)
-CASES = [("U_Fr1.3", 10.0, "plain"), ("U_Fr1.3", 10.0, "scaled"), ("two", 10.0, "plain")]
+# a supercritical reach on 5-m nodes (one range of n < mu), and a channel
+# with a floodplain (two ranges). On 5-m nodes since the corrected fitted length
+# became the default (2026-12-08): on 10-m nodes its range of n < mu in bank is
+# 0.287-0.363 m, under normal depth 0.392 m and above 0.7 of it, so that the
+# depths these tests read (0.7, 1 and 1.3 normal depths) lie outside it; on 5-m
+# nodes it is 0.146-0.446 m (docs/analysis-floor-exact/n_profiles.out)
+DX = 5.0
+CASES = [("U_Fr1.3", DX, "plain"), ("U_Fr1.3", DX, "scaled"), ("two", DX, "plain")]
 
 
 @pytest.mark.parametrize("name, dx, form", CASES)
@@ -147,6 +152,11 @@ def test_the_floors_drop_at_a_depth_is_its_quadrature_point_by_point(name, dx, f
         rows, k = np.arange(s._n), np.maximum(above - 1, 0)
         top = t["edges"][rows, k]
         span = np.where(under, top - h, 0.0)
+        # with the corrected fitted length the rule is split at the corner of n
+        # where it lies inside (t["kink"], ``_floor_kink``): here it does not
+        kink = t["kink"]
+        inside = np.zeros(s._n, bool) if kink is None else (kink > h) & (kink < h + span)
+        assert not inside[under].any()
         g = sum(0.5 * w * s._floor_parts(h + span * 0.5 * (xq + 1.0), Hp, b)[1]
                 for xq, w in zip(xg, wg)) * span
         ref = np.where(above > 0, t["D"][rows, k], 0.0) + np.where(
@@ -159,7 +169,7 @@ def test_at_no_discharge_the_floors_drop_is_zero_and_computes_nothing_undefined(
     # a node with no discharge has depth zero; the floor acts at the nodes
     # beside it. The quadrature of the drop must not divide by that depth
     # (its points there are discarded, but a 0 / 0 is still made)
-    s = _solver("U_Fr1.3", 10.0)
+    s = _solver("U_Fr1.3", DX)
     Q = np.full(s._n, float(C.Q0))
     Q[:10] = 0.0                                       # the head dry
     s.network.set_segment_field(0, "Q", Q)
@@ -233,8 +243,12 @@ def test_the_floor_leaves_flow_outside_its_ranges_as_it_is_across_a_step_in_bank
     no range of n < mu has the depths of the solve without the floor (measured:
     7.7e-10 m apart). With the offset zero above every range instead, the D of
     the range above the banks does not cancel across the step and the depth
-    there moves by 0.052 m, a tenth of it."""
+    there moves by 0.052 m, a tenth of it; by 0.0327 m with the corrected fitted
+    length, the default since 2026-12-08 (measured; the upper range's D differs
+    across the step by 0.0260 m against 0.0268 m with h / (kappa S), so the
+    offset itself moved little; where the rest comes from is not chased:
+    docs/analysis-floor-exact/NOTES.md)."""
     floored, plain = _bank_step("default")
     assert np.max(np.abs(floored - plain)) < 1e-7
     floored, plain = _bank_step(None)
-    assert np.max(np.abs(floored - plain)) > 0.04
+    assert np.max(np.abs(floored - plain)) > 0.02

@@ -198,7 +198,7 @@ def test_on_a_uniform_reach_each_mode_takes_its_own_weight(name, y):
 
 # ---------------------------------------------------------------------------------------------------
 # Decision 5: the divided channel's fitted length, X / (kappa S), X = (1 - Fr_c**2) h_K in bank
-# (``_fit_length = "exact"``; not the default yet: BUILD.md)
+# (``_fit_length = "exact"``; the default since 2026-12-08: docs/analysis-floor-exact/NOTES.md)
 
 
 @pytest.mark.parametrize("name", list(SECTIONS))
@@ -210,7 +210,7 @@ def test_in_bank_the_divided_channels_fitted_length_is_the_depth_modes(name):
     s._fit_length = "exact"
     X = s._fit_depth(h, H * one, b * one, Q, Bv * one)[0]
     assert np.all(np.abs(X / ((10.0 / 3.0) * p["S"]) / lam_h - 1.0) < 1e-10)
-    # the length as it was, h / (kappa S), the default for now
+    # the length as it was, h / (kappa S)
     s._fit_length = "depth"
     assert np.array_equal(s._fit_depth(h, H * one, b * one, Q, Bv * one)[0], h)
 
@@ -562,16 +562,16 @@ def test_jacobian_with_the_modal_weight_in_the_scaled_form():
     assert _held_jacobian(s) < 1e-6
 
 
-def test_the_floor_per_part_is_refused_with_the_modal_weight_and_with_the_exact_length():
+def test_the_floor_per_part_is_refused_with_the_modal_weight_and_taken_with_either_length():
+    # the floor per part takes the corrected length since docs/analysis-floor-exact/NOTES.md
     net, s = _light_y(None)
     s.depth_weight = "modal"
     with pytest.raises(ValueError, match="depth_weight"):
         s.solve_flow(stability_floor=0.1, store=False)
-    s.depth_weight, s._fit_length = None, "exact"
-    with pytest.raises(ValueError, match="_fit_length"):
-        s.solve_flow(stability_floor=0.1, store=False)
-    s._fit_length = "depth"
-    s.solve_flow(stability_floor=0.1, store=False)          # the floor per part as merged
+    s.depth_weight = None
+    for length in ("exact", "depth"):
+        s._fit_length = length
+        s.solve_flow(stability_floor=0.1, store=False)      # the floor per part
 
 
 @pytest.mark.parametrize("relief", [0.05, 0.2])

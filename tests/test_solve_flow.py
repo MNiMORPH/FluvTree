@@ -44,11 +44,18 @@ def test_depths_are_those_of_the_flow_solve_and_of_the_reference(name, dx):
     far = np.ones(x.size, bool)
     for xm in list(C.CASES[name].marks) + list(REF["jumps_" + name]):
         far &= np.abs(x - xm) > 500.0
-    assert np.max(np.abs(out["h"] - ref)[far] / ref[far]) < 0.012
+    # 0.012 until 2026-12-08; with the corrected fitted length, the default since,
+    # L_Fr0.95_high on 10-m nodes is off by 0.0157 (0.0109 before): the outlet's
+    # backwater is a large departure that the linearized length does not carry
+    # (tests/test_fixed_channel_flow.py, NEAR_CRITICAL)
+    assert np.max(np.abs(out["h"] - ref)[far] / ref[far]) < 0.016
 
 
 def test_what_it_returns_at_normal_flow_above_critical():
-    s, x = _solver("U_Fr1.3", 10.0)
+    # on 5-m nodes, where the floor acts at normal depth: with the corrected
+    # fitted length (the default since 2026-12-08) Froude 1.3 on 10-m nodes has
+    # n = 0.19 > mu there and is not floored (docs/analysis-floor-exact/n_profiles.out)
+    s, x = _solver("U_Fr1.3", 5.0)
     out = s.solve_flow()
     case = C.CASES["U_Fr1.3"]
     assert np.allclose(out["froude"], 1.3, rtol=0, atol=1e-9)
@@ -84,9 +91,12 @@ def test_state_is_kept_and_the_options_of_evolve_are_untouched():
 
 
 def test_it_raises_where_the_solve_does_not_converge_and_changes_nothing():
-    # Froude 1.3 on 10-m nodes without the floor: the step amplifies a
-    # departure of the depth from node to node (docs/note-stability-limit)
-    s, x = _solver("U_Fr1.3", 10.0)
+    # Froude 1.3 on 5-m nodes without the floor: the step amplifies a
+    # departure of the depth from node to node (docs/note-stability-limit).
+    # On 10-m nodes, with the corrected fitted length (the default since
+    # 2026-12-08), it no longer does: Fr^2 1.69 < 1 + L s / 2 = 1.88
+    # (docs/analysis-floor-exact/condition.out); on 5-m nodes 1 + L s / 2 = 1.44
+    s, x = _solver("U_Fr1.3", 5.0)
     s.h = 1.3 * s.h
     before = s.h.copy()
     with pytest.raises(RuntimeError):

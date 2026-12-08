@@ -1,0 +1,14 @@
+normal depth 0.48347 m, level 0.72520 m, critical 0.46722 m, S0 1.0326e-02
+fine profile: h - h_n at 1, 2, 5, 10, 20, 50 m above base level: 2.313e-01, 2.209e-01, 1.897e-01, 1.382e-01, 4.223e-02, 1.824e-10
+2-m reference (stored every 10 m) less the fine one at 10, 50 m above base level: 5.821e-05, -1.804e-10
+dx   10 floor None depth conv True  h - fine at the last 4 nodes [m]: +2.13e-03 -4.89e-03 +5.90e-03 +1.75e-03   rel. to 2-m ref: max 0.01091
+dx   10 floor None exact conv True  h - fine at the last 4 nodes [m]: +3.12e-05 +5.30e-03 +8.42e-03 +1.97e-03   rel. to 2-m ref: max 0.0157
+dx   10 floor 0.1  depth conv True  h - fine at the last 4 nodes [m]: +2.13e-03 -4.89e-03 +5.90e-03 +1.75e-03   rel. to 2-m ref: max 0.01091
+dx   10 floor 0.1  exact conv True  h - fine at the last 4 nodes [m]: +3.12e-05 +5.30e-03 +8.42e-03 +1.97e-03   rel. to 2-m ref: max 0.0157
+dx   50 floor None depth conv True  h - fine at the last 4 nodes [m]: +7.27e-05 -2.51e-04 +8.73e-04 -2.96e-03   rel. to 2-m ref: max 0.006132
+dx   50 floor None exact conv True  h - fine at the last 4 nodes [m]: -2.06e-12 +1.71e-10 +1.85e-04 +2.30e-02   rel. to 2-m ref: max 0.04763
+dx   50 floor 0.1  depth conv True  h - fine at the last 4 nodes [m]: +7.27e-05 -2.51e-04 +8.73e-04 -2.96e-03   rel. to 2-m ref: max 0.006132
+dx   50 floor 0.1  exact conv True  h - fine at the last 4 nodes [m]: -2.06e-12 +1.71e-10 +1.85e-04 +2.30e-02   rel. to 2-m ref: max 0.04763
+dx    2  outlet reach: h_u 0.70433 (fine)  psi* 0.2204  psi(depth) 0.5022  psi(exact) 0.5030
+dx   10  outlet reach: h_u 0.62171 (fine)  psi* 0.4343  psi(depth) 0.5151  psi(exact) 0.5243
+dx   50  outlet reach: h_u 0.48347 (fine)  psi* 0.6837  psi(depth) 0.6625  psi(exact) 0.9464

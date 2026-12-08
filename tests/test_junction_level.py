@@ -145,7 +145,10 @@ def test_jacobian_of_the_flow_rows_at_a_junction(case, monkeypatch):
         return _miss(J, F, slice(0, n)), _miss(J, F, t)
     assert max(check()) < 1e-5
     _bare(monkeypatch)                    # the test reads the junction's terms
-    assert check()[1] > 1e-2
+    # 1e-2 until 2026-12-08; with the corrected fitted length (the default since)
+    # psi = 1 and its derivative zero where the trunk is supercritical (case 2),
+    # and the junction's terms without their derivatives miss by 5.85e-3
+    assert check()[1] > 3e-3
 
 
 def test_jacobian_of_the_coupled_system_at_a_junction(monkeypatch):

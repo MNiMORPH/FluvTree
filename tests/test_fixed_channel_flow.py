@@ -43,16 +43,25 @@ TOL_ALL = 0.65
 # A backwater at Froude 0.95 that is two 10-m cells long: off by 0.0109 with
 # the floor, which is what it is with no fading at all. The fading (10, 1) had
 # taken 60 % of the velocity head there and was off by 0.083
-# (docs/analysis-fixed-channel/near_critical_miss_output.txt).
-NEAR_CRITICAL = {("L_Fr0.95_high", 10.0): 0.012}
+# (docs/analysis-fixed-channel/near_critical_miss_output.txt). With the
+# corrected fitted length (``_fit_length = "exact"``, the default since
+# 2026-12-08) off by 0.0157, with and without the floor (which does not act
+# there): the length is the linearized one, and the backwater from a level 1.5
+# normal depths high is a large departure that decays over about 20 m against
+# the linearized 1.37 m at normal depth; the miss is at the second and third
+# nodes above base level (docs/analysis-floor-exact/outlet_near_critical.out).
+NEAR_CRITICAL = {("L_Fr0.95_high", 10.0): 0.016}
 FLOOR = 0.1
 
 
-def solve(name, dx, floor, fit):
+def solve(name, dx, floor, fit, length=None):
     """Depths from the two starts, whether each converged, the reference at
-    the nodes, and the nodes far from every change and jump."""
+    the nodes, and the nodes far from every change and jump; ``length``: the
+    fitted length (``_fit_length``) where not the default."""
     case = C.CASES[name]
     s, x = C.solver(case, dx)
+    if length is not None:
+        s._fit_length = length
     ref = REF["depth_" + name][np.searchsorted(REF["x"], x)]
     far = np.ones(x.size, bool)
     for xm in list(case.marks) + list(REF["jumps_" + name]):
@@ -113,13 +122,17 @@ def test_the_stability_limit_says_where_the_fading_is_needed(dx):
     # where Fr^2 < (r / 2) coth(r / 2), r = (10 / 3) L S / h. Read: whether
     # the flow solve without the fading reaches one answer, in the seven
     # uniform cases, against that inequality at normal flow.
+    # The inequality is derived for the fitted length h / (kappa S): the test
+    # takes that length (``_fit_length = "depth"``). With the corrected length,
+    # the default, the condition is Fr^2 < 1 + L s / 2 above critical and none
+    # below it (tests/test_floor_exact_length.py).
     sec = C.gravel_section()
     for name in [n for n in C.CASES if n.startswith("U_")]:
         Fr = float(name[4:])
         h = ((C.Q0 / C.B0) ** 2 / (C.G * Fr * Fr)) ** (1.0 / 3.0)
         r = 10.0 / 3.0 * dx * sec.S(h, C.DEEP, C.B0, C.VALLEY, C.Q0) / h
         damps = Fr * Fr < 0.5 * r / np.tanh(0.5 * r)
-        ((ha, oka), (hb, okb)), ref, far = solve(name, dx, None, FIT)
+        ((ha, oka), (hb, okb)), ref, far = solve(name, dx, None, FIT, length="depth")
         assert bool(oka and okb and np.max(np.abs(ha - hb)) < 1e-6) is bool(damps), name
 
 
@@ -135,10 +148,13 @@ def _stability_quantity(s, f):
 
 
 def test_the_floor_holds_the_stability_quantity_at_its_margin():
-    # Reads the quantity the option acts on. Froude 1.3 on 10-m nodes: without
+    # Reads the quantity the option acts on. Froude 1.3 on 5-m nodes: without
     # the option n is negative over a range of depths; with it n is the margin
-    # there, and the specific energy above that range is untouched.
-    s, x = C.solver(C.CASES["U_Fr1.3"], 10.0)
+    # there, and the specific energy above that range is untouched. (On 10-m
+    # nodes, as before 2026-12-08, n is no longer negative at any depth with the
+    # corrected fitted length, the default: least n 0.0154 against -0.946 with
+    # h / (kappa S); on 5-m nodes -3.68: docs/analysis-floor-exact/n_profiles.out.)
+    s, x = C.solver(C.CASES["U_Fr1.3"], 5.0)
     s._friction_fit = FIT
     factors = (0.5, 0.8, 1.0, 1.1, 1.2, 1.5, 2.5)
     assert min(_stability_quantity(s, f).min() for f in factors) < -0.4
@@ -178,10 +194,10 @@ TWO_MILD = C.Case("two_mild", "Froude 0.9 in bank, banks 1.2 hc, valley 5000 m, 
                   ((0.0, C.slope_for_froude(0.9)),), H=1.2 * HC, B=5000.0, level=1.05 * HC)
 
 
-def _two_starts(case, floor):
+def _two_starts(case, floor, dx=10.0):
     out = []
     for factor in (1.0, 1.3):
-        s, x = C.solver(case, 10.0)
+        s, x = C.solver(case, dx)
         s._energy_floor, s._friction_fit, s._outlet_fit = floor, FIT, True
         s.h = factor * s.h
         with warnings.catch_warnings():
@@ -190,15 +206,22 @@ def _two_starts(case, floor):
     return out
 
 
+# On 5-m nodes since the corrected fitted length became the default (2026-12-08):
+# on 10-m nodes its lower range has n > 0 at every depth (least 0.0154) and the
+# flow there needs no floor; on 5-m nodes the lower range is 0.146-0.446 m with n
+# down to -3.68, the upper 0.708-0.754 m (docs/analysis-floor-exact/n_profiles.out).
+DX_TWO = 5.0
+
+
 def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain():
-    s, x = C.solver(TWO_STEEP, 10.0)
+    s, x = C.solver(TWO_STEEP, DX_TWO)
     s._friction_fit = FIT
     H = s.z_f - s.z_t
-    depths = np.linspace(0.2, 1.0, 81)                       # m; the ranges: 0.24-0.47, 0.71-0.75
+    depths = np.linspace(0.2, 1.0, 81)                       # m; the ranges: 0.15-0.45, 0.71-0.75
     n_of = lambda: np.array([_stability_quantity(s, d / s.h)[0] for d in depths])
     E_of = lambda d: s._section(np.full(s._n, d), H, s.b)["E"][0]
     raw = n_of()
-    in_lower, in_upper = (depths > 0.25) & (depths < 0.46), (depths > 0.715) & (depths < 0.75)
+    in_lower, in_upper = (depths > 0.15) & (depths < 0.44), (depths > 0.715) & (depths < 0.75)
     assert raw[in_lower].max() < FLOOR and raw[in_upper].max() < FLOOR
     plain = [E_of(d) for d in (0.5, 0.6, 0.7, 0.9)]
     s._energy_floor = FLOOR
@@ -209,10 +232,10 @@ def test_the_floor_holds_in_both_ranges_of_a_section_with_a_floodplain():
 
 
 def test_flow_in_the_lower_range_of_two_reaches_one_answer():
-    (ha, oka), (hb, okb) = _two_starts(TWO_STEEP, FLOOR)
+    (ha, oka), (hb, okb) = _two_starts(TWO_STEEP, FLOOR, DX_TWO)
     assert oka and okb and np.max(np.abs(ha - hb)) < 1e-6
     # the test bites: without the floor the second start does not converge
-    assert not _two_starts(TWO_STEEP, None)[1][1]
+    assert not _two_starts(TWO_STEEP, None, DX_TWO)[1][1]
 
 
 def test_flow_between_the_two_ranges_is_as_without_the_floor():

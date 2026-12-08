@@ -276,3 +276,8 @@ Suite at the merge with these tests: 1027 passed, 0 failed (364 s, 4 workers).
 Defaults against 8ad8417 (default_hash.py): "nofit" 0d582ceb4179f0a7236503d8e13b6d4e981de1b11dcdb59bbaf42a547176da82
 on both; "asis" items (1), (2), (3a), (4) equal on both, (3b) (two flows at fit 10/3) 8e07508c... against
 8ad8417's 3f133793..., the move of decision 4 (step 5), as before the merge.
+
+## Decision 5 taken (2026-12-08, feature/floor-exact-length)
+AW chose option b: the floor derived again for the corrected length, then `_fit_length = "exact"` made
+the default. Done on feature/floor-exact-length: docs/analysis-floor-exact/NOTES.md (the derivation, psi = 1
+at Fr_c >= 1 kept, the floor per part with the corrected length, and how each of the tests above moved).

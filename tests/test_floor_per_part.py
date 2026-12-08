@@ -233,13 +233,15 @@ def _jacobian_pair(s, fit, seed):
     return J, Jn, int(p["under_c"].sum()), int(p["under_f"].sum())
 
 
-@pytest.mark.parametrize("which", ["break_1000", "steep_in_bank_10_fit", "sheet_10_fit"])
+@pytest.mark.parametrize("which", ["break_1000", "steep_in_bank_5_fit", "sheet_10_fit"])
 def test_jacobian_with_the_floor_acting_against_differences(which):
     if which == "break_1000":                          # both parts floored, the weight 1/2
         s, x = _case("F_break", 1000.0)
         fit = None
-    elif which == "steep_in_bank_10_fit":              # the channel's fitted floor
-        s, x = _reach(10.0, 400.0, 0.02, 100.0, 100.0, 300.0, 30.0, None)
+    elif which == "steep_in_bank_5_fit":               # the channel's fitted floor
+        # 5-m cells: on 10-m cells, with the corrected fitted length (the
+        # default since 2026-12-08), the floor no longer acts on this reach
+        s, x = _reach(5.0, 200.0, 0.02, 100.0, 100.0, 300.0, 30.0, None)
         fit = FIT
     else:                                              # the floodplain's floor, fitted channel row
         s, x = _sheet(10.0, 400.0)
@@ -247,7 +249,7 @@ def test_jacobian_with_the_floor_acting_against_differences(which):
     J, Jn, uc, uf = _jacobian_pair(s, fit, 3)
     if which != "sheet_10_fit":
         assert uc > 0
-    if which != "steep_in_bank_10_fit":
+    if which != "steep_in_bank_5_fit":
         assert uf > 0
     assert np.max(np.abs(J - Jn)) < 1e-6 * np.max(np.abs(J))
 
