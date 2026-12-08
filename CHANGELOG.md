@@ -34,6 +34,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   minus s: at bankfull half of it was wet, and it carried 55 % of the water of
   a Beaver-scale sand reach, which started half as wide as on a flat
   floodplain and stalled (`docs/analysis-relief-floor/NOTES.md`, P8 and P9).
+  Known issue: the relief is not counted as bed material. The model conserves
+  its own count, (1 - lambda_p) L (b z_t + (B - b) z_f) with z_f the bank top
+  (`stored_volume`), but a width change moves a strip of bank H high, not
+  H + s, so the ground's own volume drifts by s per unit of width change:
+  7.687 m3 on the Beaver-scale reach over 2 yr, about 0.05 % of the bed
+  material that left it (AW, 2026-12-08: left as it is).
 - `DiffusionSolver.step_weights` (read-only): the per-node time weights
   `(a, b, c)` of the last step, BDF2 or backward Euler node by node. BDF2
   conserves `a V^{n+1} - b V^n + c V^{n-1} = dt F`, not `V^{n+1} - V^n = dt F`,
