@@ -83,6 +83,17 @@ cell to cell changes nothing at any face and the solve has nothing to hold it by
 and as the friction slope of its upstream center alone, which is one-sided and
 costs accuracy. docs/analysis-face-sections/.)
 
+With a fitted friction weight (``solve_flow(friction_fit=...)``, ``_friction_fit``)
+the mean is weighted towards the upper node by psi of the reach's length over
+its decay length. That length is, by default, the decay length of the divided
+section's own energy row, e / s with e = dE/dh and s = -dS/dh
+(``_fit_length = "section"``; AW, 2026-12-08: "It sounds like 'section' is the
+more physical answer. Switch to using it."): in bank the channel's linearized
+backwater length ("exact" before it), over the banks the section's own, which
+goes to zero, and psi to 1, where e falls to zero and below just over the bank top
+of a wide floodplain. With two flows the length is "exact"
+(docs/analysis-section-default/NOTES.md).
+
 **The channel width is a state** (docs/DESIGN-evolving-channel.md, Sect. 6, after
 OTTAR). It widens where the stress on the banks exceeds their threshold and narrows
 by the bed load delivered to the banks,
@@ -201,12 +212,20 @@ def _gauss_split(fric, lo, span, kink=None):
     arrays of one shape whose last axis is the nodes; split in two at the
     depth ``kink`` of each node (an array of nodes) where it lies inside, so
     that a corner of the integrand there is not integrated across (None: one
-    interval, the arithmetic as it was). The points of both parts are taken
-    in one call of ``fric``."""
+    interval, the arithmetic as it was). ``kink`` a list of such arrays:
+    split at each of them that lies inside (several corners of a node; zero
+    where there is none). The points of all parts are taken in one call of
+    ``fric``."""
     xg, wg = _GAUSS_16
     shape = (-1,) + (1,) * np.ndim(lo)
-    if kink is None:
+    if kink is None or (isinstance(kink, list) and not kink):   # (no corner at any node)
         parts = [(lo, span)]
+    elif isinstance(kink, list):           # several corners: each outside its interval
+        end = lo + span                    # (or zero) gives a part of no length
+        cuts = np.sort(np.stack([np.clip(np.broadcast_to(k, np.shape(lo)), lo, end)
+                                 for k in kink]), axis=0)
+        bounds = [lo] + list(cuts) + [end]
+        parts = [(a, c - a) for a, c in zip(bounds[:-1], bounds[1:])]
     else:                                  # (where the corner is outside: as one interval)
         inside = (kink > lo) & (kink < lo + span)
         m = np.where(inside, kink, lo + span)
@@ -522,8 +541,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     friction_fit : float, optional
         ``kappa`` of the fitted friction weight (10 / 3: Manning's friction in
         a wide channel): the weight of the upper node's friction slope in each
-        reach follows the reach's length over the backwater length, which
-        keeps cells longer than the backwater accurate. Default: the mean of
+        reach follows the reach's length over the decay length of the
+        section's energy row (``_fit_length = "section"``), which keeps cells
+        longer than the backwater accurate. Default: the mean of
         the two friction slopes.
     resume : bool, optional
         ``False`` (default): the channel is set up on the network's valley floor
@@ -1546,7 +1566,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return (Ea - Eb) / (2.0 * d), np.zeros_like(h)
         S2 = Sa + Sb
         X = h                                  # the fitted length's depth (``_fit_length``)
-        if self._fit_exact():
+        if self._fit_section():                # (X / h alone, without its derivative)
+            X = h * self._fit_ratio_section(h, Hp, b, self._Qn, self._Bn)
+        elif self._fit_exact():
             X = h * self._fit_ratio(h, Hp, b, self._Qn, self._Bn)[0]
         rho = np.where(S2 > 0, 2.0 * X / (self._friction_fit * self._Ldown
                                          * np.where(S2 > 0, S2, 1.0)), np.inf)
@@ -1603,7 +1625,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # every depth of the scan, every range of the bisection and every
         # point of the quadrature is taken in one call of the hydraulics
         # (arrays of (depths, nodes)); the sums keep the order of the points
-        grid = hc[None, :] * self._floor_scan()[:, None]
+        grid = self._floor_grid(hc, Hp, n_of)
         n_grid = n_of(grid)
         below = n_grid < 0.0
         change = below[:-1] != below[1:]
@@ -1668,9 +1690,20 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the quadratures of the floor are split there (:func:`_gauss_split`). In
         bank it is the critical depth of the channel; where that is above the
         banks, by 60 halvings between the bank height and it. Zero where there
-        is no discharge. None otherwise."""
+        is no discharge. None otherwise.
+
+        With ``_fit_length = "section"`` (:meth:`_fit_section`): a list of
+        arrays of nodes, the depths at which the section's e (as
+        :meth:`_fit_ratio_section` forms it) is zero, where X turns from zero
+        (psi = 1) to positive: critical depth in bank, and over the banks of a
+        wide floodplain the two ends of its false control, which can lie
+        within a few millimeters of the bank top; zero where there are fewer.
+        Found as sign changes of e on the floor's scan (:meth:`_floor_grid`),
+        then by 60 halvings."""
         if self._friction_fit is None or not self._fit_exact():
             return None
+        if self._fit_section():
+            return self._floor_kink_section(Hp, b, Q, B)
         Q = np.asarray(Q, float)
         on = Q > 0
         hc = np.where(on, (np.where(on, Q, 1.0) ** 2 / (self.g * b * b)) ** (1.0 / 3.0), 0.0)
@@ -1690,6 +1723,67 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             sup = fr2(mid) >= 1.0
             lo, hi = np.where(sup, mid, lo), np.where(sup, hi, mid)
         return np.where(over, 0.5 * (lo + hi), hc)
+
+    def _floor_kink_section(self, Hp, b, Q, B):
+        """The corners of :meth:`_floor_kink` with ``_fit_length = "section"``."""
+        Q = np.asarray(Q, float)
+        on = Q > 0
+        hc = np.where(on, (np.where(on, Q, 1.0) ** 2 / (self.g * b * b)) ** (1.0 / 3.0), 1.0)
+        e_of = lambda hh: self._section_e_s(hh, Hp, b, Q, B)[0]
+        grid = self._floor_grid(hc, Hp, e_of)
+        pos = e_of(grid) > 0.0
+        change = pos[:-1] != pos[1:]
+        rank = np.cumsum(change, axis=0)
+        cols = np.arange(np.size(Hp))
+        if not change.any():
+            return []
+        # every corner of every node at once: (corners, nodes)
+        at = change[None] & (rank[None] == np.arange(1, int(rank.max()) + 1)[:, None, None])
+        has = at.any(axis=1)
+        j = np.argmax(at, axis=1)
+        lo, hi = grid[j, cols], grid[j + 1, cols]
+        p_lo = pos[j, cols]
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            same = (e_of(mid) > 0.0) == p_lo
+            lo, hi = np.where(same, mid, lo), np.where(same, hi, mid)
+        return list(np.where(has, 0.5 * (lo + hi), 0.0))
+
+    def _floor_grid(self, hc, Hp, f=None):
+        """The depths (scan, nodes) on which the floor's ranges and corners
+        are sought: ``hc`` times :meth:`_floor_scan`; with ``_fit_length =
+        "section"`` (:meth:`_fit_section`) and a fitted weight, 62 more over
+        each bank top, sorted in: Hp (1 + 10**k) for k from -6 to 0, and the
+        depth of the least ``f`` (a function of depths by nodes: n - mu, or e)
+        over the banks there, by 30 steps of golden section in the log of the
+        floodplain's depth. There e falls from its value at the bank top as
+        the floodplain's depth to the 2/3, and n - mu or e can be under zero
+        over a few millimeters only, between two depths of a scan
+        (docs/analysis-section-default/NOTES.md: a range 2.7 mm wide, 2.4 cm
+        over the banks, missed by the 61 depths alone)."""
+        grid = hc[None, :] * self._floor_scan()[:, None]
+        if self._friction_fit is None or not self._fit_section():
+            return grid
+        has = Hp > 0
+        over = Hp[None, :] * (1.0 + np.logspace(-6.0, 0.0, 61))[:, None]
+        if f is not None:
+            Hs = np.where(has, Hp, 1.0)
+            a, c = np.full(Hs.shape, np.log(1e-6)), np.zeros(Hs.shape)
+            at = lambda t: f((Hs * (1.0 + np.exp(t)))[None, :])[0]
+            k = 0.5 * (np.sqrt(5.0) - 1.0)
+            x1, x2 = c - k * (c - a), a + k * (c - a)
+            f1, f2 = at(x1), at(x2)
+            for _ in range(30):                        # to 0.618**30 = 5e-7 of the log
+                left = f1 < f2                         # the least lies in (a, x2)
+                a, c = np.where(left, a, x1), np.where(left, x2, c)
+                x1n = np.where(left, c - k * (c - a), x2)
+                x2n = np.where(left, x1, a + k * (c - a))
+                x1, x2 = x1n, x2n
+                fn = at(np.where(left, x1, x2))
+                f1, f2 = np.where(left, fn, f2), np.where(left, f1, fn)
+            over = np.concatenate([over, (Hs * (1.0 + np.exp(0.5 * (a + c))))[None, :]])
+        over = np.where(has[None, :], over, grid[:1])
+        return np.sort(np.concatenate([grid, over]), axis=0)
 
     def _floor_drop(self, h, E, Hp, b, mu):
         """The floor's offset D at the depths ``h``, where the specific energy
@@ -3812,12 +3906,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # value at the bank top (both continuous there). Where Fr_c >= 1, X = 0:
     # psi = 1, the limit of psi as the length falls to zero at critical flow,
     # so that the step's stability quantity n is continuous there (L s / 2).
-    # The default (AW, 2026-12-08, after the floor was derived again for it:
-    # docs/analysis-floor-exact/NOTES.md): below critical flow the step then
-    # damps a departure at any cell length, n = (L s / 2) coth(L s / (2 e)),
-    # and above it where Fr**2 < 1 + L s / 2, the floor acting beyond.
+    # The default from f18a21b to 2026-12-08 (docs/analysis-floor-exact/NOTES.md):
+    # below critical flow the step then damps a departure at any cell length,
+    # n = (L s / 2) coth(L s / (2 e)), and above it where Fr**2 < 1 + L s / 2,
+    # the floor acting beyond. With two flows it is the length (below).
     # "depth": h / (kappa S), the length as it was.
-    # "section" (a trial, off; docs/analysis-bed-odd-even/NOTES.md): the decay
+    # "section", the default (AW, 2026-12-08: "It sounds like 'section' is the
+    # more physical answer. Switch to using it."; docs/analysis-bed-odd-even/
+    # NOTES.md, docs/analysis-section-default/NOTES.md): the decay
     # length of the energy row's own section, e / s with e = dE/dh and
     # s = -dS/dh of the divided section (one energy, its velocity-distribution
     # coefficient), written as X / (kappa S) with kappa = 10/3,
@@ -3827,14 +3923,28 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # which falls to zero and below just over the bank top of a wide flat
     # floodplain (the false control), where the weight then goes to 1 and the
     # step stops passing departures of the depth node to node turned over.
-    # Written for the divided channel in the plain form.
-    _fit_length = "exact"
+    # Wherever e > 0 the step is then exact for the linear decay, n = (L s / 2)
+    # coth(L s / (2 e)) > 0, in bank and over the banks; where e <= 0, n = e +
+    # L s / 2, and the floor's corners are at e = 0 (``_floor_kink``). Written
+    # for the divided channel, in the plain and the scaled forms; with two flows
+    # (``flow_parts="two"``) it is "exact" (:meth:`_fit_section`).
+    _fit_length = "section"
 
     def _fit_exact(self):
         """Whether the divided channel's fitted length is X / (kappa S) of
         :meth:`_fit_ratio` (``_fit_length = "exact"`` or ``"section"``), else
         h / (kappa S)."""
         return self._fit_length in ("exact", "section")
+
+    def _fit_section(self):
+        """Whether the divided channel's fitted length is that of
+        :meth:`_fit_ratio_section`: ``_fit_length = "section"`` with
+        ``flow_parts="divided"``. With two flows (``flow_parts="two"``) it is
+        "exact" in every place the divided length enters (the channel row's
+        weight, the outlet's, the level junction's, the floor per part): the
+        divided section's e is not the decay of a row taken at sigma held
+        (docs/analysis-bed-odd-even/NOTES.md, round 4)."""
+        return self._fit_length == "section" and self.flow_parts == "divided"
 
     def _fit_ratio_section(self, h, Hp, b, Q, B):
         """X / h of ``_fit_length = "section"``: X = (10/3) S max(e, 0) / s,
@@ -3845,36 +3955,46 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         S over h +- 1e-6 h: dE/dh just over the bank top falls as the floodplain's
         depth to the 2/3 (its slope there is without bound), and the secant
         holds that onset to a millionth of the depth (docs/analysis-bed-odd-even:
-        with the exact derivative a bankfull start does not converge)."""
-        if self.hydraulics_form != "plain" or self.flow_parts != "divided":
+        with the exact derivative a bankfull start does not converge). In the
+        scaled form (``hydraulics_form="scaled"``) the same, from the scaled
+        section's conveyances (:meth:`_geometry_two`): it agrees with the
+        plain form to round-off."""
+        if self.flow_parts != "divided":
             raise ValueError('_fit_length = "section" is written for the divided channel '
-                             '(flow_parts="divided") in the plain form (hydraulics_form="plain")')
+                             '(flow_parts="divided")')
         h = np.asarray(h, float)
         Q = np.asarray(Q, float)
-
-        def ES(hh):
-            g = self._geometry_two(hh, Hp, b, B)
-            Kt = g["K_c"] + g["K_f"]
-            on = (Q > 0) & (Kt > 0) & (hh > 0)
-            A_f = (B - b) * g["y"]                   # the floodplain's area (``_flow``)
-            wet = A_f > 0
-            with np.errstate(divide="ignore", invalid="ignore"):
-                Kts = np.where(on, Kt, 1.0)
-                N = (g["K_c"] ** 3 / np.where(on, g["A_c"], 1.0) ** 2
-                     + np.where(wet, g["K_f"] ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0))
-                E = hh + np.where(on, Q * Q * N / (2.0 * self.g * Kts ** 3), 0.0)
-                S = np.where(on, (Q / Kts) ** 2, 0.0)
-            return E, S, on
-        d = 1e-6 * np.maximum(h, 1e-9)
-        Ep, Sp, _ = ES(h + d)
-        Em, Sm, _ = ES(h - d)
-        _, S0, on = ES(h)
-        e = (Ep - Em) / (2.0 * d)
-        sl = -(Sp - Sm) / (2.0 * d)
+        e, sl, S0, on = self._section_e_s(h, Hp, b, Q, B)
         on = on & (sl > 0)
         with np.errstate(divide="ignore", invalid="ignore"):
             f = (10.0 / 3.0) * S0 * np.maximum(e, 0.0) / (np.where(on, sl, 1.0) * np.where(on, h, 1.0))
         return np.where(on, f, 1.0)
+
+    def _section_energy_slope(self, hh, Hp, b, Q, B):
+        """E and S of the divided section (:meth:`_fit_ratio_section`) at the
+        depths ``hh``, and where there is discharge and depth."""
+        g = self._geometry_two(hh, Hp, b, B)
+        Kt = g["K_c"] + g["K_f"]
+        on = (Q > 0) & (Kt > 0) & (hh > 0)
+        A_f = (B - b) * g["y"]                   # the floodplain's area (``_flow``)
+        wet = A_f > 0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            Kts = np.where(on, Kt, 1.0)
+            N = (g["K_c"] ** 3 / np.where(on, g["A_c"], 1.0) ** 2
+                 + np.where(wet, g["K_f"] ** 3 / np.where(wet, A_f, 1.0) ** 2, 0.0))
+            E = hh + np.where(on, Q * Q * N / (2.0 * self.g * Kts ** 3), 0.0)
+            S = np.where(on, (Q / Kts) ** 2, 0.0)
+        return E, S, on
+
+    def _section_e_s(self, h, Hp, b, Q, B):
+        """e = dE/dh and s = -dS/dh of the divided section as the central
+        secants of :meth:`_fit_ratio_section` (over h +- 1e-6 h), S, and where
+        there is discharge and depth."""
+        d = 1e-6 * np.maximum(h, 1e-9)
+        Ep, Sp, _ = self._section_energy_slope(h + d, Hp, b, Q, B)
+        Em, Sm, _ = self._section_energy_slope(h - d, Hp, b, Q, B)
+        _, S0, on = self._section_energy_slope(h, Hp, b, Q, B)
+        return (Ep - Em) / (2.0 * d), -(Sp - Sm) / (2.0 * d), S0, on
 
     def _fit_ratio(self, h, Hp, b, Q, B):
         """X / h of the divided channel's fitted length X / (kappa S)
@@ -3889,11 +4009,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         1 / (1 - (4/5) h / (b + 2 h)) with the hydraulic radius, in bank.
         Where there is no discharge or depth, Fr_c = 0.
 
-        With ``_fit_length = "section"``: X / h of :meth:`_fit_ratio_section`,
+        With ``_fit_length = "section"`` and the divided channel
+        (:meth:`_fit_section`; with two flows "exact"): X / h of :meth:`_fit_ratio_section`,
         its derivative in h by central differences of it over h +- 1e-5 h (it is
         continuous, with kinks at the bank top and where e reaches zero)."""
         h = np.asarray(h, float)
-        if self._fit_length == "section":
+        if self._fit_section():
             f = self._fit_ratio_section(h, Hp, b, Q, B)
             dh = 1e-5 * np.maximum(h, 1e-6)
             df = (self._fit_ratio_section(h + dh, Hp, b, Q, B)
@@ -5187,8 +5308,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         friction_fit : float or None
             kappa of the fitted friction weight: the weight of the upper
             node's friction slope in each reach follows the reach's length
-            over the backwater length h / (kappa S), which keeps cells longer
-            than the backwater accurate. 10 / 3: Manning's friction in a wide
+            over the decay length of the section's energy row (``_fit_length
+            = "section"``; with two flows the channel's linearized backwater
+            length, "exact"), which keeps cells longer than the backwater
+            accurate. 10 / 3: Manning's friction in a wide
             channel. None: the mean of the two friction slopes.
         store : bool
             Write the result to the network: the depth ``h`` (the state),

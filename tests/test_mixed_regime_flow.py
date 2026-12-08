@@ -156,7 +156,16 @@ def test_jacobian_with_the_fitted_weight_on_26_nodes(monkeypatch):
     s = EvolvingChannelSolver(net(r, 1.5), r["c"], Xi=0.1, k_w=k_w_for_widening_time(r, 0.07))
     s._energy_floor, s._friction_fit = FADE, FIT
     assert _jacobian_miss(s) < 2e-5
-    # the test bites: without the derivative of the weight the Jacobian is off
+    # the test bites: without the derivative of the weight the Jacobian is off.
+    # Read under "exact" since "section" became the default (2026-12-08): at this
+    # state 14 of 26 nodes are over their banks, under "section" 18 reaches have
+    # psi = 1 (counted in round 4 of docs/analysis-bed-odd-even/NOTES.md), and the
+    # weight's derivative moves the Jacobian by 3.7e-7 alone (under "exact" 1.4e-2;
+    # in bank, depths 0.8 of these, 2.2e-7 under both;
+    # docs/analysis-section-default/jacobian_26.out). The derivative under
+    # "section" bites in test_bed_odd_even's coupled Jacobian (without it the miss
+    # is 1.41 against its bound 5.0e-4)
+    s._fit_length = "exact"
     fitted = ec._fitted_psi
     monkeypatch.setattr(ec, "_fitted_psi", lambda r: (fitted(r)[0], 0.0 * fitted(r)[1]))
     assert _jacobian_miss(s) > 2e-4

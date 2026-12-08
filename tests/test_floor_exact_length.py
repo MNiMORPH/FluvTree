@@ -1,6 +1,6 @@
 """
 The stability floor with the corrected fitted length (``_fit_length = "exact"``,
-the default since 2026-12-08; AW's option b of decision 5: the floor derived again
+the default from 2026-12-08 until "section" took its place the same day; pinned here; AW's option b of decision 5: the floor derived again
 for that length, then the length made the default; docs/analysis-floor-exact/NOTES.md).
 
 With the fitted length lam = X / (kappa S), X = (1 - Fr_c**2) h_K in bank, the
@@ -35,6 +35,16 @@ import test_floor_per_part as P
 
 FIT = 10.0 / 3.0
 MU = 0.1
+
+
+@pytest.fixture(autouse=True)
+def _exact_length(monkeypatch):
+    # the floor derived for "exact" (the default from f18a21b to 2026-12-08, when
+    # "section" became the default): every solver of this file takes it. In bank the
+    # two are one length; the floor with "section" is tested in
+    # test_floor_section_length.py
+    from fluvtree.solvers.evolving_channel import EvolvingChannelSolver
+    monkeypatch.setattr(EvolvingChannelSolver, "_fit_length", "exact")
 
 
 def _quiet(f, *a, **k):

@@ -23,6 +23,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   between steps, so that K can follow the rock at each node's elevation.
 
 ### Changed
+- `EvolvingChannelSolver`, the fitted friction weight (`solve_flow`'s default
+  `friction_fit=10/3`; `_friction_fit`): its length is the decay length of the
+  divided section's own energy row, e / s with e = dE/dh and s = -dS/dh
+  (`_fit_length = "section"`; AW, 2026-12-08: "It sounds like 'section' is the
+  more physical answer. Switch to using it."), in place of the channel's
+  linearized backwater length (`"exact"`). In bank the two are one length; over
+  the banks the step passes a departure of the depth from node to node damped
+  and never turned over wherever e > 0 (by exp(-L s / e)), and where e falls to
+  zero and below, just over the bank top of a wide floodplain, the weight is 1
+  (damped where e > -L s / 2). Written for the plain and the scaled forms;
+  with two flows the length stays `"exact"`. The stability floor splits its
+  quadrature at every e = 0 and scans the depths just over each bank top. On the
+  36 fixed-channel cases all 108 solves still reach one answer; the largest far
+  errors are unchanged (0.0441, 0.0262, 0.0157 at 1,000, 100 and 10 m), while
+  the far errors of the over-bank cases F_backwater, F_banks_fall and F_jump
+  grow by 13 to 36 % (F_backwater at 1,000 m 0.0343 to 0.0422; F_break at 100 m
+  1.4e-6 to 3.9e-6) and the narrowing valley's fall (0.0045 to 0.0026 at
+  1,000 m). Runs without a fitted weight are unchanged bit for bit.
 - One valley-wall cap for both long-profile solvers,
   `TransportClosure.width_and_flux_in_valley`: the channel width is the
   self-formed width limited to the valley width (or an imposed width), and the
