@@ -1,0 +1,7 @@
+corners (node 0): [0.46721574223517015, 0.7108790903320132, 0.7473938457550091]
+upper range: 0.708603 - 0.753368 m
+  max |Gauss - quad| over 40 lower ends, one interval    6.25e-06 m
+  max |Gauss - quad| over 40 lower ends, critical depth  6.25e-06 m
+  max |Gauss - quad| over 40 lower ends, every e = 0     1.25e-12 m
+least floored n 0.099969 at 0.15198 m (mu 0.10)
+least floored n over 0.70-0.76 m: 0.100000

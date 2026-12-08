@@ -1,0 +1,7 @@
+H/hc 1.5 B 2000 dx 20: bank 0.70082 m; edges [0.727243 0.724383 0.700824] unstable [ True False False] corners [0.467216 0.710879 0.747394]
+  least n 0.10000 at 0.725774 m; under mu - 1e-4 at []
+H/hc 1.2 B 10000 dx 5: bank 0.56066 m; edges [0.600125 0.560756 0.560659 0.44546  0.146102] unstable [ True False False  True False] corners [0.467216 0.560749 0.600629]
+  least n 0.09880 at 0.560759 m; under mu - 1e-4 at [0.56076 0.56081 0.56086 0.56091 0.56096]
+  from 0.560759 to 0.600125: Gauss 1.278722e-02 quad 1.278711e-02 diff 1.1e-07
+  from 0.560809 to 0.600125: Gauss 1.278080e-02 quad 1.278073e-02 diff 7.0e-08
+  from 0.560859 to 0.600125: Gauss 1.277397e-02 quad 1.277393e-02 diff 4.5e-08
