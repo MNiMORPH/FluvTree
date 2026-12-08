@@ -1,0 +1,27 @@
+The linear model's two flow quantities at Beaver Creek's section as the water rises through the
+bank top: e = dE/dh (E the divided section's specific energy, with its velocity-distribution
+coefficient, as the solver's section gives it) and s = -dS/dh (S its friction slope), by central
+differences of the solver's own `_section`, at depths over the bank top y = h - H from -5 cm to
++20 cm (bank height H = 0.4274 m, the bankfull start), and the channel's transport sensitivity
+m = d ln Q_s,c / dh at fixed discharge. With them the model's odd-even rate (NOTES.md, linear
+analysis, eq. for sigma with the transport sensitivity in place of -5/h):
+    sigma = -4 m q / ((1 - lambda) L [2 e + L s (2 psi - 1)])
+for psi = 1/2 (no fit) and psi = 0.65 (the fitted weight in bank). A negative sigma is an odd-even
+mode that grows; under backward Euler a step with sigma dt < -1 turns it over (G < 0), and one with
+-2 < sigma dt < -1 turns it over and grows it (G < -1).
+Run: python diag_kink.py
+
+H 0.4274 m, b 15.038 m, B 500 m
+   y [m]         e        L s   m [1/m]  Qs [m3/s] sigma psi.5 sigma psi.65
+  -0.050    0.7049     3.1826   -14.574  8.080e-04   3.418e-05   2.057e-05
+  -0.020    0.7654     2.2847   -13.501  5.305e-04   1.915e-05   1.332e-05
+  -0.010    0.7819     2.0568   -13.177  4.643e-04   1.601e-05   1.156e-05
+  -0.003    0.7925     1.9138   -12.960  4.237e-04   1.418e-05   1.047e-05
+   0.001    0.5151     2.8689   -23.835  3.997e-04   3.785e-05   2.084e-05
+   0.003    0.2438     3.8251   -35.198  3.765e-04   1.112e-04   3.372e-05
+   0.010   -0.1108     5.0813   -58.027  2.692e-04  -2.883e-04   5.044e-05
+   0.020    0.0182     4.6719   -72.815  1.383e-04   1.129e-03   2.932e-05
+   0.030    0.3164     3.5586   -77.216  6.492e-05   3.242e-05   1.224e-05
+   0.050    0.7265     1.7495   -72.895  1.422e-05   2.920e-06   2.158e-06
+   0.100    0.9665     0.3161   -50.424  6.605e-07   7.051e-08   6.729e-08
+   0.200    0.9975     0.0290   -26.867  1.706e-08   9.403e-10   9.363e-10

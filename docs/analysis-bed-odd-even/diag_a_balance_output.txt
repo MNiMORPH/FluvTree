@@ -1,0 +1,70 @@
+Diagnostic (a): the light Beaver Y's balance at t = 0. Per node (4-9: the larger tributary's
+last node, then Beaver Creek's five), the transport capacity of the node's own section, the flux
+leaving by the face below, what arrives, the net (leaving less arriving), and the rate of change
+of the cell's mean bed that the net gives over 0.1 yr (-net dt / ((1 - lambda) B L)), under three
+flows on the same bed:
+  "start"  the depth the Y is handed (each reach's own normal depth; no backwater from the trunk);
+  "solved" the steady flow solved on the Y (the trunk's backwater felt), with the options of evolve;
+  "lone"   Beaver Creek alone, its five nodes, normal flow at its outlet.
+Run: python diag_a_balance.py
+
+============================== divided, friction_fit None
+supply at the heads [m3/s]: [0.0027 0.0004]
+start (each reach's own normal depth):
+  h        [1.1341 0.4274 0.4274 0.4274 0.4274 0.4274]
+  ws       [1.6119 2.6389 2.4009 2.1629 1.9249 1.6869]
+  S        [0.00088 0.00238 0.00238 0.00238 0.00238 0.00238]
+  cap      [0.0027 0.0004 0.0004 0.0004 0.0004 0.0004]
+  leave    [0.0028 0.0004 0.0004 0.0004 0.0004 0.0003]
+  arrive   [0.0027 0.0004 0.0004 0.0004 0.0004 0.0004]
+  net      [ 0.0001  0.      0.      0.      0.     -0.0001]
+  dz_mean  [-0.0049 -0.0017 -0.     -0.     -0.      0.009 ]
+solved on the Y (trunk's backwater felt):
+  h        [1.1326 0.4274 0.4272 0.4279 0.4214 0.4339]
+  ws       [1.6103 2.6389 2.4008 2.1635 1.9189 1.6934]
+  S        [0.00088 0.00238 0.00238 0.00237 0.00249 0.00214]
+  cap      [0.0028 0.0004 0.0004 0.0004 0.0004 0.0003]
+  leave    [0.0028 0.0004 0.0004 0.0004 0.0004 0.0002]
+  arrive   [0.0028 0.0004 0.0004 0.0004 0.0004 0.0004]
+  net      [ 0.      0.     -0.      0.      0.     -0.0002]
+  dz_mean  [-0.0048 -0.0018  0.     -0.0004 -0.0004  0.0162]
+  depth solved - start: [-0.0016  0.     -0.0001  0.0005 -0.006   0.0065]
+lone Beaver Creek, normal flow at its outlet (nodes 0-4 = Y's 5-9):
+  h        [   nan 0.4274 0.4274 0.4274 0.4274 0.4274]
+  ws       [   nan 2.6389 2.4009 2.1629 1.9249 1.6869]
+  S        [    nan 0.00238 0.00238 0.00238 0.00238 0.00238]
+  cap      [   nan 0.0004 0.0004 0.0004 0.0004 0.0004]
+  leave    [   nan 0.0004 0.0004 0.0004 0.0004 0.0004]
+  arrive   [   nan 0.0004 0.0004 0.0004 0.0004 0.0004]
+  net      [nan  0.  0.  0.  0.  0.]
+  dz_mean  [    nan -0.0017 -0.     -0.     -0.     -0.    ]
+============================== divided, friction_fit 3.3333333333333335
+supply at the heads [m3/s]: [0.0027 0.0004]
+start (each reach's own normal depth):
+  h        [1.1341 0.4274 0.4274 0.4274 0.4274 0.4274]
+  ws       [1.6119 2.6389 2.4009 2.1629 1.9249 1.6869]
+  S        [0.00088 0.00238 0.00238 0.00238 0.00238 0.00238]
+  cap      [0.0027 0.0004 0.0004 0.0004 0.0004 0.0004]
+  leave    [0.0028 0.0004 0.0004 0.0004 0.0004 0.0003]
+  arrive   [0.0027 0.0004 0.0004 0.0004 0.0004 0.0004]
+  net      [ 0.      0.      0.      0.      0.     -0.0001]
+  dz_mean  [-0.0046 -0.0017 -0.     -0.     -0.      0.0072]
+solved on the Y (trunk's backwater felt):
+  h        [1.1324 0.4274 0.4273 0.4268 0.4213 0.4375]
+  ws       [1.6101 2.6389 2.4009 2.1624 1.9188 1.697 ]
+  S        [0.00088 0.00238 0.00238 0.00239 0.00249 0.00196]
+  cap      [0.0028 0.0004 0.0004 0.0004 0.0004 0.0003]
+  leave    [0.0028 0.0004 0.0004 0.0004 0.0004 0.0002]
+  arrive   [0.0028 0.0004 0.0004 0.0004 0.0004 0.0004]
+  net      [ 0.      0.      0.      0.     -0.     -0.0002]
+  dz_mean  [-0.0046 -0.0017 -0.0001 -0.0007  0.0006  0.0189]
+  depth solved - start: [-0.0018 -0.     -0.0001 -0.0006 -0.0061  0.0101]
+lone Beaver Creek, normal flow at its outlet (nodes 0-4 = Y's 5-9):
+  h        [   nan 0.4274 0.4274 0.4274 0.4274 0.4274]
+  ws       [   nan 2.6389 2.4009 2.1629 1.9249 1.6869]
+  S        [    nan 0.00238 0.00238 0.00238 0.00238 0.00238]
+  cap      [   nan 0.0004 0.0004 0.0004 0.0004 0.0004]
+  leave    [   nan 0.0004 0.0004 0.0004 0.0004 0.0004]
+  arrive   [   nan 0.0004 0.0004 0.0004 0.0004 0.0004]
+  net      [nan  0.  0.  0.  0.  0.]
+  dz_mean  [    nan -0.0017 -0.     -0.     -0.     -0.    ]
