@@ -1,0 +1,35 @@
+Diagnostic (d), continued: the uniform reach at its bankfull start with an odd-even perturbation
+of bed and floodplain together ("valley": the water over the banks at every other node), where
+diag_d_uniform.py measured G < 0. Which process turns the pattern over? One step of dt = 0.01 and
+0.1 yr, a = 1 mm and 5 cm, G as there, and the depth over the banks y at nodes 10-13 after the
+step, with one thing changed at a time:
+  default; Xi = 0 (no exchange between channel and floodplain); the width held (width "fixed" is a
+  constructor option: here the width coefficients made negligible, k_w = k_n = 1e-30 is refused, so
+  the exchange's own k_n stays: see the line printed); banks raised 0.03 m (the water stays in bank).
+Run: python diag_d_switches.py
+
+Xi attribute: ['Xi']
+fit None  default        a 0.001 dt 0.01 yr: G  -0.0184 (1 parts)  y 10-13 after [-0.0012  0.0009 -0.0012  0.0009]
+fit None  default        a 0.001 dt 0.10 yr: G  -0.1559 (1 parts)  y 10-13 after [-0.0013  0.0008 -0.0012  0.0009]
+fit None  default        a 0.050 dt 0.01 yr: G  -0.7039 (1 parts)  y 10-13 after [-0.0975  0.0246 -0.0974  0.0246]
+fit None  default        a 0.050 dt 0.10 yr: G  -1.0035 (2 parts)  y 10-13 after [-0.112   0.0162 -0.0719  0.0262]
+fit None  Xi = 0         a 0.001 dt 0.01 yr: G  -0.0191 (1 parts)  y 10-13 after [-0.0012  0.0009 -0.0012  0.0009]
+fit None  Xi = 0         a 0.001 dt 0.10 yr: G  -0.1526 (1 parts)  y 10-13 after [-0.0014  0.0008 -0.0012  0.0009]
+fit None  Xi = 0         a 0.050 dt 0.01 yr: G  -0.7010 (1 parts)  y 10-13 after [-0.0974  0.0245 -0.0974  0.0245]
+fit None  Xi = 0         a 0.050 dt 0.10 yr: G  -0.9636 (2 parts)  y 10-13 after [-0.1118  0.0157 -0.0726  0.0257]
+fit None  banks +0.03 m  a 0.001 dt 0.01 yr: G  +0.1947 (1 parts)  y 10-13 after [-0.0308 -0.0287 -0.0308 -0.0287]
+fit None  banks +0.03 m  a 0.001 dt 0.10 yr: G  +0.0274 (1 parts)  y 10-13 after [-0.0289 -0.0268 -0.0287 -0.0267]
+fit None  banks +0.03 m  a 0.050 dt 0.01 yr: G  -0.1461 (1 parts)  y 10-13 after [-0.0981  0.0136 -0.0981  0.0136]
+fit None  banks +0.03 m  a 0.050 dt 0.10 yr: G  -0.3152 (1 parts)  y 10-13 after [-0.0954  0.0114 -0.0913  0.0131]
+fit 10/3  default        a 0.001 dt 0.01 yr: G  +0.0600 (1 parts)  y 10-13 after [-0.0012  0.0009 -0.0012  0.0009]
+fit 10/3  default        a 0.001 dt 0.10 yr: G  -0.1654 (1 parts)  y 10-13 after [-0.0014  0.0008 -0.0012  0.0009]
+fit 10/3  default        a 0.050 dt 0.01 yr: G  -0.5650 (1 parts)  y 10-13 after [-0.0892  0.0232 -0.0892  0.0232]
+fit 10/3  default        a 0.050 dt 0.10 yr: G  -2.7225 (3 parts)  y 10-13 after [-0.2625 -0.0645 -0.1032  0.0401]
+fit 10/3  Xi = 0         a 0.001 dt 0.01 yr: G  +0.0590 (1 parts)  y 10-13 after [-0.0012  0.0009 -0.0012  0.0009]
+fit 10/3  Xi = 0         a 0.001 dt 0.10 yr: G  -0.1621 (1 parts)  y 10-13 after [-0.0014  0.0008 -0.0013  0.0009]
+fit 10/3  Xi = 0         a 0.050 dt 0.01 yr: G  -0.5633 (1 parts)  y 10-13 after [-0.0893  0.0232 -0.0893  0.0232]
+fit 10/3  Xi = 0         a 0.050 dt 0.10 yr: G  -2.7289 (2 parts)  y 10-13 after [-0.2601 -0.0655 -0.1037  0.0398]
+fit 10/3  banks +0.03 m  a 0.001 dt 0.01 yr: G  +0.2542 (1 parts)  y 10-13 after [-0.0307 -0.0288 -0.0307 -0.0288]
+fit 10/3  banks +0.03 m  a 0.001 dt 0.10 yr: G  +0.0372 (1 parts)  y 10-13 after [-0.0289 -0.0268 -0.0287 -0.0267]
+fit 10/3  banks +0.03 m  a 0.050 dt 0.01 yr: G  -0.0171 (1 parts)  y 10-13 after [-0.0908  0.0118 -0.0908  0.0118]
+fit 10/3  banks +0.03 m  a 0.050 dt 0.10 yr: G  -0.3994 (3 parts)  y 10-13 after [-0.0909  0.0166 -0.0975  0.0144]
