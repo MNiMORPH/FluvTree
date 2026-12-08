@@ -53,10 +53,10 @@ def test_a_change_on_the_network_between_steps_is_the_state_of_the_next():
     net.set_segment_field(0, "thalweg", zt)
     assert s.z_t[j] == zt[j]
     stored = s.stored_volume()
-    _run(s, 1, 1e-3 * YR)                              # a step too short to fill it
+    _run(s, 1, 1e-4 * YR)                              # a step too short to fill it
     assert abs(s.z_t[j] - zt[j]) < 0.01 * dug          # the pit is there, not written over
     supplied, leaving = s.boundary_fluxes()
-    budget = (supplied - leaving) * 1e-3 * YR
+    budget = (supplied - leaving) * 1e-4 * YR
     assert abs(s.stored_volume() - stored - budget) < 1e-6 * abs(stored)
 
 
