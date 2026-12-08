@@ -319,10 +319,15 @@ def test_sediment_is_conserved_with_a_tributary_switched_off(off_runs):
     s = off_runs[0.0][0]
     stored = s.stored_volume()
     dt = 1e-3 * YR                                    # one part: backward Euler's budget
-    _quiet(s.evolve, 1, dt)
+    # solved to 1e-9 m so that the budget closes to rounding (at the default
+    # 1e-6 m the solve leaves 4e-5 of the step's supply unbalanced), and the
+    # miss measured against the step's own supply, not the whole stored volume
+    # (1e-9 of which, 0.6 m3, hid an error of 1e-5 in every face's flux)
+    _quiet(s.evolve, 1, dt, tol=1e-9)
     assert s.last_substeps == 1
     supplied, leaving = s.boundary_fluxes()
-    assert abs(s.stored_volume() - stored - (supplied - leaving) * dt) < 1e-9 * abs(stored)
+    miss = s.stored_volume() - stored - (supplied - leaving) * dt
+    assert abs(miss) < 1e-7 * abs(supplied * dt)
 
 
 def test_water_into_a_reach_with_none_below_it_is_an_error():
