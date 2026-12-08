@@ -1,0 +1,42 @@
+Which per-part measure predicts the error? Over every run of diag_parts.py with N < 200 (the
+error is max |dz(0.1 yr) - dz of N = 200|), the largest over parts and nodes of |dz|, |dz| / h0, Cr
+(max |Cr diag|) and -eig_min: the rank correlation (Spearman) of each with the error, and the least
+and largest value of each among runs whose error is below 0.02 m and above 0.05 m (a measure that
+separates them has every "good" value below every "bad" one).
+Run: python err_vs_measure.py
+|dz| [m]   rho 0.853   err<0.02 (2 runs): 0.0309-0.0330   err>0.05 (24 runs): 0.0381-0.3717
+|dz|/h0    rho 0.855   err<0.02 (2 runs): 0.0724-0.1006   err>0.05 (24 runs): 0.1102-0.8697
+|Cr|       rho 0.725   err<0.02 (2 runs): 1.3115-1.8128   err>0.05 (24 runs): 1.0446-12.6067
+-eig_min   rho 0.887   err<0.02 (2 runs): 0.0182-0.0638   err>0.05 (24 runs): 0.0000-6.6511
+
+runs: case method N err |dz| |dz|/h0 |Cr| -eig_min
+(8, 0.1)  modal   20  0.0110  0.0330  0.1006   1.813   0.064
+(8, 0.3)  modal   20  0.0137  0.0309  0.0724   1.312   0.018
+Y         modal   20  0.0298  0.0215  0.0556   0.970   0.010
+(5, 0.1)  modal   20  0.0327  0.0330  0.1005   1.807   0.066
+(5, 0.3)  modal   20  0.0397  0.0335  0.1459   0.649   0.075
+(8, 0.1)  modal    4  0.0498  0.1613  0.3773   3.164   0.057
+(5, 0.3)  exact   20  0.0583  0.0381  0.1512   1.163   0.124
+Y         exact   20  0.0805  0.0411  0.1268   1.045   0.153
+Y         modal    4  0.0815  0.0778  0.2011   2.483   0.000
+(8, 0.3)  exact   20  0.0873  0.0388  0.1102   1.163   0.230
+(8, 0.3)  modal    4  0.0942  0.1210  0.2831   2.765   0.174
+(8, 0.1)  exact   20  0.1035  0.0406  0.1261   1.236   0.190
+Y         modal    1  0.1240  0.1428  0.3498   7.653   0.613
+(8, 0.1)  exact    1  0.1535  0.2708  0.6337   2.714   1.731
+(5, 0.1)  modal    4  0.1610  0.1615  0.4328   2.558   0.559
+(5, 0.1)  exact   20  0.1773  0.0406  0.1257   1.211   0.163
+(5, 0.3)  modal    4  0.1825  0.1438  0.4725   1.226   0.708
+(8, 0.1)  exact    4  0.1839  0.1933  0.4522   2.924   1.213
+(8, 0.3)  exact    4  0.2083  0.1099  0.2998   3.116   1.164
+(5, 0.1)  exact    4  0.2126  0.1932  0.4521   2.929   0.762
+(8, 0.3)  exact    1  0.2223  0.1009  0.2419   3.607   1.086
+(5, 0.1)  modal    1  0.2303  0.2477  0.6727   3.065   1.994
+Y         exact    1  0.2918  0.1938  0.4536   3.021   0.886
+Y         exact    4  0.2918  0.1938  0.4536   3.021   0.886
+(5, 0.3)  modal    1  0.2929  0.3717  0.8697   4.664   4.835
+(5, 0.3)  exact    4  0.3280  0.1551  0.4963   2.698   0.730
+(5, 0.1)  exact    1  0.3347  0.2695  0.6307   9.359   0.986
+(8, 0.3)  modal    1  0.3554  0.3623  0.8477  10.655   6.275
+(8, 0.1)  modal    1  0.3688  0.3585  0.8388  12.607   6.651
+(5, 0.3)  exact    1  0.5155  0.3023  0.7074   4.569   2.173
