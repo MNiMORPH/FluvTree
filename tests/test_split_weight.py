@@ -15,8 +15,6 @@ What each test reads is where the mechanism acts:
   discharge, the channel's running upstream), and the creek's water surface follows the divided channel's.
 """
 
-import os
-import sys
 import warnings
 
 import numpy as np
@@ -73,7 +71,7 @@ def test_the_split_does_not_alternate_below_a_step_of_the_valley():
 
 def test_at_one_half_the_rows_are_the_rows_as_built():
     net, s = T._beaver_y("two")
-    n, k = s._n, np.arange(s._n)
+    k = np.arange(s._n)
     h = s.h * (1.0 + 0.05 * np.sin(k + 0.5))
     sig = s._sigma_dcm(h, s.z_f - s.z_t, s.b) * (1.0 + 0.1 * np.cos(k))
     G0 = s._energy_rows_two(s.z_t, s.z_f, h, sig, s.b)[0]
