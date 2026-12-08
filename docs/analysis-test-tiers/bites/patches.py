@@ -124,3 +124,14 @@ def scaled_friction_off(factor):
             return out
         return hydraulics
     return lambda: wrap(S, "_hydraulics_scaled", make)
+
+
+def plain_friction_off(factor):
+    """The plain form's friction slope times ``factor``."""
+    def make(f):
+        def hydraulics(self, *a, **k):
+            out = dict(f(self, *a, **k))
+            out["S"] = factor * out["S"]
+            return out
+        return hydraulics
+    return lambda: wrap(S, "_hydraulics_plain", make)
