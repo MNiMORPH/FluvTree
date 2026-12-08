@@ -60,6 +60,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  BED ODD-EVEN MERGED (default tier 1112): cause = divided section's false control just over the bank top
+  (dE/dh -0.11 at 1 cm; A -0.47 to -0.99; channel load falls 30x in 5 cm); in bank the scheme damps the
+  mode as the linear model says; face weighting and exchange ruled out. Fix `_fit_length = "section"`
+  (private): divided Y one step 0.236/-0.056/0.241/-0.058/0.384 -> smooth wedge. Open: two flows modal
+  still alternates on the Y; lone fill as one 0.2-yr step. Relief does NOT cure it (relief_cure.out;
+  fewer parts). FOR AW: "section" as the divided default (changes results only over the banks).
   AW 2026-12-08: "Generate the diagnostics and come up with the solution as best you can." + "Try to work
   autonomously." BED ODD-EVEN (the light-Y alternation is in the BED, also under the divided method,
   cleanest with fit 10/3): agent ae1208e96a851b078, ~/models/FluvTree-bed-oddeven, analysis/bed-odd-even.
