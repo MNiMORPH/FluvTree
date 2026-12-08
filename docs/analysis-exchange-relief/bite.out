@@ -1,0 +1,49 @@
+0 none (control): 29 passed in 6.06s
+1 the route over the flat film (the wetted bands' block skipped): 7 failed, 22 passed in 5.86s
+    test_the_route_is_that_of_the_wetted_bands[even-0.5-0.0]
+    test_the_route_is_that_of_the_wetted_bands[even-0.5-0.5]
+    test_the_route_is_that_of_the_wetted_bands[even-0.5-1.0]
+    test_the_route_is_that_of_the_wetted_bands[exponential-0.2-0.0]
+    test_the_route_is_that_of_the_wetted_bands[exponential-0.2-0.5]
+    test_the_route_is_that_of_the_wetted_bands[exponential-0.2-1.0]
+    test_the_position_acts_only_where_the_bands_are_partly_wet
+2 the position ignored (F_r = 1): 5 failed, 24 passed in 6.15s
+    test_the_route_is_that_of_the_wetted_bands[even-0.5-0.5]
+    test_the_route_is_that_of_the_wetted_bands[even-0.5-1.0]
+    test_the_route_is_that_of_the_wetted_bands[exponential-0.2-0.5]
+    test_the_route_is_that_of_the_wetted_bands[exponential-0.2-1.0]
+    test_the_position_acts_only_where_the_bands_are_partly_wet
+3 the head term's area derivative of a flat floodplain (dy = 1 where wet): 8 failed, 21 passed in 4.73s
+    test_jacobian_with_relief[even-0.5-0.0-plain]
+    test_jacobian_with_relief[even-0.5-0.0-scaled]
+    test_jacobian_with_relief[even-0.5-1.0-plain]
+    test_jacobian_with_relief[even-0.5-1.0-scaled]
+    test_jacobian_with_relief[exponential-0.2-0.0-plain]
+    test_jacobian_with_relief[exponential-0.2-0.0-scaled]
+    test_jacobian_with_relief[exponential-0.2-1.0-plain]
+    test_jacobian_with_relief[exponential-0.2-1.0-scaled]
+4 the wetted depth's derivative left out: 12 failed, 17 passed in 4.67s
+    test_jacobian_with_relief[even-0.5-0.0-plain]
+    test_jacobian_with_relief[even-0.5-0.0-scaled]
+    test_jacobian_with_relief[even-0.5-1.0-plain]
+    test_jacobian_with_relief[even-0.5-1.0-scaled]
+    test_jacobian_with_relief[exponential-0.2-0.0-plain]
+    test_jacobian_with_relief[exponential-0.2-0.0-scaled]
+    test_jacobian_with_relief[exponential-0.2-1.0-plain]
+    test_jacobian_with_relief[exponential-0.2-1.0-scaled]
+    test_jacobian_with_relief_at_a_junction_near_the_onset[even-0.0]
+    test_jacobian_with_relief_at_a_junction_near_the_onset[even-1.0]
+    test_jacobian_with_relief_at_a_junction_near_the_onset[exponential-0.0]
+    test_jacobian_with_relief_at_a_junction_near_the_onset[exponential-1.0]
+5 the exponential conveyance with J's factor 3/8 as 3/7: 7 failed, 22 passed in 5.38s
+    test_exponential_bands_against_a_direct_mean
+    test_jacobian_with_relief[exponential-0.2-0.0-plain]
+    test_jacobian_with_relief[exponential-0.2-0.0-scaled]
+    test_jacobian_with_relief[exponential-0.2-1.0-plain]
+    test_jacobian_with_relief[exponential-0.2-1.0-scaled]
+    test_jacobian_with_relief_at_a_junction_near_the_onset[exponential-0.0]
+    test_jacobian_with_relief_at_a_junction_near_the_onset[exponential-1.0]
+6 the exponential bands' load over one piece (the wet range, uniform cuts removed): 1 failed, 28 passed in 6.06s
+    test_exponential_bands_against_a_direct_mean
+7 the refusal of a position off [0, 1] removed: 1 failed, 28 passed in 6.29s
+    test_a_position_off_its_range_is_refused
