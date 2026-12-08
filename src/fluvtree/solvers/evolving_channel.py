@@ -5933,6 +5933,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             out = self._width_relaxation(h, H, b_old, dt)
         else:
             out = self._width_root(h, H, b, b_old, dt)
+        if self._floor_on():
+            # the relief floor's width (``_relief_floor``), rounded over a band
+            r = self._floor_width()
+            out = _band_max(out, r, self._relief_floor_band * r)
         if self._closed_fixed is not None:
             # a cell with no channel has no banks to retreat or to build: its
             # width is a label, kept, and the bank laws are not asked
