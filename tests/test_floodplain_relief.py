@@ -1,8 +1,9 @@
 """
 Floodplain relief (``_floodplain_relief = s``, a private trial; AW, 2026-12-07:
 "Attempt to return the floodplain relief option"; docs/analysis-floodplain-relief/
-NOTES.md): the floodplain's ground spread evenly over the bank top plus and minus
-s, each band flowing and carrying load at its own depth.
+NOTES.md): the floodplain's ground spread evenly from the bank top to 2 s above
+it (AW, 2026-12-08: "Ground above bank top makes sense"), each band flowing and
+carrying load at its own depth.
 
 What each test reads is where the mechanism acts:
 - relief 0 against arrays stored from 4143c3c, before relief was returned: equal
@@ -121,36 +122,36 @@ def test_relief_zero_is_bit_identical_to_4143c3c():
 
 
 def test_conveyance_and_load_rise_from_the_lowest_band_as_a_direct_mean_over_the_bands():
-    """Sand, relief 0.5 m about a bank top 5 m above the bed; the depth over the
-    bank top from -0.6 m (every band dry) to +0.8 m. The direct mean: the bands
-    evenly over the bank top plus and minus 0.5 m, each a wide flow at its own
+    """Sand, relief 0.5 m over a bank top 5 m above the bed; the depth over the
+    bank top from -0.1 m (every band dry) to +1.3 m. The direct mean: the bands
+    evenly from the bank top to 1 m above it, each a wide flow at its own
     depth, the load at the section's floodplain slope; the wet ones by 100,000
     midpoints, the dry ones counted zero. Before 7fdaab1 the load
     by 16 points over the whole range missed it by 6 % at 1 cm over the lowest band."""
     s = _sand(0.5)
     rel, H, b, B, Q = 0.5, 5.0, 300.0, 20000.0, 12000.0
-    over = np.concatenate([[-0.6, -0.5], -0.5 + np.geomspace(1e-3, 1.3, 40)])
+    over = np.concatenate([[-0.1, 0.0], np.geomspace(1e-3, 1.3, 40)])
     one = np.ones_like(over)
     h = H + over
     fl = s._flow(h, H * one, b * one, Q * one, B * one)
     sec = s._section(h, H * one, b * one, Q=Q * one, B=B * one)
     for j in range(over.size):
         # the wet bands alone, 100,000 midpoints, and the dry ones counted zero
-        top = min(h[j], H + rel)
-        f = max(top - (H - rel), 0.0) / (2.0 * rel)
-        z = H - rel + (top - (H - rel)) * (np.arange(100000) + 0.5) / 100000
+        top = min(h[j], H + 2.0 * rel)
+        f = max(top - H, 0.0) / (2.0 * rel)
+        z = H + (top - H) * (np.arange(100000) + 0.5) / 100000
         d = h[j] - z
         K = s._Kfp * (B - b) * f * np.mean(d ** (5 / 3.0))
         q = s.closure._unit_sediment_discharge(d, np.full(d.size, sec["S_floodplain"][j]))
         Qf = s.intermittency * (B - b) * f * q.mean()
-        if over[j] <= -rel:
+        if over[j] <= 0.0:
             assert fl[7][j] == 0.0 and sec["Qf"][j] == 0.0
         else:
             assert abs(fl[7][j] / K - 1.0) < 1e-6, (over[j], fl[7][j], K)
             assert abs(sec["Qf"][j] / Qf - 1.0) < 1e-6, (over[j], sec["Qf"][j], Qf)
     # the onset: K_f as the depth over the lowest band to the 8/3
     e = np.array([1e-4, 2e-4])
-    K = s._flow(H - rel + e, H * np.ones(2), b * np.ones(2), Q * np.ones(2), B * np.ones(2))[7]
+    K = s._flow(H + e, H * np.ones(2), b * np.ones(2), Q * np.ones(2), B * np.ones(2))[7]
     assert abs(K[1] / K[0] / 2.0 ** (8 / 3.0) - 1.0) < 1e-9
 
 
