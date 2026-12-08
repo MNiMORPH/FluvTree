@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  EXCHANGE WITH RELIEF OUT (agent aebb54f4cd3ca401b, ~/models/FluvTree-exchange-relief, from 01bd858):
+  AW: floodplains flood first in depressions (deeper, smaller area, no thin film); "parameterize the
+  floodplain"; "your tapering ... with shallower flows" = the floor taper's exponential CDF for the
+  floodplain, wetted fraction 1 - exp(-y/H); AW: "The exp taper should, I hope, work well." Shapes:
+  uniform (relief) and exponential (taper), plus the depressions' lateral position.
   EXCHANGE COST MERGED (exchange_cost="dissipative", off; suite 1080 passed). Route drag clears most
   circulation roots but direct solves converge 96/278; continuation in the cost's strength reaches a clean
   root in all 20 fitted-weight cases; removes no structural special case; uniform stage-discharge
