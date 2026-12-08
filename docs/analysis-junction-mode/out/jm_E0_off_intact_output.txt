@@ -1,0 +1,4 @@
+E0_off_intact: n = 132; rate of the state itself [per yr]: max |dz_t/dt| 0 m (node 0), |dz_f/dt| 0 m, |db/dt| 0 m
+E0_off_intact: D in 25 s, worst residual 5.6e-13; 82 of 396 with Re > 0 (78 > 0.5/yr); largest: 6.403-13.8i, 6.403+13.8i, 6.397+13.82i, 6.397-13.82i, 6.373+13.63i, 6.373-13.63i
+E0_off_intact: leading vector: |z_t| 0.0145, |z_f| 1.34e-05, |b| 3.43 (norms, b scaled to 1 at max); b largest at nodes [26, 27, 28, 30, 57, 58, 59, 61]
+E0_off_intact: H at those nodes [4.928 4.928 4.928 4.928 4.928 4.928 4.928 4.928]; b [1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5 1201.5]
