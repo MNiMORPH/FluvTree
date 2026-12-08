@@ -29,7 +29,8 @@ def _solver(Q=Q):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         s = EvolvingChannelSolver(net, SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0),
-                                  Xi=0.00404, k_w=3.1491e-7, k_n=1e-3, intermittency=0.0502)
+                                  Xi=0.00404, k_w=3.1491e-7, k_n=1e-3, intermittency=0.0502,
+                                  floodplain_relief=0.0)       # the flat bank top
     return s
 
 

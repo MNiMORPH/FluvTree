@@ -15,7 +15,8 @@ from fluvtree.solvers.evolving_channel import EvolvingChannelSolver as E
 
 Q1, S1, Q2, S2, ST, N, M = 93.63, 0.00088, 5.93, 0.00238, 0.00096, 5, 5
 YR, I, DX, BV = 3.15576e7, 0.0502, 100.0, 500.0
-KW = dict(Xi=0.00404, k_w=3.1491e-07, k_n=1e-3, intermittency=I)
+KW = dict(Xi=0.00404, k_w=3.1491e-07, k_n=1e-3, intermittency=I,
+          floodplain_relief=0.0)     # a flat floodplain, as when this analysis was made
 CL = SandClosure(D=0.3e-3, n=0.03, tau_crit_bank=8.0)
 
 
