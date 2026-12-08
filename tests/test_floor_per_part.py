@@ -260,6 +260,7 @@ def test_jacobian_with_the_floor_acting_against_differences(which):
 # The floodplain row's weight under the floor
 
 
+@pytest.mark.long
 def test_with_the_fit_the_floodplains_row_takes_one_half_under_the_floor():
     s, x = _case("F_break", 10.0)
     s.flow_parts = "two"
