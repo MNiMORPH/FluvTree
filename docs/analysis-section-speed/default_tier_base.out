@@ -1,0 +1,2 @@
+every file (tier default): 1132 passed, 0 failed, 0 skipped or expected to fail, in 128 s (85 files, 90 jobs, 8 workers)
+longest: 59 s test_scaled_hydraulics.py; 50 s test_fixed_channel_flow.py (46 tests from test_flow_converges_to_the_reference[U_F); 45 s test_fixed_channel_flow.py (47 tests from test_flow_converges_to_the_reference[U_F)
