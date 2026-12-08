@@ -369,3 +369,11 @@ accept 15-40 % larger far errors on the overbank fixed-channel backwater cases a
 No method makes one long step match the converged answer: keep steps short where water crosses the
 bank top (the light-Y assertion at 20 steps). Two flows: neither the modal weight nor the rows'
 weights is ready for this regime.
+
+### Round 3's unlimited-parts run, complete (diag_bank_cut_unlimited_output.txt)
+
+The cut with no part limit, all 15 cases (parts; max |one step - 200 steps|): exact Y 49,813 parts
+(797 s), 0.226; 8-node +0.1 m 15,726 parts (924 s), 0.073; two modal 5-node +0.3 m 2,067 parts, 0.148;
+section 5-node +0.3 m 187 parts, 0.089 (1 flip), 8-node +0.3 m 168 parts, 0.076 (1 flip). The
+cases that stopped at 100 parts finish, at 1.7 to 500 times the cost of 200 steps under "exact", with
+flips left where the reference has them. It does not change round 3's verdict.
