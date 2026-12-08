@@ -75,3 +75,27 @@ halves the part). Typical failures: 11 to 19 iterations of one trial each, then 
 whose 30 halvings all leave a depth or a bank height negative; or 15 to 20 trials an
 iteration. Case B: 40 solves, all converged, 0.70 trials an iteration. Not changed here:
 abandoning a failing solve sooner changes which parts are taken.
+
+### 4. The width's rate in two flows (d479e4e; test 4d8bcff)
+In two flows (plain form) `_section(only_width=True)` called `_parts_two` (levels, slopes,
+floors, derivatives of both parts) and `_geometry_two` a second time, for the channel's
+discharge and area alone. It now forms Q_c = Q - K_f sigma and A_c from one call of the
+geometry, as `_parts_two` forms them; the scaled form is unchanged. One call on the
+Beaver Y state of case C: 172 us before, 88.9 us after (under load ~5). Test
+`test_the_width_rate_alone_is_that_of_the_whole_section_in_two_flows` (48 states: drag,
+floor + fitted weight, plain and scaled, 6 and 15 of 15 nodes overbank, widths x0.5 to
+x2): bitwise. Bites: Q_c off by a factor 1 + 1e-15; the lean form used in the scaled
+form too: each fails.
+
+### Tried and not kept
+- A faster root to rounding (Anderson-Bjorck regula falsi with a bisection whenever the
+  bracket fails to halve in two steps), in place of 20 bisections + 6 Illinois +
+  bisections: on the 389 solves captured from case D it took 57 iterations on average
+  (max 65), 78.6 rate calls a solve against the reference's 71.4, 5386 us against 2810,
+  and moved the width by up to 4.8e-14 of itself. The balance sits at a corner of the
+  rate (as the reference's comment says), where interpolation stalls; the reference's
+  sequence is the efficient one. Not committed (scratch fastroot.py).
+- Solving the two perturbed widths of `_section_with_partials` (h + dh, H + dh) as two
+  rows of one relaxation: estimated, from the costs above, 3 to 6 % of a run (D: 620
+  Jacobians x about 1.1 ms saved, of about 11 s), for a change to `_section`'s two-flow
+  test of shapes and a per-row stopping test. Not done.
