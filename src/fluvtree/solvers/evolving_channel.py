@@ -8,8 +8,10 @@ gives the channel a bed of its own. Each cell has
 - a **thalweg** ``z_t`` (the channel bed, continuous along the river, which the water
   flows over), a **floodplain** ``z_f``, and a **channel width** ``b``; the bank
   height is ``H = z_f - z_t`` and the valley width ``B`` is given. The
-  floodplain has relief: its ground is spread evenly over the bank top plus and
-  minus s (``floodplain_relief``, default 0.1 m; AW, 2026-12-08), and s is the
+  floodplain has relief: its ground is spread evenly from the bank top to 2 s
+  above it (``floodplain_relief``, default 0.1 m; AW, 2026-12-08: "Ground above
+  bank top makes sense"), so that water leaves the channel only above the bank
+  top, and s is the
   vertical scale of the small-scale topography that softens the forming of a
   channel. So every cell keeps a channel, with its bank height held at
   ``H >= s`` and its width at ``b >= 20 s`` inside the solve (the relief floor,
@@ -277,10 +279,11 @@ def _anchor_below_lowest(edges, unstable, ha):
 
 def _wet_bands(over, rel):
     """The floodplain's bands for the mean of a function of their depths: with
-    the ground spread evenly over the bank top plus and minus ``rel`` and the
+    the ground spread evenly from the bank top to ``2 rel`` above it and the
     water ``over`` above the bank top (an array), the band at x in [-1, 1]
-    lies ``rel x`` above the bank top and is ``over - rel x`` deep, and the
-    wet ones are those with x < over / rel. Returns the depths ``d`` and the
+    lies ``rel (1 + x)`` above the bank top and is ``over - rel (1 + x)``
+    deep, and the wet ones are those with x < over / rel - 1: none below the
+    bank top (AW, 2026-12-08). Returns the depths ``d`` and the
     weights ``w`` of 16 Gauss points over the wet part alone (arrays of
     (16, nodes)), so that the mean over all the bands of f(depth), the dry
     ones counting zero, is ``sum(w f(d))`` for any f with f(0) = 0. Where no
@@ -289,10 +292,10 @@ def _wet_bands(over, rel):
     16 points over the whole range missed the mean by up to a third in the
     first centimeter of water (docs/analysis-floodplain-relief/NOTES.md)."""
     xg, wg = _GAUSS_16
-    xw = np.clip(over / rel, -1.0, 1.0)                 # the edge of the water
+    xw = np.clip(over / rel - 1.0, -1.0, 1.0)           # the edge of the water
     half = 0.5 * (xw + 1.0)
     x = -1.0 + half[None, :] * (xg[:, None] + 1.0)
-    d = over[None, :] - rel * x
+    d = over[None, :] - rel * (1.0 + x)
     wet = (half > 0)[None, :] & (d > 0)
     return np.where(wet, d, 1.0), np.where(wet, 0.5 * half[None, :] * wg[:, None], 0.0)
 
@@ -300,9 +303,9 @@ def _wet_bands(over, rel):
 def _wet_bands_exponential(over, rel):
     """The bands of :func:`_wet_bands` for the exponential shape
     (``_floodplain_shape = "exponential"``): the ground's height e above its
-    lowest point (``rel`` below the bank top) has the density exp(-e / rel) /
-    rel, and the band at e is ``over + rel - e`` deep, wet for e < xs = over +
-    rel. Six pieces of 16 Gauss points each, cut at e = 0.5, 1, 2, 4 and 8 rel
+    lowest point (the bank top, AW, 2026-12-08) has the density exp(-e / rel)
+    / rel, and the band at e is ``over - e`` deep, wet for e < xs = over.
+    Six pieces of 16 Gauss points each, cut at e = 0.5, 1, 2, 4 and 8 rel
     (each cut at most xs), so that the points follow the density where it is
     large; the water's edge is an end of a piece. A transport law's own
     corner (its threshold) inside a piece is not resolved: with the tapered
@@ -311,7 +314,7 @@ def _wet_bands_exponential(over, rel):
     docs/analysis-exchange-relief/NOTES.md). Returns depths and weights
     (arrays of (96, nodes)) as :func:`_wet_bands` does."""
     xg, wg = _GAUSS_16
-    xs = np.maximum(over + rel, 0.0)
+    xs = np.maximum(over, 0.0)
     edges = [np.zeros_like(xs)] + [np.minimum(xs, k * rel) for k in (0.5, 1, 2, 4, 8)] + [xs]
     ds, ws = [], []
     for lo, hi in zip(edges[:-1], edges[1:]):
@@ -678,9 +681,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         usual ones. ``None``: no limit; a step may then go on in very many
         short parts without an error.
     floodplain_relief : float, optional
-        Relief of the floodplain, s [m]: its elevations spread evenly over
-        this height above and below the bank top, each band flowing and
-        carrying load at its own depth (docs/analysis-floodplain-relief/NOTES.md).
+        Relief of the floodplain, s [m]: its elevations spread evenly from
+        the bank top to 2 s above it (the mean s above the bank top; AW,
+        2026-12-08: "Ground above bank top makes sense"), each band flowing
+        and carrying load at its own depth, so that water leaves the channel
+        only above the bank top (docs/analysis-floodplain-relief/NOTES.md;
+        docs/analysis-relief-floor/NOTES.md, P8 and P9).
         It removes the false control that a flat floodplain makes at bank
         top, and it is the vertical scale of the relief floor
         (``relief_floor``). Default 0.1 m (AW, 2026-12-08: "Let's default to
@@ -833,8 +839,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         self._Kfp = (self._K if floodplain_manning_n is None
                      else 1.0 / floodplain_manning_n)
         # Relief of the floodplain (docs/analysis-doublemanning-irregularity,
-        # docs/analysis-floodplain-relief): its elevations spread evenly over
-        # this height s [m] above and below the bank top; 0: a flat floodplain.
+        # docs/analysis-floodplain-relief): its elevations spread evenly from
+        # the bank top to 2 s [m] above it (``_bands``); 0: a flat floodplain.
         if not floodplain_relief >= 0:
             raise ValueError("floodplain_relief must be zero or positive")
         self._floodplain_relief = float(floodplain_relief)
@@ -1342,7 +1348,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         discharge of every node at the friction slope ``S`` (normal flow), for
         channel widths ``b``: under the bank height ``H`` where it is given,
         and bankfull (the bank height equal to the depth, the water surface at
-        the floodplain's mean elevation) where ``H`` is NaN. ``h_rect`` is the
+        the bank top, the floodplain's lowest ground) where ``H`` is NaN. ``h_rect`` is the
         depth of the rectangular channel alone, which bounds it from above
         (the floodplain only adds conveyance). Bisection in the logarithm of
         the depth."""
@@ -1367,12 +1373,19 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # 2026-12-08: "Ich glaube, wir koennen dafuer diese Aue parametrisieren";
     # docs/analysis-exchange-relief/NOTES.md). The relief ``s``
     # (``floodplain_relief``) is the scale of a distribution of the ground's
-    # elevations whose mean is the bank top, each band flowing at its own
-    # depth as a wide flow:
-    #   "even" (default): spread evenly over the bank top plus and minus s
-    #       (the uniform CDF: wetted share linear in the stage, from H - s);
+    # elevations whose LOWEST point is the bank top and whose mean is s above
+    # it (AW, 2026-12-08: "Ground above bank top makes sense. Keep the channel
+    # min seed. And keep the floodplain elevation variability."), each band
+    # flowing at its own depth as a wide flow, so that water leaves the
+    # channel only above the bank top. Before, the mean was the bank top and
+    # half the ground lay below it: at bankfull that half was wet and carried
+    # 55 % of the water of the Beaver-scale reach, the starting channel was
+    # 6.82 m wide against 15.04 m flat, and the reach stalled
+    # (docs/analysis-relief-floor/NOTES.md, P8, P9).
+    #   "even" (default): spread evenly from the bank top to 2 s above it
+    #       (the uniform CDF: wetted share linear in the stage, from H up);
     #   "exponential": the ground's height above its lowest point (the
-    #       depressions, s below the bank top) exponentially distributed with
+    #       depressions, at the bank top) exponentially distributed with
     #       mean s (the CDF of the bedrock floor's cover factor, 1 - exp(-h/H),
     #       docs/HANDOFF-valley-network-floor-backwater.md 3.2: the
     #       maximum-entropy distribution of a positive height of known mean).
@@ -1394,7 +1407,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         the wetted share ``dF`` (the wetted share is ``dy``)."""
         s = self._floodplain_relief
         if self._floodplain_shape == "even":
-            up, dn = np.maximum(x + s, 0.0), np.maximum(x - s, 0.0)
+            # the ground from the bank top (x = 0) to 2 s above it
+            up, dn = np.maximum(x, 0.0), np.maximum(x - 2.0 * s, 0.0)
             y = (up ** 2 - dn ** 2) / (4.0 * s)
             dy = (up - dn) / (2.0 * s)
             m = (up ** (8 / 3.0) - dn ** (8 / 3.0)) / ((8 / 3.0) * 2.0 * s)
@@ -1405,7 +1419,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             return y, dy, m, dm, d, dd, dF
         if self._floodplain_shape != "exponential":
             raise ValueError('_floodplain_shape must be "even" or "exponential"')
-        xs = np.maximum(x + s, 0.0)
+        xs = np.maximum(x, 0.0)                # the depth over the lowest ground
         a = xs / s
         F = -np.expm1(-a)
         small = a < 1e-3
@@ -1459,8 +1473,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         K_f = self._Kfp * A_f * R_f ** (2 / 3.0)
         s = self._floodplain_relief
         if s > 0:
-            # a floodplain with relief: its elevations spread evenly over the
-            # height s above and below the bank top, each band flowing at its own
+            # a floodplain with relief: its elevations spread evenly from the
+            # bank top to 2 s above it, each band flowing at its own
             # depth (wide flow). y is then the mean depth over the floodplain, and
             # R_f the depth that gives its conveyance at that area.
             # (``_bands``: the shape ``_floodplain_shape``)
@@ -1549,8 +1563,8 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             # a floodplain with relief (``_flow``): the bands' mean depth and
             # conveyance over the channel's depth, each a ratio of lengths. At
             # a depth of zero (no discharge) the floodplain's ratios are taken
-            # as zero, the flat floodplain's limit; a bank lower than the
-            # relief would otherwise leave water on the floodplain there.
+            # as zero, the flat floodplain's limit (with the ground above the
+            # bank top it is dry there anyway wherever the banks stand >= 0).
             y, _, m53 = self._bands(h - Hp)[:3]          # (the shape: ``_bands``)
             on = h > 0
             hs = np.where(on, h, 1.0)
@@ -2201,15 +2215,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # by the bed load that the bank zone does not carry. With ``channel_blend``
         # a channel blends into its floodplain (AW, 2026-11-29), in two ways. The bank that these laws
         # see is the mean height of the floodplain above the channel's bed, over
-        # the ground that is higher than the bed: the bank height itself where the
-        # channel is deeper than the relief (1e-9 m: a guard for the division
-        # where there is none). And both laws act in the measure chi in which the
+        # the ground that is higher than the bed: the bank height plus s where
+        # the bed lies below the bank top, the floodplain's lowest ground (1e-9
+        # m: a guard for the division where there is none). And both laws act in the measure chi in which the
         # channel carries more bed material per unit width than its floodplain
         # does in the mean: 1 where the floodplain carries none, 0 where the two
         # carry alike, which is where the channel has vanished into it.
         if rel > 0 and self.channel_blend:
             self._even_bands_only()
-            Hb = (np.maximum(H + rel, 0.0) ** 2 - np.maximum(H - rel, 0.0) ** 2) / (4.0 * rel)
+            # (the ground from H to H + 2 s above the bed: H + s where H >= 0)
+            Hb = (np.maximum(H + 2.0 * rel, 0.0) ** 2 - np.maximum(H, 0.0) ** 2) / (4.0 * rel)
         else:
             Hb = Hp
         Hb = np.maximum(Hb, 1e-9)
@@ -2734,7 +2749,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                     Sk = np.broadcast_to(SF, ds.shape)
                     qk = np.where(on_k, c._unit_sediment_discharge(ds, Sk), 0.0)
                     q = (wk * qk).sum(axis=0)
-                    wet = yF > -rel
+                    wet = yF > 0.0
                     sf[k][i] = self.intermittency * wF * q
                     if d is not None:
                         on = wet & (self._Qn[i] > 0)
@@ -4351,13 +4366,13 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             s = self._floodplain_relief
             if s > 0:
                 # a floodplain with relief (``_flow``): bands spread evenly
-                # over the bank top plus and minus s, each a wide flow at its
-                # own depth, wet from h = H - s up. With the mean depth y and
+                # from the bank top to 2 s above it, each a wide flow at its
+                # own depth, wet from h = H up. With the mean depth y and
                 # m = mean of the bands' depths to the 5/3: K_f = K_fp W m,
                 # A_f = W y, R_f = (m / y)**(3/2), g2 = K_fp**2 (m / y)**2;
                 # dm/dh is the mean of the depths to the 2/3, dy/dh the
                 # flooded share of the bands. They go to zero with up = h -
-                # H + s (K_f as up**(8/3), g2 as up**(4/3)).
+                # H (K_f as up**(8/3), g2 as up**(4/3)).
                 # (the shape: ``_bands``)
                 y, dy, m, dm = self._bands(h - Hp)[:4]
                 wet = y > 0
