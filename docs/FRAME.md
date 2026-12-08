@@ -64,7 +64,8 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   river to ground far from it, so water can reach anywhere; one exponential with a position parameter
   can stand for practically everything: a parameterization with little information that still says
   where on the floodplain things happen. So: no fourth parameter (connecting channel) needed; shape and
-  p stay. Default p still to choose (agent: 0 for convergence).
+  p stay. Default p = 0 (AW 2026-12-08: nearest depressions reached first, the swale behind an overtopped
+  levee; then crevasse splays and chutes carry water outward; practical and numerically stable).
   EXCHANGE WITH RELIEF MERGED (suite 1109 passed, 324 s at -j 14): `_floodplain_shape` "even"/"exponential",
   `_depression_position` p (default 0 proposed; AW to decide); relief 0.1-0.2 m: fitted/split weights
   converge 187-193 of ~210 without continuation (82 at relief 0); issue #2 one solution from all four
