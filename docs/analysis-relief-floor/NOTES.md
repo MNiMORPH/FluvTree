@@ -151,3 +151,14 @@ STATUS: PAUSED after section 4 (AW: answers first). Open, in order: K = 4, 64 wi
 (which side is K = 256 on); the other s values; the width check (b_r = 12.2 m, 1 km);
 both tiers after; bites of tests/test_relief_floor.py; the default tier's new tests take
 11 s and 6 s (filling gravel; s = 0 identity), to be cut to a few seconds.
+
+## Precision work (defaults)
+STATUS: IN PROGRESS
+
+Task (2026-12-08, AW via the coordinator): "0.1 m default relief: yes"; the relief floor is
+the adopted answer ("I believe that we found our answer in this relief floor"), ON by default
+with the default relief (bank height >= s, width >= 20 s). floodplain_relief = 0 gives today's
+flat floodplain, no floor, to the bit. Combinations the floor is not written for raise an
+error naming what to set. Tests, both tiers, lint.
+
+Baseline: fbf857b exported (git archive) to the scratchpad, default tier at -j 5.
