@@ -1,0 +1,1 @@
+C_floor_s0.05_K4: 164.8 s, 63 parts, 50 failed, shortest part 0.001953 yr
