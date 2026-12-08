@@ -410,7 +410,7 @@ of the water at the start; a modeling choice for AW, not a bug).
 STATUS: COMPLETE (time-boxed at 30 min; cause narrowed, not pinned; no fix)
 
 ### P9. Ground above the bank top
-STATUS: PAUSED (phase 2: a defect found, item 14; for AW)
+STATUS: COMPLETE (phase 2, item 21)
 Task (2026-12-08, AW via the coordinator): "Ground above bank top makes sense. Keep the channel
 min seed. And keep the floodplain elevation variability." The floodplain's ground is spread
 evenly from the bank top to bank top + 2 s (s = floodplain_relief, 0.1 m by default), so water
@@ -602,5 +602,42 @@ Phase 2 (2026-12-08, authorized by AW via the coordinator).
 Also noted for AW (relief_floor=False only): with the ground above the bank top the nucleus of
 a birth sits at the scan's lowest bank, 0.01 of the sheet's depth (item 12, the nucleus test).
 
-STATUS: PAUSED for AW: item 14 (fix the floodplain's Froude number with relief, or not); then the
-two tests pass or are re-pinned by that decision.
+16. Item 14 decided (AW via the coordinator): "Make the Froude fix ... the standard hydraulic depth,
+    wetted area over wetted top width ... the wetted bands' mean depth d = y / F." Built in
+    `_froude_parts`, the one place that formed the floodplain's Fr from the whole-width mean
+    (the per-part floor's n_f = 1 - Fr_f**2 is refused with relief) (cd05271). Flat floodplains
+    to the bit: `scratchpad/scripts/flat_hash.py . flat` gives 23829e5c..., 33a0f28f...,
+    92ec3c55... again, and the flat Fr values of froude_onset.py hash alike at cd05271 and 23ae447
+    (sha256 0c0bf9bb..., over stages 1e-6, 1e-4, 1e-2, 0.1, 0, -0.1 m; scratchpad p9/frhash.py).
+    `python docs/analysis-relief-floor/froude_onset.py` (-> out/P9/froude_onset_fixed.txt):
+      rel 0.0 over 1e-06: Fr_f max 0.01118, Fr_c max 0.1456
+      rel 0.0 over 1e-04: Fr_f max 0.02408, Fr_c max 0.1456
+      rel 0.0 over 1e-02: Fr_f max 0.05168, Fr_c max 0.1451
+      rel 0.0 over 1e-01: Fr_f max 0.07283, Fr_c max 0.1398
+      rel 0.1 over 1e-06: Fr_f max 0.01185, Fr_c max 0.1456
+      rel 0.1 over 1e-04: Fr_f max 0.02554, Fr_c max 0.1456
+      rel 0.1 over 1e-02: Fr_f max 0.05483, Fr_c max 0.1452
+      rel 0.1 over 1e-01: Fr_f max 0.07792, Fr_c max 0.141
+17. New test `test_the_floodplain_froude_number_falls_to_zero_at_the_onset` (Beaver-scale start;
+    relief Fr_f at 1e-8, 1e-6, 1e-4 m over the bank top 0.02557, 0.05508, 0.1186, flat at 1e-6 m
+    0.05193): Fr_f(1e-6) < 3 x flat and Fr_f(1e-8) < Fr_f(1e-6). Bite: src replaced by cd05271^:
+    "assert np.float64(24.633889573269965) < (3.0 * np.float64(0.05193279842905672))", FAILED;
+    restored from a saved copy, `git status --short src` empty, the file 11 passed (e6ce528).
+18. test_junction_level and test_three_cell_face pass with the fix and no re-pin (21 passed with
+    test_relief_floor in one process for the first; the second passes in the tier).
+19. Found on the way, NOT caused by today's work: run in ONE pytest process after
+    test_three_cell_face.py, two tests of test_relief_floor.py stall (StepStalledError, 100 parts;
+    test_a_channel_at_the_floor_does_not_narrow_below_its_width and
+    test_stripped_cells_grow_from_the_floor_with_no_channel_formed). The same at 23ae447 (exported:
+    "2 failed, 12 passed in 325.51s"). Alone they pass (8 s). Shared state between test files
+    (both import docs/analysis-stage2-benchmark/rivers.py; cause not pinned). The tier runner runs
+    each file in its own job, so the tiers do not meet it. Open, for AW.
+20. Known issue recorded (CHANGELOG 1cd5eca), not changed: with relief and the floor off, births
+    at the scan's lowest bank (item 12's nucleus numbers).
+21. Final, at 261f797: `python tests/run_tests.py -j 4`, `... long -j 4`:
+    "every file (tier default): 1194 passed, 0 failed, 0 skipped or expected to fail, in 142 s (87 files, 92 jobs, 4 workers)"
+    "long (tier long): 43 passed, 0 failed, 0 skipped or expected to fail, in 282 s (87 files, 43 jobs, 4 workers)"
+    `python -m pyflakes src tests`: the same findings as 23ae447.
+
+STATUS: COMPLETE (P9). Open for AW: item 19 (test-order coupling), item 20 (births with the floor
+off), K = 256 on case E at s = 0.1.
