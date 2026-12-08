@@ -18,6 +18,8 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   (5) bump to 0.1.0 and annotated tag v0.1.0. NO GitHub release. NO code review ("We need no code
   review. The code is messy. But we need to close some steps to open others."). feature/part-error
   stays on its branch. feature/bankfull-start: AW asked what it is (answered); out unless he says in.
+  BANKFULL START (AW, 2026-12-08): the default "in principle", but not for v0.1.0. When the backwater
+  work reopens: rerun it with the relief floor on, settle the drowned outlet, then make it the default.
   AW clarified: "this component" = the current flow / flow+morphodynamics solver work ("There is more
   to come, of course"). The goal of door 3: "I want the SRLP, GRLP, Stream Power, and Fixed Bedrock
   options to all be able to work together in a single solver, in any combination, to the point that I
