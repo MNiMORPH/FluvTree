@@ -60,6 +60,11 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  AW 2026-12-08 (German, on depressions): levees noted, but floodplain channels nearly always connect the
+  river to ground far from it, so water can reach anywhere; one exponential with a position parameter
+  can stand for practically everything: a parameterization with little information that still says
+  where on the floodplain things happen. So: no fourth parameter (connecting channel) needed; shape and
+  p stay. Default p still to choose (agent: 0 for convergence).
   EXCHANGE WITH RELIEF MERGED (suite 1109 passed, 324 s at -j 14): `_floodplain_shape` "even"/"exponential",
   `_depression_position` p (default 0 proposed; AW to decide); relief 0.1-0.2 m: fitted/split weights
   converge 187-193 of ~210 without continuation (82 at relief 0); issue #2 one solution from all four
