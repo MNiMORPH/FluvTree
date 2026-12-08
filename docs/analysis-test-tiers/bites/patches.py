@@ -82,3 +82,34 @@ def junction_face_load_off(factor):
             return sf, dF
         return faces
     return lambda: wrap(S, "_faces", make)
+
+
+def widening_where(rate, which):
+    """``rate`` [m/s] added to the rate of change of the width at the nodes whose
+    discharge ``which(Q)`` picks (the section's own nodes only)."""
+    import numpy as np
+
+    def make(f):
+        def section(self, h, H, b, Q=None, B=None, *a, **k):
+            out = f(self, h, H, b, Q, B, *a, **k)
+            q = self._Qn if Q is None else np.asarray(Q)
+            if np.shape(out.get("dbdt")) == np.shape(q) == (self._n,):
+                out = dict(out)
+                out["dbdt"] = out["dbdt"] + np.where(which(q), rate, 0.0)
+            return out
+        return section
+    return lambda: wrap(S, "_section", make)
+
+
+def hidden_depth_memory(factor):
+    """A solver that keeps something of its own that the network does not carry:
+    from its second step on, its depth at the start of a step times ``factor``."""
+    def make(f):
+        def take_state(self, *a, **k):
+            out = f(self, *a, **k)
+            if getattr(self, "_bite_stepped", False):
+                self.h = factor * self.h
+            self._bite_stepped = True
+            return out
+        return take_state
+    return lambda: wrap(S, "_take_state", make)
