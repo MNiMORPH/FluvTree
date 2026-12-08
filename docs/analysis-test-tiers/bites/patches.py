@@ -48,3 +48,18 @@ def arriving_off(factor, key="Q_in"):
             return out
         return arriving
     return lambda: wrap(S, "_arriving", make)
+
+
+def faces_see_closed_cells():
+    """The faces built as if no cell were without a channel, so that the width a
+    closed cell carries as a label is seen there."""
+    def make(f):
+        def faces(self, *a, **k):
+            held = self._closed_fixed
+            self._closed_fixed = None
+            try:
+                return f(self, *a, **k)
+            finally:
+                self._closed_fixed = held
+        return faces
+    return lambda: wrap(S, "_faces", make)
