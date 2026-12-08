@@ -4265,6 +4265,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # relief (F = 1, d = y) it is the route as before, whatever p.
     exchange_cost = None
     _exchange_terms = ("head", "route")       # the terms charged (a check)
+    # 0 by default (AW, 2026-12-08): the depressions nearest the channel are
+    # the first the water reaches, the swale behind an overtopped levee among
+    # them, and from there it spreads outwards; it is also the most stable
     _depression_position = 0.0
 
     def _exchange_two(self, h, sig, Hp, b, Q, B, p, i, dn, w, L):
