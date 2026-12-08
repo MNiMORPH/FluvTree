@@ -22,7 +22,8 @@ What each test reads is where the mechanism acts:
   floodplain_relief=0;
 - the ground from the bank top to 2 s above it: the Beaver-scale reach's start,
   which equals its flat start because no ground is wet at bankfull, and its first
-  1-yr step, in one part.
+  1-yr step, in one part; and the floodplain's Froude number just over the bank
+  top, of the flat floodplain's order and falling with the stage.
 """
 import hashlib
 import os
@@ -241,3 +242,20 @@ def test_no_ground_is_wet_at_bankfull():
         warnings.simplefilter("ignore")
         s.evolve(1, YR)
     assert s.last_substeps == 1
+
+
+def test_the_floodplain_froude_number_falls_to_zero_at_the_onset():
+    """The floodplain's own Froude number takes the standard hydraulic depth,
+    wetted area over wetted top width: with relief, the wetted bands' mean
+    depth. Read: Fr_f of the Beaver-scale reach's start just over its bank
+    top, the lowest ground. Expected: of the flat floodplain's order there
+    (flat 0.01 at 1e-6 m), and falling with the stage, as on a flat
+    floodplain. With the mean depth over the whole floodplain it was 5.3 at
+    1e-6 m on the junction case's start and grew as the stage fell
+    (docs/analysis-relief-floor/NOTES.md, P9)."""
+    flat, s = _beaver(0.0), _beaver(S_R)
+    H = s.z_f - s.z_t
+    fr = [s._froude_parts(H + x, H, s.b)[1].max() for x in (1e-8, 1e-6)]
+    fr_flat = flat._froude_parts(H + 1e-6, H, flat.b)[1].max()
+    assert 0.0 < fr[1] < 3.0 * fr_flat
+    assert fr[0] < fr[1]
