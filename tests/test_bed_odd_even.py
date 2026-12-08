@@ -1,0 +1,214 @@
+"""
+The bed's odd-even pattern (docs/analysis-bed-odd-even/NOTES.md) and the trial that removes it,
+``_fit_length = "section"``: the fitted friction weight's length from the energy row's own section,
+X = (10/3) S max(e, 0) / s, e = dE/dh and s = -dS/dh of the divided section.
+
+What each test reads is where the mechanism acts:
+- the odd-even bed mode of one backward-Euler step on a uniform reach in bank: its amplification
+  against the linear model of DERIVATION.md (G = 1 / (1 + sigma dt));
+- the length: in bank the same as "exact" (e = 1 - Fr**2 there); over the banks the identity
+  X s / ((10/3) S) = max(e, 0) with e taken from the solver's own energy (``_hydraulics_plain``), and
+  the fitted weight psi = 1 where e <= 0;
+- the derivative of the length's ratio, and the coupled Jacobian of evolve with it, against
+  differences;
+- the light Y's one 0.1-yr step from the solver's start (long tier): its bed change over Beaver Creek
+  does not alternate node to node.
+"""
+
+import os
+import sys
+import warnings
+
+import numpy as np
+import pytest
+
+import test_two_flow as T
+
+from fluvtree.solvers.evolving_channel import _fitted_psi
+
+YR = 3.15576e7
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "docs", "analysis-bed-odd-even"))
+try:
+    import reach as R
+finally:
+    sys.path.pop(0)
+
+
+def _creek(n=5):
+    """Beaver Creek's section on a uniform reach (bankfull: H = h = 0.4274 m, b = 15.04 m, B = 500 m)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        net, s = R.build(n=n, fit=10.0 / 3.0)
+    j = n // 2
+    return s, float((s.z_f - s.z_t)[j]), float(s.b[j]), float(s._Qn[j]), float(s._Bn[j])
+
+
+def _at(s, ys, H, b, Q, B):
+    k = np.size(ys)
+    return H + np.asarray(ys, float), np.full(k, H), np.full(k, b), np.full(k, Q), np.full(k, B)
+
+
+def _sections_e_and_s(s, h, Hp, b, Q, B, d=1e-6):
+    """e = dE/dh and s = -dS/dh of the divided section from the solver's own energy (the velocity
+    head of ``_hydraulics_plain``), by central differences."""
+    def ES(hh):
+        r = s._hydraulics_plain(hh, Hp, b, Q, B, None, True)
+        return hh + r["head"], r["S"]
+    Ep, Sp = ES(h + d)
+    Em, Sm = ES(h - d)
+    return (Ep - Em) / (2 * d), -(Sp - Sm) / (2 * d), ES(h)[1]
+
+
+# ---------------------------------------------------------------------------------------------------
+# The odd-even bed mode on a uniform reach in bank: the linear model
+
+
+@pytest.mark.parametrize("fit", [None, 10.0 / 3.0])
+def test_odd_even_bed_mode_in_bank_decays_as_the_linear_model_says(fit):
+    # banks 0.3 m over the water: the flow stays in bank; G of the thalweg's odd-even part, nodes
+    # 7-22 of 30, against G = 1 / (1 + sigma dt), sigma = 20 q / (h (1 - lambda) L [2 (1 - Fr^2) +
+    # L s (2 psi - 1)]) (diag_d_uniform.py: 0.1957 against 0.2056 at dt = 0.01 yr, no fit)
+    N, P, M, dt = 30, np.arange(5, 25), np.arange(7, 23), 0.01 * YR
+    out = []
+    for amp in (0.0, 1e-3):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            net, s = R.build(n=N, extra=0.3, fit=fit)
+            p = np.zeros(N)
+            p[P] = amp * (-1.0) ** P
+            s.z_t, s.z_f = s.z_t + p, s.z_f + p
+            before = s.z_t.copy()
+            s.evolve(1, dt)
+        out.append((before, s.z_t.copy()))
+    G = R.oe_amp(out[1][1] - out[0][1], M) / R.oe_amp(out[1][0] - out[0][0], M)
+    sec = s._section(s.h, s.z_f - s.z_t, s.b)
+    j = N // 2
+    h, S, b, Q, L = s.h[j], sec["S"][j], s.b[j], s._Qn[j], s._Ldown[j]
+    q = (sec["Qc"][j] + sec["Qf"][j]) / b
+    Fr2 = (Q / (b * h)) ** 2 / (s.g * h)
+    Ls = L * (10.0 / 3.0) * S / h
+    psi = 0.5 if fit is None else float(_fitted_psi(1.0 / (fit * L * S / h))[0])
+    sigma = 20.0 * q / (h * (1.0 - s.lambda_p) * L * (2.0 * (1.0 - Fr2) + Ls * (2.0 * psi - 1.0)))
+    model = 1.0 / (1.0 + sigma * dt)
+    assert 0.0 < G < 1.0
+    assert abs(G - model) < 0.1 * model
+
+
+# ---------------------------------------------------------------------------------------------------
+# The length "section"
+
+
+def test_default_length_is_exact():
+    s, *_ = _creek()
+    assert s._fit_length == "exact"
+
+
+def test_section_length_is_exact_in_bank():
+    s, H, b, Q, B = _creek()
+    args = _at(s, [-0.3, -0.1, -0.02, -0.001], H, b, Q, B)
+    f_exact = s._fit_ratio(*args)[0]
+    s._fit_length = "section"
+    f_section = s._fit_ratio(*args)[0]
+    assert np.max(np.abs(f_section - f_exact)) < 1e-6 * np.max(f_exact)
+
+
+def test_section_length_is_the_energy_rows_own_decay_length_over_the_banks():
+    # the identity X s / ((10/3) S) = max(e, 0), e and s of the solver's own energy and friction
+    # slope; e falls below zero at 1 cm over the banks (the false control), where X = 0
+    s, H, b, Q, B = _creek()
+    ys = np.array([0.003, 0.01, 0.02, 0.05, 0.2])
+    h, Hp, bb, QQ, BB = _at(s, ys, H, b, Q, B)
+    s._fit_length = "section"
+    X = h * s._fit_ratio(h, Hp, bb, QQ, BB)[0]
+    e, sl, S = _sections_e_and_s(s, h, Hp, bb, QQ, BB)
+    assert np.allclose(X * sl / ((10.0 / 3.0) * S), np.maximum(e, 0.0), rtol=1e-4, atol=1e-6)
+    assert e[1] < 0.0 and X[1] == 0.0
+    s._fit_length = "exact"
+    assert s._fit_ratio(h, Hp, bb, QQ, BB)[0][1] > 0.8      # the channel's Froude number
+
+
+def test_fitted_weight_is_one_where_the_section_is_at_its_false_control():
+    s, H, b, Q, B = _creek()
+    n = s._n
+    h = np.full(n, H + 0.01)
+    Hp = np.full(n, H)
+    psi = {}
+    for length in ("exact", "section"):
+        s._fit_length = length
+        sec = s._section(h, Hp, s.b)
+        psi[length] = s._fitted_weight(sec, h)[0][:-1]
+    assert np.all(psi["section"] == 1.0)
+    assert np.all(psi["exact"] < 0.9)
+
+
+@pytest.mark.parametrize("y", [-0.05, 0.004, 0.03, 0.1])
+def test_section_ratio_derivative_against_differences(y):
+    s, H, b, Q, B = _creek()
+    s._fit_length = "section"
+    args = _at(s, [y], H, b, Q, B)
+    f, df = s._fit_ratio(*args)
+    d = 1e-4
+    hp, hm = args[0] + d, args[0] - d
+    dn = (s._fit_ratio(hp, *args[1:])[0] - s._fit_ratio(hm, *args[1:])[0]) / (2 * d)
+    assert abs(df[0] - dn[0]) < 1e-3 * max(abs(dn[0]), 1e-3)
+
+
+@pytest.mark.parametrize("rise", [None, 0.3])
+def test_coupled_jacobian_with_the_section_length_against_differences(rise):
+    net, s = T._beaver_y("divided")
+    s._friction_fit, s._fit_length = 10.0 / 3.0, "section"
+    if rise is not None:
+        net.set_water_surface_bl(float(s.z_t[s._out] + s.h[s._out] + rise))
+    s._closed = (s.z_f - s.z_t) <= 0
+    s._closed_fixed = s._closed.copy()
+    n, dt = s._n, 3.15576e5
+    k = np.arange(n)
+    # off the bank top and off e = 0 (kinks that central differences straddle)
+    zt, zf, h = s.z_t.copy(), s.z_f.copy(), s.h * (1.0 + 0.03 * np.sin(k + 0.5))
+    old = (s.z_t, s.z_f, s.b)
+
+    def residual(v):
+        return s._reduced(v[:n], v[n:2 * n], v[2 * n:], s.b.copy(), old, dt, False)[0]
+    _, _, J = s._reduced(zt, zf, h, s.b.copy(), old, dt, True)
+    J = J.toarray()
+    v = np.concatenate([zt, zf, h])
+    Jn = np.zeros_like(J)
+    for c in range(3 * n):
+        d = 1e-6 * max(abs(v[c]), 1e-3)
+        vp, vm = v.copy(), v.copy()
+        vp[c] += d
+        vm[c] -= d
+        Jn[:, c] = (residual(vp) - residual(vm)) / (2 * d)
+    assert np.max(np.abs(J - Jn)) < 1e-4 * np.max(np.abs(Jn))
+
+
+def test_section_length_is_refused_with_two_flows():
+    net, s = T._beaver_y("two")
+    s._friction_fit, s._fit_length = 10.0 / 3.0, "section"
+    with pytest.raises(ValueError):
+        s._fit_ratio(s.h, np.maximum(s.z_f - s.z_t, 0.0), s.b, s._Qn, s._Bn)
+
+
+# ---------------------------------------------------------------------------------------------------
+# The light Y's one step (where AW's main session saw the pattern; docs/analysis-bed-odd-even/y_split2.py)
+
+
+def _alternations(d):
+    """Interior sign changes of the successive differences of d, each difference larger than 1 mm."""
+    df = np.diff(d)
+    return int(np.sum((df[:-1] * df[1:] < 0) & (np.abs(df[:-1]) > 1e-3) & (np.abs(df[1:]) > 1e-3)))
+
+
+@pytest.mark.long
+def test_light_y_one_step_bed_does_not_alternate_with_the_section_length():
+    # with "exact": dz_t 5-9 = 0.2362 -0.0556 0.2413 -0.0577 0.3836 (3 alternations); with
+    # "section": -0.0107 -0.0044 0.1517 0.3525 0.3365 (diag: proto_fit_length_output.txt)
+    net, s = T._beaver_y("divided")
+    s._friction_fit, s._fit_length = 10.0 / 3.0, "section"
+    z0 = s.z_t.copy()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s.evolve(1, 0.1 * YR)
+    d = (s.z_t - z0)[5:10]
+    assert _alternations(d) <= 1
+    assert abs(R.oe_amp(s.z_t - z0, np.arange(5, 10))) < 0.02

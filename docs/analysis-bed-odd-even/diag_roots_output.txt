@@ -1,0 +1,15 @@
+Is the one-step odd-even bed of the light Y one root of the backward-Euler step among several?
+The step of 0.1 yr from the solver's normal-flow start (old state), divided channel, taken as ONE
+part (no march), by the solver's damped Newton (a copy of `_newton` whose first iterate is given):
+  from the old state (what `_newton` does);
+  from the end of the same 0.1 yr taken in 200 steps (the step-converged answer);
+  from the end of the one-step run (the march's 4-5 parts).
+Printed: converged or not, the residual, dz_t at nodes 4-9, and the depth over the banks.
+Run: python diag_roots.py
+
+fit None  from old state             converged False |res| 6.9e-03 ( 27 it)  dz_t 4-9 [-0.0081  0.1521 -0.0327 -0.0009  0.0666  0.0107]  y 4-9 [-0.007   0.027  -0.0151  0.0063  0.0187  0.0068]  oe -0.0185
+fit None  from 200-step end          converged False |res| 1.4e-02 ( 74 it)  dz_t 4-9 [-0.0152  0.1051  0.0758  0.0547  0.3369  0.2787]  y 4-9 [-0.0237  0.0244  0.0224  0.0181  0.0489  0.0423]  oe +0.0301
+fit None  from one-step (march) end  converged False |res| 1.5e-02 ( 41 it)  dz_t 4-9 [-0.0179  0.3608 -0.1337  0.149   0.2889  0.2423]  y 4-9 [-0.0266  0.0392 -0.0297  0.0317  0.0475  0.04  ]  oe -0.0865
+fit 10/3  from old state             converged False |res| 1.6e-02 ( 19 it)  dz_t 4-9 [-0.0035  0.0218  0.0142  0.0135  0.0203  0.0201]  y 4-9 [-0.0031  0.0107  0.0076  0.0082  0.011   0.0111]  oe -0.0006
+fit 10/3  from 200-step end          converged False |res| 9.4e-03 (122 it)  dz_t 4-9 [-0.0161  0.0299  0.0476  0.1839 -0.0246  0.3849]  y 4-9 [-0.0263  0.011   0.0161  0.0337  0.0029  0.0502]  oe -0.0941
+fit 10/3  from one-step (march) end  converged False |res| 1.4e-02 ( 78 it)  dz_t 4-9 [-0.0167  0.2885 -0.1064  0.1301  0.2476  0.323 ]  y 4-9 [-0.0267  0.0388 -0.0446  0.0311  0.0427  0.048 ]  oe -0.0883

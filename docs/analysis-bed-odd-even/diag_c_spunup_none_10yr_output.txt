@@ -1,0 +1,13 @@
+t 1.0 yr  largest |dz_t| per 0.1 yr 3.41e-02 m at node 5; creek dz_t 5-9 last 0.1 yr [ 0.0341 -0.0243 -0.0261 -0.0253 -0.0255]; y 5-9 [ 0.0258 -0.7149 -0.5417 -0.373  -0.2051]
+t 2.0 yr  largest |dz_t| per 0.1 yr 2.53e-02 m at node 5; creek dz_t 5-9 last 0.1 yr [ 0.0253  0.0214  0.0017 -0.008  -0.0129]; y 5-9 [ 0.0233 -0.8654 -0.6986 -0.5233 -0.3425]
+t 3.0 yr  largest |dz_t| per 0.1 yr 2.19e-02 m at node 14; creek dz_t 5-9 last 0.1 yr [-0.0171 -0.0183  0.0122  0.0151  0.0202]; y 5-9 [-0.2394  0.0099 -0.0598 -0.0775 -0.1171]
+t 4.0 yr  largest |dz_t| per 0.1 yr 1.14e-01 m at node 9; creek dz_t 5-9 last 0.1 yr [ 0.0708  0.0783 -0.1078 -0.0043  0.114 ]; y 5-9 [-0.1012  0.0368 -0.0935  0.0031  0.0497]
+t 5.0 yr  largest |dz_t| per 0.1 yr 1.64e-01 m at node 8; creek dz_t 5-9 last 0.1 yr [0.001  0.0165 0.0662 0.1641 0.0111]; y 5-9 [ 0.0337  0.0375 -0.0238  0.0529  0.0522]
+t 6.0 yr  largest |dz_t| per 0.1 yr 4.73e-02 m at node 0; creek dz_t 5-9 last 0.1 yr [0.0074 0.0151 0.011  0.0025 0.002 ]; y 5-9 [0.0351 0.0398 0.0464 0.0514 0.0572]
+t 7.0 yr  largest |dz_t| per 0.1 yr 9.14e-02 m at node 1; creek dz_t 5-9 last 0.1 yr [0.011  0.0117 0.0085 0.0041 0.0025]; y 5-9 [0.0359 0.0398 0.0438 0.0487 0.0646]
+t 8.0 yr  largest |dz_t| per 0.1 yr 4.72e-02 m at node 3; creek dz_t 5-9 last 0.1 yr [0.0115 0.0103 0.008  0.0047 0.0029]; y 5-9 [0.036  0.0394 0.0428 0.0468 0.0686]
+t 9.0 yr  largest |dz_t| per 0.1 yr 3.13e-02 m at node 4; creek dz_t 5-9 last 0.1 yr [0.0112 0.0097 0.0081 0.0052 0.0034]; y 5-9 [0.0359 0.039  0.0422 0.0451 0.0747]
+t 10.0 yr  largest |dz_t| per 0.1 yr 2.29e-02 m at node 10; creek dz_t 5-9 last 0.1 yr [0.0107 0.0095 0.0081 0.0061 0.0034]; y 5-9 [0.0358 0.0387 0.0419 0.0438 0.096 ]
+spun-up: y 4-9 [0.2847 0.0358 0.0387 0.0419 0.0438 0.096 ]  b 4-9 [ 75.5195 146.1176   4.1273   8.5683  12.0515  15.2107]
+from the spun-up state, 0.1 yr in  1 steps (1 parts): dz_t 4-9 [0.0143 0.0106 0.0094 0.0081 0.0063 0.0033]  odd-even amplitude 5-9 2.54e-04 m
+from the spun-up state, 0.1 yr in 20 steps (20 parts): dz_t 4-9 [0.0145 0.0106 0.0094 0.0081 0.0062 0.0033]  odd-even amplitude 5-9 2.42e-04 m

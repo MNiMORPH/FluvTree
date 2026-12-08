@@ -1,0 +1,10 @@
+Prototype: the section's fitted length (proto_fit_length.py) together with the bank-crossing part
+control (proto_crossing.py, delta 3 mm and 1 cm): the lone reach's bankfull fill in one 0.2-yr step
+and the light Y's one 0.1-yr step, against their 200-step runs with the section's length alone
+(proto_fit_length_output.txt).
+Run: python proto_both.py
+
+Y    delta 0.010 N 1 ( 10 parts) dz_t 4-9 [-0.0163 -0.0107 -0.0044  0.1517  0.3525  0.3365] oe +0.0075
+fill delta 0.010 N 1 ( 28 parts) dz_t 22-29 [ 0.0933  0.1833  0.1776  0.0911 -0.0345  0.4287  0.3619  0.2134] oe -0.0424
+Y    delta 0.003 N 1 ( 10 parts) dz_t 4-9 [-0.0163 -0.0107 -0.0044  0.1517  0.3525  0.3365] oe +0.0075
+fill delta 0.003 N 1 ( 29 parts) dz_t 22-29 [ 0.088   0.1902  0.1488  0.2103 -0.089   0.4263  0.3622  0.2135] oe -0.0741

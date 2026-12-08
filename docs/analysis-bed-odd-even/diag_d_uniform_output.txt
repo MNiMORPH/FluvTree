@@ -1,0 +1,31 @@
+Diagnostic (d) with (b)'s check: does a lone uniform reach (no junction, its head supplied at its
+capacity, normal flow at its outlet) grow or damp a small odd-even bed perturbation?
+
+The reach of reach.py (30 nodes of 100 m at Beaver Creek's discharge and slope). An odd-even
+perturbation a (-1)^j is added to the thalweg at nodes 5-24, either alone ("bed": the bank height
+alternates with it) or with the floodplain ("valley"), on the bankfull start (banks + 0) or with the
+banks raised 0.3 m (the flow 0.3 m in bank). One backward-Euler step of dt; the odd-even amplitude of
+the thalweg's departure from the unperturbed run, over nodes 7-22, after the step over before it:
+the measured amplification G. Against it the linear model of NOTES.md (Sect. "Linear analysis"),
+    G = 1 / (1 + sigma dt),  sigma = 20 q / (h (1 - lambda) L [2 (1 - Fr^2) + L s (2 psi - 1)]),
+q the capacity per unit channel width, s = (10/3) S / h, psi the reach's friction weight.
+Run: python diag_d_uniform.py
+
+friction_fit None: {'h': 0.42739, 'S': 0.00238, 'q': 3e-05, 'Fr2': 0.20316, 'Ls': 1.85623, 'psi': 0.5}  sigma 1.224e-05 /s (e-folding 0.0026 yr)
+  banks +0.0 valley a 0.001  G at dt 1e-4..1 yr:  0.9441(1)  0.6036(1) -0.0184(1) -0.1559(1)  0.0104(1) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+  banks +0.0 valley a 0.050  G at dt 1e-4..1 yr:  0.9261(1)  0.3404(1) -0.7039(1) -1.0035(2)  0.0116(4) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+  banks +0.0 bed    a 0.001  G at dt 1e-4..1 yr:  0.9582(1)  0.6974(1)  0.1915(1)  0.0253(1)  0.0039(1) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+  banks +0.0 bed    a 0.050  G at dt 1e-4..1 yr:  0.9410(1)  0.6197(1)  0.1722(1)  0.0225(1)  0.0023(4) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+  banks +0.3 valley a 0.001  G at dt 1e-4..1 yr:  0.9598(1)  0.7052(1)  0.1957(1)  0.0268(1)  0.0091(1) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+  banks +0.3 valley a 0.050  G at dt 1e-4..1 yr:  0.9641(1)  0.7191(1)  0.1963(1)  0.0268(1)  0.0093(1) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+  banks +0.3 bed    a 0.001  G at dt 1e-4..1 yr:  0.9598(1)  0.7046(1)  0.1941(1)  0.0246(1)  0.0033(1) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+  banks +0.3 bed    a 0.050  G at dt 1e-4..1 yr:  0.9641(1)  0.7184(1)  0.1947(1)  0.0247(1)  0.0034(1) | model  0.9628  0.7213  0.2056  0.0252  0.0026
+friction_fit 3.3333333333333335: {'h': 0.42739, 'S': 0.00238, 'q': 3e-05, 'Fr2': 0.20316, 'Ls': 1.85623, 'psi': 0.64647}  sigma 9.130e-06 /s (e-folding 0.0035 yr)
+  banks +0.0 valley a 0.001  G at dt 1e-4..1 yr:  0.9647(1)  0.7175(1)  0.0600(1) -0.1654(1)  0.0121(1) | model  0.9720  0.7763  0.2577  0.0335  0.0035
+  banks +0.0 valley a 0.050  G at dt 1e-4..1 yr:  0.9500(1)  0.5822(1) -0.5650(1) -2.7225(3)   FAIL    | model  0.9720  0.7763  0.2577  0.0335  0.0035
+  banks +0.0 bed    a 0.001  G at dt 1e-4..1 yr:  0.9711(1)  0.7708(1)  0.2527(1)  0.0344(1)  0.0047(1) | model  0.9720  0.7763  0.2577  0.0335  0.0035
+  banks +0.0 bed    a 0.050  G at dt 1e-4..1 yr:  0.9794(1)  0.8151(1)  0.2655(1)  0.0043(3)  0.0024(5) | model  0.9720  0.7763  0.2577  0.0335  0.0035
+  banks +0.3 valley a 0.001  G at dt 1e-4..1 yr:  0.9713(1)  0.7721(1)  0.2556(1)  0.0366(1)  0.0108(1) | model  0.9720  0.7763  0.2577  0.0335  0.0035
+  banks +0.3 valley a 0.050  G at dt 1e-4..1 yr:  0.9729(1)  0.7789(1)  0.2563(1)  0.0366(1)  0.0110(1) | model  0.9720  0.7763  0.2577  0.0335  0.0035
+  banks +0.3 bed    a 0.001  G at dt 1e-4..1 yr:  0.9712(1)  0.7715(1)  0.2535(1)  0.0337(1)  0.0041(1) | model  0.9720  0.7763  0.2577  0.0335  0.0035
+  banks +0.3 bed    a 0.050  G at dt 1e-4..1 yr:  0.9728(1)  0.7782(1)  0.2541(1)  0.0337(1)  0.0041(1) | model  0.9720  0.7763  0.2577  0.0335  0.0035
