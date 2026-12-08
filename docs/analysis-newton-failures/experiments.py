@@ -112,8 +112,11 @@ def jac_check(s, state, dt):
             err = np.abs(fd - J[:, c])
             scale = np.maximum(np.abs(fd).max(), 1e-12)
             k = int(np.argmax(err))
+            cf = s._closed_fixed
             worst.append((err[k] / scale, ("zt", "zf", "h", "sig")[blk], j,
-                          ("R_t", "R_f", "G", "Gf")[k // n], k % n, J[k, c], fd[k]))
+                          ("R_t", "R_f", "G", "Gf")[k // n], k % n, J[k, c], fd[k],
+                          "closed" if (cf is not None and cf[j]) else "open",
+                          float((zf - zt)[j]), float(h[j] - (zf - zt)[j])))
     worst.sort(reverse=True)
     return worst[:4]
 
