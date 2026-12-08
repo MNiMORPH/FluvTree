@@ -3972,8 +3972,9 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
 
     def _section_energy_slope(self, hh, Hp, b, Q, B):
         """E and S of the divided section (:meth:`_fit_ratio_section`) at the
-        depths ``hh``, and where there is discharge and depth."""
-        g = self._geometry_two(hh, Hp, b, B)
+        depths ``hh``, and where there is discharge and depth. The geometry
+        without its derivatives (``_section_fast``; the reference with them)."""
+        g = self._geometry_two(hh, Hp, b, B, derivatives=not self._section_fast)
         Kt = g["K_c"] + g["K_f"]
         on = (Q > 0) & (Kt > 0) & (hh > 0)
         A_f = (B - b) * g["y"]                   # the floodplain's area (``_flow``)
@@ -3989,9 +3990,10 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # The section length's arithmetic made faster without changing it
     # (docs/analysis-section-speed/NOTES.md): the depths of the secants taken
     # in one call of the section, stacked on a first axis (``_section_e_s``,
-    # ``_fit_ratio``). The same arithmetic on each element, so bit-identical
-    # to the three (nine) calls of the reference, which False keeps
-    # (tests/test_section_speed.py).
+    # ``_fit_ratio``); the section's E and S from the geometry without its
+    # derivatives (``_geometry_two(..., derivatives=False)``). The same
+    # arithmetic on each element, so bit-identical to the reference, which
+    # False keeps (tests/test_section_speed.py).
     _section_fast = True
 
     def _section_e_s(self, h, Hp, b, Q, B):
@@ -4076,7 +4078,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         f, df = self._fit_ratio(h, Hp, b, Q, B)
         return h * f, f + h * df
 
-    def _geometry_two(self, h, Hp, b, B):
+    def _geometry_two(self, h, Hp, b, B, derivatives=True):
         """The channel's conveyance ``K_c``, the floodplain's ``K_f``, and the
         square of the floodplain's velocity per unit of sigma,
         ``g2 = (K_f / A_f)**2`` (zero where it is dry), each with its exact
@@ -4085,9 +4087,12 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         factors). The floodplain's terms and their derivatives go to zero as
         its depth does (K_f as y**(5/3), g2 as y**(4/3)): they are continuous
         with their derivatives at the bank top. With ``hydraulics_form="scaled"``
-        they are formed from the scaled section (:meth:`_geometry_two_scaled`)."""
+        they are formed from the scaled section (:meth:`_geometry_two_scaled`).
+        ``derivatives=False``: ``A_c``, ``K_c``, ``K_f`` and ``y`` alone, by the
+        same arithmetic (bit-identical; for the section's E and S,
+        :meth:`_section_energy_slope`)."""
         if self.hydraulics_form == "scaled":
-            return self._geometry_two_scaled(h, Hp, b, B)
+            return self._geometry_two_scaled(h, Hp, b, B, derivatives)
         use_R = self.closure.hydraulic_radius
         K, Kr_f = self._K, self._Kfp
         W = B - b
@@ -4097,14 +4102,18 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             if use_R:
                 P_c = b + 2.0 * np.minimum(h, Hp)
                 R_c = A_c / P_c
-                dR_c = (b * P_c - 2.0 * A_c * inb) / P_c ** 2
+                if derivatives:
+                    dR_c = (b * P_c - 2.0 * A_c * inb) / P_c ** 2
             else:
-                R_c, dR_c = h, np.ones(np.shape(h))
+                R_c = h
+                if derivatives:
+                    dR_c = np.ones(np.shape(h))
             on = R_c > 0
             Rs = np.where(on, R_c, 1.0)
             K_c = K * A_c * R_c ** (2 / 3.0)
-            dK_c = np.where(on, K * (b * Rs ** (2 / 3.0)
-                                     + A_c * (2 / 3.0) * Rs ** (-1 / 3.0) * dR_c), 0.0)
+            if derivatives:
+                dK_c = np.where(on, K * (b * Rs ** (2 / 3.0)
+                                         + A_c * (2 / 3.0) * Rs ** (-1 / 3.0) * dR_c), 0.0)
             y = np.maximum(h - Hp, 0.0)
             wet = y > 0
             ys = np.where(wet, y, 1.0)
@@ -4114,12 +4123,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 R_f = A_f / P_f
                 dR_f = W * W / P_f ** 2
             else:
-                R_f, dR_f = ys, np.ones(np.shape(h))
+                R_f = ys
+                if derivatives:
+                    dR_f = np.ones(np.shape(h))
             K_f = np.where(wet, Kr_f * A_f * R_f ** (2 / 3.0), 0.0)
-            dK_f = np.where(wet, Kr_f * (W * R_f ** (2 / 3.0)
-                                         + A_f * (2 / 3.0) * R_f ** (-1 / 3.0) * dR_f), 0.0)
-            g2 = np.where(wet, Kr_f ** 2 * R_f ** (4 / 3.0), 0.0)
-            dg2 = np.where(wet, Kr_f ** 2 * (4 / 3.0) * R_f ** (1 / 3.0) * dR_f, 0.0)
+            if derivatives:
+                dK_f = np.where(wet, Kr_f * (W * R_f ** (2 / 3.0)
+                                             + A_f * (2 / 3.0) * R_f ** (-1 / 3.0) * dR_f), 0.0)
+                g2 = np.where(wet, Kr_f ** 2 * R_f ** (4 / 3.0), 0.0)
+                dg2 = np.where(wet, Kr_f ** 2 * (4 / 3.0) * R_f ** (1 / 3.0) * dR_f, 0.0)
             dA_f = W
             s = self._floodplain_relief
             if s > 0:
@@ -4137,29 +4149,35 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 ys = np.where(wet, y, 1.0)
                 A_f, dA_f = W * ys, W * dy
                 ratio = np.where(wet, m / ys, 0.0)
-                dratio = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
                 R_f = np.where(wet, ratio, 1.0) ** 1.5
-                dR_f = 1.5 * ratio ** 0.5 * dratio
                 K_f = np.where(wet, Kr_f * W * m, 0.0)
-                dK_f = np.where(wet, Kr_f * W * dm, 0.0)
-                g2 = np.where(wet, Kr_f ** 2 * ratio ** 2, 0.0)
-                dg2 = np.where(wet, 2.0 * Kr_f ** 2 * ratio * dratio, 0.0)
+                if derivatives:
+                    dratio = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
+                    dR_f = 1.5 * ratio ** 0.5 * dratio
+                    dK_f = np.where(wet, Kr_f * W * dm, 0.0)
+                    g2 = np.where(wet, Kr_f ** 2 * ratio ** 2, 0.0)
+                    dg2 = np.where(wet, 2.0 * Kr_f ** 2 * ratio * dratio, 0.0)
             if self.floodplain_interaction == "debord":
                 A0 = 0.9 * (Kr_f / K) ** (1 / 6.0)
                 r = np.where(wet, R_f / Rs, 0.0)
-                dr = np.where(wet, (dR_f * Rs - R_f * dR_c) / Rs ** 2, 0.0)
                 low = r < 0.3
                 a = np.pi / 0.3
                 A = np.where(low, 0.5 * (1.0 - A0) * np.cos(a * np.minimum(r, 0.3))
                              + 0.5 * (1.0 + A0), A0)
-                dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
                 Gd = np.where(wet, A_c / A_f * (1.0 - A * A), 0.0)
-                dGd = np.where(wet, (b / A_f - A_c * dA_f / A_f ** 2) * (1.0 - A * A)
-                               - A_c / A_f * 2.0 * A * dA, 0.0)
                 gain = np.sqrt(1.0 + Gd)
-                dK_c, K_c = dA * K_c + A * dK_c, A * K_c
-                dK_f, K_f = dGd / (2.0 * gain) * K_f + gain * dK_f, gain * K_f
-                dg2, g2 = dGd * g2 + (1.0 + Gd) * dg2, (1.0 + Gd) * g2
+                if derivatives:
+                    dr = np.where(wet, (dR_f * Rs - R_f * dR_c) / Rs ** 2, 0.0)
+                    dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
+                    dGd = np.where(wet, (b / A_f - A_c * dA_f / A_f ** 2) * (1.0 - A * A)
+                                   - A_c / A_f * 2.0 * A * dA, 0.0)
+                    dK_c = dA * K_c + A * dK_c
+                    dK_f = dGd / (2.0 * gain) * K_f + gain * dK_f
+                    dg2, g2 = dGd * g2 + (1.0 + Gd) * dg2, (1.0 + Gd) * g2
+                K_c = A * K_c
+                K_f = gain * K_f
+        if not derivatives:
+            return dict(A_c=A_c, K_c=K_c, K_f=K_f, y=y)
         return dict(A_c=A_c, K_c=K_c, dK_c=dK_c, K_f=K_f, dK_f=dK_f, g2=g2, dg2=dg2, y=y)
 
     def _parts_two(self, h, sig, Hp, b, Q, B, floor=None):
@@ -4871,14 +4889,16 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
     # enters through h_ref alone and never divides. Newton's unknowns are those
     # of the plain form (eta of :meth:`_depth_scale` and sigma / sigma_ref).
 
-    def _shape_two_scaled(self, h, Hp, b, B):
+    def _shape_two_scaled(self, h, Hp, b, B, derivatives=True):
         """The scaled section's shape ratios (:meth:`_conveyance_scaled`) and
         their exact derivatives in the depth: ``kc`` = K_c / (K b h**(5/3)),
         ``kf`` = K_f / (K b h**(5/3)), ``kfa`` = k_f / a_f (the floodplain's
         velocity per unit of sigma over K h**(2/3)), each with ``d`` before
         its name for d/dh, after Debord's drag where it is asked for; ``y``
         the mean depth over the floodplain. Zero where the depth is zero (the
-        floodplain's ratios), the flat floodplain's limit with relief."""
+        floodplain's ratios), the flat floodplain's limit with relief.
+        ``derivatives=False``: ``kc``, ``kf``, ``kfa`` and ``y`` alone, by the
+        same arithmetic (bit-identical)."""
         use_R = self.closure.hydraulic_radius
         K, Kr_f = self._K, self._Kfp
         W = B - b
@@ -4889,10 +4909,14 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         with np.errstate(divide="ignore", invalid="ignore"):
             if use_R:
                 P = b + 2.0 * np.minimum(h, Hp)
-                rc, drc = b / P, -2.0 * b * inb / P ** 2
+                rc = b / P
+                if derivatives:
+                    drc = -2.0 * b * inb / P ** 2
             else:
                 rc, drc = one, 0.0 * one
-            kc0, dkc0 = rc ** (2 / 3.0), (2 / 3.0) * rc ** (-1 / 3.0) * drc
+            kc0 = rc ** (2 / 3.0)
+            if derivatives:
+                dkc0 = (2 / 3.0) * rc ** (-1 / 3.0) * drc
             s = self._floodplain_relief
             if s > 0:
                 # a floodplain with relief (``_conveyance_scaled``): with the
@@ -4903,14 +4927,15 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 ys = np.where(wet, y, 1.0)
                 h23 = hs ** (2 / 3.0)
                 a_f = np.where(wet, (W / b) * ys / hs, 0.0)
-                da_f = np.where(wet, (W / b) * (dy * hs - ys) / hs ** 2, 0.0)
                 ratio = np.where(wet, m / ys, 0.0)
-                drat = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
                 rf = np.where(wet, ratio ** 1.5 / hs, 0.0)
-                drf = np.where(wet, 1.5 * ratio ** 0.5 * drat / hs - rf / hs, 0.0)
                 kfa0 = np.where(wet, (Kr_f / K) * m / (ys * h23), 0.0)
-                dkfa0 = np.where(wet, (Kr_f / K) * (dm / (ys * h23) - m * dy / (ys ** 2 * h23)
-                                                    - (2 / 3.0) * m / (ys * h23 * hs)), 0.0)
+                if derivatives:
+                    da_f = np.where(wet, (W / b) * (dy * hs - ys) / hs ** 2, 0.0)
+                    drat = np.where(wet, (dm * ys - m * dy) / ys ** 2, 0.0)
+                    drf = np.where(wet, 1.5 * ratio ** 0.5 * drat / hs - rf / hs, 0.0)
+                    dkfa0 = np.where(wet, (Kr_f / K) * (dm / (ys * h23) - m * dy / (ys ** 2 * h23)
+                                                        - (2 / 3.0) * m / (ys * h23 * hs)), 0.0)
             else:
                 y = np.maximum(h - Hp, 0.0)
                 wet = on & (y > 0)
@@ -4925,42 +4950,54 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
                 a_f, da_f = (W / b) * yh, (W / b) * dyh
                 rs = np.where(wet, rf, 1.0)
                 kfa0 = np.where(wet, (Kr_f / K) * rs ** (2 / 3.0), 0.0)
-                dkfa0 = np.where(wet, (Kr_f / K) * (2 / 3.0) * rs ** (-1 / 3.0) * drf, 0.0)
-            kf0, dkf0 = a_f * kfa0, da_f * kfa0 + a_f * dkfa0
-            kc, dkc, kf, dkf, kfa, dkfa = kc0, dkc0, kf0, dkf0, kfa0, dkfa0
+                if derivatives:
+                    dkfa0 = np.where(wet, (Kr_f / K) * (2 / 3.0) * rs ** (-1 / 3.0) * drf, 0.0)
+            kf0 = a_f * kfa0
+            kc, kf, kfa = kc0, kf0, kfa0
+            if derivatives:
+                dkf0 = da_f * kfa0 + a_f * dkfa0
+                dkc, dkf, dkfa = dkc0, dkf0, dkfa0
             if self.floodplain_interaction == "debord":
                 # Debord's factors (``_geometry_two``) in the ratios: r = rf / rc,
                 # A_c / A_f = 1 / a_f
                 A0 = 0.9 * (Kr_f / K) ** (1 / 6.0)
                 r = np.where(wet, rf / rc, 0.0)
-                dr = np.where(wet, (drf * rc - rf * drc) / rc ** 2, 0.0)
                 low = r < 0.3
                 a = np.pi / 0.3
                 A = np.where(low, 0.5 * (1.0 - A0) * np.cos(a * np.minimum(r, 0.3))
                              + 0.5 * (1.0 + A0), A0)
-                dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
                 afs = np.where(wet, a_f, 1.0)
                 Gd = np.where(wet, (1.0 - A * A) / afs, 0.0)
-                dGd = np.where(wet, -da_f / afs ** 2 * (1.0 - A * A) - 2.0 * A * dA / afs, 0.0)
                 gain = np.sqrt(1.0 + Gd)
-                kc, dkc = A * kc0, dA * kc0 + A * dkc0
-                kf, dkf = gain * kf0, dGd / (2.0 * gain) * kf0 + gain * dkf0
-                kfa, dkfa = gain * kfa0, dGd / (2.0 * gain) * kfa0 + gain * dkfa0
+                kc, kf, kfa = A * kc0, gain * kf0, gain * kfa0
+                if derivatives:
+                    dr = np.where(wet, (drf * rc - rf * drc) / rc ** 2, 0.0)
+                    dA = np.where(low, -0.5 * (1.0 - A0) * np.sin(a * np.minimum(r, 0.3)) * a * dr, 0.0)
+                    dGd = np.where(wet, -da_f / afs ** 2 * (1.0 - A * A) - 2.0 * A * dA / afs, 0.0)
+                    dkc = dA * kc0 + A * dkc0
+                    dkf = dGd / (2.0 * gain) * kf0 + gain * dkf0
+                    dkfa = dGd / (2.0 * gain) * kfa0 + gain * dkfa0
+        if not derivatives:
+            return dict(kc=kc, kf=kf, kfa=kfa, y=y)
         return dict(kc=kc, dkc=dkc, kf=kf, dkf=dkf, kfa=kfa, dkfa=dkfa, y=y)
 
-    def _geometry_two_scaled(self, h, Hp, b, B):
+    def _geometry_two_scaled(self, h, Hp, b, B, derivatives=True):
         """:meth:`_geometry_two` from the scaled section (:meth:`_shape_two_scaled`):
         K_c = K b h**(5/3) k_c, K_f = K b h**(5/3) k_f, g2 = K**2 h**(4/3)
-        (k_f / a_f)**2, each with its derivative in the depth."""
-        c = self._shape_two_scaled(h, Hp, b, B)
+        (k_f / a_f)**2, each with its derivative in the depth.
+        ``derivatives=False``: ``A_c``, ``K_c``, ``K_f`` and ``y`` alone."""
+        c = self._shape_two_scaled(h, Hp, b, B, derivatives)
         K = self._K
         on = h > 0
         hs = np.where(on, h, 1.0)
-        h53, h23 = hs ** (5 / 3.0), hs ** (2 / 3.0)
+        h53 = hs ** (5 / 3.0)
         Kb = K * b
         K_c = np.where(on, Kb * h53 * c["kc"], 0.0)
-        dK_c = np.where(on, Kb * ((5 / 3.0) * h23 * c["kc"] + h53 * c["dkc"]), 0.0)
         K_f = np.where(on, Kb * h53 * c["kf"], 0.0)
+        if not derivatives:
+            return dict(A_c=b * h, K_c=K_c, K_f=K_f, y=c["y"])
+        h23 = hs ** (2 / 3.0)
+        dK_c = np.where(on, Kb * ((5 / 3.0) * h23 * c["kc"] + h53 * c["dkc"]), 0.0)
         dK_f = np.where(on, Kb * ((5 / 3.0) * h23 * c["kf"] + h53 * c["dkf"]), 0.0)
         g2 = np.where(on, K * K * hs ** (4 / 3.0) * c["kfa"] ** 2, 0.0)
         dg2 = np.where(on, K * K * ((4 / 3.0) * hs ** (1 / 3.0) * c["kfa"] ** 2
