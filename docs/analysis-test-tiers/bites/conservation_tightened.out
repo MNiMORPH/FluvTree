@@ -1,0 +1,12 @@
+==============================================================================
+broken: conservation across the faces: what arrives at every cell x(1 + 1e-5)
+   test: tests/test_discharge_each_step.py::test_sediment_is_conserved_with_a_tributary_switched_off[steps_0.1yr]
+   test: tests/test_discharge_each_step.py::test_sediment_is_conserved_with_a_tributary_switched_off[steps_20yr]
+   as it stands:  exit 0  (2 passed in 18.23s)
+   broken:        exit 1  (2 failed in 19.08s
+      why: assert 0.05392116640171629 < (1e-07 * 266.9474453040357)
+      why: assert 0.05406485846820841 < (1e-07 * 266.9474453040357))
+   BITES
+   restored:      exit 0  (2 passed in 18.42s)
+==============================================================================
+ALL BITE
