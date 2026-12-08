@@ -34,20 +34,21 @@ def flips(d):
 
 def case(name, method):
     """name: "Y", or (n, rise); method: "exact" (divided, fitted weight 10/3, its "exact" length) or
-    "modal" (two flows, the modal weight). Returns the solver and the nodes reported."""
+    "modal" (two flows, the modal weight, which needs the fitted weight 10/3: without it the modal
+    weight is off, ``_modal_on``). Returns the solver and the nodes reported."""
     parts = "two" if method == "modal" else "divided"
     if name == "Y":
         net, s = Y.build(parts)
         k = np.arange(5, 10)
-        if parts == "divided":
-            s._friction_fit = 10.0 / 3.0
+        s._friction_fit = 10.0 / 3.0
     else:
         n, rise = name
-        net, s = reach.build(n=n, rise=rise, fit=None if parts == "two" else 10.0 / 3.0,
+        net, s = reach.build(n=n, rise=rise, fit=10.0 / 3.0,
                              flow_parts=parts)
         k = np.arange(n)
     if parts == "two":
         s.depth_weight = "modal"
+        assert s._modal_on()
     return s, k
 
 
