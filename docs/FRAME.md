@@ -61,7 +61,10 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
      relief s; a channel cannot fill below it; width b_r unknown, let trials measure it; Case E's
      river): OUT to an agent, ~/models/FluvTree-relief-floor, feature/relief-floor. Floor on bank
      height and width held smoothly in the Newton solve, private, off; s = 0 bit-identical. Trials:
-     E 3-cell check, then E over s 0.02/0.05/0.1 m, b_r 244 s/100 m/1 km/5 km, K 1-256.
+     Width floor b_r = 20 s (AW: "None of these decisions seems particularly meaningful, so as a
+     default, which is arbitrary but intentionally so, have the width be 20 times the depth.").
+     E 3-cell check, then E over s 0.02/0.05/0.1 m at b_r = 20 s, K 1-256; one width check at
+     s 0.05 m, K 256 (b_r 244 s, 1 km).
   6. Keep FRAME current, granular commits, a short report per step.
   NOT TOUCHED (AW's): exchange-cost ramp in the solver, interface shear, two-water-surface law; the
   creek-head filling and the three-level width design (morphodynamics); PR and review before main; pushing.
