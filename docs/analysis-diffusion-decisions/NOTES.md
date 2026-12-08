@@ -1,4 +1,4 @@
-STATUS: COMPLETE (round 2: fold built, NaN raises; one bit-reference test fails at round-off, question below)
+STATUS: COMPLETE (round 2: fold built, NaN raises, scaled-depth reference regenerated under option A; suite 1041 passed)
 
 # Diffusion-side decisions: notes
 
@@ -236,3 +236,7 @@ Not changed by me (another area's frozen reference). Options: (A) regenerate tha
 (its "equal to 2726f1f" provenance then reads "equal to 2726f1f up to the fold's rounding"); (B) take the self-formed
 regime's flux as the fixed-width law at b_thr in the one rule: the finite-volume and evolving-channel results stay
 bit-identical, and the Mississippi (diffusion) width-mode hashes move at rounding instead.
+
+Decision (main session): option A. The test's reference was regenerated in 4364d52 (reason and size in its message).
+Full suite at 4364d52: "all: 1041 passed, 0 failed, 0 skipped or expected to fail, in 377 s (79 files, 196 jobs,
+8 workers)".
