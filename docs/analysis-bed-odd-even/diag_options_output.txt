@@ -1,0 +1,22 @@
+The light Y's one 0.1-yr step (N = 1) against 0.1 yr in 200 steps, under existing options that
+act on the bank top's false control (dE/dh of the divided section near zero just over the banks,
+diag_kink.py): the stability floor in evolve (stability_floor = 0.1), a floodplain with relief
+(0.1 m), and two flows (no fit; modal). Odd-even amplitude over nodes 5-9.
+Run: python diag_options.py
+
+divided  fit None  {}             N   1 (  5 parts) dz_t 4-9 [-0.016   0.3557 -0.1346  0.0732  0.2704  0.18  ]  oe -0.0675  y 5-9 [ 0.0394 -0.0297  0.0183  0.045   0.033 ]
+divided  fit None  {}             N 200 (200 parts) dz_t 4-9 [-0.0145  0.0831  0.0902  0.0557  0.3355  0.2638]  oe +0.0393  y 5-9 [0.0212 0.0236 0.0164 0.0489 0.0412]
+divided  fit 10/3  {}             N   1 (  4 parts) dz_t 4-9 [-0.0166  0.2362 -0.0556  0.2413 -0.0577  0.3836]  oe -0.1719  y 5-9 [ 0.0368 -0.0172  0.0372 -0.0206  0.0508]
+divided  fit 10/3  {}             N 200 (200 parts) dz_t 4-9 [-0.0154  0.0088  0.0676  0.2247  0.2341  0.3669]  oe -0.0247  y 5-9 [0.0055 0.0191 0.0395 0.041  0.0506]
+divided  fit None  {'floor': 0.1} N   1 (  5 parts) dz_t 4-9 [-0.0154  0.3571 -0.1356  0.0934  0.2392  0.195 ]  oe -0.0817  y 5-9 [ 0.0393 -0.0342  0.0222  0.0425  0.0348]
+divided  fit None  {'floor': 0.1} N 200 FAILED the step of 0.0005 yr has been taken in 100 parts (max_parts) and is n
+divided  fit 10/3  {'floor': 0.1} N   1 (  4 parts) dz_t 4-9 [-0.0166  0.2362 -0.0556  0.2413 -0.0577  0.3836]  oe -0.1719  y 5-9 [ 0.0368 -0.0172  0.0372 -0.0206  0.0508]
+divided  fit 10/3  {'floor': 0.1} N 200 (200 parts) dz_t 4-9 [-0.0154  0.0088  0.0676  0.2247  0.2341  0.3669]  oe -0.0247  y 5-9 [0.0055 0.0191 0.0395 0.041  0.0506]
+divided  fit None  {'relief': 0.1} N   1 (  1 parts) dz_t 4-9 [-0.0146  0.3009 -0.1725 -0.0043  0.1492  0.1705]  oe -0.0837  y 5-9 [-0.0012 -0.1045 -0.0296 -0.0036  0.0051]
+divided  fit None  {'relief': 0.1} N 200 (200 parts) dz_t 4-9 [-0.0134  0.3243 -0.1585  0.1218  0.193   0.2808]  oe -0.1125  y 5-9 [ 0.0042 -0.0748 -0.0063  0.0068  0.0163]
+divided  fit 10/3  {'relief': 0.1} N   1 (  1 parts) dz_t 4-9 [-0.0144  0.3075 -0.2268 -0.0832  0.1865  0.1319]  oe -0.0695  y 5-9 [ 0.0038 -0.1429 -0.0565  0.0021  0.0028]
+divided  fit 10/3  {'relief': 0.1} N 200 (200 parts) dz_t 4-9 [-0.0136  0.3438 -0.2346  0.0555  0.1965  0.2896]  oe -0.1244  y 5-9 [ 0.0101 -0.1127 -0.0188  0.0066  0.0207]
+two      fit None  {}             N   1 (  2 parts) dz_t 4-9 [-0.0105  0.1721 -0.0239  0.0506  0.0668  0.0345]  oe -0.0321  y 5-9 [ 0.0284 -0.0027  0.0163  0.0189  0.0114]
+two      fit None  {}             N 200 (200 parts) dz_t 4-9 [-0.0116  0.0963  0.1001  0.0632  0.0548  0.0494]  oe +0.0039  y 5-9 [0.0234 0.0254 0.0169 0.0183 0.0139]
+two      fit 10/3  {'dw': 'modal'} N   1 (  4 parts) dz_t 4-9 [-0.0158  0.3506 -0.1673  0.0945  0.0926  0.364 ]  oe -0.1535  y 5-9 [ 0.0406 -0.0826  0.0265  0.025   0.0508]
+two      fit 10/3  {'dw': 'modal'} N 200 (200 parts) dz_t 4-9 [-0.0137  0.0867  0.1028  0.1992  0.18    0.3007]  oe -0.0271  y 5-9 [0.0227 0.0256 0.0369 0.0357 0.0472]
