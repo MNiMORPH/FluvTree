@@ -1,6 +1,6 @@
 # Why Newton solves fail (analysis/newton-failures)
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (see the end)
 
 Branch analysis/newton-failures, from feature/dynamic-width at 22fa6ab. Queue item 5.
 Analysis only; src/ unchanged.
@@ -44,8 +44,8 @@ Longest part that converges, as a fraction of the part that failed: 0.035 to 0.9
 failed solve per halving; 0.91 to 0.99 for #17, #20, #23: the part was a few per cent
 too long). The march's own forecast (0.98 H0 / fill rate), where it exists, is close
 to the longest part (0.213 vs 0.193, 0.442 vs 0.425, 0.483 vs 0.479, 1 vs 0.968) but
-it is used only after a failure, never to cap the doubling after a success: 7 of D's
-failures are a doubled part right after a part that converged.
+it is used only after a failure, never to cap the doubling after a success: 6 of D's
+failures (#6, #12, #16, #19, #22, #25) are a doubled part right after a part that converged.
 The forecast is absent in 20 of D's 44 solves: dropped after every part at which a
 cell with no channel is asked whether one forms (`_march`, `self._fill_rate = None`
 under `if born.size:`), even when none forms (before #6: node 2 asked, none formed;
@@ -149,3 +149,42 @@ D, C and E end states differ (z_t by up to 0.77, 0.92 and 6.1 m at single nodes;
 width of a cell without a channel by 390 m in D), because a solve that would have
 converged after its stall is cut and the march takes other parts. Wall times of C
 and E under load from four parallel runs (C 340 -> 238 s); counts are the measure.
+
+### 5. Proposals (none made in src/; each for AW)
+1. Abandon a solve whose max |res| has fallen by less than 10 % over 5 iterations:
+   A 78 % fewer evaluations (57 -> 17 s) with its run bitwise unchanged; C 55 %,
+   D 57 %, E 62 % fewer, but those runs change (a few solves that recover after a
+   stall are cut). The threshold and window are mine, a proposal.
+2. Cap the part doubled after a success by the march's own fill forecast, and keep
+   the forecast across a part at which a cell is asked to form a channel and none
+   forms: removes D's doubled-then-failed parts (6 of 19 failures; the forecast was
+   within 0.4 to 10 % of the longest part that converges where it existed); results
+   change (other parts).
+3. Where the iterate is pinned at a bank height of zero (the channel fills inside
+   the part), hold that cell as having no channel and solve the same part again:
+   converges in 2 to 5 iterations in 11 of 14 such D solves, in place of the halving
+   cascade (#6 to #10: five failed solves to reach a part 0.035 as long); also the
+   converged solves that creep onto H = 0 (26 % of D, 18 % of E). Results change
+   (the channel is erased inside the part, not at the end of a shortened one).
+4. A's width: the relaxation takes the rate at b_old alone, which is zero below
+   the threshold of motion and nonzero just above it, so the width goes from b_old
+   to the dead band's edge within 1e-5 m of depth; a form that sees the rate
+   between b_old and b_eq (or the root of the width equation) would remove 92 % of
+   A's cost. A change of the model: AW's decision.
+5. C's floodplain split at a dry node: sigma there acts only through sigma |sigma|,
+   a double root at sigma = 0; giving such a node a row that does not degenerate
+   (as the head nodes have, Gf = L (Sf2 - Sc2)) or regularizing |sigma| would address
+   42 % of C's cost; results change.
+6. Not worth doing alone: more iterations (1 of 30 rescued), a 2-norm or
+   non-monotone line search (2 and 10 of 102 rescued), a better part after a
+   failure from the first Newton step (good to 5 % late in D, 6x too long early).
+   A better first guess can save at most the converged solves' share (3 to 15 %).
+
+## Open
+- E's near-singular direction (thalwegs of the stripped tributary's cells) is
+  measured but its mechanism is not traced as C's is.
+- C's depth-against-thalweg family (nodes 5/7 and 9, 32 % of C) is not traced
+  past the singular vector.
+- Proposal 1 for the whole suite: measured on A to D only.
+
+STATUS: COMPLETE (2026-12-08)
