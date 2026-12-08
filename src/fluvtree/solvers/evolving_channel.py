@@ -1600,7 +1600,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         # every depth of the scan, every range of the bisection and every
         # point of the quadrature is taken in one call of the hydraulics
         # (arrays of (depths, nodes)); the sums keep the order of the points
-        grid = self._floor_grid(hc, Hp)
+        grid = self._floor_grid(hc, Hp, n_of)
         n_grid = n_of(grid)
         below = n_grid < 0.0
         change = below[:-1] != below[1:]
@@ -1705,7 +1705,7 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
         on = Q > 0
         hc = np.where(on, (np.where(on, Q, 1.0) ** 2 / (self.g * b * b)) ** (1.0 / 3.0), 1.0)
         e_of = lambda hh: self._section_e_s(hh, Hp, b, Q, B)[0]
-        grid = self._floor_grid(hc, Hp)
+        grid = self._floor_grid(hc, Hp, e_of)
         pos = e_of(grid) > 0.0
         change = pos[:-1] != pos[1:]
         rank = np.cumsum(change, axis=0)
@@ -1724,19 +1724,40 @@ class EvolvingChannelSolver(FiniteVolumeSolver):
             out.append(np.where(has, 0.5 * (lo + hi), 0.0))
         return out
 
-    def _floor_grid(self, hc, Hp):
+    def _floor_grid(self, hc, Hp, f=None):
         """The depths (scan, nodes) on which the floor's ranges and corners
         are sought: ``hc`` times :meth:`_floor_scan`; with ``_fit_length =
-        "section"`` (:meth:`_fit_section`) and a fitted weight, 61 more over
-        each bank top, Hp (1 + 10**k) for k from -6 to 0, sorted in: there e
-        falls from its value at the bank top as the floodplain's depth to the
-        2/3 and can be under zero over a few millimeters, between two depths of
-        the coarser scan (docs/analysis-section-default/NOTES.md)."""
+        "section"`` (:meth:`_fit_section`) and a fitted weight, 62 more over
+        each bank top, sorted in: Hp (1 + 10**k) for k from -6 to 0, and the
+        depth of the least ``f`` (a function of depths by nodes: n - mu, or e)
+        over the banks there, by 60 steps of golden section in the log of the
+        floodplain's depth. There e falls from its value at the bank top as
+        the floodplain's depth to the 2/3, and n - mu or e can be under zero
+        over a few millimeters only, between two depths of a scan
+        (docs/analysis-section-default/NOTES.md: a range 2.7 mm wide, 2.4 cm
+        over the banks, missed by the 61 depths alone)."""
         grid = hc[None, :] * self._floor_scan()[:, None]
         if self._friction_fit is None or not self._fit_section():
             return grid
+        has = Hp > 0
         over = Hp[None, :] * (1.0 + np.logspace(-6.0, 0.0, 61))[:, None]
-        over = np.where(Hp[None, :] > 0, over, grid[:1])
+        if f is not None:
+            Hs = np.where(has, Hp, 1.0)
+            a, c = np.full(Hs.shape, np.log(1e-6)), np.zeros(Hs.shape)
+            at = lambda t: f((Hs * (1.0 + np.exp(t)))[None, :])[0]
+            k = 0.5 * (np.sqrt(5.0) - 1.0)
+            x1, x2 = c - k * (c - a), a + k * (c - a)
+            f1, f2 = at(x1), at(x2)
+            for _ in range(60):
+                left = f1 < f2                         # the least lies in (a, x2)
+                a, c = np.where(left, a, x1), np.where(left, x2, c)
+                x1n = np.where(left, c - k * (c - a), x2)
+                x2n = np.where(left, x1, a + k * (c - a))
+                x1, x2 = x1n, x2n
+                fn = at(np.where(left, x1, x2))
+                f1, f2 = np.where(left, fn, f2), np.where(left, f1, fn)
+            over = np.concatenate([over, (Hs * (1.0 + np.exp(0.5 * (a + c))))[None, :]])
+        over = np.where(has[None, :], over, grid[:1])
         return np.sort(np.concatenate([grid, over]), axis=0)
 
     def _floor_drop(self, h, E, Hp, b, mu):
