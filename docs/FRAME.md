@@ -60,6 +60,12 @@ The session runs on Opus 5.5 (Fable usage spent). Everything needed is here and 
   process-layer defaults (tol 1e-4, hydraulic_radius False); supply_from_slope uses the head face's law;
   two implementations of the wall cap (FiniteVolumeSolver and capped mode). NOT merged into
   dynamic-width yet. BDF2 agent resumed for Phase 2 from c5c0bce; Picard agent told.
+  WIDTH SPEED MERGED (bitwise unchanged; long tier 247 -> 163-168 s; light Y two-flow run 164 -> 78 s; default
+  tier 1114 passed, long 41). Next cost: failed Newton solves (66 % of evaluations in one case).
+  BED ODD-EVEN ROUND 2 (docs merged): two flows have their own false control at sigma held (dl_c/dh -0.78
+  to -5.2 at 2.5-5 cm over banks); the one-step pattern = long backward-Euler parts across the bank top
+  under every method (head traps supply, node below cut); 200 steps smooth; "section" NOT general; four
+  prototypes failed. Agent resumed to build: cut parts at the forecast bank-top crossing.
   BED ODD-EVEN MERGED (default tier 1112): cause = divided section's false control just over the bank top
   (dE/dh -0.11 at 1 cm; A -0.47 to -0.99; channel load falls 30x in 5 cm); in bank the scheme damps the
   mode as the linear model says; face weighting and exchange ruled out. Fix `_fit_length = "section"`
