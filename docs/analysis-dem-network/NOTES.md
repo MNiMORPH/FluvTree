@@ -129,6 +129,9 @@ way), which is why the cell-coverage test exists.
 
 ## Proposals (parameters and choices of mine, each AW's to decide)
 
+**Decided 2026-12-09 (AW):** no default for `area_threshold`, `directions` or `z`; the caller
+names each. The first two items below are therefore closed.
+
 - `directions` default `"richdem"` (AW named richdem's D8). `"slope"` reproduces the prior
   Whitewater tables (run C) and is the standard D8; richdem's rule moves 15 % of the Middle Fork
   path by a cell or more (run B). Proposal: default `"slope"`, keep `"richdem"` as a choice.
