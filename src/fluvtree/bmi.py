@@ -146,6 +146,10 @@ VARIABLES = {
     # sediment (NetworkSedimentTransporter): here the sediment is stored in
     # the nodes' cells, and an edge is only the distance between two of them
     "channel_centerline__node_spacing": ("x", "m", "edge", 0),
+    # the length of each node's cell, FluvTree's own (the solver's
+    # cell_length; half the ghost spacing at a head, width-weighted below a
+    # confluence); NaN at base level, which has no cell
+    "channel_cell__length": ("cell_length", "m", "node", 0),
     # flow depth and water surface (backwater)
     "channel_water_x-section__mean_of_depth": ("h", "m", "node", 0),
     "channel_water_surface__elevation": ("water_surface", "m", "node", 0),
@@ -179,6 +183,8 @@ def _names_for(process):
         if process.backwater:
             outputs += ["channel_water_x-section__mean_of_depth",
                         "channel_water_surface__elevation"]
+    if hasattr(getattr(process, "solver", None), "cell_length"):
+        outputs.append("channel_cell__length")
     return tuple(inputs), tuple(outputs)
 
 
@@ -540,6 +546,8 @@ class BmiFluvTree(_BmiBase):
                 v = net.graph.nodes[net.head_node(s)].get(field, everywhere)
                 out[i] = np.nan if v is None else float(v)
             return out
+        if name == "channel_cell__length":
+            return np.r_[self.model.processes[0].solver.cell_length, np.nan]
         if name == "channel_centerline__node_spacing":
             x = net.get_flat_field("x")
             return np.r_[x, self._x_bl()][self._edge_nodes[1::2]] - x
@@ -741,6 +749,9 @@ def network_model_grid(bmi, grid=0, xy_axis_units="m"):
     river between node centers), it is written as
     ``at_link["channel_node_spacing"]``: Landlab's ``length_of_link`` is the
     straight chord between the nodes' coordinates, shorter on a winding river.
+    Where it has ``channel_cell__length``, FluvTree's cell length of each node,
+    that is written as ``at_node["channel_cell_length"]``, one value per node
+    and no ghost nodes.
 
     Needs landlab; the nodes must have distinct coordinates.
     """
@@ -780,4 +791,8 @@ def network_model_grid(bmi, grid=0, xy_axis_units="m"):
                      at="link", units="m")
         mg.at_link["channel_node_spacing"][link] = bmi.get_value(
             "channel_centerline__node_spacing", np.empty(ne))
+    if "channel_cell__length" in names:
+        mg.add_field("channel_cell_length", np.empty(n), at="node", units="m")
+        mg.at_node["channel_cell_length"][node] = bmi.get_value(
+            "channel_cell__length", np.empty(n))
     return mg, node, link

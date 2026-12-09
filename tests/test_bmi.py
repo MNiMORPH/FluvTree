@@ -146,6 +146,20 @@ def test_exponent_without_sign_is_a_number(tmp_path):
     assert np.array_equal(a.get_value(Z, np.empty(13)), b.get_value(Z, np.empty(13)))
 
 
+def test_cell_length():
+    """FluvTree's own cell length, per node: 1 km at every node of a 1 km
+    spacing (a head's cell takes half the ghost spacing); below the confluence
+    the two tributaries' half gaps (500 m x 300 m each) and the trunk's own
+    half cell (500 m x 400 m) over the trunk's width, 400 m: 1250 m. Base
+    level has no cell."""
+    bmi = _bmi()
+    L = bmi.get_value("channel_cell__length", np.empty(13))
+    assert L[8] == pytest.approx((2 * 500.0 * 300.0 + 500.0 * 400.0) / 400.0,
+                                 rel=1e-14)
+    assert np.allclose(np.delete(L[:12], 8), 1000.0, rtol=1e-14, atol=0)
+    assert np.isnan(L[12])
+
+
 def test_update_until():
     """update_until lands on the target, its last step shortened, as
     FluvTree.run(until=...)."""
@@ -193,5 +207,8 @@ def test_landlab_network_model_grid():
     assert np.array_equal(mg.at_node["flow__receiver_node"][node[edges[:, 0]]],
                           node[edges[:, 1]])
     assert mg.status_at_node[node[12]] == mg.BC_NODE_IS_FIXED_VALUE
+    L = bmi.get_value("channel_cell__length", np.empty(13))
+    assert np.array_equal(mg.at_node["channel_cell_length"][node], L,
+                          equal_nan=True)
     assert np.array_equal(mg.at_link["channel_node_spacing"][link],
                           bmi.get_value("channel_centerline__node_spacing", np.empty(12)))
