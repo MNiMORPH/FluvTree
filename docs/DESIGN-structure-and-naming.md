@@ -58,7 +58,7 @@ src/fluvtree/
     network.py         across the network (spatial): compute_Q_s, slope_area
     dynamics.py        in dynamics (temporal): planned — dz/dt, response times
   generate/            planned — synthesis: arbitrary/random networks, idealized inputs
-  io/                  planned — DEM / measured loading
+  io/                  DEM loading (rivers: richdem routing -> rivernetworkx -> RiverNetwork)
 scripts/               GIS utilities (setupDomain, drainageNetworkGRASS)
 tests/  docs/  pyproject.toml
 ```
@@ -121,11 +121,17 @@ expanded.
     (`from_segment_lists`, `from_arrays`). Construction lives with the structure.
   - *synthesis* (invented from parameters: arbitrary/random networks, idealized
     profiles) → `generate/` (planned).
-  - *loading* (from data: DEM, measured sections) → `io/` (planned). The DEM path is
-    **not** FluvTree's: a separate producer, **LandGraph**, turns a DEM into a
-    combined river-and-lake network and emits a GeoPackage that `io/` reads. The
-    file format, and the design history behind it, live in LandGraph's
-    `docs/SPEC-network-file.md`.
+  - *loading* (from data: DEM, measured sections) → `io/`. Rivers alone (built
+    2026-12-09, AW: "RichDEM is a good option"; "rivernetworkx is meant for exactly
+    what we are doing here"): `io.network_from_dem` routes a DEM (richdem
+    Priority-Flood + epsilon, D8), takes channels above a drainage-area threshold,
+    and passes them through AW's rivernetworkx graph (r.fluvial) to
+    `io.from_rivernetworkx`, which reads any rivernetworkx graph (GRASS
+    `v.stream.network`, node-link JSON) the same way. Rivers *and lakes*: the DEM
+    path is **not** FluvTree's: a separate producer, **LandGraph**, turns a DEM into a
+    combined river-and-lake network and emits a GeoPackage that `io/` reads
+    (planned). The file format, and the design history behind it, live in
+    LandGraph's `docs/SPEC-network-file.md`.
   `build_network` is the convenience alias for `RiverNetwork.from_arrays`.
 
 ## Locked names

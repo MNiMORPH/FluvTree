@@ -1,0 +1,37 @@
+/home/awickert/models/FluvTree-dem/src/fluvtree/io/graph.py:179: UserWarning: 38805 segments too short for FluvTree's confluence cell (check_segment_lengths lists them), e.g. tributary 8 into 9 has 1 node; confluence segment 25 has 1 nodes; tributary 25 into 27 has 1 node
+/home/awickert/models/FluvTree-dem/src/fluvtree/io/graph.py:179: UserWarning: 38804 segments too short for FluvTree's confluence cell (check_segment_lengths lists them), e.g. tributary 8 into 9 has 1 node; confluence segment 25 has 1 nodes; tributary 25 into 27 has 1 node
+inputs: route10.npz (rec, Z, Zf; 3284 x 4300 cells at 10 m), /home/awickert/projects/MississippiBedrockTopography/new_data/whitewater/profile/nodes_Middle.csv (5706 rows)
+outlet (table last row) 586235.0 E 4895635.0 N; head cell (table first row) 9155917; area_threshold 3600 m2 (the head cell area in the table)
+A: accumulate on the fastscapelib receivers, 10.9 s; against route10 A (float32): max |diff| 32 m2, max relative 5.96e-08
+A (fastscapelib receivers): 124917 segments, 63706 heads, 767838 nodes, 22.3 s
+A: path 5706 nodes, s at the head 66473.36 m; table 5706 rows, s at the head 66473.36 m
+  same cells in the same order: yes
+  s        max |loader rounded to 0.01 - table| = 0 (s_m)
+  z_filled max |loader rounded to 0.01 - table| = 0 (z_filled)
+  A        max |loader rounded to 0.01 - table| = 0 (area_m2)
+  z_dem    max |loader rounded to 0.01 - table z| = 0 (base level row has no z_dem)
+  raster_cell -> Landlab node x, y against map_x, map_y: max |diff| 0 m
+B: richdem fill + richdem D8 routing, 15.8 s
+  richdem filled surface - fastscapelib filled (float32): cells raised differently (|diff| > 0.01 m) 0; max |diff| 1.34e-11 m
+  receivers equal to fastscapelib's: 0.5820 of cells
+  outlet: the cell of the routed path from the head nearest the table outlet (scripts/65 rule): 586235.0 E 4895655.0 N, 20.0 m from it
+B: 91652 segments, 46791 heads, 690516 nodes, 23.0 s
+B: path 5542 nodes, s at the head 66365.95 m; table 5706 rows, s at the head 66473.36 m
+  table cells also on the loader path: 4864 of 5706 (0.852)
+  planform distance, table node to nearest loader node: median 0.0 m, p95 10.0 m, max 155.6 m
+  drainage area, loader/table - 1 at the nearest node: median -6.37e-05, p5 -4.30e-03, p95 6.38e-04; at the outlet -3.46e-05
+  length (s at the head) loader - table: -107.4 m (-0.0016)
+  z_dem at the nearest node - table z: median 0.000 m, p5 -0.005, p95 0.005
+  z_filled at the nearest node - table z_filled: median 0.000 m, p5 -0.004, p95 0.005
+C: richdem fill + slope D8 routing, 22.8 s
+  richdem filled surface - fastscapelib filled (float32): cells raised differently (|diff| > 0.01 m) 0; max |diff| 1.34e-11 m
+  receivers equal to fastscapelib's: 0.9992 of cells
+  outlet: the cell of the routed path from the head nearest the table outlet (scripts/65 rule): 586235.0 E 4895635.0 N, 0.0 m from it
+C: 124919 segments, 63708 heads, 767833 nodes, 24.7 s
+C: path 5706 nodes, s at the head 66473.36 m; table 5706 rows, s at the head 66473.36 m
+  table cells also on the loader path: 5693 of 5706 (0.998)
+  planform distance, table node to nearest loader node: median 0.0 m, p95 0.0 m, max 10.0 m
+  drainage area, loader/table - 1 at the nearest node: median 0.00e+00, p5 0.00e+00, p95 0.00e+00; at the outlet 0.00e+00
+  length (s at the head) loader - table: -0.0 m (-0.0000)
+  z_dem at the nearest node - table z: median 0.000 m, p5 -0.004, p95 0.004
+  z_filled at the nearest node - table z_filled: median 0.000 m, p5 -0.004, p95 0.004

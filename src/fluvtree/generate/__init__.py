@@ -7,7 +7,7 @@ One of the three ways an input network arrives (see docs/DESIGN-structure-and-na
   topologies, idealized profiles;
 - *explicit* -- caller-provided values -> ``RiverNetwork.from_segment_lists`` /
   ``RiverNetwork.from_arrays``;
-- *loading* -- from data (DEM, measured) -> a future ``io`` layer.
+- *loading* -- from data (DEM, measured) -> ``fluvtree.io``.
 
 ``ShreveRandomNetwork`` generates a random drainage topology (Shreve 1974) and
 ``random_network`` returns it as a :class:`~fluvtree.network.RiverNetwork`
