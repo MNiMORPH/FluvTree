@@ -105,6 +105,7 @@ the process after ``initialize`` (``bmi.model.processes[0]``).
 
 import csv
 import os
+import re
 
 import numpy as np
 
@@ -187,8 +188,24 @@ def _read_config(config_file):
         return config_file, os.getcwd()
     import yaml
     with open(config_file) as f:
-        cfg = yaml.safe_load(f)
+        cfg = _exponents_as_numbers(yaml.safe_load(f))
     return cfg, os.path.dirname(os.path.abspath(config_file))
+
+
+#: a number in exponent form whose exponent has no sign (``3.15576e7``):
+#: YAML 1.1, which PyYAML follows, reads it as a string
+_UNSIGNED_EXPONENT = re.compile(r"^[-+]?(\d+\.?\d*|\.\d+)[eE]\d+$")
+
+
+def _exponents_as_numbers(item):
+    """``item`` with every string of the form ``3.15576e7`` made a float."""
+    if isinstance(item, dict):
+        return {k: _exponents_as_numbers(v) for k, v in item.items()}
+    if isinstance(item, list):
+        return [_exponents_as_numbers(v) for v in item]
+    if isinstance(item, str) and _UNSIGNED_EXPONENT.match(item):
+        return float(item)
+    return item
 
 
 def _per_node(value, n):
