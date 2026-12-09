@@ -262,8 +262,10 @@ class LongProfileSolver(object):
 
         The history is dropped where the problem itself has changed: the bed
         ``Z`` is not the one the solver last wrote (another process has changed
-        it), base level has moved in ``x`` (the outlet cell changes length), or
-        ``coefficients`` (one value per node: with rock, its
+        it), base level has moved in ``x`` (the outlet cell changes length), a
+        node has gained or lost all its water (a branch switched on or off: a
+        bed with no water does not move, and BDF2 would move it by its
+        history), or ``coefficients`` (one value per node: with rock, its
         erodibility K) have changed. The next step is then the self-starting first-order step,
         as at the start of a run (a multistep method is restarted at a
         discontinuity); BDF2 resumes after it. A K changes where a node's rock
@@ -271,7 +273,8 @@ class LongProfileSolver(object):
         would straddle the kink in ``z(t)`` that it makes and take the rate
         wrong by a fraction of the jump, which a backward-Euler step from the
         kink does not."""
-        read = (self.x_bl, None if coefficients is None
+        read = (self.x_bl, (np.concatenate(self.Q) != 0).tobytes(),
+                None if coefficients is None
                 else np.asarray(coefficients, float).tobytes())
         if self._zold2 is not None and (
                 read != self._read_at_step or self._z_written is None
