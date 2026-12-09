@@ -212,9 +212,10 @@ def network_from_dem(dem, outlet, area_threshold, spec=None, dx=None,
     epsilon; ``directions``, ``"richdem"`` or ``"slope"``, has no default: AW's
     choice). ``routing``: ``(zf, receivers, area)`` from another tool, in
     place of routing here (then ``directions`` is not used). ``z`` (no
-    default: AW's choice): the bed elevation FluvTree gets, ``"filled"`` (the routed surface: every node drains downhill) or
-    ``"dem"`` (the DEM as given: pits and road fills stay); both are kept as
-    the fields ``z_filled`` and ``z_dem``.
+    default: AW's choice): the bed elevation FluvTree gets, ``"filled"`` (the
+    routed surface: every node drains downhill) or ``"dem"`` (the DEM as
+    given: pits and road fills stay); both are kept as the fields
+    ``z_filled`` and ``z_dem``.
 
     The other keyword arguments go to
     :func:`fluvtree.io.graph.from_rivernetworkx` (``Q``, ``B``, ``S0``,
