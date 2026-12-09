@@ -22,6 +22,7 @@ import warnings
 
 import numpy as np
 
+from fluvtree.solvers.engine import bdf2_weights
 from fluvtree.valley import RectangularValley
 
 
@@ -318,11 +319,9 @@ class LongProfileSolver(object):
     def _bdf2_weights(self, dt):
         """``(a, b, c)`` of ``a y^{n+1} - b y^n + c y^{n-1}`` for a step ``dt``:
         variable-step BDF2 once a previous step exists, else the self-starting
-        first-order step ``(1, 1, 0)``."""
-        if self._zold2 is None:
-            return 1.0, 1.0, 0.0
-        w = dt / self._dt_prev
-        return (1.0 + 2.0 * w) / (1.0 + w), 1.0 + w, w * w / (1.0 + w)
+        first-order step ``(1, 1, 0)``: :func:`fluvtree.solvers.engine.bdf2_weights`
+        on the history kept here."""
+        return bdf2_weights(dt, None if self._zold2 is None else self._dt_prev)
 
     def _advance_clock(self, elapsed):
         """Advance the network clock, as the scheduler expects."""
