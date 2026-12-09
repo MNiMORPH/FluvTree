@@ -225,7 +225,7 @@ a node at zero) and no step warns; before, four of twelve runs had a non-converg
 DiffusionSolver: the alluvium row of a node that BDF2 leaves with h < 0 is stepped as backward Euler, the set
 growing within a step. One departure: the step is solved again from its start, not from the BDF2 result, and
 also when the BDF2 solve did not converge. Re-solving from the BDF2 result, or only after a converged BDF2 solve,
-left non-converged steps with h = -0.17 m and -3.97 m in this table (scratch runs, not kept).
+left non-converged steps with h = -0.171 m and -3.98 m in this table (scratch runs, not kept).
 
 The step-1 checks give byte-identical output after both changes (`bare_rock.py`, `mixed_reach.py`,
 `thick_cover.py`, diffed against their `.out` files).
