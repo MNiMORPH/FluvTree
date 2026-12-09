@@ -17,6 +17,15 @@ statement drives either door. The caveat is physical rather than mechanical: a
 *sediment* source or sink has no meaning for detachment-limited incision, which
 carries no sediment budget, so ``source_sink`` here should only ever carry
 vertical bed motion.
+
+**Rock under alluvium** is the coupled form: ``SandBed``, ``GravelBed`` or
+``DiffusionProcess`` with ``rock_K`` and the rock surface as the segment field
+``z_floor``, solved by the :class:`~fluvtree.solvers.FiniteVolumeSolver`. There
+the rock is cut at ``K Q**m S exp(-h/H)``, under alluvium of thickness ``h``, and
+only where the surface runs downhill (``S`` rounded to zero over a narrow band).
+On bare rock with no sediment supply and downhill slopes, it is this process: the
+same steady state, and the same bed when it is stepped as backward Euler (it
+steps by BDF2). ``rock_discharge="A"`` gives it drainage area in place of ``Q``.
 """
 
 from fluvtree.processes.base import Process

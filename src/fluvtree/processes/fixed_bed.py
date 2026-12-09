@@ -17,6 +17,13 @@ requires -- is deferred; this rigid bed is the anchor that taper will taper towa
 (Overwriting ``z`` back to a fixed value each step would enforce it, but that is
 nonconservative -- it fabricates/destroys the sediment the erosion moved -- which is
 exactly why this process moves nothing.)
+
+**Fixed rock under alluvium** is the coupled form: ``SandBed``, ``GravelBed`` or
+``DiffusionProcess`` with ``rock_K=0`` and the rock surface as the segment field
+``z_floor``. The alluvium then moves over the rock and thins smoothly to it (its
+flux cut by the cover ``1 - exp(-h/H)``), sediment is conserved, and a reach of
+bare rock is a fixed bed. ``FixedBed`` stays the marker for a bed with no alluvium
+and no other process.
 """
 
 from fluvtree.processes.base import Process
