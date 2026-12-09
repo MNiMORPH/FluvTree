@@ -105,12 +105,15 @@ def march(dt, sub, attempt, accept, step_control, max_halvings, growth,
     as it is; each step may be ``growth`` times the one before it; the last step
     is not left shorter than ``1e-9 dt`` (it is joined to the one before);
     ``shorten(sub)`` (optional) chooses a step ahead. Without it, ``sub = dt`` is
-    one step. A step cut short only to end on ``dt`` does not set the length
-    of the next: that grows from the length the control chose. Returns the
+    one step. A ``dt`` ends in two equal steps, not in a remainder, and a step
+    cut short to end on ``dt`` does not set the length of the next: that is the
+    length the control chose, at most twice the step before it. Returns the
     length for the next step and the number of steps taken."""
     left, steps = dt, 0
     while left > 0:
         step = min(sub, left)
+        if sub < left < 2.0 * sub:                   # end on dt in two equal steps
+            step = 0.5 * left
         if left - step < 1e-9 * dt:                  # do not leave a sliver
             step = left
         if shorten is not None:
@@ -128,5 +131,6 @@ def march(dt, sub, attempt, accept, step_control, max_halvings, growth,
         accept(result, converged, step)
         left -= step
         steps += 1
-        sub = sub * growth
+        # grows from the length chosen; after a step cut short, to at most twice it
+        sub = sub * growth if step >= sub else min(sub * growth, 2.0 * step)
     return sub, steps
