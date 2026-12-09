@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- GRLP and SRLP on the hydraulic radius: `GravelBed` and `SandBed` with
+  `valley_confined=False, hydraulic_radius=True` (before, refused). The
+  self-formed channel everywhere, its banks holding the hydraulic radius in
+  place of the depth, so the transport is no longer a power law in the slope;
+  solved by Newton on the `FiniteVolumeSolver(valley_confined=False)` in place
+  of Picard on the `DiffusionSolver` (no `niter` or `gravel_attrition`). At
+  300 m^3/s the sand reach's steady slope is 1.38e-4 against 9.66e-5 on the
+  depth.
 - Rock under the alluvium, in one implicit solve (door 3,
   `docs/DESIGN-coupled-implicit-engine.md`, `docs/analysis-door3/NOTES.md`).
   `SandBed`, `GravelBed` and `DiffusionProcess` take `rock_K` (scalar, per
