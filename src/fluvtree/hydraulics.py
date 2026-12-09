@@ -15,11 +15,22 @@ head falls by the friction loss,
     z_u + h_u + u_u**2 / 2g  =  z_d + h_d + u_d**2 / 2g  +  (S_f,u + S_f,d) / 2 * L ,
 
 with the friction slope at each section from the closure's own flow resistance.
-The flow is taken as subcritical everywhere, so each section is controlled from
-downstream and the profile is anchored at the outlet. The step equations of all
-sections are solved together (Newton iteration on the depths; the system is
-triangular along the network), which is the same calculation as marching upstream
-section by section, vectorized.
+The profile is computed from downstream, anchored at the outlet, and each section
+takes the subcritical depth that its energy equation gives. **Where the
+subcritical profile has no such depth** (the energy head from downstream is below
+what the section needs to pass the flow at critical depth: a sill whose reach
+below has cut down, a steep step), the section is a **control at critical depth**
+(Froude number ``u / sqrt(g h)`` of one, the specific energy ``1.5 h_c`` in a
+rectangular channel), and the profile above it is computed from it (Chow, 1959;
+the mixed-regime rule of HEC-RAS in its simplest form). A
+supercritical reach below a control is represented by critical depth at each of
+its sections: the depth is the greater of the subcritical one from downstream and
+the critical depth, and no section is drawn below it. The choice between the two
+is a min of two residuals, rounded over a small band (``critical_band``) so that
+Newton's method can pass it, and exact outside it.
+The step equations of all sections are solved together (Newton iteration on the
+depths; the system is triangular along the network), which is the same
+calculation as marching upstream section by section, vectorized.
 
 Sediment leaves each cell at the transport capacity of its own cross-section: the
 closure's rate at that section's discharge, friction slope and channel width.
@@ -53,8 +64,11 @@ affected.
 trunk like any other pair, so the branches at a junction share the water surface of
 the trunk section below them.
 
-Not treated: supercritical flow (a warning is issued if a section's Froude number
-reaches 1) and waterfalls. See docs/DESIGN-general-width.md, Sect. 5.
+Not treated: the supercritical profile itself (a supercritical reach is taken at
+critical depth) and hydraulic jumps; waterfalls. See
+docs/DESIGN-general-width.md, Sect. 5. In a compound section the Froude number of
+the control is that of the mean velocity over the channel depth, the one written
+to the output (``froude``).
 """
 
 import warnings
@@ -93,6 +107,20 @@ def _check_floodplain_interaction(name):
     return name
 
 
+def _band_min(a, f, eps):
+    """min(a, f) rounded over a band ``eps`` in a - f by a quadratic that is
+    continuous in value and slope and exact outside the band: f where a - f >=
+    eps, a where f - a >= eps. Returns the value and its derivative with respect
+    to ``a`` (that with respect to ``f`` is one less it). The same function as
+    ``fluvtree.solvers.evolving_channel._band_min`` (which imports this module,
+    so it is not imported from there)."""
+    u = a - f
+    blend = 0.5 * (a + f) - (u * u + eps * eps) / (4.0 * eps)
+    value = np.where(u >= eps, f, np.where(u <= -eps, a, blend))
+    da = np.where(u >= eps, 0.0, np.where(u <= -eps, 1.0, 0.5 - u / (2.0 * eps)))
+    return value, da
+
+
 class BackwaterWarning(UserWarning):
     """Issued by :class:`GraduallyVariedFlow` about its boundary or its validity."""
 
@@ -125,6 +153,10 @@ class GraduallyVariedFlow(object):
     #: convergence of the step equations: residual of the energy head [m]
     tol = 1e-10
     max_iter = 100
+    #: the critical-depth control: the band [m] over which a section passes from
+    #: its energy equation to critical depth (:meth:`_critical_control`); None
+    #: turns the control off (the profile is then subcritical-only, as before)
+    critical_band = 0.01
 
     def __init__(self, water_level=None, g=9.805):
         self._water_level_given = water_level     # written to the network at binding
@@ -348,7 +380,7 @@ class GraduallyVariedFlow(object):
             hr = self._half_range(self._self_formed_excess(h, Q, B))
         b, S_f, E, u, F = self._evaluate(h, Q, B, hr)
         dh = 1e-7 * h
-        _, S_f2, E2, _, F2 = self._evaluate(h + dh, Q, B, hr)
+        _, S_f2, E2, u2, F2 = self._evaluate(h + dh, Q, B, hr)
         dE, dS = (E2 - E) / dh, (S_f2 - S_f) / dh
         i_in, d_in = self._i_in, self._d_in
 
@@ -369,6 +401,9 @@ class GraduallyVariedFlow(object):
             G[out] = S_f[out] * L[out] - (z[out] - z_bl)
             dG_dz[out] = -1.0
             dG_dh[out] = dS[out] * L[out]
+        if self.critical_band is not None:
+            G, dG_dz, dG_dzd, dG_dh, dG_dhd = self._critical_control(
+                G, dG_dz, dG_dzd, dG_dh, dG_dhd, h, u, h + dh, u2, dh, kind)
 
         F, F2 = np.where(wet, F, 0.0), np.where(wet, F2, 0.0)
         return dict(G=G, dG_dz=dG_dz, dG_dzd=dG_dzd, dG_dh=dG_dh, dG_dhd=dG_dhd,
@@ -376,7 +411,45 @@ class GraduallyVariedFlow(object):
                     dSf_dh=np.where(wet, dS, 0.0), Q_s=F, dQs_dh=(F2 - F) / dh, b=np.where(wet, b, np.nan),
                     froude=np.where(wet, u / np.sqrt(self.g * h), 0.0))
 
+    def _critical_control(self, G, dG_dz, dG_dzd, dG_dh, dG_dhd, h, u, h2, u2, dh,
+                          kind):
+        """Each wet section's energy equation, or its critical depth where the
+        subcritical profile from downstream has no depth at or above it.
+
+        With ``c = h - u**2 / g`` (zero at a Froude number ``u / sqrt(g h)`` of one,
+        positive below it) and ``G`` the energy equation written so that it rises
+        with the depth on the subcritical branch, the row is ``min(c, G)``: ``G =
+        0`` where that root is subcritical, ``c = 0`` (critical depth, a control)
+        where ``G > 0`` already at critical depth. The min is rounded over the
+        band ``critical_band`` in ``c - G`` (:func:`_band_min`) and is exact
+        outside it, so that a section well below critical keeps its row as it
+        was, bit for bit. (The normal-depth outlet row falls with the depth, so
+        it enters as ``-G`` and leaves negated.)"""
+        wet = self._wet
+        g, i_in, out = self.g, self._i_in, self._out
+        c = h - u * u / g
+        dc = (h2 - u2 * u2 / g - c) / dh
+        sign = np.ones(len(h))
+        if kind != "level":
+            sign[out] = -1.0
+        f = sign * G
+        value, wa = _band_min(c, f, self.critical_band)
+        acts = wet & (wa != 0.0)                 # the band or the control
+        wf = 1.0 - wa
+        G = np.where(acts, sign * value, G)
+        dG_dz = np.where(acts, wf * dG_dz, dG_dz)
+        dG_dh = np.where(acts, sign * wa * dc + wf * dG_dh, dG_dh)
+        dG_dzd = np.where(acts[i_in], wf[i_in] * dG_dzd, dG_dzd)
+        dG_dhd = np.where(acts[i_in], wf[i_in] * dG_dhd, dG_dhd)
+        return G, dG_dz, dG_dzd, dG_dh, dG_dhd
+
     def check_froude(self, froude):
+        """With the critical-depth control (``critical_band`` not None) no section
+        exceeds a Froude number of one; those at one are controls, where the
+        flow from downstream would be supercritical and is taken at critical
+        depth. Without it, a warning where the flow reaches one."""
+        if self.critical_band is not None:
+            return
         if np.any(froude >= 1.0):
             warnings.warn(
                 "the flow reaches a Froude number of %.2f: supercritical flow is not "
