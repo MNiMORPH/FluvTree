@@ -249,3 +249,67 @@ def test_process_list_and_single_form_not_both():
     cfg["processes"] = [{"process": "StreamPower", "parameter": {"K": 1e-9}}]
     with pytest.raises(ValueError, match="not both"):
         BmiFluvTree().initialize(cfg)
+
+
+@pytest.mark.parametrize("config", [Y_CONFIG, TABLE_CONFIG, TWO_CONFIG])
+def test_checkpoint_restart_is_bit_for_bit(config, tmp_path):
+    """N steps, save_state, a NEW BmiFluvTree, load_state, N steps: the
+    numbers of 2N steps in one run, bit for bit, for every output; the same
+    through initialize with input: checkpoint."""
+    n = 3
+    whole = _bmi(config)
+    for _ in range(2 * n):
+        whole.update()
+    first = _bmi(config)
+    for _ in range(n):
+        first.update()
+    path = tmp_path / "run.ckpt"
+    first.save_state(str(path))
+    restored = BmiFluvTree()
+    restored.load_state(str(path))
+    via_yaml = BmiFluvTree()
+    via_yaml.initialize({"input": {"checkpoint": str(path)}})
+    for bmi in (restored, via_yaml):
+        assert bmi.get_current_time() == n * first.get_time_step()
+        assert bmi.get_time_step() == whole.get_time_step()
+        assert bmi.get_end_time() == whole.get_end_time()
+        for _ in range(n):
+            bmi.update()
+        assert bmi.get_current_time() == whole.get_current_time()
+        assert bmi.get_output_var_names() == whole.get_output_var_names()
+        for name in whole.get_output_var_names():
+            size = whole.get_var_nbytes(name) // 8
+            assert np.array_equal(bmi.get_value(name, np.empty(size)),
+                                  whole.get_value(name, np.empty(size)),
+                                  equal_nan=True), name
+
+
+def test_checkpoint_without_history_differs(tmp_path):
+    """The bite: the same restart with the BDF2 history dropped from the
+    restored solver (the bed of the step before last and that step's length)
+    differs from the whole run."""
+    whole, first = _bmi(TABLE_CONFIG), _bmi(TABLE_CONFIG)
+    for _ in range(6):
+        whole.update()
+    for _ in range(3):
+        first.update()
+    first.save_state(str(tmp_path / "run.ckpt"))
+    restored = BmiFluvTree()
+    restored.load_state(str(tmp_path / "run.ckpt"))
+    solver = restored.model.processes[0].solver
+    assert solver._zold2 is not None
+    solver._zold2, solver._dt_prev = None, None
+    for _ in range(3):
+        restored.update()
+    assert not np.array_equal(restored.get_value(Z, np.empty(13)),
+                              whole.get_value(Z, np.empty(13)))
+
+
+def test_checkpoint_config_takes_nothing_else(tmp_path):
+    """A configuration with a checkpoint gives no network or processes."""
+    bmi = _bmi()
+    bmi.save_state(str(tmp_path / "run.ckpt"))
+    cfg = {"input": {"checkpoint": str(tmp_path / "run.ckpt")},
+           "processes": [{"process": "SandBed"}]}
+    with pytest.raises(ValueError, match="restores the whole model"):
+        BmiFluvTree().initialize(cfg)

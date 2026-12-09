@@ -106,13 +106,30 @@ Configuration (YAML; all units SI)
       alluvium_thickness: 0.5               # with rock: z_floor = z - this
       # the head boundary: one of these two (network-wide)
       head_sediment_supply: 0.0             # [m3/s]; or head_slope: 0.001
+      # ... OR the whole model from a checkpoint (BmiFluvTree.save_state),
+      # in place of everything above and of the processes:
+      checkpoint: run.ckpt                  # relative to this file
     numerical:
       time_step: 3.15576e7       # [s]
       end_time: .inf             # [s], optional
     output: {}                   # reserved
 
 In the table form the most downstream row is base level and the others are the
-one segment's nodes. Only scalars and lists come from YAML: a process argument
+one segment's nodes.
+
+Checkpoint and restart
+----------------------
+``save_state(path)`` writes the whole model -- the network, the processes and
+their solvers' private state, the BDF2 history and the step control among it --
+with the BMI's time step, start time and end time, to one file
+(:meth:`FluvTree.save <fluvtree.model.FluvTree.save>`, a tagged, versioned
+pickle). ``load_state(path)`` on a new ``BmiFluvTree``, in place of
+``initialize``, or ``initialize`` from a configuration whose ``input`` is only
+``checkpoint: path`` (a ``numerical`` section there overrides the saved time
+step and end time), restores it: N steps, save, restore, N steps give the
+numbers of 2N steps, bit for bit. BMI 2.0 has no functions for this; these two
+are FluvTree's. A process attribute that is a ``lambda`` cannot be saved, and
+the error names it. Load only checkpoints you trust: unpickling runs code. Only scalars and lists come from YAML: a process argument
 that must be a function (``uplift=lambda x: ...``, ``base_level``) is set on
 the process after ``initialize`` (``bmi.model.processes[k]``, in run order).
 """
@@ -360,8 +377,13 @@ def build_from_config(config_file):
     Returns ``(model, numerical)``: the model with its processes added in
     run order, and the ``numerical`` section.
     """
+    return _build(*_read_config(config_file))
+
+
+def _build(cfg, root):
+    """``build_from_config`` on a configuration already read: the dict
+    ``cfg``, its paths relative to the directory ``root``."""
     import fluvtree
-    cfg, root = _read_config(config_file)
     specs = _process_specs(cfg)
     inp = cfg["input"]
     heads = {}
@@ -414,13 +436,68 @@ class BmiFluvTree(_BmiBase):
     # ------------------------------------------------------------------ #
 
     def initialize(self, config_file):
-        """Build the network and its process from a configuration file (a
-        path to YAML, or a dict of the same form; see the module docstring)."""
-        self.model, numerical = build_from_config(config_file)
+        """Build the network and its processes from a configuration file (a
+        path to YAML, or a dict of the same form; see the module docstring),
+        or restore them from the checkpoint it names (``input: checkpoint``)."""
+        cfg, root = _read_config(config_file)
+        if "checkpoint" in (cfg.get("input") or {}):
+            others = (set(cfg) - {"input", "numerical", "output"}) | (
+                set(cfg["input"]) - {"checkpoint"})
+            if others:
+                raise ValueError(
+                    "input: checkpoint restores the whole model; the "
+                    "configuration may give only numerical (to change the time "
+                    "step or end time) and output, not %s" % sorted(others))
+            self._restore(os.path.join(root, cfg["input"]["checkpoint"]),
+                          cfg.get("numerical") or {})
+            return
+        model, numerical = _build(cfg, root)
+        self._setup(model, float(numerical["time_step"]),
+                    float(numerical.get("end_time", float("inf"))), model.t)
+
+    def save_state(self, path):
+        """Save the model to the checkpoint file ``path``
+        (:meth:`FluvTree.save <fluvtree.model.FluvTree.save>`, with this BMI's
+        time step, start time and end time): the network, the processes and
+        every solver's history, so that :meth:`load_state` (or ``initialize``
+        from a configuration with ``input: checkpoint: path``), in this or a new
+        ``BmiFluvTree``, runs on bit for bit as if never stopped. Not a BMI
+        2.0 function: BMI has none for saving state."""
+        self.model.save(path, extra={"bmi": {
+            "time_step": self._dt, "start_time": self._start_time,
+            "end_time": self._end_time}})
+
+    def load_state(self, path):
+        """Restore the model, its time step, start time and end time from
+        the checkpoint ``path`` written by :meth:`save_state`, in place of any
+        model this BMI holds; the time is the time at which it was saved. In
+        place of ``initialize``. Load only checkpoints you trust: unpickling
+        runs code."""
+        self._restore(path, {})
+
+    def _restore(self, path, numerical):
+        """Set up from the checkpoint ``path``; ``numerical`` (time_step,
+        end_time) overrides what it holds."""
+        from fluvtree.model import read_checkpoint
+        model, extra = read_checkpoint(path)
+        saved = dict(extra.get("bmi", {}))
+        saved.update(numerical)
+        if "time_step" not in saved:
+            raise ValueError("%s holds no BMI time step (saved by FluvTree.save, "
+                             "not BmiFluvTree.save_state): give numerical: "
+                             "time_step" % path)
+        self._setup(model, float(saved["time_step"]),
+                    float(saved.get("end_time", float("inf"))),
+                    float(saved.get("start_time", model.t)))
+
+    def _setup(self, model, dt, end_time, start_time):
+        """Take ``model`` and build the grid, the variables and the pointer
+        arrays from it."""
+        self.model = model
         net = self.model.network
-        self._dt = float(numerical["time_step"])
-        self._end_time = float(numerical.get("end_time", float("inf")))
-        self._start_time = self.model.t
+        self._dt = dt
+        self._end_time = end_time
+        self._start_time = start_time
         self._inputs, self._outputs, self._owner = _names_for_processes(
             self.model.processes)
         self._has_heads = any(
