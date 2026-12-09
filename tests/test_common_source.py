@@ -285,10 +285,11 @@ def test_sources_for_one_store_are_named_once_and_not_used(solver):
 
 
 @pytest.mark.parametrize("solver", list(SOLVERS))
-def test_a_source_changed_between_steps_restarts_the_history(solver):
-    """A change of the source is a change of forcing: the step after it is the
-    self-starting first step, the step of a solver set up on that state with
-    that source."""
+def test_a_source_changed_between_steps_keeps_the_history(solver):
+    """A change of the source is a change of forcing, the source at the end of
+    the next step: BDF2 goes on through it, and that step is not the
+    self-starting first step of a solver set up on that state with that
+    source (tests/test_forcing_order.py: the order this keeps)."""
     net = _reach()
     net.set_source(U)
     s = SOLVERS[solver](net)
@@ -300,4 +301,5 @@ def test_a_source_changed_between_steps_restarts_the_history(solver):
     t = SOLVERS[solver](twin)
     s.evolve(1, 200 * YR)
     t.evolve(1, 200 * YR)
-    assert np.array_equal(net.get_segment_field(0, "z"), twin.get_segment_field(0, "z"))
+    assert np.max(np.abs(np.asarray(net.get_segment_field(0, "z"))
+                         - twin.get_segment_field(0, "z"))) > 1e-6

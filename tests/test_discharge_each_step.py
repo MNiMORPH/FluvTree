@@ -338,30 +338,43 @@ def test_water_into_a_reach_with_none_below_it_is_an_error():
         _quiet(s.evolve, 1, YR)
 
 
-@pytest.mark.parametrize("solver", list(SOLVERS))
-def test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none(solver):
-    # the bed of a tributary with no water does not move: the step after the
-    # change is the self-starting first-order step, and BDF2 resumes from a
-    # history taken with the discharge as it now is
+def _switched_off_runs(solver, f):
+    """The sand confluence, two steps, then tributary 1 at ``f`` times its
+    discharge for three steps. Returns the beds and the tributary's moves."""
     sand = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
     make = {"finite-volume": FiniteVolumeSolver, "diffusion": DiffusionSolver}[solver]
+    net = _confluence(Q1=300.0, Q0=500.0, S=2e-4, B=1500.0, S_head=3e-4)
+    s = _quiet(make, net, sand)
+    _quiet(s.evolve, 2, 50 * YR)
+    _tributary_at(net, f, Q1=300.0, Q0=500.0)
+    moves = []
+    for _ in range(3):
+        z = np.asarray(net.get_segment_field(1, "z")).copy()
+        _quiet(s.evolve, 1, 50 * YR)
+        moves.append(np.asarray(net.get_segment_field(1, "z")) - z)
+    return np.concatenate([net.get_segment_field(k, "z") for k in range(3)]), moves
 
-    def run(f):
-        net = _confluence(Q1=300.0, Q0=500.0, S=2e-4, B=1500.0, S_head=3e-4)
-        s = _quiet(make, net, sand)
-        _quiet(s.evolve, 2, 50 * YR)
-        _tributary_at(net, f, Q1=300.0, Q0=500.0)
-        moves = []
-        for _ in range(3):
-            z = np.asarray(net.get_segment_field(1, "z")).copy()
-            _quiet(s.evolve, 1, 50 * YR)
-            moves.append(np.asarray(net.get_segment_field(1, "z")) - z)
-        return np.concatenate([net.get_segment_field(k, "z") for k in range(3)]), moves
-    z0, moves = run(0.0)
-    z9, _ = run(1e-9)
-    assert np.max(np.abs(z0 - z9)) < 1e-6
+
+@pytest.mark.parametrize("solver", list(SOLVERS))
+def test_finite_volume_and_diffusion_with_a_tributary_switched_off(solver):
+    # the bed of a tributary with no water does not move: a branch switched off
+    # restarts BDF2 (the step after it is the self-starting first-order step,
+    # and BDF2 resumes from a history taken with the discharge as it now is)
+    _, moves = _switched_off_runs(solver, 0.0)
     for move in moves:                                # it was moving 0.18 m a step
         assert np.max(np.abs(move)) < 1e-12           # (by the history alone) before
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "a discharge cut to 1e-9 of itself is a change of forcing, not a branch "
+    "switched off: the history is kept, and BDF2 moves the tributary by it "
+    "(0.26 m from the run at none). A jump in a forcing is taken as if smooth "
+    "(docs/analysis-forcing-history/NOTES.md)."))
+@pytest.mark.parametrize("solver", list(SOLVERS))
+def test_finite_volume_and_diffusion_at_a_very_small_discharge_and_at_none(solver):
+    z0, _ = _switched_off_runs(solver, 0.0)
+    z9, _ = _switched_off_runs(solver, 1e-9)
+    assert np.max(np.abs(z0 - z9)) < 1e-6
 
 
 def _restarted(make, change):
@@ -376,7 +389,9 @@ def _restarted(make, change):
     twin = _reach(S0=2.0 * S_HEAD)
     for name in ("z", "Q"):
         twin.set_segment_field(0, name, np.array(net.get_segment_field(0, name)).copy())
-    twin.set_z_bl(float(net.get_node_field(net.outlet_node(), "z_bl")))
+    for name in ("z_bl", "x_bl"):
+        twin.set_node_field(twin.outlet_node(), name,
+                            float(net.get_node_field(net.outlet_node(), name)))
     t = _quiet(make, twin)
     _quiet(s.evolve, 1, 200 * YR)
     _quiet(t.evolve, 1, 200 * YR)
@@ -389,19 +404,45 @@ def _bed_lowered(net):
     net.set_segment_field(0, "z", np.asarray(net.get_segment_field(0, "z")) - 0.1)
 
 
+def _base_level_moved(net):
+    """Base level 500 m farther down the valley: the outlet cell is longer."""
+    net.set_x_bl(float(net.get_node_field(net.outlet_node(), "x_bl")) + 500.0)
+
+
+def _dried(net):
+    """The reach switched off: no water anywhere."""
+    net.set_segment_field(0, "Q", np.zeros(X.size))
+
+
 def _base_level_lowered(net):
     net.set_z_bl(float(net.get_node_field(net.outlet_node(), "z_bl")) - 0.5)
 
 
+def _source_added(net):
+    net.set_source(1e-3 / YR)
+
+
 @pytest.mark.parametrize("solver", list(SOLVERS))
-@pytest.mark.parametrize("change", [_inflow, _bed_lowered, _base_level_lowered])
+@pytest.mark.parametrize("change", [_bed_lowered, _base_level_moved, _dried])
 def test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run(solver, change):
-    # an identity: the step after a change that the time integrator did not
-    # make is the first step of a solver set up on the state as it stands
+    # an identity: the step after a change of the problem that the time
+    # integrator did not make (the bed, the grid, the reach switched off) is
+    # the first step of a solver set up on the state as it stands
     a, b = _restarted(SOLVERS[solver], change)
     assert np.array_equal(a, b)
     # and where nothing changed, the run keeps its history (BDF2)
     a, b = _restarted(SOLVERS[solver], lambda net: None)
+    assert np.max(np.abs(a - b)) > 1e-6
+
+
+@pytest.mark.parametrize("solver", list(SOLVERS))
+@pytest.mark.parametrize("change", [_inflow, _base_level_lowered, _source_added])
+def test_after_a_change_of_forcing_the_older_solvers_keep_their_history(solver, change):
+    # a change of forcing (discharge, base level in z, a source) is the forcing
+    # at the end of the next step, and BDF2 goes on through it: that step is
+    # not the first step of a solver set up on the state as it stands
+    # (tests/test_forcing_order.py: the order this keeps)
+    a, b = _restarted(SOLVERS[solver], change)
     assert np.max(np.abs(a - b)) > 1e-6
 
 

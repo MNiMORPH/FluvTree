@@ -1,0 +1,20 @@
+base level: largest change of z over T 1.854 m; |z_ref(T/1280) - z_ref(T/2560)| 4.39e-04 m
+  dt = T/10   error 1.1136e-01 m
+  dt = T/20   error 5.5748e-02 m  ratio 2.00  order 1.00
+  dt = T/40   error 2.7681e-02 m  ratio 2.01  order 1.01
+  dt = T/80   error 1.3619e-02 m  ratio 2.03  order 1.02
+discharge: largest change of z over T 0.428 m; |z_ref(T/1280) - z_ref(T/2560)| 2.39e-04 m
+  dt = T/10   error 6.2617e-02 m
+  dt = T/20   error 3.1650e-02 m  ratio 1.98  order 0.98
+  dt = T/40   error 1.5403e-02 m  ratio 2.05  order 1.04
+  dt = T/80   error 7.5005e-03 m  ratio 2.05  order 1.04
+source: largest change of z over T 0.141 m; |z_ref(T/1280) - z_ref(T/2560)| 9.85e-05 m
+  dt = T/10   error 2.5768e-02 m
+  dt = T/20   error 1.2689e-02 m  ratio 2.03  order 1.02
+  dt = T/40   error 6.2513e-03 m  ratio 2.03  order 1.02
+  dt = T/80   error 3.0642e-03 m  ratio 2.04  order 1.03
+all: largest change of z over T 1.864 m; |z_ref(T/1280) - z_ref(T/2560)| 4.21e-04 m
+  dt = T/10   error 1.0584e-01 m
+  dt = T/20   error 5.2868e-02 m  ratio 2.00  order 1.00
+  dt = T/40   error 2.6149e-02 m  ratio 2.02  order 1.02
+  dt = T/80   error 1.2907e-02 m  ratio 2.03  order 1.02

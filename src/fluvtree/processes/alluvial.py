@@ -160,8 +160,9 @@ class DiffusionProcess(Process):
     base_level : callable, optional
         On the :class:`FiniteVolumeSolver` under normal flow: the bed elevation at
         base level as a function of the network's time [s], taken at the end of
-        every step without restarting BDF2 (a ``z_bl`` set on the network between
-        steps restarts it). The attribute may be reset between steps.
+        every step. A ``z_bl`` set on the network before each step, at its value
+        at the step's end, gives the same steps. The attribute may be reset
+        between steps.
     step_control : bool, optional
         On the :class:`FiniteVolumeSolver`: whether each step may be covered in
         shorter steps where Newton does not converge (default ``True``; see

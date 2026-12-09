@@ -1,0 +1,20 @@
+base level: largest change of z over T 1.853 m; |z_ref(T/1280) - z_ref(T/2560)| 3.67e-06 m
+  dt = T/10   error 6.9564e-02 m  |coupler - base_level=f| 0.0e+00 m
+  dt = T/20   error 1.9657e-02 m  ratio 3.54  order 1.82  |coupler - base_level=f| 0.0e+00 m
+  dt = T/40   error 5.0056e-03 m  ratio 3.93  order 1.97  |coupler - base_level=f| 0.0e+00 m
+  dt = T/80   error 1.2513e-03 m  ratio 4.00  order 2.00  |coupler - base_level=f| 0.0e+00 m
+discharge: largest change of z over T 0.425 m; |z_ref(T/1280) - z_ref(T/2560)| 2.84e-06 m
+  dt = T/10   error 5.4963e-02 m
+  dt = T/20   error 1.5190e-02 m  ratio 3.62  order 1.86
+  dt = T/40   error 3.8988e-03 m  ratio 3.90  order 1.96
+  dt = T/80   error 9.7603e-04 m  ratio 3.99  order 2.00
+source: largest change of z over T 0.139 m; |z_ref(T/1280) - z_ref(T/2560)| 1.39e-06 m
+  dt = T/10   error 2.9242e-02 m
+  dt = T/20   error 7.8532e-03 m  ratio 3.72  order 1.90
+  dt = T/40   error 1.9613e-03 m  ratio 4.00  order 2.00
+  dt = T/80   error 4.8462e-04 m  ratio 4.05  order 2.02
+all: largest change of z over T 1.865 m; |z_ref(T/1280) - z_ref(T/2560)| 5.91e-06 m
+  dt = T/10   error 1.1333e-01 m
+  dt = T/20   error 3.1810e-02 m  ratio 3.56  order 1.83
+  dt = T/40   error 7.8509e-03 m  ratio 4.05  order 2.02
+  dt = T/80   error 1.9595e-03 m  ratio 4.01  order 2.00

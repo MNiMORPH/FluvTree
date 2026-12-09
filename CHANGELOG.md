@@ -41,12 +41,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   slopes touching zero gave 96 non-convergence warnings in 100 steps; with the
   rock law on `"A"`, none.
 - `FiniteVolumeSolver.evolve(base_level=f)` and the processes' `base_level`:
-  base level as a function of time, taken at the end of each step, which keeps
-  the BDF2 history (a `z_bl` set between steps restarts it, so every step was
-  backward Euler). On a reach with falling base level the error against a
-  fine reference falls by 4.0 per halving of the step, against 2.0 before.
+  base level as a function of time, taken at the end of each step. On a reach
+  with falling base level the error against a fine reference falls by 4.0 per
+  halving of the step, against 2.0 with a `z_bl` set between steps when that
+  restarted BDF2 (it no longer does; below).
 
 ### Changed
+- Forcing set on the network between calls keeps the BDF2 history, so a
+  coupler that sets base level, discharge or a source before every step (the
+  BMI's `set_value`) keeps the scheme second order. The discharge, the valley
+  width, a head's supply or slope, `z_bl`, the water surface at base level, the
+  source and (with rock) the uplift and the rock law's discharge are read at a
+  call and held over it: the forcing at the end of each step, as BDF2 takes it.
+  Before, any change restarted BDF2, and a coupler got backward Euler at every
+  step. On a sand reach with one forcing varying smoothly and set at `t + dt`
+  before each call of one step, the error falls by 3.9-4.1 per halving of the
+  step (2.0 before) on the `FiniteVolumeSolver` and the `DiffusionSolver`; a
+  `z_bl` set so is `evolve(base_level=f)` to the bit
+  (`docs/analysis-forcing-history/NOTES.md`). BDF2 still restarts where the
+  problem changes: a bed changed by another process, base level moved in `x`,
+  a node that gains or loses all its water (a branch switched on or off), and
+  with rock a change of K. A jump in a forcing is now taken as if smooth: the
+  error it leaves is first order in the step (a source switched on halfway
+  through a run: 3.6e-3 m at 80 steps, against 7.3e-5 m with the restart).
 - `DiffusionSolver`'s Newton iteration (`iteration="newton"`, and the retake under
   `"auto"`) is the shared engine's (`fluvtree.solvers.engine.newton`): it
   converges on the residual, as the largest equivalent bed change, instead of on
@@ -69,10 +86,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   row stepped as backward Euler, and the step is solved again from its start,
   as at the `DiffusionSolver`'s tapered floor; the thinnest alluvium on those
   runs is now -7e-14 m.
-- `FiniteVolumeSolver` with rock: a change of the rock's K, its discharge field
-  or the uplift between steps restarts BDF2, as a changed source of alluvium
-  does. Before, a K reset to 0 left the rock moving by a third of its last
-  step.
+- `FiniteVolumeSolver` with rock: a change of the rock's K between steps
+  restarts BDF2. Before, a K reset to 0 left the rock moving by a third of its
+  last step. (A change of the uplift or of the rock law's discharge is forcing
+  and keeps the history; above.)
 
 ### Known issues
 - With rock, K is read once per step, at the rock of the step's start; a K

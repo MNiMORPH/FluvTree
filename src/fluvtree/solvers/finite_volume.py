@@ -430,8 +430,22 @@ class FiniteVolumeSolver(LongProfileSolver):
 
         ``base_level`` (optional, normal flow): the bed elevation at base level as
         a function of the network's time ``t`` [s], a boundary condition. Each step
-        takes it at the step's end, and it is written to the network's ``z_bl``;
-        unlike a ``z_bl`` changed between calls, it does not restart BDF2.
+        takes it at the step's end, and it is written to the network's ``z_bl``.
+        Without it, base level is the network's ``z_bl`` as it stands at the
+        call, held over every step of it.
+
+        **Forcing set between calls.** The discharge, the valley width, a head's
+        supply or slope, ``z_bl``, the water surface at base level, the source
+        and (with rock) ``uplift`` and the rock law's discharge are read at the
+        start of each call and held over it: the forcing at the end of each step.
+        A coupler that sets them to their values at ``t + dt`` before a call of
+        one step drives the scheme at second order, and for base level it takes
+        the same steps as ``base_level``. A change of them keeps the BDF2
+        history; so does a jump, which is then taken as if it were smooth: the
+        error a jump leaves is first order in the step, where a restart would
+        leave it second order. The history is dropped, and the next step is
+        backward Euler, where the bed was changed by another process, base
+        level moved in ``x``, or the rock's ``K`` changed.
         """
         if base_level is not None and self.hydraulics is not None:
             raise NotImplementedError("base_level with hydraulics")
@@ -453,16 +467,16 @@ class FiniteVolumeSolver(LongProfileSolver):
             if uplift is not None:
                 raise ValueError("uplift needs rock under the alluvium (z_floor)")
             self._rock_K = None
-            self._restart_where_changed(self._split(z), static)
+            self._restart_where_changed(self._split(z))
         else:
             # the state is the bed followed by the rock, and the source the
-            # alluvium's followed by the rock's uplift; a change of the rock's
-            # law or uplift restarts BDF2, as a change of the alluvium's source does
+            # alluvium's followed by the rock's uplift; the uplift and the rock
+            # law's discharge are forcing, as the alluvium's source is, and keep
+            # the history, but a change of K restarts BDF2
             n = self._n
             self._read_rock_law()
             U = self._per_node(0.0 if uplift is None else uplift)
-            self._restart_where_changed(self._split(z), np.concatenate(
-                [static, U, self._rock_K, self._rock_Q]))
+            self._restart_where_changed(self._split(z), self._rock_K)
             if self._rock_written is None or not np.array_equal(
                     rock, self._rock_written):           # rock changed elsewhere
                 self._zold2, self._dt_prev = None, None
@@ -535,11 +549,7 @@ class FiniteVolumeSolver(LongProfileSolver):
                 shorten if step_control and hyd is not None else None)
         self._push_z(self._split(z))
         if base_level is not None:
-            # a boundary condition, not a change of the problem: the next call
-            # reads this z_bl as the one its history was taken under
             self.network.set_z_bl(self.z_bl)
-            self._read_at_step = self._read_at_step[:2] + (self.z_bl,) \
-                + self._read_at_step[3:]
         if rock is not None:
             self._rock_written = z[self._n:].copy()
             for s, z_r in zip(self._segs, self._split(self._rock_written)):
