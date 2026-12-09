@@ -72,3 +72,45 @@ routing) must reproduce the table exactly; (2) the richdem routing on the same 1
 the table, every difference traced to its cause.
 
 ## Log
+
+AW's rulings relayed by the coordinator (2026-12-09): RichDEM for routing (fill with epsilon,
+D8, accumulation), an optional import; rivernetworkx is the network representation the loader
+goes through ("meant for exactly what we are doing here"); channel heads by a simple
+drainage-area threshold that AW sets (r.fluvial.channelheads, under construction, not used).
+
+Design built: DEM -> `io.routing.route` (richdem) -> `io.dem.stream_records` (rivernetworkx
+edge records, GRASS r.stream.extract layout: shared junction vertex) ->
+`rivernetworkx.build_graph` -> `io.graph.from_rivernetworkx` -> RiverNetwork. A GRASS network
+(`rivernetworkx.grass_io.build_network`) or a node-link JSON (`rivernetworkx.load_json`) enters
+at `from_rivernetworkx`. rivernetworkx is imported from the r.fluvial checkout already installed
+(editable) in base Python; nothing installed.
+
+richdem's D8 is not slope-based (measured, scratch test, 200 x 150 noisy V surface): richdem
+`flow_proportions(method='D8')` agrees with a steepest-drop-per-distance rule on 0.727 of
+interior cells and with a steepest-drop rule (no distance) on 0.950; accumulating its
+receivers with `io.routing.accumulate` reproduces `richdem.FlowAccumulation(method='D8')` on
+1.0 of cells (so the decoding and the accumulation are right). Hence two direction rules:
+`directions="richdem"` and `directions="slope"` (scripts/52's numpy rule, fastscapelib's).
+
+### The decisive check: Whitewater Middle Fork (middle_fork_check.py, .out)
+
+Inputs: route10.npz (the original scripts/65 10 m flow graph) and nodes_Middle.csv;
+area_threshold 3600 m2 (the head cell's area, so the whole path is channel), every cell a node.
+
+- A, same way (the original fastscapelib receivers through the loader): the path is the
+  table's 5706 cells in the same order; s, z_filled, area, z all equal the table after
+  rounding to 0.01 m (max |diff| 0); raster_cell -> Landlab x, y equals map_x, map_y (max
+  |diff| 0 m). `accumulate` on those receivers against route10 A (float32): max relative
+  5.96e-08 (float32 storage).
+- C, richdem fill + slope D8: richdem's filled surface equals fastscapelib's (max |diff|
+  1.34e-11 m); receivers equal on 0.9992 of cells; the path shares 5693 of 5706 cells, max
+  planform offset 10.0 m (one cell), same length (66473.36 m), area equal at every nearest
+  node (relative diff 0).
+- B, richdem fill + richdem D8 (the default AW named): receivers equal on 0.5820 of cells;
+  the outlet by scripts/65's rule lands 20 m from the table's; the path shares 4864 of 5706
+  cells (0.852), planform offset median 0.0 m, p95 10.0 m, max 155.6 m; 107.4 m shorter
+  (-0.0016); area relative diff median -6.37e-05, p5 -4.30e-03, p95 6.38e-04. Cause: the
+  direction rule (fill identical, and C with the slope rule reproduces).
+
+At this threshold the network has 124917 segments, 38805 of them too short for FluvTree's
+confluence cell (1-2 nodes between junctions); a model run uses a larger threshold.
