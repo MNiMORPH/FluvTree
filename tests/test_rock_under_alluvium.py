@@ -346,3 +346,23 @@ def test_front_end_rock_K_may_be_reset_between_steps():
     p.step(dt=1e10)
     assert np.array_equal(_field(fv, "z_floor")[:12], z_r[:12])
     assert np.all(_field(fv, "z_floor")[12:] < z_r[12:])
+
+
+def test_step_control_reaches_the_solver_from_the_process():
+    """A tolerance the full step cannot reach: with step control the step is
+    covered in shorter ones; without it, in one, with a warning."""
+    nx = 10
+    zr = 1e-3 * (1e3 * nx - 1e3 * np.arange(nx))
+    substeps = {}
+    for control in (True, False):
+        rn = _reach(zr + 0.5, zr, nx, Q_s_0=0.0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UnconfinedValleyWarning)
+            p = SandBed(rn, D=0.5e-3, n=0.035, tau_crit_bank=6.0, rock_K=K,
+                        rock_m=M, floor_scale=H, tol=1e-14, step_control=control)
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            p.step(1e3 * YR)
+        substeps[control] = (p.solver.last_substeps,
+                             any("did not converge" in str(x.message) for x in w))
+    assert substeps[True][0] > 1 and substeps[False] == (1, True)

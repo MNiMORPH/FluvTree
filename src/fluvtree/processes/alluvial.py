@@ -158,6 +158,11 @@ class DiffusionProcess(Process):
         base level as a function of the network's time [s], taken at the end of
         every step without restarting BDF2 (a ``z_bl`` set on the network between
         steps restarts it). The attribute may be reset between steps.
+    step_control : bool, optional
+        On the :class:`FiniteVolumeSolver`: whether each step may be covered in
+        shorter steps where Newton does not converge (default ``True``; see
+        :meth:`FiniteVolumeSolver.evolve`). ``False`` takes exactly one step per
+        ``dt`` (with a warning where it does not converge).
     """
 
     reads = ("x", "z", "Q", "B", "S0", "Q_s_0", "x_bl", "z_bl", "b_engineered",
@@ -173,8 +178,9 @@ class DiffusionProcess(Process):
                  floodplain=False, floodplain_manning_n=None,
                  floodplain_interaction=None, width_mode=None, rock_K=None,
                  rock_m=0.5, rock_discharge="Q", floor_scale=None,
-                 base_level=None):
+                 base_level=None, step_control=True):
         self.closure = closure
+        self.step_control = bool(step_control)
         self.rock_K, self.base_level = rock_K, base_level
         self._rock = None if rock_K is None else dict(
             floor_scale=floor_scale, rock_m=rock_m, rock_discharge=rock_discharge)
@@ -254,6 +260,10 @@ class DiffusionProcess(Process):
             else:
                 self._tol = None if niter is not None else (1.0e-4 if tol is None
                                                             else tol)
+        if not self.step_control and self._rock is None and (
+                width_mode is not None or not self.valley_confined):
+            raise ValueError("step_control applies to the FiniteVolumeSolver "
+                             "(valley_confined=True, no width_mode, or rock)")
         self._niter = 3 if niter is None else int(niter)
         self._gravel_attrition = gravel_attrition
         self._uplift = uplift
@@ -317,7 +327,8 @@ class DiffusionProcess(Process):
                                source_rate=self._static_source_rate(uplift=False),
                                uplift=None if self._uplift is None
                                else broadcast_rate(self.network, self._uplift),
-                               base_level=self.base_level)
+                               base_level=self.base_level,
+                               step_control=self.step_control)
             return
         source_rate = self._static_source_rate()
         if self.base_level is not None and not isinstance(
@@ -327,7 +338,8 @@ class DiffusionProcess(Process):
                 "width_mode)")
         if self.valley_confined and self._width_mode is None:
             self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=source_rate,
-                               base_level=self.base_level)
+                               base_level=self.base_level,
+                               step_control=self.step_control)
             return
         dyn = None
         if self._gravel_attrition is not None:
@@ -349,7 +361,8 @@ class GravelBed(DiffusionProcess):
     ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing. ``rock_K``,
     ``rock_m``, ``rock_discharge`` and ``floor_scale`` put erodible (or, with
     ``rock_K = 0``, fixed) rock under the alluvium, and ``base_level`` moves base
-    level in time; see :class:`DiffusionProcess`."""
+    level in time, and ``step_control`` lets a step be covered in shorter ones;
+    see :class:`DiffusionProcess`."""
 
     def __init__(self, network=None, D=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
@@ -357,7 +370,7 @@ class GravelBed(DiffusionProcess):
                  hydraulic_radius=None, floodplain=False,
                  floodplain_manning_n=None, floodplain_interaction=None,
                  rock_K=None, rock_m=0.5, rock_discharge="Q", floor_scale=None,
-                 base_level=None, **closure_kwargs):
+                 base_level=None, step_control=True, **closure_kwargs):
         if hydraulic_radius is None:
             hydraulic_radius = bool(valley_confined) and (not backwater or floodplain)
         super().__init__(network, GravelClosure(D=D, hydraulic_radius=hydraulic_radius,
@@ -369,7 +382,8 @@ class GravelBed(DiffusionProcess):
                          floodplain_manning_n=floodplain_manning_n,
                          floodplain_interaction=floodplain_interaction,
                          rock_K=rock_K, rock_m=rock_m, rock_discharge=rock_discharge,
-                         floor_scale=floor_scale, base_level=base_level)
+                         floor_scale=floor_scale, base_level=base_level,
+                         step_control=step_control)
 
 
 class SandBed(DiffusionProcess):
@@ -383,7 +397,8 @@ class SandBed(DiffusionProcess):
     wall to wall, always or once the self-formed width reaches the walls.
     ``rock_K``, ``rock_m``, ``rock_discharge`` and ``floor_scale`` put erodible
     (or, with ``rock_K = 0``, fixed) rock under the alluvium, and ``base_level``
-    moves base level in time; see :class:`DiffusionProcess`."""
+    moves base level in time, and ``step_control`` lets a step be covered in
+    shorter ones; see :class:`DiffusionProcess`."""
 
     def __init__(self, network=None, D=None, n=None, tau_crit_bank=None,
                  tol=None, niter=None, uplift=None, source_sink=None,
@@ -391,7 +406,8 @@ class SandBed(DiffusionProcess):
                  hydraulic_radius=None, floodplain=False,
                  floodplain_manning_n=None, floodplain_interaction=None,
                  width_mode=None, rock_K=None, rock_m=0.5, rock_discharge="Q",
-                 floor_scale=None, base_level=None, **closure_kwargs):
+                 floor_scale=None, base_level=None, step_control=True,
+                 **closure_kwargs):
         if hydraulic_radius is None:
             # the width modes were built and tested on the depth (wide channel)
             hydraulic_radius = (bool(valley_confined) and (not backwater or floodplain)
@@ -407,4 +423,4 @@ class SandBed(DiffusionProcess):
             floodplain_interaction=floodplain_interaction,
             width_mode=width_mode, rock_K=rock_K, rock_m=rock_m,
             rock_discharge=rock_discharge, floor_scale=floor_scale,
-            base_level=base_level)
+            base_level=base_level, step_control=step_control)
