@@ -31,7 +31,8 @@ def bdf2_weights(dt, dt_prev):
     return (1.0 + 2.0 * w) / (1.0 + w), 1.0 + w, w * w / (1.0 + w)
 
 
-def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None):
+def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None,
+           project=None):
     """Damped Newton iteration on ``residual(x) = 0``.
 
     - ``residual(x)``: the residual ``R`` of every row;
@@ -40,7 +41,9 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None)
       has converged when ``max|R scale| < tol``;
     - ``admissible(x)`` (optional): whether a trial state may be evaluated at all;
     - ``measure(x, R)`` (optional): the measure at the last state when the
-      iteration stops short of ``tol`` (default ``max|R|``).
+      iteration stops short of ``tol`` (default ``max|R|``);
+    - ``project(x)`` (optional): a trial state moved onto the set the solution
+      lies in (a lower bound), before it is evaluated.
 
     Each iterate takes the full Newton step, halved (up to 30 times) until the
     measure falls below its value at the present state, with the present
@@ -58,6 +61,8 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None)
         damp, improved = 1.0, False
         for _ in range(30):                         # shorten until it improves
             x_try = x + damp * step
+            if project is not None:
+                x_try = project(x_try)
             if admissible is None or admissible(x_try):
                 R_try = residual(x_try)
                 if np.max(np.abs(R_try * scale)) < norm:
