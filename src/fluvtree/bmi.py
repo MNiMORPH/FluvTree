@@ -30,8 +30,10 @@ Grid 0 -- the river network, BMI type ``"unstructured"`` (rank 2).
     mouth's last node). There are as many edges as interior nodes, and edge
     ``k``'s tail is node ``k``: an array held per node for the face below it
     (FluvTree's channel width ``b``) is an edge array as it stands.
-    Coordinates: planform ``x``, ``y`` [m] where the configuration gives them;
-    otherwise ``x`` is the downstream distance and ``y`` a schematic lane for
+    Coordinates: planform ``x``, ``y`` [m] where the network carries them
+    (the optional segment fields ``map_x`` and ``map_y``, and the same names on
+    the outlet node for base level, else extrapolated from the last two
+    nodes); otherwise ``x`` is the downstream distance and ``y`` a schematic lane for
     each segment (the layout of ``fluvtree.plot.planform``, lanes one median
     node spacing apart), because with ``y = 0`` the nodes of two tributaries
     would lie on top of one another.
@@ -214,8 +216,8 @@ def _per_node(value, n):
 
 
 def _network_from_arrays(spec, heads):
-    """A RiverNetwork from the ``input: network:`` block. Returns the network
-    and the planform coordinates (or None)."""
+    """A RiverNetwork from the ``input: network:`` block, with its planform
+    coordinates as the fields ``map_x``, ``map_y`` where they are given."""
     from fluvtree.network import RiverNetwork
     segs = spec["segments"]
     x = [np.asarray(s["x"], float) for s in segs]
@@ -229,20 +231,19 @@ def _network_from_arrays(spec, heads):
     for sid, s, xi in zip(net.segment_ids, segs, x):
         if "z_floor" in s:
             net.set_segment_field(sid, "z_floor", _per_node(s["z_floor"], len(xi)))
-    planform = None
-    if all("map_x" in s and "map_y" in s for s in segs):
-        planform = (np.concatenate([np.asarray(s["map_x"], float) for s in segs]),
-                    np.concatenate([np.asarray(s["map_y"], float) for s in segs]))
-        if "map_x" in bl and "map_y" in bl:
-            planform = (np.r_[planform[0], float(bl["map_x"])],
-                        np.r_[planform[1], float(bl["map_y"])])
-    return net, planform
+        for name in ("map_x", "map_y"):
+            if name in s:
+                net.set_segment_field(sid, name, _per_node(s[name], len(xi)))
+    for name in ("map_x", "map_y"):
+        if name in bl:
+            net.set_node_field(net.outlet_node(), name, float(bl[name]))
+    return net
 
 
 def _network_from_table(inp, root, heads):
     """A one-segment RiverNetwork from a table of nodes (``input:
-    nodes_file``). The most downstream row is base level. Returns the network
-    and the planform coordinates (or None)."""
+    nodes_file``). The most downstream row is base level. The planform
+    columns, where named, become the fields ``map_x``, ``map_y``."""
     from fluvtree.network import RiverNetwork
     with open(os.path.join(root, inp["nodes_file"])) as f:
         rows = list(csv.DictReader(f))
@@ -277,20 +278,20 @@ def _network_from_table(inp, root, heads):
     elif "alluvium_thickness" in inp:
         net.set_segment_field(seg, "z_floor",
                               z[:-1] - float(inp["alluvium_thickness"]))
-    planform = None
-    if "x" in cols and "y" in cols:
-        planform = (column(cols["x"])[order], column(cols["y"])[order])
-    return net, planform
+    for name, key in (("map_x", "x"), ("map_y", "y")):
+        if key in cols:
+            values = column(cols[key])[order]
+            net.set_segment_field(seg, name, values[:-1])
+            net.set_node_field(net.outlet_node(), name, float(values[-1]))
+    return net
 
 
 def build_from_config(config_file):
     """
     A :class:`~fluvtree.model.FluvTree` model from a configuration (a path to
     a YAML file, or a dict of the same form; see the module docstring).
-    Returns ``(model, planform, numerical)``: the model with its one process
-    added, the planform coordinates of every grid node (``(x, y)``, base level
-    last; None where the configuration gives none), and the ``numerical``
-    section.
+    Returns ``(model, numerical)``: the model with its one process added, and
+    the ``numerical`` section.
     """
     import fluvtree
     cfg, root = _read_config(config_file)
@@ -311,15 +312,15 @@ def build_from_config(config_file):
     if ("network" in inp) == ("nodes_file" in inp):
         raise ValueError("input: give exactly one of network or nodes_file")
     if "network" in inp:
-        net, planform = _network_from_arrays(inp["network"], heads)
+        net = _network_from_arrays(inp["network"], heads)
     else:
-        net, planform = _network_from_table(inp, root, heads)
+        net = _network_from_table(inp, root, heads)
     process = getattr(fluvtree, name)(**(cfg.get("parameter") or {}))
     model = fluvtree.FluvTree(net, [process])
     numerical = cfg.get("numerical", {})
     if "time_step" not in numerical:
         raise ValueError("numerical: time_step [s] is required")
-    return model, planform, numerical
+    return model, numerical
 
 
 # --------------------------------------------------------------------------- #
@@ -351,7 +352,7 @@ class BmiFluvTree(_BmiBase):
     def initialize(self, config_file):
         """Build the network and its process from a configuration file (a
         path to YAML, or a dict of the same form; see the module docstring)."""
-        self.model, planform, numerical = build_from_config(config_file)
+        self.model, numerical = build_from_config(config_file)
         net = self.model.network
         self._dt = float(numerical["time_step"])
         self._end_time = float(numerical.get("end_time", float("inf")))
@@ -372,7 +373,7 @@ class BmiFluvTree(_BmiBase):
             below[start + n - 1] = self._n_interior if d is None else start_of[d]
         self._edge_nodes = np.column_stack(
             (np.arange(self._n_interior), below)).ravel()
-        self._xy = self._coordinates(planform)
+        self._xy = self._coordinates()
         self._heads = sorted(net.head_segments())
         self._head_index = np.array([start_of[s] for s in self._heads], dtype=int)
 
@@ -382,20 +383,24 @@ class BmiFluvTree(_BmiBase):
             self._mirror[name] = dest
         self._refresh()
 
-    def _coordinates(self, planform):
-        """``(x, y)`` of every grid node: planform where given, else
+    def _coordinates(self):
+        """``(x, y)`` of every grid node: the network's planform coordinates
+        (``map_x``, ``map_y``) where every segment carries them, else
         downstream distance and a schematic lane for each segment."""
         net = self.model.network
-        n = self._n_interior + 1
-        if planform is not None:
-            px, py = (np.asarray(c, float) for c in planform)
-            if px.size == n - 1:           # base level by extrapolation
-                px = np.r_[px, 2 * px[-1] - px[-2]]
-                py = np.r_[py, 2 * py[-1] - py[-2]]
-            if px.size != n:
-                raise ValueError("planform coordinates: %d for %d nodes"
-                                 % (px.size, n))
-            return px, py
+        try:
+            px, py = net.get_flat_field("map_x"), net.get_flat_field("map_y")
+        except KeyError:
+            px = None
+        if px is not None:
+            outlet = net.graph.nodes[net.outlet_node()]
+            if "map_x" in outlet and "map_y" in outlet:
+                return (np.r_[px, float(outlet["map_x"])],
+                        np.r_[py, float(outlet["map_y"])])
+            mouth = [start + n - 1 for s, start, n in self._order
+                     if s == net.mouth_segments()[0]][0]
+            return (np.r_[px, 2 * px[mouth] - px[mouth - 1]],     # extrapolated
+                    np.r_[py, 2 * py[mouth] - py[mouth - 1]])
         x = net.get_flat_field("x")
         mouth = net.mouth_segments()[0]
         x_bl = self._x_bl()
