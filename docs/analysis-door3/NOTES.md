@@ -373,5 +373,5 @@ fallback and the restart are written separately in FiniteVolumeSolver and Diffus
 EvolvingChannelSolver has its own part-marching and Newton. A central engine would take those (b) lines once and
 leave each solver as its (a): the larger share in every one. In FiniteVolumeSolver, the rock added this session
 sits almost wholly in (a) (`_read_rock`, `_rock_rate`, `_cover`, `_covered_fluxes`, `_residual_rock`,
-`_jacobian_rock`); what it added to (b) is the per-node Euler fallback (16 lines) and the base-level timing. No
+`_jacobian_rock`); what it added to (b) is the per-node Euler fallback (18 lines, comments included) and the base-level timing. No
 restructure made.
