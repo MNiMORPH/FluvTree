@@ -70,6 +70,10 @@ IMPOSED_WIDTH_FIELD = "b_engineered"
 #: optional segment field: the rock surface under the alluvium [m]
 ROCK_FIELD = "z_floor"
 
+#: largest exponent of the cover and exposure exp(-h/H): finite in float64 (exp
+#: overflows past about 709) and far beyond any physical alluvium deficit
+_EXP_CAP = 700.0
+
 
 class FiniteVolumeSolver(LongProfileSolver):
     """
@@ -687,9 +691,11 @@ class FiniteVolumeSolver(LongProfileSolver):
         passes: ``g(h) = 1 - exp(-h/H)``, and ``dg/dh``. Not clipped at
         ``h = 0``, so that the system stays smooth through bare rock; with
         ``g(0) = 0`` and the face fluxes pointing downstream, backward Euler
-        keeps ``h >= 0``."""
-        e = np.exp(-h / self.floor_scale)
-        return -np.expm1(-h / self.floor_scale), e / self.floor_scale
+        keeps ``h >= 0``. The exponent is capped at ``_EXP_CAP`` so that a Newton
+        trial far below the rock (h < -700 H) stays finite instead of overflowing;
+        no physical state comes near it."""
+        a = np.minimum(-h / self.floor_scale, _EXP_CAP)
+        return -np.expm1(a), np.exp(a) / self.floor_scale
 
     #: the band of the downhill-only rule (:meth:`_rock_rate`), as a fraction of
     #: the slope of a step of one cover scale ``H`` over the node's face
@@ -708,7 +714,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         dxs = self._fdx[f] * self.sinuosity
         Sp, dSp = _positive_part(S_face[f], self.rock_slope_band
                                  * self.floor_scale / dxs)
-        exposure = np.exp(-(z - z_r) / self.floor_scale)
+        exposure = np.exp(np.minimum(-(z - z_r) / self.floor_scale, _EXP_CAP))
         c = self._rock_K * self._rock_Q ** self.rock_m * exposure
         E = c * Sp
         return E, c * (dSp / dxs - Sp / self.floor_scale), -c * dSp / dxs, \
