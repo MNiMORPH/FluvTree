@@ -178,3 +178,54 @@ the entry; seen 2.5e-5). The two entries J lacks are in the alluvium rows of the
 closure's flux is cut to zero below S = 0 (the existing "no sediment up an adverse slope" rule, not the rock row).
 Over the sill, the rule before raised the rock at the pond's last node by 8.7e-4 m in one step; the rock now
 stays where it is (change 0 exactly; it lies outside the band).
+
+### (2) h >= 0 under BDF2 (commit 16a873b)
+
+`bdf2_bound.py`: one reach of 20 nodes, uniform alluvium h0 on a fixed rock floor (K = 0), no supply, so the
+alluvium is stripped to the rock; 8 steps (Euler, then BDF2), no step control, tol 1e-10 m. Run once with
+`finite_volume.py` at 25c11d7 (stashed, then restored) and once with the safeguard.
+
+    cd docs/analysis-door3 && PYTHONPATH=../../src /home/awickert/anaconda3/bin/python bdf2_bound.py
+
+Without the safeguard (`bdf2_bound_before.out`):
+
+    h0 [m]  dt [s]   min h after each step [m]  (warnings)
+    1  1e+09  1.48e-03 -5.92e+00 -8.20e+00 -8.93e+00 -9.17e+00 -9.25e+00 -9.28e+00 -9.29e+00  (0)
+    1  3e+09  4.91e-04 -3.97e+00 -5.39e+00 -5.85e+00 -6.01e+00 -6.06e+00 -6.08e+00 -6.08e+00  (1)
+    1  1e+10  1.47e-04 -6.55e+00 -8.78e+00 -9.52e+00 -9.76e+00 -9.84e+00 -9.87e+00 -9.88e+00  (0)
+    1  3e+10  4.91e-05 -6.61e+00 -8.84e+00 -9.58e+00 -9.82e+00 -9.91e+00 -9.93e+00 -9.94e+00  (0)
+    2  1e+09  2.96e-03 -2.58e+00 -4.21e+00 -4.73e+00 -4.91e+00 -4.96e+00 -4.98e+00 -4.99e+00  (1)
+    2  3e+09  9.84e-04 -1.14e+01 -1.58e+01 -1.72e+01 -1.77e+01 -1.79e+01 -1.79e+01 -1.80e+01  (0)
+    2  1e+10  2.95e-04 -1.18e+01 -1.61e+01 -1.76e+01 -1.81e+01 -1.82e+01 -1.83e+01 -1.83e+01  (0)
+    2  3e+10  9.82e-05 -1.19e+01 -1.63e+01 -1.77e+01 -1.82e+01 -1.83e+01 -1.84e+01 -1.84e+01  (0)
+    3  1e+09  4.47e-03 -1.36e-02 -1.79e-03 1.22e-07 3.16e-09 -1.65e-02 -2.39e-02 -2.64e-02  (1)
+    3  3e+09  1.48e-03 -9.50e-04 -2.49e-04 4.54e-09 9.82e-11 -1.28e-10 -3.25e-10 -1.00e-12  (1)
+    3  1e+10  4.42e-04 -1.74e+01 -2.36e+01 -2.57e+01 -2.64e+01 -2.66e+01 -2.67e+01 -2.67e+01  (0)
+    3  3e+10  1.47e-04 -1.76e+01 -2.38e+01 -2.58e+01 -2.65e+01 -2.68e+01 -2.68e+01 -2.69e+01  (0)
+
+With it (`bdf2_bound_after.out`):
+
+    h0 [m]  dt [s]   min h after each step [m]  (warnings)
+    1  1e+09  1.48e-03 2.17e-06 3.19e-09 4.70e-12 7.11e-15 0.00e+00 0.00e+00 -4.44e-16  (0)
+    1  3e+09  4.91e-04 2.41e-07 1.18e-10 5.68e-14 0.00e+00 -8.88e-16 -4.44e-16 0.00e+00  (0)
+    1  1e+10  1.47e-04 2.17e-08 3.19e-12 0.00e+00 -1.78e-15 -4.44e-16 0.00e+00 0.00e+00  (0)
+    1  3e+10  4.91e-05 2.41e-09 1.17e-13 0.00e+00 -8.88e-16 0.00e+00 0.00e+00 0.00e+00  (0)
+    2  1e+09  2.96e-03 4.36e-06 6.41e-09 9.43e-12 1.42e-14 0.00e+00 0.00e+00 -4.44e-16  (0)
+    2  3e+09  9.84e-04 4.83e-07 2.37e-10 1.17e-13 0.00e+00 0.00e+00 -4.44e-16 0.00e+00  (0)
+    2  1e+10  2.95e-04 4.34e-08 6.39e-12 0.00e+00 0.00e+00 -4.44e-16 0.00e+00 0.00e+00  (0)
+    2  3e+10  9.82e-05 4.82e-09 2.38e-13 0.00e+00 -8.88e-16 0.00e+00 0.00e+00 0.00e+00  (0)
+    3  1e+09  4.47e-03 6.57e-06 9.66e-09 1.42e-11 2.13e-14 0.00e+00 0.00e+00 -4.44e-16  (0)
+    3  3e+09  1.48e-03 7.25e-07 3.56e-10 1.74e-13 0.00e+00 -6.91e-14 -8.73e-16 0.00e+00  (0)
+    3  1e+10  4.42e-04 6.51e-08 9.60e-12 0.00e+00 0.00e+00 -2.75e-15 -1.18e-18 0.00e+00  (0)
+    3  3e+10  1.47e-04 7.23e-09 3.55e-13 0.00e+00 -2.07e-15 -2.28e-17 0.00e+00 0.00e+00  (0)
+
+Reading: BDF2 alone drove h to as low as -27 m (the cell digs a hole whose downstream face is adverse and so
+carries nothing; the cover is not clipped). With the safeguard, the thinnest alluvium is -6.9e-14 m (rounding of
+a node at zero) and no step warns; before, four of twelve runs had a non-converged step. The safeguard follows
+DiffusionSolver: the alluvium row of a node that BDF2 leaves with h < 0 is stepped as backward Euler, the set
+growing within a step. One departure: the step is solved again from its start, not from the BDF2 result, and
+also when the BDF2 solve did not converge. Re-solving from the BDF2 result, or only after a converged BDF2 solve,
+left non-converged steps with h = -0.17 m and -3.97 m in this table (scratch runs, not kept).
+
+The step-1 checks give byte-identical output after both changes (`bare_rock.py`, `mixed_reach.py`,
+`thick_cover.py`, diffed against their `.out` files).
