@@ -231,3 +231,16 @@ def test_inner_lake_builds_a_delta_at_the_lake_surface():
     assert dz[mouth + 1] > 1.0 and np.abs(dz[sill - 3:sill]).max() < 0.05
     dz_n, _, _ = _inner_lake(False)
     assert dz_n[mouth] < -0.1                          # the contrast
+
+
+def test_cover_and_exposure_stay_finite_far_below_the_rock():
+    """A Newton trial far below the rock (alluvium -1000 H) must not overflow
+    exp(-h/H): the cover, its derivative and the rock rate stay finite."""
+    import warnings
+    from fluvtree.solvers.finite_volume import FiniteVolumeSolver
+    s = FiniteVolumeSolver.__new__(FiniteVolumeSolver)
+    s.floor_scale = 0.5
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        g, dg = FiniteVolumeSolver._cover(s, np.array([-1000 * 0.5, 0.0, 2.0]))
+    assert np.all(np.isfinite(g)) and np.all(np.isfinite(dg))
