@@ -140,3 +140,15 @@ Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
   history) and the SandBed+StreamPower pair (SandBed restarts its BDF2 every step there, verified:
   after the StreamPower step the network bed != solver._z_written). model.py restored from a
   scratchpad copy; git diff empty.
+- Item 9, time units (2c678dc). get_time_units was already "s" and stays; FluvTree's internal
+  units unchanged. Schema additions (proposal): `numerical: time_units: <unit>` (the unit of plain
+  numbers in time_step and end_time) and time_step / end_time as text with a unit ("100 yr",
+  "0.1 kyr"; the text's unit wins over time_units). Units (proposal): s, min, h, hr, d, day, yr,
+  a, year, kyr, ka, Myr, Ma; the year is the Julian year, 365.25 d = 3.15576e7 s (the value
+  the example configs already used). Only the numerical section is converted: process parameters
+  (uplift, K, ...) stay SI per second, documented in the module docstring. Coupler helpers
+  (proposal names): fluvtree.bmi.to_seconds(value, unit="s"), from_seconds(seconds, unit),
+  table fluvtree.bmi.TIME_UNITS. Also applies to the numerical overrides of a checkpoint config.
+- test_time_units_in_the_configuration (three spellings give dt 3.15576e7 s, end 3.15576e9 s;
+  one update in years equals the seconds config bit for bit). Bite: conversion removed ->
+  fails (assert 1.0 == 3.15576e7); restored with git checkout of the committed file.
