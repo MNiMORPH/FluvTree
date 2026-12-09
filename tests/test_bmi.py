@@ -9,6 +9,7 @@ per-segment lists, not through the wrapper's or the network's node order.
 """
 
 import os
+import warnings
 
 import numpy as np
 import pytest
@@ -17,6 +18,7 @@ pytest.importorskip("bmipy")
 yaml = pytest.importorskip("yaml")
 
 import fluvtree as ft                                          # noqa: E402
+from fluvtree.processes.alluvial import UnconfinedValleyWarning  # noqa: E402
 from fluvtree.bmi import BmiFluvTree                           # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -339,3 +341,30 @@ def test_time_units_in_the_configuration():
     assert from_seconds(bmi.get_current_time(), "yr") == 1.0
     with pytest.raises(ValueError, match="time unit"):
         to_seconds("3 fortnights")
+
+
+def test_cell_length_for_every_process_kind():
+    """channel_cell__length for the FiniteVolumeSolver (confined), the
+    DiffusionSolver (unconfined: GRLP's stencil) and StreamPower (the same
+    geometry from the network): one definition, the same lengths on the Y
+    network; and in the SandBed + StreamPower pair, the solver's lengths."""
+    confined = _bmi().get_value("channel_cell__length", np.empty(13))
+    for process in ({"process": "SandBed",
+                     "parameter": dict(_config()["parameter"],
+                                       valley_confined=False)},
+                    {"process": "StreamPower", "parameter": {"K": 1.0e-9}}):
+        cfg = _config()
+        del cfg["mode"], cfg["parameter"]
+        cfg["processes"] = [process]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UnconfinedValleyWarning)
+            bmi = BmiFluvTree()
+            bmi.initialize(cfg)
+        assert "channel_cell__length" in bmi.get_output_var_names()
+        L = bmi.get_value("channel_cell__length", np.empty(13))
+        assert np.allclose(L[:12], confined[:12], rtol=1e-14, atol=0)
+        assert np.isnan(L[12])
+    pair = _bmi(TWO_CONFIG)
+    assert pair._owner["channel_cell__length"] == 0          # SandBed's solver
+    assert np.array_equal(pair.get_value("channel_cell__length", np.empty(13)),
+                          confined, equal_nan=True)

@@ -53,9 +53,14 @@ offers, each name once. All the processes share the one network, so there is
 no conflict to resolve in a value: an input set through the BMI is written to
 the network and read by every process that reads that field, and an output is
 read off the network after the step, where it holds what the last process in
-run order to write that field left there. An output that a process computes
-rather than writes to the network (``channel_cell__length``) is read from the
-last process in run order that offers it. At the base-level node, FluvTree
+run order to write that field left there. The cell length
+(``channel_cell__length``), which no process writes to the network, is read
+from the last process in run order whose solver stores sediment in cells (the
+:class:`~fluvtree.solvers.FiniteVolumeSolver` or the
+:class:`~fluvtree.solvers.DiffusionSolver`), and only where none does from
+StreamPower, which stores no sediment and offers the same geometry computed
+from the network (meaningful to a coupler as the length a node stands for,
+not as a store of StreamPower's). At the base-level node, FluvTree
 holds only the bed elevation (``z_bl``) and, with a backwater, the water
 surface (``water_surface_bl``); every other node variable reads NaN there, and
 a value set there is not used. A field the network does not hold (yet) reads
@@ -186,8 +191,10 @@ VARIABLES = {
     # the nodes' cells, and an edge is only the distance between two of them
     "channel_centerline__node_spacing": ("x", "m", "edge", 0),
     # the length of each node's cell, FluvTree's own (the solver's
-    # cell_length; half the ghost spacing at a head, width-weighted below a
-    # confluence); NaN at base level, which has no cell
+    # cell_length: half the spacing to each neighbor, the full ghost half-cell
+    # at a head, width-weighted below a confluence; for StreamPower, which
+    # stores no sediment, the same geometry from the network); NaN at base
+    # level, which has no cell
     "channel_cell__length": ("cell_length", "m", "node", 0),
     # flow depth and water surface (backwater)
     "channel_water_x-section__mean_of_depth": ("h", "m", "node", 0),
@@ -207,15 +214,27 @@ def _names_for_processes(processes):
     once, in the order first met. Returns ``(inputs, outputs, owner)``,
     ``owner[name]`` the index of the process an output is read from: the last
     in run order that offers it, since the network holds what that process
-    wrote last in each step."""
+    wrote last in each step. ``channel_cell__length``, which no process
+    writes, is read from the last process whose solver holds one (the lengths
+    it stores sediment in), and from a StreamPower's geometry only where no
+    solver holds one."""
     inputs, outputs, owner = [], [], {}
     for k, process in enumerate(processes):
         ins, outs = _names_for(process)
         inputs += [n for n in ins if n not in inputs]
         outputs += [n for n in outs if n not in outputs]
         for n in outs:
+            if n == "channel_cell__length" and n in owner and \
+                    _solver_cell_length(processes[owner[n]]) and \
+                    not _solver_cell_length(process):
+                continue
             owner[n] = k
     return tuple(inputs), tuple(outputs), owner
+
+
+def _solver_cell_length(process):
+    """Whether ``process`` has a solver that holds its cell lengths."""
+    return hasattr(getattr(process, "solver", None), "cell_length")
 
 
 def _names_for(process):
@@ -239,7 +258,8 @@ def _names_for(process):
         if process.backwater:
             outputs += ["channel_water_x-section__mean_of_depth",
                         "channel_water_surface__elevation"]
-    if hasattr(getattr(process, "solver", None), "cell_length"):
+    from fluvtree.processes.stream_power import StreamPower
+    if _solver_cell_length(process) or isinstance(process, StreamPower):
         outputs.append("channel_cell__length")
     return tuple(inputs), tuple(outputs)
 
@@ -743,7 +763,9 @@ class BmiFluvTree(_BmiBase):
             return out
         if name == "channel_cell__length":
             owner = self.model.processes[self._owner[name]]
-            return np.r_[owner.solver.cell_length, np.nan]
+            if _solver_cell_length(owner):
+                return np.r_[owner.solver.cell_length, np.nan]
+            return np.r_[_geometric_cell_length(net, self._x_bl()), np.nan]
         if name == "channel_centerline__node_spacing":
             x = net.get_flat_field("x")
             return np.r_[x, self._x_bl()][self._edge_nodes[1::2]] - x
@@ -895,6 +917,35 @@ class BmiFluvTree(_BmiBase):
 
     def get_grid_origin(self, grid, origin):
         raise NotImplementedError("get_grid_origin: the grids are unstructured")
+
+
+def _geometric_cell_length(network, x_bl):
+    """The length of each node's cell [m] in the network's node order, from
+    the network alone (for StreamPower, which has no solver that stores
+    sediment): the definition of :attr:`FiniteVolumeSolver.cell_length` --
+    half the distance to each neighbor, the full ghost half-cell (one spacing
+    above the head) at a head, base level ``x_bl`` below the outlet, and below
+    a confluence the tributaries' half gaps times their end widths plus the
+    cell's own half cell times its width, over its width (the valley width
+    ``B``)."""
+    x = {s: np.asarray(network.get_segment_field(s, "x"), float)
+         for s in network.segment_ids}
+    out = []
+    for s in network.segment_ids:
+        xs = x[s]
+        ups = sorted(network.upstream_segments(s))
+        down = network.downstream_segment(s)
+        x_up = x[ups[0]][-1] if ups else 2 * xs[0] - xs[1]
+        x_down = x_bl if down is None else x[down][0]
+        L = 0.5 * (np.r_[xs[1:], x_down] - np.r_[x_up, xs[:-1]])
+        if len(ups) > 1:
+            B = np.asarray(network.get_segment_field(s, "B"), float)
+            above = sum(0.5 * (xs[0] - x[u][-1])
+                        * float(np.asarray(network.get_segment_field(u, "B"),
+                                           float)[-1]) for u in ups)
+            L[0] = (above + 0.5 * (xs[1] - xs[0]) * B[0]) / B[0]
+        out.append(L)
+    return np.concatenate(out)
 
 
 def _schematic_lanes(network, spacing):
