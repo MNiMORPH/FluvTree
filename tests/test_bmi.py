@@ -193,5 +193,5 @@ def test_landlab_network_model_grid():
     assert np.array_equal(mg.at_node["flow__receiver_node"][node[edges[:, 0]]],
                           node[edges[:, 1]])
     assert mg.status_at_node[node[12]] == mg.BC_NODE_IS_FIXED_VALUE
-    assert np.array_equal(mg.at_link["reach_length"][link],
-                          bmi.get_value("channel_reach__length", np.empty(12)))
+    assert np.array_equal(mg.at_link["channel_node_spacing"][link],
+                          bmi.get_value("channel_centerline__node_spacing", np.empty(12)))

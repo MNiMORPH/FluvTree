@@ -141,8 +141,11 @@ VARIABLES = {
     "channel_x-section_top__width": ("b", "m", "edge", 0),
     # FluvTree's spacing along the river from each node to the node below
     # (from x and x_bl; the face length of the solvers): longer than the
-    # straight chord between planform coordinates on a winding river
-    "channel_reach__length": ("x", "m", "edge", 0),
+    # straight chord between planform coordinates on a winding river. Not
+    # Landlab's "reach_length", which is the length of a link that stores
+    # sediment (NetworkSedimentTransporter): here the sediment is stored in
+    # the nodes' cells, and an edge is only the distance between two of them
+    "channel_centerline__node_spacing": ("x", "m", "edge", 0),
     # flow depth and water surface (backwater)
     "channel_water_x-section__mean_of_depth": ("h", "m", "node", 0),
     "channel_water_surface__elevation": ("water_surface", "m", "node", 0),
@@ -163,7 +166,7 @@ def _names_for(process):
     inputs = ["channel_bottom__elevation",
               "channel_water_x-section__volume_flow_rate",
               "valley_floor_sediment__source_rate"]
-    outputs = ["channel_bottom__elevation", "channel_reach__length"]
+    outputs = ["channel_bottom__elevation", "channel_centerline__node_spacing"]
     if isinstance(process, DiffusionProcess):
         inputs.insert(2, "valley__width")
         inputs.append("channel_entrance_water_sediment~bedload__volume_flow_rate")
@@ -537,7 +540,7 @@ class BmiFluvTree(_BmiBase):
                 v = net.graph.nodes[net.head_node(s)].get(field, everywhere)
                 out[i] = np.nan if v is None else float(v)
             return out
-        if name == "channel_reach__length":
+        if name == "channel_centerline__node_spacing":
             x = net.get_flat_field("x")
             return np.r_[x, self._x_bl()][self._edge_nodes[1::2]] - x
         try:
@@ -734,8 +737,9 @@ def network_model_grid(bmi, grid=0, xy_axis_units="m"):
     BMI's edges and not from elevation, since a link's tail and head say nothing
     about flow. The outlet (a node that is no edge's tail) has the status
     FIXED_VALUE, every other node CORE. Where the BMI has the edge variable
-    ``channel_reach__length`` (FluvTree's own spacing along the river), it is
-    written as ``at_link["reach_length"]``: Landlab's ``length_of_link`` is the
+    ``channel_centerline__node_spacing`` (FluvTree's own spacing along the
+    river between node centers), it is written as
+    ``at_link["channel_node_spacing"]``: Landlab's ``length_of_link`` is the
     straight chord between the nodes' coordinates, shorter on a winding river.
 
     Needs landlab; the nodes must have distinct coordinates.
@@ -771,9 +775,9 @@ def network_model_grid(bmi, grid=0, xy_axis_units="m"):
     at_landlab[node] = status
     mg.status_at_node = at_landlab
     names = set(bmi.get_input_var_names()) | set(bmi.get_output_var_names())
-    if "channel_reach__length" in names:
-        mg.add_field("reach_length", np.full(mg.number_of_links, np.nan),
+    if "channel_centerline__node_spacing" in names:
+        mg.add_field("channel_node_spacing", np.full(mg.number_of_links, np.nan),
                      at="link", units="m")
-        mg.at_link["reach_length"][link] = bmi.get_value(
-            "channel_reach__length", np.empty(ne))
+        mg.at_link["channel_node_spacing"][link] = bmi.get_value(
+            "channel_centerline__node_spacing", np.empty(ne))
     return mg, node, link

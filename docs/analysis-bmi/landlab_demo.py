@@ -40,8 +40,8 @@ back = mg.at_node['channel_bottom__elevation'][node]
 print(f'NetworkModelGrid: {mg.number_of_nodes} nodes, {mg.number_of_links} links; '
       f'bed read back in BMI order equals the BMI bed: {np.array_equal(back, z)}; '
       f'outlet status {mg.status_at_node[node[-1]]} (FIXED_VALUE = {mg.BC_NODE_IS_FIXED_VALUE})')
-print('reach_length (FluvTree) vs length_of_link (chord) on BMI edges 0 and 8 [m]:',
-      mg.at_link['reach_length'][link[[0, 8]]], mg.length_of_link[link[[0, 8]]])
+print('channel_node_spacing (FluvTree) vs length_of_link (chord) on BMI edges 0 and 8 [m]:',
+      mg.at_link['channel_node_spacing'][link[[0, 8]]], mg.length_of_link[link[[0, 8]]])
 
 rg = RasterModelGrid((7, 9), xy_spacing=1000.0, xy_of_lower_left=(0.0, -3000.0))
 topo = rg.add_full('topographic__elevation', 10.0, at='node')
