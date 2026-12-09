@@ -683,14 +683,24 @@ def network_model_grid(bmi, grid=0, xy_axis_units="m"):
     """
     A Landlab ``NetworkModelGrid`` with the nodes and edges of a BMI's
     unstructured grid, built from the BMI grid functions alone (so it serves
-    any BMI with such a grid, not only FluvTree's).
+    any BMI whose edges run downstream, tail to head, not only FluvTree's).
 
-    Landlab sorts the nodes and links of a graph by their coordinates, so its
-    numbering is not the BMI's. Returns ``(grid, node, link)``: ``node[i]`` is
-    the Landlab node of BMI node ``i`` and ``link[k]`` the Landlab link of
-    BMI edge ``k``, so that::
+    Landlab sorts the nodes of a graph by their coordinates and orients its
+    links by angle, so neither its numbering nor its link direction is the
+    BMI's. Returns ``(grid, node, link)``: ``node[i]`` is the Landlab node of
+    BMI node ``i`` and ``link[k]`` the Landlab link of BMI edge ``k``, so that::
 
         mg.at_node["channel_bottom__elevation"][node] = bmi.get_value(name, z)
+        mg.at_link["channel_x-section_top__width"][link] = bmi.get_value(name_b, b)
+
+    The direction of flow travels as the field ``at_node["flow__receiver_node"]``
+    (the Landlab node each node drains to, itself at the outlet), taken from the
+    BMI's edges and not from elevation, since a link's tail and head say nothing
+    about flow. The outlet (a node that is no edge's tail) has the status
+    FIXED_VALUE, every other node CORE. Where the BMI has the edge variable
+    ``channel_reach__length`` (FluvTree's own spacing along the river), it is
+    written as ``at_link["reach_length"]``: Landlab's ``length_of_link`` is the
+    straight chord between the nodes' coordinates, shorter on a winding river.
 
     Needs landlab; the nodes must have distinct coordinates.
     """
@@ -698,18 +708,36 @@ def network_model_grid(bmi, grid=0, xy_axis_units="m"):
     n = bmi.get_grid_node_count(grid)
     x = bmi.get_grid_x(grid, np.empty(n))
     y = bmi.get_grid_y(grid, np.empty(n))
-    if len(set(zip(x.tolist(), y.tolist()))) != n:
+    # Landlab keeps x as given and rounds y to 6 decimals before it sorts
+    key = list(zip(x.tolist(), np.round(y, 6).tolist()))
+    if len(set(key)) != n:
         raise ValueError("two or more nodes share coordinates; Landlab needs "
                          "them distinct")
     ne = bmi.get_grid_edge_count(grid)
     edges = bmi.get_grid_edge_nodes(grid, np.empty(2 * ne, dtype=int)).reshape(ne, 2)
-    # copies: Landlab sorts the arrays it is given in place
+    # copies: Landlab sorts the arrays it is given in place and keeps them
     mg = NetworkModelGrid((y.copy(), x.copy()), links=edges.copy(),
                           xy_axis_units=xy_axis_units)
     index = {xy: i for i, xy in enumerate(zip(mg.x_of_node.tolist(),
                                               mg.y_of_node.tolist()))}
-    node = np.array([index[xy] for xy in zip(x.tolist(), y.tolist())], dtype=int)
+    node = np.array([index[xy] for xy in key], dtype=int)
     by_pair = {frozenset(p): k for k, p in enumerate(mg.nodes_at_link.tolist())}
     link = np.array([by_pair[frozenset((node[a], node[b]))] for a, b in edges],
                     dtype=int)
+
+    receiver = np.arange(n)                  # an outlet drains to itself
+    receiver[edges[:, 0]] = edges[:, 1]
+    mg.add_field("flow__receiver_node", np.empty(n, dtype=int), at="node")
+    mg.at_node["flow__receiver_node"][node] = node[receiver]
+    status = np.full(n, mg.BC_NODE_IS_CORE, dtype=np.uint8)
+    status[receiver == np.arange(n)] = mg.BC_NODE_IS_FIXED_VALUE
+    at_landlab = np.empty(n, dtype=np.uint8)
+    at_landlab[node] = status
+    mg.status_at_node = at_landlab
+    names = set(bmi.get_input_var_names()) | set(bmi.get_output_var_names())
+    if "channel_reach__length" in names:
+        mg.add_field("reach_length", np.full(mg.number_of_links, np.nan),
+                     at="link", units="m")
+        mg.at_link["reach_length"][link] = bmi.get_value(
+            "channel_reach__length", np.empty(ne))
     return mg, node, link
