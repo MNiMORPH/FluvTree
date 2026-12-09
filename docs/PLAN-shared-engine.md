@@ -2,6 +2,8 @@
 
 STATUS: COMPLETE for this pass (2026-12-09): the extraction of FiniteVolumeSolver's machinery, bit-identical on
 every hashed run; both tiers pass. Three changes that are not bit-identical are measured and left for AW ("Open").
+Those three were adopted afterwards (AW, 2026-12-09) on `feature/engine-three`; what this plan says "stays" in
+DiffusionSolver (its Newton, its Newton fallback) is now on the engine (see "Open, for AW").
 
 Branch `feature/door3-engine` (worktree `~/models/FluvTree-engine`), from `feature/door3` at 88fae02. AW's
 decision (2026-12-09): "Extract the shared engine after the demo runs." This branch prepares it, to be applied
@@ -21,7 +23,7 @@ solver keeps its physics: residual, Jacobian, fields, boundaries, and the stored
 |---|---|---|
 | `bdf2_weights(dt, dt_prev)` | the step and the step before it (`None`: no history) | `(a, b, c)` of `a y^{n+1} - b y^n + c y^{n-1}`; `(1, 1, 0)`, backward Euler, without a history |
 | `MAX_BDF2_STEP_RATIO` | (a constant) | `1 + sqrt(2)`, the zero-stability limit of variable-step BDF2 |
-| `newton(x, residual, linearize, tol, max_iter, admissible, measure)` | `residual(x)`, the residual of every row; `linearize(x)`, the Jacobian and the factor per row that turns a residual into the measure of convergence (FiniteVolumeSolver: an imbalance into a bed-elevation change [m]); `admissible(x)`, optional, whether a trial state may be evaluated at all (the depths > 0 with hydraulics); `measure(x, R)`, optional, the measure at the last state when the iteration stops short of `tol` | `(x, R, norm, iterations)`; converged is `norm < tol` |
+| `newton(x, residual, linearize, tol, max_iter, admissible, measure)` | `residual(x)`, the residual of every row; `linearize(x)`, the Jacobian and the factor per row that turns a residual into the measure of convergence (FiniteVolumeSolver: an imbalance into a bed-elevation change [m]); `admissible(x)`, optional, whether a trial state may be evaluated at all (the depths > 0 with hydraulics); `measure(x, R)`, optional, the measure at the last state when the iteration stops short of `tol`; `project(x)`, optional, a trial moved onto its lower bound (DiffusionSolver's floor); `merit(r)`, optional, the size of the scaled residual a step must decrease (default `max|r|`; DiffusionSolver: the 2-norm) | `(x, R, norm, iterations)`; converged is `norm < tol` |
 | `euler_where_below(solve, a, history, history_euler, below)` | `solve(a, history)`, one step solved with per-row time weights `a` and history; the history that backward Euler takes; `below(x)`, the rows a solution leaves past their bound | the solve's result and the rows stepped as backward Euler |
 | `march(dt, sub, attempt, accept, step_control, max_halvings, growth, shorten)` | `attempt(sub)`, one step of length `sub` from the present state, returning `(result, converged)`; `accept(result, converged, sub)`, which takes it as the new state; `shorten(sub)`, optional, a step chosen ahead (the wall-bound transition with hydraulics) | the length of the next step and the number of steps taken |
 
@@ -229,10 +231,15 @@ without line numbers). None is in a file changed here.
 
 ## Open, for AW
 
-- The three changes measured above: the step-ratio limit in FiniteVolumeSolver (a fix, 1.25 m on its case);
-  DiffusionSolver's Newton fallback and its Newton on the engine's (3e-11 and 6e-11 m, below `tol`). With all three,
-  DiffusionSolver's Newton path would leave its own code; with a floor, its projection onto the lower bound needs a
-  decision first.
+- The three changes measured above are adopted (AW, 2026-12-09: "Adapt all three"), on `feature/engine-three`
+  (worktree `~/models/FluvTree-engine2`); the log and measurements are in
+  `docs/analysis-shared-engine/NOTES-three-changes.md`. (1) The step-ratio limit is in `engine.bdf2_weights`, so
+  every FiniteVolumeSolver path takes it (1.249 m on "fv step ratio 10", 1.040 m on "fv backwater"). (2)
+  DiffusionSolver's Newton fallback is `engine.euler_where_below` (3.269e-11 m). (3) DiffusionSolver's Newton is
+  `engine.newton`, which gains two optional hooks: `project` (the floor's lower bound, applied to each trial) and
+  `merit` (the line search on the residual's 2-norm, because DiffusionSolver's Jacobian keeps Picard's secant on
+  some faces and the max-norm search stalled at 1.87 m on the floor case); 1.719e-11 m on the floor case, 5.551e-11
+  m without a floor. Both hooks are proposals for AW to confirm.
 - DiffusionSolver's Picard iteration (with the active set and the Euler set growing inside it) is not a Newton
   solve and stays its own.
 - EvolvingChannelSolver: its Newton fits the engine with an `accepted` callback (see above); its march does not.
