@@ -449,7 +449,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         else:
             # the state is the bed followed by the rock, and the source the
             # alluvium's followed by the rock's uplift; a change of the rock's
-            # law or uplift restarts BDF2, as one of the alluvium's source
+            # law or uplift restarts BDF2, as a change of the alluvium's source does
             n = self._n
             self._read_rock_law()
             U = self._per_node(0.0 if uplift is None else uplift)
