@@ -437,18 +437,21 @@ class FiniteVolumeSolver(LongProfileSolver):
             return rate * self._Lcell * self.geometry.storage_jacobian(z)
 
         z = np.concatenate(self._pull_z())
-        self._restart_where_changed(self._split(z), static)
         rock = self._read_rock()
         if rock is None:
             if uplift is not None:
                 raise ValueError("uplift needs rock under the alluvium (z_floor)")
             self._rock_K = None
+            self._restart_where_changed(self._split(z), static)
         else:
             # the state is the bed followed by the rock, and the source the
-            # alluvium's followed by the rock's uplift
+            # alluvium's followed by the rock's uplift; a change of the rock's
+            # law or uplift restarts BDF2, as one of the alluvium's source
             n = self._n
             self._read_rock_law()
             U = self._per_node(0.0 if uplift is None else uplift)
+            self._restart_where_changed(self._split(z), np.concatenate(
+                [static, U, self._rock_K, self._rock_Q]))
             if self._rock_written is None or not np.array_equal(
                     rock, self._rock_written):           # rock changed elsewhere
                 self._zold2, self._dt_prev = None, None
