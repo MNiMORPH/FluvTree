@@ -20,7 +20,8 @@ import warnings
 import numpy as np
 import pytest
 
-from fluvtree.processes import StreamPower, build_network
+from fluvtree.processes import SandBed, StreamPower, build_network
+from fluvtree.processes.alluvial import UnconfinedValleyWarning
 from fluvtree.solvers import FiniteVolumeSolver
 from fluvtree.closures.sand import SandClosure
 
@@ -308,3 +309,40 @@ def test_base_level_in_time_keeps_the_bdf2_history():
         assert rn.get_node_field(rn.outlet_node(), "z_bl") == _falling(3e10)
         runs.append(_field(rn, "z"))
     assert np.array_equal(runs[0], runs[1])
+
+
+# --------------------------------------------------------------------------- #
+# The front end: SandBed / GravelBed / DiffusionProcess with rock
+# --------------------------------------------------------------------------- #
+
+def test_front_end_routes_rock_to_the_finite_volume_solver():
+    for confined in (True, False):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UnconfinedValleyWarning)
+            p = SandBed(_y(Q_s_0=0.0), D=0.5e-3, n=0.035, tau_crit_bank=6.0,
+                        valley_confined=confined, rock_K=K, floor_scale=H)
+        assert isinstance(p.solver, FiniteVolumeSolver)
+        assert p.solver.valley_confined is confined
+
+
+def test_front_end_bare_rock_steady_state_is_stream_power():
+    """Uplift raises the rock (not the alluvium): the steady state of StreamPower."""
+    sp, fv = _bare_pair()
+    StreamPower(sp, K=K, m=M, U=U).step(dt=1e12, nt=300)
+    p = SandBed(fv, D=0.5e-3, n=0.035, tau_crit_bank=6.0, rock_K=K, rock_m=M,
+                floor_scale=H, uplift=U, tol=1e-10)
+    p.step(dt=1e12, nt=300)
+    assert np.max(np.abs(_field(fv, "z") - _field(sp, "z"))) < 1e-9
+
+
+def test_front_end_rock_K_may_be_reset_between_steps():
+    _, fv = _bare_pair()
+    p = SandBed(fv, D=0.5e-3, n=0.035, tau_crit_bank=6.0, rock_K=K, rock_m=M,
+                floor_scale=H)
+    p.step(dt=1e10)
+    z_r = _field(fv, "z_floor")
+    assert np.max(np.abs(z_r - _field(_y(Q_s_0=0.0), "z"))) > 1e-4
+    p.rock_K = [0.0, 0.0, K]                  # the heads become a fixed floor
+    p.step(dt=1e10)
+    assert np.array_equal(_field(fv, "z_floor")[:12], z_r[:12])
+    assert np.all(_field(fv, "z_floor")[12:] < z_r[12:])
