@@ -20,6 +20,40 @@ to this model's network automatically (see :class:`~fluvtree.processes.base.Proc
 
 from fluvtree.scheduler import Scheduler
 
+#: the tag and version of the checkpoint files of :meth:`FluvTree.save`
+CHECKPOINT_FORMAT = "FluvTree checkpoint"
+CHECKPOINT_VERSION = 1
+
+
+def _package_version():
+    """FluvTree's installed version, or None where it is run from source."""
+    try:
+        from importlib.metadata import version
+        return version("fluvtree")
+    except Exception:
+        return None
+
+
+def _unpicklable(model):
+    """The attributes of the model's processes and solvers that cannot be
+    pickled, as text (``processes[0].base_level``), for the error message."""
+    import pickle
+    found = []
+    for k, process in enumerate(model.processes):
+        owners = [("processes[%d]" % k, process)]
+        solver = getattr(process, "solver", None)
+        if solver is not None:
+            owners.append(("processes[%d].solver" % k, solver))
+        for label, obj in owners:
+            for name, value in vars(obj).items():
+                if name in ("network", "solver"):
+                    continue
+                try:
+                    pickle.dumps(value)
+                except Exception:
+                    found.append("%s.%s" % (label, name))
+    return ", ".join(found) if found else "an attribute of the model"
+
 
 class FluvTree(object):
     """
@@ -96,6 +130,64 @@ class FluvTree(object):
             while self.t < target - eps:
                 self._scheduler.step(min(dt, target - self.t))
         return self.t
+
+    # ------------------------------------------------------------------ #
+    # Checkpoint and restart
+    # ------------------------------------------------------------------ #
+
+    def save(self, path):
+        """
+        Save the whole model to the file ``path``: a checkpoint from which
+        :meth:`load` restarts the run where it stopped, bit for bit.
+
+        The model is pickled whole: the network (topology, every field, the
+        clock ``t``), the processes in run order with their parameters, and
+        their solvers with every private attribute -- the BDF2 history (the bed
+        of the step before last and that step's length), what the history was
+        taken under, the step control's next substep and the rock last
+        written. A run of ``2 N`` steps and a run of ``N`` steps, saved,
+        loaded and run ``N`` more give the same numbers.
+
+        The file is written beside ``path`` and moved onto it when complete, so
+        a run stopped while saving leaves the previous checkpoint whole. A
+        process attribute that cannot be pickled (a ``lambda`` or a function
+        defined inside another, such as ``base_level=lambda t: ...``) is named
+        in the error; a function defined at the top level of a module pickles
+        by name, and that module must be importable where the checkpoint is
+        loaded. Load only checkpoints you trust: unpickling runs code.
+        """
+        import os
+        import pickle
+        payload = {"format": CHECKPOINT_FORMAT, "version": CHECKPOINT_VERSION,
+                   "fluvtree": _package_version(), "model": self}
+        try:
+            data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+        except Exception as err:
+            raise TypeError("the model cannot be saved: %s (%s). Give such an "
+                            "attribute as a value, or as a function defined at "
+                            "the top level of a module."
+                            % (_unpicklable(self), err)) from None
+        tmp = "%s.part" % path
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+
+    @classmethod
+    def load(cls, path):
+        """The model saved in the checkpoint ``path`` by :meth:`save`, ready to
+        run on from the time at which it was saved. Load only checkpoints you
+        trust: unpickling runs code."""
+        import pickle
+        with open(path, "rb") as f:
+            payload = pickle.load(f)
+        if not (isinstance(payload, dict)
+                and payload.get("format") == CHECKPOINT_FORMAT):
+            raise ValueError("%s is not a FluvTree checkpoint" % path)
+        if payload["version"] != CHECKPOINT_VERSION:
+            raise ValueError("%s is a FluvTree checkpoint of version %r; this "
+                             "FluvTree reads version %r"
+                             % (path, payload["version"], CHECKPOINT_VERSION))
+        return payload["model"]
 
     # ------------------------------------------------------------------ #
     # Views
