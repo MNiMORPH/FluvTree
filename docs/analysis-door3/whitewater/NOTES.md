@@ -157,3 +157,89 @@ Reading (measurement first, interpretation marked):
   the BDF2 history, so the solver is backward Euler throughout. A base-level history z_bl(t) given to `evolve`
   (or a flag saying the change is smooth) would let BDF2 run; here that was done by editing the private
   `_read_at_step` in the script.
+
+# Front end: the V2 fit through SandBed with rock (feature/door3, 88fae02)
+
+STATUS: IN PROGRESS
+
+The same fit run through the public front end only: `SandBed(valley_confined=False, rock_K, rock_m=0.45,
+rock_discharge="A", floor_scale=0.5, base_level=..., tol=1e-10)`, `proc.rock_K` reset before every step to the per-node
+K of scripts/68 (rock group at each node's `z_floor` at the step's start), `proc.step(dt)`. Script: `frontend_check.py`
+(its docstring lists every input and choice). src/ is 88fae02, unchanged (`src changes: none` in each `.out`). Every
+command is run from the worktree root:
+
+    PYTHONPATH=src /home/awickert/anaconda3/bin/python docs/analysis-door3/whitewater/frontend_check.py <mode> <kx> <bl> [Q_s_0]
+
+Output saved as `fe_<mode>_x<kx>_<bl>[_qs<Q_s_0>].out`; profiles `profile_fe_*.npy` (rock, mouth first, 665 values).
+
+Choices of mine (PROVISIONAL): the closure's discharge Q = 1e-7 A [m^3/s] (83 m^3/s at the mouth; not checked against a
+gauge), SandBed's sand of `common.py` (D 0.5 mm, n 0.035, tau_crit_bank 6 Pa), SRLP (`valley_confined=False`) for the
+bare and the veneer runs alike, time in seconds (K / YR, YR = 365.25 d).
+
+## What the public API does not let me do, and the workaround
+
+- `step_control`: `DiffusionProcess.step` calls `evolve` with its default `step_control=True`; there is no argument for
+  it. Without hydraulics this only matters if a step fails to converge (then it is halved, and later steps grow back by
+  10 % per sub-step). The script records `last_substeps` to show whether it acted.
+- Outlet timing: `base_level` is taken at each step's end. scripts/68 (and StreamPower's rerun, `profile_sp_x1.npy`)
+  set the outlet at the step's start. Workaround through the public argument: `base_level(t) = zout(t - dt)` (`bl =
+  start`); `bl = end` is `base_level(t) = zout(t)`, the front end as it is meant to be used.
+- Counting BDF2 restarts: not exposed; the script wraps the solver's private `_bdf2_weights` to record each step's c
+  (read only, it changes nothing).
+
+## 1. Bare rock at the fit's step
+
+    ... frontend_check.py bare 1 start      (fe_bare_x1_start.out)
+    run: 6.6 s; network time at the end 820234.2 yr; outlet z_bl at the end 143.1802 m
+    Newton non-convergence warnings: 0
+    Newton iterations per step (last solve of the step): max 4, mean 1.82, total 4425; sub-steps per step: max 1, total 2428
+    steps where some node's K changed (BDF2 restarted): 805 of 2427 after the first; solves taken as BDF2 (c != 0): 1622 of 2428, as backward Euler (c = 0): 806
+    max |z - z_floor| at the end 0.000e+00 m
+    rock against profile_sp_x1.npy (StreamPower): max |dz| 3.7462e-01 m at s = 63900 m, RMS 2.4305e-02 m
+    rock against profile_sp_x0.015625.npy (StreamPower): max |dz| 2.3536e+00 m at s = 63900 m, RMS 1.1941e-01 m
+    objective (scripts/68 misfit) on the rock: 2.712110 m
+
+    ... frontend_check.py bare 1 end        (fe_bare_x1_end.out)
+    run: 6.7 s; network time at the end 820234.2 yr; outlet z_bl at the end 143.1000 m
+    Newton non-convergence warnings: 0
+    Newton iterations per step (last solve of the step): max 4, mean 1.82, total 4412; sub-steps per step: max 1, total 2428
+    steps where some node's K changed (BDF2 restarted): 801 of 2427 after the first; solves taken as BDF2 (c != 0): 1626 of 2428, as backward Euler (c = 0): 802
+    rock against profile_sp_x1.npy (StreamPower): max |dz| 8.0235e-02 m at s = 32700 m, RMS 6.6229e-02 m
+    rock against profile_sp_x1_end.npy (StreamPower): max |dz| 8.0235e-02 m at s = 0 m, RMS 1.9309e-02 m
+    rock against profile_sp_x0.015625.npy (StreamPower): max |dz| 1.9753e+00 m at s = 63900 m, RMS 8.8485e-02 m
+    objective (scripts/68 misfit) on the rock: 2.708348 m
+
+Reference values: StreamPower's rerun (`profile_sp_x1.npy`) 2.711454 m, the 1/64-step reference 2.708758 m.
+The `sp_x<k>_end` profiles hold zout at the start of the last step at node 0 (whitewater_check.py writes it so for both
+conventions), so their "max |dz| at s = 0 m" is that bookkeeping, not the solve.
+
+Reading: the public front end runs the fit without any Q or K scaling and without a single non-convergence warning
+(Newton at most 4 iterations). It is not the same discretization as StreamPower: the solver restarts BDF2 only on the
+805 steps where some node's K changed, and takes the other 1622 as BDF2, so it differs from StreamPower's backward
+Euler by up to 0.37 m, at the knickpoint near the head (s = 63.9 km), and from the 1/64 reference by up to 2.35 m there
+(StreamPower at x1: 1.98 m). The objective moves by 0.0007 m (2.712110 against 2.711454).
+
+## 2. Longer steps (bare rock)
+
+Commands `... frontend_check.py bare <kx> <start|end>`, outputs `fe_bare_x<kx>_<bl>.out`. Objective [m] (reference
+2.708758), max |dz| / RMS [m] against the 1/64 reference, wall time, BDF2 restarts (steps whose K changed somewhere, of
+the steps after the first):
+
+    step  bl     objective   vs 1/64 max / RMS        run [s]  K changed  BDF2 solves  Newton max/mean
+    x1    start  2.712110    2.3536e+00 / 1.1941e-01  6.6      805/2427   1622/2428    4 / 1.82
+    x2    start  2.715892    5.4704e+00 / 2.6226e-01  3.8      644/1213    569/1214    5 / 1.95
+    x5    start  2.731461    7.3631e+00 / 4.6202e-01  1.7      405/485      80/486     7 / 2.02
+    x10   start  2.774184    1.1182e+01 / 8.5177e-01  0.9      228/242      14/243     5 / 2.10
+    x1    end    2.708348    1.9753e+00 / 8.8485e-02  6.7      801/2427   1626/2428    4 / 1.82
+    x2    end    2.707644    5.4607e+00 / 2.3151e-01  3.7      645/1213    568/1214    5 / 1.95
+    x5    end    2.705133    7.3366e+00 / 3.5064e-01  1.4      404/485      81/486     5 / 2.02
+    x10   end    2.703660    1.1131e+01 / 6.0643e-01  0.7      228/242      14/243     5 / 2.09
+
+No non-convergence warning and one sub-step per step in every run. Against StreamPower at the same step (start
+convention): max |dz| 1.0701e-01 (x2), 9.5306e-02 (x5), 4.3756e-02 m (x10).
+
+Reading: the larger the step, the more steps contain a K change somewhere, and the solver becomes backward Euler: 94 %
+of steps at x10. The objectives and errors then sit on top of the backward-Euler ones in the earlier table (BE start
+x10: 2.774235, 1.1163e+01 / 8.5295e-01). The whole-network restart on any K change removes BDF2 exactly where a
+longer step would want it; at the fit's own step it keeps BDF2 on two thirds of the steps, and the max error at the
+head knickpoint is then larger than backward Euler's (2.35 m against 1.98 m), as in the earlier BDF2 runs.
