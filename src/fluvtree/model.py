@@ -34,6 +34,23 @@ def _package_version():
         return None
 
 
+def read_checkpoint(path):
+    """The model and the ``extra`` dict saved in the checkpoint ``path`` by
+    :meth:`FluvTree.save`, as ``(model, extra)``. Load only checkpoints you
+    trust: unpickling runs code."""
+    import pickle
+    with open(path, "rb") as f:
+        payload = pickle.load(f)
+    if not (isinstance(payload, dict)
+            and payload.get("format") == CHECKPOINT_FORMAT):
+        raise ValueError("%s is not a FluvTree checkpoint" % path)
+    if payload["version"] != CHECKPOINT_VERSION:
+        raise ValueError("%s is a FluvTree checkpoint of version %r; this "
+                         "FluvTree reads version %r"
+                         % (path, payload["version"], CHECKPOINT_VERSION))
+    return payload["model"], payload.get("extra", {})
+
+
 def _unpicklable(model):
     """The attributes of the model's processes and solvers that cannot be
     pickled, as text (``processes[0].base_level``), for the error message."""
@@ -135,7 +152,7 @@ class FluvTree(object):
     # Checkpoint and restart
     # ------------------------------------------------------------------ #
 
-    def save(self, path):
+    def save(self, path, extra=None):
         """
         Save the whole model to the file ``path``: a checkpoint from which
         :meth:`load` restarts the run where it stopped, bit for bit.
@@ -155,11 +172,16 @@ class FluvTree(object):
         in the error; a function defined at the top level of a module pickles
         by name, and that module must be importable where the checkpoint is
         loaded. Load only checkpoints you trust: unpickling runs code.
+
+        ``extra``: an optional dict saved beside the model, for a driver's own
+        settings (the BMI keeps its time step there); :func:`read_checkpoint`
+        returns it.
         """
         import os
         import pickle
         payload = {"format": CHECKPOINT_FORMAT, "version": CHECKPOINT_VERSION,
-                   "fluvtree": _package_version(), "model": self}
+                   "fluvtree": _package_version(), "model": self,
+                   "extra": dict(extra or {})}
         try:
             data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
         except Exception as err:
@@ -177,17 +199,7 @@ class FluvTree(object):
         """The model saved in the checkpoint ``path`` by :meth:`save`, ready to
         run on from the time at which it was saved. Load only checkpoints you
         trust: unpickling runs code."""
-        import pickle
-        with open(path, "rb") as f:
-            payload = pickle.load(f)
-        if not (isinstance(payload, dict)
-                and payload.get("format") == CHECKPOINT_FORMAT):
-            raise ValueError("%s is not a FluvTree checkpoint" % path)
-        if payload["version"] != CHECKPOINT_VERSION:
-            raise ValueError("%s is a FluvTree checkpoint of version %r; this "
-                             "FluvTree reads version %r"
-                             % (path, payload["version"], CHECKPOINT_VERSION))
-        return payload["model"]
+        return read_checkpoint(path)[0]
 
     # ------------------------------------------------------------------ #
     # Views
