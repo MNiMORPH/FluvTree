@@ -1,4 +1,4 @@
-COMPLETE (first part, feature/bmi); second part below: IN PROGRESS
+COMPLETE (both parts)
 
 # BMI wrapper for FluvTree: working notes
 
@@ -83,7 +83,7 @@ installed there with pip (pulled standard-names 0.2.9, model-metadata 0.8.2, pyt
 
 # Part 2 (feature/bmi-2): several processes, checkpoint/restart, cell length, time units
 
-IN PROGRESS
+COMPLETE
 
 Branch feature/bmi-2 (worktree ~/models/FluvTree-bmi2), from feature/door3 at 30778f1. AW chose
 items 5 (several processes per configuration), 6 (checkpoint/restart with the BDF2 history),
@@ -186,3 +186,6 @@ Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
   hashes are tied to that numpy/scipy. Not caused by this branch.
 - Not exercised by a test: a checkpoint taken while step control has shortened a step
   (FiniteVolumeSolver._sub_next < dt). It is pickled with the rest of the solver's __dict__.
+- Default tier with /home/awickert/anaconda3/bin/python, -j 2: 1250 passed, 0 failed, 1 skipped
+  or expected to fail, 407 s. fluvtree-landlab: test_bmi.py + test_checkpoint.py +
+  test_cell_length.py 31 passed.
