@@ -160,7 +160,7 @@ Reading (measurement first, interpretation marked):
 
 # Front end: the V2 fit through SandBed with rock (feature/door3, 88fae02)
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (see the end of this section)
 
 The same fit run through the public front end only: `SandBed(valley_confined=False, rock_K, rock_m=0.45,
 rock_discharge="A", floor_scale=0.5, base_level=..., tol=1e-10)`, `proc.rock_K` reset before every step to the per-node
@@ -243,3 +243,69 @@ of steps at x10. The objectives and errors then sit on top of the backward-Euler
 x10: 2.774235, 1.1163e+01 / 8.5295e-01). The whole-network restart on any K change removes BDF2 exactly where a
 longer step would want it; at the fit's own step it keeps BDF2 on two thirds of the steps, and the max error at the
 head knickpoint is then larger than backward Euler's (2.35 m against 1.98 m), as in the earlier BDF2 runs.
+
+## 3. A veneer over the rock (SandBed, SRLP)
+
+Choices, all mine and PROVISIONAL: the veneer h0 = 0.5 m on the 649 nodes that scripts/68 does not score as on rock
+(there the lidar floor is only an upper bound on the rock, so the fit lets the channel be covered; scripts/68 has no
+explicit "gravel-mantled" class), bare on its 15 on-rock nodes; floor_scale H = 0.5 m; the closure's Q = 1e-7 A; K
+from the rock group at each node's `z_floor`; outlet at the step's start (`bl = start`), at the fit's step (x1).
+
+### (a) No supply at the head
+
+    ... frontend_check.py veneer 1 start 0      (fe_veneer_x1_start_qs0.out)
+    veneer: h0 0.5 m on 649 nodes, bare on 15; head Q_s_0 0 m^3/s; for scale, the head's capacity at its starting slope 0.008794: 4.108e-05 m^3/s
+    run: 373.1 s; network time at the end 820234.2 yr; outlet z_bl at the end 143.1802 m
+    Newton non-convergence warnings: 1, largest imbalance 5.137e-10 m
+    Newton iterations per step (last solve of the step): max 3, mean 1.15, total 2783; sub-steps per step: max 17244, total 100438
+    steps where some node's K changed (BDF2 restarted): 807 of 2427 after the first; solves taken as BDF2 (c != 0): 109889 of 110713, as backward Euler (c = 0): 824
+    veneer, sum of h dx over the nodes [m^2]: start 32450.0, end 0.0
+    rock against profile_fe_bare_x1_start.npy: max |dz| 5.9182e-02 m, RMS 1.2941e-02 m, mean 5.8221e-03 m (+ is higher with the veneer)
+    rock against profile_sp_x0.015625.npy (StreamPower): max |dz| 2.3025e+00 m at s = 63900 m, RMS 1.1942e-01 m
+    objective (scripts/68 misfit) on the rock: 2.712479 m
+
+Every node is stripped to rock by the end (h = 0 everywhere). The run takes 56 times the bare run's wall time, because
+the front end's step control (which cannot be turned off from SandBed) halved a step that did not converge and the
+following steps grew back only 10 % per sub-step: 100438 sub-steps for 2428 steps, up to 17244 in one step.
+
+For scale, the covered capacity g(h0) k_Qs Q S^(7/6) on the starting profile (SandClosure's SRLP law, scratch
+computation): mean over 5 km bins from 1.43e-05 m^3/s at the head to 3.73e-04 to 5.77e-04 m^3/s on the lower 20 km; 455 of
+664 faces of the starting profile are flat (S = 0), where it is zero.
+
+### (b) Choosing the head supply: trials (started 02:57 CET)
+
+How the supply is chosen (mine): the value whose run ends with the veneer's sum of h dx closest to its start (32450.0
+m^2), from trials a decade apart bracketing the covered capacity above: Q_s_0 = 1e-4, 1e-3, 1e-2 m^3/s.
+
+    ... frontend_check.py veneer 1 start 0.0001   (fe_veneer_x1_start_qs0.0001.out)
+    ... frontend_check.py veneer 1 start 0.001    (fe_veneer_x1_start_qs0.001.out)
+    ... frontend_check.py veneer 1 start 0.01     (fe_veneer_x1_start_qs0.01.out)
+
+An exploratory run at x10 without supply (`veneer 10 start 0`, output in the scratch folder, not kept) was started
+alongside. At 03:28, 31 min in, none of the four had reached its first tenth of steps (the progress line every
+tenth); the x1 run without supply took 373 s in all.
+
+At 03:58 CET (60 min for the three trials, 64 min for the x10 run), still none had printed its first tenth. All four
+run at 100 % of one core with steady memory, so they are slow rather than hung. They are left running (PIDs 3423990,
+3423992, 3423994, 3418741); their `.out` files land in this folder, uncommitted, when they finish. Hypothesis, not
+tested: as in (a), Newton fails on some full steps and step control halves them; with sand supplied, the deposit
+spreads over the 455 flat faces of the starting profile, where the closure's flux is cut hard to zero at S <= 0 (open
+item of step 2), and the halving recurs. A run with the step control's sub-step count printed per step would test it.
+
+So the veneer demonstration of this section is (a), with no supply: the cover is stripped and the rock it delayed
+ends 5.8e-03 m higher on average (largest 5.9e-02 m) than the bare run's. A supply that holds the veneer in balance is
+not chosen yet.
+
+## 4. Figure
+
+    /home/awickert/anaconda3/bin/python docs/analysis-door3/whitewater/frontend_figure.py veneer_x1_start_qs0
+
+Output: `frontend_profile.pdf` and `.png`. Upper panel: the 1/64 reference (thick gray), the bare-rock front-end run
+at x1 (`profile_fe_bare_x1_start.npy`) and the rock of the veneer run without supply
+(`profile_fe_veneer_x1_start_qs0.npy`, dashed), the lidar floor, the wells and the on-rock nodes (the data of the
+objective). Lower panel: each run's rock less the reference. The script prints the three objectives (2.708758,
+2.712110, 2.712479 m, as above) and runs figcheck at pad_px 5: clean (27 texts, 13 lines and spines tested). The
+0.08 m offset of both runs below s = 44 km in the lower panel is the outlet: the runs end with the outlet at the last
+step's start (143.1802 m), the reference at its own last start, 1/64 of a step from 143.1 m.
+
+STATUS: COMPLETE (steps 1, 2, 4; step 3 without the balanced supply, whose trials are still running)

@@ -1,0 +1,30 @@
+fluvtree from /home/awickert/models/FluvTree-door3/src/fluvtree; worktree HEAD 5f260e1; src changes: none
+inputs: model_fit_v2_rate.npz (ratios [0.6093 2.8688 1.9411 1.007 ], t0 820234.2 yr); nodes_Middle.csv at DX 100 m, 665 nodes; step x1: 2428 steps of 337.82 yr; theta 0.45; K_Cambrian 1e-05 m^(1-2m)/yr
+SandBed: valley_confined False, rock_discharge "A", rock_m 0.45, floor_scale 0.5 m, tol 1e-10 m; Q = 1e-07 A (head 0.0287, mouth 83 m^3/s); outlet at the step's start via base_level; solver FiniteVolumeSolver
+veneer: h0 0.5 m on 649 nodes, bare on 15; head Q_s_0 0 m^3/s; for scale, the head's capacity at its starting slope 0.008794: 4.108e-05 m^3/s
+run: 373.1 s; network time at the end 820234.2 yr; outlet z_bl at the end 143.1802 m
+Newton non-convergence warnings: 1, largest imbalance 5.137e-10 m
+Newton iterations per step (last solve of the step): max 3, mean 1.15, total 2783; sub-steps per step: max 17244, total 100438
+steps where some node's K changed (BDF2 restarted): 807 of 2427 after the first; solves taken as BDF2 (c != 0): 109889 of 110713, as backward Euler (c = 0): 824
+alluvium h = z - z_floor at the end: min 0.000e+00 m, max 0.000e+00 m
+veneer, sum of h dx over the nodes [m^2]: start 32450.0, end 0.0
+h at the end by 5 km of s from the mouth (veneer nodes): bin: median / min / max [m], nodes with h < 0.01 m
+   0- 5 km: 0.000 / 0.000 / 0.000, 49 of 49
+   5-10 km: 0.000 / 0.000 / 0.000, 50 of 50
+  10-15 km: 0.000 / 0.000 / 0.000, 50 of 50
+  15-20 km: 0.000 / 0.000 / 0.000, 50 of 50
+  20-25 km: 0.000 / 0.000 / 0.000, 50 of 50
+  25-30 km: 0.000 / 0.000 / 0.000, 50 of 50
+  30-35 km: 0.000 / 0.000 / 0.000, 48 of 48
+  35-40 km: 0.000 / 0.000 / 0.000, 41 of 41
+  40-45 km: 0.000 / 0.000 / 0.000, 50 of 50
+  45-50 km: 0.000 / 0.000 / 0.000, 46 of 46
+  50-55 km: 0.000 / 0.000 / 0.000, 50 of 50
+  55-60 km: 0.000 / 0.000 / 0.000, 50 of 50
+  60-65 km: 0.000 / 0.000 / 0.000, 50 of 50
+  65-70 km: 0.000 / 0.000 / 0.000, 15 of 15
+on-rock nodes (bare at the start): h at the end max 0.000e+00 m
+rock against profile_fe_bare_x1_start.npy: max |dz| 5.9182e-02 m, RMS 1.2941e-02 m, mean 5.8221e-03 m (+ is higher with the veneer)
+rock against profile_sp_x1.npy (StreamPower): max |dz| 3.2354e-01 m at s = 63900 m, RMS 3.4524e-02 m
+rock against profile_sp_x0.015625.npy (StreamPower): max |dz| 2.3025e+00 m at s = 63900 m, RMS 1.1942e-01 m
+objective (scripts/68 misfit) on the rock: 2.712479 m

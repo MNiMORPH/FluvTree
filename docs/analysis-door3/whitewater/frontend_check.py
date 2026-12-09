@@ -134,6 +134,10 @@ for i in range(nstep):
     bad += [float(str(x_.message).split('equivalent to ')[1].split(' m')[0]) for x_ in w if 'did not converge' in str(x_.message)]
     iters.append(proc.solver.last_iterations)
     subs.append(proc.solver.last_substeps)
+    if mode == 'veneer' and (i + 1) % max(nstep // 10, 1) == 0:      # progress, to stderr
+        hh = np.asarray(net.get_segment_field(seg, 'z')) - np.asarray(net.get_segment_field(seg, 'z_floor'))
+        print(f'  step {i + 1}/{nstep}: {time.time() - t0:.0f} s, warnings {len(bad)}, sum h dx {np.sum(hh) * dx:.1f} m^2, '
+              f'veneer nodes with h < 0.01 m {int((hh[cover] < 0.01).sum())}', file=sys.stderr, flush=True)
 wall = time.time() - t0
 z_bl_end = float(net.get_node_field(net.outlet_node(), 'z_bl'))
 zr = np.asarray(net.get_segment_field(seg, 'z_floor'), float)
