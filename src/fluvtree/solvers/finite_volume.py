@@ -46,6 +46,9 @@ supplies the residual, the Jacobian, the fields and the boundaries.
 alluvium of thickness ``h = z - z_r``, and a second row, its incision. Both are
 solved in the same Newton iteration and step (door 3 of
 docs/DESIGN-coupled-implicit-engine.md); see "Rock under the alluvium" below.
+With ``hydraulics`` as well, the flow depth of every node is a third unknown,
+and the rock is cut at the friction slope of its section, so that rock under a
+lake is not cut; see "Rock under the alluvium with hydraulics" below.
 This is the solver behind ``SandBed``, ``GravelBed`` and ``DiffusionProcess``
 given ``rock_K``, confined by the valley or not: bare rock is ``StreamPower``,
 thick alluvium the alluvial river alone, and ``rock_K = 0`` a fixed floor.
@@ -488,7 +491,8 @@ class FiniteVolumeSolver(LongProfileSolver):
             z = np.concatenate([z, rock])
         hyd, h, eq = self.hydraulics, None, None
         if hyd is not None:                     # the water surface over the start bed
-            h, eq = hyd.solve(z, self._valley_width(z))
+            zb = z[:self._n]
+            h, eq = hyd.solve(zb, self._valley_width(zb))
 
         def attempt(z, h, sub):
             """One step of length ``sub`` from ``(z, h)``."""
@@ -515,7 +519,19 @@ class FiniteVolumeSolver(LongProfileSolver):
                 else:
                     z1, ok, imbalance = solve(a, Vhist)
                 return z1, None, None, ok, imbalance
-            return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
+            if rock is None:
+                return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
+
+            def solve(a, Vhist):
+                return self._newton_coupled_rock(z, h, a, Vhist, sub, src, tol,
+                                                 max_iter)
+            if not c:
+                return solve(a, Vhist)
+            # BDF2 kept bound-preserving as under normal flow (above)
+            n = self._n
+            return euler_where_below(
+                solve, a, Vhist, self._conserved(z), lambda y: np.concatenate(
+                    [y[:n] < y[n:], np.zeros(n, bool)]))[0]
 
         t = self.network.graph.graph.get("t", 0.0)
 
@@ -576,7 +592,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         if not (hyd.has_width_transition and self.closure.self_formed
                 and self.valley_confined):
             return sub
-        Bnode = self._valley_width(z)
+        n = self._n
+        Bnode = self._valley_width(z[:n])
         Qn = np.where(hyd._wet, hyd._Q, 1.0)
         free = hyd._wet.copy()                           # width not engineered
         if self._imposed_node is not None:
@@ -585,12 +602,22 @@ class FiniteVolumeSolver(LongProfileSolver):
         if before[free].all() or not before[free].any():  # no transition anywhere
             return sub
         a, b, c = self._bdf2_weights(sub)
-        Vhist = b * self._stored_volume(z)
-        if c:
-            Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
-        res, _, J = self._coupled_system(z, h, a, Vhist, sub, src, True)
+        if self._rock_K is None:
+            Vhist = b * self._stored_volume(z)
+            if c:
+                Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
+            res, _, J = self._coupled_system(z, h, a, Vhist, sub, src, True)
+            k = n
+        else:                                 # z is the bed followed by the rock
+            Vhist = b * self._conserved(z)
+            if c:
+                Vhist = Vhist - c * self._conserved(np.concatenate(
+                    self._zold2 + [self._rock_old2]))
+            res, _, J = self._coupled_rock_system(np.concatenate([z, h]), a, Vhist,
+                                                  sub, src, True)
+            k = 2 * n
         step = spsolve(sparse.csc_matrix(J), -res)
-        h_trial = np.maximum(h + step[self._n:], 1e-3 * h)
+        h_trial = np.maximum(h + step[k:], 1e-3 * h)
         after = hyd._self_formed_excess(h_trial, Qn, Bnode) > 0
         crossed = int(np.sum((before != after) & free))
         if crossed <= self.transition_cells_per_step:
@@ -646,8 +673,6 @@ class FiniteVolumeSolver(LongProfileSolver):
             return None
         if self.floor_scale is None:
             raise ValueError("rock under the alluvium (z_floor) needs floor_scale")
-        if self.hydraulics is not None:
-            raise NotImplementedError("rock under the alluvium with hydraulics")
         return z_r
 
     def _read_rock_law(self):

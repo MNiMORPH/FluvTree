@@ -142,13 +142,14 @@ class DiffusionProcess(Process):
     rock_K : scalar, per-segment, or callable, optional
         The erodibility ``K`` of rock under the alluvium, in ``dz_r/dt = U -
         K Q**m S exp(-h/H)``, cut only where the surface runs downhill (see
-        :class:`FiniteVolumeSolver`); ``0`` is a fixed floor. ``None``
+        :class:`FiniteVolumeSolver`; with ``backwater``, ``S`` is the friction
+        slope of the section); ``0`` is a fixed floor. ``None``
         (default): no rock. With rock, the network must carry the segment field
         ``z_floor`` (the rock surface), ``uplift`` raises the rock and the
         alluvium on it, and ``source_sink`` is a source of alluvium. The
         attribute may be reset between steps, as ``StreamPower.K``, so that
         erodibility can follow the rock at each node's elevation. Normal flow
-        only; no ``width_mode``, ``niter`` or ``gravel_attrition``.
+        or ``backwater``; no ``width_mode``, ``niter`` or ``gravel_attrition``.
     rock_m : float, optional
         With rock: the discharge exponent ``m`` (default 0.5).
     rock_discharge : str, optional
@@ -192,12 +193,11 @@ class DiffusionProcess(Process):
         if self._rock is not None:
             if floor_scale is None:
                 raise ValueError("rock under the alluvium (rock_K) needs floor_scale")
-            if width_mode is not None or backwater or niter is not None \
+            if width_mode is not None or niter is not None \
                     or gravel_attrition is not None:
                 raise NotImplementedError(
-                    "rock under the alluvium is solved by the FiniteVolumeSolver "
-                    "under normal flow: no width_mode, backwater, niter or "
-                    "gravel_attrition")
+                    "rock under the alluvium is solved by the FiniteVolumeSolver: "
+                    "no width_mode, niter or gravel_attrition")
         self.valley_confined = bool(valley_confined)
         self.backwater = bool(backwater)
         self._hydraulics = None
@@ -285,6 +285,7 @@ class DiffusionProcess(Process):
         if self._rock is not None:
             self.solver = FiniteVolumeSolver(self.network, self.closure,
                                              valley_confined=self.valley_confined,
+                                             hydraulics=self._hydraulics,
                                              **self._rock)
         elif self._unconfined_rh:
             self.solver = FiniteVolumeSolver(self.network, self.closure,
