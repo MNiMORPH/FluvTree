@@ -368,3 +368,26 @@ def test_cell_length_for_every_process_kind():
     assert pair._owner["channel_cell__length"] == 0          # SandBed's solver
     assert np.array_equal(pair.get_value("channel_cell__length", np.empty(13)),
                           confined, equal_nan=True)
+
+
+def test_setting_one_head_supply_keeps_the_others_slope():
+    """A head that takes its supply from a slope reads NaN; setting another
+    head's supply leaves it alone, and the model still steps."""
+    bmi = _bmi()
+    name = "channel_entrance_water_sediment~bedload__volume_flow_rate"
+    bmi.set_value_at_indices(name, np.array([0]), np.array([0.01]))
+    net = bmi.model.network
+    supplies = [net.graph.nodes[n].get("S0") for n in net.graph.nodes
+                if net.graph.in_degree(n) == 0]
+    assert sum(s is not None and np.isfinite(s) for s in supplies) == 1
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UnconfinedValleyWarning)
+        bmi.update()
+    assert np.isfinite(bmi.get_current_time())
+
+
+def test_signed_exponents_are_numbers():
+    from fluvtree.bmi import _exponents_as_numbers
+    out = _exponents_as_numbers({"a": "3.15576e7", "b": "1e-3", "c": "5e+2",
+                                 "d": "text"})
+    assert out == {"a": 3.15576e7, "b": 1e-3, "c": 500.0, "d": "text"}

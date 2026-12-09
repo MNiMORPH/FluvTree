@@ -281,11 +281,12 @@ def _read_config(config_file):
 
 #: a number in exponent form whose exponent has no sign (``3.15576e7``):
 #: YAML 1.1, which PyYAML follows, reads it as a string
-_UNSIGNED_EXPONENT = re.compile(r"^[-+]?(\d+\.?\d*|\.\d+)[eE]\d+$")
+_UNSIGNED_EXPONENT = re.compile(r"^[-+]?(\d+\.?\d*|\.\d+)[eE][-+]?\d+$")
 
 
 def _exponents_as_numbers(item):
-    """``item`` with every string of the form ``3.15576e7`` made a float."""
+    """``item`` with every string of the form ``3.15576e7`` or ``1e-3`` made a
+    float (YAML 1.1 reads an exponent without a decimal point as text)."""
     if isinstance(item, dict):
         return {k: _exponents_as_numbers(v) for k, v in item.items()}
     if isinstance(item, list):
@@ -472,7 +473,7 @@ def _build(cfg, root):
     if "head_sediment_supply" in inp:
         heads["Q_s_0"] = float(inp["head_sediment_supply"])
     if "head_slope" in inp:
-        heads["S0"] = inp["head_slope"]
+        heads["S0"] = float(inp["head_slope"])
     if not heads:
         raise ValueError("input: give the channel heads a boundary, "
                          "head_sediment_supply [m3/s] or head_slope")
