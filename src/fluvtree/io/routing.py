@@ -50,7 +50,8 @@ def fill_depressions(z, method="richdem"):
     zz = np.where(nodata, nd, z)
     r = rd.rdarray(zz, no_data=nd)
     r.geotransform = (0.0, 1.0, 0.0, 0.0, 0.0, -1.0)  # filling does not use it
-    zf = np.array(rd.FillDepressions(r, epsilon=True, in_place=False), dtype=float)
+    fill = getattr(rd, "fill_depressions", None) or rd.FillDepressions
+    zf = np.array(fill(r, epsilon=True, in_place=False), dtype=float)
     zf[nodata] = np.nan
     return zf
 
@@ -145,7 +146,8 @@ def richdem_receivers(zf):
     nd = -9999.0 if not np.any(zf == -9999.0) else float(np.nanmin(zf) - 1e6)
     r = rd.rdarray(np.where(nodata, nd, zf), no_data=nd)
     r.geotransform = (0.0, 1.0, 0.0, 0.0, 0.0, -1.0)
-    props = np.asarray(rd.flow_proportions(r, method="D8"))
+    flow_proportions = getattr(rd, "flow_proportions", None) or rd.FlowProportions
+    props = np.asarray(flow_proportions(r, method="D8"))
     k = np.argmax(props, axis=2)
     none = props.max(axis=2) <= 0
     del props
