@@ -1,6 +1,6 @@
 # Forcing changed between calls keeps the BDF2 history
 
-IN PROGRESS
+COMPLETE
 
 Branch `feature/forcing-history` (worktree `~/models/FluvTree-forcing`), from
 `feature/door3` at 30778f1. Python `/home/awickert/anaconda3/bin/python`,
@@ -192,3 +192,12 @@ step (held over it); set the value at t + dt".
 All 18 unchanged, `all d968c45b78af...` before (30778f1) and after
 (`hash_runs_before.out`, `hash_runs_after.out`): no hashed case changes a
 forcing between calls (`fv rock, base_level` uses base_level=f).
+
+## Test tiers (after 0cff990, cb7a25b)
+
+    tests/run_tests.py -j 2: every file (tier default): 1240 passed, 0 failed, 3 skipped or expected to fail, in 388 s
+    tests/run_tests.py long -j 2: long (tier long): 43 passed, 0 failed, 0 skipped or expected to fail, in 692 s
+
+Not changed (historical working notes): docs/FRAME.md lines 358 and 966 still
+say a changed source restarts BDF2; the CHANGELOG entry at line ~389 under
+[0.1.0] is released history.
