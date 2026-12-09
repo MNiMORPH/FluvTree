@@ -1,6 +1,6 @@
 # Door 3, step 1: rock under alluvium in one implicit solve
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (step 1: (a), (b) and (c) done; stopped for AW as asked)
 
 Branch feature/door3 (worktree ~/models/FluvTree-door3), from main at 446b3be (v0.1.0). Plan: AW's brief of
 2026-12-09; design: docs/DESIGN-coupled-implicit-engine.md. All commands are run from the worktree root with
@@ -117,3 +117,23 @@ stored alluvium A changes, step by step, by what the step's own BDF2 identity sa
 an identity in the flux form, since the face fluxes cancel between cells: it confirms that the cover enters each
 face once, that eroded rock adds nothing to the alluvium, and that the rock row moves the surface without changing
 A, rather than testing transport.
+
+## Provisional physics choices (each in one place in src/fluvtree/solvers/finite_volume.py)
+
+- Cover on each face: g(h) = 1 - exp(-h/H) of the upstream cell, not clipped at h = 0 (`_cover`). Heads are not
+  covered: they carry the supply.
+- Rock row: dz_r/dt = U - K Q^m S exp(-h/H), n = 1, node discharge Q, S the channel slope of the surface z on the
+  node's downstream face (`_rock_rate`). Linear in S, as StreamPower, so an adverse surface slope raises rock.
+- Coupling: the alluvium row conserves L (V(z) - V(z_r)), so rock that moves carries the surface with it and h
+  changes only through the faces and the source (`_conserved`).
+- Eroded rock leaves as fines: E is in the rock row only (comment block "Rock under the alluvium").
+- rock_K = 0 (the default) is a fixed floor. H is one value (`floor_scale`), K a scalar or per segment.
+- Uplift is an `evolve` argument applied to the rock row, and allowed only with rock.
+
+## Not verified
+
+- No test-suite run (not asked for this step) and no new tests in tests/.
+- Hydraulics with rock is refused (NotImplementedError); a non-rectangular valley geometry with rock is not exercised.
+- BDF2 positivity of h: not seen in these runs (min h 0.30 m in (c)), not guarded.
+- `step_control=True` with rock (default) is exercised only in (b); (a) and (c) use fixed steps.
+- The fastscapelib Whitewater V2 profile check of the design note is not done.
