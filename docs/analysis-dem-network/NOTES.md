@@ -114,3 +114,56 @@ area_threshold 3600 m2 (the head cell's area, so the whole path is channel), eve
 
 At this threshold the network has 124917 segments, 38805 of them too short for FluvTree's
 confluence cell (1-2 nodes between junctions); a model run uses a larger threshold.
+
+### Synthetic test (tests/test_io_dem.py)
+
+A 80 x 61 cell, 10 m Y valley (trunk from the south edge, two 45-degree branches, so the
+unfilled surface has no pits and the default tier needs no richdem): 11 tests, 0.7 s in base
+Python (the Landlab test skips there; all pass in fluvtree-landlab with r.fluvial on
+PYTHONPATH). Shown to bite, each break made by a scripted edit and restored (tree clean after):
+dropping the shared junction vertex in `stream_records` fails "every channel cell is one node"
+and "outlet area = basin area"; an unflipped Landlab index fails the raster_cell and mask
+tests; accumulation by `acc[rcv[f]] += acc[f]` (drops repeated receivers) fails the outlet
+area and the loop check. The first break passed the node-order test (one diagonal step either
+way), which is why the cell-coverage test exists.
+
+## Proposals (parameters and choices of mine, each AW's to decide)
+
+- `directions` default `"richdem"` (AW named richdem's D8). `"slope"` reproduces the prior
+  Whitewater tables (run C) and is the standard D8; richdem's rule moves 15 % of the Middle Fork
+  path by a cell or more (run B). Proposal: default `"slope"`, keep `"richdem"` as a choice.
+- `z="filled"` default (every node drains downhill; FluvTree's faces with adverse slope carry
+  no sediment). `z_dem` and `z_filled` both kept as fields.
+- `open_boundary=True`: grid-edge and no-data-adjacent cells are outlets (Priority-Flood's and
+  fastscapelib's convention); scripts/52 let edge cells drain inward.
+- Outlet: the cell holding the point, no snapping; `outlet_on_path` (scripts/65's rule) when
+  the mapped mouth misses the routed channel.
+- `dx`: nodes taken at cells nearest an even spacing (no interpolation, so raster_cell stays
+  exact); both segment ends kept; FluvTree's minimum lengths kept where the segment has the
+  cells. Segments of 1-2 cells between junctions are reported (warning,
+  `check_segment_lengths`), not merged.
+- `x` origin: the farthest head at 0, base level at the longest flow distance.
+- Valley-floor mask: distance between cell centers, width of the nearest line cell.
+- Q and B left to the caller (a number or a function of A). B from the valley-geometry skill
+  is not built: its sections (perpendicular every 1 km, 250 m grid) are made for valleys wider
+  than about 1 km; on a basin DEM it would need the section spacing and window rescaled.
+
+## Other sources, and what to build next
+
+- GRASS: `rivernetworkx.grass_io.build_network(streams, elevation, accumulation)` inside a
+  GRASS session returns the graph `from_rivernetworkx` reads; no new FluvTree code. Not run
+  here (would need a temporary GRASS location). `rivernetworkx.load_json` reads a
+  `v.stream.network json=` export the same way.
+- LSDTopoTools 0.9 (conda env `lsdtt`): `lsdtt-channel-extraction` / `lsdtt-chi-mapping` write
+  per-node CSVs (node, row, col, x, y, elevation, flow distance, drainage area, source key,
+  receiver); a records builder from that CSV would feed rivernetworkx. Not built.
+- For r.fluvial (proposals, not edits): a `records_from_receivers` producer in rivernetworkx
+  (what `stream_records` does here) so every raster router feeds one function; carrying the
+  raster cell index through `grass_io` records.
+
+Rerun of middle_fork_check.py on the final code (clean tree, 8a216c0 and later): identical to
+middle_fork_check.out apart from timings (diff with the seconds masked: no difference). An
+earlier rerun started a few seconds before the scripted break of `stream_records` above and
+imported the broken file: run A then followed the Middle Fork for 5193 of 5706 cells and fell
+7053.1 m short, with 61966 short segments; so the shared-vertex mechanism also bites on the
+real table.
