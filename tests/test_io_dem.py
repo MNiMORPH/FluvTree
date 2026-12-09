@@ -180,5 +180,14 @@ def test_fluvtree_steps_on_the_loaded_network():
 
 def test_richdem_routing_gives_the_same_topology():
     pytest.importorskip("richdem")
-    rn = network_from_dem(Z, OUTLET, THRESH, spec=SPEC)     # richdem fill and D8
+    rn = network_from_dem(Z, OUTLET, THRESH, spec=SPEC,     # richdem fill and D8
+                          directions="richdem")
     assert len(rn.segment_ids) == 3 and len(rn.head_segments()) == 2
+
+
+def test_flow_directions_have_no_default():
+    """The D8 rule is the caller's choice (AW): routing without it raises."""
+    with pytest.raises(ValueError, match="directions"):
+        route(Z, CELL, fill="none")
+    with pytest.raises(ValueError, match="directions"):
+        network_from_dem(Z, OUTLET, THRESH, spec=SPEC, fill="none")

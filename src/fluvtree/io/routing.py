@@ -157,20 +157,23 @@ def richdem_receivers(zf):
     return rcv.ravel().astype(np.int64)
 
 
-def route(z, cell_size, fill="richdem", directions="richdem", open_boundary=True):
+def route(z, cell_size, fill="richdem", directions=None, open_boundary=True):
     """
     Fill, D8 receivers and drainage area [m2] in one call.
 
     ``fill``: ``"richdem"`` (Priority-Flood + epsilon) or ``"none"``.
-    ``directions``: ``"richdem"`` (:func:`richdem_receivers`: richdem's D8) or
-    ``"slope"`` (:func:`d8_receivers`: steepest drop per unit distance, the
-    rule of scripts/52 and of fastscapelib; ``open_boundary`` applies to it
-    alone, richdem's edges are always outlets).
+    ``directions`` (no default: the caller chooses): ``"richdem"``
+    (:func:`richdem_receivers`: richdem's D8, the largest drop) or ``"slope"``
+    (:func:`d8_receivers`: steepest drop per unit distance, the rule of
+    scripts/52 and of fastscapelib; ``open_boundary`` applies to it alone,
+    richdem's edges are always outlets).
 
     Returns ``(zf, receivers, area)``: the routed surface, flat DEM-index
     receivers, and drainage area per cell (number of cells draining through it,
     itself included, times ``cell_size**2``; NaN on no data).
     """
+    if directions not in ("richdem", "slope"):
+        raise ValueError("directions must be 'richdem' or 'slope', not %r" % (directions,))
     zf = fill_depressions(z, method=fill)
     if directions == "richdem":
         rcv = richdem_receivers(zf)
