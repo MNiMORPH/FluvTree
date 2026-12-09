@@ -38,3 +38,67 @@ zeroed -> 1.0 (fails); restored -> 3.262168992798035e-07.
 
 Left out of the Jacobian, as in the coupled system without rock: dB/dz of the
 valley width, and the half-range spread of the wall-bound transition.
+
+## c. Wiring and the refusals lifted (7bcb0da)
+
+evolve: start profile over the bed part of (z, z_r); the step is
+`_newton_coupled_rock`; under BDF2 it is wrapped in `euler_where_below` (rows
+with h_a < 0 stepped as backward Euler), as the normal-flow rock path does.
+`_step_for_transition` builds its trial solve from the combined system when
+there is rock. `_read_rock` no longer refuses hydraulics; SandBed/GravelBed no
+longer refuse backwater with rock_K and pass the hydraulics to the rock solver.
+Bit-identity hashes after: unchanged (4ca5d221daf46f2d, 2901a6e821d43a56,
+b385430b943b33db).
+
+Seen, not mine: "invalid value encountered in power" in
+sand.sediment_discharge_fixed_width, raised inside hyd.solve's damped trial
+depths; it occurs identically on the backwater-only path.
+
+## d. Tests (tests/test_rock_backwater.py), measured values
+
+- conservation, 4 backward-Euler steps, tol 1e-11 (a test tolerance), source
+  2e-3 m/yr: relative errors [3.104408582051595e-16, -1.940255363782247e-17,
+  -7.275957614183426e-17, 7.130438461899757e-16]; rock cut per step 0.0400 m.
+- bound, cover 0.05 m, no supply, 6 BDF2 steps: thinnest alluvium per step
+  0.000244, 1.19e-06, 5.84e-09, 2.85e-11, 1.42e-13, 0.0; 20 of 20 nodes
+  stripped.
+- deep lake (water 25 m at outlet, engineered width): largest rock cut under
+  water deeper than 10 m 8.306716841666173e-05 m (15 nodes) against at least
+  0.2592061861049082 m at the five head nodes (depth 0.895 m): ratio 3.2e-4.
+  DEAD END first: with the self-formed width (no engineered width) the lake
+  nodes deeper than 5 m were cut 0.0136-0.0329 m against 0.135-0.26 m: the
+  self-formed channel narrows in a backwater (hydraulics docstring, "Known
+  error") so S_f falls only as 1/h there. That error now reaches rock
+  incision under a lake: a point for AW.
+- deep rock (200 m, K = 1e-8): bed max diff vs backwater-only
+  1.3697487588615331e-11 m, depth 1.3795631303992195e-11 m, over a run that
+  moves the bed 19.97 m.
+- inner lake (sand, dx 500 m, lake nodes 25-29 4 m deep, sill 30, five steps
+  of 0.1 yr): backwater: smallest bed change from head to mouth +0.00565 m,
+  mouth +0.769 m, first lake node +2.410 m, last three lake nodes max |dz|
+  0.0147 m. Normal flow, same case: mouth -0.192 m.
+
+## d. Bites (each in a copy of src/ and tests/, restored after; copy diffed
+identical to the worktree afterwards)
+
+- conservation, alluvium row without -V(z_r): relative errors
+  [0.018938408498650767, 0.018866391316544866, 0.018672479626002197,
+  0.018535539922530007] -> fails.
+- bound, Euler fallback under BDF2 removed: thinnest alluvium
+  -0.005360819344623291 m -> fails.
+  DEAD END: the first bound bite (cover g dropped from the face flux) did not
+  fail cleanly; it ran for minutes (alluvium driven below the rock, steps
+  halved to their limit and then marched at that length). Left running, not
+  stopped; the bite loop's shell was stopped so no other bite would rewrite
+  the source, and the source restored from HEAD.
+- deep lake, incision at the bed slope to the receiver instead of S_f: lake
+  cut 0.2598076211374174 m vs head 0.25980693775189323 m -> fails.
+- deep rock, normal-flow face flux in place of the section's capacity: bed
+  diff 6.059354465314532 m -> fails.
+- inner lake, same bite: smallest change head to mouth -0.3310728052001739 m
+  -> fails.
+
+## e. Default tier
+
+`PYTHONPATH=src python tests/run_tests.py -j 3`:
+every file (tier default): 1289 passed, 0 failed, 4 skipped or expected to fail, in 185 s (97 files, 102 jobs, 3 workers)
