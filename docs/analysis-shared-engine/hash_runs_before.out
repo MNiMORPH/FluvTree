@@ -1,0 +1,19 @@
+fv sand Y confined         3cad181de2000ac0  substeps 1  solves 12  warnings 0
+fv sand Y unconfined       0bfa1ea3437ce428  substeps 1  solves 12  warnings 0
+fv gravel Y confined       58e97373005e3f67  substeps 1  solves 12  warnings 0
+fv gravel Y unconfined     63102feeb21d7112  substeps 1  solves 12  warnings 0
+fv sand regime switch      d205610472a98521  substeps 1  solves 12  warnings 0
+fv step halving            ba02e48d055ef927  substeps 6  solves 125  warnings 1
+fv step ratio 10           0d0c2cd61c20e5b7  substeps 1  solves 5  warnings 0
+fv rock, Euler fallback    4323735b043322a7  substeps 1  solves 19  warnings 0
+fv rock Y, uplift          08da4d20dca4a939  substeps 1  solves 8  warnings 0
+fv rock, base_level        6c990dad60b855cd  substeps 1  solves 12  warnings 0
+fv backwater               23752783d0862e81  substeps 1  solves 11  warnings 1
+fv backwater engineered    c36a62758b1cba96  substeps 1  solves 3  warnings 1
+diff stencil, ratio        51001e4bf2056156  substeps -  solves -  warnings 0  Euler nodes 0
+diff capped Picard         b1c1153183fe6d63  substeps -  solves -  warnings 0  Euler nodes 0
+diff capped Newton         48689d044f37f6f6  substeps -  solves 5  warnings 0  Euler nodes 0
+diff floor Picard          53baffe8e4461965  substeps -  solves -  warnings 0  Euler nodes 14
+diff floor auto            9deb2466b4508d8c  substeps -  solves 5  warnings 5  Euler nodes 14
+diff floor Newton          433f9fc827de4eed  substeps -  solves 7  warnings 0  Euler nodes 4
+all b039eac9d216383bfd7ed208edbbb72dd088f75f4595b4496c2223f30ac408e4
