@@ -122,3 +122,21 @@ Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
   for bit; SandBed alone differs; names unique, same set as SandBed alone since StreamPower adds
   none), test_process_list_and_single_form_not_both. test_bmi.py 10 passed. Bite: processes built
   in reverse order -> test_two_processes_run_in_order fails; restored, cmp identical to the copy.
+- 18d5414 FluvTree.save(path, extra=None); fluvtree.model.read_checkpoint(path) -> (model, extra).
+- Item 6 in the BMI (proposal names): BmiFluvTree.save_state(path) = model.save(path,
+  extra={"bmi": {time_step, start_time, end_time}}); BmiFluvTree.load_state(path) in place of
+  initialize; or initialize from a configuration whose input is only `checkpoint: path`
+  (relative to the YAML; a numerical section overrides the saved time step and end time; any
+  other section is a ValueError). initialize refactored: _build(cfg, root) and _setup(model, dt,
+  end_time, start_time).
+- Tests (test_bmi.py, 15 passed): test_checkpoint_restart_is_bit_for_bit on sand_Y,
+  sand_rock_table and sand_streampower_Y: 3 steps, save_state, NEW BmiFluvTree, load_state (and
+  a second via initialize with input: checkpoint), 3 steps = 6 steps in one run, every output
+  array bit for bit; test_checkpoint_without_history_differs (bite on the restored solver);
+  test_checkpoint_config_takes_nothing_else.
+- Live bite on the save path: FluvTree.save made to clear every solver's _zold2/_dt_prev in the
+  saved copy -> 6 failed, 2 passed of the bit-for-bit tests (test_bmi sand_Y, sand_rock_table;
+  test_checkpoint backwater, confined, rock, unconfined). The 2 that pass: StreamPower (no BDF2
+  history) and the SandBed+StreamPower pair (SandBed restarts its BDF2 every step there, verified:
+  after the StreamPower step the network bed != solver._z_written). model.py restored from a
+  scratchpad copy; git diff empty.
