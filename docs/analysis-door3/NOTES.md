@@ -342,3 +342,36 @@ exactly while the trunk keeps cutting. All fourteen tests of the file: 0.92 s, t
     front end: rock not routed to the FiniteVolumeSolver         1 failed in 0.33s
     front end: uplift into the alluvium's source                 1 failed in 7.75s
     front end: rock_K not read at every step                     1 failed in 0.35s
+
+### (7) What each solver holds (AW's structure question)
+
+`structure_count.py` sorts every non-blank line of each solver module, by function, into (a) input to a Newton
+solve: residual terms, their Jacobians, fields read and boundary rules; (b) the solver's own time stepping,
+iteration, step control and history; (c) diagnostics and output. The assignment of each function is mine and
+listed in the script; mixed functions are named in its docstring.
+
+    PYTHONPATH=src /home/awickert/anaconda3/bin/python docs/analysis-door3/structure_count.py
+
+Output (`structure_count.out`):
+
+    finite_volume.py     non-blank   825: (a)   419 (51 %)  (b)   208 (25 %)  (c)   55  other  143
+    diffusion.py         non-blank  1014: (a)   597 (59 %)  (b)   240 (24 %)  (c)   57  other  120
+    advection.py         non-blank   145: (a)    83 (57 %)  (b)    21 (14 %)  (c)    0  other   41
+    evolving_channel.py  non-blank  6160: (a)  4538 (74 %)  (b)   893 (14 %)  (c)   65  other  664
+
+| solver | non-blank lines | (a) rules, fields, boundaries | (b) own stepping and iteration | (c) output | other |
+|---|---|---|---|---|---|
+| FiniteVolumeSolver | 825 | 419 (51 %) | 208 (25 %) | 55 | 143 |
+| DiffusionSolver | 1014 | 597 (59 %) | 240 (24 %) | 57 | 120 |
+| advection sweep | 145 | 83 (57 %) | 21 (14 %) | 0 | 41 |
+| EvolvingChannelSolver | 6160 | 4538 (74 %) | 893 (14 %) | 65 | 664 |
+
+Reading (measurement first, then a hypothesis for AW): about 1360 lines across the four are each solver's own
+stepping, damped Newton or Picard loop, step halving, BDF2 history and restarts, and bound safeguards; the BDF2
+weights already live once in `base.py`, but the Newton loop with its damping, the history, the per-node Euler
+fallback and the restart are written separately in FiniteVolumeSolver and DiffusionSolver, and
+EvolvingChannelSolver has its own part-marching and Newton. A central engine would take those (b) lines once and
+leave each solver as its (a): the larger share in every one. In FiniteVolumeSolver, the rock added this session
+sits almost wholly in (a) (`_read_rock`, `_rock_rate`, `_cover`, `_covered_fluxes`, `_residual_rock`,
+`_jacobian_rock`); what it added to (b) is the per-node Euler fallback (16 lines) and the base-level timing. No
+restructure made.
