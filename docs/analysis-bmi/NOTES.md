@@ -91,3 +91,17 @@ items 5 (several processes per configuration), 6 (checkpoint/restart with the BD
 Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
 
 ## Log
+- Probe (scratchpad probe_pickle.py): a FluvTree model built from sand_Y.yaml or
+  sand_rock_table.yaml pickles whole (6500 and 6843 bytes after 3 steps); after unpickling, the
+  processes and solvers share the one network object; 3 more steps on the copy and the original
+  are bit for bit equal. A lambda as base_level: PicklingError.
+- Decision (proposal): checkpoint = pickle of {"format": "FluvTree checkpoint", "version": 1,
+  "fluvtree": package version or None, "model": the FluvTree}. FluvTree.save(path) writes
+  path.part and os.replace()s it onto path (a stop while saving leaves the old checkpoint
+  whole); FluvTree.load(path) (classmethod) checks the tag and the version. Unpicklable process
+  or solver attributes are named in a TypeError (e.g. processes[0].base_level). Module-level
+  functions pickle by name. stdlib pickle only (no cloudpickle dependency).
+- b5314a3 tests/test_checkpoint.py (base python): 10 passed in 0.76 s. 2N = N + save + load + N
+  bit for bit for confined SandBed, rock, backwater, unconfined (DiffusionSolver), StreamPower.
+  Bite: history dropped on the restored solver (_zold2, _dt_prev = None) -> differs, for
+  confined, rock and unconfined (part of the suite).
