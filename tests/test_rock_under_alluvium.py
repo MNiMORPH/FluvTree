@@ -237,15 +237,17 @@ def test_bdf2_does_not_take_the_alluvium_below_the_rock():
 # in time
 # --------------------------------------------------------------------------- #
 
-def _area_reach(rock=True):
-    """30 nodes, dx = 500 m, drainage area A from 1e6 to 8.3e8 m^2, bare rock.
-    With ``rock``: the discharge the alluvium sees, Q = 1e-7 A, and the field A
-    for the rock law; else Q = A, as StreamPower is given it."""
-    x = 500.0 * np.arange(30)
+def _area_reach(rock=True, wave=10.0):
+    """100 nodes, dx = 150 m, drainage area A from 1e6 to 8.3e8 m^2 (the range of
+    the Whitewater fit), bare rock, slope 1e-2 with undulations of ``wave`` [m]
+    (at 20 m the slope touches zero). With ``rock``: the discharge the alluvium
+    sees, Q = 1e-7 A, and the field A for the rock law; else Q = A, as
+    StreamPower is given it."""
+    x = 150.0 * np.arange(100)
     A = 1e6 + 8.3e8 * (x / x[-1]) ** 2
-    z = 3e-3 * (15e3 - x)
+    z = 1e-2 * (15e3 - x) + wave * np.sin(x / 2e3)
     rn = build_network([[]], [[]], [x], [z], [1e-7 * A if rock else A],
-                       [np.full(30, 100.0)], x_bl=15e3, z_bl=0.0, Q_s_0=0.0)
+                       [np.full(100, 100.0)], x_bl=15e3, z_bl=0.0, Q_s_0=0.0)
     if rock:
         rn.set_segment_field(0, "A", A)
         rn.set_segment_field(0, "z_floor", z.copy())
@@ -274,6 +276,22 @@ def test_rock_law_on_drainage_area_is_stream_power():
                      base_level=_falling)
     assert np.max(np.abs(_field(fv, "z") - _field(sp, "z"))) < 1e-9
     assert np.max(np.abs(_field(fv, "z") - _field(_area_reach(), "z"))) > 0.1
+
+
+def test_whitewater_like_reach_converges_with_the_rock_law_on_area():
+    """Slopes that touch zero, the rock law on A, the alluvium's closure on its
+    own discharge: 100 BDF2 steps without a warning, the rock cut by the rate on
+    A. (With Q = A for the coupled solve as well, this case gave 96
+    non-convergence warnings; docs/analysis-door3/area_and_base_level.out.)"""
+    rn = _area_reach(wave=20.0)
+    z0 = _field(rn, "z")
+    s = FiniteVolumeSolver(rn, SAND, floor_scale=H, rock_K=1e-14, rock_m=0.45,
+                           rock_discharge="A")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        s.evolve(nt=100, dt=1e10, tol=1e-10, step_control=False,
+                 base_level=_falling)
+    assert np.max(z0 - _field(rn, "z_floor")) > 10.0
 
 
 def test_base_level_in_time_keeps_the_bdf2_history():
