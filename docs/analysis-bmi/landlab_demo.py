@@ -42,6 +42,7 @@ print(f'NetworkModelGrid: {mg.number_of_nodes} nodes, {mg.number_of_links} links
       f'outlet status {mg.status_at_node[node[-1]]} (FIXED_VALUE = {mg.BC_NODE_IS_FIXED_VALUE})')
 print('channel_node_spacing (FluvTree) vs length_of_link (chord) on BMI edges 0 and 8 [m]:',
       mg.at_link['channel_node_spacing'][link[[0, 8]]], mg.length_of_link[link[[0, 8]]])
+print('channel_cell_length at_node, BMI order [m]:', mg.at_node['channel_cell_length'][node])
 
 rg = RasterModelGrid((7, 9), xy_spacing=1000.0, xy_of_lower_left=(0.0, -3000.0))
 topo = rg.add_full('topographic__elevation', 10.0, at='node')
