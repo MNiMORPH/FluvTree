@@ -239,7 +239,7 @@ without line numbers). None is in a file changed here.
   `engine.newton`, which gains two optional hooks: `project` (the floor's lower bound, applied to each trial) and
   `merit` (the line search on the residual's 2-norm, because DiffusionSolver's Jacobian keeps Picard's secant on
   some faces and the max-norm search stalled at 1.87 m on the floor case); 1.719e-11 m on the floor case, 5.551e-11
-  m without a floor. Both hooks are proposals for AW to confirm.
+  m without a floor. Both hooks kept (AW, 2026-12-09).
 - DiffusionSolver's Picard iteration (with the active set and the Euler set growing inside it) is not a Newton
   solve and stays its own.
 - EvolvingChannelSolver: its Newton fits the engine with an `accepted` callback (see above); its march does not.
