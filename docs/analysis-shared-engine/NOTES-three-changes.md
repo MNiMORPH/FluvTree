@@ -24,3 +24,13 @@ differences by dumping each case's bed under both sources (`max|dz|`).
 - Tests in `tests/test_bdf2_step_ratio.py`: the FV bed after a step 20 times the last stays >= base level (with
   the engine's old weights: min z = -3.663 m, test fails); the weights the step is solved with at ratios 2.4 and
   2.5 (fails at 2.5 without the limit). 7 passed with the fix, 2 failed without.
+
+### (2) DiffusionSolver's Newton fallback on `engine.euler_where_below` (commit 3)
+
+- `hash_runs.py` against commit 1: only "diff floor Newton" changes (still 7 solves, 4 Euler nodes). Beds against
+  abaf83c: "diff floor Newton" max|dz| = 3.269e-11 m (as measured before); "diff floor auto", "diff floor Picard",
+  "diff capped Newton" 0.000e+00 m.
+- The history passed to the engine is `(z_hist, Vhist)` stacked as one (2, n) array: `np.where` on the node mask
+  broadcasts over both rows, the same values as DiffusionSolver's `history(euler)`.
+- No new test: the change is 3e-11 m, below `tol`, and the bound it keeps is tested in
+  `test_bdf2_floor_bound.py` (passes). Floor and Newton files: 79 passed.
