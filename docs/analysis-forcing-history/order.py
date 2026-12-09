@@ -20,6 +20,8 @@ also the largest |z_coupler - z_base_level=f| (the existing evolve(base_level=f)
 path) at each dt.
 
 Run with PYTHONPATH pointing at the code under test (src before or after).
+An argument "diffusion" runs the DiffusionSolver (tol 1e-10, Picard) in place of
+the FiniteVolumeSolver (no base_level=f there).
 """
 import sys
 import warnings
@@ -27,7 +29,7 @@ import warnings
 import numpy as np
 
 from fluvtree.processes import build_network
-from fluvtree.solvers import FiniteVolumeSolver
+from fluvtree.solvers import DiffusionSolver, FiniteVolumeSolver
 from fluvtree.closures.sand import SandClosure
 
 YR = 3.15e7
@@ -57,9 +59,12 @@ def reach():
                          Q_s_0=0.014431227959882931)
 
 
+DIFFUSION = sys.argv[1:] == ["diffusion"]
+
+
 def run(case, nt, path="coupler"):
     rn = reach()
-    s = FiniteVolumeSolver(rn, SAND)
+    s = (DiffusionSolver if DIFFUSION else FiniteVolumeSolver)(rn, SAND)
     dt = T / nt
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -71,29 +76,39 @@ def run(case, nt, path="coupler"):
                 rn.set_source(src(t1))
             if case in ("base level", "all") and path == "coupler":
                 rn.set_z_bl(zbl(t1))
-            s.evolve(nt=1, dt=dt, tol=1e-10, step_control=False,
-                     base_level=zbl if path == "function" else None)
+            if DIFFUSION:
+                s.evolve(nt=1, dt=dt, tol=1e-10)
+            else:
+                s.evolve(nt=1, dt=dt, tol=1e-10, step_control=False,
+                         base_level=zbl if path == "function" else None)
     return np.asarray(rn.get_segment_field(0, "z"), float)
 
 
 NREF = 2560
 STEPS = (10, 20, 40, 80)
-for case in ("base level", "discharge", "source", "all"):
-    ref = run(case, NREF)
-    ref2 = run(case, NREF // 2)
-    print("%s: largest change of z over T %.3f m; |z_ref(T/%d) - z_ref(T/%d)| %.2e m"
-          % (case, np.max(np.abs(ref - z0)), NREF // 2, NREF,
-             np.max(np.abs(ref2 - ref))))
-    prev = None
-    for nt in STEPS:
-        z = run(case, nt)
-        e = np.max(np.abs(z - ref))
-        line = "  dt = T/%-3d  error %.4e m" % (nt, e)
-        if prev is not None:
-            line += "  ratio %.2f  order %.2f" % (prev / e, np.log2(prev / e))
-        if case == "base level":
-            zf = run(case, nt, path="function")
-            line += "  |coupler - base_level=f| %.1e m" % np.max(np.abs(z - zf))
-        print(line)
-        prev = e
-    sys.stdout.flush()
+
+
+def main():
+    for case in ("base level", "discharge", "source", "all"):
+        ref = run(case, NREF)
+        ref2 = run(case, NREF // 2)
+        print("%s: largest change of z over T %.3f m; |z_ref(T/%d) - z_ref(T/%d)| %.2e m"
+              % (case, np.max(np.abs(ref - z0)), NREF // 2, NREF,
+                 np.max(np.abs(ref2 - ref))))
+        prev = None
+        for nt in STEPS:
+            z = run(case, nt)
+            e = np.max(np.abs(z - ref))
+            line = "  dt = T/%-3d  error %.4e m" % (nt, e)
+            if prev is not None:
+                line += "  ratio %.2f  order %.2f" % (prev / e, np.log2(prev / e))
+            if case == "base level" and not DIFFUSION:
+                zf = run(case, nt, path="function")
+                line += "  |coupler - base_level=f| %.1e m" % np.max(np.abs(z - zf))
+            print(line)
+            prev = e
+        sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

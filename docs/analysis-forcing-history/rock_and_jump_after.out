@@ -1,0 +1,9 @@
+(a) rock: largest change of z over T 31.746 m; |z_ref(T/800) - z_ref(T/1600)| 1.75e-04 m
+  dt = T/25   error 2.3326e-01 m  uplift held: |coupler - base_level=f| 0.0e+00 m
+  dt = T/50   error 5.9398e-02 m  ratio 3.93  order 1.97  uplift held: |coupler - base_level=f| 0.0e+00 m
+  dt = T/100  error 1.4879e-02 m  ratio 3.99  order 2.00  uplift held: |coupler - base_level=f| 0.0e+00 m
+(b) jump: largest change of z over T 0.418 m; |z_ref(T/1280) - z_ref(T/2560)| 1.15e-04 m
+  dt = T/10   error 3.5498e-02 m
+  dt = T/20   error 1.5990e-02 m  ratio 2.22  order 1.15
+  dt = T/40   error 7.5687e-03 m  ratio 2.11  order 1.08
+  dt = T/80   error 3.6464e-03 m  ratio 2.08  order 1.05
