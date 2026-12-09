@@ -34,7 +34,7 @@ rn.set_segment_field(rn.segment_ids[2], "z", zt.copy())
 set_rock(rn, [zi - rng.uniform(0.0, 3 * H, zi.size) for zi in z])
 s = FiniteVolumeSolver(rn, SAND, floor_scale=H, rock_K=1e-8, rock_m=0.5)
 s._take_reach()
-s._rock_K = s._per_node(s.rock_K)
+s._read_rock_law()
 n = s._n
 U = np.full(n, 1e-3 / YR)
 src = lambda y: np.concatenate([np.zeros(n), U])

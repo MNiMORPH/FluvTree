@@ -87,7 +87,12 @@ class FiniteVolumeSolver(LongProfileSolver):
     rock_K, rock_m : optional
         With rock: its erodibility ``K`` (scalar, or one value or node array per
         segment) and discharge exponent ``m`` in ``K Q**m S``. ``rock_K = 0``
-        (the default) is a fixed floor.
+        (the default) is a fixed floor. ``rock_K`` is read at every
+        :meth:`evolve`, so it may be reset between steps (as ``StreamPower.K``).
+    rock_discharge : str, optional
+        With rock: the segment field that the rock law takes as its ``Q``:
+        ``"Q"`` (default), the discharge that the alluvium sees, or another,
+        such as drainage area ``"A"`` for a law fitted as ``K A**m S``.
 
     After each :meth:`evolve` the segment fields ``b`` (channel width) and
     ``wall_bound`` are written to the network, each node carrying the value on its
@@ -96,12 +101,14 @@ class FiniteVolumeSolver(LongProfileSolver):
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
                  geometry=None, valley_confined=True, hydraulics=None,
-                 floor_scale=None, rock_K=0.0, rock_m=0.5):
+                 floor_scale=None, rock_K=0.0, rock_m=0.5, rock_discharge="Q"):
         super().__init__(network, closure, intermittency, sinuosity, geometry)
         self.valley_confined = bool(valley_confined)
         self.floor_scale = None if floor_scale is None else float(floor_scale)
         self.rock_K, self.rock_m = rock_K, float(rock_m)
+        self.rock_discharge = rock_discharge
         self._rock_K = None           # per node during a step with rock, else None
+        self._rock_Q = None           # the rock law's discharge, per node
         self._rock_written = None
         self._build_faces()
         self.hydraulics = hydraulics
@@ -432,7 +439,7 @@ class FiniteVolumeSolver(LongProfileSolver):
             # the state is the bed followed by the rock, and the source the
             # alluvium's followed by the rock's uplift
             n = self._n
-            self._rock_K = self._per_node(self.rock_K)
+            self._read_rock_law()
             U = self._per_node(0.0 if uplift is None else uplift)
             if self._rock_written is None or not np.array_equal(
                     rock, self._rock_written):           # rock changed elsewhere
@@ -620,6 +627,13 @@ class FiniteVolumeSolver(LongProfileSolver):
             raise NotImplementedError("rock under the alluvium with hydraulics")
         return z_r
 
+    def _read_rock_law(self):
+        """Erodibility and the rock law's discharge per node, as they stand."""
+        self._rock_K = self._per_node(self.rock_K)
+        self._rock_Q = (np.concatenate(self.Q) if self.rock_discharge == "Q" else
+                        self._flat_rate([self.network.get_segment_field(
+                            s, self.rock_discharge) for s in self._segs]))
+
     def _cover(self, h):
         """Cover of alluvium ``h`` [m], the fraction of its flux that a face
         passes: ``g(h) = 1 - exp(-h/H)``, and ``dg/dh``. Not clipped at
@@ -647,7 +661,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         Sp, dSp = _positive_part(S_face[f], self.rock_slope_band
                                  * self.floor_scale / dxs)
         exposure = np.exp(-(z - z_r) / self.floor_scale)
-        c = self._rock_K * np.concatenate(self.Q) ** self.rock_m * exposure
+        c = self._rock_K * self._rock_Q ** self.rock_m * exposure
         E = c * Sp
         return E, c * (dSp / dxs - Sp / self.floor_scale), -c * dSp / dxs, \
             E / self.floor_scale

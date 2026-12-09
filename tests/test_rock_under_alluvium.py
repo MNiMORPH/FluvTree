@@ -184,7 +184,7 @@ def test_jacobian_blocks_match_finite_differences():
                    for s, n in zip(rn.segment_ids, (6, 6, 8))])
     s = _rock_solver(rn, K=1e-8)
     s._take_reach()
-    s._rock_K = s._per_node(s.rock_K)
+    s._read_rock_law()
     n = s._n
     src = lambda y: np.concatenate([np.zeros(n), np.full(n, U)])
     y = np.concatenate([_field(rn, "z"), _field(rn, "z_floor")])
