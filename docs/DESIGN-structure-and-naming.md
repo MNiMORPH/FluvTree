@@ -43,6 +43,8 @@ src/fluvtree/
   plot.py              matplotlib views — the ONLY matplotlib importer; consumes analysis
   solvers/
     base.py            LongProfileSolver – what the long-profile solvers share
+    engine.py          the shared implicit numerics: BDF2 weights, damped Newton,
+                       the Euler fallback at a bound, step control
     diffusion.py       DiffusionSolver   — power-law nonlinear diffusion (volume-first)
     finite_volume.py   FiniteVolumeSolver – the Exner balance in flux form, any closure
     advection.py       AdvectionSolver   — power-law nonlinear advection (n=1 rung built)

@@ -6,7 +6,9 @@ sediment balance. However it discretizes that balance, it reads the same things 
 the network -- per-segment arrays ``x, z, Q, B``, the topology, the head and outlet
 boundaries -- conserves stored sediment volume through the same valley-storage
 geometry (``fluvtree.valley``), and steps in time with the same second-order BDF2
-history. This base class holds that common part and no discretization:
+history (its weights, and the numerics that know no physics, are in
+:mod:`fluvtree.solvers.engine`). This base class holds that common part and no
+discretization:
 
 - :class:`~fluvtree.solvers.diffusion.DiffusionSolver` -- finite differences on the
   Exner equation with the power law ``Q_s = k_Qs I Q S**p`` substituted and expanded

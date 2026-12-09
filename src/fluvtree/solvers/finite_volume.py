@@ -36,7 +36,10 @@ No sediment moves up an adverse bed slope: normal flow has no solution there, so
 such a face carries nothing and a pool behind a sill traps sediment and fills.
 
 Time integration is second-order BDF2 on the stored volume (self-started with one
-first-order step), as in ``DiffusionSolver``. See docs/DESIGN-general-width.md.
+first-order step), as in ``DiffusionSolver``. See docs/DESIGN-general-width.md. The
+Newton iteration, the BDF2 weights, the Euler fallback at the rock and the step
+control are the shared engine's (:mod:`fluvtree.solvers.engine`); this module
+supplies the residual, the Jacobian, the fields and the boundaries.
 
 **Rock under the alluvium.** Where the network carries the segment field
 ``z_floor``, every node has a second unknown, the rock surface ``z_r`` under the
