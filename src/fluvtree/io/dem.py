@@ -196,7 +196,7 @@ def outlet_on_path(receivers, spec, head, mouth):
 
 
 def network_from_dem(dem, outlet, area_threshold, spec=None, dx=None,
-                     fill="richdem", directions=None, z="filled",
+                     fill="richdem", directions=None, z=None,
                      routing=None, **kwargs):
     """
     A :class:`~fluvtree.network.RiverNetwork` of the channels of a DEM that
@@ -211,8 +211,8 @@ def network_from_dem(dem, outlet, area_threshold, spec=None, dx=None,
     (:func:`fluvtree.io.routing.route`; fill default richdem Priority-Flood +
     epsilon; ``directions``, ``"richdem"`` or ``"slope"``, has no default: AW's
     choice). ``routing``: ``(zf, receivers, area)`` from another tool, in
-    place of routing here (then ``directions`` is not used). ``z``: the bed elevation FluvTree
-    gets, ``"filled"`` (the routed surface: every node drains downhill) or
+    place of routing here (then ``directions`` is not used). ``z`` (no
+    default: AW's choice): the bed elevation FluvTree gets, ``"filled"`` (the routed surface: every node drains downhill) or
     ``"dem"`` (the DEM as given: pits and road fills stay); both are kept as
     the fields ``z_filled`` and ``z_dem``.
 
