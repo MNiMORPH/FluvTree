@@ -1,0 +1,7 @@
+supply 8.8258e-02 m3/s, sediment source 1.6508e-04 m3/s, outflow at the end 8.8440e-02 m3/s
+Newton iterations per step: max 6, mean 3.43; non-convergence warnings: 0
+largest |a A1 - b A0 + c A-1 - dt (in - out + src)| / (dt in) = 6.368e-16
+alluvium stored: start 7.8000e+06 m3, end 1.0480e+07 m3
+h at the end [m], head to outlet:
+  3.478 3.477 3.476 3.475 3.475 3.474 3.473 3.472 3.471 3.469 0.873 0.807 0.736 0.660 0.581 0.501 0.427 0.364 0.320 0.298
+min h 2.978e-01 m; rock incised at most 2.5277 m net of uplift (uplift alone 2.8571 m)

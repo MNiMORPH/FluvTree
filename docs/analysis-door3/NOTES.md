@@ -90,3 +90,30 @@ Output (`thick_cover.out`):
 Reading: with the cover 1 and the exposure 0 in floating point (h0 = 2000 H), the coupled solve reproduces the
 one-field solver to 4e-15 m. At 20 H and 10 H the bed degrades by up to 4.7 m towards the rock, so those runs are
 not thick everywhere by the end, and they part from the one-field run as the cover there departs from 1.
+
+### (c) A mixed reach: alluvial upstream, bare rock downstream
+
+`mixed_reach.py`: one reach of 20 nodes, dx = 1 km, Q = 300 m^3/s, B = 400 m, initial slope 1e-3; h = 3 m (6 H) on
+the upper half and 0 on the lower half; the head fed at the capacity of S0 = 1e-3; a sediment source of 1 mm/yr of
+bed everywhere; K = 1e-9, m = 0.5, uplift 0.5 mm/yr, H = 0.5 m. 60 steps of 3e9 s, BDF2 at constant dt (the first
+step backward Euler), tol 1e-10 m.
+
+    cd docs/analysis-door3 && PYTHONPATH=../../src /home/awickert/anaconda3/bin/python mixed_reach.py
+
+Output (`mixed_reach.out`):
+
+    supply 8.8258e-02 m3/s, sediment source 1.6508e-04 m3/s, outflow at the end 8.8440e-02 m3/s
+    Newton iterations per step: max 6, mean 3.43; non-convergence warnings: 0
+    largest |a A1 - b A0 + c A-1 - dt (in - out + src)| / (dt in) = 6.368e-16
+    alluvium stored: start 7.8000e+06 m3, end 1.0480e+07 m3
+    h at the end [m], head to outlet:
+      3.478 3.477 3.476 3.475 3.475 3.474 3.473 3.472 3.471 3.469 0.873 0.807 0.736 0.660 0.581 0.501 0.427 0.364 0.320 0.298
+    min h 2.978e-01 m; rock incised at most 2.5277 m net of uplift (uplift alone 2.8571 m)
+
+Reading: Newton converges on every step, in at most 6 iterations. The alluvium spreads over the bare rock to the
+outlet (h 0.30 to 0.87 m there at the end), which is the transition the cover ramp exists to pass smoothly. The
+stored alluvium A changes, step by step, by what the step's own BDF2 identity says it should, to 6e-16 of the supply;
+"rock incised" is the rock's lowering below where uplift alone would put it (largest 2.53 m). This check is close to
+an identity in the flux form, since the face fluxes cancel between cells: it confirms that the cover enters each
+face once, that eroded rock adds nothing to the alluvium, and that the rock row moves the surface without changing
+A, rather than testing transport.
