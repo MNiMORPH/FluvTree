@@ -55,14 +55,8 @@ from scipy.sparse.linalg import spsolve
 
 from fluvtree.closures.base import TransportClosure
 from fluvtree.solvers.base import LongProfileSolver
+from fluvtree.solvers.engine import MAX_BDF2_STEP_RATIO
 from fluvtree.valley import RectangularValley
-
-#: Largest step ratio dt_n / dt_(n-1) taken by BDF2: variable-step BDF2 is zero-stable
-#: for ratios up to 1 + sqrt(2) (Soderlind, Fekete and Farago, 2018, arXiv:1804.04553,
-#: Sect. 4: the extraneous root r**2 / (1 + 2 r) stays <= 1; they give it as the
-#: classical bound of Hairer, Norsett and Wanner, 1993, pp. 405-406). A longer step
-#: is taken as backward Euler, which restarts BDF2.
-MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
 
 
 class NonFiniteBedError(FloatingPointError):

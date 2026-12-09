@@ -9,6 +9,10 @@ Solvers: the numerical engines, named by their mathematical form.
   named for its method: what sets it apart from ``diffusion`` is not the equation
   but that the flux law is kept explicit instead of substituted and expanded.
 - ``base`` -- ``LongProfileSolver``, what the long-profile solvers share.
+- ``engine`` -- the implicit numerics they share, which know no physics: the BDF2
+  weights and step-ratio limit, the damped Newton iteration, the per-row
+  backward-Euler fallback that keeps a bound under BDF2, and step control
+  (docs/PLAN-shared-engine.md).
 - ``advection`` -- power-law nonlinear advection (stream-power incision); the
   outlet->upstream sweep. ``AdvectionSolver`` wraps it; the ``n = 1`` linear rung
   is implemented.

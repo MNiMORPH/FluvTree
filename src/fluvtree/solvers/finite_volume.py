@@ -36,7 +36,10 @@ No sediment moves up an adverse bed slope: normal flow has no solution there, so
 such a face carries nothing and a pool behind a sill traps sediment and fills.
 
 Time integration is second-order BDF2 on the stored volume (self-started with one
-first-order step), as in ``DiffusionSolver``. See docs/DESIGN-general-width.md.
+first-order step), as in ``DiffusionSolver``. See docs/DESIGN-general-width.md. The
+Newton iteration, the BDF2 weights, the Euler fallback at the rock and the step
+control are the shared engine's (:mod:`fluvtree.solvers.engine`); this module
+supplies the residual, the Jacobian, the fields and the boundaries.
 
 **Rock under the alluvium.** Where the network carries the segment field
 ``z_floor``, every node has a second unknown, the rock surface ``z_r`` under the
@@ -55,6 +58,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 from fluvtree.solvers.base import LongProfileSolver
+from fluvtree.solvers.engine import euler_where_below, march, newton
 
 #: optional segment field: a channel width imposed from outside, whatever the
 #: cause [m] (nan = none)
@@ -476,7 +480,8 @@ class FiniteVolumeSolver(LongProfileSolver):
                 Vhist = Vhist - c * self._conserved(np.concatenate(
                     self._zold2 if rock is None else self._zold2 + [self._rock_old2]))
             if hyd is None:
-                z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol, max_iter)
+                def solve(a, Vhist):
+                    return self._newton(z, a, Vhist, sub, src, tol, max_iter)
                 if rock is not None and c:
                     # BDF2 is not bound-preserving: a node stripped of its
                     # alluvium still loses the extrapolated history term. As at
@@ -484,54 +489,46 @@ class FiniteVolumeSolver(LongProfileSolver):
                     # BDF2 leaves with h < 0 is stepped as backward Euler (inflow
                     # >= 0, and the cover sends nothing out at h <= 0, so h >= 0
                     # at convergence), and the step is solved again from its
-                    # start. The set only grows within a step.
-                    n, V0 = self._n, self._conserved(z)
-                    euler = np.zeros(2 * n, bool)
-                    while True:
-                        under = np.concatenate([z1[:n] < z1[n:], np.zeros(n, bool)])
-                        if not (under & ~euler).any():
-                            break
-                        euler |= under
-                        a, Vhist = np.where(euler, 1.0, a), np.where(euler, V0, Vhist)
-                        z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol,
-                                                         max_iter)
+                    # start.
+                    n = self._n
+                    (z1, ok, imbalance), _ = euler_where_below(
+                        solve, a, Vhist, self._conserved(z), lambda y: np.concatenate(
+                            [y[:n] < y[n:], np.zeros(n, bool)]))
+                else:
+                    z1, ok, imbalance = solve(a, Vhist)
                 return z1, None, None, ok, imbalance
             return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
 
         t = self.network.graph.graph.get("t", 0.0)
+
+        def take(sub):
+            if base_level is not None:                   # at the step's end
+                self.z_bl = float(base_level(t + sub))
+            out = attempt(z, h, sub)
+            return out, out[3]
+
+        def accept(out, converged, sub):
+            nonlocal z, h, eq, t
+            if not converged:
+                warnings.warn(
+                    "Newton did not converge to tol=%g m in %d iterations "
+                    "(sediment imbalance equivalent to %g m); result may be "
+                    "under-converged." % (tol, max_iter, out[4]), RuntimeWarning)
+            self._zold2, self._dt_prev = self._split(z), sub
+            if rock is not None:
+                self._rock_old2 = z[self._n:]
+            z, h, eq = out[:3]
+            t += sub
+
+        def shorten(sub):
+            return self._step_for_transition(z, h, sub, src)
+
         for _ in range(int(nt)):
-            left, self.last_substeps = dt, 0
             sub = dt if not step_control else min(dt, getattr(self, "_sub_next", dt))
-            while left > 0:
-                sub = min(sub, left)
-                if left - sub < 1e-9 * dt:               # do not leave a sliver
-                    sub = left
-                if step_control and hyd is not None:
-                    sub = self._step_for_transition(z, h, sub, src)
-                halvings = 0
-                while True:
-                    if base_level is not None:           # at the step's end
-                        self.z_bl = float(base_level(t + sub))
-                    z1, h1, eq1, converged, imbalance = attempt(z, h, sub)
-                    if converged or not step_control \
-                            or halvings >= self.max_step_halvings:
-                        break
-                    sub, halvings = 0.5 * sub, halvings + 1
-                if not converged:
-                    warnings.warn(
-                        "Newton did not converge to tol=%g m in %d iterations "
-                        "(sediment imbalance equivalent to %g m); result may be "
-                        "under-converged." % (tol, max_iter, imbalance),
-                        RuntimeWarning)
-                self._zold2, self._dt_prev = self._split(z), sub
-                if rock is not None:
-                    self._rock_old2 = z[self._n:]
-                z, h, eq = z1, h1, eq1
-                t += sub
-                left -= sub
-                self.last_substeps += 1
-                sub = sub * self.max_step_growth
-                self._sub_next = sub
+            self._sub_next, self.last_substeps = march(
+                dt, sub, take, accept, step_control, self.max_step_halvings,
+                self.max_step_growth,
+                shorten if step_control and hyd is not None else None)
         self._push_z(self._split(z))
         if base_level is not None:
             # a boundary condition, not a change of the problem: the next call
@@ -587,30 +584,18 @@ class FiniteVolumeSolver(LongProfileSolver):
         return sub * self.transition_cells_per_step / crossed
 
     def _newton(self, z, a, Vhist, dt, src, tol, max_iter):
-        """Solve one step. Returns ``(z, converged, imbalance)``, the imbalance as
-        the largest equivalent bed-elevation change [m]."""
-        R = self._residual(z, a, Vhist, dt, src)
-        self.last_iterations = 0
-        for k in range(int(max_iter)):
+        """Solve one step by the engine's Newton iteration
+        (:func:`~fluvtree.solvers.engine.newton`). Returns ``(z, converged,
+        imbalance)``, the imbalance as the largest equivalent bed-elevation change
+        [m]."""
+        def linearize(z):
             J, Jstore = self._jacobian(z, a, dt)
-            scale = dt / (a * Jstore)                   # imbalance -> elevation [m]
-            norm = np.max(np.abs(R * scale))
-            if norm < tol:
-                return z, True, norm
-            step = spsolve(J, -R)
-            damp, improved = 1.0, False
-            for _ in range(30):                         # shorten until it improves
-                z_try = z + damp * step
-                R_try = self._residual(z_try, a, Vhist, dt, src)
-                if np.max(np.abs(R_try * scale)) < norm:
-                    improved = True
-                    break
-                damp *= 0.5
-            if not improved:                            # at the rounding floor
-                break
-            z, R = z_try, R_try
-            self.last_iterations = k + 1
-        norm = np.max(np.abs(R * dt / self._storage_rows(z, a)))
+            return J, dt / (a * Jstore)                 # imbalance -> elevation [m]
+
+        z, _, norm, self.last_iterations = newton(
+            z, lambda z: self._residual(z, a, Vhist, dt, src), linearize, tol,
+            max_iter, measure=lambda z, R: np.max(np.abs(
+                R * dt / self._storage_rows(z, a))))
         return z, norm < tol, norm
 
     # ------------------------------------------------------------------ #
@@ -798,33 +783,20 @@ class FiniteVolumeSolver(LongProfileSolver):
         return res, eq, sparse.csr_matrix((vals, (rows, cols)), shape=(2 * n, 2 * n))
 
     def _newton_coupled(self, z, h, a, Vhist, dt, src, tol, max_iter):
-        """Solve one step for the bed and the depths together. Returns
-        ``(z, h, step equations, converged, imbalance)``."""
+        """Solve one step for the bed and the depths together, by the engine's
+        Newton iteration with the depths kept positive. Returns ``(z, h, step
+        equations, converged, imbalance)``."""
         n = self._n
-        res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
-        self.last_iterations = 0
-        norm = np.max(np.abs(res))
-        for k in range(int(max_iter)):
-            if norm < tol:
-                break
-            step = spsolve(sparse.csc_matrix(J), -res)
-            damp, improved = 1.0, False
-            for _ in range(30):                         # shorten until it improves
-                z_try, h_try = z + damp * step[:n], h + damp * step[n:]
-                if np.all(h_try > 0):
-                    res_try, eq_try, _ = self._coupled_system(
-                        z_try, h_try, a, Vhist, dt, src, False)
-                    if np.max(np.abs(res_try)) < norm:
-                        improved = True
-                        break
-                damp *= 0.5
-            if not improved:                            # at the rounding floor
-                break
-            z, h = z_try, h_try
-            res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
-            norm = np.max(np.abs(res))
-            self.last_iterations = k + 1
-        return z, h, eq, norm < tol, norm
+
+        def system(y, jacobian):
+            return self._coupled_system(y[:n], y[n:], a, Vhist, dt, src, jacobian)
+
+        y, _, norm, self.last_iterations = newton(
+            np.concatenate([z, h]), lambda y: system(y, False)[0],
+            lambda y: (sparse.csc_matrix(system(y, True)[2]), 1.0), tol, max_iter,
+            admissible=lambda y: np.all(y[n:] > 0))
+        z, h = y[:n], y[n:]
+        return z, h, system(y, False)[1], norm < tol, norm
 
     # ------------------------------------------------------------------ #
     # Output
