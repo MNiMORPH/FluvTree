@@ -572,7 +572,9 @@ class FiniteVolumeSolver(LongProfileSolver):
     # - alluvium: the sediment stored between rock and surface, L (V(z) - V(z_r)),
     #   changes by what crosses the faces plus the source. Each face carries the
     #   closure's flux times the cover g(h) of its upstream cell (_cover).
-    # - rock: dz_r/dt = U - E (_rock_rate), uplift less incision.
+    # - rock: dz_r/dt = U - E (_rock_rate), uplift less incision, which acts only
+    #   where the surface runs downhill (an adverse slope over ponded alluvium
+    #   does not raise rock).
     #
     # The two rows are coupled through the alluvium row, which holds the stored
     # alluvium rather than the surface: rock that is lowered or lifted moves the
@@ -606,19 +608,27 @@ class FiniteVolumeSolver(LongProfileSolver):
         e = np.exp(-h / self.floor_scale)
         return -np.expm1(-h / self.floor_scale), e / self.floor_scale
 
+    #: the band of the downhill-only rule (:meth:`_rock_rate`), as a fraction of
+    #: the slope of a step of one cover scale ``H`` over the node's face
+    rock_slope_band = 0.01
+
     def _rock_rate(self, z, z_r):
-        """Incision of the rock at every node, ``E = K Q**m S exp(-h/H)`` [m/s]
+        """Incision of the rock at every node, ``E = K Q**m S+ exp(-h/H)`` [m/s]
         (n = 1), with ``S`` the channel slope of the surface to the receiver, and
         ``E``'s derivatives by the node's surface, its receiver's surface and its
-        rock. Linear in ``S``, as StreamPower: an adverse slope raises rock."""
+        rock. Rock is cut only where the surface runs downhill: ``S+`` is the
+        positive part of ``S``, rounded over a band ``eps`` (``rock_slope_band``
+        times ``H`` over the face) by a quadratic that is C1 and exact outside
+        it, the rounding of the relief floor (``evolving_channel._band_max``)."""
         S_face, _ = self._slopes(z)
         f = self._face_below
         dxs = self._fdx[f] * self.sinuosity
-        S = S_face[f]
+        Sp, dSp = _positive_part(S_face[f], self.rock_slope_band
+                                 * self.floor_scale / dxs)
         exposure = np.exp(-(z - z_r) / self.floor_scale)
         c = self._rock_K * np.concatenate(self.Q) ** self.rock_m * exposure
-        E = c * S
-        return E, c * (1.0 / dxs - S / self.floor_scale), -c / dxs, \
+        E = c * Sp
+        return E, c * (dSp / dxs - Sp / self.floor_scale), -c * dSp / dxs, \
             E / self.floor_scale
 
     def _covered_fluxes(self, z, z_r, derivative=False):
@@ -819,6 +829,15 @@ class FiniteVolumeSolver(LongProfileSolver):
             if self.hydraulics is not None:
                 for name, values in self.hydraulics.fields(z).items():
                     self.network.set_segment_field(s, name, values[sl].copy())
+
+
+def _positive_part(S, eps):
+    """max(S, 0) rounded over a band ``eps`` by the quadratic ``(S + eps)**2 /
+    (4 eps)``: continuous in value and slope, exact where ``|S| >= eps``.
+    Returns the value and its derivative."""
+    inside = np.abs(S) < eps
+    return np.where(inside, (S + eps) ** 2 / (4.0 * eps), np.maximum(S, 0.0)), \
+        np.where(inside, (S + eps) / (2.0 * eps), (S > 0).astype(float))
 
 
 def _proposes(closure):
