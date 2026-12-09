@@ -36,9 +36,11 @@ Grid 0 -- the river network, BMI type ``"unstructured"`` (rank 2).
     node spacing apart), because with ``y = 0`` the nodes of two tributaries
     would lie on top of one another.
 
-Grid 1 -- the channel heads, BMI type ``"points"`` (only for the alluvial
-    processes, which read a sediment supply): one point per head segment, in
-    ascending head-segment order, at the head segment's first node.
+Grid 1 -- the channel heads, BMI type ``"unstructured"`` with nodes and no
+    edges (only for the alluvial processes, which read a sediment supply): one
+    node per head segment, in ascending head-segment order, at the head
+    segment's first node. (BMI also names a ``"points"`` type, but the CSDMS
+    bmi-tester does not accept it.)
 
 Variables
 ---------
@@ -580,7 +582,7 @@ class BmiFluvTree(_BmiBase):
         self._refresh()
 
     # ------------------------------------------------------------------ #
-    # Grid functions: grid 0 unstructured, grid 1 points
+    # Grid functions: grid 0 the network, grid 1 the channel heads
     # ------------------------------------------------------------------ #
 
     def _check_grid(self, grid):
@@ -589,7 +591,7 @@ class BmiFluvTree(_BmiBase):
 
     def get_grid_type(self, grid):
         self._check_grid(grid)
-        return "unstructured" if grid == 0 else "points"
+        return "unstructured"
 
     def get_grid_rank(self, grid):
         self._check_grid(grid)
