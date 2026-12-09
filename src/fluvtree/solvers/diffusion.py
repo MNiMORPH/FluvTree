@@ -950,6 +950,8 @@ class DiffusionSolver(LongProfileSolver):
             if self._zold2 is not None and dt / self._dt_prev > MAX_BDF2_STEP_RATIO:
                 # variable-step BDF2 is zero-stable only for step ratios up to
                 # 1 + sqrt(2); a longer jump restarts it with a backward-Euler step
+                # (the engine's weights are Euler's there; the history is dropped
+                # too, as this step's history and fallback read it)
                 self._zold2, self._dt_prev = None, None
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             zn_flat = np.concatenate(zold)

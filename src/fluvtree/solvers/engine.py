@@ -23,8 +23,9 @@ MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
 def bdf2_weights(dt, dt_prev):
     """``(a, b, c)`` of ``a y^{n+1} - b y^n + c y^{n-1}`` for a step ``dt``:
     variable-step BDF2 after a step ``dt_prev``, or, where there is none
-    (``None``), the self-starting first-order step ``(1, 1, 0)``."""
-    if dt_prev is None:
+    (``None``) or ``dt`` is more than ``MAX_BDF2_STEP_RATIO`` times it, the
+    first-order step ``(1, 1, 0)``, which restarts BDF2."""
+    if dt_prev is None or dt / dt_prev > MAX_BDF2_STEP_RATIO:
         return 1.0, 1.0, 0.0
     w = dt / dt_prev
     return (1.0 + 2.0 * w) / (1.0 + w), 1.0 + w, w * w / (1.0 + w)
