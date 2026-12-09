@@ -37,6 +37,12 @@ such a face carries nothing and a pool behind a sill traps sediment and fills.
 
 Time integration is second-order BDF2 on the stored volume (self-started with one
 first-order step), as in ``DiffusionSolver``. See docs/DESIGN-general-width.md.
+
+**Rock under the alluvium.** Where the network carries the segment field
+``z_floor``, every node has a second unknown, the rock surface ``z_r`` under the
+alluvium of thickness ``h = z - z_r``, and a second row, its incision. Both are
+solved in the same Newton iteration and step (door 3 of
+docs/DESIGN-coupled-implicit-engine.md); see "Rock under the alluvium" below.
 """
 
 import warnings
@@ -50,6 +56,9 @@ from fluvtree.solvers.base import LongProfileSolver
 #: optional segment field: a channel width imposed from outside, whatever the
 #: cause [m] (nan = none)
 IMPOSED_WIDTH_FIELD = "b_engineered"
+
+#: optional segment field: the rock surface under the alluvium [m]
+ROCK_FIELD = "z_floor"
 
 
 class FiniteVolumeSolver(LongProfileSolver):
@@ -72,16 +81,28 @@ class FiniteVolumeSolver(LongProfileSolver):
         water-surface profile is recomputed on every iterate of the bed, and the
         closure is given the friction slope. The segment fields ``h`` (flow depth)
         and ``water_surface`` are then written to the network as well.
+    floor_scale : float, optional
+        With rock (segment field ``z_floor``): the thickness of alluvium ``H`` [m]
+        in the cover ``g(h) = 1 - exp(-h/H)`` and the exposure ``exp(-h/H)``.
+    rock_K, rock_m : optional
+        With rock: its erodibility ``K`` (scalar, or one value or node array per
+        segment) and discharge exponent ``m`` in ``K Q**m S``. ``rock_K = 0``
+        (the default) is a fixed floor.
 
     After each :meth:`evolve` the segment fields ``b`` (channel width) and
     ``wall_bound`` are written to the network, each node carrying the value on its
-    downstream face.
+    downstream face, and ``z_floor`` where there is rock.
     """
 
     def __init__(self, network, closure, intermittency=1.0, sinuosity=1.0,
-                 geometry=None, valley_confined=True, hydraulics=None):
+                 geometry=None, valley_confined=True, hydraulics=None,
+                 floor_scale=None, rock_K=0.0, rock_m=0.5):
         super().__init__(network, closure, intermittency, sinuosity, geometry)
         self.valley_confined = bool(valley_confined)
+        self.floor_scale = None if floor_scale is None else float(floor_scale)
+        self.rock_K, self.rock_m = rock_K, float(rock_m)
+        self._rock_K = None           # per node during a step with rock, else None
+        self._rock_written = None
         self._build_faces()
         self.hydraulics = hydraulics
         if hydraulics is not None:
@@ -293,13 +314,37 @@ class FiniteVolumeSolver(LongProfileSolver):
         """Sediment volume stored in every cell [m^3]."""
         return self._Lcell * self.geometry.storage_volume(z)
 
+    def _conserved(self, z):
+        """What the step conserves in every cell: the stored sediment volume
+        [m^3]; with rock (``z`` is then the bed followed by the rock), the
+        alluvium stored between them, followed by the rock elevation [m]."""
+        if self._rock_K is None:
+            return self._stored_volume(z)
+        z, z_r = z[:self._n], z[self._n:]
+        return np.concatenate([self._stored_volume(z) - self._stored_volume(z_r),
+                               z_r])
+
+    def _storage_rows(self, z, a):
+        """``a`` times the change of :meth:`_conserved` with the bed (per meter),
+        row by row: what turns a row's imbalance into a bed-elevation change."""
+        if self._rock_K is None:
+            return a * self._Lcell * self.geometry.storage_jacobian(z)
+        return a * np.concatenate([
+            self._Lcell * self.geometry.storage_jacobian(z[:self._n]),
+            np.ones(self._n)])
+
     def _residual(self, z, a, Vhist, dt, src):
         """Sediment imbalance of every cell over the step [m^3/s]: zero when the
-        change in stored volume equals what crossed the faces plus the source."""
+        change in stored volume equals what crossed the faces plus the source.
+        With rock, then the imbalance of every rock row [m/s]."""
+        if self._rock_K is not None:
+            return self._residual_rock(z, a, Vhist, dt, src)
         return ((a * self._stored_volume(z) - Vhist) / dt
                 + self._net_outflow(self._fluxes(z)) - src(z))
 
     def _jacobian(self, z, a, dt):
+        if self._rock_K is not None:
+            return self._jacobian_rock(z, a, dt)
         Jstore = self._Lcell * self.geometry.storage_jacobian(z)
         _, dFdS = self._fluxes(z, derivative=True)
         g = dFdS / (self._fdx * self.sinuosity)          # dF/dz_u = -dF/dz_d
@@ -327,7 +372,7 @@ class FiniteVolumeSolver(LongProfileSolver):
     max_step_halvings = 12
 
     def evolve(self, nt, dt, tol=1e-6, max_iter=50, source_rate=None,
-               dynamic_source=None, step_control=True):
+               dynamic_source=None, step_control=True, uplift=None):
         """
         Advance ``nt`` steps of ``dt`` [s], writing ``z``, ``b`` and ``wall_bound``
         back to the network.
@@ -357,6 +402,9 @@ class FiniteVolumeSolver(LongProfileSolver):
         :meth:`fluvtree.solvers.diffusion.DiffusionSolver.evolve`: a static
         per-segment rate [m/s] (scalar or list), and a callable ``dynamic_source(Z)``
         re-evaluated on every iterate.
+
+        ``uplift`` (with rock only) is the rate at which the rock rises [m/s],
+        scalar or one value or array per segment; the alluvium on it rises with it.
         """
         self._take_reach()
         self._name_unused_sources()
@@ -372,6 +420,26 @@ class FiniteVolumeSolver(LongProfileSolver):
 
         z = np.concatenate(self._pull_z())
         self._restart_where_changed(self._split(z), static)
+        rock = self._read_rock()
+        if rock is None:
+            if uplift is not None:
+                raise ValueError("uplift needs rock under the alluvium (z_floor)")
+            self._rock_K = None
+        else:
+            # the state is the bed followed by the rock, and the source the
+            # alluvium's followed by the rock's uplift
+            n = self._n
+            self._rock_K = self._per_node(self.rock_K)
+            U = self._per_node(0.0 if uplift is None else uplift)
+            if self._rock_written is None or not np.array_equal(
+                    rock, self._rock_written):           # rock changed elsewhere
+                self._zold2, self._dt_prev = None, None
+            alluvium_src = src
+
+            def src(y):
+                return np.concatenate([alluvium_src(y[:n]), U])
+
+            z = np.concatenate([z, rock])
         hyd, h, eq = self.hydraulics, None, None
         if hyd is not None:                     # the water surface over the start bed
             h, eq = hyd.solve(z, self._valley_width(z))
@@ -379,9 +447,10 @@ class FiniteVolumeSolver(LongProfileSolver):
         def attempt(z, h, sub):
             """One step of length ``sub`` from ``(z, h)``."""
             a, b, c = self._bdf2_weights(sub)
-            Vhist = b * self._stored_volume(z)
+            Vhist = b * self._conserved(z)
             if c:
-                Vhist = Vhist - c * self._stored_volume(np.concatenate(self._zold2))
+                Vhist = Vhist - c * self._conserved(np.concatenate(
+                    self._zold2 if rock is None else self._zold2 + [self._rock_old2]))
             if hyd is None:
                 z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol, max_iter)
                 return z1, None, None, ok, imbalance
@@ -410,16 +479,29 @@ class FiniteVolumeSolver(LongProfileSolver):
                         "under-converged." % (tol, max_iter, imbalance),
                         RuntimeWarning)
                 self._zold2, self._dt_prev = self._split(z), sub
+                if rock is not None:
+                    self._rock_old2 = z[self._n:]
                 z, h, eq = z1, h1, eq1
                 left -= sub
                 self.last_substeps += 1
                 sub = sub * self.max_step_growth
                 self._sub_next = sub
         self._push_z(self._split(z))
+        if rock is not None:
+            self._rock_written = z[self._n:].copy()
+            for s, z_r in zip(self._segs, self._split(self._rock_written)):
+                self.network.set_segment_field(s, ROCK_FIELD, z_r.copy())
+            z = z[:self._n]
         if hyd is not None:
             hyd.store(h, eq)
         self._write_width_fields(z)
         self._advance_clock(int(nt) * dt)
+
+    def _per_node(self, value):
+        """One array over every node from a scalar, or one value or array per
+        segment."""
+        return (np.zeros(self._n) + float(value) if np.isscalar(value)
+                else self._flat_rate(value))
 
     def _step_for_transition(self, z, h, sub, src):
         """Shorten a step of length ``sub`` so that the place where the channel
@@ -476,9 +558,120 @@ class FiniteVolumeSolver(LongProfileSolver):
                 break
             z, R = z_try, R_try
             self.last_iterations = k + 1
-        norm = np.max(np.abs(R * dt / (a * self._Lcell
-                                       * self.geometry.storage_jacobian(z))))
+        norm = np.max(np.abs(R * dt / self._storage_rows(z, a)))
         return z, norm < tol, norm
+
+    # ------------------------------------------------------------------ #
+    # Rock under the alluvium (segment field ``z_floor``)
+    # ------------------------------------------------------------------ #
+    #
+    # With rock, the unknowns are the bed (surface) z of every node followed by
+    # its rock z_r, with alluvium h = z - z_r between them, and each node has two
+    # rows:
+    #
+    # - alluvium: the sediment stored between rock and surface, L (V(z) - V(z_r)),
+    #   changes by what crosses the faces plus the source. Each face carries the
+    #   closure's flux times the cover g(h) of its upstream cell (_cover).
+    # - rock: dz_r/dt = U - E (_rock_rate), uplift less incision.
+    #
+    # The two rows are coupled through the alluvium row, which holds the stored
+    # alluvium rather than the surface: rock that is lowered or lifted moves the
+    # surface with it by the same amount, and h changes only by what the faces and
+    # the source bring. Eroded rock leaves as fines: E enters the rock row and
+    # never the alluvium row. Bare rock (h = 0, no supply) passes nothing (g = 0)
+    # and incises at the full rate, as StreamPower; thick cover (h >> H) passes the
+    # closure's flux (g = 1) and does not incise.
+
+    def _read_rock(self):
+        """The rock surface (segment field ``z_floor``), flat in node order;
+        ``None`` where the network carries none."""
+        try:
+            z_r = np.concatenate([np.asarray(self.network.get_segment_field(
+                s, ROCK_FIELD), float) + np.zeros(L)
+                for s, L in zip(self._segs, self._lengths)])
+        except KeyError:
+            return None
+        if self.floor_scale is None:
+            raise ValueError("rock under the alluvium (z_floor) needs floor_scale")
+        if self.hydraulics is not None:
+            raise NotImplementedError("rock under the alluvium with hydraulics")
+        return z_r
+
+    def _cover(self, h):
+        """Cover of alluvium ``h`` [m], the fraction of its flux that a face
+        passes: ``g(h) = 1 - exp(-h/H)``, and ``dg/dh``. Not clipped at
+        ``h = 0``, so that the system stays smooth through bare rock; with
+        ``g(0) = 0`` and the face fluxes pointing downstream, backward Euler
+        keeps ``h >= 0``."""
+        e = np.exp(-h / self.floor_scale)
+        return -np.expm1(-h / self.floor_scale), e / self.floor_scale
+
+    def _rock_rate(self, z, z_r):
+        """Incision of the rock at every node, ``E = K Q**m S exp(-h/H)`` [m/s]
+        (n = 1), with ``S`` the channel slope of the surface to the receiver, and
+        ``E``'s derivatives by the node's surface, its receiver's surface and its
+        rock. Linear in ``S``, as StreamPower: an adverse slope raises rock."""
+        S_face, _ = self._slopes(z)
+        f = self._face_below
+        dxs = self._fdx[f] * self.sinuosity
+        S = S_face[f]
+        exposure = np.exp(-(z - z_r) / self.floor_scale)
+        c = self._rock_K * np.concatenate(self.Q) ** self.rock_m * exposure
+        E = c * S
+        return E, c * (1.0 / dxs - S / self.floor_scale), -c / dxs, \
+            E / self.floor_scale
+
+    def _covered_fluxes(self, z, z_r, derivative=False):
+        """Face fluxes times the cover of each face's upstream cell (heads: the
+        supply, uncovered); on request their derivatives by channel slope and by
+        the upstream alluvium."""
+        up = np.maximum(self._fu, 0)
+        g, dg = self._cover(z[up] - z_r[up])
+        g, dg = np.where(self._head, 1.0, g), np.where(self._head, 0.0, dg)
+        if not derivative:
+            return self._fluxes(z) * g
+        F, dFdS = self._fluxes(z, derivative=True)
+        return F * g, dFdS * g, F * dg
+
+    def _residual_rock(self, y, a, Vhist, dt, src):
+        n = self._n
+        z, z_r = y[:n], y[n:]
+        rate = np.concatenate([self._net_outflow(self._covered_fluxes(z, z_r)),
+                               self._rock_rate(z, z_r)[0]])
+        return (a * self._conserved(y) - Vhist) / dt + rate - src(y)
+
+    def _jacobian_rock(self, y, a, dt):
+        n = self._n
+        z, z_r = y[:n], y[n:]
+        Jstore = self._Lcell * self.geometry.storage_jacobian(z)
+        _, dFdS, dFdh = self._covered_fluxes(z, z_r, derivative=True)
+        g = dFdS / (self._fdx * self.sinuosity)          # dF/dz_u = -dF/dz_d
+        fu, fd = self._fu, self._fd
+        inner, out = self._inner, self._outlet
+        nodes = np.arange(n)
+        _, dE_dz, dE_dzd, dE_dzr = self._rock_rate(z, z_r)
+        recv = fd[self._face_below]
+        has = recv >= 0                                  # receiver not base level
+        # alluvium rows: storage, the slope part of each face (as the one-field
+        # Jacobian), then its cover part, by z_u and against z_r_u
+        rows = [nodes, nodes, fu[inner], fu[inner], fd[inner], fd[inner], fu[out],
+                fu[inner], fu[inner], fd[inner], fd[inner], fu[out], fu[out]]
+        cols = [nodes, n + nodes, fu[inner], fd[inner], fu[inner], fd[inner],
+                fu[out], fu[inner], n + fu[inner], fu[inner], n + fu[inner],
+                fu[out], n + fu[out]]
+        vals = [a * Jstore / dt,
+                -a * self._Lcell * self.geometry.storage_jacobian(z_r) / dt,
+                g[inner], -g[inner], -g[inner], g[inner], g[out],
+                dFdh[inner], -dFdh[inner], -dFdh[inner], dFdh[inner],
+                dFdh[out], -dFdh[out]]
+        # rock rows
+        rows += [n + nodes, n + nodes, n + nodes[has], n + nodes]
+        cols += [n + nodes, nodes, recv[has], n + nodes]
+        vals += [np.full(n, a / dt), dE_dz, dE_dzd[has], dE_dzr]
+        J = sparse.csr_matrix((np.concatenate(vals),
+                               (np.concatenate(rows), np.concatenate(cols))),
+                              shape=(2 * n, 2 * n))
+        return J, np.concatenate([Jstore, np.ones(n)])
 
     # ------------------------------------------------------------------ #
     # Bed and water surface together (with ``hydraulics``)
@@ -587,15 +780,22 @@ class FiniteVolumeSolver(LongProfileSolver):
             wall_bound = b >= Bv
         return dict(Q=self._fQ[keep], S=S[keep], B_valley=Bv[keep], b=b[keep],
                     wall_bound=(wall_bound & ok)[keep],
-                    Q_s=self._fluxes(z)[keep],          # as the solve uses it
+                    Q_s=self._network_fluxes(z)[keep],  # as the solve uses it
                     upstream_node=self._fu[keep])
 
     def boundary_fluxes(self, z=None):
         """Sediment entering through the channel heads (summed) and leaving through
         the outlet [m^3/s] at bed ``z`` (default: the network's current bed)."""
         z = np.concatenate(self._pull_z()) if z is None else np.asarray(z, float)
-        F = self._fluxes(z)
+        F = self._network_fluxes(z)
         return float(F[self._head].sum()), float(F[self._outlet].sum())
+
+    def _network_fluxes(self, z):
+        """Face fluxes at bed ``z``, covered by the alluvium over the network's
+        rock where it carries one."""
+        rock = self._read_rock()
+        return self._fluxes(z) if rock is None else \
+            self._covered_fluxes(z, rock)
 
     def stored_volume(self, z=None):
         """Total sediment volume stored above ``z = 0`` [m^3]."""
