@@ -38,7 +38,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   backward Euler). On a reach with falling base level the error against a
   fine reference falls by 4.0 per halving of the step, against 2.0 before.
 
+### Changed
+- `DiffusionSolver`'s Newton iteration (`iteration="newton"`, and the retake under
+  `"auto"`) is the shared engine's (`fluvtree.solvers.engine.newton`): it
+  converges on the residual, as the largest equivalent bed change, instead of on
+  the change of a full step, and the warning when it does not names that
+  imbalance; the floor's lower bound is a projection of each trial and the line
+  search is on the residual's 2-norm. Its fallback at the tapered floor
+  re-solves from the step's start, converged or not, as the
+  `FiniteVolumeSolver`'s does. The beds move by at most 6e-11 m on the measured
+  cases (`docs/analysis-shared-engine/NOTES-three-changes.md`).
+
 ### Fixed
+- `FiniteVolumeSolver`: a step more than 1 + sqrt(2) times the one before it
+  (with `step_control=False`, or a `dt` changed between calls) is taken as
+  backward Euler, as in the `DiffusionSolver`; variable-step BDF2 is not
+  zero-stable beyond that ratio. A step 20 times the last had left a reach 3.66
+  m below base level.
 - `FiniteVolumeSolver` with rock: BDF2 could take the alluvium below the rock
   (to -27 m on a reach stripped to a fixed floor) and could leave such steps
   unconverged. A node that a BDF2 step leaves with h < 0 now has its alluvium
