@@ -1,4 +1,4 @@
-COMPLETE
+COMPLETE (first part, feature/bmi); second part below: IN PROGRESS
 
 # BMI wrapper for FluvTree: working notes
 
@@ -80,3 +80,14 @@ installed there with pip (pulled standard-names 0.2.9, model-metadata 0.8.2, pyt
 - tests/test_bmi.py: 8 passed (fluvtree-landlab).
 - Final default tier (base python, -j 2, after the cell-length commits):
   1226 passed, 0 failed, 1 skipped or expected to fail, 246 s.
+
+# Part 2 (feature/bmi-2): several processes, checkpoint/restart, cell length, time units
+
+IN PROGRESS
+
+Branch feature/bmi-2 (worktree ~/models/FluvTree-bmi2), from feature/door3 at 30778f1. AW chose
+items 5 (several processes per configuration), 6 (checkpoint/restart with the BDF2 history),
+8 (cell length for StreamPower and the DiffusionSolver), 9 (time units); 5 and 6 critical.
+Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
+
+## Log
