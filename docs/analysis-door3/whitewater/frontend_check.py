@@ -55,8 +55,10 @@ from fluvtree.processes.alluvial import UnconfinedValleyWarning       # noqa: E4
 
 YR = 365.25 * 86400.0
 H, H0, QA = 0.5, 0.5, 1e-7                     # floor_scale [m], veneer [m], closure discharge per area [m^3/s per m^2]
-TOL = 1e-10
 mode, kx, bl = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+# a VERIFICATION tolerance for bare rock (reproducing StreamPower); with alluvium Newton stalls near 1e-10 m, so the
+# veneer runs take the front end's default (1e-6 m). 1e-10 there cost hours of halved steps (NOTES, section 5).
+TOL = 1e-10 if mode == 'bare' else None
 qs0 = float(sys.argv[4]) if mode == 'veneer' else 0.0
 tag = f'{mode}_x{kx:g}_{bl}' + (f'_qs{qs0:g}' if mode == 'veneer' else '')
 
@@ -107,7 +109,7 @@ with warnings.catch_warnings():
     warnings.simplefilter('ignore', UnconfinedValleyWarning)
     proc = SandBed(net, D=0.5e-3, n=0.035, tau_crit_bank=6.0, valley_confined=False, rock_K=k_nodes(), rock_m=m.THETA,
                    rock_discharge='A', floor_scale=H, base_level=base_level, tol=TOL)
-print(f'SandBed: valley_confined False, rock_discharge "A", rock_m {m.THETA}, floor_scale {H} m, tol {TOL:g} m; Q = {QA:g} A '
+print(f'SandBed: valley_confined False, rock_discharge "A", rock_m {m.THETA}, floor_scale {H} m, tol {TOL if TOL else "default"} m; Q = {QA:g} A '
       f'(head {QA * seg_A[0]:.3g}, mouth {QA * seg_A[-1]:.3g} m^3/s); outlet at the step\'s {bl} via base_level; '
       f'solver {type(proc.solver).__name__}')
 if mode == 'veneer':

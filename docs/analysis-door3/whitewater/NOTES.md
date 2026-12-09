@@ -326,4 +326,32 @@ objective). Lower panel: each run's rock less the reference. The script prints t
 0.08 m offset of both runs below s = 44 km in the lower panel is the outlet: the runs end with the outlet at the last
 step's start (143.1802 m), the reference at its own last start, 1/64 of a step from 143.1 m.
 
-STATUS: COMPLETE (steps 1, 2, 4; step 3 without the balanced supply, whose trials are still running)
+STATUS: COMPLETE (steps 1, 2, 4, 5; step 3 without the balanced supply: its trials were stopped at AW's word, see 5)
+
+## 5. Why the veneer runs took hours, and the fixes (2026-12-09)
+
+The supply trials of 3(b) ran 2.4 h and had reached a tenth of their steps; AW: "These models are designed to run in
+seconds to minutes." They were stopped at his word. Two causes, found by instrumenting the first steps
+(scratch copies of this script, per-solve Newton measure, iterations and step length):
+
+1. The tolerance. `TOL = 1e-10` m came from whitewater_check.py, a bit-identity check on bare rock with step control
+   off. With alluvium, Newton stalls at about 1e-10 m even on 0.1-yr steps, so every step was halved and never grew.
+   This script now takes 1e-10 for `bare` only (a verification) and the front end's default (1e-6 m) for `veneer`.
+2. The march (src/fluvtree/solvers/engine.py). Each dt ended in a remainder, and the next dt grew from it, so a march
+   once halved never recovered. Now a dt ends in two equal steps and the next starts from the chosen length, at most
+   twice the last step (BDF2 is stable to 1 + sqrt(2)); commits ef94eff, 12785fb.
+
+Veneer at x1, tol 1e-6, whole run (wall time; sub-steps for 2,428 dt):
+
+    no supply:        original engine 75.7 s, 25,426;  fixed 14.3 s, 2,508
+    1e-3 m^3/s:       original engine 116.3 s, 26,289; fixed 24.4 s, 3,227
+
+The process now takes `step_control` (814efcb). Two of the proposals from this demonstration were measured and NOT
+adopted (kept on side branches):
+- BDF2 restarted only in the rows whose K changed (experiment/local-bdf2-restart, e74e701): error against the 1/64-step
+  StreamPower reference, RMS 0.11941 -> 0.12062 m at x1 and 0.85177 -> 0.95739 m at x10.
+- The alluvial flux's slope rounded through zero (experiment/smooth-flux-at-flat, 2c798f8): Newton work unchanged
+  (5377 against 5186 iterations without supply; 11018 against 11031 at 1e-3 m^3/s).
+
+Open: the first full step of every veneer run fails (Newton measure 2e5 to 3.5e6 m at 338 yr) and is halved about ten
+times before it converges; at 1e-3 m^3/s, 193 of 3,420 solves do not converge and are halved.
