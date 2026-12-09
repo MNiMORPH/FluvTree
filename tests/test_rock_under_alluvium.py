@@ -15,6 +15,7 @@ What each test reads is the quantity the mechanism sets:
 """
 
 import hashlib
+import warnings
 
 import numpy as np
 import pytest
@@ -229,3 +230,63 @@ def test_bdf2_does_not_take_the_alluvium_below_the_rock():
     for _ in range(3):
         s.evolve(nt=1, dt=1e10, tol=1e-10, step_control=False)
         assert np.min(_field(rn, "z") - _field(rn, "z_floor")) > -1e-10
+
+
+# --------------------------------------------------------------------------- #
+# Inputs of a fitted bedrock profile: the rock law's own discharge, base level
+# in time
+# --------------------------------------------------------------------------- #
+
+def _area_reach(rock=True):
+    """30 nodes, dx = 500 m, drainage area A from 1e6 to 8.3e8 m^2, bare rock.
+    With ``rock``: the discharge the alluvium sees, Q = 1e-7 A, and the field A
+    for the rock law; else Q = A, as StreamPower is given it."""
+    x = 500.0 * np.arange(30)
+    A = 1e6 + 8.3e8 * (x / x[-1]) ** 2
+    z = 3e-3 * (15e3 - x)
+    rn = build_network([[]], [[]], [x], [z], [1e-7 * A if rock else A],
+                       [np.full(30, 100.0)], x_bl=15e3, z_bl=0.0, Q_s_0=0.0)
+    if rock:
+        rn.set_segment_field(0, "A", A)
+        rn.set_segment_field(0, "z_floor", z.copy())
+    return rn
+
+
+def _falling(t):
+    return -2e-3 * t / YR                            # base level falls 2 mm/yr
+
+
+def test_rock_law_on_drainage_area_is_stream_power():
+    """Backward Euler, base level falling: the coupled solve with the rock law on
+    the field A against StreamPower given Q = A, without a warning."""
+    Kr, m, dt = 1e-14, 0.45, 1e10
+    sp, fv = _area_reach(rock=False), _area_reach()
+    s = FiniteVolumeSolver(fv, SAND, floor_scale=H, rock_K=Kr, rock_m=m,
+                           rock_discharge="A")
+    p = StreamPower(sp, K=Kr, m=m)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        for k in range(20):
+            sp.set_z_bl(_falling((k + 1) * dt))
+            p.step(dt=dt)
+            s._zold2 = None                          # backward Euler: no history
+            s.evolve(nt=1, dt=dt, tol=1e-10, step_control=False,
+                     base_level=_falling)
+    assert np.max(np.abs(_field(fv, "z") - _field(sp, "z"))) < 1e-9
+    assert np.max(np.abs(_field(fv, "z") - _field(_area_reach(), "z"))) > 0.1
+
+
+def test_base_level_in_time_keeps_the_bdf2_history():
+    """Three calls of one step are the one call of three steps, to the bit: the
+    base level set by ``base_level`` does not restart BDF2 between calls."""
+    runs = []
+    for calls, nt in ((1, 3), (3, 1)):
+        rn = _area_reach()
+        s = FiniteVolumeSolver(rn, SAND, floor_scale=H, rock_K=1e-15, rock_m=0.45,
+                               rock_discharge="A")
+        for _ in range(calls):
+            s.evolve(nt=nt, dt=1e10, tol=1e-10, step_control=False,
+                     base_level=_falling)
+        assert rn.get_node_field(rn.outlet_node(), "z_bl") == _falling(3e10)
+        runs.append(_field(rn, "z"))
+    assert np.array_equal(runs[0], runs[1])
