@@ -284,6 +284,10 @@ and the narrow lake channel above it.
 
 ### Proposals for AW
 
+**Adopted (AW, 2026-12-09):** "use them", for now: rock incision on the friction slope, the cover scaling
+capacity as under normal flow, and critical_band = 0.01 m on by default. Item 2's two options (finer cells at a
+sill, or a weir rule) are not built: the half-step friction stays as it is.
+
 1. critical_band = 0.01 m (in c - G, meters of depth margin), on by default.
    Absolute, not relative: for flows a few centimeters deep it would be wide.
 2. The lake stands above crest + 1.5 h_c by the standard step's half-step

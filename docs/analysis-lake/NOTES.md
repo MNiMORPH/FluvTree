@@ -1,6 +1,6 @@
 # Lakes under normal flow: the Lake class
 
-**COMPLETE** (2026-12-09; awaiting AW on the proposals below)
+**COMPLETE** (2026-12-09; proposals adopted by AW the same day)
 
 Branch `feature/lake` (worktree `~/models/FluvTree-lake`), from `main` at 90c5dec.
 Design approved by AW (2026-12-09, "Yes"): a lake under standard normal-flow GRLP,
@@ -55,6 +55,10 @@ After the implementation (7246bc7) `--check` prints
   elsewhere (written after every evolve when the network has a lake).
 
 ## Proposals for AW
+
+**Adopted (AW, 2026-12-09):** "use them": the band and the lake level at the outlet node's bed stand as the
+lake rule for GRLP and SRLP. They may later be superseded by gradually varied flow, but AW finds them "very
+effective and very useful" for combining GRLP or SRLP with lakes, possibly in the long run.
 
 - `lake_band = 0.01 m` (`FiniteVolumeSolver.lake_band`), the band over which
   max(z_down, L) is rounded by the quadratic of `_positive_part`.
