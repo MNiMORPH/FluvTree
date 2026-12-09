@@ -55,7 +55,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 from fluvtree.solvers.base import LongProfileSolver
-from fluvtree.solvers.engine import newton
+from fluvtree.solvers.engine import euler_where_below, newton
 
 #: optional segment field: a channel width imposed from outside, whatever the
 #: cause [m] (nan = none)
@@ -477,7 +477,8 @@ class FiniteVolumeSolver(LongProfileSolver):
                 Vhist = Vhist - c * self._conserved(np.concatenate(
                     self._zold2 if rock is None else self._zold2 + [self._rock_old2]))
             if hyd is None:
-                z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol, max_iter)
+                def solve(a, Vhist):
+                    return self._newton(z, a, Vhist, sub, src, tol, max_iter)
                 if rock is not None and c:
                     # BDF2 is not bound-preserving: a node stripped of its
                     # alluvium still loses the extrapolated history term. As at
@@ -485,17 +486,13 @@ class FiniteVolumeSolver(LongProfileSolver):
                     # BDF2 leaves with h < 0 is stepped as backward Euler (inflow
                     # >= 0, and the cover sends nothing out at h <= 0, so h >= 0
                     # at convergence), and the step is solved again from its
-                    # start. The set only grows within a step.
-                    n, V0 = self._n, self._conserved(z)
-                    euler = np.zeros(2 * n, bool)
-                    while True:
-                        under = np.concatenate([z1[:n] < z1[n:], np.zeros(n, bool)])
-                        if not (under & ~euler).any():
-                            break
-                        euler |= under
-                        a, Vhist = np.where(euler, 1.0, a), np.where(euler, V0, Vhist)
-                        z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol,
-                                                         max_iter)
+                    # start.
+                    n = self._n
+                    (z1, ok, imbalance), _ = euler_where_below(
+                        solve, a, Vhist, self._conserved(z), lambda y: np.concatenate(
+                            [y[:n] < y[n:], np.zeros(n, bool)]))
+                else:
+                    z1, ok, imbalance = solve(a, Vhist)
                 return z1, None, None, ok, imbalance
             return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
 

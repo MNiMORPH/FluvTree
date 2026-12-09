@@ -69,3 +69,26 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None)
         iterations = k + 1
     norm = np.max(np.abs(R)) if measure is None else measure(x, R)
     return x, R, norm, iterations
+
+
+def euler_where_below(solve, a, history, history_euler, below):
+    """One step under BDF2 with its bounds kept: BDF2 is not bound-preserving (a
+    row whose outflow has shut off still moves by the extrapolated history term),
+    backward Euler is. ``solve(a, history)`` solves the step from its start with
+    time weight ``a`` and history ``history`` per row, and returns a tuple whose
+    first item is the state; ``below(x)`` flags the rows that a state leaves past
+    their bound. Rows flagged are stepped as backward Euler (weight 1, history
+    ``history_euler``) and the step is solved again from its start, whether or
+    not the solve converged; the set only grows within a step. Returns the last
+    solve's result and the rows stepped as backward Euler."""
+    out = solve(a, history)
+    euler = None
+    while True:
+        under = below(out[0])
+        if euler is None:
+            euler = np.zeros(under.shape, bool)
+        if not (under & ~euler).any():
+            return out, euler
+        euler |= under
+        a, history = np.where(euler, 1.0, a), np.where(euler, history_euler, history)
+        out = solve(a, history)
