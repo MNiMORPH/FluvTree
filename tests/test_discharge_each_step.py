@@ -376,7 +376,9 @@ def _restarted(make, change):
     twin = _reach(S0=2.0 * S_HEAD)
     for name in ("z", "Q"):
         twin.set_segment_field(0, name, np.array(net.get_segment_field(0, name)).copy())
-    twin.set_z_bl(float(net.get_node_field(net.outlet_node(), "z_bl")))
+    for name in ("z_bl", "x_bl"):
+        twin.set_node_field(twin.outlet_node(), name,
+                            float(net.get_node_field(net.outlet_node(), name)))
     t = _quiet(make, twin)
     _quiet(s.evolve, 1, 200 * YR)
     _quiet(t.evolve, 1, 200 * YR)
@@ -389,19 +391,40 @@ def _bed_lowered(net):
     net.set_segment_field(0, "z", np.asarray(net.get_segment_field(0, "z")) - 0.1)
 
 
+def _base_level_moved(net):
+    """Base level 500 m farther down the valley: the outlet cell is longer."""
+    net.set_x_bl(float(net.get_node_field(net.outlet_node(), "x_bl")) + 500.0)
+
+
 def _base_level_lowered(net):
     net.set_z_bl(float(net.get_node_field(net.outlet_node(), "z_bl")) - 0.5)
 
 
+def _source_added(net):
+    net.set_source(1e-3 / YR)
+
+
 @pytest.mark.parametrize("solver", list(SOLVERS))
-@pytest.mark.parametrize("change", [_inflow, _bed_lowered, _base_level_lowered])
+@pytest.mark.parametrize("change", [_bed_lowered, _base_level_moved])
 def test_after_a_change_the_older_solvers_step_as_at_the_start_of_a_run(solver, change):
-    # an identity: the step after a change that the time integrator did not
-    # make is the first step of a solver set up on the state as it stands
+    # an identity: the step after a change of the problem that the time
+    # integrator did not make (the bed, the grid) is
+    # the first step of a solver set up on the state as it stands
     a, b = _restarted(SOLVERS[solver], change)
     assert np.array_equal(a, b)
     # and where nothing changed, the run keeps its history (BDF2)
     a, b = _restarted(SOLVERS[solver], lambda net: None)
+    assert np.max(np.abs(a - b)) > 1e-6
+
+
+@pytest.mark.parametrize("solver", list(SOLVERS))
+@pytest.mark.parametrize("change", [_inflow, _base_level_lowered, _source_added])
+def test_after_a_change_of_forcing_the_older_solvers_keep_their_history(solver, change):
+    # a change of forcing (discharge, base level in z, a source) is the forcing
+    # at the end of the next step, and BDF2 goes on through it: that step is
+    # not the first step of a solver set up on the state as it stands
+    # (tests/test_forcing_order.py: the order this keeps)
+    a, b = _restarted(SOLVERS[solver], change)
     assert np.max(np.abs(a - b)) > 1e-6
 
 

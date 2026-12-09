@@ -884,7 +884,12 @@ class DiffusionSolver(LongProfileSolver):
         scheduler advances one step at a time; variable steps are exact (the weights
         use ``omega = dt / dt_prev``). A step more than ``1 + sqrt(2)`` times the one
         before it (``MAX_BDF2_STEP_RATIO``, the zero-stability limit of variable-step
-        BDF2) is taken as backward Euler, and BDF2 resumes after it.
+        BDF2) is taken as backward Euler, and BDF2 resumes after it. A forcing
+        changed between calls (the discharge, the valley width, a head's
+        boundary, ``z_bl``, the source) is read at the call and held over it,
+        the forcing at the end of each step, and keeps the history; a bed
+        changed by another process, or base level moved in ``x``, restarts it
+        (as in :meth:`fluvtree.solvers.finite_volume.FiniteVolumeSolver.evolve`).
 
         BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
         whose outflow has shut off still moves by the extrapolated history term. A
@@ -943,7 +948,7 @@ class DiffusionSolver(LongProfileSolver):
             src_rate.append(r)
         self._name_unused_sources()
         Z = self._pull_z()
-        self._restart_where_changed(Z, self._flat_rate(src_rate))
+        self._restart_where_changed(Z)
         floor = self._read_floor()
         if floor is not None and self._active is None and self.floor_scale is None:
             self._active = np.concatenate(Z) <= floor

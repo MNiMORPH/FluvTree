@@ -141,8 +141,8 @@ class LongProfileSolver(object):
         """Discharge ``Q`` [m3/s] and valley width ``B`` [m] of every node, and
         the boundary of each channel head (its supply ``Q_s_0`` [m3/s] or its
         slope ``S0``, None where it has none), as they stand on the network.
-        Read before every step: a change is a step change at the start of the
-        step, held through it. Returns whether any of them has changed since
+        Read before every step and held through it: the forcing at the step's
+        end, as the implicit step takes it. Returns whether any of them has changed since
         they were last read; where one has, the junctions are checked and the
         default storage geometry is built again."""
         net = self.network
@@ -246,23 +246,33 @@ class LongProfileSolver(object):
             self.network.set_segment_field(s, "z", Z[si].copy())
         self._z_written = np.concatenate([np.asarray(z, float) for z in Z])
 
-    def _restart_where_changed(self, Z, forcing=None):
-        """Before a step, after the network has been read: where anything the
-        solver reads from it has changed since its last step (the discharge,
-        the valley width or a head's boundary, base level in x or z, the
-        water surface at base level, the static source ``forcing`` [m/s], one
-        value per node), or the bed ``Z`` is not the one it last
-        wrote (another process has changed it), the bed of the step before
-        last is not the history of the problem now solved. The history is
-        then dropped, and the next step is the self-starting first-order
-        step, as at the start of a run (a multistep method is restarted at a
-        discontinuity); BDF2 resumes after it."""
-        try:
-            level = self.network.get_node_field(self._outlet_node, "water_surface_bl")
-        except KeyError:
-            level = None
-        read = (self._reach_read, self.x_bl, self.z_bl, level,
-                None if forcing is None else np.asarray(forcing, float).tobytes())
+    def _restart_where_changed(self, Z, coefficients=None):
+        """Before a step, after the network has been read: drop the BDF2 history
+        where the problem it was taken in is not the one now solved.
+
+        A forcing changed since the last step keeps the history: the discharge,
+        the valley width, a head's supply or slope, base level ``z_bl``, the
+        water surface at base level and a source (with rock, the uplift and the
+        rock law's discharge too). Each is read before the step and held
+        through it, so a value set between calls is the forcing at the step's
+        end, as BDF2 takes it (``evolve(base_level=f)`` takes ``f(t + dt)``):
+        a forcing set at ``t + dt`` before every step keeps the scheme second
+        order. The history is the bed alone, and the stored volume of each of
+        its levels is taken again under the forcing now read.
+
+        The history is dropped where the problem itself has changed: the bed
+        ``Z`` is not the one the solver last wrote (another process has changed
+        it), base level has moved in ``x`` (the outlet cell changes length), or
+        ``coefficients`` (one value per node: with rock, its
+        erodibility K) have changed. The next step is then the self-starting first-order step,
+        as at the start of a run (a multistep method is restarted at a
+        discontinuity); BDF2 resumes after it. A K changes where a node's rock
+        meets another unit, a jump in the rate of incision: BDF2's three levels
+        would straddle the kink in ``z(t)`` that it makes and take the rate
+        wrong by a fraction of the jump, which a backward-Euler step from the
+        kink does not."""
+        read = (self.x_bl, None if coefficients is None
+                else np.asarray(coefficients, float).tobytes())
         if self._zold2 is not None and (
                 read != self._read_at_step or self._z_written is None
                 or not np.array_equal(np.concatenate(Z), self._z_written)):
