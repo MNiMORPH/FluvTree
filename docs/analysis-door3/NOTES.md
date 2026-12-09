@@ -72,3 +72,21 @@ solve stepped as backward Euler (its history dropped before every step, test-onl
 the sweep and agrees to 3e-14 m. With BDF2, its default, it differs from the sweep by the sweep's own first-order
 error, which halves with dt; against a sweep at T/5120 (`z_ref`), BDF2's error falls by about 4 per halving.
 The alluvium stays exactly zero: z - z_r = 0.
+
+### (b) Thick cover against the one-field FiniteVolumeSolver
+
+`thick_cover.py`: the Y network, sand, Q_s_0 = 0.05 m^3/s at each head, valley-confined, 12 steps of 3e9 s (BDF2
+after the first), tol 1e-10 m; rock a uniform h0 below the bed, K = 1e-9, H = 0.5 m, no uplift.
+
+    cd docs/analysis-door3 && PYTHONPATH=../../src /home/awickert/anaconda3/bin/python thick_cover.py
+
+Output (`thick_cover.out`):
+
+    one-field run: largest bed change 4.6713 m
+    h0 =  1000.0 m (  2000 H): max|z - z_one_field| = 3.553e-15 m, rock lowered by at most 0.000e+00 m, thinnest alluvium at the end 995.329 m
+    h0 =    10.0 m (    20 H): max|z - z_one_field| = 3.860e-05 m, rock lowered by at most 9.368e-06 m, thinnest alluvium at the end 5.329 m
+    h0 =     5.0 m (    10 H): max|z - z_one_field| = 4.205e-01 m, rock lowered by at most 9.572e-02 m, thinnest alluvium at the end 0.845 m
+
+Reading: with the cover 1 and the exposure 0 in floating point (h0 = 2000 H), the coupled solve reproduces the
+one-field solver to 4e-15 m. At 20 H and 10 H the bed degrades by up to 4.7 m towards the rock, so those runs are
+not thick everywhere by the end, and they part from the one-field run as the cover there departs from 1.

@@ -1,0 +1,4 @@
+one-field run: largest bed change 4.6713 m
+h0 =  1000.0 m (  2000 H): max|z - z_one_field| = 3.553e-15 m, rock lowered by at most 0.000e+00 m, thinnest alluvium at the end 995.329 m
+h0 =    10.0 m (    20 H): max|z - z_one_field| = 3.860e-05 m, rock lowered by at most 9.368e-06 m, thinnest alluvium at the end 5.329 m
+h0 =     5.0 m (    10 H): max|z - z_one_field| = 4.205e-01 m, rock lowered by at most 9.572e-02 m, thinnest alluvium at the end 0.845 m
