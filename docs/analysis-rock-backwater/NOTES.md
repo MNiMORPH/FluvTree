@@ -1,6 +1,6 @@
 # Rock under the alluvium with backwater: working notes
 
-IN PROGRESS
+COMPLETE (see the end)
 
 Branch feature/rock-backwater (worktree ~/models/FluvTree-rockbw), from main
 a07e2a9, with main's 13249f5 (the inner-lake example) merged in (fast-forward).
@@ -102,3 +102,38 @@ identical to the worktree afterwards)
 
 `PYTHONPATH=src python tests/run_tests.py -j 3`:
 every file (tier default): 1289 passed, 0 failed, 4 skipped or expected to fail, in 185 s (97 files, 102 jobs, 3 workers)
+
+## f. The inner-lake example on backwater (af2c84f)
+
+`PYTHONPATH=src python -W ignore examples/five_rivers/five_rivers_inner_lake.py`
+(10.7 s wall):
+
+```
+sill on river 3 at 18.0 km, crest 12.00 m (rock, K = 0)
+  10 yr: lake nodes  9; sill 12.00 m; water surface at the sill 12.76 m, just above it 16.73 m; deepest water above the sill 8.74 m; largest change below the sill on river 3 -3.38 m, on river 5 -1.92 m
+  25 yr: lake nodes  7; sill 12.00 m; water surface at the sill 12.67 m, just above it 18.42 m; deepest water above the sill 10.43 m; largest change below the sill on river 3 -4.59 m, on river 5 -2.80 m
+  50 yr: lake nodes  4; sill 12.00 m; water surface at the sill 12.64 m, just above it 19.07 m; deepest water above the sill 11.08 m; largest change below the sill on river 3 -5.17 m, on river 5 -3.08 m
+ 100 yr: lake nodes  0; sill 12.83 m; water surface at the sill 14.61 m, just above it 14.91 m; deepest water above the sill 1.86 m; largest change below the sill on river 3 +0.74 m, on river 5 -0.06 m
+ 200 yr: lake nodes  0; sill 14.29 m; water surface at the sill 16.18 m, just above it 16.42 m; deepest water above the sill 1.90 m; largest change below the sill on river 3 +2.30 m, on river 5 +0.04 m
+ 400 yr: lake nodes  0; sill 15.85 m; water surface at the sill 17.70 m, just above it 17.96 m; deepest water above the sill 1.85 m; largest change below the sill on river 3 +3.80 m, on river 5 +0.08 m
+```
+
+FINDING (open, for AW): once the reach below the sill cuts down, the flow
+over the sill crest is supercritical (river 3 node 32, Froude 1.23 after the
+first step, 2.27 after the eighth), which GraduallyVariedFlow does not treat
+(it warns). The subcritical step then puts a large friction loss on the face
+above the sill, and the lake stands 4-7 m above the crest (16.73-19.07 m
+against a crest at 12.00 m). A critical-depth control at the crest would hold
+it near crest + 1.5 h_c = 13.766 m (h_c = 1.177 m for q = 200/50 m^2/s). The
+delta, the starved incision below the sill (-5.17 m at 50 yr) and the fill by
+100 yr are there, but the lake level, and so where the delta builds, is too
+high while the lake lasts. Proposal: a critical-depth (energy-floor) control
+in GraduallyVariedFlow where the subcritical profile has no solution, as the
+evolving-channel solver has; not done here (it changes the hydraulics of
+every backwater run that reaches Fr = 1).
+
+Figure: water filled between bed and computed water surface everywhere (a
+first try filled only where depth > normal depth; that missed the flat lake,
+where normal depth is undefined, and painted hairlines along graded reaches).
+
+COMPLETE
