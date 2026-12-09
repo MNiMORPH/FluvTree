@@ -212,3 +212,40 @@ def test_landlab_network_model_grid():
                           equal_nan=True)
     assert np.array_equal(mg.at_link["channel_node_spacing"][link],
                           bmi.get_value("channel_centerline__node_spacing", np.empty(12)))
+
+
+TWO_CONFIG = os.path.join(EXAMPLES, "sand_streampower_Y.yaml")
+
+
+def test_two_processes_run_in_order():
+    """The list form: SandBed then StreamPower each step, as FluvTree.add in
+    that order, bit for bit; the variables are the union of the two, each
+    once; and the second process does act (SandBed alone gives another bed)."""
+    cfg = _config()
+    bmi = _bmi(TWO_CONFIG)
+    assert [type(p).__name__ for p in bmi.model.processes] == \
+        ["SandBed", "StreamPower"]
+    model = _direct(cfg)
+    model.add(ft.StreamPower(K=1.0e-9, m=0.5))
+    alone = _direct(cfg)
+    dt = bmi.get_time_step()
+    for _ in range(3):
+        bmi.update()
+    model.run(dt, nt=3)
+    alone.run(dt, nt=3)
+    z = bmi.get_value(Z, np.empty(13))
+    assert np.array_equal(z, _expected_z(model, cfg))
+    assert not np.array_equal(z, _expected_z(alone, cfg))
+    one = _bmi()
+    for names in ("get_input_var_names", "get_output_var_names"):
+        got = getattr(bmi, names)()
+        assert len(set(got)) == len(got)
+        assert set(got) == set(getattr(one, names)())   # StreamPower adds none
+
+
+def test_process_list_and_single_form_not_both():
+    """A configuration gives the processes one way or the other."""
+    cfg = _config()
+    cfg["processes"] = [{"process": "StreamPower", "parameter": {"K": 1e-9}}]
+    with pytest.raises(ValueError, match="not both"):
+        BmiFluvTree().initialize(cfg)

@@ -2,8 +2,8 @@
 CSDMS Basic Model Interface (BMI) v2.0 for FluvTree.
 
 ``BmiFluvTree`` drives one :class:`~fluvtree.model.FluvTree` model -- a
-:class:`~fluvtree.network.RiverNetwork` and one process on it -- through the
-BMI: ``initialize`` reads a YAML file in sections (as gFlex's), ``update``
+:class:`~fluvtree.network.RiverNetwork` and the processes that run on it, in
+order, each step -- through the BMI: ``initialize`` reads a YAML file in sections (as gFlex's), ``update``
 takes one time step, and ``get_value`` / ``set_value`` read and write the
 network's fields in one fixed, public node order. The wrapper holds no physical
 state: every value it returns is read off the network, and every value it sets
@@ -47,8 +47,15 @@ Grid 1 -- the channel heads, BMI type ``"unstructured"`` with nodes and no
 Variables
 ---------
 One table, :data:`VARIABLES`, maps each BMI name to its FluvTree field, its
-units, and where it lives. Which of them a model offers depends on its process
-(:meth:`BmiFluvTree.get_input_var_names`). At the base-level node, FluvTree
+units, and where it lives. Which of them a model offers depends on its
+processes (:meth:`BmiFluvTree.get_input_var_names`): the union of what each
+offers, each name once. All the processes share the one network, so there is
+no conflict to resolve in a value: an input set through the BMI is written to
+the network and read by every process that reads that field, and an output is
+read off the network after the step, where it holds what the last process in
+run order to write that field left there. An output that a process computes
+rather than writes to the network (``channel_cell__length``) is read from the
+last process in run order that offers it. At the base-level node, FluvTree
 holds only the bed elevation (``z_bl``) and, with a backwater, the water
 surface (``water_surface_bl``); every other node variable reads NaN there, and
 a value set there is not used. A field the network does not hold (yet) reads
@@ -75,6 +82,11 @@ Configuration (YAML; all units SI)
       D: 0.5e-3
       n: 0.035
       tau_crit_bank: 6.0
+    # ... OR several processes, run in this order each step (in place of
+    # mode: process and parameter):
+    processes:
+      - {process: SandBed, parameter: {D: 0.5e-3, n: 0.035, tau_crit_bank: 6.0}}
+      - {process: StreamPower, parameter: {K: 1.0e-9}}
     input:
       # EITHER a network from arrays (as RiverNetwork.from_arrays) ...
       network:
@@ -102,7 +114,7 @@ Configuration (YAML; all units SI)
 In the table form the most downstream row is base level and the others are the
 one segment's nodes. Only scalars and lists come from YAML: a process argument
 that must be a function (``uplift=lambda x: ...``, ``base_level``) is set on
-the process after ``initialize`` (``bmi.model.processes[0]``).
+the process after ``initialize`` (``bmi.model.processes[k]``, in run order).
 """
 
 import csv
@@ -160,6 +172,23 @@ VARIABLES = {
 
 #: the processes a configuration may name
 PROCESSES = ("SandBed", "GravelBed", "StreamPower")
+
+
+def _names_for_processes(processes):
+    """The BMI input and output names of a model that runs ``processes`` in
+    order: the union of each process's own (:func:`_names_for`), each name
+    once, in the order first met. Returns ``(inputs, outputs, owner)``,
+    ``owner[name]`` the index of the process an output is read from: the last
+    in run order that offers it, since the network holds what that process
+    wrote last in each step."""
+    inputs, outputs, owner = [], [], {}
+    for k, process in enumerate(processes):
+        ins, outs = _names_for(process)
+        inputs += [n for n in ins if n not in inputs]
+        outputs += [n for n in outs if n not in outputs]
+        for n in outs:
+            owner[n] = k
+    return tuple(inputs), tuple(outputs), owner
 
 
 def _names_for(process):
@@ -295,20 +324,45 @@ def _network_from_table(inp, root, heads):
     return net
 
 
+def _process_specs(cfg):
+    """The processes a configuration names, in run order, as ``(name,
+    parameters)``: from ``processes:`` (a list of ``{process:, parameter:}``)
+    or from the one-process form, ``mode: process`` and ``parameter``."""
+    if "processes" in cfg:
+        if "process" in (cfg.get("mode") or {}) or "parameter" in cfg:
+            raise ValueError("give the processes either as a list (processes:) or "
+                             "as one (mode: process, and parameter:), not both")
+        entries = cfg["processes"]
+        if not isinstance(entries, list) or not entries:
+            raise ValueError("processes: a list of {process: Name, parameter: "
+                             "{...}}, at least one")
+    else:
+        entries = [{"process": (cfg.get("mode") or {}).get("process", "SandBed"),
+                    "parameter": cfg.get("parameter")}]
+    specs = []
+    for k, entry in enumerate(entries):
+        unknown = set(entry) - {"process", "parameter"}
+        if unknown:
+            raise ValueError("processes[%d]: unknown key(s) %s; each entry has "
+                             "process and parameter" % (k, sorted(unknown)))
+        name = entry.get("process")
+        if name not in PROCESSES:
+            raise ValueError("process must be one of %s, not %r"
+                             % (", ".join(PROCESSES), name))
+        specs.append((name, entry.get("parameter") or {}))
+    return specs
+
+
 def build_from_config(config_file):
     """
     A :class:`~fluvtree.model.FluvTree` model from a configuration (a path to
     a YAML file, or a dict of the same form; see the module docstring).
-    Returns ``(model, numerical)``: the model with its one process added, and
-    the ``numerical`` section.
+    Returns ``(model, numerical)``: the model with its processes added in
+    run order, and the ``numerical`` section.
     """
     import fluvtree
     cfg, root = _read_config(config_file)
-    mode = cfg.get("mode", {})
-    name = mode.get("process", "SandBed")
-    if name not in PROCESSES:
-        raise ValueError("mode: process must be one of %s, not %r"
-                         % (", ".join(PROCESSES), name))
+    specs = _process_specs(cfg)
     inp = cfg["input"]
     heads = {}
     if "head_sediment_supply" in inp:
@@ -324,8 +378,8 @@ def build_from_config(config_file):
         net = _network_from_arrays(inp["network"], heads)
     else:
         net = _network_from_table(inp, root, heads)
-    process = getattr(fluvtree, name)(**(cfg.get("parameter") or {}))
-    model = fluvtree.FluvTree(net, [process])
+    model = fluvtree.FluvTree(net, [getattr(fluvtree, name)(**parameter)
+                                    for name, parameter in specs])
     numerical = cfg.get("numerical", {})
     if "time_step" not in numerical:
         raise ValueError("numerical: time_step [s] is required")
@@ -352,6 +406,7 @@ class BmiFluvTree(_BmiBase):
         self._start_time = 0.0
         self._end_time = float("inf")
         self._inputs = self._outputs = ()
+        self._owner = {}
         self._mirror = {}
 
     # ------------------------------------------------------------------ #
@@ -366,7 +421,8 @@ class BmiFluvTree(_BmiBase):
         self._dt = float(numerical["time_step"])
         self._end_time = float(numerical.get("end_time", float("inf")))
         self._start_time = self.model.t
-        self._inputs, self._outputs = _names_for(self.model.processes[0])
+        self._inputs, self._outputs, self._owner = _names_for_processes(
+            self.model.processes)
         self._has_heads = any(
             VARIABLES[n][3] == 1 for n in self._inputs + self._outputs)
 
@@ -547,7 +603,8 @@ class BmiFluvTree(_BmiBase):
                 out[i] = np.nan if v is None else float(v)
             return out
         if name == "channel_cell__length":
-            return np.r_[self.model.processes[0].solver.cell_length, np.nan]
+            owner = self.model.processes[self._owner[name]]
+            return np.r_[owner.solver.cell_length, np.nan]
         if name == "channel_centerline__node_spacing":
             x = net.get_flat_field("x")
             return np.r_[x, self._x_bl()][self._edge_nodes[1::2]] - x
