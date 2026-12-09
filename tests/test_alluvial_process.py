@@ -9,12 +9,14 @@ The physics-named processes drive the in-tree engine through the graph.
 
 import importlib.util
 import os
+import warnings
 
 import numpy as np
 import pytest
 
 from fluvtree import RiverNetwork, Scheduler
 from fluvtree.processes import GravelBed, SandBed, build_network
+from fluvtree.processes.alluvial import UnconfinedValleyWarning
 
 
 _D = 2000.0
@@ -187,8 +189,11 @@ def test_hydraulic_radius_is_on_when_confined_and_off_for_grlp_and_srlp():
     assert not SandBed(valley_confined=False, **_SAND).closure.hydraulic_radius
     assert not GravelBed(valley_confined=False).closure.hydraulic_radius
     assert not SandBed(hydraulic_radius=False, **_SAND).closure.hydraulic_radius
-    with pytest.raises(ValueError, match="needs valley_confined=True"):
-        SandBed(valley_confined=False, hydraulic_radius=True, **_SAND)
+    # GRLP and SRLP on the hydraulic radius: Newton on the FiniteVolumeSolver
+    p = SandBed(valley_confined=False, hydraulic_radius=True, **_SAND)
+    assert p.closure.hydraulic_radius and p._unconfined_rh
+    with pytest.raises(NotImplementedError, match="niter"):
+        SandBed(valley_confined=False, hydraulic_radius=True, niter=3, **_SAND)
     # with backwater it is off for now, and asking for both says why
     assert not SandBed(backwater=True, water_level="normal",
                        **_SAND).closure.hydraulic_radius
@@ -222,3 +227,29 @@ def test_wall_bound_steady_slope_follows_the_hydraulic_radius_law():
     slope = -np.diff(rn.get_segment_field(0, "z")) / np.diff(x)
     assert rn.get_segment_field(0, "wall_bound").all()
     assert np.allclose(slope, S_rh, rtol=1e-5)
+
+
+@pytest.mark.parametrize("kind", ["gravel", "sand"])
+def test_grlp_and_srlp_on_the_hydraulic_radius_reach_their_own_steady_slope(kind):
+    """Unconfined, on the hydraulic radius: the steady reach carries the head's
+    supply, so the closure's flux at the slope the solver reaches is that supply
+    (an identity between the solver and the closure); and the slope is not that
+    of the depth form."""
+    x = np.arange(0.0, 50e3 + 1, 1e3)
+    Q, Q_s_0, S0 = 300.0, 1e-2, (5e-3 if kind == "gravel" else 2e-4)
+    slopes = {}
+    for rh in (False, True):
+        rn = build_network([[]], [[]], x=[x.copy()], z=[S0 * (51e3 - x)],
+                           Q=[np.full(x.size, Q)], B=[np.full(x.size, 1e4)],
+                           x_bl=51e3, z_bl=0.0, Q_s_0=Q_s_0)
+        kw = dict(D=0.02) if kind == "gravel" else _SAND
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UnconfinedValleyWarning)
+            p = (GravelBed if kind == "gravel" else SandBed)(
+                rn, valley_confined=False, hydraulic_radius=rh, **kw)
+        p.step(2e4 * 3.15576e7, nt=400)
+        z = rn.get_segment_field(rn.segment_ids[0], "z")
+        slopes[rh] = (z[24] - z[26]) / 2e3
+        if rh:
+            assert abs(p.closure.sediment_discharge(Q, slopes[rh]) / Q_s_0 - 1) < 1e-6
+    assert abs(slopes[True] / slopes[False] - 1) > 5e-3

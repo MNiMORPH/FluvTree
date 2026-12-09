@@ -83,14 +83,18 @@ class DiffusionProcess(Process):
         width it would form, so a gravel-bed river needs its grain size ``D``.
         ``False``: the self-formed hydraulic geometry everywhere, as in GRLP and
         SRLP (the :class:`DiffusionSolver`), with a warning; no check is made
-        against the valley width. With rock (``rock_K``), the
-        :class:`FiniteVolumeSolver` with ``valley_confined=False``.
+        against the valley width. With rock (``rock_K``) or ``hydraulic_radius``,
+        the :class:`FiniteVolumeSolver` with ``valley_confined=False``.
     hydraulic_radius : bool, optional (on ``GravelBed`` and ``SandBed``)
         Use the hydraulic radius of a rectangular channel in place of the flow depth
         in the flow resistance and the bed stress (see ``fluvtree.closures.base``).
         Default: ``True`` for a river confined by its valley under normal flow;
         ``False`` with ``valley_confined=False`` (GRLP and SRLP use the depth) and,
-        for now, with ``backwater``.
+        for now, with ``backwater``. ``True`` with ``valley_confined=False`` is GRLP
+        or SRLP on the hydraulic radius: the self-formed channel everywhere, its
+        transport no longer a power law in the slope, solved by Newton on the
+        :class:`FiniteVolumeSolver` (``tol`` default ``1e-6``; no ``niter`` or
+        ``gravel_attrition``).
     backwater : bool, optional
         ``False`` (default): normal flow, the friction slope equal to the bed slope.
         ``True``: gradually varied flow by the standard step method
@@ -206,12 +210,17 @@ class DiffusionProcess(Process):
                 raise NotImplementedError(
                     "width_mode is written for normal flow: no backwater or "
                     "floodplain")
-        if getattr(closure, "hydraulic_radius", False):
-            if not self.valley_confined:
-                raise ValueError(
-                    "hydraulic_radius=True needs valley_confined=True: with "
-                    "valley_confined=False the river follows the wide-channel power "
-                    "law of GRLP and SRLP")
+        # the self-formed channel of GRLP or SRLP on the hydraulic radius in
+        # place of the depth: no longer a power law in S, so Newton on the
+        # FiniteVolumeSolver (unconfined) in place of Picard on the
+        # DiffusionSolver
+        self._unconfined_rh = (getattr(closure, "hydraulic_radius", False)
+                               and not self.valley_confined)
+        if self._unconfined_rh and (niter is not None or gravel_attrition is not None):
+            raise NotImplementedError(
+                "hydraulic_radius=True with valley_confined=False is solved by the "
+                "FiniteVolumeSolver: no niter or gravel_attrition")
+        if getattr(closure, "hydraulic_radius", False) and self.valley_confined:
             if self.backwater and not floodplain:
                 raise NotImplementedError(
                     "backwater with the hydraulic radius needs a channel whose "
@@ -255,13 +264,13 @@ class DiffusionProcess(Process):
             self._tol = 1.0e-6 if tol is None else tol
         else:
             warnings.warn(UNCONFINED_MESSAGE, UnconfinedValleyWarning, stacklevel=3)
-            if self._rock is not None:              # Newton, as confined
+            if self._rock is not None or self._unconfined_rh:   # Newton, as confined
                 self._tol = 1.0e-6 if tol is None else tol
             else:
                 self._tol = None if niter is not None else (1.0e-4 if tol is None
                                                             else tol)
-        if not self.step_control and self._rock is None and (
-                width_mode is not None or not self.valley_confined):
+        if not self.step_control and self._rock is None and not self._unconfined_rh \
+                and (width_mode is not None or not self.valley_confined):
             raise ValueError("step_control applies to the FiniteVolumeSolver "
                              "(valley_confined=True, no width_mode, or rock)")
         self._niter = 3 if niter is None else int(niter)
@@ -276,6 +285,9 @@ class DiffusionProcess(Process):
             self.solver = FiniteVolumeSolver(self.network, self.closure,
                                              valley_confined=self.valley_confined,
                                              **self._rock)
+        elif self._unconfined_rh:
+            self.solver = FiniteVolumeSolver(self.network, self.closure,
+                                             valley_confined=False)
         elif self._width_mode is not None:
             self.solver = DiffusionSolver(self.network, self.closure,
                                           width_mode=self._width_mode)
@@ -336,7 +348,7 @@ class DiffusionProcess(Process):
             raise NotImplementedError(
                 "base_level needs the FiniteVolumeSolver (valley_confined=True, no "
                 "width_mode)")
-        if self.valley_confined and self._width_mode is None:
+        if isinstance(self.solver, FiniteVolumeSolver):
             self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=source_rate,
                                base_level=self.base_level,
                                step_control=self.step_control)
