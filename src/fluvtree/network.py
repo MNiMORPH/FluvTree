@@ -20,6 +20,12 @@ A reach's two endpoints live on the graph nodes it connects, held once and share
 by every process that touches that junction (the "reach-assembly convention":
 ``hstack(upstream node, edge interior, downstream node)``).
 
+``x`` is the distance along the river. Where a river is placed on a map, its
+nodes may also carry planform coordinates [m], the optional segment fields
+``map_x`` and ``map_y`` (and, for base level, the same names on the outlet
+node). No solver reads them; they place the river for coupling with gridded
+models (``fluvtree.bmi``).
+
 This module knows nothing about sediment transport and owns none of the variables
 it holds. Traversal and attach/read/remove access only; a *process* (e.g. the GRLP
 adapter) supplies the physics and owns what it places here.
