@@ -313,3 +313,29 @@ def test_checkpoint_config_takes_nothing_else(tmp_path):
            "processes": [{"process": "SandBed"}]}
     with pytest.raises(ValueError, match="restores the whole model"):
         BmiFluvTree().initialize(cfg)
+
+
+def test_time_units_in_the_configuration():
+    """time_step and end_time in years (time_units: yr, or "1 yr" as text)
+    are read as seconds; the BMI's time stays in seconds."""
+    from fluvtree.bmi import from_seconds, to_seconds
+    seconds = _bmi()
+    for numerical in ({"time_units": "yr", "time_step": 1, "end_time": 100},
+                      {"time_step": "1 yr", "end_time": "0.1 kyr"},
+                      {"time_units": "d", "time_step": "1 yr",
+                       "end_time": 36525}):
+        cfg = _config()
+        cfg["numerical"] = numerical
+        bmi = BmiFluvTree()
+        bmi.initialize(cfg)
+        assert bmi.get_time_units() == "s"
+        assert bmi.get_time_step() == 3.15576e7
+        assert bmi.get_end_time() == pytest.approx(3.15576e9, rel=1e-15)
+    bmi.update()
+    seconds.update()
+    assert np.array_equal(bmi.get_value(Z, np.empty(13)),
+                          seconds.get_value(Z, np.empty(13)))
+    assert to_seconds(10, "kyr") == 3.15576e11
+    assert from_seconds(bmi.get_current_time(), "yr") == 1.0
+    with pytest.raises(ValueError, match="time unit"):
+        to_seconds("3 fortnights")

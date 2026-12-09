@@ -68,12 +68,19 @@ replaces a field's array whenever it writes it (``set_segment_field``), so no
 array of the network itself could serve as a lasting pointer; writing goes
 through ``set_value``, which writes the network.
 
-Time is in seconds, starts at 0, and steps by the configuration's
-``time_step``; ``update_until(t)`` is ``FluvTree.run(dt, until=t)``, whose
-last step is shortened to land on ``t``.
+Time is in seconds (``get_time_units`` is ``"s"``), starts at 0, and steps by
+the configuration's ``time_step``; ``update_until(t)`` is ``FluvTree.run(dt,
+until=t)``, whose last step is shortened to land on ``t``. FluvTree works in
+seconds, and so does every rate in :data:`VARIABLES` (``m s-1``, ``m3 s-1``).
+The configuration's ``numerical`` section may state the time step and the end
+time in other units (``time_units: yr``, or ``time_step: "100 yr"``); they
+are converted to seconds as they are read, and nothing else is: process
+parameters (an ``uplift`` rate, an erodibility) stay in SI units, per second.
+A coupler that counts in years converts with :func:`to_seconds` and
+:func:`from_seconds` (``bmi.update_until(to_seconds(10, "kyr"))``).
 
-Configuration (YAML; all units SI)
-----------------------------------
+Configuration (YAML; units SI, time in seconds unless stated)
+-------------------------------------------------------------
 ::
 
     mode:
@@ -110,8 +117,11 @@ Configuration (YAML; all units SI)
       # in place of everything above and of the processes:
       checkpoint: run.ckpt                  # relative to this file
     numerical:
-      time_step: 3.15576e7       # [s]
-      end_time: .inf             # [s], optional
+      time_step: 3.15576e7       # [s]; or with its unit, as "100 yr"
+      end_time: .inf             # [s], optional; or as "1 Myr"
+      time_units: s              # optional: the unit of the plain numbers
+                                 # above (s, min, h, d, yr, kyr, Myr; a year
+                                 # is 365.25 days); converted to seconds
     output: {}                   # reserved
 
 In the table form the most downstream row is base level and the others are the
@@ -265,6 +275,58 @@ def _exponents_as_numbers(item):
     return item
 
 
+#: seconds in each time unit a configuration may name; the year is the
+#: Julian year, 365.25 days (3.15576e7 s), as in FluvTree's own scripts
+TIME_UNITS = {"s": 1.0, "min": 60.0, "h": 3600.0, "hr": 3600.0,
+              "d": 86400.0, "day": 86400.0,
+              "yr": 3.15576e7, "a": 3.15576e7, "year": 3.15576e7,
+              "kyr": 3.15576e10, "ka": 3.15576e10,
+              "Myr": 3.15576e13, "Ma": 3.15576e13}
+
+
+def _seconds_in(unit):
+    try:
+        return TIME_UNITS[unit]
+    except KeyError:
+        raise ValueError("time unit %r: one of %s" % (unit, ", ".join(TIME_UNITS))) \
+            from None
+
+
+def to_seconds(value, unit="s"):
+    """A duration in seconds, FluvTree's unit of time: ``value`` a number in
+    ``unit`` (default ``"s"``; see :data:`TIME_UNITS`), or text that carries
+    its own unit, ``"100 yr"`` (which ``unit`` then does not apply to). For a
+    coupler that counts time in years: ``bmi.update_until(to_seconds(t,
+    "yr"))``."""
+    if isinstance(value, str):
+        parts = value.split()
+        if len(parts) == 2:
+            return float(parts[0]) * _seconds_in(parts[1])
+        if len(parts) == 1:
+            return float(parts[0]) * _seconds_in(unit)
+        raise ValueError("%r: a number and a time unit, as '100 yr'" % value)
+    return float(value) * _seconds_in(unit)
+
+
+def from_seconds(seconds, unit):
+    """A duration ``seconds`` [s] in ``unit`` (see :data:`TIME_UNITS`), the
+    inverse of :func:`to_seconds`: ``from_seconds(bmi.get_current_time(),
+    "yr")``."""
+    return float(seconds) / _seconds_in(unit)
+
+
+def _numerical_in_seconds(numerical):
+    """The ``numerical`` section with ``time_step`` and ``end_time`` in
+    seconds: each a number in the section's ``time_units`` (default ``s``),
+    or text with its own unit (``"100 yr"``)."""
+    out = dict(numerical)
+    unit = out.pop("time_units", "s")
+    for key in ("time_step", "end_time"):
+        if key in out:
+            out[key] = to_seconds(out[key], unit)
+    return out
+
+
 def _per_node(value, n):
     """A value or an array, as an array of ``n`` floats."""
     return np.broadcast_to(np.asarray(value, float), (n,)).copy()
@@ -402,7 +464,7 @@ def _build(cfg, root):
         net = _network_from_table(inp, root, heads)
     model = fluvtree.FluvTree(net, [getattr(fluvtree, name)(**parameter)
                                     for name, parameter in specs])
-    numerical = cfg.get("numerical", {})
+    numerical = _numerical_in_seconds(cfg.get("numerical") or {})
     if "time_step" not in numerical:
         raise ValueError("numerical: time_step [s] is required")
     return model, numerical
@@ -481,7 +543,7 @@ class BmiFluvTree(_BmiBase):
         from fluvtree.model import read_checkpoint
         model, extra = read_checkpoint(path)
         saved = dict(extra.get("bmi", {}))
-        saved.update(numerical)
+        saved.update(_numerical_in_seconds(numerical))
         if "time_step" not in saved:
             raise ValueError("%s holds no BMI time step (saved by FluvTree.save, "
                              "not BmiFluvTree.save_state): give numerical: "
