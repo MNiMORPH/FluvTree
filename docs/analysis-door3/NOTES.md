@@ -1,6 +1,6 @@
 # Door 3, step 1: rock under alluvium in one implicit solve
 
-STATUS: COMPLETE (step 1: (a), (b) and (c) done; stopped for AW as asked)
+STATUS: step 1 COMPLETE; step 2 IN PROGRESS (see "Step 2" at the end)
 
 Branch feature/door3 (worktree ~/models/FluvTree-door3), from main at 446b3be (v0.1.0). Plan: AW's brief of
 2026-12-09; design: docs/DESIGN-coupled-implicit-engine.md. All commands are run from the worktree root with
@@ -137,3 +137,44 @@ A, rather than testing transport.
 - BDF2 positivity of h: not seen in these runs (min h 0.30 m in (c)), not guarded.
 - `step_control=True` with rock (default) is exercised only in (b); (a) and (c) use fixed steps.
 - The fastscapelib Whitewater V2 profile check of the design note is not done.
+
+# Step 2: downhill-only incision, h >= 0 under BDF2, tests, the front end
+
+STATUS: IN PROGRESS
+
+Brief of 2026-12-09 (second part). Same conventions as step 1; results are added as they are taken.
+
+### (1) Incision only on downhill slopes (commit 25c11d7)
+
+The rock row is now `dz_r/dt = U - K Q^m S+ exp(-h/H)`, `S+` the positive part of the surface slope, rounded
+over `|S| < eps` by `(S + eps)^2 / (4 eps)` (the form of `evolving_channel._band_max`), C1 and exact outside.
+Band: `eps = rock_slope_band * H / dx` with `rock_slope_band = 0.01` (a class attribute), the slope of one
+hundredth of a cover scale over the face: 5e-6 for H = 0.5 m and dx = 1 km. (A choice of mine, for AW.)
+
+`downhill.py`: (i) the Y network of `jacobian_check.py`, with the trunk's faces set to S / eps = 0.4, -0.6, 0,
+200, -200, 1, -0.98; central differences with a 1e-6 m step. (ii) One reach of 12 nodes, rock stepping up 5 m at
+x = 8 km, bare on the sill and H of alluvium upstream, so the surface rises 3.5 m into the sill; no supply, no
+uplift, one backward-Euler step of 3e8 s, K = 1e-8; with the downhill-only rule and with incision linear in S
+(the rule before, by replacing `_positive_part` with the identity for this run).
+
+    cd docs/analysis-door3 && PYTHONPATH=../../src /home/awickert/anaconda3/bin/python downhill.py
+
+Output (`downhill.out`):
+
+    trunk slopes S / eps: 0.40 -0.60 0.00 200.00 -200.00 1.00 -0.98 200.00
+    rock row, by z        max|J - J_fd| / max|J_fd| = 2.50e-06
+    rock row, by z_r      max|J - J_fd| / max|J_fd| = 9.51e-10
+    rock rows of the three trunk nodes inside the band: max|J - J_fd| / max|J_fd| = 7.02e-11
+      largest rock-by-z difference at rock row 17 (S / eps = 1.00), column 17: J 7.236050e-11, J_fd 7.235868e-11
+    entries of J_fd above 1e-9 of the largest |J_fd| that J lacks: 2 at (row, column) [(14, 15), (15, 14)] ; S / eps of those rows' faces: [0.0, 200.0]
+    surface slope into the sill at the start (node 7): -3.500e-03
+    downhill only:         rock change, node 7: +0.0000e+00 m; largest rise anywhere +0.0000e+00 m; surface slope into the sill after -1.651e-03; Newton iterations 7, warnings 0
+    incision linear in S:  rock change, node 7: +8.6786e-04 m; largest rise anywhere +8.6786e-04 m; surface slope into the sill after -1.650e-03; Newton iterations 7, warnings 0
+
+Reading: the rock rows agree with finite differences, inside the band to 7e-11. The largest difference, 2.5e-6
+of the block, is at the node sitting on the band's edge (S = eps), where the second derivative jumps and the
+central difference straddles it (expected size: the step in S, 1e-9, times 1 / (2 eps), over 4, about 3e-5 of
+the entry; seen 2.5e-5). The two entries J lacks are in the alluvium rows of the face at S = 0 exactly, where the
+closure's flux is cut to zero below S = 0 (the existing "no sediment up an adverse slope" rule, not the rock row).
+Over the sill, the rule before raised the rock at the pond's last node by 8.7e-4 m in one step; the rock now
+stays where it is (change 0 exactly; it lies outside the band).
