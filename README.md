@@ -129,10 +129,9 @@ When you use FluvTree, please cite the version of the code that you used,
 which is found in **CITATION.cff**, automatically formatted by GitHub, and
 exposed in the web interface.
 
-FluvTree's gravel-bed physics and its fixed-width transport law come from GRLP.
-If you use them, please also cite:
+Please also cite:
 
-**Wickert, A. D. and T. F. Schildgen (2019), [Long-Profile Evolution of Transport-Limited Gravel-Bed Rivers](https://www.earth-surf-dynam.net/7/17/2019/esurf-7-17-2019.html), *Earth Surf. Dynam.*, *7*, 17–43, doi:10.5194/esurf-7-17-2019.**
+**Wickert, A. D., F. McNab, A. Hurst, N. Iscen, and J. Marggraf (2026), FluvTree: Simulating river-network geomorphic evolution using any combination of process rules, presented at AGU26, American Geophysical Union, December 2026.**
 
 ## License
 
