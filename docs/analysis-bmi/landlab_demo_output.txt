@@ -1,0 +1,6 @@
+FluvTree via BMI: 13 nodes, 12 edges; t = 5 yr; bed change min 0.0000 m, max 0.0669 m
+NetworkModelGrid: 13 nodes, 12 links; bed read back in BMI order equals the BMI bed: True; outlet status 1 (FIXED_VALUE = 1)
+channel_node_spacing (FluvTree) vs length_of_link (chord) on BMI edges 0 and 8 [m]: [1000. 1000.] [1250. 1000.]
+channel_cell_length at_node, BMI order [m]: [1000. 1000. 1000. 1000. 1000. 1000. 1000. 1000. 1250. 1000. 1000. 1000.
+   nan]
+RasterModelGrid: 13 river nodes fixed at the FluvTree bed; after 1e5 yr of LinearDiffuser the core nodes range 1.613 to 8.944 m (from 10 m)

@@ -1,0 +1,7 @@
+(1) fv step ratio 10: the step-ratio limit                   max|dz| = 1.249e+00 m
+(2) diff floor Newton: fallback from the step's start        max|dz| = 3.269e-11 m
+(2) diff floor auto: fallback from the step's start          max|dz| = 0.000e+00 m
+(3) diff capped Newton: the engine's Newton                  max|dz| = 5.551e-11 m
+fv step ratio 10                                             largest bed change over the run 3.256e+01 m
+diff floor (Newton)                                          largest bed change over the run 3.548e+00 m
+diff capped Newton                                           largest bed change over the run 2.582e+01 m

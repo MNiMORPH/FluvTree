@@ -1,0 +1,10 @@
+steady state, dt = 1e12 s x 800 (BDF2 for the coupled solve)
+  max |z_coupled - z_sweep|           = 8.953e-13 m
+  max |z_coupled - z_r|               = 0.000e+00 m
+  max rel. |S - U/(K Q^m)| in reaches = 1.654e-13
+  Newton iterations per step: max 2, last 0
+transient from S = 1e-3, T = 2e+11 s
+  dt = 2.0e+10 s: max|z - z_sweep|  backward Euler 8.882e-15 m,  BDF2 4.871e-02 m;  max|z - z_ref|  sweep 5.623e-02 m,  BDF2 1.077e-02 m
+  dt = 1.0e+10 s: max|z - z_sweep|  backward Euler 3.020e-14 m,  BDF2 2.812e-02 m;  max|z - z_ref|  sweep 2.967e-02 m,  BDF2 2.754e-03 m
+  dt = 5.0e+09 s: max|z - z_sweep|  backward Euler 2.487e-14 m,  BDF2 1.498e-02 m;  max|z - z_ref|  sweep 1.524e-02 m,  BDF2 6.171e-04 m
+  largest change of z over T (reference): 2.843 m

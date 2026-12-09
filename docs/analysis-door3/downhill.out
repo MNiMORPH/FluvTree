@@ -1,0 +1,9 @@
+trunk slopes S / eps: 0.40 -0.60 0.00 200.00 -200.00 1.00 -0.98 200.00
+rock row, by z        max|J - J_fd| / max|J_fd| = 2.50e-06
+rock row, by z_r      max|J - J_fd| / max|J_fd| = 9.51e-10
+rock rows of the three trunk nodes inside the band: max|J - J_fd| / max|J_fd| = 7.02e-11
+  largest rock-by-z difference at rock row 17 (S / eps = 1.00), column 17: J 7.236050e-11, J_fd 7.235868e-11
+entries of J_fd above 1e-9 of the largest |J_fd| that J lacks: 2 at (row, column) [(14, 15), (15, 14)] ; S / eps of those rows' faces: [0.0, 200.0]
+surface slope into the sill at the start (node 7): -3.500e-03
+downhill only:         rock change, node 7: +0.0000e+00 m; largest rise anywhere +0.0000e+00 m; surface slope into the sill after -1.651e-03; Newton iterations 7, warnings 0
+incision linear in S:  rock change, node 7: +8.6786e-04 m; largest rise anywhere +8.6786e-04 m; surface slope into the sill after -1.650e-03; Newton iterations 7, warnings 0

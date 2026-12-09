@@ -273,6 +273,8 @@ def test_a_step_that_does_not_converge_is_retaken_shorter():
 
 
 def test_steps_grow_by_at_most_ten_percent():
+    """Within a dt; the first step of the next dt is at most twice the last of
+    the one before (a dt ends in two equal steps, not a remainder)."""
     rn, solver, hyd, x, x_bl = _reach(dx=500.0, water_level=3 * H_N)
     taken = []
     newton = solver._newton_coupled
@@ -286,7 +288,9 @@ def test_steps_grow_by_at_most_ten_percent():
     solver._newton_coupled = record
     solver.evolve(nt=2, dt=5 * YR)
     ratio = np.array(taken[1:]) / np.array(taken[:-1])
-    assert len(taken) > 10 and ratio.max() <= 1.1 * (1 + 1e-12)
+    first = np.isclose(np.cumsum(taken), 5 * YR, rtol=1e-12)[:-1]  # next dt starts
+    assert len(taken) > 10 and first.sum() == 1
+    assert ratio[~first].max() <= 1.1 * (1 + 1e-12) and ratio[first] <= 2.0
 
 
 # --------------------------------------------------------------------------- #

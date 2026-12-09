@@ -1,0 +1,6 @@
+(a) Q = A, rock law on Q           non-convergence warnings  96; Newton iterations max 33, mean 5.97
+(a) Q = 1e-7 A, rock law on A      non-convergence warnings   0; Newton iterations max 2, mean 1.90
+(b) dt = 4e+10 s: max|z - z_ref|  z_bl between calls (Euler) 3.408e-01 m,  base_level (BDF2) 2.000e-02 m
+(b) dt = 2e+10 s: max|z - z_ref|  z_bl between calls (Euler) 1.715e-01 m,  base_level (BDF2) 4.990e-03 m
+(b) dt = 1e+10 s: max|z - z_ref|  z_bl between calls (Euler) 8.606e-02 m,  base_level (BDF2) 1.246e-03 m
+    largest change of z over T: 27.388 m

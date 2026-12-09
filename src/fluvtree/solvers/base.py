@@ -6,7 +6,9 @@ sediment balance. However it discretizes that balance, it reads the same things 
 the network -- per-segment arrays ``x, z, Q, B``, the topology, the head and outlet
 boundaries -- conserves stored sediment volume through the same valley-storage
 geometry (``fluvtree.valley``), and steps in time with the same second-order BDF2
-history. This base class holds that common part and no discretization:
+history (its weights, and the numerics that know no physics, are in
+:mod:`fluvtree.solvers.engine`). This base class holds that common part and no
+discretization:
 
 - :class:`~fluvtree.solvers.diffusion.DiffusionSolver` -- finite differences on the
   Exner equation with the power law ``Q_s = k_Qs I Q S**p`` substituted and expanded
@@ -22,6 +24,7 @@ import warnings
 
 import numpy as np
 
+from fluvtree.solvers.engine import bdf2_weights
 from fluvtree.valley import RectangularValley
 
 
@@ -317,12 +320,10 @@ class LongProfileSolver(object):
 
     def _bdf2_weights(self, dt):
         """``(a, b, c)`` of ``a y^{n+1} - b y^n + c y^{n-1}`` for a step ``dt``:
-        variable-step BDF2 once a previous step exists, else the self-starting
-        first-order step ``(1, 1, 0)``."""
-        if self._zold2 is None:
-            return 1.0, 1.0, 0.0
-        w = dt / self._dt_prev
-        return (1.0 + 2.0 * w) / (1.0 + w), 1.0 + w, w * w / (1.0 + w)
+        variable-step BDF2 once a previous step exists and ``dt`` is within
+        ``MAX_BDF2_STEP_RATIO`` of it, else the first-order step ``(1, 1, 0)``:
+        :func:`fluvtree.solvers.engine.bdf2_weights` on the history kept here."""
+        return bdf2_weights(dt, None if self._zold2 is None else self._dt_prev)
 
     def _advance_clock(self, elapsed):
         """Advance the network clock, as the scheduler expects."""

@@ -151,3 +151,19 @@ def test_the_flow_options_are_arguments_of_the_solver():
                                   stability_floor=0.1, friction_fit=10.0 / 3.0)
     h2, ok2 = t._flow_only(tol=1e-9, max_iter=200)
     assert ok and ok2 and np.array_equal(h, h2)
+
+
+def test_a_step_writes_the_bed_in_place():
+    """A solver's write of z goes into the array the network already holds, so a
+    reference taken before the step (as a coupled model or a BMI pointer keeps)
+    sees the new bed."""
+    from fluvtree.processes import SandBed, build_network
+    rn = build_network([[]], [[]], x=[1e3 * np.arange(11.0)],
+                       z=[2e-4 * (11e3 - 1e3 * np.arange(11.0))],
+                       Q=[np.full(11, 300.0)], B=[np.full(11, 400.0)],
+                       x_bl=11e3, z_bl=0.0, Q_s_0=1e-2)
+    held = rn.get_segment_field(rn.segment_ids[0], "z")
+    before = held.copy()
+    SandBed(rn, D=0.5e-3, n=0.035, tau_crit_bank=6.0).step(1e3 * 3.15576e7)
+    after = rn.get_segment_field(rn.segment_ids[0], "z")
+    assert after is held and not np.array_equal(held, before)

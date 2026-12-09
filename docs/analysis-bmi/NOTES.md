@@ -1,0 +1,82 @@
+COMPLETE
+
+# BMI wrapper for FluvTree: working notes
+
+Branch feature/bmi (worktree ~/models/FluvTree-bmi), from feature/door3 at 417b1f7.
+Environment: conda env `fluvtree-landlab` (bmipy 2.0.1, landlab 2.10.1); bmi-tester 0.5.10
+installed there with pip (pulled standard-names 0.2.9, model-metadata 0.8.2, pytest-dependency 0.6.1).
+
+## Decisions (each a proposal for AW)
+
+1. Global node order: segments in `segment_ids` order (sorted ids, the order every solver already
+   concatenates in, solvers/base.py `_starts`), each segment's interior nodes upstream to
+   downstream, then ONE base-level node last (the outlet junction, carrying `x_bl`, `z_bl`).
+   Channel heads and confluences carry no x or z in FluvTree, so they are not grid nodes.
+2. Edges: edge k runs from node k to the node below it (next node in its segment; the first node of
+   the segment below at a confluence; the base-level node from the mouth's last node). So there are
+   n_interior edges, and edge k's tail is node k. FluvTree's `b` (the width of the face below a node)
+   is then an edge quantity, with the same array.
+3. Standard names: checked against the CSDMS list shipped in standard-names 0.2.9
+   (names-2.0.0.txt and 0.8.x). See the table in src/fluvtree/bmi.py.
+4. Coordinates: planform x, y from the config when given; else x = along-stream x and y a
+   schematic lane per segment (as fluvtree.plot's planform), because y = 0 puts the nodes of two
+   tributaries on top of one another and Landlab's graph then cannot be built.
+5. get_value_ptr: a read-only array that the wrapper refreshes in place after initialize, every
+   update and every set_value; writes go through set_value. FluvTree replaces field arrays when it
+   writes them, so a pointer into the network would go stale.
+
+## Log
+- 04e23e4 RiverNetwork.node_order / get_flat_field / set_flat_field (+ test in test_network_substrate.py).
+- bbf62c9 src/fluvtree/bmi.py: BmiFluvTree, build_from_config, network_model_grid.
+  Found while testing: NetworkModelGrid sorts the coordinate arrays passed to it IN PLACE, so the
+  first node map came out as the identity; fixed by passing copies (before the commit).
+- Example configs examples/bmi/sand_Y.yaml (arrays, Y network with planform) and
+  sand_rock_table.yaml (+ synthetic nodes_example.csv, force-added past the *.csv ignore).
+- bmi-tester first run: 3 failed (grid 1 type "points" is not in bmi-tester's VALID_GRID_TYPES).
+  Grid 1 made "unstructured" with no edges. Then:
+    cd examples/bmi; PYTHONPATH=../../src bmi-test fluvtree.bmi:BmiFluvTree --root-dir . --config-file sand_Y.yaml
+    sand_Y.yaml:           27 passed, 17 skipped
+    sand_rock_table.yaml:  29 passed, 17 skipped
+  (skip reasons not inspected)
+  After channel_reach__length was added: sand_Y 27 passed / 17 skipped, sand_rock_table 29 / 17.
+- Coordinator's NMG findings adopted: flow__receiver_node from the BMI edges (Landlab orients links
+  by angle), outlet FIXED_VALUE, y matched after Landlab's 6-decimal rounding, channel_reach__length
+  (edge output) -> at_link "reach_length". On sand_Y: reach_length 1000 m on every link, Landlab's
+  length_of_link 1250 m on the tributaries (planform chord).
+  NOT done: the cell length as an at_node field. FluvTree's cell length is the FiniteVolumeSolver's
+  private _Lcell (width-weighted at a confluence, half the ghost spacing at a head); exposing it
+  needs a public accessor on the solver, outside this brief.
+- YAML: PyYAML (YAML 1.1) reads 3.15576e7 (no sign in the exponent) as a STRING. Found when the
+  test passed the config's time_step to FluvTree.run. Fixed in _read_config (any such string is made
+  a float); test test_exponent_without_sign_is_a_number.
+- tests/test_bmi.py: 7 passed (fluvtree-landlab), 6 passed + 1 skipped (base: no landlab).
+  Bites: RiverNetwork.node_order walking segments reversed -> test_bmi_run_is_the_direct_run fails
+  (and grid, round-trip, update_until); unsigned-exponent conversion off -> the 6e0 test fails
+  (TypeError). Both restored from scratchpad copies; git status clean in src afterwards.
+- Landlab demo docs/analysis-bmi/landlab_demo.py, output landlab_demo_output.txt (about 2 s).
+- Whitewater check (config in the session scratchpad, whitewater_bmi.yaml; nodes_Middle.csv, every
+  10th row from the mouth, SandBed unconfined with rock on A, K 1e-12 arbitrary): 571 nodes, median
+  spacing 116.57 m, base level at x 66473.36 m (z 200.9 m), one 100-yr update in 0.01 s;
+  NetworkModelGrid built; Landlab chord / FluvTree spacing median 0.896, min 0.367 (the coordinator
+  reported a median 8.9 % shorter at DX 100 m: consistent). The head row is not kept: "every" counts
+  from the mouth, so the first node is 54.14 m below the head.
+- First default tier (base python, -j 2, at e.g. commit "Tests for the BMI"): 1225 passed, 0 failed,
+  1 skipped or expected to fail, 250 s.
+- AW's decisions (2026-12-09, via coordinator), applied:
+  1. Planform coordinates on the network: optional segment fields map_x, map_y (outlet node fields
+     for base level); the BMI builders write them, the grid reads them; fallback unchanged.
+  2. channel_reach__length -> channel_centerline__node_spacing (BMI), at_link channel_node_spacing
+     (Landlab): not "reach_length", which in NST is a sediment-storing link.
+  3. NST's links-as-reaches not implemented.
+  4. Cell length per node: FiniteVolumeSolver.cell_length (new public read-only property over
+     _Lcell) -> BMI channel_cell__length (node; NaN at base level) -> at_node channel_cell_length.
+     Definition stays the solver's (half ghost spacing at a head, width-weighted at a confluence);
+     the head's ghost half is the solver's present choice, open for AW. Offered only where the
+     process's solver has cell_length (FiniteVolumeSolver: confined, or rock); not for StreamPower
+     or the DiffusionSolver (which builds its node lengths locally in evolve).
+  On sand_Y: cell length 1000 m everywhere but the confluence cell, 1250 m
+  ((2 x 500 x 300 + 500 x 400) / 400, test_cell_length).
+- bmi-tester after these: sand_Y 29 passed / 17 skipped; sand_rock_table 31 passed / 17 skipped.
+- tests/test_bmi.py: 8 passed (fluvtree-landlab).
+- Final default tier (base python, -j 2, after the cell-length commits):
+  1226 passed, 0 failed, 1 skipped or expected to fail, 246 s.

@@ -48,3 +48,15 @@ Whitewater V2 profile (objective 2.711454 m; MississippiBedrockTopography
 2. Decide where to build: `z_floor` and the cover live on `feature/valley-wall-width`, which is not in main.
 3. Stage 1 (splitting, for reference), then stage 2 (two fields in `FiniteVolumeSolver`), each checked against
    something it was not fitted to.
+
+## Decisions taken (AW, 2026-12-09)
+
+- Physics defaults stay: incision on the surface slope; eroded rock leaves as fines ("We may eventually add eroded
+  rock to the bed material, but we will not do that just yet"); one cover scale H; BDF2.
+- The engine is `FiniteVolumeSolver`, gaining an optional rock surface; no new solver class for now.
+- Structure, to watch as the work goes: "it might be that the solvers are actually containing relatively little
+  information because they're really just containing what needs to be input to the more generalized Newton solver.
+  Therefore, if they seem to be shrinking, we could consider having FluvTree be more heavily weighted with both the
+  structures and the main solver, with these small functions or perhaps classes that really are just acting as front
+  ends to it to help choose which process modules are active." After each stage, measure what each solver still holds
+  that is not input to the Newton solve, and bring the result to AW before any restructure.

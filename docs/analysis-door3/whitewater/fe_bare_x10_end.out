@@ -1,0 +1,13 @@
+fluvtree from /home/awickert/models/FluvTree-door3/src/fluvtree; worktree HEAD 88fae02; src changes: none
+inputs: model_fit_v2_rate.npz (ratios [0.6093 2.8688 1.9411 1.007 ], t0 820234.2 yr); nodes_Middle.csv at DX 100 m, 665 nodes; step x10: 243 steps of 3375.45 yr; theta 0.45; K_Cambrian 1e-05 m^(1-2m)/yr
+SandBed: valley_confined False, rock_discharge "A", rock_m 0.45, floor_scale 0.5 m, tol 1e-10 m; Q = 1e-07 A (head 0.0287, mouth 83 m^3/s); outlet at the step's end via base_level; solver FiniteVolumeSolver
+run: 0.7 s; network time at the end 820234.2 yr; outlet z_bl at the end 143.1000 m
+Newton non-convergence warnings: 0
+Newton iterations per step (last solve of the step): max 5, mean 2.09, total 509; sub-steps per step: max 1, total 243
+steps where some node's K changed (BDF2 restarted): 228 of 242 after the first; solves taken as BDF2 (c != 0): 14 of 243, as backward Euler (c = 0): 229
+alluvium h = z - z_floor at the end: min 0.000e+00 m, max 0.000e+00 m
+max |z - z_floor| at the end 0.000e+00 m
+rock against profile_sp_x1.npy (StreamPower): max |dz| 9.1516e+00 m at s = 63900 m, RMS 5.3330e-01 m
+rock against profile_sp_x10_end.npy (StreamPower): max |dz| 8.0169e-01 m at s = 0 m, RMS 3.2544e-02 m
+rock against profile_sp_x0.015625.npy (StreamPower): max |dz| 1.1131e+01 m at s = 63900 m, RMS 6.0643e-01 m
+objective (scripts/68 misfit) on the rock: 2.703660 m

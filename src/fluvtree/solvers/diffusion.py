@@ -55,14 +55,8 @@ from scipy.sparse.linalg import spsolve
 
 from fluvtree.closures.base import TransportClosure
 from fluvtree.solvers.base import LongProfileSolver
+from fluvtree.solvers.engine import MAX_BDF2_STEP_RATIO, euler_where_below, newton
 from fluvtree.valley import RectangularValley
-
-#: Largest step ratio dt_n / dt_(n-1) taken by BDF2: variable-step BDF2 is zero-stable
-#: for ratios up to 1 + sqrt(2) (Soderlind, Fekete and Farago, 2018, arXiv:1804.04553,
-#: Sect. 4: the extraneous root r**2 / (1 + 2 r) stays <= 1; they give it as the
-#: classical bound of Hairer, Norsett and Wanner, 1993, pp. 405-406). A longer step
-#: is taken as backward Euler, which restarts BDF2.
-MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
 
 
 class NonFiniteBedError(FloatingPointError):
@@ -727,8 +721,8 @@ class DiffusionSolver(LongProfileSolver):
     # Lake-Kettle), each linear solve then sees that face either shut or wide open and
     # the iterates swing by hundreds of meters. Newton solves the same equations, R(z) =
     # A(z) z - b(z) from the face assembly (whose cover terms cancel at the
-    # linearization point), with the face derivatives in the Jacobian, a backtracking
-    # line search, and iterates kept above the bound the step itself obeys.
+    # linearization point), with the face derivatives in the Jacobian, by the engine's
+    # damped Newton, with trial iterates kept above the bound the step itself obeys.
 
     def _newton_applies(self, floor):
         """Newton needs the face assembly and no active set (the bypass is explicit)."""
@@ -777,50 +771,54 @@ class DiffusionSolver(LongProfileSolver):
 
     def _newton_step(self, zold, dt, source, time_diag, z_hist, Vhist, floor, tol,
                      max_iter):
-        """Solve one step by Newton from ``zold``; returns (Z, converged, change).
+        """Solve one step by the engine's Newton iteration
+        (:func:`~fluvtree.solvers.engine.newton`) from ``zold``; returns (Z,
+        converged, imbalance), the imbalance as the largest equivalent bed-elevation
+        change [m]. The line search decreases the residual's 2-norm, not its
+        largest row: the Jacobian keeps Picard's secant where the slope tangent is
+        not added (:meth:`_newton_jacobian`).
 
         ``source(Z)`` gives the per-segment right-hand side (history + sources) on an
-        iterate. Converged when a full Newton step changes no node by ``tol`` or more.
-        Iterates are kept at or above min(floor, src / time_diag): below the floor a
-        node's outflow is zero and its inflow is not negative, so the step's own
-        solution is there (for backward Euler, above the floor itself)."""
-        Z = [zi.copy() for zi in zold]
+        iterate. Trial iterates are kept at or above min(floor, src / time_diag), with
+        ``src`` of the present iterate: below the floor a node's outflow is zero and
+        its inflow is not negative, so the step's own solution is there (for backward
+        Euler, above the floor itself). A Jacobian that is not finite (a slope
+        derivative 0/0 on faces with no transport) makes the step's result not
+        finite, which :meth:`evolve` reports."""
         Jfun = self.geometry.storage_jacobian
-
-        def resid(Zl):
-            src = source(Zl)
-            LHS, RHS = self._assemble_faces(Zl, dt, src, time_diag, z_hist, Vhist,
-                                            floor, None)
-            zf = np.concatenate(Zl)
-            return (LHS @ zf - RHS) / Jfun(zf), LHS, src
+        lo, finite = None, True
 
         def split(zf):
             return [zf[a:a + m].copy() for a, m in zip(self._starts, self._lengths)]
 
-        change = np.inf
-        for _k in range(int(max_iter)):
-            R, LHS, src = resid(Z)
-            zf = np.concatenate(Z)
-            lo = (np.minimum(floor, np.concatenate(src) / time_diag)
-                  if floor is not None else None)
+        def residual(zf):
+            Z = split(zf)
+            LHS, RHS = self._assemble_faces(Z, dt, source(Z), time_diag, z_hist, Vhist,
+                                            floor, None)
+            return LHS @ zf - RHS
+
+        def linearize(zf):
+            nonlocal lo, finite
+            Z = split(zf)
+            src = source(Z)
+            if floor is not None:
+                lo = np.minimum(floor, np.concatenate(src) / time_diag)
+            LHS, _ = self._assemble_faces(Z, dt, src, time_diag, z_hist, Vhist, floor,
+                                          None)
             _, cond, kgp, _, w, _, _, _, _ = self._face_terms(Z, dt, src, time_diag,
                                                               floor, None)
-            J = self._newton_jacobian(LHS, zf, cond, kgp, w, floor)
-            dz = -spsolve(J.tocsc(), R * Jfun(zf))
-            r0, a = np.linalg.norm(R), 1.0
-            while True:
-                zt = zf + a * dz
-                if lo is not None:
-                    zt = np.maximum(zt, lo)
-                if (np.linalg.norm(resid(split(zt))[0]) <= (1 - 1e-4 * a) * r0
-                        or a < 2.0 ** -14):
-                    break
-                a *= 0.5
-            change = float(np.max(np.abs(zt - zf)))
-            Z = split(zt)
-            if a == 1.0 and change < tol:
-                return Z, True, change
-        return Z, False, change
+            J = self._newton_jacobian(LHS, zf, cond, kgp, w, floor).tocsc()
+            finite = bool(np.all(np.isfinite(J.data)))
+            return J, 1.0 / Jfun(zf)
+
+        zf, _, norm, _ = newton(
+            np.concatenate(zold), residual, linearize, tol, max_iter,
+            measure=lambda zf, R: np.max(np.abs(R / Jfun(zf))),
+            project=None if floor is None else lambda zf: np.maximum(zf, lo),
+            merit=np.linalg.norm)
+        if not finite:                         # no Newton step: the engine stopped
+            zf = np.full_like(zf, np.nan)
+        return split(zf), bool(norm < tol), float(norm)
 
     def _non_finite_message(self, Z, method, dt):
         """What the error says when a step leaves the bed not finite: where, and,
@@ -890,10 +888,12 @@ class DiffusionSolver(LongProfileSolver):
 
         BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
         whose outflow has shut off still moves by the extrapolated history term. A
-        node that a BDF2 iterate (Picard) or a converged BDF2 solve (Newton) leaves
-        below its floor is stepped as backward Euler for the rest of that step
-        (inflow >= 0, outflow 0 at zero cover, so the bound holds at convergence);
-        every other node stays BDF2. The step then
+        node that a BDF2 iterate (Picard) or a BDF2 solve (Newton, which then
+        re-solves from the step's start, as the engine's
+        :func:`~fluvtree.solvers.engine.euler_where_below`) leaves below its floor is
+        stepped as backward Euler for the rest of that step (inflow >= 0, outflow 0
+        at zero cover, so the bound holds at convergence); every other node stays
+        BDF2. The step then
         conserves ``a V^{n+1} - b V^n + c V^{n-1} = dt F`` at every node with per-node
         weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``; the weights of the last
         step are :attr:`step_weights`, with which a budget kept from outside closes.
@@ -956,6 +956,8 @@ class DiffusionSolver(LongProfileSolver):
             if self._zold2 is not None and dt / self._dt_prev > MAX_BDF2_STEP_RATIO:
                 # variable-step BDF2 is zero-stable only for step ratios up to
                 # 1 + sqrt(2); a longer jump restarts it with a backward-Euler step
+                # (the engine's weights are Euler's there; the history is dropped
+                # too, as this step's history and fallback read it)
                 self._zold2, self._dt_prev = None, None
             zold = [zi.copy() for zi in Z]              # z^n, frozen for this step
             zn_flat = np.concatenate(zold)
@@ -1043,36 +1045,41 @@ class DiffusionSolver(LongProfileSolver):
             method = "Picard"
             if not converged and newton_ok and iteration != "picard":
                 method = "Newton"
-                start = zold
-                while True:
-                    def source(Zl, _s=static_src):
+
+                def solve(td, hist):
+                    """Newton from the step's start, with time weight ``td`` and
+                    history ``hist = (z_hist, Vhist)``."""
+                    zh, Vh = hist
+                    s = static(zh)
+
+                    def source(Zl):
                         if dynamic_source is None:
-                            return _s
+                            return s
                         dyn = dynamic_source(Zl)
-                        return [_s[si] + dyn[si] * dt for si in range(nseg)]
-                    Z, converged, change = self._newton_step(
-                        start, dt, source, time_diag, z_hist, Vhist, floor, tol,
-                        max_iter)
-                    if not (converged and floor is not None
-                            and self.floor_scale is not None
-                            and self._zold2 is not None):
-                        break
-                    # the same fallback as in the Picard loop: a node that BDF2 leaves
-                    # below the tapered floor is stepped as backward Euler, and Newton
-                    # re-solves from its last bed. The set (Picard's, if Picard ran)
-                    # only grows within a step.
-                    under = ~euler & (np.concatenate(Z) < floor)
-                    if not under.any():
-                        break
+                        return [s[si] + dyn[si] * dt for si in range(nseg)]
+                    return self._newton_step(zold, dt, source, td, zh, Vh, floor, tol,
+                                             max_iter)
+
+                if (floor is not None and self.floor_scale is not None
+                        and self._zold2 is not None):
+                    # the engine's fallback: a node that BDF2 leaves below the
+                    # tapered floor is stepped as backward Euler and Newton re-solves
+                    # from the step's start, converged or not. The set (Picard's, if
+                    # Picard ran) only grows within a step.
+                    (Z, converged, change), under = euler_where_below(
+                        solve, time_diag, np.stack([z_hist, Vhist]),
+                        np.stack([zn_flat, Vn]),
+                        lambda Z: ~euler & (np.concatenate(Z) < floor))
                     euler = euler | under
-                    time_diag, z_hist, Vhist = history(euler)
-                    static_src = static(z_hist)
-                    start = Z
+                else:
+                    Z, converged, change = solve(time_diag, (z_hist, Vhist))
             if not converged:
                 warnings.warn(
                     "%s did not converge to tol=%g in %d iterations "
-                    "(last change %g m); result may be under-converged."
-                    % (method, tol, max_iter, change), RuntimeWarning)
+                    "(last %s %g m); result may be under-converged."
+                    % (method, tol, max_iter,
+                       "change" if method == "Picard" else "imbalance", change),
+                    RuntimeWarning)
             if not all(np.all(np.isfinite(zi)) for zi in Z):
                 raise NonFiniteBedError(self._non_finite_message(Z, method, dt))
             # Per-node time weights of this step (read through ``step_weights``; a

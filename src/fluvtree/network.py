@@ -20,6 +20,12 @@ A reach's two endpoints live on the graph nodes it connects, held once and share
 by every process that touches that junction (the "reach-assembly convention":
 ``hstack(upstream node, edge interior, downstream node)``).
 
+``x`` is the distance along the river. Where a river is placed on a map, its
+nodes may also carry planform coordinates [m], the optional segment fields
+``map_x`` and ``map_y`` (and, for base level, the same names on the outlet
+node). No solver reads them; they place the river for coupling with gridded
+models (``fluvtree.bmi``).
+
 This module knows nothing about sediment transport and owns none of the variables
 it holds. Traversal and attach/read/remove access only; a *process* (e.g. the GRLP
 adapter) supplies the physics and owns what it places here.
@@ -208,8 +214,20 @@ class RiverNetwork(object):
 
     def set_segment_field(self, seg, name, value):
         """Attach or modify the along-reach interior array ``name`` on segment
-        ``seg``. The caller owns the variable; the network only holds it."""
+        ``seg``. The caller owns the variable; the network only holds it.
+
+        A field that already holds an array of the same shape and type is
+        written in place, so the array stays the same object from step to step
+        (as a Landlab field does): whoever holds it, a coupled model or a BMI
+        pointer, sees the values as they change. A field of another shape or
+        type, or a new one, holds ``value`` itself."""
         u, v = self._edge_of[seg]
+        held = self.graph.edges[u, v].get(name)
+        if (isinstance(held, np.ndarray) and isinstance(value, np.ndarray)
+                and held.shape == value.shape and held.dtype == value.dtype):
+            if held is not value:
+                held[...] = value
+            return
         self.graph.edges[u, v][name] = value
 
     def get_segment_field(self, seg, name):
@@ -221,6 +239,44 @@ class RiverNetwork(object):
         """Remove the along-reach interior array ``name`` from segment ``seg``."""
         u, v = self._edge_of[seg]
         del self.graph.edges[u, v][name]
+
+    # ------------------------------------------------------------------ #
+    # The global node order: every segment's interior nodes, one flat array
+    # ------------------------------------------------------------------ #
+
+    def node_order(self):
+        """
+        The global order of the segments' interior nodes: segment by segment in
+        :attr:`segment_ids` order, each segment's nodes upstream to downstream,
+        as the solvers concatenate them. Returns a list of ``(seg, start,
+        length)``: segment ``seg`` holds flat positions ``start`` to ``start +
+        length``. Read from each segment's ``x``. The junctions (channel heads,
+        confluences, the outlet) hold scalars and have no place in it.
+        """
+        order, start = [], 0
+        for s in self.segment_ids:
+            n = len(self.get_segment_field(s, "x"))
+            order.append((s, start, n))
+            start += n
+        return order
+
+    def get_flat_field(self, name):
+        """The segment field ``name`` of every segment, concatenated in the
+        global node order (:meth:`node_order`): a new array."""
+        return np.concatenate([np.asarray(self.get_segment_field(s, name), float)
+                               for s, _, _ in self.node_order()])
+
+    def set_flat_field(self, name, values):
+        """Split ``values``, one per node in the global node order
+        (:meth:`node_order`), and write each segment's share as its segment
+        field ``name`` (a copy)."""
+        values = np.asarray(values, float)
+        order = self.node_order()
+        if values.shape != (sum(n for _, _, n in order),):
+            raise ValueError("%s: %d values for %d nodes"
+                             % (name, values.size, sum(n for _, _, n in order)))
+        for s, start, n in order:
+            self.set_segment_field(s, name, values[start:start + n].copy())
 
     def set_node_field(self, node, name, value):
         """Attach or modify the scalar ``name`` on junction ``node``. The caller

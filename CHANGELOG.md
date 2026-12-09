@@ -6,6 +6,79 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- GRLP and SRLP on the hydraulic radius: `GravelBed` and `SandBed` with
+  `valley_confined=False, hydraulic_radius=True` (before, refused). The
+  self-formed channel everywhere, its banks holding the hydraulic radius in
+  place of the depth, so the transport is no longer a power law in the slope;
+  solved by Newton on the `FiniteVolumeSolver(valley_confined=False)` in place
+  of Picard on the `DiffusionSolver` (no `niter` or `gravel_attrition`). At
+  300 m^3/s the sand reach's steady slope is 1.38e-4 against 9.66e-5 on the
+  depth.
+- Rock under the alluvium, in one implicit solve (door 3,
+  `docs/DESIGN-coupled-implicit-engine.md`, `docs/analysis-door3/NOTES.md`).
+  `SandBed`, `GravelBed` and `DiffusionProcess` take `rock_K` (scalar, per
+  segment or a function of x; `0` is a fixed floor), `rock_m`, `floor_scale`
+  (the cover scale H) and `rock_discharge`; the network carries the rock
+  surface as the segment field `z_floor`. The `FiniteVolumeSolver` then solves
+  the surface and the rock of every node together by Newton's method: the
+  alluvium between them is conserved, each face passing the closure's flux
+  times the cover `1 - exp(-h/H)` of its upstream cell, and the rock is cut at
+  `K Q**m S exp(-h/H)` (n = 1), with `uplift` raising it. Eroded rock leaves as
+  fines (AW, 2026-12-09). Bare rock is StreamPower (steady state to 9e-13 m;
+  stepped as backward Euler, its sweep to 3e-14 m) and thick alluvium the
+  solver without rock (4e-15 m). With `valley_confined=False` and rock, the
+  process runs the `FiniteVolumeSolver(valley_confined=False)`, not the
+  `DiffusionSolver`. `rock_K` may be reset between steps, as `StreamPower.K`.
+  Normal flow only: no `backwater` or `width_mode` with rock.
+- Rock is cut only where the surface runs downhill: the slope in the rock law
+  is its positive part, rounded over a band of 0.01 H / dx by a quadratic (C1,
+  exact outside it, the rounding of the relief floor). An adverse slope over
+  ponded alluvium no longer raises rock.
+- `rock_discharge`: the segment field that the rock law takes as its Q, such
+  as drainage area `"A"` for a law fitted as `K A**m S`, so that the alluvium's
+  closure keeps its own discharge. With area given as Q to both, a reach with
+  slopes touching zero gave 96 non-convergence warnings in 100 steps; with the
+  rock law on `"A"`, none.
+- `FiniteVolumeSolver.evolve(base_level=f)` and the processes' `base_level`:
+  base level as a function of time, taken at the end of each step, which keeps
+  the BDF2 history (a `z_bl` set between steps restarts it, so every step was
+  backward Euler). On a reach with falling base level the error against a
+  fine reference falls by 4.0 per halving of the step, against 2.0 before.
+
+### Changed
+- `DiffusionSolver`'s Newton iteration (`iteration="newton"`, and the retake under
+  `"auto"`) is the shared engine's (`fluvtree.solvers.engine.newton`): it
+  converges on the residual, as the largest equivalent bed change, instead of on
+  the change of a full step, and the warning when it does not names that
+  imbalance; the floor's lower bound is a projection of each trial and the line
+  search is on the residual's 2-norm. Its fallback at the tapered floor
+  re-solves from the step's start, converged or not, as the
+  `FiniteVolumeSolver`'s does. The beds move by at most 6e-11 m on the measured
+  cases (`docs/analysis-shared-engine/NOTES-three-changes.md`).
+
+### Fixed
+- `FiniteVolumeSolver`: a step more than 1 + sqrt(2) times the one before it
+  (with `step_control=False`, or a `dt` changed between calls) is taken as
+  backward Euler, as in the `DiffusionSolver`; variable-step BDF2 is not
+  zero-stable beyond that ratio. A step 20 times the last had left a reach 3.66
+  m below base level.
+- `FiniteVolumeSolver` with rock: BDF2 could take the alluvium below the rock
+  (to -27 m on a reach stripped to a fixed floor) and could leave such steps
+  unconverged. A node that a BDF2 step leaves with h < 0 now has its alluvium
+  row stepped as backward Euler, and the step is solved again from its start,
+  as at the `DiffusionSolver`'s tapered floor; the thinnest alluvium on those
+  runs is now -7e-14 m.
+- `FiniteVolumeSolver` with rock: a change of the rock's K, its discharge field
+  or the uplift between steps restarts BDF2, as a changed source of alluvium
+  does. Before, a K reset to 0 left the rock moving by a third of its last
+  step.
+
+### Known issues
+- With rock, K is read once per step, at the rock of the step's start; a K
+  that follows the rock unit at each node's current elevation inside the step
+  is not done. Every step in which some node's K changes restarts BDF2.
+
 ## [0.1.0] - 2026-12-09
 
 ### Known issues
