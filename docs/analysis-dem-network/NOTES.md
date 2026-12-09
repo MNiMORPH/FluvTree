@@ -1,6 +1,6 @@
 # Network from a DEM: notes
 
-**IN PROGRESS**
+**COMPLETE** (2026-12-09; open items under Proposals and Other sources)
 
 Item 2 of FluvTree's BMI/Landlab preparation (AW): build a FluvTree network from a DEM in the
 same map coordinates as a Landlab raster hillslope model. Worktree ~/models/FluvTree-dem,
@@ -167,3 +167,8 @@ earlier rerun started a few seconds before the scripted break of `stream_records
 imported the broken file: run A then followed the Middle Fork for 5193 of 5706 cells and fell
 7053.1 m short, with 61966 short segments; so the shared-vertex mechanism also bites on the
 real table.
+
+Default tier at 622a2b6 (`tests/run_tests.py -j 2`, base Python): "every file (tier default):
+1237 passed, 0 failed, 2 skipped or expected to fail, in 417 s (91 files, 96 jobs, 2 workers)".
+
+**COMPLETE**
