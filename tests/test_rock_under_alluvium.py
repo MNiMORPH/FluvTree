@@ -220,7 +220,8 @@ def test_rock_is_not_raised_under_an_adverse_slope():
 
 def test_bdf2_does_not_take_the_alluvium_below_the_rock():
     """A fixed floor under 1 m of alluvium, no supply: the reach is stripped to
-    rock. BDF2 alone takes the thinnest alluvium to -9.8 m by step 3."""
+    rock. BDF2 alone takes the thinnest alluvium to -9.5 m by step 3
+    (docs/analysis-door3/bdf2_bound_before.out)."""
     x = 1e3 * np.arange(20)
     z0 = 1e-3 * (20e3 - x)
     rn = _reach(z0, z0 - 1.0, 20, Q_s_0=0.0)
