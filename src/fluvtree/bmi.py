@@ -797,8 +797,10 @@ class BmiFluvTree(_BmiBase):
         net = self.model.network
         field, _, loc, grid = VARIABLES[name]
         if grid == 1:
+            # a head that takes its supply from a slope reads NaN: leave it
             for s, v in zip(self._heads, values):
-                net.set_Q_s_0(float(v), head=s)
+                if np.isfinite(v):
+                    net.set_Q_s_0(float(v), head=s)
             return
         net.set_flat_field(field, values[:self._n_interior])
         if field == "z" and values[-1] != float(
