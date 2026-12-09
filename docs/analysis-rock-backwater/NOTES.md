@@ -1,6 +1,6 @@
 # Rock under the alluvium with backwater: working notes
 
-COMPLETE (see the end)
+COMPLETE through f; "Critical-depth control" (at the end) IN PROGRESS
 
 Branch feature/rock-backwater (worktree ~/models/FluvTree-rockbw), from main
 a07e2a9, with main's 13249f5 (the inner-lake example) merged in (fast-forward).
@@ -137,3 +137,24 @@ first try filled only where depth > normal depth; that missed the flat lake,
 where normal depth is undefined, and painted hairlines along graded reaches).
 
 COMPLETE
+
+## Critical-depth control
+
+IN PROGRESS
+
+### a. References (before any change, at 7d185c6)
+
+Environment: /home/awickert/anaconda3/bin/python (numpy 2.4.6, scipy 1.16.3).
+/usr/bin/python (numpy 1.26.4) gives other hashes (3fb70d3a80024228,
+7b34d75e9aa4fc8d, 37132b3fab4f52ce): a different environment, not a change.
+
+`bit_identity.py`: 4ca5d221daf46f2d, 2901a6e821d43a56, b385430b943b33db (as in a.).
+
+`record_gvf.py` (sha256 of every depth profile GraduallyVariedFlow solves or
+stores, per test, and the largest Froude number) over the eight test files
+that use it, default tier: 81 passed, 47 tests call it; largest Froude 0.767
+(test_backwater::test_uniform_reach_with_a_normal_outlet_is_normal_flow
+[closure2-100.0-0.005-60.0]), then 0.619 (inner lake), 0.587 (deep lake).
+Long tier (test_golden_sobekre, 3 tests, 3000 profiles each): largest 0.176.
+No test reaches Fr = 1, so every one should stay bit-identical.
+References kept in the scratchpad (ref_before.json, ref_before_long.json).
