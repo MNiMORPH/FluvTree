@@ -59,3 +59,10 @@ differences by dumping each case's bed under both sources (`max|dz|`).
   2.1e-13 m) and "diff floor auto", 3 iterations a step and never converged, moves by 1.886 m.
 - Test `test_bdf2_floor_bound.py::test_newton_converges_on_the_floor`: Newton alone, five steps, no "did not
   converge" warning and the bed >= floor - 1e-8 m. With `merit=None` it fails (imbalance 1.87448 m).
+- Default tier after (3): 1215 passed, 1 failed: `test_gravel_width_modes.py::
+  test_valley_gravel_below_the_threshold_of_motion_raises_and_keeps_the_bed`. The Newton step there is NaN (the
+  Jacobian's p_eff is 0/0; "Matrix is exactly singular"); the engine counts a NaN trial as no improvement and
+  returns the step's start, so evolve wrote the unchanged bed with a "did not converge" warning (imbalance
+  7979.48 m) instead of raising. Fixed in DiffusionSolver (a Jacobian that is not finite makes the step's result
+  NaN, as its own loop did): the same NonFiniteBedError message as before (41 of 41 nodes); `hash_runs.py`
+  identical.
