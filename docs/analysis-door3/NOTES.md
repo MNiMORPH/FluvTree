@@ -249,3 +249,54 @@ Each fails with its mechanism reverted (`bite_tests.py`: one change at a time to
     incision linear in S (the rule before)                       1 failed in 0.33s
     Jacobian in the band: the hard positive part's derivative    1 failed in 0.36s
     no BDF2 safeguard                                            1 failed in 0.42s
+
+### (4a) The rock law's own discharge, and base level in time (coordinator's additions; commits 1af5d5c, ffae34f, f9808c0, and the test of the next commit)
+
+From the Whitewater check (`whitewater/NOTES.md`, d5514f4): with Q set to drainage area, bare rock still evaluated
+the sand closure at that "discharge" and Newton stalled; and a z_bl changed between calls restarts BDF2.
+
+- `FiniteVolumeSolver(rock_discharge="Q")`: the segment field the rock law takes as its Q; `"A"` for a law fitted
+  on drainage area. Read with K at every `evolve` (`_read_rock_law`), so K may be reset between steps.
+- `evolve(base_level=f)`: z_bl as a function of the network's time, taken at each step's end, written to the
+  network's `z_bl`, and recorded as the z_bl the history was taken under, so the next call does not restart BDF2.
+
+`area_and_base_level.py`: one reach, 100 nodes, dx = 150 m, A from 1e6 to 8.3e8 m^2, bare rock, slope 1e-2 with
+20 m undulations (the slope touches zero), K = 1e-14, m = 0.45, base level falling 2 mm/yr, 100 steps of 1e10 s.
+
+    cd docs/analysis-door3 && PYTHONPATH=../../src /home/awickert/anaconda3/bin/python area_and_base_level.py
+
+Output (`area_and_base_level.out`):
+
+    (a) Q = A, rock law on Q           non-convergence warnings  96; Newton iterations max 33, mean 5.97
+    (a) Q = 1e-7 A, rock law on A      non-convergence warnings   0; Newton iterations max 2, mean 1.90
+    (b) dt = 4e+10 s: max|z - z_ref|  z_bl between calls (Euler) 3.408e-01 m,  base_level (BDF2) 2.000e-02 m
+    (b) dt = 2e+10 s: max|z - z_ref|  z_bl between calls (Euler) 1.715e-01 m,  base_level (BDF2) 4.990e-03 m
+    (b) dt = 1e+10 s: max|z - z_ref|  z_bl between calls (Euler) 8.606e-02 m,  base_level (BDF2) 1.246e-03 m
+        largest change of z over T: 27.388 m
+
+Reading: (a) reproduces the stall in a small case: with Q = A for both the closure and the rock law, 96
+non-convergence warnings in 100 steps; with the closure on its own discharge and the rock law on A, none. With
+10 m undulations (slope 5e-3 to 1.5e-2) neither setup warns (scratch run), so the stall needs faces near S = 0,
+where the closure's flux is switched off; I take that as consistent with the Whitewater diagnosis, not as proven.
+(b) With z_bl set between calls every step is backward Euler, and the error halves with dt; with `base_level`
+BDF2 is kept and the error falls by 4.0 and 4.0 per halving.
+
+Tests (default tier): `test_rock_law_on_drainage_area_is_stream_power` (backward Euler, base level falling, the
+rock law on A against StreamPower given Q = A, 10 m undulations so no slope is in the band, < 1e-9 m and no
+warning), `test_whitewater_like_reach_converges_with_the_rock_law_on_area` (20 m undulations, 100 BDF2 steps, no
+warning, rock cut more than 10 m), `test_base_level_in_time_keeps_the_bdf2_history` (three calls of one step are
+one call of three steps, to the bit). `bite_tests.py` now holds ten cases (output in `bite_tests.out`):
+
+    cover 1 at every h (bare rock passes alluvium)               2 failed, 1 warning in 0.70s
+    no exposure factor (thick cover incises)                     1 failed in 0.34s
+    derivative step of the flux changed (path without rock)      1 failed in 0.36s
+    alluvium row stores V(z), not V(z) - V(z_r)                  1 failed in 0.34s
+    receiver term of the rock row dropped from J                 1 failed in 0.37s
+    incision linear in S (the rule before)                       1 failed in 0.35s
+    Jacobian in the band: the hard positive part's derivative    1 failed in 0.34s
+    rock law on the closure's discharge, rock_discharge ignored  2 failed in 0.45s
+    base_level's z_bl not taken as the history's                 1 failed in 0.34s
+    no BDF2 safeguard                                            1 failed in 0.38s
+
+Open, as the coordinator asked: K evaluated inside the step (K from the rock unit at the current z_r, as the
+Whitewater fit has it) is not done; K is read once per `evolve`, at the start-of-step rock.
