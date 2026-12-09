@@ -813,6 +813,114 @@ class FiniteVolumeSolver(LongProfileSolver):
         return z, h, system(y, False)[1], norm < tol, norm
 
     # ------------------------------------------------------------------ #
+    # Rock under the alluvium with ``hydraulics``
+    # ------------------------------------------------------------------ #
+    #
+    # The unknowns are the bed z, the rock z_r and the flow depth h of every
+    # node, and each node has three rows: its alluvium and its rock, as under
+    # normal flow ("Rock under the alluvium" above), and its step equation, as
+    # without rock ("Bed and water surface together" above). Each face carries
+    # the transport capacity of its upstream section times the cover g of that
+    # cell's alluvium, as under normal flow. The rock is cut at the friction
+    # slope of the node's own section, the slope that sets the shear stress on
+    # it: E = K Q**m S_f exp(-h_a/H), with h_a = z - z_r the alluvium. S_f is
+    # never negative, so its positive part is S_f itself and needs no rounding
+    # band; at normal depth it is the bed slope to the receiver, today's rate.
+    # Under a deep lake S_f is nearly zero, and the rock under it is not cut.
+
+    def _rock_rate_hydraulic(self, S_f, z, z_r):
+        """Incision ``E = K Q**m S_f exp(-(z - z_r)/H)`` [m/s] at friction
+        slopes ``S_f`` of the sections, and ``K Q**m exp(-(z - z_r)/H)``."""
+        c = self._rock_K * self._rock_Q ** self.rock_m * np.exp(
+            -(z - z_r) / self.floor_scale)
+        return c * S_f, c
+
+    def _coupled_rock_system(self, y, a, Vhist, dt, src, jacobian):
+        """Residuals at ``y = (z, z_r, h)``: the alluvium of every cell and its
+        rock, each as the elevation change its imbalance would cause over the
+        step [m], then the energy-equation residual of every node [m]; and, on
+        request, the Jacobian with respect to ``y``. ``a`` and ``Vhist`` are
+        per conserved row (alluvium, then rock), as for :meth:`_conserved`.
+
+        The Jacobian holds every dependence but two, which the coupled system
+        without rock leaves out as well: the valley width's on the bed (none
+        where the valley has vertical walls) and the cell-scale spread of the
+        wall-bound transition's on the neighbors' depths (held over a solve)."""
+        n = self._n
+        z, z_r, h = y[:n], y[n:2 * n], y[2 * n:]
+        a2 = np.broadcast_to(a, 2 * n)
+        a_z, a_r = a2[:n], a2[n:]
+        Bnode = self._valley_width(z)
+        Bv = 0.5 * (Bnode[self._fwa] + Bnode[self._fwb])
+        eq = self.hydraulics.step_equations(z, h, Bnode)
+        F = self._capacity_flux(eq, Bv)
+        up = np.maximum(self._fu, 0)
+        g, dg = self._cover(z[up] - z_r[up])
+        g, dg = np.where(self._head, 1.0, g), np.where(self._head, 0.0, dg)
+        E, c = self._rock_rate_hydraulic(eq["S_f"], z, z_r)
+        Jstore = self._Lcell * self.geometry.storage_jacobian(z)
+        scale = np.concatenate([dt / (a_z * Jstore), dt / a_r])
+        rate = np.concatenate([self._net_outflow(F * g), E])
+        R = ((a2 * self._conserved(y[:2 * n]) - Vhist) / dt + rate
+             - src(y[:2 * n])) * scale
+        res = np.concatenate([R, eq["G"]])
+        if not jacobian:
+            return res, eq, None
+        nodes = np.arange(n)
+        H = self.floor_scale
+        nh = ~self._head
+        u_nh = self._fu[nh]
+        inn = self._inner
+        u_in, d_in = self._fu[inn], self._fd[inn]
+        Qs = eq["Q_s"]
+        # each face below node u: its flux by h_u (capacity), z_u and z_r_u (cover)
+        dF_dh = eq["dQs_dh"][up] * g
+        dF_dz = Qs[up] * dg
+        rows, cols, vals = [], [], []
+
+        def put(r, c_, v):
+            rows.append(r); cols.append(c_); vals.append(v)
+
+        # alluvium rows: storage
+        put(nodes, nodes, a_z * Jstore / dt)
+        put(nodes, n + nodes,
+            -a_z * self._Lcell * self.geometry.storage_jacobian(z_r) / dt)
+        # out of the upstream cell, into the downstream one
+        for blk, d in ((2 * n, dF_dh), (0, dF_dz), (n, -dF_dz)):
+            put(u_nh, blk + u_nh, d[nh])
+            put(d_in, blk + u_in, -d[inn])
+        # rock rows: storage, exposure by z and z_r, friction slope by h
+        put(n + nodes, n + nodes, a_r / dt + E / H)
+        put(n + nodes, nodes, -E / H)
+        put(n + nodes, 2 * n + nodes, c * eq["dSf_dh"])
+        rows, cols = np.concatenate(rows), np.concatenate(cols)
+        vals = np.concatenate(vals) * scale[rows]          # rows in meters
+        i_in, d_eq = eq["i_in"], eq["d_in"]
+        rows = np.concatenate([rows, 2 * n + nodes, 2 * n + i_in, 2 * n + nodes,
+                               2 * n + i_in])
+        cols = np.concatenate([cols, nodes, d_eq, 2 * n + nodes, 2 * n + d_eq])
+        vals = np.concatenate([vals, eq["dG_dz"], eq["dG_dzd"], eq["dG_dh"],
+                               eq["dG_dhd"]])
+        return res, eq, sparse.csr_matrix((vals, (rows, cols)),
+                                          shape=(3 * n, 3 * n))
+
+    def _newton_coupled_rock(self, y, h, a, Vhist, dt, src, tol, max_iter):
+        """Solve one step for the bed, the rock and the depths together, by the
+        engine's Newton iteration with the depths kept positive. ``y`` is the bed
+        followed by the rock. Returns ``(y, h, step equations, converged,
+        imbalance)``."""
+        m = 2 * self._n
+
+        def system(x, jacobian):
+            return self._coupled_rock_system(x, a, Vhist, dt, src, jacobian)
+
+        x, _, norm, self.last_iterations = newton(
+            np.concatenate([y, h]), lambda x: system(x, False)[0],
+            lambda x: (sparse.csc_matrix(system(x, True)[2]), 1.0), tol, max_iter,
+            admissible=lambda x: np.all(x[m:] > 0))
+        return x[:m], x[m:], system(x, False)[1], norm < tol, norm
+
+    # ------------------------------------------------------------------ #
     # Output
     # ------------------------------------------------------------------ #
 
