@@ -782,9 +782,11 @@ class DiffusionSolver(LongProfileSolver):
         iterate. Trial iterates are kept at or above min(floor, src / time_diag), with
         ``src`` of the present iterate: below the floor a node's outflow is zero and
         its inflow is not negative, so the step's own solution is there (for backward
-        Euler, above the floor itself)."""
+        Euler, above the floor itself). A Jacobian that is not finite (a slope
+        derivative 0/0 on faces with no transport) makes the step's result not
+        finite, which :meth:`evolve` reports."""
         Jfun = self.geometry.storage_jacobian
-        lo = None
+        lo, finite = None, True
 
         def split(zf):
             return [zf[a:a + m].copy() for a, m in zip(self._starts, self._lengths)]
@@ -796,7 +798,7 @@ class DiffusionSolver(LongProfileSolver):
             return LHS @ zf - RHS
 
         def linearize(zf):
-            nonlocal lo
+            nonlocal lo, finite
             Z = split(zf)
             src = source(Z)
             if floor is not None:
@@ -805,14 +807,17 @@ class DiffusionSolver(LongProfileSolver):
                                           None)
             _, cond, kgp, _, w, _, _, _, _ = self._face_terms(Z, dt, src, time_diag,
                                                               floor, None)
-            return (self._newton_jacobian(LHS, zf, cond, kgp, w, floor).tocsc(),
-                    1.0 / Jfun(zf))
+            J = self._newton_jacobian(LHS, zf, cond, kgp, w, floor).tocsc()
+            finite = bool(np.all(np.isfinite(J.data)))
+            return J, 1.0 / Jfun(zf)
 
         zf, _, norm, _ = newton(
             np.concatenate(zold), residual, linearize, tol, max_iter,
             measure=lambda zf, R: np.max(np.abs(R / Jfun(zf))),
             project=None if floor is None else lambda zf: np.maximum(zf, lo),
             merit=np.linalg.norm)
+        if not finite:                         # no Newton step: the engine stopped
+            zf = np.full_like(zf, np.nan)
         return split(zf), bool(norm < tol), float(norm)
 
     def _non_finite_message(self, Z, method, dt):
