@@ -648,6 +648,12 @@ class BmiFluvTree(_BmiBase):
                             float)
             return xm[-1] + (xm[-1] - xm[-2] if xm.size > 1 else 1.0)
 
+    def restart_history(self):
+        """Not a BMI function: drop the model's time history before the next
+        update, where a forcing set with set_value jumps rather than changes
+        smoothly (:meth:`fluvtree.model.FluvTree.restart_history`)."""
+        self.model.restart_history()
+
     def update(self):
         """Advance the model one time step."""
         self.model.run(self._dt, nt=1)

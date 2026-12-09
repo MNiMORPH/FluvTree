@@ -282,6 +282,15 @@ class LongProfileSolver(object):
             self._zold2, self._dt_prev = None, None
         self._read_at_step = read
 
+    def restart_history(self):
+        """Drop the BDF2 history: the next step is the self-starting
+        first-order step, and BDF2 resumes after it. Call it where a forcing
+        jumps (a source switched on, base level dropped at once, a dam
+        removed): a forcing changed between steps is otherwise taken as smooth
+        (:meth:`_restart_where_changed`), and BDF2 would extrapolate the bed's
+        history across the jump."""
+        self._zold2, self._dt_prev = None, None
+
     def _split(self, flat):
         """A flat node array as a list of per-segment arrays."""
         return [flat[self._starts[si]:self._starts[si] + self._lengths[si]]

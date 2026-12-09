@@ -55,3 +55,11 @@ class Process(object):
     def step(self, dt, nt=1):
         """Advance the process ``nt`` steps of ``dt`` [s], in place on the graph."""
         raise NotImplementedError
+
+    def restart_history(self):
+        """Drop the time history of this process's solver, where it keeps one
+        (see :meth:`fluvtree.solvers.base.LongProfileSolver.restart_history`):
+        the next step takes a forcing's jump as a new start."""
+        solver = getattr(self, "solver", None)
+        if solver is not None and hasattr(solver, "restart_history"):
+            solver.restart_history()

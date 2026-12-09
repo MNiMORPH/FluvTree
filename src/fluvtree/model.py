@@ -127,6 +127,13 @@ class FluvTree(object):
     # Running
     # ------------------------------------------------------------------ #
 
+    def restart_history(self):
+        """Drop every process's time history before the next step: call it
+        where a forcing jumps rather than changes smoothly (see
+        :meth:`fluvtree.processes.base.Process.restart_history`)."""
+        for p in self.processes:
+            p.restart_history()
+
     def run(self, dt, nt=None, until=None):
         """
         Advance the model, running the whole ruleset each step.
