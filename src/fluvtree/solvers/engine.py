@@ -32,7 +32,7 @@ def bdf2_weights(dt, dt_prev):
 
 
 def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None,
-           project=None):
+           project=None, merit=None):
     """Damped Newton iteration on ``residual(x) = 0``.
 
     - ``residual(x)``: the residual ``R`` of every row;
@@ -43,10 +43,14 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None,
     - ``measure(x, R)`` (optional): the measure at the last state when the
       iteration stops short of ``tol`` (default ``max|R|``);
     - ``project(x)`` (optional): a trial state moved onto the set the solution
-      lies in (a lower bound), before it is evaluated.
+      lies in (a lower bound), before it is evaluated;
+    - ``merit(r)`` (optional): the size of the scaled residual ``r = R scale``
+      that a step must decrease (default ``max|r|``, the measure); ``np.linalg.norm``
+      where the Jacobian is not exact and a Newton step need not decrease every
+      row (DiffusionSolver's secant on faces with ``d ln K / d ln S <= 1``).
 
     Each iterate takes the full Newton step, halved (up to 30 times) until the
-    measure falls below its value at the present state, with the present
+    merit falls below its value at the present state, with the present
     state's ``scale``. The iteration ends at convergence, after ``max_iter``
     iterates, or where no halving improves (the rounding floor). Returns ``(x,
     R, norm, iterations)``; it has converged if ``norm < tol``."""
@@ -58,6 +62,7 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None,
         if norm < tol:
             return x, R, norm, iterations
         step = spsolve(J, -R)
+        merit0 = norm if merit is None else merit(R * scale)
         damp, improved = 1.0, False
         for _ in range(30):                         # shorten until it improves
             x_try = x + damp * step
@@ -65,7 +70,8 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None,
                 x_try = project(x_try)
             if admissible is None or admissible(x_try):
                 R_try = residual(x_try)
-                if np.max(np.abs(R_try * scale)) < norm:
+                if (np.max(np.abs(R_try * scale)) if merit is None
+                        else merit(R_try * scale)) < merit0:
                     improved = True
                     break
             damp *= 0.5
