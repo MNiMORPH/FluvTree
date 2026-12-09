@@ -152,3 +152,23 @@ Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
 - test_time_units_in_the_configuration (three spellings give dt 3.15576e7 s, end 3.15576e9 s;
   one update in years equals the seconds config bit for bit). Bite: conversion removed ->
   fails (assert 1.0 == 3.15576e7); restored with git checkout of the committed file.
+- Item 8, cell length. 02464ef DiffusionSolver.cell_length (read-only property, additive; no
+  arithmetic of evolve changed): with a width_mode, _node_area / B (the storage area the
+  face-flux assembly divides by, _face_terms); on GRLP's stencil (no width_mode), which stores
+  no lengths, the length its terms imply, (x_down - x_up)/2 with the head ghost one spacing up and
+  x_bl below the outlet, and at a confluence _land_area / B. Same definition as
+  FiniteVolumeSolver.cell_length. tests/test_cell_length.py (base python, 4 passed): by hand on an
+  uneven Y (head 900 / 1000 m, tributary ends 1000 / 950 m, confluence (2 x 500 x 300 +
+  600 x 400) / 400 = 1350 m, outlet 1250 m); width mode L x B = _node_area (rtol 1e-15); GRLP
+  confluence L x B == _land_area exactly; FV, GRLP stencil and width mode agree (rtol 1e-14).
+  (My first hand values for the tributary ends were wrong, 750 / 700; the code was right.)
+  Bite: confluence override removed -> 2 of 4 fail; restored (cmp).
+- StreamPower: no storage, so a cell length is not a quantity of its physics; offered anyway
+  (proposal) as the length each node stands for, for couplers (e.g. Landlab at_node), from
+  the network with the same definition (bmi._geometric_cell_length; uses B for the confluence
+  weighting; B is always on a BMI-built network). Owner rule among several processes: the last
+  process whose solver holds cell_length; StreamPower's geometry only where none does.
+  test_cell_length_for_every_process_kind: unconfined SandBed and StreamPower equal the confined
+  SandBed's lengths on sand_Y (rtol 1e-14; includes the 1250 m confluence), NaN at base level;
+  the SandBed+StreamPower pair reads SandBed's solver. Bite: geometric confluence weighting
+  removed -> fails; restored (cmp).
