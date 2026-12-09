@@ -292,6 +292,13 @@ tested: as in (a), Newton fails on some full steps and step control halves them;
 spreads over the 455 flat faces of the starting profile, where the closure's flux is cut hard to zero at S <= 0 (open
 item of step 2), and the halving recurs. A run with the step control's sub-step count printed per step would test it.
 
+First progress, read at 05:21 CET, from `fe_veneer_x1_start_qs0.0001.out` (Q_s_0 = 1e-4 m^3/s):
+
+      step 242/2428: 8586 s, warnings 1, sum h dx 8442.1 m^2, veneer nodes with h < 0.01 m 206
+
+At that pace the run needs about a day in all. A tenth of the way through, the veneer holds 8442.1 of its 32450.0 m^2,
+and 206 of its 649 nodes are below 0.01 m (a threshold of mine, for this count only).
+
 So the veneer demonstration of this section is (a), with no supply: the cover is stripped and the rock it delayed
 ends 5.8e-03 m higher on average (largest 5.9e-02 m) than the bare run's. A supply that holds the veneer in balance is
 not chosen yet.
