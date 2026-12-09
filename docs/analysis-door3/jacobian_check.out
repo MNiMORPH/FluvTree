@@ -1,0 +1,5 @@
+alluvium row, by z    max|J - J_fd| / max|J_fd| = 2.58e-08
+alluvium row, by z_r  max|J - J_fd| / max|J_fd| = 6.65e-09
+rock row, by z        max|J - J_fd| / max|J_fd| = 6.67e-09
+rock row, by z_r      max|J - J_fd| / max|J_fd| = 1.20e-09
+entries of J_fd above 1e-9 of the largest |J_fd| that J lacks: 0
