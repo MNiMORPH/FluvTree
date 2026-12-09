@@ -172,3 +172,17 @@ Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
   SandBed's lengths on sand_Y (rtol 1e-14; includes the 1250 m confluence), NaN at base level;
   the SandBed+StreamPower pair reads SandBed's solver. Bite: geometric confluence weighting
   removed -> fails; restored (cmp).
+- 32ed47f model.py module docstring: save/load in the front-door example.
+- bmi-tester 0.5.10 (fluvtree-landlab), from examples/bmi:
+    PYTHONPATH=../../src bmi-test fluvtree.bmi:BmiFluvTree --root-dir . --config-file <cfg>
+    sand_Y.yaml:              29 passed, 17 skipped (before: 29 / 17)
+    sand_rock_table.yaml:     31 passed, 17 skipped (before: 31 / 17)
+    sand_streampower_Y.yaml:  29 passed, 17 skipped (new)
+- Default tier with /usr/bin/python3 (numpy 1.26.4, scipy 1.11.4), -j 2: 1229 passed, 5 failed,
+  403 s. The 5 are hash/bit-identity tests (test_floodplain_relief, test_rock_under_alluvium,
+  test_scaled_depth, test_relief_floor, test_section_below) and fail the same way on the
+  untouched base 30778f1 (temporary detached worktree); with /home/awickert/anaconda3/bin/python
+  (numpy 2.4.6, scipy 1.16.3) all 5 pass on the base. So "base python" is the anaconda base: the
+  hashes are tied to that numpy/scipy. Not caused by this branch.
+- Not exercised by a test: a checkpoint taken while step control has shortened a step
+  (FiniteVolumeSolver._sub_next < dt). It is pickled with the rest of the solver's __dict__.
