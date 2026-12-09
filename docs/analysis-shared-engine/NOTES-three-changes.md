@@ -34,3 +34,28 @@ differences by dumping each case's bed under both sources (`max|dz|`).
   broadcasts over both rows, the same values as DiffusionSolver's `history(euler)`.
 - No new test: the change is 3e-11 m, below `tol`, and the bound it keeps is tested in
   `test_bdf2_floor_bound.py` (passes). Floor and Newton files: 79 passed.
+
+### (3) DiffusionSolver's Newton on `engine.newton`
+
+- `engine.newton` gains `project(x)` (applied to each trial state before it is evaluated) and `merit(r)` (the size
+  of the scaled residual a damped step must decrease; default `max|r|`). Both default `None`; `hash_runs.py`
+  identical after each.
+- First attempt with the engine's max-norm line search (and the projection): "diff floor Newton" warned on its
+  last step (imbalance 1.87448 m) and moved by 1.707e+00 m; "diff floor auto" by 1.009e+00 m. Diagnosis
+  (scratch probe of the line search on that step): along the Newton direction the largest scaled row (row 50,
+  the first node over the deep floor) rises as damp -> 0 (1.874 -> 1.875 at damp 2**-10) while the 2-norm falls
+  (8.300 -> 8.292). The Jacobian is not exact: `_newton_jacobian` keeps Picard's secant on faces with
+  p_eff <= 1, so a Newton step need not decrease every row. DiffusionSolver's own Newton searched on the 2-norm.
+- With `merit=np.linalg.norm`, against the tree before (3):
+
+      PYTHONPATH=<tree> python docs/analysis-shared-engine/newton_measure.py run <npz>; ... compare before after
+      diff capped Newton   max|dz| = 5.551e-11 m   Newton iterations 48 -> 49
+      diff floor auto      max|dz| = 3.713e-13 m   Newton iterations 15 -> 15
+      diff floor Newton    max|dz| = 1.719e-11 m   Newton iterations 120 -> 133
+
+  (tol 1e-10 m on the floor cases, 1e-9 m on the capped one; "Newton iterations" = linear solves inside
+  `_newton_step` over the run.) "diff floor Newton" keeps 7 solves, 4 Euler nodes, no warning.
+- The projection acts: without it (scratch, `project=None`) "diff floor Newton" takes 169 iterations (bed within
+  2.1e-13 m) and "diff floor auto", 3 iterations a step and never converged, moves by 1.886 m.
+- Test `test_bdf2_floor_bound.py::test_newton_converges_on_the_floor`: Newton alone, five steps, no "did not
+  converge" warning and the bed >= floor - 1e-8 m. With `merit=None` it fails (imbalance 1.87448 m).
