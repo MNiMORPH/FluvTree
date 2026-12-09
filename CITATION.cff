@@ -10,8 +10,8 @@ authors:
   orcid: "https://orcid.org/0000-0002-8358-1466"
 version: 0.1.0
 date-released: 2026-12-09
-url: "https://github.com/awickert/FluvTree"
-repository-code: "https://github.com/awickert/FluvTree"
+url: "https://github.com/MNiMORPH/FluvTree"
+repository-code: "https://github.com/MNiMORPH/FluvTree"
 license: GPL-3.0-or-later
 type: software
 keywords:
