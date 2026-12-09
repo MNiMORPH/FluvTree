@@ -55,7 +55,7 @@ from scipy.sparse.linalg import spsolve
 
 from fluvtree.closures.base import TransportClosure
 from fluvtree.solvers.base import LongProfileSolver
-from fluvtree.solvers.engine import MAX_BDF2_STEP_RATIO
+from fluvtree.solvers.engine import MAX_BDF2_STEP_RATIO, euler_where_below
 from fluvtree.valley import RectangularValley
 
 
@@ -884,10 +884,12 @@ class DiffusionSolver(LongProfileSolver):
 
         BDF2 is not bound-preserving: on a tapered floor (``floor_scale``), a node
         whose outflow has shut off still moves by the extrapolated history term. A
-        node that a BDF2 iterate (Picard) or a converged BDF2 solve (Newton) leaves
-        below its floor is stepped as backward Euler for the rest of that step
-        (inflow >= 0, outflow 0 at zero cover, so the bound holds at convergence);
-        every other node stays BDF2. The step then
+        node that a BDF2 iterate (Picard) or a BDF2 solve (Newton, which then
+        re-solves from the step's start, as the engine's
+        :func:`~fluvtree.solvers.engine.euler_where_below`) leaves below its floor is
+        stepped as backward Euler for the rest of that step (inflow >= 0, outflow 0
+        at zero cover, so the bound holds at convergence); every other node stays
+        BDF2. The step then
         conserves ``a V^{n+1} - b V^n + c V^{n-1} = dt F`` at every node with per-node
         weights ``(a, b, c)``, not ``V^{n+1} - V^n = dt F``; the weights of the last
         step are :attr:`step_weights`, with which a budget kept from outside closes.
@@ -1039,31 +1041,34 @@ class DiffusionSolver(LongProfileSolver):
             method = "Picard"
             if not converged and newton_ok and iteration != "picard":
                 method = "Newton"
-                start = zold
-                while True:
-                    def source(Zl, _s=static_src):
+
+                def solve(td, hist):
+                    """Newton from the step's start, with time weight ``td`` and
+                    history ``hist = (z_hist, Vhist)``."""
+                    zh, Vh = hist
+                    s = static(zh)
+
+                    def source(Zl):
                         if dynamic_source is None:
-                            return _s
+                            return s
                         dyn = dynamic_source(Zl)
-                        return [_s[si] + dyn[si] * dt for si in range(nseg)]
-                    Z, converged, change = self._newton_step(
-                        start, dt, source, time_diag, z_hist, Vhist, floor, tol,
-                        max_iter)
-                    if not (converged and floor is not None
-                            and self.floor_scale is not None
-                            and self._zold2 is not None):
-                        break
-                    # the same fallback as in the Picard loop: a node that BDF2 leaves
-                    # below the tapered floor is stepped as backward Euler, and Newton
-                    # re-solves from its last bed. The set (Picard's, if Picard ran)
-                    # only grows within a step.
-                    under = ~euler & (np.concatenate(Z) < floor)
-                    if not under.any():
-                        break
+                        return [s[si] + dyn[si] * dt for si in range(nseg)]
+                    return self._newton_step(zold, dt, source, td, zh, Vh, floor, tol,
+                                             max_iter)
+
+                if (floor is not None and self.floor_scale is not None
+                        and self._zold2 is not None):
+                    # the engine's fallback: a node that BDF2 leaves below the
+                    # tapered floor is stepped as backward Euler and Newton re-solves
+                    # from the step's start, converged or not. The set (Picard's, if
+                    # Picard ran) only grows within a step.
+                    (Z, converged, change), under = euler_where_below(
+                        solve, time_diag, np.stack([z_hist, Vhist]),
+                        np.stack([zn_flat, Vn]),
+                        lambda Z: ~euler & (np.concatenate(Z) < floor))
                     euler = euler | under
-                    time_diag, z_hist, Vhist = history(euler)
-                    static_src = static(z_hist)
-                    start = Z
+                else:
+                    Z, converged, change = solve(time_diag, (z_hist, Vhist))
             if not converged:
                 warnings.warn(
                     "%s did not converge to tol=%g in %d iterations "
