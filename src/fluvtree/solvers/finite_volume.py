@@ -379,7 +379,8 @@ class FiniteVolumeSolver(LongProfileSolver):
     max_step_halvings = 12
 
     def evolve(self, nt, dt, tol=1e-6, max_iter=50, source_rate=None,
-               dynamic_source=None, step_control=True, uplift=None):
+               dynamic_source=None, step_control=True, uplift=None,
+               base_level=None):
         """
         Advance ``nt`` steps of ``dt`` [s], writing ``z``, ``b`` and ``wall_bound``
         back to the network.
@@ -415,7 +416,14 @@ class FiniteVolumeSolver(LongProfileSolver):
         BDF2 does not keep the alluvium ``h >= 0`` by itself: a node that a BDF2
         step leaves with ``h < 0`` has its alluvium row stepped as backward Euler
         in that step, which does.
+
+        ``base_level`` (optional, normal flow): the bed elevation at base level as
+        a function of the network's time ``t`` [s], a boundary condition. Each step
+        takes it at the step's end, and it is written to the network's ``z_bl``;
+        unlike a ``z_bl`` changed between calls, it does not restart BDF2.
         """
+        if base_level is not None and self.hydraulics is not None:
+            raise NotImplementedError("base_level with hydraulics")
         self._take_reach()
         self._name_unused_sources()
         static = np.concatenate([np.zeros(L) + r for L, r in zip(
@@ -484,6 +492,7 @@ class FiniteVolumeSolver(LongProfileSolver):
                 return z1, None, None, ok, imbalance
             return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
 
+        t = self.network.graph.graph.get("t", 0.0)
         for _ in range(int(nt)):
             left, self.last_substeps = dt, 0
             sub = dt if not step_control else min(dt, getattr(self, "_sub_next", dt))
@@ -495,6 +504,8 @@ class FiniteVolumeSolver(LongProfileSolver):
                     sub = self._step_for_transition(z, h, sub, src)
                 halvings = 0
                 while True:
+                    if base_level is not None:           # at the step's end
+                        self.z_bl = float(base_level(t + sub))
                     z1, h1, eq1, converged, imbalance = attempt(z, h, sub)
                     if converged or not step_control \
                             or halvings >= self.max_step_halvings:
@@ -510,11 +521,18 @@ class FiniteVolumeSolver(LongProfileSolver):
                 if rock is not None:
                     self._rock_old2 = z[self._n:]
                 z, h, eq = z1, h1, eq1
+                t += sub
                 left -= sub
                 self.last_substeps += 1
                 sub = sub * self.max_step_growth
                 self._sub_next = sub
         self._push_z(self._split(z))
+        if base_level is not None:
+            # a boundary condition, not a change of the problem: the next call
+            # reads this z_bl as the one its history was taken under
+            self.network.set_z_bl(self.z_bl)
+            self._read_at_step = self._read_at_step[:2] + (self.z_bl,) \
+                + self._read_at_step[3:]
         if rock is not None:
             self._rock_written = z[self._n:].copy()
             for s, z_r in zip(self._segs, self._split(self._rock_written)):
