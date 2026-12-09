@@ -1,0 +1,9 @@
+fluvtree from /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/src_2336c48/src/fluvtree; worktree HEAD 9a2cf87; src changes: M src/fluvtree/solvers/finite_volume.py
+inputs: model_fit_v2_rate.npz (ratios [0.6093 2.8688 1.9411 1.007 ], t0 820234.2 yr); nodes_Middle.csv at DX 100 m, 665 nodes; step x10: 243 steps of 3375.45 yr; theta 0.45; K_Cambrian 1e-05
+run: 0.0 s
+against model_Middle_v2_rate.csv (fastscapelib, 2 decimals): max |dz| 8.6561 m, RMS 0.5221 m
+against profile_sp_x1.npy (StreamPower): max |dz| 9.1316e+00 m, RMS 5.3711e-01 m
+against profile_sp_x10.npy (StreamPower): max |dz| 8.0169e-01 m, RMS 6.6293e-01 m
+against profile_sp_x0.015625.npy (StreamPower): max |dz| 1.1111e+01 m, RMS 6.1012e-01 m
+against scripts/72 fluvtree_check_v2_rate.npy: max |dz| 9.1316e+00 m
+objective (scripts/68 misfit): 2.703665 m; on the csv profile 2.711193 m

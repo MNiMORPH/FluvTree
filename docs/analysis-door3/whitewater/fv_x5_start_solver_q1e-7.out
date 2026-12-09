@@ -1,0 +1,12 @@
+fluvtree from /tmp/claude-1000/-home-awickert-models-FluvTree/3a19f76b-4432-4709-9390-40d67e5302d9/scratchpad/src_2336c48/src/fluvtree; worktree HEAD 9a2cf87; src changes: M src/fluvtree/solvers/finite_volume.py
+inputs: model_fit_v2_rate.npz (ratios [0.6093 2.8688 1.9411 1.007 ], t0 820234.2 yr); nodes_Middle.csv at DX 100 m, 665 nodes; step x5: 486 steps of 1687.72 yr; theta 0.45; K_Cambrian 1e-05
+FiniteVolumeSolver: bare rock (z_floor = z), Q_s_0 = 0, floor_scale 0.5 m, rock_m 0.45, outlet start of step, BDF2 history solver, tol 1e-10 m, step_control False; Q = 1e-07 A, K x 1412.54
+run: 0.8 s
+Newton non-convergence warnings: 0
+Newton iterations per step: max 1, mean 1.00; steps taken as BDF2 (c != 0): 0 of 486; max |z - z_r| at the end 5.684e-14 m
+against model_Middle_v2_rate.csv (fastscapelib, 2 decimals): max |dz| 5.0040 m, RMS 0.3475 m
+against profile_sp_x1.npy (StreamPower): max |dz| 5.4794e+00 m, RMS 3.6043e-01 m
+against profile_sp_x5.npy (StreamPower): max |dz| 2.2737e-12 m, RMS 3.6540e-13 m
+against profile_sp_x0.015625.npy (StreamPower): max |dz| 7.4584e+00 m, RMS 4.6781e-01 m
+against scripts/72 fluvtree_check_v2_rate.npy: max |dz| 5.4794e+00 m
+objective (scripts/68 misfit): 2.730911 m; on the csv profile 2.711193 m
