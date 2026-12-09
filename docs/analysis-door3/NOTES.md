@@ -45,3 +45,30 @@ Output (`jacobian_check.out`):
 
 The alluvium-by-z block carries the closure's own slope derivative, which the solver takes by a forward difference
 (relative step 1e-7), so agreement to about 1e-8 is that difference, not a missing term.
+
+### (a) Bare rock against StreamPower's n = 1 sweep
+
+`bare_rock.py`: the Y network (`common.py`: two heads of 6 nodes at Q = 300 m^3/s, a trunk of 8 at 600, dx = 1 km),
+rock at the surface (h = 0), Q_s_0 = 0, K = 1e-9, m = 0.5, uplift 1 mm/yr, H = 0.5 m, Newton tol = 1e-10 m. Start
+from a uniform slope of 1e-3.
+
+    cd docs/analysis-door3 && PYTHONPATH=../../src /home/awickert/anaconda3/bin/python bare_rock.py
+
+Output (`bare_rock.out`):
+
+    steady state, dt = 1e12 s x 800 (BDF2 for the coupled solve)
+      max |z_coupled - z_sweep|           = 8.953e-13 m
+      max |z_coupled - z_r|               = 0.000e+00 m
+      max rel. |S - U/(K Q^m)| in reaches = 1.654e-13
+      Newton iterations per step: max 2, last 0
+    transient from S = 1e-3, T = 2e+11 s
+      dt = 2.0e+10 s: max|z - z_sweep|  backward Euler 8.882e-15 m,  BDF2 4.871e-02 m;  max|z - z_ref|  sweep 5.623e-02 m,  BDF2 1.077e-02 m
+      dt = 1.0e+10 s: max|z - z_sweep|  backward Euler 3.020e-14 m,  BDF2 2.812e-02 m;  max|z - z_ref|  sweep 2.967e-02 m,  BDF2 2.754e-03 m
+      dt = 5.0e+09 s: max|z - z_sweep|  backward Euler 2.487e-14 m,  BDF2 1.498e-02 m;  max|z - z_ref|  sweep 1.524e-02 m,  BDF2 6.171e-04 m
+      largest change of z over T (reference): 2.843 m
+
+Reading: the steady states agree to 9e-13 m and match the closed form to 2e-13. In the transient, the coupled
+solve stepped as backward Euler (its history dropped before every step, test-only) is the same discretization as
+the sweep and agrees to 3e-14 m. With BDF2, its default, it differs from the sweep by the sweep's own first-order
+error, which halves with dt; against a sweep at T/5120 (`z_ref`), BDF2's error falls by about 4 per halving.
+The alluvium stays exactly zero: z - z_r = 0.
