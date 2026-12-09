@@ -43,6 +43,9 @@ first-order step), as in ``DiffusionSolver``. See docs/DESIGN-general-width.md.
 alluvium of thickness ``h = z - z_r``, and a second row, its incision. Both are
 solved in the same Newton iteration and step (door 3 of
 docs/DESIGN-coupled-implicit-engine.md); see "Rock under the alluvium" below.
+This is the solver behind ``SandBed``, ``GravelBed`` and ``DiffusionProcess``
+given ``rock_K``, confined by the valley or not: bare rock is ``StreamPower``,
+thick alluvium the alluvial river alone, and ``rock_K = 0`` a fixed floor.
 """
 
 import warnings

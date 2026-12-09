@@ -3,7 +3,7 @@ Bedrock-river processes.
 
 Two ends of a spectrum:
   - **erodible** bedrock -- stream-power incision, ``dz/dt = U - K A^m S^n``
-    (advective, its own core; future work);
+    (advective, its own core: :class:`StreamPower`);
   - **non-erodible** bedrock -- :class:`FixedBed`, the bed returned
     unchanged.
 
