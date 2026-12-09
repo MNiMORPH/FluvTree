@@ -787,33 +787,20 @@ class FiniteVolumeSolver(LongProfileSolver):
         return res, eq, sparse.csr_matrix((vals, (rows, cols)), shape=(2 * n, 2 * n))
 
     def _newton_coupled(self, z, h, a, Vhist, dt, src, tol, max_iter):
-        """Solve one step for the bed and the depths together. Returns
-        ``(z, h, step equations, converged, imbalance)``."""
+        """Solve one step for the bed and the depths together, by the engine's
+        Newton iteration with the depths kept positive. Returns ``(z, h, step
+        equations, converged, imbalance)``."""
         n = self._n
-        res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
-        self.last_iterations = 0
-        norm = np.max(np.abs(res))
-        for k in range(int(max_iter)):
-            if norm < tol:
-                break
-            step = spsolve(sparse.csc_matrix(J), -res)
-            damp, improved = 1.0, False
-            for _ in range(30):                         # shorten until it improves
-                z_try, h_try = z + damp * step[:n], h + damp * step[n:]
-                if np.all(h_try > 0):
-                    res_try, eq_try, _ = self._coupled_system(
-                        z_try, h_try, a, Vhist, dt, src, False)
-                    if np.max(np.abs(res_try)) < norm:
-                        improved = True
-                        break
-                damp *= 0.5
-            if not improved:                            # at the rounding floor
-                break
-            z, h = z_try, h_try
-            res, eq, J = self._coupled_system(z, h, a, Vhist, dt, src, True)
-            norm = np.max(np.abs(res))
-            self.last_iterations = k + 1
-        return z, h, eq, norm < tol, norm
+
+        def system(y, jacobian):
+            return self._coupled_system(y[:n], y[n:], a, Vhist, dt, src, jacobian)
+
+        y, _, norm, self.last_iterations = newton(
+            np.concatenate([z, h]), lambda y: system(y, False)[0],
+            lambda y: (sparse.csc_matrix(system(y, True)[2]), 1.0), tol, max_iter,
+            admissible=lambda y: np.all(y[n:] > 0))
+        z, h = y[:n], y[n:]
+        return z, h, system(y, False)[1], norm < tol, norm
 
     # ------------------------------------------------------------------ #
     # Output
