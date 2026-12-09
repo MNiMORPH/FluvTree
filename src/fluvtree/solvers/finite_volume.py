@@ -405,6 +405,9 @@ class FiniteVolumeSolver(LongProfileSolver):
 
         ``uplift`` (with rock only) is the rate at which the rock rises [m/s],
         scalar or one value or array per segment; the alluvium on it rises with it.
+        BDF2 does not keep the alluvium ``h >= 0`` by itself: a node that a BDF2
+        step leaves with ``h < 0`` has its alluvium row stepped as backward Euler
+        in that step, which does.
         """
         self._take_reach()
         self._name_unused_sources()
@@ -453,6 +456,24 @@ class FiniteVolumeSolver(LongProfileSolver):
                     self._zold2 if rock is None else self._zold2 + [self._rock_old2]))
             if hyd is None:
                 z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol, max_iter)
+                if rock is not None and c:
+                    # BDF2 is not bound-preserving: a node stripped of its
+                    # alluvium still loses the extrapolated history term. As at
+                    # DiffusionSolver's floor, the alluvium row of a node that
+                    # BDF2 leaves with h < 0 is stepped as backward Euler (inflow
+                    # >= 0, and the cover sends nothing out at h <= 0, so h >= 0
+                    # at convergence), and the step is solved again from its
+                    # start. The set only grows within a step.
+                    n, V0 = self._n, self._conserved(z)
+                    euler = np.zeros(2 * n, bool)
+                    while True:
+                        under = np.concatenate([z1[:n] < z1[n:], np.zeros(n, bool)])
+                        if not (under & ~euler).any():
+                            break
+                        euler |= under
+                        a, Vhist = np.where(euler, 1.0, a), np.where(euler, V0, Vhist)
+                        z1, ok, imbalance = self._newton(z, a, Vhist, sub, src, tol,
+                                                         max_iter)
                 return z1, None, None, ok, imbalance
             return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
 
@@ -653,6 +674,7 @@ class FiniteVolumeSolver(LongProfileSolver):
     def _jacobian_rock(self, y, a, dt):
         n = self._n
         z, z_r = y[:n], y[n:]
+        a, a_r = np.broadcast_to(a, 2 * n)[:n], np.broadcast_to(a, 2 * n)[n:]
         Jstore = self._Lcell * self.geometry.storage_jacobian(z)
         _, dFdS, dFdh = self._covered_fluxes(z, z_r, derivative=True)
         g = dFdS / (self._fdx * self.sinuosity)          # dF/dz_u = -dF/dz_d
@@ -677,7 +699,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         # rock rows
         rows += [n + nodes, n + nodes, n + nodes[has], n + nodes]
         cols += [n + nodes, nodes, recv[has], n + nodes]
-        vals += [np.full(n, a / dt), dE_dz, dE_dzd[has], dE_dzr]
+        vals += [a_r / dt, dE_dz, dE_dzd[has], dE_dzr]
         J = sparse.csr_matrix((np.concatenate(vals),
                                (np.concatenate(rows), np.concatenate(cols))),
                               shape=(2 * n, 2 * n))
