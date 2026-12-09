@@ -1,0 +1,230 @@
+"""
+The finite-volume solver with rock under the alluvium (segment field ``z_floor``):
+two fields per node, the surface ``z`` and the rock ``z_r``, in one Newton solve.
+
+What each test reads is the quantity the mechanism sets:
+- bare rock: the surface, against StreamPower's n = 1 sweep (the rock row alone);
+- thick cover: the surface, against the solver without rock (the cover at 1);
+- no rock: a hash of the beds and widths of a short run, pinned before the rock
+  was added (the path without rock untouched);
+- the mixed reach: the alluvium stored, from the grid alone (width x cell length x
+  thickness), against the step's own BDF2 identity with the boundary fluxes;
+- the Jacobian: its blocks against central differences of the residual;
+- downhill only: the rock under an adverse surface slope over ponded alluvium;
+- h >= 0: the thinnest alluvium after BDF2 steps that strip a reach to its rock.
+"""
+
+import hashlib
+
+import numpy as np
+import pytest
+
+from fluvtree.processes import StreamPower, build_network
+from fluvtree.solvers import FiniteVolumeSolver
+from fluvtree.closures.sand import SandClosure
+
+YR = 3.15e7
+SAND = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+H = 0.5
+K, M = 1e-9, 0.5
+U = 1e-3 / YR
+
+
+def _y(z=None, **kw):
+    """Two heads of 6 nodes at 300 m^3/s joining a trunk of 8 at 600, dx = 1 km."""
+    x = [1e3 * np.arange(6), 1e3 * np.arange(6), 1e3 * np.arange(6, 14)]
+    if z is None:
+        z = [1e-3 * (14e3 - xi) for xi in x]
+    return build_network([[], [], [0, 1]], [[2], [2], []], x,
+                         [np.asarray(zi, float).copy() for zi in z],
+                         [np.full(6, 300.0)] * 2 + [np.full(8, 600.0)],
+                         [np.full(6, 400.0)] * 2 + [np.full(8, 800.0)],
+                         x_bl=14e3, z_bl=0.0, **kw)
+
+
+def _reach(z, z_r, nx, **kw):
+    """One reach of ``nx`` nodes, dx = 1 km, 300 m^3/s in a 400 m valley."""
+    x = 1e3 * np.arange(nx)
+    rn = build_network([[]], [[]], [x], [np.asarray(z, float).copy()],
+                       [np.full(nx, 300.0)], [np.full(nx, 400.0)],
+                       x_bl=1e3 * nx, z_bl=0.0, **kw)
+    rn.set_segment_field(0, "z_floor", np.asarray(z_r, float).copy())
+    return rn
+
+
+def _field(rn, name):
+    return np.concatenate([rn.get_segment_field(s, name) for s in rn.segment_ids])
+
+
+def _set_rock(rn, z_r):
+    for s, zi in zip(rn.segment_ids, z_r):
+        rn.set_segment_field(s, "z_floor", np.asarray(zi, float).copy())
+
+
+def _rock_solver(rn, **kw):
+    return FiniteVolumeSolver(rn, SAND, floor_scale=H, rock_K=kw.pop("K", K),
+                              rock_m=M, **kw)
+
+
+def _bare_pair():
+    sp, fv = _y(Q_s_0=0.0), _y(Q_s_0=0.0)
+    _set_rock(fv, [sp.get_segment_field(s, "z") for s in sp.segment_ids])
+    return sp, fv
+
+
+# --------------------------------------------------------------------------- #
+# The two limits: bare rock and thick cover
+# --------------------------------------------------------------------------- #
+
+def test_bare_rock_reaches_the_stream_power_steady_state():
+    sp, fv = _bare_pair()
+    StreamPower(sp, K=K, m=M, U=U).step(dt=1e12, nt=300)
+    s = _rock_solver(fv)
+    s.evolve(nt=300, dt=1e12, tol=1e-10, uplift=U, step_control=False)
+    assert np.max(np.abs(_field(fv, "z") - _field(sp, "z"))) < 1e-9
+    assert np.all(_field(fv, "z") == _field(fv, "z_floor"))       # no alluvium
+
+
+def test_bare_rock_backward_euler_is_the_stream_power_sweep():
+    sp, fv = _bare_pair()
+    StreamPower(sp, K=K, m=M, U=U).step(dt=2e10, nt=5)
+    s = _rock_solver(fv)
+    for _ in range(5):
+        s._zold2 = None                              # backward Euler: no history
+        s.evolve(nt=1, dt=2e10, tol=1e-10, uplift=U, step_control=False)
+    assert np.max(np.abs(_field(fv, "z") - _field(sp, "z"))) < 1e-12
+    assert np.max(np.abs(_field(fv, "z") - _field(_y(Q_s_0=0.0), "z"))) > 1e-2
+
+
+def test_thick_cover_is_the_solver_without_rock():
+    one, two = _y(Q_s_0=0.05), _y(Q_s_0=0.05)
+    _set_rock(two, [two.get_segment_field(s, "z") - 1000.0 for s in two.segment_ids])
+    FiniteVolumeSolver(one, SAND).evolve(nt=4, dt=3e9, tol=1e-10)
+    _rock_solver(two).evolve(nt=4, dt=3e9, tol=1e-10)
+    z0 = _field(_y(Q_s_0=0.0), "z")
+    assert np.max(np.abs(_field(one, "z") - z0)) > 0.1               # a real change
+    assert np.max(np.abs(_field(two, "z") - _field(one, "z"))) < 1e-12
+
+
+def test_without_rock_the_path_is_bit_identical():
+    """The run of docs/analysis-door3/hash_no_rock.py, hashed at 446b3be (before
+    the rock was added) and at c791e67."""
+    X = np.arange(0.0, 200e3 + 1.0, 2e3)
+    B = np.where(X < 100e3, 1500.0, 20000.0)
+    xs = [np.arange(0, 20e3 + 1, 2e3)] * 2 + [np.arange(22e3, 60e3 + 1, 2e3)]
+
+    def y():
+        return build_network(
+            [[], [], [0, 1]], [[2], [2], []], [xi.copy() for xi in xs],
+            [2e-4 * (62e3 - xi) for xi in xs],
+            [np.full(xi.size, q) for xi, q in zip(xs, (300.0, 300.0, 600.0))],
+            [np.full(xi.size, b) for xi, b in zip(xs, (400.0, 400.0, 900.0))],
+            x_bl=62e3, z_bl=0.0, Q_s_0=0.02)
+
+    def reach():
+        return build_network(
+            [[]], [[]], [X], [1.5e-4 * (X[-1] + 2e3 - X)], [np.full(X.size, 12000.0)],
+            [B], x_bl=X[-1] + 2e3, z_bl=0.0,
+            Q_s_0=3.0 * SAND.sediment_discharge_fixed_width(12000.0, 1.5e-4, 1500.0))
+
+    h = hashlib.sha256()
+    for build, confined in ((y, True), (y, False), (reach, True)):
+        rn = build()
+        s = FiniteVolumeSolver(rn, SAND, valley_confined=confined)
+        for _ in range(4):
+            s.evolve(nt=3, dt=3e9)
+        for seg in rn.segment_ids:
+            h.update(np.asarray(rn.get_segment_field(seg, "z")).tobytes())
+            h.update(np.asarray(rn.get_segment_field(seg, "b")).tobytes())
+    assert h.hexdigest() == \
+        "1e60655c3dbf2076e5aca05e6eb5cf98ce9d2ca0dd2f3e6b88a37a665c72796e"
+
+
+# --------------------------------------------------------------------------- #
+# Conservation and the Jacobian
+# --------------------------------------------------------------------------- #
+
+def test_mixed_reach_conserves_the_alluvium():
+    """Alluvial upstream (6 H), bare rock downstream, erodible rock and uplift:
+    a A^{n+1} - b A^n + c A^{n-1} = dt (in - out + source), A from the grid."""
+    nx, dt = 12, 3e9
+    x = 1e3 * np.arange(nx)
+    z0 = 1e-3 * (1e3 * nx - x)
+    z_r0 = z0 - np.where(x < 6e3, 3.0, 0.0)
+    rn = _reach(z0, z_r0, nx, S0=1e-3)
+    s = _rock_solver(rn)
+    # every cell 1 km long: half a spacing to each neighbor, the ghost half-cell
+    # at the head, and half the 1 km to base level at the outlet
+    store = (1.0 - SAND.lambda_p) * 400.0 * 1e3
+
+    def alluvium():
+        return float(np.sum(store * (_field(rn, "z") - _field(rn, "z_floor"))))
+
+    A = [alluvium()]
+    for k in range(6):
+        s.evolve(nt=1, dt=dt, tol=1e-10, uplift=0.5e-3 / YR, step_control=False)
+        A.append(alluvium())
+        a, b, c = (1.0, 1.0, 0.0) if k == 0 else (1.5, 2.0, 0.5)
+        q_in, q_out = s.boundary_fluxes()
+        lhs = a * A[-1] - b * A[-2] + (c * A[-3] if c else 0.0)
+        assert lhs == pytest.approx(dt * (q_in - q_out), rel=1e-9, abs=1e-9 * dt * q_in)
+    assert np.min(_field(rn, "z_floor") - (z_r0 + 6 * dt * 0.5e-3 / YR)) < -1e-2
+
+
+def test_jacobian_blocks_match_finite_differences():
+    """The Y network with alluvium from 0 to 3 H, a BDF2-weighted step, and two
+    trunk faces inside the band of the downhill-only rule."""
+    rng = np.random.default_rng(1)
+    rn = _y(Q_s_0=0.01)
+    zt = rn.get_segment_field(2, "z").copy()
+    zt[1] = zt[2] + 2e-6 * 1e3                       # S = 0.4 eps
+    zt[0] = zt[1] - 3e-6 * 1e3                       # S = -0.6 eps
+    rn.set_segment_field(2, "z", zt)
+    _set_rock(rn, [rn.get_segment_field(s, "z") - rng.uniform(0, 3 * H, n)
+                   for s, n in zip(rn.segment_ids, (6, 6, 8))])
+    s = _rock_solver(rn, K=1e-8)
+    s._take_reach()
+    s._rock_K = s._per_node(s.rock_K)
+    n = s._n
+    src = lambda y: np.concatenate([np.zeros(n), np.full(n, U)])
+    y = np.concatenate([_field(rn, "z"), _field(rn, "z_floor")])
+    a, dt = 1.5, 1e9
+    Vhist = 1.01 * s._conserved(y)
+    J = s._jacobian(y, a, dt)[0].toarray()
+    Jfd = np.empty_like(J)
+    for k in range(2 * n):
+        e = np.zeros(2 * n)
+        e[k] = 1e-6
+        Jfd[:, k] = (s._residual(y + e, a, Vhist, dt, src)
+                     - s._residual(y - e, a, Vhist, dt, src)) / 2e-6
+    for r in (slice(0, n), slice(n, 2 * n)):
+        for c in (slice(0, n), slice(n, 2 * n)):
+            assert np.max(np.abs(J[r, c] - Jfd[r, c])) < 1e-6 * np.max(np.abs(Jfd[r, c]))
+
+
+# --------------------------------------------------------------------------- #
+# Downhill only, and h >= 0 under BDF2
+# --------------------------------------------------------------------------- #
+
+def test_rock_is_not_raised_under_an_adverse_slope():
+    """Rock steps up 5 m at x = 8 km; H of alluvium upstream of the step, so the
+    surface rises 3.5 m into it. No supply, no uplift: the rock must not rise."""
+    x = 1e3 * np.arange(12)
+    z_r0 = 1e-3 * (12e3 - x) + np.where(x >= 8e3, 5.0, 0.0)
+    z0 = z_r0 + np.where(x >= 8e3, 0.0, H)
+    rn = _reach(z0, z_r0, 12, Q_s_0=0.0)
+    _rock_solver(rn, K=1e-8).evolve(nt=1, dt=3e8, tol=1e-10, step_control=False)
+    assert _field(rn, "z")[7] < _field(rn, "z")[8]         # still adverse
+    assert np.max(_field(rn, "z_floor") - z_r0) <= 0.0
+
+
+def test_bdf2_does_not_take_the_alluvium_below_the_rock():
+    """A fixed floor under 1 m of alluvium, no supply: the reach is stripped to
+    rock. BDF2 alone takes the thinnest alluvium to -9.8 m by step 3."""
+    x = 1e3 * np.arange(20)
+    z0 = 1e-3 * (20e3 - x)
+    rn = _reach(z0, z0 - 1.0, 20, Q_s_0=0.0)
+    s = _rock_solver(rn, K=0.0)
+    for _ in range(3):
+        s.evolve(nt=1, dt=1e10, tol=1e-10, step_control=False)
+        assert np.min(_field(rn, "z") - _field(rn, "z_floor")) > -1e-10
