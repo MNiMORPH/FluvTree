@@ -417,6 +417,34 @@ class RiverNetwork(object):
         uniform flow in the last reach, and no backwater enters from below."""
         self.set_node_field(self.outlet_node(), "water_surface_bl", "normal")
 
+    # ------------------------------------------------------------------ #
+    # Lakes: standing water behind an outlet, under normal flow
+    # ------------------------------------------------------------------ #
+
+    def add_lake(self, outlet):
+        """Add a lake held behind the node ``outlet = (segment, node index)``
+        (the sill), its level the bed elevation of that node at every step
+        (:class:`fluvtree.lake.Lake`). Kept in the graph attribute ``lakes``
+        and read by the finite-volume solver before every step. Returns the
+        Lake."""
+        from fluvtree.lake import Lake
+        seg, index = outlet
+        n = len(self.get_segment_field(seg, "x"))
+        if not -n <= int(index) < n:
+            raise ValueError("segment %r has %d nodes: no node %r" % (seg, n, index))
+        lake = Lake((seg, int(index) % n))
+        self.graph.graph.setdefault("lakes", []).append(lake)
+        return lake
+
+    @property
+    def lakes(self):
+        """The lakes on the network (:meth:`add_lake`), a list (empty if none)."""
+        return list(self.graph.graph.get("lakes", ()))
+
+    def remove_lake(self, lake):
+        """Remove ``lake`` from the network."""
+        self.graph.graph["lakes"].remove(lake)
+
     def reach_profile(self, seg, name):
         """
         Assemble the full profile of field ``name`` over reach ``seg``:

@@ -1,0 +1,8 @@
+{
+ "confined": "9c7c01f81dc4a09e0311eeb36c90ad6975fd8928d6df0d5ccf678485da890fd9",
+ "unconfined_diffusion": "dcde076a1a22f76c3aea4be5d744f6d174353ce99fa99207cbf5eb877e170d63",
+ "unconfined_rh": "9c7c01f81dc4a09e0311eeb36c90ad6975fd8928d6df0d5ccf678485da890fd9",
+ "confined_backwater": "c21f25dfb6eb17494a9de63d7de86c2919d0781f1385cf9ae3a570ba2af5d93c",
+ "confined_selfformed": "05f62afde21c4d88f700a930c99b4702207ed10e5b7882e940b58ce7134b6ec6",
+ "unconfined_selfformed": "dcde076a1a22f76c3aea4be5d744f6d174353ce99fa99207cbf5eb877e170d63"
+}

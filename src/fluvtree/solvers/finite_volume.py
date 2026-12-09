@@ -124,6 +124,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         self._rock_K = None           # per node during a step with rock, else None
         self._rock_Q = None           # the rock law's discharge, per node
         self._rock_written = None
+        self._lake_face_sill = None   # per face: the outlet of its lake, else -1
         self._build_faces()
         self.hydraulics = hydraulics
         if hydraulics is not None:
@@ -258,6 +259,9 @@ class FiniteVolumeSolver(LongProfileSolver):
             return np.where(self._head, np.nan, S_f[np.maximum(self._fu, 0)]), Bv
         zu = np.where(self._head, np.nan, z[np.maximum(self._fu, 0)])
         zd = np.where(self._outlet, self.z_bl, z[np.maximum(self._fd, 0)])
+        if self._lake_face_sill is not None:    # into a lake: max(z_down, L)
+            zd = np.where(self._lake_face_sill >= 0,
+                          self._lake_surface(zd, z)[0], zd)
         return (zu - zd) / (self._fdx * self.sinuosity), Bv
 
     def _head_supply(self, Bv):
@@ -372,6 +376,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         fu, fd = self._fu, self._fd
         inner, out = self._inner, self._outlet
         nodes = np.arange(self._n)
+        if self._lake_face_sill is not None:
+            return self._jacobian_lake(z, a, dt, Jstore, g), Jstore
         rows = np.concatenate([nodes, fu[inner], fu[inner], fd[inner], fd[inner],
                                fu[out]])
         cols = np.concatenate([nodes, fu[inner], fd[inner], fu[inner], fd[inner],
@@ -380,6 +386,99 @@ class FiniteVolumeSolver(LongProfileSolver):
                                g[inner], g[out]])
         return sparse.csr_matrix((vals, (rows, cols)), shape=(self._n, self._n)), \
             Jstore
+
+    # ------------------------------------------------------------------ #
+    # Lakes under normal flow (fluvtree.lake)
+    # ------------------------------------------------------------------ #
+    #
+    # On a face whose downstream node is in a lake, the downstream elevation in
+    # the slope is max(z_down, L), L the bed of the lake's outlet node, rounded
+    # over the band ``lake_band``. The lake's extent (which faces the rule acts
+    # on) is found from the bed at the start of each step and held through it;
+    # L is the outlet's bed at every iterate, so the level follows a sill cut
+    # down in the step itself, and the Jacobian carries the dependence of each
+    # lake face on the outlet node. The extent takes every node below L + band,
+    # where the rounded max is already exact (z_down), so a node that enters or
+    # leaves it within a step changes neither the slope nor its derivative.
+
+    #: the band [m] in z_down - L over which max(z_down, L) is rounded by the
+    #: quadratic of the rock's downhill rule (C1, exact outside it)
+    lake_band = 0.01
+
+    def _lake_surface(self, zd, z):
+        """``max(zd, L)`` rounded over ``lake_band``, with ``L`` the bed of each
+        face's lake outlet in ``z``, and its derivative by ``zd`` (that by
+        ``L`` is one minus it). Faces outside a lake: ``zd`` and 1."""
+        sill = self._lake_face_sill
+        L = np.where(sill >= 0, z[np.maximum(sill, 0)], zd)
+        p, dp = _positive_part(zd - L, self.lake_band)
+        inlake = sill >= 0
+        return np.where(inlake, L + p, zd), np.where(inlake, dp, 1.0)
+
+    def _set_lakes(self, z):
+        """Find the extent of every lake on the network at bed ``z`` (flat):
+        the faces the lake rule acts on, each with its outlet node. None where
+        the network has no lake (the solve is then untouched)."""
+        lakes = self.network.lakes
+        if not lakes:
+            self._lake_face_sill = None
+            self._lake_node_sill = None
+            return
+        if self.hydraulics is not None:
+            raise NotImplementedError(
+                "a Lake is a lake under normal flow; with backwater the water "
+                "surface is solved for and a lake is where it stands above the "
+                "bed. Remove the Lake (network.remove_lake) or use backwater=False")
+        if self._read_rock() is not None:
+            raise NotImplementedError("a Lake with rock under the alluvium")
+        from fluvtree.lake import extent
+        if getattr(self, "_upstream_of", None) is None:
+            ups = [[] for _ in range(self._n)]
+            for u, d in zip(self._fu[self._inner], self._fd[self._inner]):
+                ups[d].append(u)
+            self._upstream_of = ups
+        node_sill = np.full(self._n, -1)
+        for lake in lakes:
+            seg, index = lake.outlet
+            g = self._starts[self._pos[seg]] + index
+            for i in extent(g, z, self._upstream_of, z[g] + self.lake_band):
+                node_sill[i] = g
+        self._lake_node_sill = node_sill
+        self._lake_face_sill = np.where(self._fd >= 0,
+                                        node_sill[np.maximum(self._fd, 0)], -1)
+
+    def _jacobian_lake(self, z, a, dt, Jstore, g):
+        """The Jacobian with lakes: on a lake face the slope depends on
+        ``z_up``, on ``z_down`` by the weight ``w`` of the rounded max, and on
+        the outlet's bed (the level) by ``1 - w``."""
+        fu, fd = self._fu, self._fd
+        inner, out = self._inner, self._outlet
+        nodes = np.arange(self._n)
+        zd = np.where(out, self.z_bl, z[np.maximum(fd, 0)])
+        w = self._lake_surface(zd, z)[1]
+        lake = inner & (self._lake_face_sill >= 0)
+        sill = self._lake_face_sill[lake]
+        gl, wl = g[lake], w[lake]
+        rows = np.concatenate([nodes, fu[inner], fu[inner], fd[inner], fd[inner],
+                               fu[out], fu[lake], fd[lake]])
+        cols = np.concatenate([nodes, fu[inner], fd[inner], fu[inner], fd[inner],
+                               fu[out], sill, sill])
+        vals = np.concatenate([a * Jstore / dt, g[inner], -g[inner] * w[inner],
+                               -g[inner], g[inner] * w[inner], g[out],
+                               -gl * (1.0 - wl), gl * (1.0 - wl)])
+        return sparse.csr_matrix((vals, (rows, cols)), shape=(self._n, self._n))
+
+    def _write_lake_fields(self, z):
+        """The node field ``lake_level``: the lake level where the bed is under
+        it, nan elsewhere."""
+        level = np.full(self._n, np.nan)
+        sill = self._lake_node_sill
+        inlake = (sill >= 0)
+        inlake[inlake] = z[inlake] < z[sill[inlake]]
+        level[inlake] = z[sill[inlake]]
+        for si, s in enumerate(self._segs):
+            sl = slice(self._starts[si], self._starts[si] + self._lengths[si])
+            self.network.set_segment_field(s, "lake_level", level[sl].copy())
 
     # ------------------------------------------------------------------ #
     # Time stepping
@@ -469,6 +568,8 @@ class FiniteVolumeSolver(LongProfileSolver):
             return rate * self._Lcell * self.geometry.storage_jacobian(z)
 
         z = np.concatenate(self._pull_z())
+        lakes = bool(self.network.lakes)
+        self._set_lakes(z)                      # checks; None without a lake
         rock = self._read_rock()
         if rock is None:
             if uplift is not None:
@@ -500,6 +601,8 @@ class FiniteVolumeSolver(LongProfileSolver):
 
         def attempt(z, h, sub):
             """One step of length ``sub`` from ``(z, h)``."""
+            if lakes:                           # the extent at the step's start
+                self._set_lakes(z)
             a, b, c = self._bdf2_weights(sub)
             Vhist = b * self._conserved(z)
             if c:
@@ -577,6 +680,9 @@ class FiniteVolumeSolver(LongProfileSolver):
             z = z[:self._n]
         if hyd is not None:
             hyd.store(h, eq)
+        if lakes:                               # the extent at the bed written
+            self._set_lakes(z)
+            self._write_lake_fields(z)
         self._write_width_fields(z)
         self._advance_clock(int(nt) * dt)
 
@@ -961,6 +1067,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         width ``B_valley``, channel width ``b``, ``wall_bound`` and sediment flux
         ``Q_s``. ``z`` (flat) defaults to the network's current elevation."""
         z = np.concatenate(self._pull_z()) if z is None else np.asarray(z, float)
+        if self.network.lakes:                  # the lakes' extent at this bed
+            self._set_lakes(z)
         S, Bv = self._slopes(z)
         ok = (S > 0) & ~self._head & self._wet
         S_safe = np.where(ok, S, 1.0)
@@ -989,6 +1097,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         """Face fluxes at bed ``z``, covered by the alluvium over the network's
         rock where it carries one."""
         rock = self._read_rock()
+        if self.network.lakes:                  # the lakes' extent at this bed
+            self._set_lakes(z)
         return self._fluxes(z) if rock is None else \
             self._covered_fluxes(z, rock)
 

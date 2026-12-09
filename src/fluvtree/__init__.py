@@ -16,6 +16,7 @@ See docs/DESIGN-structure-and-naming.md and docs/fluvtree-engine-architecture.md
 """
 
 from fluvtree.network import RiverNetwork
+from fluvtree.lake import Lake
 from fluvtree.model import FluvTree
 from fluvtree.scheduler import Scheduler
 from fluvtree.processes import (
@@ -23,6 +24,6 @@ from fluvtree.processes import (
     DiffusionProcess, EvolvingChannel, Process, build_network,
 )
 
-__all__ = ["FluvTree", "RiverNetwork", "Scheduler",
+__all__ = ["FluvTree", "RiverNetwork", "Lake", "Scheduler",
            "GravelBed", "SandBed", "StreamPower", "FixedBed", "Rule", "GRLP",
            "DiffusionProcess", "EvolvingChannel", "Process", "build_network"]
