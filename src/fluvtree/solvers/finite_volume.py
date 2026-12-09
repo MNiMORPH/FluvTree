@@ -55,6 +55,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 from fluvtree.solvers.base import LongProfileSolver
+from fluvtree.solvers.engine import newton
 
 #: optional segment field: a channel width imposed from outside, whatever the
 #: cause [m] (nan = none)
@@ -587,30 +588,18 @@ class FiniteVolumeSolver(LongProfileSolver):
         return sub * self.transition_cells_per_step / crossed
 
     def _newton(self, z, a, Vhist, dt, src, tol, max_iter):
-        """Solve one step. Returns ``(z, converged, imbalance)``, the imbalance as
-        the largest equivalent bed-elevation change [m]."""
-        R = self._residual(z, a, Vhist, dt, src)
-        self.last_iterations = 0
-        for k in range(int(max_iter)):
+        """Solve one step by the engine's Newton iteration
+        (:func:`~fluvtree.solvers.engine.newton`). Returns ``(z, converged,
+        imbalance)``, the imbalance as the largest equivalent bed-elevation change
+        [m]."""
+        def linearize(z):
             J, Jstore = self._jacobian(z, a, dt)
-            scale = dt / (a * Jstore)                   # imbalance -> elevation [m]
-            norm = np.max(np.abs(R * scale))
-            if norm < tol:
-                return z, True, norm
-            step = spsolve(J, -R)
-            damp, improved = 1.0, False
-            for _ in range(30):                         # shorten until it improves
-                z_try = z + damp * step
-                R_try = self._residual(z_try, a, Vhist, dt, src)
-                if np.max(np.abs(R_try * scale)) < norm:
-                    improved = True
-                    break
-                damp *= 0.5
-            if not improved:                            # at the rounding floor
-                break
-            z, R = z_try, R_try
-            self.last_iterations = k + 1
-        norm = np.max(np.abs(R * dt / self._storage_rows(z, a)))
+            return J, dt / (a * Jstore)                 # imbalance -> elevation [m]
+
+        z, _, norm, self.last_iterations = newton(
+            z, lambda z: self._residual(z, a, Vhist, dt, src), linearize, tol,
+            max_iter, measure=lambda z, R: np.max(np.abs(
+                R * dt / self._storage_rows(z, a))))
         return z, norm < tol, norm
 
     # ------------------------------------------------------------------ #
