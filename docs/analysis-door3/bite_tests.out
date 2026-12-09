@@ -1,0 +1,8 @@
+cover 1 at every h (bare rock passes alluvium)               2 failed, 1 warning in 0.71s
+no exposure factor (thick cover incises)                     1 failed in 0.35s
+derivative step of the flux changed (path without rock)      1 failed in 0.36s
+alluvium row stores V(z), not V(z) - V(z_r)                  1 failed in 0.35s
+receiver term of the rock row dropped from J                 1 failed in 0.34s
+incision linear in S (the rule before)                       1 failed in 0.33s
+Jacobian in the band: the hard positive part's derivative    1 failed in 0.36s
+no BDF2 safeguard                                            1 failed in 0.42s

@@ -229,3 +229,23 @@ left non-converged steps with h = -0.171 m and -3.98 m in this table (scratch ru
 
 The step-1 checks give byte-identical output after both changes (`bare_rock.py`, `mixed_reach.py`,
 `thick_cover.py`, diffed against their `.out` files).
+
+### (3) Tests (commits 503c59e, 02cfc99): tests/test_rock_under_alluvium.py, default tier
+
+Eight tests, 0.53 s together (`--durations`: the slowest 0.12 s). Each reads the quantity its mechanism sets
+(module docstring). The no-rock hash is that of `hash_no_rock.py`, pinned as recorded at 446b3be and c791e67.
+
+    PYTHONPATH=src /home/awickert/anaconda3/bin/python -m pytest -q tests/test_rock_under_alluvium.py
+    8 passed in 0.53s
+
+Each fails with its mechanism reverted (`bite_tests.py`: one change at a time to a saved copy of
+`finite_volume.py`, the named tests run, the file restored; `git status --short src` empty afterwards):
+
+    cover 1 at every h (bare rock passes alluvium)               2 failed, 1 warning in 0.71s
+    no exposure factor (thick cover incises)                     1 failed in 0.35s
+    derivative step of the flux changed (path without rock)      1 failed in 0.36s
+    alluvium row stores V(z), not V(z) - V(z_r)                  1 failed in 0.35s
+    receiver term of the rock row dropped from J                 1 failed in 0.34s
+    incision linear in S (the rule before)                       1 failed in 0.33s
+    Jacobian in the band: the hard positive part's derivative    1 failed in 0.36s
+    no BDF2 safeguard                                            1 failed in 0.42s
