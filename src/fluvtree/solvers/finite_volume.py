@@ -55,7 +55,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 from fluvtree.solvers.base import LongProfileSolver
-from fluvtree.solvers.engine import euler_where_below, newton
+from fluvtree.solvers.engine import euler_where_below, march, newton
 
 #: optional segment field: a channel width imposed from outside, whatever the
 #: cause [m] (nan = none)
@@ -497,39 +497,35 @@ class FiniteVolumeSolver(LongProfileSolver):
             return self._newton_coupled(z, h, a, Vhist, sub, src, tol, max_iter)
 
         t = self.network.graph.graph.get("t", 0.0)
+
+        def take(sub):
+            if base_level is not None:                   # at the step's end
+                self.z_bl = float(base_level(t + sub))
+            out = attempt(z, h, sub)
+            return out, out[3]
+
+        def accept(out, converged, sub):
+            nonlocal z, h, eq, t
+            if not converged:
+                warnings.warn(
+                    "Newton did not converge to tol=%g m in %d iterations "
+                    "(sediment imbalance equivalent to %g m); result may be "
+                    "under-converged." % (tol, max_iter, out[4]), RuntimeWarning)
+            self._zold2, self._dt_prev = self._split(z), sub
+            if rock is not None:
+                self._rock_old2 = z[self._n:]
+            z, h, eq = out[:3]
+            t += sub
+
+        def shorten(sub):
+            return self._step_for_transition(z, h, sub, src)
+
         for _ in range(int(nt)):
-            left, self.last_substeps = dt, 0
             sub = dt if not step_control else min(dt, getattr(self, "_sub_next", dt))
-            while left > 0:
-                sub = min(sub, left)
-                if left - sub < 1e-9 * dt:               # do not leave a sliver
-                    sub = left
-                if step_control and hyd is not None:
-                    sub = self._step_for_transition(z, h, sub, src)
-                halvings = 0
-                while True:
-                    if base_level is not None:           # at the step's end
-                        self.z_bl = float(base_level(t + sub))
-                    z1, h1, eq1, converged, imbalance = attempt(z, h, sub)
-                    if converged or not step_control \
-                            or halvings >= self.max_step_halvings:
-                        break
-                    sub, halvings = 0.5 * sub, halvings + 1
-                if not converged:
-                    warnings.warn(
-                        "Newton did not converge to tol=%g m in %d iterations "
-                        "(sediment imbalance equivalent to %g m); result may be "
-                        "under-converged." % (tol, max_iter, imbalance),
-                        RuntimeWarning)
-                self._zold2, self._dt_prev = self._split(z), sub
-                if rock is not None:
-                    self._rock_old2 = z[self._n:]
-                z, h, eq = z1, h1, eq1
-                t += sub
-                left -= sub
-                self.last_substeps += 1
-                sub = sub * self.max_step_growth
-                self._sub_next = sub
+            self._sub_next, self.last_substeps = march(
+                dt, sub, take, accept, step_control, self.max_step_halvings,
+                self.max_step_growth,
+                shorten if step_control and hyd is not None else None)
         self._push_z(self._split(z))
         if base_level is not None:
             # a boundary condition, not a change of the problem: the next call

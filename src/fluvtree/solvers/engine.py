@@ -92,3 +92,36 @@ def euler_where_below(solve, a, history, history_euler, below):
         euler |= under
         a, history = np.where(euler, 1.0, a), np.where(euler, history_euler, history)
         out = solve(a, history)
+
+
+def march(dt, sub, attempt, accept, step_control, max_halvings, growth,
+          shorten=None):
+    """Cover a time ``dt`` in steps, the first of length ``sub`` at most.
+
+    ``attempt(sub)`` takes one step of length ``sub`` from the present state and
+    returns ``(result, converged)``; ``accept(result, converged, sub)`` makes it
+    the present state. With ``step_control``, a step that does not converge is
+    retaken at half its length, up to ``max_halvings`` times, and then accepted
+    as it is; each step may be ``growth`` times the one before it; the last step
+    is not left shorter than ``1e-9 dt`` (it is joined to the one before);
+    ``shorten(sub)`` (optional) chooses a step ahead. Without it, ``sub = dt`` is
+    one step. Returns the length for the next step and the number of steps
+    taken."""
+    left, steps = dt, 0
+    while left > 0:
+        sub = min(sub, left)
+        if left - sub < 1e-9 * dt:                   # do not leave a sliver
+            sub = left
+        if shorten is not None:
+            sub = shorten(sub)
+        halvings = 0
+        while True:
+            result, converged = attempt(sub)
+            if converged or not step_control or halvings >= max_halvings:
+                break
+            sub, halvings = 0.5 * sub, halvings + 1
+        accept(result, converged, sub)
+        left -= sub
+        steps += 1
+        sub = sub * growth
+    return sub, steps
