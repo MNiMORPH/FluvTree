@@ -12,6 +12,8 @@ physics to, and runs::
     model = ft.FluvTree(net)                               # the model
     model.add(ft.GravelBed(D=0.05))                        # attach physics
     model.run(until=3.0e12, dt=3.0e10)                     # run it
+    model.save("run.ckpt")                                 # checkpoint it
+    model = ft.FluvTree.load("run.ckpt")                   # and run on, bit for bit
 
 The :class:`~fluvtree.scheduler.Scheduler` is the machinery inside :meth:`run`; use
 it directly for advanced ordered-ruleset control. Processes attached here are bound
