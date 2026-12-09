@@ -86,6 +86,23 @@ def test_reach_profile_assembly():
     assert np.allclose(rn.reach_profile(0, "z"), [10.5, 10.0, 9.0, 8.5])
 
 
+def test_flat_field_in_global_node_order():
+    """get_flat_field / set_flat_field follow node_order: segments in id order,
+    each segment's interior nodes upstream to downstream."""
+    rn = _rn("Y")
+    for s, n in ((0, 2), (1, 3), (2, 4)):
+        rn.set_segment_field(s, "x", np.arange(n, dtype=float))
+        rn.set_segment_field(s, "z", 10.0 * s + np.arange(n, dtype=float))
+    assert rn.node_order() == [(0, 0, 2), (1, 2, 3), (2, 5, 4)]
+    assert np.array_equal(rn.get_flat_field("z"),
+                          [0, 1, 10, 11, 12, 20, 21, 22, 23])
+    rn.set_flat_field("z", np.arange(9.0))
+    assert np.array_equal(rn.get_segment_field(1, "z"), [2, 3, 4])
+    assert np.array_equal(rn.get_segment_field(2, "z"), [5, 6, 7, 8])
+    with pytest.raises(ValueError):
+        rn.set_flat_field("z", np.arange(8.0))
+
+
 def test_non_convergent_topology_rejected():
     """A segment with two downstream reaches is not a convergent tree."""
     G = _rn("Y").graph

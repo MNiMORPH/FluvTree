@@ -843,6 +843,17 @@ class FiniteVolumeSolver(LongProfileSolver):
         return self._fluxes(z) if rock is None else \
             self._covered_fluxes(z, rock)
 
+    @property
+    def cell_length(self):
+        """The length of each node's cell [m], in the global node order, as
+        the solver last built it (at construction, or before the last step
+        where the discharge, the valley width, a head's boundary or base level
+        had changed): half the distance to each neighbor, half the ghost
+        spacing at a head, the base-level distance at the outlet, and below a
+        confluence the tributaries' and the cell's own valley-floor area over
+        its own width. A copy."""
+        return self._Lcell.copy()
+
     def stored_volume(self, z=None):
         """Total sediment volume stored above ``z = 0`` [m^3]."""
         z = np.concatenate(self._pull_z()) if z is None else np.asarray(z, float)
