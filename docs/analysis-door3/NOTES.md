@@ -300,3 +300,45 @@ one call of three steps, to the bit). `bite_tests.py` now holds ten cases (outpu
 
 Open, as the coordinator asked: K evaluated inside the step (K from the rock unit at the current z_r, as the
 Whitewater fit has it) is not done; K is read once per `evolve`, at the start-of-step rock.
+
+### (4) The thin front end (commits c6667a8, d4f978b, fdb1f3b, 48e0d17)
+
+`DiffusionProcess`, `GravelBed` and `SandBed` take `rock_K` (scalar, per segment, or a function of x; 0 a fixed
+floor), `rock_m`, `rock_discharge`, `floor_scale` (H, required with rock) and `base_level`. Given `rock_K`, the
+process builds `FiniteVolumeSolver(valley_confined=..., floor_scale, rock_K, rock_m, rock_discharge)`, with
+`valley_confined=False` too (it used to go to DiffusionSolver; it still does without rock, and still warns);
+`uplift` goes to the rock row and `source_sink` to the alluvium; `rock_K` is broadcast onto the network at every
+`step`, so resetting the attribute between steps takes effect. `width_mode`, `backwater`, `niter` and
+`gravel_attrition` are refused with rock. `base_level` works on any FiniteVolumeSolver path under normal flow,
+and is refused on DiffusionSolver. `FixedBed` and `StreamPower` are unchanged; their module docstrings now say
+how the coupled form relates.
+
+A defect found on the way, and fixed (c6667a8): resetting `rock_K` to 0 between steps left the rock moving by a
+third of its last step (0.058 m on the test's heads), BDF2's history of the problem before the reset. A change of
+the rock's K, its discharge field or uplift now restarts BDF2, as a changed alluvium source already did. Cost
+for the Whitewater fit: every step in which some node's K changes (its rock crosses a unit contact) is taken as
+backward Euler over the whole network.
+
+Tests added (default tier): the route to FiniteVolumeSolver, confined and not; bare rock through `SandBed` with
+`uplift` reaching StreamPower's steady state (< 1e-9 m); `rock_K` reset to 0 on the heads freezing their rock
+exactly while the trunk keeps cutting. All fourteen tests of the file: 0.92 s, the slowest 0.23 s.
+
+    PYTHONPATH=src /home/awickert/anaconda3/bin/python -m pytest -q tests/test_rock_under_alluvium.py
+    14 passed in 0.92s
+
+`bite_tests.py` (fourteen cases now, the front end's in `alluvial.py`), `bite_tests.out`:
+
+    cover 1 at every h (bare rock passes alluvium)               2 failed, 1 warning in 0.70s
+    no exposure factor (thick cover incises)                     1 failed in 0.34s
+    derivative step of the flux changed (path without rock)      1 failed in 0.36s
+    alluvium row stores V(z), not V(z) - V(z_r)                  1 failed in 0.35s
+    receiver term of the rock row dropped from J                 1 failed in 0.34s
+    incision linear in S (the rule before)                       1 failed in 0.36s
+    Jacobian in the band: the hard positive part's derivative    1 failed in 0.34s
+    rock law on the closure's discharge, rock_discharge ignored  2 failed in 0.44s
+    base_level's z_bl not taken as the history's                 1 failed in 0.36s
+    no BDF2 safeguard                                            1 failed in 0.37s
+    restart on a changed rock law: the alluvium's source alone   1 failed in 0.35s
+    front end: rock not routed to the FiniteVolumeSolver         1 failed in 0.33s
+    front end: uplift into the alluvium's source                 1 failed in 7.75s
+    front end: rock_K not read at every step                     1 failed in 0.35s
