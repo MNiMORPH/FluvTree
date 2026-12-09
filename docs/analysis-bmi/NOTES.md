@@ -105,3 +105,20 @@ Start: tests/test_bmi.py 8 passed (fluvtree-landlab).
   bit for bit for confined SandBed, rock, backwater, unconfined (DiffusionSolver), StreamPower.
   Bite: history dropped on the restored solver (_zold2, _dt_prev = None) -> differs, for
   confined, rock and unconfined (part of the suite).
+- Item 5, several processes. Schema (proposal): top-level `processes:`, a list of
+  `{process: Name, parameter: {...}}`, run in list order each step (FluvTree(net, [p0, p1, ...])
+  = FluvTree.add in order). The one-process form (`mode: process` + `parameter:`) is unchanged;
+  both at once is a ValueError. Variable table: the union of each process's names, each once, in
+  first-met order. Conflicts: none in a value, since every process shares the one network; an
+  input set through the BMI is read by every process that reads that field, and an output is
+  read off the network after the step (what the last writer in run order left). The one output a
+  process computes instead of writing (channel_cell__length) comes from the last process in run
+  order that offers it (`_owner`). Example examples/bmi/sand_streampower_Y.yaml (SandBed then
+  StreamPower K 1e-9 on the Y network; a demonstration, not a calibrated model).
+  Note: StreamPower changes the bed SandBed wrote, so SandBed's BDF2 history restarts every step
+  (its _restart_where_changed sees a bed it did not write): first-order in time for SandBed in
+  this pairing. That is existing solver behavior, not changed here.
+- Tests: test_two_processes_run_in_order (BMI = direct FluvTree with SandBed then StreamPower, bit
+  for bit; SandBed alone differs; names unique, same set as SandBed alone since StreamPower adds
+  none), test_process_list_and_single_form_not_both. test_bmi.py 10 passed. Bite: processes built
+  in reverse order -> test_two_processes_run_in_order fails; restored, cmp identical to the copy.
