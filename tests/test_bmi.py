@@ -9,6 +9,7 @@ per-segment lists, not through the wrapper's or the network's node order.
 """
 
 import os
+import warnings
 
 import numpy as np
 import pytest
@@ -17,6 +18,7 @@ pytest.importorskip("bmipy")
 yaml = pytest.importorskip("yaml")
 
 import fluvtree as ft                                          # noqa: E402
+from fluvtree.processes.alluvial import UnconfinedValleyWarning  # noqa: E402
 from fluvtree.bmi import BmiFluvTree                           # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -212,3 +214,157 @@ def test_landlab_network_model_grid():
                           equal_nan=True)
     assert np.array_equal(mg.at_link["channel_node_spacing"][link],
                           bmi.get_value("channel_centerline__node_spacing", np.empty(12)))
+
+
+TWO_CONFIG = os.path.join(EXAMPLES, "sand_streampower_Y.yaml")
+
+
+def test_two_processes_run_in_order():
+    """The list form: SandBed then StreamPower each step, as FluvTree.add in
+    that order, bit for bit; the variables are the union of the two, each
+    once; and the second process does act (SandBed alone gives another bed)."""
+    cfg = _config()
+    bmi = _bmi(TWO_CONFIG)
+    assert [type(p).__name__ for p in bmi.model.processes] == \
+        ["SandBed", "StreamPower"]
+    model = _direct(cfg)
+    model.add(ft.StreamPower(K=1.0e-9, m=0.5))
+    alone = _direct(cfg)
+    dt = bmi.get_time_step()
+    for _ in range(3):
+        bmi.update()
+    model.run(dt, nt=3)
+    alone.run(dt, nt=3)
+    z = bmi.get_value(Z, np.empty(13))
+    assert np.array_equal(z, _expected_z(model, cfg))
+    assert not np.array_equal(z, _expected_z(alone, cfg))
+    one = _bmi()
+    for names in ("get_input_var_names", "get_output_var_names"):
+        got = getattr(bmi, names)()
+        assert len(set(got)) == len(got)
+        assert set(got) == set(getattr(one, names)())   # StreamPower adds none
+
+
+def test_process_list_and_single_form_not_both():
+    """A configuration gives the processes one way or the other."""
+    cfg = _config()
+    cfg["processes"] = [{"process": "StreamPower", "parameter": {"K": 1e-9}}]
+    with pytest.raises(ValueError, match="not both"):
+        BmiFluvTree().initialize(cfg)
+
+
+@pytest.mark.parametrize("config", [Y_CONFIG, TABLE_CONFIG, TWO_CONFIG])
+def test_checkpoint_restart_is_bit_for_bit(config, tmp_path):
+    """N steps, save_state, a NEW BmiFluvTree, load_state, N steps: the
+    numbers of 2N steps in one run, bit for bit, for every output; the same
+    through initialize with input: checkpoint."""
+    n = 3
+    whole = _bmi(config)
+    for _ in range(2 * n):
+        whole.update()
+    first = _bmi(config)
+    for _ in range(n):
+        first.update()
+    path = tmp_path / "run.ckpt"
+    first.save_state(str(path))
+    restored = BmiFluvTree()
+    restored.load_state(str(path))
+    via_yaml = BmiFluvTree()
+    via_yaml.initialize({"input": {"checkpoint": str(path)}})
+    for bmi in (restored, via_yaml):
+        assert bmi.get_current_time() == n * first.get_time_step()
+        assert bmi.get_time_step() == whole.get_time_step()
+        assert bmi.get_end_time() == whole.get_end_time()
+        for _ in range(n):
+            bmi.update()
+        assert bmi.get_current_time() == whole.get_current_time()
+        assert bmi.get_output_var_names() == whole.get_output_var_names()
+        for name in whole.get_output_var_names():
+            size = whole.get_var_nbytes(name) // 8
+            assert np.array_equal(bmi.get_value(name, np.empty(size)),
+                                  whole.get_value(name, np.empty(size)),
+                                  equal_nan=True), name
+
+
+def test_checkpoint_without_history_differs(tmp_path):
+    """The bite: the same restart with the BDF2 history dropped from the
+    restored solver (the bed of the step before last and that step's length)
+    differs from the whole run."""
+    whole, first = _bmi(TABLE_CONFIG), _bmi(TABLE_CONFIG)
+    for _ in range(6):
+        whole.update()
+    for _ in range(3):
+        first.update()
+    first.save_state(str(tmp_path / "run.ckpt"))
+    restored = BmiFluvTree()
+    restored.load_state(str(tmp_path / "run.ckpt"))
+    solver = restored.model.processes[0].solver
+    assert solver._zold2 is not None
+    solver._zold2, solver._dt_prev = None, None
+    for _ in range(3):
+        restored.update()
+    assert not np.array_equal(restored.get_value(Z, np.empty(13)),
+                              whole.get_value(Z, np.empty(13)))
+
+
+def test_checkpoint_config_takes_nothing_else(tmp_path):
+    """A configuration with a checkpoint gives no network or processes."""
+    bmi = _bmi()
+    bmi.save_state(str(tmp_path / "run.ckpt"))
+    cfg = {"input": {"checkpoint": str(tmp_path / "run.ckpt")},
+           "processes": [{"process": "SandBed"}]}
+    with pytest.raises(ValueError, match="restores the whole model"):
+        BmiFluvTree().initialize(cfg)
+
+
+def test_time_units_in_the_configuration():
+    """time_step and end_time in years (time_units: yr, or "1 yr" as text)
+    are read as seconds; the BMI's time stays in seconds."""
+    from fluvtree.bmi import from_seconds, to_seconds
+    seconds = _bmi()
+    for numerical in ({"time_units": "yr", "time_step": 1, "end_time": 100},
+                      {"time_step": "1 yr", "end_time": "0.1 kyr"},
+                      {"time_units": "d", "time_step": "1 yr",
+                       "end_time": 36525}):
+        cfg = _config()
+        cfg["numerical"] = numerical
+        bmi = BmiFluvTree()
+        bmi.initialize(cfg)
+        assert bmi.get_time_units() == "s"
+        assert bmi.get_time_step() == 3.15576e7
+        assert bmi.get_end_time() == pytest.approx(3.15576e9, rel=1e-15)
+    bmi.update()
+    seconds.update()
+    assert np.array_equal(bmi.get_value(Z, np.empty(13)),
+                          seconds.get_value(Z, np.empty(13)))
+    assert to_seconds(10, "kyr") == 3.15576e11
+    assert from_seconds(bmi.get_current_time(), "yr") == 1.0
+    with pytest.raises(ValueError, match="time unit"):
+        to_seconds("3 fortnights")
+
+
+def test_cell_length_for_every_process_kind():
+    """channel_cell__length for the FiniteVolumeSolver (confined), the
+    DiffusionSolver (unconfined: GRLP's stencil) and StreamPower (the same
+    geometry from the network): one definition, the same lengths on the Y
+    network; and in the SandBed + StreamPower pair, the solver's lengths."""
+    confined = _bmi().get_value("channel_cell__length", np.empty(13))
+    for process in ({"process": "SandBed",
+                     "parameter": dict(_config()["parameter"],
+                                       valley_confined=False)},
+                    {"process": "StreamPower", "parameter": {"K": 1.0e-9}}):
+        cfg = _config()
+        del cfg["mode"], cfg["parameter"]
+        cfg["processes"] = [process]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UnconfinedValleyWarning)
+            bmi = BmiFluvTree()
+            bmi.initialize(cfg)
+        assert "channel_cell__length" in bmi.get_output_var_names()
+        L = bmi.get_value("channel_cell__length", np.empty(13))
+        assert np.allclose(L[:12], confined[:12], rtol=1e-14, atol=0)
+        assert np.isnan(L[12])
+    pair = _bmi(TWO_CONFIG)
+    assert pair._owner["channel_cell__length"] == 0          # SandBed's solver
+    assert np.array_equal(pair.get_value("channel_cell__length", np.empty(13)),
+                          confined, equal_nan=True)

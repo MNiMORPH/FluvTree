@@ -2,8 +2,8 @@
 CSDMS Basic Model Interface (BMI) v2.0 for FluvTree.
 
 ``BmiFluvTree`` drives one :class:`~fluvtree.model.FluvTree` model -- a
-:class:`~fluvtree.network.RiverNetwork` and one process on it -- through the
-BMI: ``initialize`` reads a YAML file in sections (as gFlex's), ``update``
+:class:`~fluvtree.network.RiverNetwork` and the processes that run on it, in
+order, each step -- through the BMI: ``initialize`` reads a YAML file in sections (as gFlex's), ``update``
 takes one time step, and ``get_value`` / ``set_value`` read and write the
 network's fields in one fixed, public node order. The wrapper holds no physical
 state: every value it returns is read off the network, and every value it sets
@@ -47,8 +47,20 @@ Grid 1 -- the channel heads, BMI type ``"unstructured"`` with nodes and no
 Variables
 ---------
 One table, :data:`VARIABLES`, maps each BMI name to its FluvTree field, its
-units, and where it lives. Which of them a model offers depends on its process
-(:meth:`BmiFluvTree.get_input_var_names`). At the base-level node, FluvTree
+units, and where it lives. Which of them a model offers depends on its
+processes (:meth:`BmiFluvTree.get_input_var_names`): the union of what each
+offers, each name once. All the processes share the one network, so there is
+no conflict to resolve in a value: an input set through the BMI is written to
+the network and read by every process that reads that field, and an output is
+read off the network after the step, where it holds what the last process in
+run order to write that field left there. The cell length
+(``channel_cell__length``), which no process writes to the network, is read
+from the last process in run order whose solver stores sediment in cells (the
+:class:`~fluvtree.solvers.FiniteVolumeSolver` or the
+:class:`~fluvtree.solvers.DiffusionSolver`), and only where none does from
+StreamPower, which stores no sediment and offers the same geometry computed
+from the network (meaningful to a coupler as the length a node stands for,
+not as a store of StreamPower's). At the base-level node, FluvTree
 holds only the bed elevation (``z_bl``) and, with a backwater, the water
 surface (``water_surface_bl``); every other node variable reads NaN there, and
 a value set there is not used. A field the network does not hold (yet) reads
@@ -61,12 +73,19 @@ replaces a field's array whenever it writes it (``set_segment_field``), so no
 array of the network itself could serve as a lasting pointer; writing goes
 through ``set_value``, which writes the network.
 
-Time is in seconds, starts at 0, and steps by the configuration's
-``time_step``; ``update_until(t)`` is ``FluvTree.run(dt, until=t)``, whose
-last step is shortened to land on ``t``.
+Time is in seconds (``get_time_units`` is ``"s"``), starts at 0, and steps by
+the configuration's ``time_step``; ``update_until(t)`` is ``FluvTree.run(dt,
+until=t)``, whose last step is shortened to land on ``t``. FluvTree works in
+seconds, and so does every rate in :data:`VARIABLES` (``m s-1``, ``m3 s-1``).
+The configuration's ``numerical`` section may state the time step and the end
+time in other units (``time_units: yr``, or ``time_step: "100 yr"``); they
+are converted to seconds as they are read, and nothing else is: process
+parameters (an ``uplift`` rate, an erodibility) stay in SI units, per second.
+A coupler that counts in years converts with :func:`to_seconds` and
+:func:`from_seconds` (``bmi.update_until(to_seconds(10, "kyr"))``).
 
-Configuration (YAML; all units SI)
-----------------------------------
+Configuration (YAML; units SI, time in seconds unless stated)
+-------------------------------------------------------------
 ::
 
     mode:
@@ -75,6 +94,11 @@ Configuration (YAML; all units SI)
       D: 0.5e-3
       n: 0.035
       tau_crit_bank: 6.0
+    # ... OR several processes, run in this order each step (in place of
+    # mode: process and parameter):
+    processes:
+      - {process: SandBed, parameter: {D: 0.5e-3, n: 0.035, tau_crit_bank: 6.0}}
+      - {process: StreamPower, parameter: {K: 1.0e-9}}
     input:
       # EITHER a network from arrays (as RiverNetwork.from_arrays) ...
       network:
@@ -94,15 +118,35 @@ Configuration (YAML; all units SI)
       alluvium_thickness: 0.5               # with rock: z_floor = z - this
       # the head boundary: one of these two (network-wide)
       head_sediment_supply: 0.0             # [m3/s]; or head_slope: 0.001
+      # ... OR the whole model from a checkpoint (BmiFluvTree.save_state),
+      # in place of everything above and of the processes:
+      checkpoint: run.ckpt                  # relative to this file
     numerical:
-      time_step: 3.15576e7       # [s]
-      end_time: .inf             # [s], optional
+      time_step: 3.15576e7       # [s]; or with its unit, as "100 yr"
+      end_time: .inf             # [s], optional; or as "1 Myr"
+      time_units: s              # optional: the unit of the plain numbers
+                                 # above (s, min, h, d, yr, kyr, Myr; a year
+                                 # is 365.25 days); converted to seconds
     output: {}                   # reserved
 
 In the table form the most downstream row is base level and the others are the
-one segment's nodes. Only scalars and lists come from YAML: a process argument
+one segment's nodes.
+
+Checkpoint and restart
+----------------------
+``save_state(path)`` writes the whole model -- the network, the processes and
+their solvers' private state, the BDF2 history and the step control among it --
+with the BMI's time step, start time and end time, to one file
+(:meth:`FluvTree.save <fluvtree.model.FluvTree.save>`, a tagged, versioned
+pickle). ``load_state(path)`` on a new ``BmiFluvTree``, in place of
+``initialize``, or ``initialize`` from a configuration whose ``input`` is only
+``checkpoint: path`` (a ``numerical`` section there overrides the saved time
+step and end time), restores it: N steps, save, restore, N steps give the
+numbers of 2N steps, bit for bit. BMI 2.0 has no functions for this; these two
+are FluvTree's. A process attribute that is a ``lambda`` cannot be saved, and
+the error names it. Load only checkpoints you trust: unpickling runs code. Only scalars and lists come from YAML: a process argument
 that must be a function (``uplift=lambda x: ...``, ``base_level``) is set on
-the process after ``initialize`` (``bmi.model.processes[0]``).
+the process after ``initialize`` (``bmi.model.processes[k]``, in run order).
 """
 
 import csv
@@ -147,8 +191,10 @@ VARIABLES = {
     # the nodes' cells, and an edge is only the distance between two of them
     "channel_centerline__node_spacing": ("x", "m", "edge", 0),
     # the length of each node's cell, FluvTree's own (the solver's
-    # cell_length; half the ghost spacing at a head, width-weighted below a
-    # confluence); NaN at base level, which has no cell
+    # cell_length: half the spacing to each neighbor, the full ghost half-cell
+    # at a head, width-weighted below a confluence; for StreamPower, which
+    # stores no sediment, the same geometry from the network); NaN at base
+    # level, which has no cell
     "channel_cell__length": ("cell_length", "m", "node", 0),
     # flow depth and water surface (backwater)
     "channel_water_x-section__mean_of_depth": ("h", "m", "node", 0),
@@ -160,6 +206,35 @@ VARIABLES = {
 
 #: the processes a configuration may name
 PROCESSES = ("SandBed", "GravelBed", "StreamPower")
+
+
+def _names_for_processes(processes):
+    """The BMI input and output names of a model that runs ``processes`` in
+    order: the union of each process's own (:func:`_names_for`), each name
+    once, in the order first met. Returns ``(inputs, outputs, owner)``,
+    ``owner[name]`` the index of the process an output is read from: the last
+    in run order that offers it, since the network holds what that process
+    wrote last in each step. ``channel_cell__length``, which no process
+    writes, is read from the last process whose solver holds one (the lengths
+    it stores sediment in), and from a StreamPower's geometry only where no
+    solver holds one."""
+    inputs, outputs, owner = [], [], {}
+    for k, process in enumerate(processes):
+        ins, outs = _names_for(process)
+        inputs += [n for n in ins if n not in inputs]
+        outputs += [n for n in outs if n not in outputs]
+        for n in outs:
+            if n == "channel_cell__length" and n in owner and \
+                    _solver_cell_length(processes[owner[n]]) and \
+                    not _solver_cell_length(process):
+                continue
+            owner[n] = k
+    return tuple(inputs), tuple(outputs), owner
+
+
+def _solver_cell_length(process):
+    """Whether ``process`` has a solver that holds its cell lengths."""
+    return hasattr(getattr(process, "solver", None), "cell_length")
 
 
 def _names_for(process):
@@ -183,7 +258,8 @@ def _names_for(process):
         if process.backwater:
             outputs += ["channel_water_x-section__mean_of_depth",
                         "channel_water_surface__elevation"]
-    if hasattr(getattr(process, "solver", None), "cell_length"):
+    from fluvtree.processes.stream_power import StreamPower
+    if _solver_cell_length(process) or isinstance(process, StreamPower):
         outputs.append("channel_cell__length")
     return tuple(inputs), tuple(outputs)
 
@@ -217,6 +293,58 @@ def _exponents_as_numbers(item):
     if isinstance(item, str) and _UNSIGNED_EXPONENT.match(item):
         return float(item)
     return item
+
+
+#: seconds in each time unit a configuration may name; the year is the
+#: Julian year, 365.25 days (3.15576e7 s), as in FluvTree's own scripts
+TIME_UNITS = {"s": 1.0, "min": 60.0, "h": 3600.0, "hr": 3600.0,
+              "d": 86400.0, "day": 86400.0,
+              "yr": 3.15576e7, "a": 3.15576e7, "year": 3.15576e7,
+              "kyr": 3.15576e10, "ka": 3.15576e10,
+              "Myr": 3.15576e13, "Ma": 3.15576e13}
+
+
+def _seconds_in(unit):
+    try:
+        return TIME_UNITS[unit]
+    except KeyError:
+        raise ValueError("time unit %r: one of %s" % (unit, ", ".join(TIME_UNITS))) \
+            from None
+
+
+def to_seconds(value, unit="s"):
+    """A duration in seconds, FluvTree's unit of time: ``value`` a number in
+    ``unit`` (default ``"s"``; see :data:`TIME_UNITS`), or text that carries
+    its own unit, ``"100 yr"`` (which ``unit`` then does not apply to). For a
+    coupler that counts time in years: ``bmi.update_until(to_seconds(t,
+    "yr"))``."""
+    if isinstance(value, str):
+        parts = value.split()
+        if len(parts) == 2:
+            return float(parts[0]) * _seconds_in(parts[1])
+        if len(parts) == 1:
+            return float(parts[0]) * _seconds_in(unit)
+        raise ValueError("%r: a number and a time unit, as '100 yr'" % value)
+    return float(value) * _seconds_in(unit)
+
+
+def from_seconds(seconds, unit):
+    """A duration ``seconds`` [s] in ``unit`` (see :data:`TIME_UNITS`), the
+    inverse of :func:`to_seconds`: ``from_seconds(bmi.get_current_time(),
+    "yr")``."""
+    return float(seconds) / _seconds_in(unit)
+
+
+def _numerical_in_seconds(numerical):
+    """The ``numerical`` section with ``time_step`` and ``end_time`` in
+    seconds: each a number in the section's ``time_units`` (default ``s``),
+    or text with its own unit (``"100 yr"``)."""
+    out = dict(numerical)
+    unit = out.pop("time_units", "s")
+    for key in ("time_step", "end_time"):
+        if key in out:
+            out[key] = to_seconds(out[key], unit)
+    return out
 
 
 def _per_node(value, n):
@@ -295,20 +423,50 @@ def _network_from_table(inp, root, heads):
     return net
 
 
+def _process_specs(cfg):
+    """The processes a configuration names, in run order, as ``(name,
+    parameters)``: from ``processes:`` (a list of ``{process:, parameter:}``)
+    or from the one-process form, ``mode: process`` and ``parameter``."""
+    if "processes" in cfg:
+        if "process" in (cfg.get("mode") or {}) or "parameter" in cfg:
+            raise ValueError("give the processes either as a list (processes:) or "
+                             "as one (mode: process, and parameter:), not both")
+        entries = cfg["processes"]
+        if not isinstance(entries, list) or not entries:
+            raise ValueError("processes: a list of {process: Name, parameter: "
+                             "{...}}, at least one")
+    else:
+        entries = [{"process": (cfg.get("mode") or {}).get("process", "SandBed"),
+                    "parameter": cfg.get("parameter")}]
+    specs = []
+    for k, entry in enumerate(entries):
+        unknown = set(entry) - {"process", "parameter"}
+        if unknown:
+            raise ValueError("processes[%d]: unknown key(s) %s; each entry has "
+                             "process and parameter" % (k, sorted(unknown)))
+        name = entry.get("process")
+        if name not in PROCESSES:
+            raise ValueError("process must be one of %s, not %r"
+                             % (", ".join(PROCESSES), name))
+        specs.append((name, entry.get("parameter") or {}))
+    return specs
+
+
 def build_from_config(config_file):
     """
     A :class:`~fluvtree.model.FluvTree` model from a configuration (a path to
     a YAML file, or a dict of the same form; see the module docstring).
-    Returns ``(model, numerical)``: the model with its one process added, and
-    the ``numerical`` section.
+    Returns ``(model, numerical)``: the model with its processes added in
+    run order, and the ``numerical`` section.
     """
+    return _build(*_read_config(config_file))
+
+
+def _build(cfg, root):
+    """``build_from_config`` on a configuration already read: the dict
+    ``cfg``, its paths relative to the directory ``root``."""
     import fluvtree
-    cfg, root = _read_config(config_file)
-    mode = cfg.get("mode", {})
-    name = mode.get("process", "SandBed")
-    if name not in PROCESSES:
-        raise ValueError("mode: process must be one of %s, not %r"
-                         % (", ".join(PROCESSES), name))
+    specs = _process_specs(cfg)
     inp = cfg["input"]
     heads = {}
     if "head_sediment_supply" in inp:
@@ -324,9 +482,9 @@ def build_from_config(config_file):
         net = _network_from_arrays(inp["network"], heads)
     else:
         net = _network_from_table(inp, root, heads)
-    process = getattr(fluvtree, name)(**(cfg.get("parameter") or {}))
-    model = fluvtree.FluvTree(net, [process])
-    numerical = cfg.get("numerical", {})
+    model = fluvtree.FluvTree(net, [getattr(fluvtree, name)(**parameter)
+                                    for name, parameter in specs])
+    numerical = _numerical_in_seconds(cfg.get("numerical") or {})
     if "time_step" not in numerical:
         raise ValueError("numerical: time_step [s] is required")
     return model, numerical
@@ -352,6 +510,7 @@ class BmiFluvTree(_BmiBase):
         self._start_time = 0.0
         self._end_time = float("inf")
         self._inputs = self._outputs = ()
+        self._owner = {}
         self._mirror = {}
 
     # ------------------------------------------------------------------ #
@@ -359,14 +518,70 @@ class BmiFluvTree(_BmiBase):
     # ------------------------------------------------------------------ #
 
     def initialize(self, config_file):
-        """Build the network and its process from a configuration file (a
-        path to YAML, or a dict of the same form; see the module docstring)."""
-        self.model, numerical = build_from_config(config_file)
+        """Build the network and its processes from a configuration file (a
+        path to YAML, or a dict of the same form; see the module docstring),
+        or restore them from the checkpoint it names (``input: checkpoint``)."""
+        cfg, root = _read_config(config_file)
+        if "checkpoint" in (cfg.get("input") or {}):
+            others = (set(cfg) - {"input", "numerical", "output"}) | (
+                set(cfg["input"]) - {"checkpoint"})
+            if others:
+                raise ValueError(
+                    "input: checkpoint restores the whole model; the "
+                    "configuration may give only numerical (to change the time "
+                    "step or end time) and output, not %s" % sorted(others))
+            self._restore(os.path.join(root, cfg["input"]["checkpoint"]),
+                          cfg.get("numerical") or {})
+            return
+        model, numerical = _build(cfg, root)
+        self._setup(model, float(numerical["time_step"]),
+                    float(numerical.get("end_time", float("inf"))), model.t)
+
+    def save_state(self, path):
+        """Save the model to the checkpoint file ``path``
+        (:meth:`FluvTree.save <fluvtree.model.FluvTree.save>`, with this BMI's
+        time step, start time and end time): the network, the processes and
+        every solver's history, so that :meth:`load_state` (or ``initialize``
+        from a configuration with ``input: checkpoint: path``), in this or a new
+        ``BmiFluvTree``, runs on bit for bit as if never stopped. Not a BMI
+        2.0 function: BMI has none for saving state."""
+        self.model.save(path, extra={"bmi": {
+            "time_step": self._dt, "start_time": self._start_time,
+            "end_time": self._end_time}})
+
+    def load_state(self, path):
+        """Restore the model, its time step, start time and end time from
+        the checkpoint ``path`` written by :meth:`save_state`, in place of any
+        model this BMI holds; the time is the time at which it was saved. In
+        place of ``initialize``. Load only checkpoints you trust: unpickling
+        runs code."""
+        self._restore(path, {})
+
+    def _restore(self, path, numerical):
+        """Set up from the checkpoint ``path``; ``numerical`` (time_step,
+        end_time) overrides what it holds."""
+        from fluvtree.model import read_checkpoint
+        model, extra = read_checkpoint(path)
+        saved = dict(extra.get("bmi", {}))
+        saved.update(_numerical_in_seconds(numerical))
+        if "time_step" not in saved:
+            raise ValueError("%s holds no BMI time step (saved by FluvTree.save, "
+                             "not BmiFluvTree.save_state): give numerical: "
+                             "time_step" % path)
+        self._setup(model, float(saved["time_step"]),
+                    float(saved.get("end_time", float("inf"))),
+                    float(saved.get("start_time", model.t)))
+
+    def _setup(self, model, dt, end_time, start_time):
+        """Take ``model`` and build the grid, the variables and the pointer
+        arrays from it."""
+        self.model = model
         net = self.model.network
-        self._dt = float(numerical["time_step"])
-        self._end_time = float(numerical.get("end_time", float("inf")))
-        self._start_time = self.model.t
-        self._inputs, self._outputs = _names_for(self.model.processes[0])
+        self._dt = dt
+        self._end_time = end_time
+        self._start_time = start_time
+        self._inputs, self._outputs, self._owner = _names_for_processes(
+            self.model.processes)
         self._has_heads = any(
             VARIABLES[n][3] == 1 for n in self._inputs + self._outputs)
 
@@ -547,7 +762,10 @@ class BmiFluvTree(_BmiBase):
                 out[i] = np.nan if v is None else float(v)
             return out
         if name == "channel_cell__length":
-            return np.r_[self.model.processes[0].solver.cell_length, np.nan]
+            owner = self.model.processes[self._owner[name]]
+            if _solver_cell_length(owner):
+                return np.r_[owner.solver.cell_length, np.nan]
+            return np.r_[_geometric_cell_length(net, self._x_bl()), np.nan]
         if name == "channel_centerline__node_spacing":
             x = net.get_flat_field("x")
             return np.r_[x, self._x_bl()][self._edge_nodes[1::2]] - x
@@ -699,6 +917,35 @@ class BmiFluvTree(_BmiBase):
 
     def get_grid_origin(self, grid, origin):
         raise NotImplementedError("get_grid_origin: the grids are unstructured")
+
+
+def _geometric_cell_length(network, x_bl):
+    """The length of each node's cell [m] in the network's node order, from
+    the network alone (for StreamPower, which has no solver that stores
+    sediment): the definition of :attr:`FiniteVolumeSolver.cell_length` --
+    half the distance to each neighbor, the full ghost half-cell (one spacing
+    above the head) at a head, base level ``x_bl`` below the outlet, and below
+    a confluence the tributaries' half gaps times their end widths plus the
+    cell's own half cell times its width, over its width (the valley width
+    ``B``)."""
+    x = {s: np.asarray(network.get_segment_field(s, "x"), float)
+         for s in network.segment_ids}
+    out = []
+    for s in network.segment_ids:
+        xs = x[s]
+        ups = sorted(network.upstream_segments(s))
+        down = network.downstream_segment(s)
+        x_up = x[ups[0]][-1] if ups else 2 * xs[0] - xs[1]
+        x_down = x_bl if down is None else x[down][0]
+        L = 0.5 * (np.r_[xs[1:], x_down] - np.r_[x_up, xs[:-1]])
+        if len(ups) > 1:
+            B = np.asarray(network.get_segment_field(s, "B"), float)
+            above = sum(0.5 * (xs[0] - x[u][-1])
+                        * float(np.asarray(network.get_segment_field(u, "B"),
+                                           float)[-1]) for u in ups)
+            L[0] = (above + 0.5 * (xs[1] - xs[0]) * B[0]) / B[0]
+        out.append(L)
+    return np.concatenate(out)
 
 
 def _schematic_lanes(network, spacing):

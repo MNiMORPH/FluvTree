@@ -868,6 +868,40 @@ class DiffusionSolver(LongProfileSolver):
             return None
         return {k: np.array(v, dtype=float) for k, v in self._step_weights.items()}
 
+    @property
+    def cell_length(self):
+        """The length of each node's cell [m], in the global node order, as the
+        solver last read the network (read-only; a new array).
+
+        With a ``width_mode``, the storage area of each node that the face-flux
+        assembly divides by (``_node_area``, built in :meth:`_build_faces`) over
+        the node's valley width. On GRLP's stencil (no ``width_mode``), which
+        stores no lengths, the length its terms imply: half the distance to each
+        neighbor (``(x_down - x_up) / 2``, with the ghost node one spacing above a
+        head and base level below the outlet), and at a confluence GRLP's land
+        area over the node's width. Either way the definition of
+        :attr:`FiniteVolumeSolver.cell_length`: the full ghost half-cell at a
+        head, and below a confluence the tributaries' and the cell's own
+        valley-floor area over its own width."""
+        B_flat = np.concatenate(self.B)
+        if self.width_mode is not None:
+            return self._node_area / B_flat
+        L = np.empty(self._n)
+        for si in range(len(self._segs)):
+            g0, n, x = self._starts[si], self._lengths[si], self.x[si]
+            if self._up[si]:
+                x_up = self.x[self._up[si][0]][-1]       # the stencil's neighbor
+            else:
+                x_up = 2 * x[0] - x[1]                    # the head's ghost node
+            if self._down[si] is not None:
+                x_down = self.x[self._down[si]][0]
+            else:
+                x_down = self.x_bl if self.x_bl is not None else 2 * x[-1] - x[-2]
+            L[g0:g0 + n] = 0.5 * (np.r_[x[1:], x_down] - np.r_[x_up, x[:-1]])
+            if self._land_area[si] is not None:           # confluence node
+                L[g0] = self._land_area[si] / self.B[si][0]
+        return L
+
     # ------------------------------------------------------------------ #
     # Time stepping
     # ------------------------------------------------------------------ #
