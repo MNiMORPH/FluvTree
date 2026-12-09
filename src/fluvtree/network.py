@@ -219,8 +219,9 @@ class RiverNetwork(object):
         A field that already holds an array of the same shape and type is
         written in place, so the array stays the same object from step to step
         (as a Landlab field does): whoever holds it, a coupled model or a BMI
-        pointer, sees the values as they change. A field of another shape or
-        type, or a new one, holds ``value`` itself."""
+        pointer, sees the values as they change. A new field, or one of another
+        shape or type, holds a copy of ``value``, so that writing in place never
+        reaches the caller's array or another field made from it."""
         u, v = self._edge_of[seg]
         held = self.graph.edges[u, v].get(name)
         if (isinstance(held, np.ndarray) and isinstance(value, np.ndarray)
@@ -228,7 +229,8 @@ class RiverNetwork(object):
             if held is not value:
                 held[...] = value
             return
-        self.graph.edges[u, v][name] = value
+        self.graph.edges[u, v][name] = (value.copy() if isinstance(value, np.ndarray)
+                                        else value)
 
     def get_segment_field(self, seg, name):
         """Read the along-reach interior array ``name`` from segment ``seg``."""

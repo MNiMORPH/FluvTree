@@ -167,3 +167,16 @@ def test_a_step_writes_the_bed_in_place():
     SandBed(rn, D=0.5e-3, n=0.035, tau_crit_bank=6.0).step(1e3 * 3.15576e7)
     after = rn.get_segment_field(rn.segment_ids[0], "z")
     assert after is held and not np.array_equal(held, before)
+
+
+def test_a_field_made_from_another_is_its_own_array():
+    """A rock surface set from the bed array (the natural bare-rock start) is a
+    copy: writing the bed in place does not write the rock."""
+    from fluvtree.processes import build_network
+    rn = build_network([[]], [[]], x=[1e3 * np.arange(5.0)], z=[np.arange(5.0)[::-1]],
+                       Q=[np.full(5, 300.0)], B=[np.full(5, 400.0)],
+                       x_bl=5e3, z_bl=-1.0, Q_s_0=0.0)
+    s = rn.segment_ids[0]
+    rn.set_segment_field(s, "z_floor", rn.get_segment_field(s, "z"))
+    rn.set_segment_field(s, "z", np.arange(5.0)[::-1] + 1.0)
+    assert np.array_equal(rn.get_segment_field(s, "z_floor"), np.arange(5.0)[::-1])
