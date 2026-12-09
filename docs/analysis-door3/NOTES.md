@@ -1,6 +1,6 @@
 # Door 3, step 1: rock under alluvium in one implicit solve
 
-STATUS: step 1 COMPLETE; step 2 IN PROGRESS (see "Step 2" at the end)
+STATUS: step 1 COMPLETE; step 2 COMPLETE (see "Step 2" at the end)
 
 Branch feature/door3 (worktree ~/models/FluvTree-door3), from main at 446b3be (v0.1.0). Plan: AW's brief of
 2026-12-09; design: docs/DESIGN-coupled-implicit-engine.md. All commands are run from the worktree root with
@@ -140,7 +140,7 @@ A, rather than testing transport.
 
 # Step 2: downhill-only incision, h >= 0 under BDF2, tests, the front end
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE (results below, in the order taken)
 
 Brief of 2026-12-09 (second part). Same conventions as step 1; results are added as they are taken.
 
@@ -375,3 +375,29 @@ leave each solver as its (a): the larger share in every one. In FiniteVolumeSolv
 sits almost wholly in (a) (`_read_rock`, `_rock_rate`, `_cover`, `_covered_fluxes`, `_residual_rock`,
 `_jacobian_rock`); what it added to (b) is the per-node Euler fallback (18 lines, comments included) and the base-level timing. No
 restructure made.
+
+### (6) Both tiers and pyflakes, at 3341dfc
+
+    PYTHONPATH=src /home/awickert/anaconda3/bin/python tests/run_tests.py -j 4
+    every file (tier default): 1208 passed, 0 failed, 0 skipped or expected to fail, in 136 s (88 files, 93 jobs, 4 workers)
+
+    PYTHONPATH=src /home/awickert/anaconda3/bin/python tests/run_tests.py long -j 4
+    long (tier long): 43 passed, 0 failed, 0 skipped or expected to fail, in 270 s (88 files, 43 jobs, 4 workers)
+
+    PYTHONPATH=src /home/awickert/anaconda3/bin/python -m pyflakes src tests
+
+pyflakes: 14 messages, the same 14 as at 2336c48 (`git archive 2336c48 src tests`, same command); none in a file
+changed here. After the tiers, one comment in `finite_volume.py` was reworded (no code change).
+
+## Open after step 2
+
+- K evaluated inside the step (from the rock unit at the current z_r): not done; K is read per `evolve`, and a
+  change of K restarts BDF2 for the whole network for one step.
+- The alluvial flux is still cut hard to zero at S <= 0 (its Jacobian misses the two entries of a face at S = 0
+  exactly, `downhill.out`); the stall with area as Q needed faces near S = 0.
+- FiniteVolumeSolver exposes no per-node step weights (DiffusionSolver's `step_weights`), so a budget kept from
+  outside does not close on a step where the Euler fallback acted.
+- Not exercised: rock with a non-rectangular valley geometry, with hydraulics (refused), `step_control=True`
+  together with the Euler fallback, and the Whitewater V2 profile through the new front end.
+
+STATUS: COMPLETE (step 2)
