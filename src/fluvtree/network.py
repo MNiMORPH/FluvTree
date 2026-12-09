@@ -214,8 +214,20 @@ class RiverNetwork(object):
 
     def set_segment_field(self, seg, name, value):
         """Attach or modify the along-reach interior array ``name`` on segment
-        ``seg``. The caller owns the variable; the network only holds it."""
+        ``seg``. The caller owns the variable; the network only holds it.
+
+        A field that already holds an array of the same shape and type is
+        written in place, so the array stays the same object from step to step
+        (as a Landlab field does): whoever holds it, a coupled model or a BMI
+        pointer, sees the values as they change. A field of another shape or
+        type, or a new one, holds ``value`` itself."""
         u, v = self._edge_of[seg]
+        held = self.graph.edges[u, v].get(name)
+        if (isinstance(held, np.ndarray) and isinstance(value, np.ndarray)
+                and held.shape == value.shape and held.dtype == value.dtype):
+            if held is not value:
+                held[...] = value
+            return
         self.graph.edges[u, v][name] = value
 
     def get_segment_field(self, seg, name):
