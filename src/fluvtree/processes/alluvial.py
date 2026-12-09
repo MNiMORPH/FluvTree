@@ -23,6 +23,13 @@ are solved together by the :class:`FiniteVolumeSolver`, with
 fixed floor (``FixedBed`` under the alluvium); any mix of the three along the
 network is one solve.
 
+**Lakes under normal flow.** A lake added to the network
+(``network.add_lake(outlet=(segment, node))``, :mod:`fluvtree.lake`) stands at
+the bed of its outlet node; the river grades to its level and builds a delta
+into it. It is solved by the :class:`FiniteVolumeSolver`, confined or not
+(``valley_confined=False`` with a lake takes that solver, as with the hydraulic
+radius); not with ``backwater``, ``width_mode`` or rock.
+
 "Gravel"/"sand" are conventional shorthand -- the real discriminators are bank
 stability (noncohesive grain-threshold vs cohesive mud banks) and form drag; see
 the naming note in ``fluvtree.closures``.
@@ -275,6 +282,7 @@ class DiffusionProcess(Process):
             raise ValueError("step_control applies to the FiniteVolumeSolver "
                              "(valley_confined=True, no width_mode, or rock)")
         self._niter = 3 if niter is None else int(niter)
+        self._niter_given, self._tol_given = niter, tol
         self._gravel_attrition = gravel_attrition
         self._uplift = uplift
         self._source_sink = source_sink
@@ -288,6 +296,17 @@ class DiffusionProcess(Process):
                                              hydraulics=self._hydraulics,
                                              **self._rock)
         elif self._unconfined_rh:
+            self.solver = FiniteVolumeSolver(self.network, self.closure,
+                                             valley_confined=False)
+        elif self.network.lakes and self._width_mode is None \
+                and not self.valley_confined:
+            # a lake under GRLP's own channel: its rule is written for the
+            # finite-volume solver, so GRLP's flux on it, solved by Newton
+            if self._niter_given is not None or self._gravel_attrition is not None:
+                raise NotImplementedError(
+                    "a Lake with valley_confined=False is solved by the "
+                    "FiniteVolumeSolver: no niter or gravel_attrition")
+            self._tol = 1.0e-6 if self._tol_given is None else self._tol_given
             self.solver = FiniteVolumeSolver(self.network, self.closure,
                                              valley_confined=False)
         elif self._width_mode is not None:
@@ -345,6 +364,13 @@ class DiffusionProcess(Process):
                                step_control=self.step_control)
             return
         source_rate = self._static_source_rate()
+        if self.network.lakes and not isinstance(self.solver, FiniteVolumeSolver):
+            raise ValueError(
+                "the network carries a Lake, and this process was bound to it "
+                "with the DiffusionSolver (width_mode, or a Lake added after the "
+                "process was built with valley_confined=False). A Lake needs the "
+                "FiniteVolumeSolver: add it before building the process, and "
+                "use no width_mode")
         if self.base_level is not None and not isinstance(
                 self.solver, FiniteVolumeSolver):
             raise NotImplementedError(
