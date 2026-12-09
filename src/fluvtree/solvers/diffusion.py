@@ -55,7 +55,7 @@ from scipy.sparse.linalg import spsolve
 
 from fluvtree.closures.base import TransportClosure
 from fluvtree.solvers.base import LongProfileSolver
-from fluvtree.solvers.engine import MAX_BDF2_STEP_RATIO, euler_where_below
+from fluvtree.solvers.engine import MAX_BDF2_STEP_RATIO, euler_where_below, newton
 from fluvtree.valley import RectangularValley
 
 
@@ -721,8 +721,8 @@ class DiffusionSolver(LongProfileSolver):
     # Lake-Kettle), each linear solve then sees that face either shut or wide open and
     # the iterates swing by hundreds of meters. Newton solves the same equations, R(z) =
     # A(z) z - b(z) from the face assembly (whose cover terms cancel at the
-    # linearization point), with the face derivatives in the Jacobian, a backtracking
-    # line search, and iterates kept above the bound the step itself obeys.
+    # linearization point), with the face derivatives in the Jacobian, by the engine's
+    # damped Newton, with trial iterates kept above the bound the step itself obeys.
 
     def _newton_applies(self, floor):
         """Newton needs the face assembly and no active set (the bypass is explicit)."""
@@ -771,50 +771,49 @@ class DiffusionSolver(LongProfileSolver):
 
     def _newton_step(self, zold, dt, source, time_diag, z_hist, Vhist, floor, tol,
                      max_iter):
-        """Solve one step by Newton from ``zold``; returns (Z, converged, change).
+        """Solve one step by the engine's Newton iteration
+        (:func:`~fluvtree.solvers.engine.newton`) from ``zold``; returns (Z,
+        converged, imbalance), the imbalance as the largest equivalent bed-elevation
+        change [m]. The line search decreases the residual's 2-norm, not its
+        largest row: the Jacobian keeps Picard's secant where the slope tangent is
+        not added (:meth:`_newton_jacobian`).
 
         ``source(Z)`` gives the per-segment right-hand side (history + sources) on an
-        iterate. Converged when a full Newton step changes no node by ``tol`` or more.
-        Iterates are kept at or above min(floor, src / time_diag): below the floor a
-        node's outflow is zero and its inflow is not negative, so the step's own
-        solution is there (for backward Euler, above the floor itself)."""
-        Z = [zi.copy() for zi in zold]
+        iterate. Trial iterates are kept at or above min(floor, src / time_diag), with
+        ``src`` of the present iterate: below the floor a node's outflow is zero and
+        its inflow is not negative, so the step's own solution is there (for backward
+        Euler, above the floor itself)."""
         Jfun = self.geometry.storage_jacobian
-
-        def resid(Zl):
-            src = source(Zl)
-            LHS, RHS = self._assemble_faces(Zl, dt, src, time_diag, z_hist, Vhist,
-                                            floor, None)
-            zf = np.concatenate(Zl)
-            return (LHS @ zf - RHS) / Jfun(zf), LHS, src
+        lo = None
 
         def split(zf):
             return [zf[a:a + m].copy() for a, m in zip(self._starts, self._lengths)]
 
-        change = np.inf
-        for _k in range(int(max_iter)):
-            R, LHS, src = resid(Z)
-            zf = np.concatenate(Z)
-            lo = (np.minimum(floor, np.concatenate(src) / time_diag)
-                  if floor is not None else None)
+        def residual(zf):
+            Z = split(zf)
+            LHS, RHS = self._assemble_faces(Z, dt, source(Z), time_diag, z_hist, Vhist,
+                                            floor, None)
+            return LHS @ zf - RHS
+
+        def linearize(zf):
+            nonlocal lo
+            Z = split(zf)
+            src = source(Z)
+            if floor is not None:
+                lo = np.minimum(floor, np.concatenate(src) / time_diag)
+            LHS, _ = self._assemble_faces(Z, dt, src, time_diag, z_hist, Vhist, floor,
+                                          None)
             _, cond, kgp, _, w, _, _, _, _ = self._face_terms(Z, dt, src, time_diag,
                                                               floor, None)
-            J = self._newton_jacobian(LHS, zf, cond, kgp, w, floor)
-            dz = -spsolve(J.tocsc(), R * Jfun(zf))
-            r0, a = np.linalg.norm(R), 1.0
-            while True:
-                zt = zf + a * dz
-                if lo is not None:
-                    zt = np.maximum(zt, lo)
-                if (np.linalg.norm(resid(split(zt))[0]) <= (1 - 1e-4 * a) * r0
-                        or a < 2.0 ** -14):
-                    break
-                a *= 0.5
-            change = float(np.max(np.abs(zt - zf)))
-            Z = split(zt)
-            if a == 1.0 and change < tol:
-                return Z, True, change
-        return Z, False, change
+            return (self._newton_jacobian(LHS, zf, cond, kgp, w, floor).tocsc(),
+                    1.0 / Jfun(zf))
+
+        zf, _, norm, _ = newton(
+            np.concatenate(zold), residual, linearize, tol, max_iter,
+            measure=lambda zf, R: np.max(np.abs(R / Jfun(zf))),
+            project=None if floor is None else lambda zf: np.maximum(zf, lo),
+            merit=np.linalg.norm)
+        return split(zf), bool(norm < tol), float(norm)
 
     def _non_finite_message(self, Z, method, dt):
         """What the error says when a step leaves the bed not finite: where, and,
@@ -1072,8 +1071,10 @@ class DiffusionSolver(LongProfileSolver):
             if not converged:
                 warnings.warn(
                     "%s did not converge to tol=%g in %d iterations "
-                    "(last change %g m); result may be under-converged."
-                    % (method, tol, max_iter, change), RuntimeWarning)
+                    "(last %s %g m); result may be under-converged."
+                    % (method, tol, max_iter,
+                       "change" if method == "Picard" else "imbalance", change),
+                    RuntimeWarning)
             if not all(np.all(np.isfinite(zi)) for zi in Z):
                 raise NonFiniteBedError(self._non_finite_message(Z, method, dt))
             # Per-node time weights of this step (read through ``step_weights``; a

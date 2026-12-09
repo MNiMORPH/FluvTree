@@ -8,8 +8,12 @@ steps such nodes as backward Euler. What each test reads is what that sets:
 - the bed against the floor, node by node, at convergence;
 - the step's storage change with the per-node time weights actually used, against the
   fluxes through the head and the outlet (the mixed Euler/BDF2 step must conserve);
-- the time weights where the floor is never reached (BDF2 kept, 3/2 everywhere).
+- the time weights where the floor is never reached (BDF2 kept, 3/2 everywhere);
+- that Newton alone converges every step on the floor (the engine's line search on the
+  residual's 2-norm; on its largest row it stopped at 1.87 m on the fifth step).
 """
+
+import warnings
 
 import numpy as np
 import pytest
@@ -74,3 +78,12 @@ def test_bdf2_kept_where_the_floor_is_not_reached():
         sv.evolve(nt=1, dt=3e10, tol=1e-10, max_iter=500)
     assert np.all(sv._step_weights["a"] == 1.5)
     assert np.all(sv._step_weights["c"] == 0.5)
+
+
+def test_newton_converges_on_the_floor():
+    rn, sv, floor = _solver(3.0, 0.1 * QS_EQ)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)    # "did not converge"
+        for _ in range(5):
+            sv.evolve(nt=1, dt=DT, tol=1e-10, max_iter=500, iteration="newton")
+            assert (rn.get_segment_field(0, "z") - floor).min() >= -1e-8
