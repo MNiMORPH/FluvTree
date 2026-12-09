@@ -322,7 +322,8 @@ class GraduallyVariedFlow(object):
 
         - ``G``: residual of the energy equation of every node [m] (zero when the
           profile is consistent with the bed);
-        - ``S_f``: friction slope at every node's section;
+        - ``S_f``, ``dSf_dh``: friction slope at every node's section, and its
+          derivative with respect to the depth there;
         - ``Q_s``, ``dQs_dh``: the sediment transport capacity of every section, and
           its derivative with respect to the depth there;
         - ``dG_dz, dG_dzd, dG_dh, dG_dhd``: derivatives of ``G`` with respect to the
@@ -372,7 +373,7 @@ class GraduallyVariedFlow(object):
         F, F2 = np.where(wet, F, 0.0), np.where(wet, F2, 0.0)
         return dict(G=G, dG_dz=dG_dz, dG_dzd=dG_dzd, dG_dh=dG_dh, dG_dhd=dG_dhd,
                     i_in=i_in, d_in=d_in, S_f=np.where(wet, S_f, 0.0),
-                    Q_s=F, dQs_dh=(F2 - F) / dh, b=np.where(wet, b, np.nan),
+                    dSf_dh=np.where(wet, dS, 0.0), Q_s=F, dQs_dh=(F2 - F) / dh, b=np.where(wet, b, np.nan),
                     froude=np.where(wet, u / np.sqrt(self.g * h), 0.0))
 
     def check_froude(self, froude):
