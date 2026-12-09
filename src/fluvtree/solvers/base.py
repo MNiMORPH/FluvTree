@@ -320,9 +320,9 @@ class LongProfileSolver(object):
 
     def _bdf2_weights(self, dt):
         """``(a, b, c)`` of ``a y^{n+1} - b y^n + c y^{n-1}`` for a step ``dt``:
-        variable-step BDF2 once a previous step exists, else the self-starting
-        first-order step ``(1, 1, 0)``: :func:`fluvtree.solvers.engine.bdf2_weights`
-        on the history kept here."""
+        variable-step BDF2 once a previous step exists and ``dt`` is within
+        ``MAX_BDF2_STEP_RATIO`` of it, else the first-order step ``(1, 1, 0)``:
+        :func:`fluvtree.solvers.engine.bdf2_weights` on the history kept here."""
         return bdf2_weights(dt, None if self._zold2 is None else self._dt_prev)
 
     def _advance_clock(self, elapsed):

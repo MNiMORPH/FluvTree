@@ -23,14 +23,16 @@ MAX_BDF2_STEP_RATIO = 1.0 + np.sqrt(2.0)
 def bdf2_weights(dt, dt_prev):
     """``(a, b, c)`` of ``a y^{n+1} - b y^n + c y^{n-1}`` for a step ``dt``:
     variable-step BDF2 after a step ``dt_prev``, or, where there is none
-    (``None``), the self-starting first-order step ``(1, 1, 0)``."""
-    if dt_prev is None:
+    (``None``) or ``dt`` is more than ``MAX_BDF2_STEP_RATIO`` times it, the
+    first-order step ``(1, 1, 0)``, which restarts BDF2."""
+    if dt_prev is None or dt / dt_prev > MAX_BDF2_STEP_RATIO:
         return 1.0, 1.0, 0.0
     w = dt / dt_prev
     return (1.0 + 2.0 * w) / (1.0 + w), 1.0 + w, w * w / (1.0 + w)
 
 
-def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None):
+def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None,
+           project=None, merit=None):
     """Damped Newton iteration on ``residual(x) = 0``.
 
     - ``residual(x)``: the residual ``R`` of every row;
@@ -39,10 +41,16 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None)
       has converged when ``max|R scale| < tol``;
     - ``admissible(x)`` (optional): whether a trial state may be evaluated at all;
     - ``measure(x, R)`` (optional): the measure at the last state when the
-      iteration stops short of ``tol`` (default ``max|R|``).
+      iteration stops short of ``tol`` (default ``max|R|``);
+    - ``project(x)`` (optional): a trial state moved onto the set the solution
+      lies in (a lower bound), before it is evaluated;
+    - ``merit(r)`` (optional): the size of the scaled residual ``r = R scale``
+      that a step must decrease (default ``max|r|``, the measure); ``np.linalg.norm``
+      where the Jacobian is not exact and a Newton step need not decrease every
+      row (DiffusionSolver's secant on faces with ``d ln K / d ln S <= 1``).
 
     Each iterate takes the full Newton step, halved (up to 30 times) until the
-    measure falls below its value at the present state, with the present
+    merit falls below its value at the present state, with the present
     state's ``scale``. The iteration ends at convergence, after ``max_iter``
     iterates, or where no halving improves (the rounding floor). Returns ``(x,
     R, norm, iterations)``; it has converged if ``norm < tol``."""
@@ -54,12 +62,16 @@ def newton(x, residual, linearize, tol, max_iter, admissible=None, measure=None)
         if norm < tol:
             return x, R, norm, iterations
         step = spsolve(J, -R)
+        merit0 = norm if merit is None else merit(R * scale)
         damp, improved = 1.0, False
         for _ in range(30):                         # shorten until it improves
             x_try = x + damp * step
+            if project is not None:
+                x_try = project(x_try)
             if admissible is None or admissible(x_try):
                 R_try = residual(x_try)
-                if np.max(np.abs(R_try * scale)) < norm:
+                if (np.max(np.abs(R_try * scale)) if merit is None
+                        else merit(R_try * scale)) < merit0:
                     improved = True
                     break
             damp *= 0.5

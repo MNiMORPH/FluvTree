@@ -411,7 +411,11 @@ class FiniteVolumeSolver(LongProfileSolver):
         - A step grows by at most 10 % over the one before it.
 
         ``step_control=False`` takes exactly one step per ``dt``. ``last_substeps``
-        holds the number of steps taken for the last ``dt``.
+        holds the number of steps taken for the last ``dt``. A step more than
+        ``1 + sqrt(2)`` times the one before it (``MAX_BDF2_STEP_RATIO``, the
+        zero-stability limit of variable-step BDF2; a ``dt`` changed between calls,
+        or ``step_control=False``) is taken as backward Euler, and BDF2 resumes
+        after it.
 
         ``source_rate`` and ``dynamic_source`` are as in
         :meth:`fluvtree.solvers.diffusion.DiffusionSolver.evolve`: a static
