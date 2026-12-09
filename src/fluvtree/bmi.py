@@ -136,6 +136,10 @@ VARIABLES = {
     "valley_floor_sediment__source_rate": ("source", "m s-1", "node", 0),
     # channel width of the face below each node: an edge quantity
     "channel_x-section_top__width": ("b", "m", "edge", 0),
+    # FluvTree's spacing along the river from each node to the node below
+    # (from x and x_bl; the face length of the solvers): longer than the
+    # straight chord between planform coordinates on a winding river
+    "channel_reach__length": ("x", "m", "edge", 0),
     # flow depth and water surface (backwater)
     "channel_water_x-section__mean_of_depth": ("h", "m", "node", 0),
     "channel_water_surface__elevation": ("water_surface", "m", "node", 0),
@@ -156,7 +160,7 @@ def _names_for(process):
     inputs = ["channel_bottom__elevation",
               "channel_water_x-section__volume_flow_rate",
               "valley_floor_sediment__source_rate"]
-    outputs = ["channel_bottom__elevation"]
+    outputs = ["channel_bottom__elevation", "channel_reach__length"]
     if isinstance(process, DiffusionProcess):
         inputs.insert(2, "valley__width")
         inputs.append("channel_entrance_water_sediment~bedload__volume_flow_rate")
@@ -377,11 +381,7 @@ class BmiFluvTree(_BmiBase):
             return px, py
         x = net.get_flat_field("x")
         mouth = net.mouth_segments()[0]
-        xm = np.asarray(net.get_segment_field(mouth, "x"), float)
-        try:
-            x_bl = float(net.get_node_field(net.outlet_node(), "x_bl"))
-        except KeyError:                   # the solvers' own default
-            x_bl = xm[-1] + (xm[-1] - xm[-2] if xm.size > 1 else 1.0)
+        x_bl = self._x_bl()
         dx = np.concatenate([np.diff(np.asarray(net.get_segment_field(s, "x"),
                                                 float))
                              for s, _, _ in self._order])
@@ -389,6 +389,17 @@ class BmiFluvTree(_BmiBase):
         lane = _schematic_lanes(net, spacing)
         y = np.concatenate([np.full(n_s, lane[s]) for s, _, n_s in self._order])
         return np.r_[x, x_bl], np.r_[y, lane[mouth]]
+
+    def _x_bl(self):
+        """Position of base level along the river [m]: the outlet's ``x_bl``,
+        else the solvers' default, one node spacing below the last node."""
+        net = self.model.network
+        try:
+            return float(net.get_node_field(net.outlet_node(), "x_bl"))
+        except KeyError:
+            xm = np.asarray(net.get_segment_field(net.mouth_segments()[0], "x"),
+                            float)
+            return xm[-1] + (xm[-1] - xm[-2] if xm.size > 1 else 1.0)
 
     def update(self):
         """Advance the model one time step."""
@@ -504,6 +515,9 @@ class BmiFluvTree(_BmiBase):
                 v = net.graph.nodes[net.head_node(s)].get(field, everywhere)
                 out[i] = np.nan if v is None else float(v)
             return out
+        if name == "channel_reach__length":
+            x = net.get_flat_field("x")
+            return np.r_[x, self._x_bl()][self._edge_nodes[1::2]] - x
         try:
             interior = net.get_flat_field(field)
         except KeyError:                    # not (yet) on the network
