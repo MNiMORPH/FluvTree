@@ -1,0 +1,5 @@
+fluvtree from /home/awickert/models/FluvTree-door3/src/fluvtree; worktree HEAD b931a8e; src changes: none
+inputs: model_fit_v2_rate.npz (ratios [0.6093 2.8688 1.9411 1.007 ], t0 820234.2 yr); nodes_Middle.csv at DX 100 m, 665 nodes; step x1: 2428 steps of 337.82 yr; theta 0.45; K_Cambrian 1e-05 m^(1-2m)/yr
+SandBed: valley_confined False, rock_discharge "A", rock_m 0.45, floor_scale 0.5 m, tol 1e-10 m; Q = 1e-07 A (head 0.0287, mouth 83 m^3/s); outlet at the step's start via base_level; solver FiniteVolumeSolver
+veneer: h0 0.5 m on 649 nodes, bare on 15; head Q_s_0 0.001 m^3/s; for scale, the head's capacity at its starting slope 0.008794: 4.108e-05 m^3/s
+  step 242/2428: 9462 s, warnings 1, sum h dx 394526.8 m^2, veneer nodes with h < 0.01 m 0

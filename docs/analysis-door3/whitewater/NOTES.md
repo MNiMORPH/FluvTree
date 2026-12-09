@@ -299,6 +299,17 @@ First progress, read at 05:21 CET, from `fe_veneer_x1_start_qs0.0001.out` (Q_s_0
 At that pace the run needs about a day in all. A tenth of the way through, the veneer holds 8442.1 of its 32450.0 m^2,
 and 206 of its 649 nodes are below 0.01 m (a threshold of mine, for this count only).
 
+All four runs ended before 06:15 CET without finishing: none printed its `run:` line, and the x10 run's shell
+reported exit code 143 (SIGTERM, sent from outside; I did not stop any of them). What they left:
+
+      fe_veneer_x1_start_qs0.0001.out:  step 242/2428: 8586 s, warnings 1, sum h dx 8442.1 m^2, veneer nodes with h < 0.01 m 206
+      fe_veneer_x1_start_qs0.001.out:   step 242/2428: 9462 s, warnings 1, sum h dx 394526.8 m^2, veneer nodes with h < 0.01 m 0
+      fe_veneer_x1_start_qs0.01.out:    no progress line
+
+A tenth of the way in, 1e-4 m^3/s strips the veneer (8442.1 of 32450.0 m^2 left) and 1e-3 m^3/s buries it (394526.8
+m^2, 12 times the start). The balanced supply lies between them, on this evidence from the first tenth only. The
+partial `.out` files are committed as they stand.
+
 So the veneer demonstration of this section is (a), with no supply: the cover is stripped and the rock it delayed
 ends 5.8e-03 m higher on average (largest 5.9e-02 m) than the bare run's. A supply that holds the veneer in balance is
 not chosen yet.
