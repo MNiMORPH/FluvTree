@@ -166,3 +166,15 @@ cython_debug/
 
 # rendered animations — regenerate with examples/whitewater/ww_animate.py
 examples/**/*.mp4
+
+# Figures and compiled notes under docs/ are products of model development, not
+# documentation (AW, 2026-12-09): kept on disk, not tracked. Scripts that make them are.
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.gif
+docs/**/*.svg
+docs/**/*.pdf
+docs/**/*.tif
+docs/**/*.tiff
+docs/**/*.mp4
