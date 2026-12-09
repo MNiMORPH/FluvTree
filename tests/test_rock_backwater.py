@@ -16,7 +16,6 @@ What each test reads is the quantity the mechanism sets:
 import warnings
 
 import numpy as np
-import pytest
 
 from fluvtree.processes import build_network
 from fluvtree.solvers import FiniteVolumeSolver
@@ -236,7 +235,6 @@ def test_inner_lake_builds_a_delta_at_the_lake_surface():
 def test_cover_and_exposure_stay_finite_far_below_the_rock():
     """A Newton trial far below the rock (alluvium -1000 H) must not overflow
     exp(-h/H): the cover, its derivative and the rock rate stay finite."""
-    import warnings
     from fluvtree.solvers.finite_volume import FiniteVolumeSolver
     s = FiniteVolumeSolver.__new__(FiniteVolumeSolver)
     s.floor_scale = 0.5
