@@ -106,3 +106,21 @@ def test_process_with_backwater_warns_through_the_same_check():
                       backwater=True, water_level="normal")
     with pytest.warns(ShortReachNormalOutletWarning):
         process.step(YR)
+
+
+def test_network_length_is_the_longest_path_to_base_level():
+    """Tributaries of 5 and 10 km into a trunk of 5 km: 15 km."""
+    xa, xb, xt = (np.arange(5000.0, 10000.0, 1000.0), np.arange(0.0, 10000.0, 1000.0),
+                  np.arange(10000.0, 15000.0, 1000.0))
+    rn = build_network(
+        [[], [], [0, 1]], [[2], [2], []], [xa, xb, xt],
+        [S0 * (15000.0 - x) for x in (xa, xb, xt)],
+        [np.full(5, 100.0), np.full(10, 200.0), np.full(5, QW)],
+        [np.full(len(x), B) for x in (xa, xb, xt)],
+        x_bl=15000.0, z_bl=0.0, Q_s_0=0.005)
+    solver = FiniteVolumeSolver(rn, SAND, hydraulics=GraduallyVariedFlow("normal"))
+    z = np.concatenate(solver._pull_z())
+    length, backwater = solver.hydraulics.normal_outlet_lengths(
+        z, solver._valley_width(z))
+    assert length == 15000.0
+    assert backwater == pytest.approx(BACKWATER_LENGTH, rel=1e-12)
