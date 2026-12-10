@@ -123,6 +123,19 @@ class TransportClosure(object):
         the product ``h S`` is fixed: this is the inverse of ``channel_depth``."""
         return self.channel_depth(1.0) / np.asarray(h, dtype=float)
 
+    def self_formed_at_depth(self, Q, h):
+        """Friction slope and width of the self-formed channel that carries ``Q``
+        at depth ``h``: ``(S, b)``.
+
+        On the depth, ``S = friction_slope_self_formed(h)`` and ``b =
+        channel_width(Q, S)``. On the hydraulic radius, the banks hold ``R_h S`` at
+        the threshold, ``R_h`` depends on the width, and the slope and the width
+        are found together (:meth:`_rh_self_formed_at_depth`)."""
+        if self.hydraulic_radius:
+            return self._rh_self_formed_at_depth(Q, h)
+        S = self.friction_slope_self_formed(h)
+        return S, self.channel_width(Q, S)
+
     # ---- hydraulic radius in place of flow depth (optional per closure) ----
     #
     # The closures above use the wide-channel approximation: the hydraulic radius
@@ -274,6 +287,50 @@ class TransportClosure(object):
         disc = b_wide * b_wide - 8.0 * R_star * b_wide
         return np.where(disc >= 0, 0.5 * (b_wide + np.sqrt(np.maximum(disc, 0.0))),
                         4.0 * R_star)
+
+    # Self-formed channel at a given depth (backwater). With c1 = channel_depth(1),
+    # the banks hold R = c1 / S; with R = b h / (b + 2 h) and Q = K S**0.5 R**(2/3)
+    # b h, and eps = 1 - R / h,
+    #
+    #   eps (1 - eps)**(-7/6) = beta,   beta = 2 K c1**0.5 h**(13/6) / Q,
+    #
+    # then R = h (1 - eps), S = c1 / R, b = 2 R / eps. The left side rises from 0
+    # to 2**(1/6) as eps goes to 1/2 (b = 4 R, the discharge floor), so the root
+    # above the floor is unique. This is the channel of the branch above the floor,
+    # whose depth falls as the slope rises. Below the floor (where the width is
+    # held at 4 R* under normal flow) the depth rises with the slope instead, so
+    # the depth of a self-formed channel has a maximum at the floor,
+    # h_max = (2**(-5/6) Q / (K c1**0.5))**(6/13), and no self-formed channel is
+    # deeper. A section deeper than that (deep standing water) keeps the width of
+    # the floor's channel, b_floor = 2 h_max, and its friction slope is that of the
+    # flow at that width and depth. (PROPOSAL for AW, provisional as the floor rule
+    # itself: docs/analysis-backwater-hydraulic-radius/NOTES.md.)
+
+    def _rh_self_formed_at_depth(self, Q, h):
+        Q, h = np.broadcast_arrays(np.asarray(Q, float), np.asarray(h, float))
+        K = self._resistance_coefficient()
+        c1 = self.channel_depth(1.0)
+        beta = 2.0 * K * c1 ** 0.5 * h ** (13 / 6.0) / Q
+        floor = beta >= 2.0 ** (1 / 6.0)
+        t_max = np.log(0.5)
+        log_beta = np.log(np.where(floor, 1.0, beta))
+        t = np.minimum(log_beta, t_max)    # from above the root: Newton descends
+        for _ in range(60):
+            e = np.exp(t)
+            F = t - (7 / 6.0) * np.log1p(-e) - log_beta
+            t_new = np.minimum(t - F / (1.0 + (7 / 6.0) * e / (1.0 - e)), t_max)
+            done = np.all(np.abs(t_new - t) <= 1e-15)
+            t = t_new
+            if done:
+                break
+        eps = np.exp(t)
+        R = h * (1.0 - eps)
+        S, b = c1 / R, 2.0 * R / eps
+        if np.any(floor):
+            b_floor = 2.0 * (2.0 ** (-5 / 6.0) * Q / (K * c1 ** 0.5)) ** (6 / 13.0)
+            b = np.where(floor, b_floor, b)
+            S = np.where(floor, self._rh_friction_slope(Q, h, b_floor), S)
+        return S, b
 
     def minimum_self_formed_discharge(self, S):
         """Discharge below which no self-formed rectangular channel exists at slope
