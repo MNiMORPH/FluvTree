@@ -146,7 +146,12 @@ class GraduallyVariedFlow(object):
         change between steps (a lake that rises or falls). Given here, it is
         written to the network when the flow is bound to a solver; the attribute
         ``water_level`` reads and writes that field. It has no default: where
-        neither gives it, binding refuses.
+        neither gives it, binding refuses. A self-formed channel (no engineered
+        width, not wall-bound at the outlet) above a ``"normal"`` outlet should
+        be longer than one backwater length, the normal depth over the bed slope
+        at the outlet: a shorter one, with a fixed supply at its head, cycles
+        instead of settling, and gets a :class:`ShortReachNormalOutletWarning`
+        at the first step. The results are the same with or without it.
     g : float, optional
         Gravitational acceleration [m/s^2] (default 9.805, as in the closures).
 

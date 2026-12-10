@@ -122,7 +122,11 @@ class DiffusionProcess(Process):
         ``"normal"`` for normal depth at the outlet. It is the network's field
         ``water_surface_bl`` (``network.set_water_surface_bl``,
         ``network.set_normal_flow_bl``); given here, it is written there. It
-        has no default: with ``backwater`` one of the two must give it.
+        has no default: with ``backwater`` one of the two must give it. With
+        ``"normal"``, a self-formed channel should be longer than one backwater
+        length (normal depth over bed slope at the outlet); a shorter one is
+        allowed and gets a
+        :class:`~fluvtree.hydraulics.ShortReachNormalOutletWarning`.
     tol : float, optional
         Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
         sediment imbalance of a cell, as the bed-elevation change it would cause.
