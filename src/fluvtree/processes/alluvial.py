@@ -53,6 +53,7 @@ from fluvtree.solvers.diffusion import DiffusionSolver
 from fluvtree.solvers.finite_volume import FiniteVolumeSolver
 from fluvtree.hydraulics import (
     GraduallyVariedFlow, CompoundChannelFlow, BackwaterWarning,
+    ShortReachNormalOutletWarning,
 )
 from fluvtree.closures.gravel import GravelClosure
 from fluvtree.closures.sand import SandClosure
