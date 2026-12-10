@@ -160,3 +160,49 @@ self-formed section Froude one (`~ h**(-1/3)`, so at small depth) is not where
 `E` has its minimum. This holds today for the confined self-formed sections
 below their walls as well; unconfined changes nothing about it. In the cases
 below the Froude number stays well under one (gravel 0.68 at normal depth).
+
+## 3. Implementation
+
+Routing only (`processes/alluvial.py`, commit 97f0ffe): `backwater=True` with
+`valley_confined=False` builds `FiniteVolumeSolver(valley_confined=False,
+hydraulics=GraduallyVariedFlow(water_level))` (or, with `rock_K`, the rock
+branch, which already passed both); Newton tolerance `1e-6` as confined;
+`step_control` allowed. Refused with it, each with its own message:
+`floodplain=True` (a floodplain of width `B - b` needs a valley), the hydraulic
+radius (`friction_slope_self_formed` is the inverse of the depth only in the
+wide-channel form), `niter` and `gravel_attrition` (Picard-solver options), and
+a gravel closure without `D` (no width or depth). Nothing in `hydraulics.py` or
+`finite_volume.py` changes: the self-formed section and its derivatives already
+take `valley_confined` from the solver, and the step-size control for the
+wall-bound transition returns at once when unconfined.
+
+After it: the four test files `46 passed, 1 failed`, the failure being the test
+that asserted the old refusal (updated in the same commit to assert the new
+routing and the four refusals); `bit_identity.py` output identical to
+`bit_identity_before.txt` (`diff` empty).
+
+### Jacobian against finite differences
+
+`jacobian_check.py`: the analytic Jacobian of `_coupled_system` (and of
+`_coupled_rock_system`) against central differences of the residual (step
+`1e-6 max(|x|, 1)`), after one 1-yr step on 12-node unconfined reaches with a
+bed perturbed by a sine of 0.3 `S dx`, a raised water level at base level, and a
+BDF2-like weight `a = 1.5`. Pasted:
+
+```
+gravel unconfined          unknowns  24, nodes deeper than twice the head's:  2; largest relative difference 8.147e-07; largest analytic entry where FD is ~0: 0.000e+00
+   worst entry row 6 col 17: analytic 1.573681e+01, FD 1.573681e+01, |row max| 1.574e+01
+sand unconfined            unknowns  24, nodes deeper than twice the head's:  1; largest relative difference 9.327e-08; largest analytic entry where FD is ~0: 0.000e+00
+   worst entry row 21 col 33: analytic -6.435536e-07, FD -6.434853e-07, |row max| 1.000e+00
+gravel unconfined + rock   unknowns  36, nodes deeper than twice the head's:  2; largest relative difference 1.062e-04; largest analytic entry where FD is ~0: 3.191e-08
+   worst entry row 5 col 16: analytic 3.040338e-04, FD 3.040285e-04, |row max| 1.784e+01
+sand unconfined + rock     unknowns  36, nodes deeper than twice the head's:  1; largest relative difference 1.751e-05; largest analytic entry where FD is ~0: 2.866e-12
+```
+
+(The "worst entry" line prints before its case's summary line.) Without rock
+the largest relative difference is `8.147e-07`, the size of the forward
+difference (`1e-7 h`) by which `dQs_dh` and `dG_dh` are taken. With rock the
+`1.062e-04` and `1.751e-05` sit on entries 5e4 and 1.6e6 times smaller than
+their row's largest (`3.04e-4` against `17.8`; `6.4e-7` against `1.0`), where
+the central difference itself carries that much round-off; relative to the row
+they are `3e-10` and `7e-11`. The rock path follows at no cost and is included.
