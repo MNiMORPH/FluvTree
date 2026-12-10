@@ -206,3 +206,67 @@ difference (`1e-7 h`) by which `dQs_dh` and `dG_dh` are taken. With rock the
 their row's largest (`3.04e-4` against `17.8`; `6.4e-7` against `1.0`), where
 the central difference itself carries that much round-off; relative to the row
 they are `3e-10` and `7e-11`. The rock path follows at no cost and is included.
+
+## 4. Tests (`tests/test_backwater_unconfined.py`)
+
+The valley (storage) width is set below the self-formed width at the bed slope
+(gravel 60 m against 103.7 m; sand 1500 m against 2430 m), so that a width
+limited by the valley would show in every test.
+
+Named before writing each (the quantity the code touches / the quantity the test
+reads / same object?):
+
+- (i) `test_uniform_reach_with_a_normal_outlet_is_unconfined_normal_flow`
+  [gravel, sand]. Touches: the section width, friction slope and capacity in
+  `GraduallyVariedFlow.step_equations`, unconfined. Reads: `eq["b"]`,
+  `eq["S_f"]`, `eq["Q_s"]` and the depths of the solved profile, against the
+  closure's own `channel_width`, `channel_depth` and `sediment_discharge` at the
+  bed slope; then the bed and depths after three 10-yr steps against the
+  `FiniteVolumeSolver`'s unconfined normal flow (the same solver, not the
+  `DiffusionSolver`: same method, or no comparison). Same objects: yes for the
+  section values. The bed comparison is weak on its own (a uniform reach at its
+  own supply does not move under either), and is kept as the stated reduction.
+- (ii) `test_a_raised_water_level_ponds_the_river_and_traps_its_sediment`
+  [gravel level 10 m, dt 0.05 yr, 40 nodes; sand level 12 m, dt 1 yr, 80 nodes].
+  Touches: the coupled step on the unconfined section. Reads: (1) the stored
+  volume `stored_volume()` (cell length x storage) against `dt (supply - out)`
+  from `boundary_fluxes()` over one backward-Euler step: an identity of the
+  scheme, same objects; (2) the bed change (no erosion, a deposit) and the
+  depths (a backwater: outlet deeper than twice normal, head within 5 % of
+  normal); (3) every section's width `hydraulics.b` against the self-formed law
+  at the friction slope of its depth, `channel_width(Q,
+  friction_slope_self_formed(h))`: the same object the step uses.
+- (iii) `test_a_y_network_runs_and_conserves_sediment` (gravel, two 50 m3/s
+  tributaries into a 100 m3/s trunk, level 10 m): the same budget over a first
+  step, then four BDF2 steps with every warning an error; widths as in (ii).
+- rock: `test_deep_rock_is_the_unconfined_backwater_run_without_rock`: rock
+  200 m under the bed (cover `exp(-400)`): bed and depths after three 1-yr steps
+  against the run with no rock. Identity of two paths through the same step
+  equations.
+
+Measured (`measure_tests.py`, pasted), and the tolerances set from them:
+
+```
+(i) gravel rel h 2.22e-16, S_f 3.33e-16, b 4.44e-16, Q_s 2.22e-16; bed vs normal flow after 3 steps max|dz| 0.00e+00 m; h after 2.22e-16
+(i) sand   rel h 3.33e-15, S_f 3.44e-15, b 3.77e-15, Q_s 3.55e-15; bed vs normal flow after 3 steps max|dz| 0.00e+00 m; h after 3.33e-15
+(ii) gravel budget rel error 4.82e-13; out/supply 0.050; dz min 0.00e+00 max 0.308 m; h head/h_n 1.0000, outlet/h_n 13.06; width rel 0.00e+00; b head/B 1.73, b outlet/b head 0.050
+(ii) sand   budget rel error -2.51e-14; out/supply 0.481; dz min 2.80e-02 max 0.162 m; h head/h_n 1.0213, outlet/h_n 2.40; width rel 0.00e+00; b head/B 1.58, b outlet/b head 0.368
+(iii) Y network budget rel error 4.82e-13
+(rock) bed change 6.313 m; max|z_a - z_b| 3.26e-12 m; max|h_a - h_b| 3.25e-12 m
+```
+
+Tolerances: (i) `rtol 1e-12` on the section values, `1e-12 m` on the bed;
+(ii, iii) budget `rel 1e-10`, widths `rtol 1e-12`; rock `1e-9 m`. In the
+gravel case (ii) the deepest section (13 normal depths) has a channel 5 % as
+wide as the river upstream: the narrowing of PROPOSAL A, measured.
+
+### Shown to bite
+
+- Break: the new routing builds the solver with `valley_confined=True` in place
+  of `False` (one word, `processes/alluvial.py`). Result: `6 failed in 1.73s`,
+  every new test (widths capped at the valley). Restored by the reverse text
+  swap; `git diff --stat src` empty after.
+- The budget line in (ii) is an identity of the scheme and does not depend on
+  the routing; a step cut to one Newton iteration (`max_iter=1`) fails both
+  cases of (ii), on the non-convergence warning (the test turns warnings into
+  errors) before the budget is read. Restored; `cmp` against a copy identical.
