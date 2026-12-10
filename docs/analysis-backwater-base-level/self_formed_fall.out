@@ -1,0 +1,24 @@
+### this branch
+reach: 40 nodes, dx 500 m, S0 0.00015, Q 300 m3/s, valley 1500 m, self-formed width 60.7 m, normal depth 4.90 m; base level falls 1 m in 100 yr, then held; dt 5 yr, tol 1e-06
+backwater, normal outlet t   100 yr: bed change head -1.811, middle -0.826, outlet -0.949 m; h head 4.82 outlet 2.92 m; b head 61.9 outlet 110.8 m
+backwater, normal outlet t   200 yr: bed change head -0.909, middle -1.444, outlet -1.007 m; h head 4.98 outlet 5.41 m; b head 59.5 outlet 54.0 m
+backwater, normal outlet t   500 yr: bed change head -0.983, middle +0.396, outlet -0.894 m; h head 4.68 outlet 2.03 m; b head 64.0 outlet 169.5 m
+backwater, normal outlet t  1000 yr: bed change head -1.098, middle +0.364, outlet -0.892 m; h head 4.73 outlet 2.00 m; b head 63.2 outlet 172.3 m
+backwater, normal outlet t  2000 yr: bed change head -1.226, middle +0.229, outlet -0.907 m; h head 4.76 outlet 2.19 m; b head 62.7 outlet 155.2 m
+normal flow            t   100 yr: bed change head -0.375, middle -0.526, outlet -0.967 m
+normal flow            t   200 yr: bed change head -0.860, middle -0.902, outlet -0.995 m
+normal flow            t   500 yr: bed change head -0.999, middle -0.999, outlet -1.000 m
+normal flow            t  1000 yr: bed change head -1.000, middle -1.000, outlet -1.000 m
+normal flow            t  2000 yr: bed change head -1.000, middle -1.000, outlet -1.000 m
+reach: 40 nodes, dx 500 m, S0 0.00015, Q 300 m3/s, valley 1500 m, self-formed width 60.7 m, normal depth 4.90 m; base level falls 1 m in 100 yr, then held; dt 0.25 yr, tol 1e-09
+backwater, normal outlet t   100 yr: bed change head -1.813, middle -0.831, outlet -0.949 m; h head 4.82 outlet 2.92 m; b head 61.9 outlet 111.2 m
+backwater, normal outlet t   200 yr: bed change head -0.896, middle -1.443, outlet -1.007 m; h head 4.98 outlet 5.42 m; b head 59.6 outlet 53.9 m
+backwater, normal outlet t   500 yr: bed change head -0.924, middle +0.451, outlet -0.879 m; h head 4.65 outlet 1.88 m; b head 64.5 outlet 185.8 m
+backwater, normal outlet t  1000 yr: bed change head -1.039, middle +0.416, outlet -0.889 m; h head 4.72 outlet 1.98 m; b head 63.4 outlet 175.0 m
+backwater, normal outlet t  2000 yr: bed change head -1.146, middle +0.310, outlet -0.899 m; h head 4.74 outlet 2.09 m; b head 63.0 outlet 164.3 m
+### main (b1d4be3): PYTHONPATH=~/models/FluvTree-release/src
+backwater, normal outlet t   100 yr: bed change head -1.811, middle -0.826, outlet -0.949 m; h head 4.82 outlet 2.92 m; b head 61.9 outlet 110.8 m
+backwater, normal outlet t   200 yr: bed change head -0.909, middle -1.444, outlet -1.007 m; h head 4.98 outlet 5.41 m; b head 59.5 outlet 54.0 m
+backwater, normal outlet t   500 yr: bed change head -0.983, middle +0.396, outlet -0.894 m; h head 4.68 outlet 2.03 m; b head 64.0 outlet 169.5 m
+backwater, normal outlet t  1000 yr: bed change head -1.098, middle +0.364, outlet -0.892 m; h head 4.73 outlet 2.00 m; b head 63.2 outlet 172.3 m
+backwater, normal outlet t  2000 yr: bed change head -1.226, middle +0.229, outlet -0.907 m; h head 4.76 outlet 2.19 m; b head 62.7 outlet 155.2 m
