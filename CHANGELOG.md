@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Backwater on GRLP's and SRLP's own channel: `GravelBed` and `SandBed` with
+  `valley_confined=False, backwater=True` (before, refused with "backwater
+  needs valley_confined=True"). The process runs the
+  `FiniteVolumeSolver(valley_confined=False)` with `GraduallyVariedFlow`: bed
+  and depths in one Newton solve, every section taking the self-formed width
+  at its own friction slope (banks at threshold, `h S_f` fixed), with no valley
+  to limit it. At normal depth it is the unconfined normal-flow channel
+  (section values within 4e-15 of the closure's). In a backwater the width
+  narrows as `h**(-7/6)`, finite at every finite depth: 5 % of the upstream
+  width at 13 normal depths in the gravel test. Rock under the alluvium
+  (`rock_K`) works with it as well. Refused with it: `floodplain`,
+  `hydraulic_radius`, `niter`, `gravel_attrition`, and a gravel-bed river
+  without `D`. `docs/analysis-backwater-unconfined/NOTES.md`.
 - GRLP and SRLP on the hydraulic radius: `GravelBed` and `SandBed` with
   `valley_confined=False, hydraulic_radius=True` (before, refused). The
   self-formed channel everywhere, its banks holding the hydraulic radius in
