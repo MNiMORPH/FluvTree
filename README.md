@@ -37,6 +37,15 @@ pip install -e .
 * `rasterio`
 * `rivernetworkx`
 
+#### Installing with apt
+
+```sh
+# Required
+sudo apt install python3 python3-pip python3-numpy python3-scipy python3-networkx python3-matplotlib
+# Optional
+sudo apt install python3-rasterio
+```
+
 ## Process modules
 
 FluvTree currently incorporates a set of process modules:
