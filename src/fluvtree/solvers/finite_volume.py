@@ -91,8 +91,9 @@ class FiniteVolumeSolver(LongProfileSolver):
         self-formed width is used unlimited (the GRLP and SRLP behavior).
     hydraulics : GraduallyVariedFlow, optional
         ``None`` (default): normal flow, the friction slope equal to the bed slope.
-        A :class:`~fluvtree.hydraulics.GraduallyVariedFlow`: backwater; the
-        water-surface profile is recomputed on every iterate of the bed, and the
+        A :class:`~fluvtree.hydraulics.GraduallyVariedFlow`: backwater; the flow
+        depth of every node is an unknown beside the bed, solved in the same
+        Newton iteration ("Bed and water surface together" below), and the
         closure is given the friction slope. The segment fields ``h`` (flow depth)
         and ``water_surface`` are then written to the network as well.
     floor_scale : float, optional
