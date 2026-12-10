@@ -1,0 +1,6 @@
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+57 passed, 4 warnings in 8.96s
+
+real	0m9.339s
+user	0m8.968s
+sys	0m0.328s
