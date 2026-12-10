@@ -7,28 +7,56 @@ B1 the level as z_bl + (level_0 - z_bl_0): one rounding off at a constant histor
     FAILED tests/test_backwater_base_level.py::test_a_constant_base_level_history_is_no_history[3.1-True]
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[False]
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[True]
-    4 failed, 3 passed in 0.50s
+    4 failed, 11 passed in 0.66s
 B2 the water surface at base level does not move with the bed
         E       AssertionError: assert 3.1 == (3.1 + (0.6 - 0.7))
         E       AssertionError: assert 3.1 == (3.1 + (0.6 - 0.7))
+        E       assert 2.5 == 2.4 ± 1.0e-12
+        E       assert 2.5 == 2.4 ± 1.0e-12
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[False]
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[True]
-    2 failed, 5 passed in 0.37s
+    FAILED tests/test_backwater_base_level.py::test_the_process_takes_base_level_with_backwater[False]
+    FAILED tests/test_backwater_base_level.py::test_the_process_takes_base_level_with_backwater[True]
+    4 failed, 11 passed in 0.51s
 B3 base_level is not taken with hydraulics
         E       AssertionError: assert 0.7 == 0.6
         E       AssertionError: assert 0.7 == 0.6
         E       AssertionError: assert np.float64(0.09990926145513179) < 0.001
+        E       AssertionError: assert 0.7 == 0.6
+        E       AssertionError: assert 0.7 == 0.6
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[False]
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[True]
     FAILED tests/test_backwater_base_level.py::test_a_fall_at_normal_depth_everywhere_is_the_fall_under_normal_flow
-    3 failed, 4 passed in 0.35s
+    FAILED tests/test_backwater_base_level.py::test_a_water_surface_in_time_is_taken_as_it_is[_fall-False]
+    FAILED tests/test_backwater_base_level.py::test_a_water_surface_in_time_is_taken_as_it_is[_fall-True]
+    5 failed, 10 passed in 0.51s
 B5 the level is written at the step's end, but the step is solved at the level of the call
         E       AssertionError: assert False
         E       AssertionError: assert False
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[False]
     FAILED tests/test_backwater_base_level.py::test_the_water_surface_at_base_level_moves_with_the_bed_there[True]
     FAILED tests/test_backwater_base_level.py::test_a_fall_at_normal_depth_everywhere_is_the_fall_under_normal_flow
-    3 failed, 4 passed in 0.38s
+    3 failed, 12 passed in 0.56s
 B4 water_level in time is not taken
-    (not in the file as it stands: skipped)
-git diff --stat src/fluvtree/solvers/finite_volume.py: ''
+        E       AssertionError: assert 3.1 == 5.1
+        E       AssertionError: assert 3.1 == 5.1
+        E       AssertionError: assert 3.1 == 5.1
+        E       AssertionError: assert 3.1 == 5.1
+        E       AssertionError: assert 3.1 > 5.0
+    FAILED tests/test_backwater_base_level.py::test_a_water_surface_in_time_is_taken_as_it_is[None-False]
+    FAILED tests/test_backwater_base_level.py::test_a_water_surface_in_time_is_taken_as_it_is[None-True]
+    FAILED tests/test_backwater_base_level.py::test_a_water_surface_in_time_is_taken_as_it_is[_fall-False]
+    FAILED tests/test_backwater_base_level.py::test_a_water_surface_in_time_is_taken_as_it_is[_fall-True]
+    FAILED tests/test_backwater_base_level.py::test_the_process_takes_a_water_surface_in_time
+    5 failed, 10 passed in 0.48s
+P1 the process does not hand its water_level in time to the solver
+        E       AssertionError: assert 3.1 == 5.1
+    FAILED tests/test_backwater_base_level.py::test_the_process_takes_a_water_surface_in_time
+    1 failed, 14 passed in 0.51s
+P2 the process hands no base_level to the solver
+        E       AssertionError: assert False
+        E       AssertionError: assert False
+    FAILED tests/test_backwater_base_level.py::test_the_process_takes_base_level_with_backwater[False]
+    FAILED tests/test_backwater_base_level.py::test_the_process_takes_base_level_with_backwater[True]
+    2 failed, 13 passed in 0.51s
+git diff --stat (both files): ''
