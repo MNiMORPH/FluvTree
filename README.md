@@ -52,14 +52,14 @@ FluvTree currently incorporates a set of process modules:
 
 | | **Process module** | **Notes** |
 |:-:|---|---|
-| <img src="media/icons/sand.png" width="64" alt=""> | Sand-bed alluvial rivers | Equilibrium width ([SRLP](https://github.com/MNiMORPH/SRLP)) |
-| <img src="media/icons/gravel.png" width="64" alt=""> | Gravel-bed alluvial rivers | Equilibrium width ([GRLP](https://github.com/MNiMORPH/GRLP)) |
-| <img src="media/icons/stream_power.png" width="64" alt=""> | Detachment-limited rivers | Implementing a stream-power rule |
-| <img src="media/icons/no_erosion.png" width="64" alt=""> | Static river bed | Unerodible |
-| <img src="media/icons/lake.png" width="64" alt=""> | Lake basins | |
-| <img src="media/icons/backwater.png" width="64" alt=""> | Gradually varied hydraulics | I.e., backwater |
-| <img src="media/icons/channel_width.png" width="64" alt=""> <img src="media/icons/floodplain.png" width="64" alt=""> | Alluvial river channels with dynamically adjusting hydraulic geometry | In development |
-| <img src="media/icons/abrasion.png" width="64" alt=""> <img src="media/icons/plucking.png" width="64" alt=""> | Mechanistic bedrock erosion | Planned |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/sand.png"><img src="media/icons/light/sand.png" width="64" alt=""></picture> | Sand-bed alluvial rivers | Equilibrium width ([SRLP](https://github.com/MNiMORPH/SRLP)) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/gravel.png"><img src="media/icons/light/gravel.png" width="64" alt=""></picture> | Gravel-bed alluvial rivers | Equilibrium width ([GRLP](https://github.com/MNiMORPH/GRLP)) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/stream_power.png"><img src="media/icons/light/stream_power.png" width="64" alt=""></picture> | Detachment-limited rivers | Implementing a stream-power rule |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/no_erosion.png"><img src="media/icons/light/no_erosion.png" width="64" alt=""></picture> | Static river bed | Unerodible |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/lake.png"><img src="media/icons/light/lake.png" width="64" alt=""></picture> | Lake basins | |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/backwater.png"><img src="media/icons/light/backwater.png" width="64" alt=""></picture> | Gradually varied hydraulics | I.e., backwater |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/channel_width.png"><img src="media/icons/light/channel_width.png" width="64" alt=""></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/floodplain.png"><img src="media/icons/light/floodplain.png" width="64" alt=""></picture> | Alluvial river channels with dynamically adjusting hydraulic geometry | In development |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/abrasion.png"><img src="media/icons/light/abrasion.png" width="64" alt=""></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="media/icons/dark/plucking.png"><img src="media/icons/light/plucking.png" width="64" alt=""></picture> | Mechanistic bedrock erosion | Planned |
 
 ## Integration
 
