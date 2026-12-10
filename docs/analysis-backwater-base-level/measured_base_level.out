@@ -1,3 +1,0 @@
-test iii: max |z_backwater - z_normal_flow| = 4.3168e-04 m; largest bed change under normal flow = 0.0999 m
-test ii, rock=False: z_bl 0.59999999999999998, water_surface_bl 3, depth at base level 2.3999999999999999; max |h written - h fresh solve| = 0.00e+00 m; outlet water_surface 5.790798
-test ii, rock=True: z_bl 0.59999999999999998, water_surface_bl 3, depth at base level 2.3999999999999999; max |h written - h fresh solve| = 0.00e+00 m; outlet water_surface 5.854170
