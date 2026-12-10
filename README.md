@@ -9,37 +9,56 @@ segments and the nodes are the junctions between them. Physical models are
 you may run several of them during each time step. The guiding principle is
 that *FluvTree holds what is; its methods modify what is.*
 
-FluvTree grew out of [GRLP](https://github.com/MNiMORPH/GRLP) (gravel-bed
-rivers) and [SRLP](https://github.com/MNiMORPH/SRLP) (sand-bed rivers). It
-places their long-profile physics on one shared network, alongside bedrock
-incision, lakes, and backwater.
+This model is designed to compute how river long profiles aggrade and incise
+across a network in response to changes in water discharge, sediment supply,
+uplift, and base level. FluvTree grew out of
+[GRLP](https://github.com/MNiMORPH/GRLP) (gravel-bed rivers) and
+[SRLP](https://github.com/MNiMORPH/SRLP) (sand-bed rivers). It places their
+long-profile physics on one shared network, alongside bedrock incision, lakes,
+and backwater.
+
+Key assumptions are that:
+
+* The river network is fixed through time. FluvTree does not simulate stream
+  capture, avulsion, or drainage-divide migration.
+* Alluvial rivers are transport limited: the rate and form of their
+  morphological evolution is limited by their ability to move the gravel or
+  sand on their beds.
+* Each alluvial river maintains its self-formed width until this would exceed
+  the valley width, `B`. A wider flow is bound by the valley walls, and its
+  sediment discharge then follows a fixed-width transport law. (To instead
+  allow a self-formed channel everywhere, as in GRLP and SRLP, pass
+  `valley_confined=False`.)
+* We are concerned with aggradation and incision over time scales affecting
+  the full valley bottom, such that the valley width is the width across which
+  material must be added or removed for vertical change to take place.
+* Bedrock rivers incise following the stream-power law.
+
+FluvTree contains:
+
+* The `RiverNetwork` class, which holds the network and the fields along each
+  of its segments. Lakes may be held behind a sill (`RiverNetwork.add_lake`).
+* The `FluvTree` class, which steps the processes that you add to it through
+  time.
+* The `GravelBed` and `SandBed` processes, which evolve transport-limited
+  gravel-bed and sand-bed rivers. Each can include rock beneath the alluvium
+  (`rock_K`), in which case FluvTree solves for the rock and alluvial surfaces
+  together. Each can also include backwater (`backwater=True`), which solves
+  for the gradually varied water-surface profile together with the bed.
+* The `StreamPower` process, which incises bedrock rivers.
+* An implicit finite-volume solver that uses Newton iteration and is second
+  order in time (BDF2).
+* `fluvtree.io.network_from_dem`, which builds a river network from a DEM.
+  This requires the optional packages `richdem`, `rasterio`, and
+  `rivernetworkx`.
+* A CSDMS Basic Model Interface (`fluvtree.bmi.BmiFluvTree`), which is
+  configured with a YAML file and can be used to build a Landlab
+  `NetworkModelGrid` (`fluvtree.bmi.network_model_grid`). A Landlab component
+  is not yet written.
 
 FluvTree is under active development (version 0.1.0). Please contact Andy
 Wickert or open an [issue](https://github.com/MNiMORPH/FluvTree/issues) for
 questions or assistance.
-
-FluvTree currently includes the following:
-
-* Transport-limited alluvial rivers may have gravel beds (`GravelBed`) or sand
-  beds (`SandBed`).
-* Rivers are confined by their valleys (by default). Each channel takes its
-  self-formed width until this would exceed the valley width, `B`. A wider flow
-  is bound by the valley walls, and its sediment discharge then follows a
-  fixed-width transport law. To instead allow a self-formed channel everywhere
-  (as in GRLP and SRLP), pass `valley_confined=False`.
-* Bedrock rivers incise following the stream-power law (`StreamPower`). Where
-  rock lies beneath alluvium (`rock_K` in the alluvial processes), FluvTree
-  solves for the rock and alluvial surfaces together.
-* Lakes may be held behind a sill (`RiverNetwork.add_lake`).
-* Backwater (`backwater=True`) solves for the gradually varied water-surface
-  profile together with the bed during each time step.
-* The finite-volume solver is implicit, uses Newton iteration, and is second
-  order in time (BDF2).
-* River networks may be built from a DEM (`fluvtree.io.network_from_dem`). This
-  requires the optional packages `richdem`, `rasterio`, and `rivernetworkx`.
-* A CSDMS Basic Model Interface (`fluvtree.bmi.BmiFluvTree`) is configured with
-  a YAML file, and can be used to build a Landlab `NetworkModelGrid`
-  (`fluvtree.bmi.network_model_grid`). A Landlab component is not yet written.
 
 ## Sources to cite
 
@@ -113,17 +132,14 @@ tributary:
 2 [3.93 5.02 6.19 7.42 8.7 ]
 ```
 
-### Examples and documentation
+### Examples
 
-Three short scripts in [examples/gravel_confined](examples/gravel_confined)
-simulate a gravel-bed river that is confined by its valley. The README in that
-folder includes their printed output.
+There's a [folder for these](examples)!
+[examples/gravel_confined](examples/gravel_confined) contains three short
+scripts for a gravel-bed river that is confined by its valley, and
+[examples/bmi](examples/bmi) contains YAML configuration files for the BMI.
 
-YAML configuration files for the BMI are available in
-[examples/bmi](examples/bmi).
-
-Each test in the default tier of [tests](tests) checks one mechanism using a
-small case.
+### Design notes
 
 Design notes are located in [docs](docs). Start with
 `docs/fluvtree-engine-architecture.md` (state, processes, and solvers) and
@@ -131,32 +147,35 @@ Design notes are located in [docs](docs). Start with
 the finite-volume solver). `docs/GRLP-parity-and-gaps.md` lists which parts of
 GRLP are and are not included in FluvTree.
 
-Changes between versions are recorded in [CHANGELOG.md](CHANGELOG.md).
+## Model inputs and outputs
 
-## Tests
+### Inputs
 
-The tests are divided into two tiers. Each test in the default tier checks one
-mechanism using the smallest case that exercises it, and runs in a few seconds
-at most. The long tier (`@pytest.mark.long`) contains full model runs. These
-include multi-year simulations, comparisons with GRLP and SRLP, and
-comparisons with stored reference solutions.
+#### Key inputs (RiverNetwork)
 
-To run the tests, use:
+Provide `x`, `z`, `Q`, and `B` as one array per river segment.
 
-```sh
-pip install pytest
+| **Variable**   | **Description**                                                                                                  | **Units [SI]**                |
+|----------------|------------------------------------------------------------------------------------------------------------------|-------------------------------|
+| `x`            | **Downstream distance** at each node.                                                                            | m                             |
+| `z`            | **Bed elevation**. This is the initial condition; FluvTree updates it as the model runs.                         | m                             |
+| `Q`            | **Water discharge**.                                                                                             | $\mathrm{m}^3 \text{ s}^{-1}$ |
+| `B`            | **Valley width**. Material must be added or removed across this width for the bed to rise or fall.              | m                             |
+| `S0`           | **Slope at the channel heads**: the upstream boundary condition. Provide either this or `Q_s_0`.                 | –                             |
+| `Q_s_0`        | **Sediment supply to the channel heads**: the alternative upstream boundary condition.                           | $\mathrm{m}^3 \text{ s}^{-1}$ |
+| `x_bl`, `z_bl` | **Base level**: its downstream distance and elevation. This is the downstream boundary condition at the outlet. | m                             |
 
-# The default tier, using 4 cores
-python tests/run_tests.py -j 4
-# Both tiers
-python tests/run_tests.py --all
-# List the named subsets of tests and the files in each
-python tests/run_tests.py --list
+#### Key input parameters (GravelBed, SandBed, StreamPower)
 
-# If you do not set -j, the tests will use 8 cores.
-```
+| **Variable** | **Description**                                                                                     |
+|--------------|-----------------------------------------------------------------------------------------------------|
+| `D`          | **Sediment grain size** [m] (`GravelBed`, `SandBed`).                                               |
+| `uplift`     | **Rock-uplift rate**; positive is upwards, and negative is subsidence.                              |
+| `rock_K`     | **Erodibility of the rock beneath the alluvium** (`GravelBed`, `SandBed`).                           |
+| `K`, `m`     | **Stream-power erodibility and discharge exponent** (`StreamPower`).                                |
 
-## License
+### Outputs
 
-FluvTree is licensed under the GNU General Public License, version 3 or later
-(see [LICENSE](LICENSE)).
+FluvTree updates the fields that are stored on the `RiverNetwork`. To obtain
+the bed elevation along a segment, use
+`net.get_segment_field(segment_ID, "z")`.
