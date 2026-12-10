@@ -168,5 +168,8 @@ def test_process_option_and_the_hydraulic_radius_under_backwater():
     assert rn.get_segment_field(0, "overbank")[-1]
     with pytest.raises(ValueError, match="floodplain=True needs backwater=True"):
         SandBed(net(), floodplain=True, **KW)
-    with pytest.raises(NotImplementedError, match="floodplain=True"):
-        SandBed(net(), backwater=True, water_level=10.0, hydraulic_radius=True, **KW)
+    # without a floodplain: the single self-formed section on the hydraulic radius
+    single = SandBed(net(), backwater=True, water_level=10.0, hydraulic_radius=True,
+                     **KW)
+    assert type(single.solver.hydraulics) is GraduallyVariedFlow
+    assert single.closure.hydraulic_radius

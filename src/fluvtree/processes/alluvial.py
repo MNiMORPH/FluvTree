@@ -96,8 +96,12 @@ class DiffusionProcess(Process):
         Use the hydraulic radius of a rectangular channel in place of the flow depth
         in the flow resistance and the bed stress (see ``fluvtree.closures.base``).
         Default: ``True`` for a river confined by its valley under normal flow;
-        ``False`` with ``valley_confined=False`` (GRLP and SRLP use the depth) and,
-        for now, with ``backwater``. ``True`` with ``valley_confined=False`` is GRLP
+        ``False`` with ``valley_confined=False`` (GRLP and SRLP use the depth) and
+        with ``backwater`` (without a floodplain), where ``True`` may be asked
+        for: the self-formed channel at each section's depth on the hydraulic
+        radius, limited by the valley width (see
+        :meth:`~fluvtree.closures.base.TransportClosure.self_formed_at_depth`).
+        ``True`` with ``valley_confined=False`` is GRLP
         or SRLP on the hydraulic radius: the self-formed channel everywhere, its
         transport no longer a power law in the slope, solved by Newton on the
         :class:`FiniteVolumeSolver` (``tol`` default ``1e-6``; no ``niter`` or
@@ -228,12 +232,6 @@ class DiffusionProcess(Process):
             raise NotImplementedError(
                 "hydraulic_radius=True with valley_confined=False is solved by the "
                 "FiniteVolumeSolver: no niter or gravel_attrition")
-        if getattr(closure, "hydraulic_radius", False) and self.valley_confined:
-            if self.backwater and not floodplain:
-                raise NotImplementedError(
-                    "backwater with the hydraulic radius needs a channel whose "
-                    "width is given: pass floodplain=True (a channel with a "
-                    "floodplain), or hydraulic_radius=False")
         if self.backwater:
             if not self.valley_confined:
                 raise ValueError("backwater needs valley_confined=True")
