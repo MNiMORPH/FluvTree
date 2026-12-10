@@ -494,7 +494,7 @@ class FiniteVolumeSolver(LongProfileSolver):
 
     def evolve(self, nt, dt, tol=1e-6, max_iter=50, source_rate=None,
                dynamic_source=None, step_control=True, uplift=None,
-               base_level=None):
+               base_level=None, water_level=None):
         """
         Advance ``nt`` steps of ``dt`` [s], writing ``z``, ``b`` and ``wall_bound``
         back to the network.
@@ -546,6 +546,15 @@ class FiniteVolumeSolver(LongProfileSolver):
         ``water_surface_bl``; given as ``"normal"``, the outlet section is at
         normal depth for the bed slope to the moved base level.
 
+        ``water_level`` (optional, with ``hydraulics``): the water-surface
+        elevation at base level [m] as a function of the network's time ``t``
+        [s], a lake or a sea that rises and falls. Each step takes it at the
+        step's end, and it is written to the network's ``water_surface_bl``
+        (in place of ``"normal"``, where that stood there). It is independent of
+        the bed at base level: alone, the water rises and falls over a fixed
+        ``z_bl``; with ``base_level``, each follows its own history. The flow
+        refuses a water surface that is not above the bed at base level.
+
         **Forcing set between calls.** The discharge, the valley width, a head's
         supply or slope, ``z_bl``, the water surface at base level, the source
         and (with rock) ``uplift`` and the rock law's discharge are read at the
@@ -559,6 +568,9 @@ class FiniteVolumeSolver(LongProfileSolver):
         backward Euler, where the bed was changed by another process, base
         level moved in ``x``, or the rock's ``K`` changed.
         """
+        if water_level is not None and self.hydraulics is None:
+            raise ValueError("water_level, the water surface at base level in "
+                             "time, needs hydraulics (backwater)")
         self._take_reach()
         self._name_unused_sources()
         static = np.concatenate([np.zeros(L) + r for L, r in zip(
@@ -604,9 +616,10 @@ class FiniteVolumeSolver(LongProfileSolver):
             h, eq = hyd.solve(zb, self._valley_width(zb))
         # with hydraulics and base level in time, a water surface given there as
         # an elevation moves by what the bed at base level moves: its depth at
-        # base level is held ("normal" follows the bed by itself)
+        # base level is held ("normal" follows the bed by itself); a water
+        # surface in time (water_level) is taken as it is
         level_0 = None
-        if hyd is not None and base_level is not None \
+        if hyd is not None and base_level is not None and water_level is None \
                 and not isinstance(hyd.water_level, str):
             level_0, z_bl_0 = float(hyd.water_level), self.z_bl
 
@@ -658,7 +671,9 @@ class FiniteVolumeSolver(LongProfileSolver):
             length ``sub``."""
             if base_level is not None:
                 self.z_bl = float(base_level(t + sub))
-            if level_0 is not None:
+            if water_level is not None:
+                hyd.water_level = float(water_level(t + sub))
+            elif level_0 is not None:
                 hyd.water_level = level_0 + (self.z_bl - z_bl_0)
 
         def take(sub):

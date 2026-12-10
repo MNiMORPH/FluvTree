@@ -8,6 +8,7 @@ What each test reads is the quantity the mechanism sets:
   water-surface elevation there (``water_surface_bl``) as the network carries
   them after a call, against the history, and the depths the solver leaves
   against a fresh solve of the flow over the final bed with that boundary;
+- a water surface in time: the same two boundary fields, and the depths;
 - a constant history: every field written, against the run with no history
   (an identity, to the bit);
 - the limit of normal depth everywhere (a wall-bound uniform reach with a
@@ -107,3 +108,31 @@ def test_a_fall_at_normal_depth_everywhere_is_the_fall_under_normal_flow():
         0, "z"), float) for level in ("normal", None)]
     assert np.max(np.abs(bed[1] - S0 * (X_BL - X))) > 0.09     # the bed fell
     assert np.max(np.abs(bed[0] - bed[1])) < 1e-3
+
+
+def _rise(t):
+    return 3.1 + 2.0 * t / (200 * YR)
+
+
+@pytest.mark.parametrize("rock", [False, True])
+@pytest.mark.parametrize("base_level", [None, _fall])
+def test_a_water_surface_in_time_is_taken_as_it_is(base_level, rock):
+    """``water_level`` as a function of time: the water surface at base level
+    follows it whatever the bed there does (held, or falling on its own
+    history), and the depths written are those of the flow over the final bed
+    with that boundary."""
+    rn, s = _run(3.1, base_level, rock, z_bl=0.7, step_control=False,
+                 water_level=_rise)
+    t = 0.0
+    for _ in range(4):
+        t += 50 * YR
+    assert _at_base_level(rn, "water_surface_bl") == _rise(t) > 5.0
+    assert _at_base_level(rn, "z_bl") == (0.7 if base_level is None else _fall(t))
+    z = np.asarray(rn.get_segment_field(0, "z"), float)
+    h = s.hydraulics.solve(z, s._valley_width(z))[0]
+    assert np.allclose(rn.get_segment_field(0, "h"), h, rtol=0, atol=1e-8)
+
+
+def test_a_water_surface_in_time_needs_backwater():
+    with pytest.raises(ValueError, match="needs hydraulics"):
+        _run(None, water_level=_rise)
