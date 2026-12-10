@@ -15,6 +15,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   of Picard on the `DiffusionSolver` (no `niter` or `gravel_attrition`). At
   300 m^3/s the sand reach's steady slope is 1.38e-4 against 9.66e-5 on the
   depth.
+- Backwater on the hydraulic radius without a floodplain: `GravelBed` and
+  `SandBed` with `backwater=True, hydraulic_radius=True` (before, refused
+  unless `floodplain=True`). Each section is the self-formed channel at its
+  depth, its banks holding the hydraulic radius at the threshold, limited by
+  the valley width; slope and width are found together in closed form
+  (`TransportClosure.self_formed_at_depth`), so the coupled Newton system
+  keeps its unknowns. A section deeper than the deepest self-formed channel
+  (the one at the discharge floor) keeps that channel's width (a proposal,
+  `docs/analysis-backwater-hydraulic-radius/NOTES.md`). The default under
+  backwater stays the depth. A wide, shallow reach approaches the backwater on
+  the depth in proportion to `h / b`; a uniform reach with a normal outlet is
+  normal flow on the hydraulic radius to 1e-15.
 - Rock under the alluvium, in one implicit solve (door 3,
   `docs/DESIGN-coupled-implicit-engine.md`, `docs/analysis-door3/NOTES.md`).
   `SandBed`, `GravelBed` and `DiffusionProcess` take `rock_K` (scalar, per
