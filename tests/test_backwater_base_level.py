@@ -112,6 +112,32 @@ def test_a_fall_at_normal_depth_everywhere_is_the_fall_under_normal_flow():
     assert np.max(np.abs(bed[0] - bed[1])) < 1e-3
 
 
+@pytest.mark.parametrize("rock", [False, True])
+def test_base_level_set_between_calls_is_base_level_in_time_with_backwater(rock):
+    """With a normal outlet, ``z_bl`` set on the network before every call of
+    one step, at its value at the step's end, solves the same steps as
+    ``evolve(base_level=f)``. Not to the bit, as it is under normal flow
+    (tests/test_forcing_order.py): each call starts Newton from the flow solved
+    again over its first bed, so the two agree to the tolerance of the solve.
+    Measured at ``tol = 1e-10``: 1.4e-14 m apart (rock: 5.3e-15 m), where the
+    fall moves the bed by 0.0995 m (0.0697 m); NOTES.md."""
+    kw = dict(step_control=False, tol=1e-10)
+    ref, _ = _run("normal", _fall, rock, z_bl=0.7, **kw)
+    held, _ = _run("normal", None, rock, z_bl=0.7, **kw)
+    rn, s = _run("normal", None, rock, z_bl=0.7, nt=0)
+    t = 0.0
+    for _ in range(4):
+        t += 50 * YR
+        rn.set_z_bl(_fall(t))
+        s.evolve(1, 50 * YR, **kw)
+
+    def z(net):
+        return np.asarray(net.get_segment_field(0, "z"), float)
+
+    assert np.max(np.abs(z(rn) - z(ref))) < 1e-10
+    assert np.max(np.abs(z(ref) - z(held))) > 0.05      # and the fall is felt
+
+
 def _rise(t):
     return 3.1 + 2.0 * t / (200 * YR)
 
