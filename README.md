@@ -13,37 +13,26 @@ If you additionally want an up-to-date citation for the latest source-code relea
 
 ## Installation
 
-You may install FluvTree from this repository:
+FluvTree requires Python 3.9 or newer.
 
 ```sh
+# Dependencies, using apt
+# Required
+sudo apt install python3 python3-pip python3-numpy python3-scipy python3-networkx python3-matplotlib
+# Optional (the others are available only through pip)
+sudo apt install python3-rasterio
+
+# Dependencies, using pip
+# Required
+pip install numpy scipy networkx matplotlib
+# Optional
+pip install bmipy landlab richdem rasterio
+pip install git+https://github.com/awickert/r.fluvial.git  # rivernetworkx
+
+# FluvTree
 git clone https://github.com/MNiMORPH/FluvTree.git
 cd FluvTree
 pip install -e .
-```
-
-### Dependencies
-
-#### Required
-* Python 3.9 or newer
-* `numpy`
-* `scipy`
-* `networkx`
-* `matplotlib`
-
-#### Optional
-* `bmipy` for the CSDMS Basic Model Interface
-* `landlab`
-* `richdem`
-* `rasterio`
-* `rivernetworkx`
-
-#### Installing with apt
-
-```sh
-# Required
-sudo apt install python3 python3-pip python3-numpy python3-scipy python3-networkx python3-matplotlib
-# Optional
-sudo apt install python3-rasterio
 ```
 
 ## Process modules
