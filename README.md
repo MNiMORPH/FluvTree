@@ -50,6 +50,7 @@ FluvTree currently incorporates a set of process modules:
 | <img src="media/icons/lake.png" width="64" alt=""> | Lake basins | |
 | <img src="media/icons/backwater.png" width="64" alt=""> | Gradually varied hydraulics | I.e., backwater |
 | <img src="media/icons/channel_width.png" width="64" alt=""> <img src="media/icons/floodplain.png" width="64" alt=""> | Alluvial river channels with dynamically adjusting hydraulic geometry | In development |
+| <img src="media/icons/abrasion.png" width="64" alt=""> <img src="media/icons/plucking.png" width="64" alt=""> | Mechanistic bedrock erosion | Planned |
 
 ## Integration
 
