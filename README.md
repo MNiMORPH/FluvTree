@@ -45,9 +45,9 @@ FluvTree currently incorporates a set of process modules:
 * Gradually varied (i.e., backwater) hydraulics
 * Alluvial river channels with dynamically adjusting hydraulic geometry (in development)
 
-## Integration 
+## Integration
 
-* DEM analysis to extract river networks and creat inputs (`fluvtree.io.network_from_dem`; needs
+* DEM analysis to extract river networks and create inputs (`fluvtree.io.network_from_dem`; needs
   `richdem`, `rasterio`, and `rivernetworkx`).
 * CSDMS Basic Model Interface (`fluvtree.bmi.BmiFluvTree`)
 * Landlab `NetworkModelGrid` (`fluvtree.bmi.network_model_grid`)
