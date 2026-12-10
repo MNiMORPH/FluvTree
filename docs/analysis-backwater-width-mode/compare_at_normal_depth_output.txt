@@ -1,0 +1,68 @@
+self-formed width at Q = 12000 m3/s, S = 1.5e-4: 2429.7 m
+PART 1: steady state, dx = 2 km, steps of 3e11 s
+
+width_mode='capped', wall-bound (B = 1500 m), Q_s_0 = 0.809064 m3/s
+  DS initial bed: b 1500.000000..1500.000000 m, Q_s 0.414411822..0.414411822 m3/s
+  FV initial bed: b 1500.000000..1500.000000 m, Q_s 0.414411822..0.414411822 m3/s
+  BW initial bed: b 1500.000000..1500.000000 m, Q_s 0.414411822..0.414411822 m3/s
+  max|z_DS - z_BW|: after 10 steps 6.753e-09 m, after 400 6.718e-09 m
+  max|z_FV - z_BW|: after 10 steps 7.153e-09 m, after 400 7.153e-09 m
+  max|z_DS - z_FV| after 400 steps: 4.364e-10 m
+  bed change over the run (BW): 10.100 m
+  DS final slope / 1.5e-4 - 1: -5.673e-14 .. 7.039e-14
+  FV final slope / 1.5e-4 - 1: -2.249e-11 .. -3.409e-13
+  BW final slope / 1.5e-4 - 1: -2.778e-11 .. 3.829e-10
+
+width_mode='capped', self-formed (B = 1e6 m), Q_s_0 = 0.577249 m3/s
+  DS initial bed: b 1513.936965..1513.936965 m, Q_s 0.411737632..0.411737632 m3/s
+  FV initial bed: b 1513.936965..1513.936965 m, Q_s 0.411737632..0.411737632 m3/s
+  BW initial bed: b 1513.936965..1513.936965 m, Q_s 0.411737632..0.411737632 m3/s
+  max|z_DS - z_BW|: after 10 steps 1.089e+00 m, after 400 8.435e-06 m
+  max|z_FV - z_BW|: after 10 steps 1.089e+00 m, after 400 2.754e-06 m
+  max|z_DS - z_FV| after 400 steps: 1.090e-05 m
+  bed change over the run (BW): 10.100 m
+  DS final slope / 1.5e-4 - 1: -9.437e-15 .. 1.446e-13
+  FV final slope / 1.5e-4 - 1: -5.624e-07 .. -8.705e-09
+  BW final slope / 1.5e-4 - 1: -5.755e-07 .. 1.165e-07
+
+width_mode='valley', valley fill (B = 1500 m), Q_s_0 = 0.809064 m3/s
+  DS initial bed: b 1500.000000..1500.000000 m, Q_s 0.414411822..0.414411822 m3/s
+  FV initial bed: b 1500.000000..1500.000000 m, Q_s 0.414411822..0.414411822 m3/s
+  BW initial bed: b 1500.000000..1500.000000 m, Q_s 0.414411822..0.414411822 m3/s
+  max|z_DS - z_BW|: after 10 steps 6.753e-09 m, after 400 6.718e-09 m
+  max|z_FV - z_BW|: after 10 steps 7.153e-09 m, after 400 7.153e-09 m
+  max|z_DS - z_FV| after 400 steps: 4.364e-10 m
+  bed change over the run (BW): 10.100 m
+  DS final slope / 1.5e-4 - 1: -5.673e-14 .. 7.039e-14
+  FV final slope / 1.5e-4 - 1: -2.249e-11 .. -3.409e-13
+  BW final slope / 1.5e-4 - 1: -2.778e-11 .. 3.829e-10
+
+width_mode='valley', valley fill (B = 3000 m, wider than the self-formed channel), Q_s_0 = 0.498037 m3/s
+  DS initial bed: b 3000.000000..3000.000000 m, Q_s 0.2551004..0.2551004 m3/s
+  FV initial bed: b 3000.000000..3000.000000 m, Q_s 0.2551004..0.2551004 m3/s
+  BW initial bed: b 3000.000000..3000.000000 m, Q_s 0.2551004..0.2551004 m3/s
+  max|z_DS - z_BW|: after 10 steps 3.991e-10 m, after 400 1.058e-09 m
+  max|z_FV - z_BW|: after 10 steps 1.860e-09 m, after 400 1.860e-09 m
+  max|z_DS - z_FV| after 400 steps: 8.035e-10 m
+  bed change over the run (BW): 10.100 m
+  DS final slope / 1.5e-4 - 1: -9.237e-14 .. 9.126e-14
+  FV final slope / 1.5e-4 - 1: 6.302e-13 .. 4.171e-11
+  BW final slope / 1.5e-4 - 1: -5.777e-11 .. 2.406e-12
+
+PART 2: transient, 10 steps of 3e8 s
+
+width_mode='capped', wall-bound (B = 1500 m)
+  dx  2000 m: bed change 8.574 m; max|z_DS - z_FV| 1.284e-08, max|z_FV - z_BW| 2.475e-01, max|z_DS - z_BW| 2.475e-01 m
+  dx   500 m: bed change 8.591 m; max|z_DS - z_FV| 1.308e-08, max|z_FV - z_BW| 2.584e-01, max|z_DS - z_BW| 2.584e-01 m
+
+width_mode='capped', self-formed (B = 1e6 m)
+  dx  2000 m: bed change 0.362 m; max|z_DS - z_FV| 2.421e-06, max|z_FV - z_BW| 1.885e-01, max|z_DS - z_BW| 1.885e-01 m
+  dx   500 m: bed change 1.210 m; max|z_DS - z_FV| 1.696e-06, max|z_FV - z_BW| 1.003e+00, max|z_DS - z_BW| 1.003e+00 m
+
+width_mode='valley', valley fill (B = 1500 m)
+  dx  2000 m: bed change 8.574 m; max|z_DS - z_FV| 1.284e-08, max|z_FV - z_BW| 2.475e-01, max|z_DS - z_BW| 2.475e-01 m
+  dx   500 m: bed change 8.591 m; max|z_DS - z_FV| 1.308e-08, max|z_FV - z_BW| 2.584e-01, max|z_DS - z_BW| 2.584e-01 m
+
+width_mode='valley', valley fill (B = 3000 m, wider than the self-formed channel)
+  dx  2000 m: bed change 5.130 m; max|z_DS - z_FV| 4.004e-09, max|z_FV - z_BW| 2.224e-01, max|z_DS - z_BW| 2.224e-01 m
+  dx   500 m: bed change 5.187 m; max|z_DS - z_FV| 3.695e-09, max|z_FV - z_BW| 2.433e-01, max|z_DS - z_BW| 2.433e-01 m
