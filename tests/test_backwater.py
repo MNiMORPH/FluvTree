@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from fluvtree.processes import SandBed, build_network
+from fluvtree.processes import SandBed, GravelBed, build_network
 from fluvtree.solvers import FiniteVolumeSolver
 from fluvtree.hydraulics import GraduallyVariedFlow, BackwaterWarning
 from fluvtree.closures.gravel import GravelClosure
@@ -333,5 +333,18 @@ def test_process_option_turns_backwater_on():
         SandBed(net(), backwater=True, **kw)
     with pytest.warns(BackwaterWarning, match="water_level is ignored"):
         SandBed(net(), water_level=3 * H_N, **kw)
-    with pytest.raises(ValueError, match="backwater needs valley_confined=True"):
-        SandBed(net(), backwater=True, valley_confined=False, **kw)
+    # unconfined: the FiniteVolumeSolver with hydraulics, on the self-formed channel
+    with pytest.warns(UserWarning, match="valley_confined=False"):
+        free = SandBed(net(), backwater=True, valley_confined=False,
+                       water_level=3 * H_N, **kw)
+    assert isinstance(free.solver, FiniteVolumeSolver)
+    assert isinstance(free.solver.hydraulics, GraduallyVariedFlow)
+    assert not free.solver.valley_confined
+    with pytest.raises(ValueError, match="floodplain=True puts a floodplain"):
+        SandBed(net(), backwater=True, valley_confined=False, floodplain=True,
+                water_level=3 * H_N, **kw)
+    with pytest.raises(NotImplementedError, match="hydraulic_radius=False"):
+        SandBed(net(), backwater=True, valley_confined=False,
+                hydraulic_radius=True, water_level=3 * H_N, **kw)
+    with pytest.raises(ValueError, match="grain size D"):      # its depth needs D
+        GravelBed(net(), backwater=True, valley_confined=False, water_level=3 * H_N)

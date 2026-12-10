@@ -236,7 +236,32 @@ class DiffusionProcess(Process):
                     "floodplain), or hydraulic_radius=False")
         if self.backwater:
             if not self.valley_confined:
-                raise ValueError("backwater needs valley_confined=True")
+                # the self-formed channel everywhere, at the friction slope of
+                # each section: the FiniteVolumeSolver with hydraulics, unconfined
+                if floodplain:
+                    raise ValueError(
+                        "floodplain=True puts a floodplain of width B - b beside "
+                        "the channel and needs valley_confined=True; unconfined, "
+                        "the channel has no valley to share")
+                if self._unconfined_rh:
+                    raise NotImplementedError(
+                        "backwater with valley_confined=False takes the flow depth "
+                        "of the self-formed channel (its banks at threshold, h S_f "
+                        "fixed); with the hydraulic radius that relation is not "
+                        "written. Use hydraulic_radius=False")
+                if niter is not None or gravel_attrition is not None:
+                    raise NotImplementedError(
+                        "backwater with valley_confined=False is solved by the "
+                        "FiniteVolumeSolver: no niter or gravel_attrition")
+                if closure.self_formed:
+                    try:
+                        closure.channel_width(1.0, 1.0e-3)
+                    except ValueError as err:
+                        raise ValueError(
+                            "backwater needs the width and depth of the self-formed "
+                            "channel, and the closure cannot give them (%s). Supply "
+                            "what it needs (for a gravel-bed river, the grain size "
+                            "D)." % err) from None
             self._hydraulics = (
                 CompoundChannelFlow(water_level,
                                     floodplain_manning_n=floodplain_manning_n,
@@ -272,15 +297,17 @@ class DiffusionProcess(Process):
             self._tol = 1.0e-6 if tol is None else tol
         else:
             warnings.warn(UNCONFINED_MESSAGE, UnconfinedValleyWarning, stacklevel=3)
-            if self._rock is not None or self._unconfined_rh:   # Newton, as confined
-                self._tol = 1.0e-6 if tol is None else tol
+            if self._rock is not None or self._unconfined_rh or self.backwater:
+                self._tol = 1.0e-6 if tol is None else tol      # Newton, as confined
             else:
                 self._tol = None if niter is not None else (1.0e-4 if tol is None
                                                             else tol)
         if not self.step_control and self._rock is None and not self._unconfined_rh \
+                and not self.backwater \
                 and (width_mode is not None or not self.valley_confined):
             raise ValueError("step_control applies to the FiniteVolumeSolver "
-                             "(valley_confined=True, no width_mode, or rock)")
+                             "(valley_confined=True, no width_mode, rock or "
+                             "backwater)")
         self._niter = 3 if niter is None else int(niter)
         self._niter_given, self._tol_given = niter, tol
         self._gravel_attrition = gravel_attrition
@@ -298,6 +325,12 @@ class DiffusionProcess(Process):
         elif self._unconfined_rh:
             self.solver = FiniteVolumeSolver(self.network, self.closure,
                                              valley_confined=False)
+        elif self._hydraulics is not None and not self.valley_confined:
+            # backwater on GRLP's or SRLP's own channel (a Lake is then refused
+            # by the solver, as with backwater confined)
+            self.solver = FiniteVolumeSolver(self.network, self.closure,
+                                             valley_confined=False,
+                                             hydraulics=self._hydraulics)
         elif self.network.lakes and self._width_mode is None \
                 and not self.valley_confined:
             # a lake under GRLP's own channel: its rule is written for the
