@@ -1,6 +1,6 @@
 # `width_mode` with backwater
 
-**IN PROGRESS**
+**COMPLETE** (2026-12-10)
 
 Question: can `backwater=True` work with `width_mode` (how a channel meets its valley walls)? On `main` (b1d4be3)
 `DiffusionProcess` raises `NotImplementedError("width_mode is written for normal flow: no backwater or floodplain")`.
@@ -171,3 +171,33 @@ diff --stat` showed one line changed during each break and `alluvial.py` absent 
 | the closure not copied (`self.closure = closure`) | 1 failed, 2 passed (test 2, the caller's closure) |
 | the floodplain refusal off | 1 failed, 2 passed (test 3) |
 | the niter refusal off | 1 failed, 2 passed (test 3) |
+
+## Proposals for AW
+
+**PROPOSAL F: `width_mode` with `floodplain=True`.** Left refused. `CompoundChannelFlow` sets the channel width and
+bank height of every node once, when the process is bound, from `min(b_self, B)` at the initial bed slope
+(`hydraulics.py:563-575`). Options:
+(a) keep it refused (now): no physics invented; a channel beside a floodplain is `floodplain=True` alone.
+(b) accept `"capped"` with a floodplain as a name for what `floodplain=True` already does. Cost: the name would
+promise a width that follows discharge and slope, and this one is fixed at bind; I do not recommend it.
+(c) a compound channel whose width follows the capped rule as the bed evolves. That needs a rule for the bank height
+as the width changes, which the design notes do not give; it is the dynamic-width work, not an alias.
+`"valley"` with a floodplain is a contradiction (a channel wall to wall leaves no floodplain) under any option.
+
+**PROPOSAL B: a user's `b_engineered` with `width_mode` under backwater.** The `DiffusionSolver`'s width modes never
+read `b_engineered`; the backwater solver does, and the alias keeps its precedence (an imposed width wins over both
+`"capped"` and `"valley"`). Options: (a) keep that (now), the backwater solver's rule; (b) refuse `b_engineered`
+together with `width_mode`, so that the two solvers cannot read one network differently. (b) costs one check and a
+test.
+
+**PROPOSAL R: `width_mode` with rock under backwater.** Rock with any `width_mode` is refused before backwater is
+looked at (`alluvial.py:203-207`), because under normal flow the width modes run on the `DiffusionSolver`. Under
+backwater the alias runs the `FiniteVolumeSolver`, which takes rock with backwater (`rock_K`), so the same alias
+would carry over with no new physics. Not done: outside this task. Cost if adopted: lift the refusal for the backwater case, one identity test per value.
+
+## Default tier
+
+At 9684100 plus these notes, `OMP_NUM_THREADS=1 PYTHONPATH=src python tests/run_tests.py -j 4`:
+"every file (tier default): 1304 passed, 0 failed, 4 skipped or expected to fail, in 294 s (99 files, 104 jobs, 4
+workers)". About twice the time expected at 4 workers; the machine's load average was 16 on 16 cores (other
+sessions) while it ran.
