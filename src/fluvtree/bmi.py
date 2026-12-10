@@ -145,7 +145,8 @@ step and end time), restores it: N steps, save, restore, N steps give the
 numbers of 2N steps, bit for bit. BMI 2.0 has no functions for this; these two
 are FluvTree's. A process attribute that is a ``lambda`` cannot be saved, and
 the error names it. Load only checkpoints you trust: unpickling runs code. Only scalars and lists come from YAML: a process argument
-that must be a function (``uplift=lambda x: ...``, ``base_level``) is set on
+that must be a function (``uplift=lambda x: ...``, ``base_level``, a
+``water_level`` in time) is set on
 the process after ``initialize`` (``bmi.model.processes[k]``, in run order).
 """
 

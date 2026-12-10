@@ -138,7 +138,10 @@ class GraduallyVariedFlow(object):
         slope to base level. It is the network's: the field ``water_surface_bl``
         of the outlet node, set by ``network.set_water_surface_bl(elevation)`` or
         ``network.set_normal_flow_bl()`` and read at every solve, so that it may
-        change between steps (a lake that rises or falls). Given here, it is
+        change between steps (a lake that rises or falls), and within a call of
+        the solver's ``evolve``: with ``base_level`` an elevation moves with the
+        bed at base level, and ``evolve(water_level=f)`` gives it as a function
+        of time. Given here, it is
         written to the network when the flow is bound to a solver; the attribute
         ``water_level`` reads and writes that field. It has no default: where
         neither gives it, binding refuses.

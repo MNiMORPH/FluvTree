@@ -95,7 +95,10 @@ class FiniteVolumeSolver(LongProfileSolver):
         depth of every node is an unknown beside the bed, solved in the same
         Newton iteration ("Bed and water surface together" below), and the
         closure is given the friction slope. The segment fields ``h`` (flow depth)
-        and ``water_surface`` are then written to the network as well.
+        and ``water_surface`` are then written to the network as well. Its
+        downstream boundary, the water surface at base level, may move in time:
+        with the bed there (``base_level``) or on its own history
+        (``water_level``); see :meth:`evolve`.
     floor_scale : float, optional
         With rock (segment field ``z_floor``): the thickness of alluvium ``H`` [m]
         in the cover ``g(h) = 1 - exp(-h/H)`` and the exposure ``exp(-h/H)``.
@@ -561,7 +564,9 @@ class FiniteVolumeSolver(LongProfileSolver):
         start of each call and held over it: the forcing at the end of each step.
         A coupler that sets them to their values at ``t + dt`` before a call of
         one step drives the scheme at second order, and for base level it takes
-        the same steps as ``base_level``. A change of them keeps the BDF2
+        the same steps as ``base_level`` (with ``hydraulics``, to the tolerance
+        of the solve, and where the coupler moves a water surface given there
+        as an elevation as well). A change of them keeps the BDF2
         history; so does a jump, which is then taken as if it were smooth: the
         error a jump leaves is first order in the step, where a restart would
         leave it second order. The history is dropped, and the next step is
