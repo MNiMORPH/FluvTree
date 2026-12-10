@@ -335,3 +335,54 @@ def test_process_option_turns_backwater_on():
         SandBed(net(), water_level=3 * H_N, **kw)
     with pytest.raises(ValueError, match="backwater needs valley_confined=True"):
         SandBed(net(), backwater=True, valley_confined=False, **kw)
+
+
+# --------------------------------------------------------------------------- #
+# width_mode with backwater: the backwater solver's own width rule, by name
+# --------------------------------------------------------------------------- #
+
+def _process_run(engineered=False, **kw):
+    """A sand reach under a backwater (water level 3 normal depths), 3 steps of
+    5 yr: the bed, depth and channel width the process leaves on the network.
+    Wall-bound upstream, self-formed in the deep water."""
+    x = np.arange(0.0, 100e3 + 1.0, 2e3)
+    x_bl = x[-1] + 2e3
+    rn = build_network([[]], [[]], x=[x], z=[S0 * (x_bl - x)],
+                       Q=[np.full(x.size, Q)], B=[np.full(x.size, B)], x_bl=x_bl,
+                       z_bl=0.0, Q_s_0=float(SAND.sediment_discharge_fixed_width(
+                           Q, S0, B)))
+    if engineered:
+        rn.set_segment_field(0, "b_engineered", np.full(x.size, B))
+    proc = SandBed(rn, D=0.5e-3, n=0.035, tau_crit_bank=6.0, backwater=True,
+                   water_level=3 * H_N, **kw)
+    proc.step(5 * YR, nt=3)
+    return [rn.get_segment_field(0, f).copy() for f in ("z", "h", "b")]
+
+
+def test_width_mode_capped_with_backwater_is_the_backwater_default():
+    capped, default = _process_run(width_mode="capped"), _process_run()
+    b = default[2]
+    assert (b < B).any() and (b == B).any()        # both regimes on the reach
+    for a, d in zip(capped, default):
+        assert np.array_equal(a, d)
+
+
+def test_width_mode_valley_with_backwater_fills_the_valley():
+    valley = _process_run(width_mode="valley")
+    assert np.all(valley[2] == B)
+    for a, e in zip(valley, _process_run(engineered=True)):
+        assert np.array_equal(a, e)
+    from fluvtree.processes import DiffusionProcess
+    closure = SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0)
+    DiffusionProcess(closure=closure, backwater=True, water_level=3 * H_N,
+                     width_mode="valley")
+    assert closure.self_formed                     # the caller's closure untouched
+
+
+def test_width_mode_with_backwater_refuses_what_its_solver_lacks():
+    kw = dict(D=0.5e-3, n=0.035, tau_crit_bank=6.0, backwater=True,
+              water_level=3 * H_N, width_mode="capped")
+    with pytest.raises(NotImplementedError, match="no floodplain"):
+        SandBed(floodplain=True, **kw)
+    with pytest.raises(NotImplementedError, match="no niter"):
+        SandBed(niter=3, **kw)
