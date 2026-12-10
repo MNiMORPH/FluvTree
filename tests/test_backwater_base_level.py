@@ -9,6 +9,8 @@ What each test reads is the quantity the mechanism sets:
   them after a call, against the history, and the depths the solver leaves
   against a fresh solve of the flow over the final bed with that boundary;
 - a water surface in time: the same two boundary fields, and the depths;
+- the processes: the same boundary fields after ``SandBed.step``, and its bed
+  against the solver's own run;
 - a constant history: every field written, against the run with no history
   (an identity, to the bit);
 - the limit of normal depth everywhere (a wall-bound uniform reach with a
@@ -23,7 +25,7 @@ import pytest
 
 from fluvtree.closures.sand import SandClosure
 from fluvtree.hydraulics import GraduallyVariedFlow
-from fluvtree.processes import build_network
+from fluvtree.processes import SandBed, build_network
 from fluvtree.solvers import FiniteVolumeSolver
 
 YR = 3.15e7
@@ -136,3 +138,45 @@ def test_a_water_surface_in_time_is_taken_as_it_is(base_level, rock):
 def test_a_water_surface_in_time_needs_backwater():
     with pytest.raises(ValueError, match="needs hydraulics"):
         _run(None, water_level=_rise)
+
+
+KW = dict(D=0.5e-3, n=0.035, tau_crit_bank=6.0, backwater=True)
+
+
+def _net(z_bl=0.7):
+    return build_network([[]], [[]], [X], [z_bl + S0 * (X_BL - X)],
+                         [np.full(N, Q)], [np.full(N, B)], x_bl=X_BL, z_bl=z_bl,
+                         Q_s_0=QS0)
+
+
+@pytest.mark.parametrize("rock", [False, True])
+def test_the_process_takes_base_level_with_backwater(rock):
+    """``SandBed(backwater=True, base_level=f)`` is the solver's run: the same
+    bed, and the boundary fields moved together."""
+    rn = _net()
+    if rock:
+        rn.set_segment_field(0, "z_floor", rn.get_segment_field(0, "z") - 0.3)
+    SandBed(rn, water_level=3.1, base_level=_fall, **KW,
+            **(dict(rock_K=1e-9, floor_scale=0.5) if rock else {})).step(50 * YR, nt=4)
+    ref, _ = _run(3.1, _fall, rock, z_bl=0.7)
+    assert np.array_equal(rn.get_segment_field(0, "z"), ref.get_segment_field(0, "z"))
+    for name in ("z_bl", "water_surface_bl"):
+        assert _at_base_level(rn, name) == _at_base_level(ref, name)
+    assert _at_base_level(rn, "water_surface_bl") - _at_base_level(rn, "z_bl") \
+        == pytest.approx(2.4, abs=1e-12)
+
+
+def test_the_process_takes_a_water_surface_in_time():
+    """A callable ``water_level``: at binding the network carries its value at
+    the network's time, and after a step its value at the step's end; the bed
+    is that of the solver given the same history."""
+    rn = _net()
+    proc = SandBed(rn, water_level=_rise, **KW)
+    assert _at_base_level(rn, "water_surface_bl") == _rise(0.0)
+    assert proc.water_level is _rise
+    proc.step(50 * YR, nt=4)
+    ref, _ = _run(3.1, None, z_bl=0.7, water_level=_rise)
+    assert _at_base_level(rn, "water_surface_bl") \
+        == _at_base_level(ref, "water_surface_bl") > 5.0
+    assert np.array_equal(rn.get_segment_field(0, "z"), ref.get_segment_field(0, "z"))
+    assert _at_base_level(rn, "z_bl") == 0.7
