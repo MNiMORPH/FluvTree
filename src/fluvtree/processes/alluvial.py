@@ -13,7 +13,9 @@ presets.
 would exceed the valley width ``B``, where the flow becomes wall-bound.
 ``valley_confined=False`` returns to GRLP and SRLP -- the :class:`DiffusionSolver`,
 with the self-formed hydraulic geometry everywhere, even where it exceeds the valley
-width -- and says so in a warning. See docs/DESIGN-general-width.md.
+width -- and says so in a warning. With ``backwater`` the unconfined river runs
+on the :class:`FiniteVolumeSolver`, each section taking the self-formed width at
+its own friction slope. See docs/DESIGN-general-width.md.
 
 **Rock under the alluvium.** Given ``rock_K``, the river runs on rock (the
 network's segment field ``z_floor``) that it can cut: the alluvium and the rock
@@ -90,8 +92,9 @@ class DiffusionProcess(Process):
         width it would form, so a gravel-bed river needs its grain size ``D``.
         ``False``: the self-formed hydraulic geometry everywhere, as in GRLP and
         SRLP (the :class:`DiffusionSolver`), with a warning; no check is made
-        against the valley width. With rock (``rock_K``) or ``hydraulic_radius``,
-        the :class:`FiniteVolumeSolver` with ``valley_confined=False``.
+        against the valley width. With rock (``rock_K``), ``hydraulic_radius`` or
+        ``backwater``, the :class:`FiniteVolumeSolver` with
+        ``valley_confined=False``.
     hydraulic_radius : bool, optional (on ``GravelBed`` and ``SandBed``)
         Use the hydraulic radius of a rectangular channel in place of the flow depth
         in the flow resistance and the bed stress (see ``fluvtree.closures.base``).
@@ -106,8 +109,16 @@ class DiffusionProcess(Process):
         ``False`` (default): normal flow, the friction slope equal to the bed slope.
         ``True``: gradually varied flow by the standard step method
         (:class:`~fluvtree.hydraulics.GraduallyVariedFlow`), with the bed and the
-        water surface solved together in each step. Needs ``valley_confined=True``.
-        Writes the fields ``h`` (flow depth) and ``water_surface``.
+        water surface solved together in each step. With ``valley_confined=False``
+        (GRLP and SRLP) every section takes the width that the self-formed law
+        gives at its own friction slope, with no valley to limit it, and the
+        friction slope that holds its banks at threshold (``h S_f`` fixed); at
+        normal depth this is the unconfined normal-flow channel. In a backwater
+        that width narrows as the water deepens (``b ~ h**(-7/6)``; see
+        :mod:`fluvtree.hydraulics`, "Known error"). Unconfined, no ``floodplain``,
+        ``hydraulic_radius``, ``niter`` or ``gravel_attrition``, and a gravel-bed
+        river needs ``D``. Writes the fields ``h`` (flow depth) and
+        ``water_surface``.
     floodplain : bool, optional
         With ``backwater``: the flow runs in a channel of given width and bank
         height with a flat floodplain beside it
@@ -126,7 +137,8 @@ class DiffusionProcess(Process):
         Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
         sediment imbalance of a cell, as the bed-elevation change it would cause.
         Unconfined (default ``1e-4``): Picard iterates until
-        ``max|z_k - z_{k-1}| < tol``; ignored when ``niter`` is given.
+        ``max|z_k - z_{k-1}| < tol``; ignored when ``niter`` is given. Unconfined
+        with rock, ``hydraulic_radius`` or ``backwater``: as confined.
     niter : int, optional
         Unconfined only: a fixed number of Picard iterations per step instead of
         iterating to ``tol`` (matches GRLP's ``set_niter``; useful for bit-for-bit
@@ -172,7 +184,8 @@ class DiffusionProcess(Process):
         at the step's end, gives the same steps. The attribute may be reset
         between steps.
     step_control : bool, optional
-        On the :class:`FiniteVolumeSolver`: whether each step may be covered in
+        On the :class:`FiniteVolumeSolver` (confined, or with rock,
+        ``hydraulic_radius`` or ``backwater``): whether each step may be covered in
         shorter steps where Newton does not converge (default ``True``; see
         :meth:`FiniteVolumeSolver.evolve`). ``False`` takes exactly one step per
         ``dt`` (with a warning where it does not converge).
