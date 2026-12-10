@@ -126,3 +126,48 @@ Not covered by this alias, and left refused:
   initial bed slope (`hydraulics.py:563-575`), so its width does not follow discharge and slope node by node as
   `"capped"` does; and `"valley"` (channel wall to wall) leaves no floodplain. See PROPOSAL F below.
 - `width_mode` with rock (`rock_K`): refused before backwater is looked at (`alluvial.py:203-207`); unchanged here.
+
+## Step 2: what was built
+
+Both values are aliases (commit f5dacbc, `src/fluvtree/processes/alluvial.py`, `DiffusionProcess.__init__`). With
+`backwater=True`:
+
+- `width_mode="capped"` builds exactly what `backwater=True` builds without it (`self._width_mode = None`, so
+  `_on_bind` takes the confined `FiniteVolumeSolver` with `GraduallyVariedFlow`).
+- `width_mode="valley"` does the same with a shallow copy of the closure whose `self_formed` is `False`, so that
+  `select_channel_width` returns the valley width (rule 3 of `fluvtree.width`). I chose this spelling over writing
+  `b_engineered = B` on the network: it leaves no field on the network that the user did not set, follows `B` if it
+  is changed between steps, and does not touch the closure object the user passed in. The two are bit-identical
+  (Step 1, item 2). A `b_engineered` the user does set still takes precedence, as in the backwater solver.
+- `niter` and `gravel_attrition` are refused with a message naming the solver (Newton on bed and depth); `tol`
+  takes the confined default, 1e-6 m.
+- `floodplain=True` with `width_mode` stays refused; the message now says why (the compound channel has one width
+  per node, set when the process is bound; a channel that fills its valley leaves no floodplain) and what to use.
+- No threshold, tolerance or default was added.
+
+Results on the paths that do not use the alias are unchanged: the width_mode files and `tests/test_backwater.py`
+gave "120 passed, 0 failed" before and after (`python tests/run_tests.py -j 4 <the 11 files that grep width_mode>
+tests/test_backwater.py`), and `compare_at_normal_depth.py` (DS, FV and BW paths) prints byte-identical output
+before and after the change (`diff` of the two outputs: no difference).
+
+## Tests (tests/test_backwater.py, end of file)
+
+1. `test_width_mode_capped_with_backwater_is_the_backwater_default`. Touches: the process's choice of solver and
+   width rule. Reads: the bed `z`, depth `h` and width `b` that the solve writes to the network, after 3 steps of
+   5 yr under a backwater (water level 3 normal depths, B 1500 m: wall-bound upstream, self-formed in the deep
+   water). Same object: yes; an identity (`array_equal`) between the two spellings.
+2. `test_width_mode_valley_with_backwater_fills_the_valley`. Touches: the closure view with no self-formed width.
+   Reads: `z`, `h`, `b` against the same run with `b_engineered = B`, by `array_equal`; and that the closure passed
+   in is left self-formed. Same object: yes.
+3. `test_width_mode_with_backwater_refuses_what_its_solver_lacks`. Touches: the refusals. Reads: the exceptions.
+
+Bites (each break a one-line edit of `alluvial.py` from a copy, the three tests run, the file copied back; `git
+diff --stat` showed one line changed during each break and `alluvial.py` absent from `git status` after):
+
+| break | result |
+|---|---|
+| `self._width_mode = None` removed (capped not routed) | 2 failed, 1 passed (tests 1 and 3) |
+| `self.closure.self_formed = False` removed | 1 failed, 2 passed (test 2) |
+| the closure not copied (`self.closure = closure`) | 1 failed, 2 passed (test 2, the caller's closure) |
+| the floodplain refusal off | 1 failed, 2 passed (test 3) |
+| the niter refusal off | 1 failed, 2 passed (test 3) |
