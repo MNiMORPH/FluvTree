@@ -230,8 +230,7 @@ class GraduallyVariedFlow(object):
 
     def _self_formed_excess(self, h, Q, B):
         """Self-formed width at depth ``h`` minus the valley width, per node."""
-        c = self.solver.closure
-        return c.channel_width(Q, c.friction_slope_self_formed(h)) - B
+        return self.solver.closure.self_formed_at_depth(Q, h)[1] - B
 
     def _half_range(self, e):
         """Half the variation of the excess ``e`` across each node's cell: half the
@@ -258,8 +257,7 @@ class GraduallyVariedFlow(object):
         sharp choice."""
         s, c = self.solver, self.solver.closure
         if c.self_formed:
-            S_self = c.friction_slope_self_formed(h)
-            b_self = c.channel_width(Q, S_self)
+            S_self, b_self = c.self_formed_at_depth(Q, h)
             b, _ = select_channel_width(B, b_self, imposed, s.valley_confined)
             if half_range is not None and s.valley_confined:
                 b_cell = b_self - mean_excess(b_self - B, half_range)
