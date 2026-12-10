@@ -36,14 +36,16 @@ pip install -e .
 ## Process modules
 
 FluvTree currently incorporates a set of process modules:
-* Equilibrium-width alluvial rivers including those that are:
-  * [Sand-bed](https://github.com/MNiMORPH/SRLP)
-  * [Gravel-bed](https://github.com/MNiMORPH/GRLP)
-* Detachment-limited rivers implementing a stream-power rule
-* A static unerodible river bed
-* Lake basins
-* Gradually varied (i.e., backwater) hydraulics
-* Alluvial river channels with dynamically adjusting hydraulic geometry (in development)
+
+| | **Process module** | **Notes** |
+|:-:|---|---|
+| <img src="media/icons/sand.png" width="64" alt=""> | Sand-bed alluvial rivers | Equilibrium width ([SRLP](https://github.com/MNiMORPH/SRLP)) |
+| <img src="media/icons/gravel.png" width="64" alt=""> | Gravel-bed alluvial rivers | Equilibrium width ([GRLP](https://github.com/MNiMORPH/GRLP)) |
+| <img src="media/icons/stream_power.png" width="64" alt=""> | Detachment-limited rivers | Implementing a stream-power rule |
+| <img src="media/icons/no_erosion.png" width="64" alt=""> | Static river bed | Unerodible |
+| <img src="media/icons/lake.png" width="64" alt=""> | Lake basins | |
+| <img src="media/icons/backwater.png" width="64" alt=""> | Gradually varied hydraulics | I.e., backwater |
+| | Alluvial river channels with dynamically adjusting hydraulic geometry | In development |
 
 ## Integration
 
