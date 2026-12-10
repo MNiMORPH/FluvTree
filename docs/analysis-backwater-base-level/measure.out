@@ -19,3 +19,6 @@ reach of the tests: 40 nodes, dx 2000 m, S0 0.00015, Q 300 m3/s, valley 50 m (wa
   level 8.1      base level falls: z_bl 0.600, water_surface_bl 8.0, warnings 0
   level 'normal' base level held : z_bl 0.700, water_surface_bl 'normal', warnings 0
   level 'normal' base level falls: z_bl 0.600, water_surface_bl 'normal', warnings 0
+
+[z_bl and water_surface_bl set between calls against evolve(base_level=f)] level 3.1 m over z_bl 0.7 m, 4 calls of one step of 50 yr, tol 1e-10
+  max |z between calls - z in call| = 1.066e-14 m; water_surface_bl 3 against 3

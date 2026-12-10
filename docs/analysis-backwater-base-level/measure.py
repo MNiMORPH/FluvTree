@@ -77,3 +77,18 @@ for level in (8.1, "normal"):
               "warnings %d" % (level, "falls" if bl else "held",
                                T._at_base_level(rn, "z_bl"),
                                T._at_base_level(rn, "water_surface_bl"), len(w)))
+
+print("\n[z_bl and water_surface_bl set between calls against evolve(base_level=f)] "
+      "level 3.1 m over z_bl 0.7 m, 4 calls of one step of 50 yr, tol 1e-10")
+kw = dict(step_control=False, tol=1e-10)
+ref, _ = T._run(3.1, T._fall, z_bl=0.7, **kw)
+rn, s = T._run(3.1, None, z_bl=0.7, nt=0)
+t = 0.0
+for _ in range(4):
+    t += 50 * YR
+    rn.set_z_bl(T._fall(t))
+    rn.set_water_surface_bl(3.1 + (T._fall(t) - 0.7))
+    s.evolve(1, 50 * YR, **kw)
+print("  max |z between calls - z in call| = %.3e m; water_surface_bl %.17g against "
+      "%.17g" % (np.max(np.abs(z(rn) - z(ref))), T._at_base_level(rn, "water_surface_bl"),
+                 T._at_base_level(ref, "water_surface_bl")))
