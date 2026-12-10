@@ -125,6 +125,11 @@ class BackwaterWarning(UserWarning):
     """Issued by :class:`GraduallyVariedFlow` about its boundary or its validity."""
 
 
+class ShortReachNormalOutletWarning(BackwaterWarning):
+    """Issued once, at the first step, where a self-formed channel that ends at
+    a normal-depth outlet is shorter than one backwater length."""
+
+
 class GraduallyVariedFlow(object):
     """
     Steady gradually varied flow over the current bed, by the standard step method.
