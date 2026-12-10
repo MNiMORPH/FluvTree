@@ -1,0 +1,162 @@
+# Backwater with an unconfined self-formed channel
+
+**Status: IN PROGRESS**
+
+Branch `feature/backwater-unconfined` (from `main` b1d4be3), worktree
+`~/models/FluvTree-backwater-unconfined`.
+
+Goal: let `backwater=True` run with `valley_confined=False` (GRLP gravel, SRLP
+sand), which `processes/alluvial.py` refuses today.
+
+## Sources read
+
+- `src/fluvtree/processes/alluvial.py`: the refusal (`raise ValueError("backwater
+  needs valley_confined=True")`) and the solver routing in `_on_bind`: rock ->
+  `FiniteVolumeSolver` (passes `valley_confined` and `hydraulics`); unconfined
+  hydraulic radius -> FV, no hydraulics; unconfined with a Lake -> FV, no
+  hydraulics; `width_mode` -> `DiffusionSolver`; confined -> FV with hydraulics;
+  otherwise (unconfined, normal flow) -> `DiffusionSolver`, which has no
+  hydraulics at all.
+- `src/fluvtree/solvers/finite_volume.py`: module docstring; `_width_and_flux`
+  (unconfined: the closure's own power law `sediment_discharge`); `_slopes`,
+  `_capacity_flux`, `_coupled_system`, `_newton_coupled`,
+  `_coupled_rock_system`, `_step_for_transition` (returns at once when not
+  `valley_confined`), `_write_width_fields`.
+- `src/fluvtree/hydraulics.py`: `GraduallyVariedFlow._section` already takes
+  `valley_confined` from the solver: a self-formed section at depth `h` has
+  `S_f = friction_slope_self_formed(h) = (h S)/h`, the bank-threshold product
+  held, and width `channel_width(Q, S_f)`, passed to `select_channel_width(B,
+  b_self, imposed, s.valley_confined)`; with `valley_confined=False` the width is
+  `b_self` unlimited. The cell-scale spread of the wall-bound transition
+  (`half_range`) is applied only when confined. `step_equations` takes the
+  capacity as `sediment_discharge_fixed_width(Q, S_f, b)` and `dQs_dh` by
+  forward difference. The module docstring already names the "known error of
+  the self-formed width in a backwater" (narrower and deeper the lower the
+  friction slope).
+- `src/fluvtree/closures/base.py`, `gravel.py`, `sand.py`: `channel_width` (wide:
+  `b ~ Q S**(7/6)`), `channel_depth` (`h = C/S`), `friction_slope_self_formed`
+  (`C/h`); the hydraulic-radius form changes `channel_depth` into a hydraulic
+  radius, so `friction_slope_self_formed(h) = C/h` is then not the inverse of the
+  depth.
+- `src/fluvtree/width.py`: `select_channel_width` with `valley_confined=False`
+  returns the proposal unlimited (an imposed width still wins).
+- `docs/DESIGN-general-width.md` Sect. 3, 4, 9: `valley_confined=False` is GRLP
+  and SRLP; `B` is never infinity, because it is also the storage width.
+- `git log -S"backwater needs valley_confined"`: the refusal came in with
+  backwater itself (f166839, 2026-11-26). Its commit message gives no physical
+  reason; the refusal follows the routing (unconfined normal flow went to the
+  `DiffusionSolver`, which cannot carry depths).
+- `tests/test_backwater.py`: helpers `_reach`, `_profile`; the existing
+  "self-formed sand" case (valley of 1e6 m) already runs the self-formed section
+  under backwater, confined by a valley too wide to reach.
+
+## Baseline (before any change)
+
+`PYTHONPATH=src python -m pytest -q tests/test_backwater.py
+tests/test_rock_backwater.py tests/test_lake.py tests/test_alluvial_process.py
+--tier all`: `47 passed, 4 warnings in 4.93s`.
+
+`bit_identity.py` (this folder) hashes the bed, depth and rock after five
+10-yr steps on six existing paths (confined sand backwater, sand self-formed in a
+wide valley with backwater, confined gravel backwater with a normal outlet,
+sand rock backwater, sand unconfined normal flow on the DiffusionSolver, gravel
+unconfined rock normal flow on the FV). Output before: `bit_identity_before.txt`.
+
+## 1. Why the combination is refused
+
+A backwater section needs a channel width: the step equation needs the flow area
+`b h` for the velocity head, and the friction slope comes either from the bank
+threshold (self-formed: `S_f = C/h`, `b = channel_width(Q, S_f)`) or from the flow
+resistance at a given width (wall-bound or engineered). The unconfined
+self-formed channel provides exactly the first: a width law in `(Q, S)` with no
+valley limit. So nothing physical is missing; `GraduallyVariedFlow._section`
+already evaluates the unconfined case (it reads `solver.valley_confined`).
+
+The refusal is a routing matter. `DiffusionProcess` sends unconfined normal flow
+to the `DiffusionSolver` (the GRLP/SRLP Picard solver of the expanded power law),
+which has no depth unknowns; backwater lives only in the `FiniteVolumeSolver`'s
+coupled bed + depth system. When backwater was added (f166839) the unconfined
+case was refused rather than routed to the FV.
+
+## 2. Physics (PROPOSAL for AW, not settled)
+
+The reading: at every node the channel takes its self-formed width at the local
+friction slope, `b = channel_width(Q, S_f)`, with no limit from a valley; the
+section's friction slope is the one that holds the banks at threshold,
+`h S_f = C` (gravel `C = R (1 + eps) tau*_c D`, sand `C = (1 + eps) tau_bank /
+(rho g)`); the step-backwater equation uses that `b`; the sediment flux of the
+section is the self-formed law at `S_f`. This is what `GraduallyVariedFlow`
+computes today for a self-formed section that does not reach its valley walls;
+unconfined removes only the cap `min(b_self, B)`.
+
+**Reduction to normal flow.** At normal depth `S_f` equals the bed slope, so the
+width, depth and flux are those of the unconfined normal-flow channel at that
+slope. The flux at the section is `sediment_discharge_fixed_width(Q, S_f,
+b_self)`, which equals the self-formed power law `sediment_discharge(Q, S_f)` to
+round-off: largest relative difference `3.997e-15` (gravel) and `2.442e-15`
+(sand) over `S` from 1e-6 to 1e-1 (`section_limits.py`). I keep the existing
+evaluation rather than branch to `sediment_discharge`, so the confined path is
+untouched.
+
+**The lake limit.** In the self-formed section `S_f` is not an independent
+variable: `S_f = C/h`, so it goes to zero only as the depth goes to infinity.
+At any finite depth the width is finite and positive. `section_limits.py`
+(gravel, D = 30 mm, Q = 100 m3/s, S = 0.005; sand, D = 0.5 mm, Q = 12000 m3/s,
+S = 1.5e-4), pasted:
+
+```
+gravel D=30 mm, Q = 100 m3/s, S = 0.005: h S_f = 0.0029403 m, normal depth 0.5881 m
+  h/h_n      S_f        b [m]     b*h [m2]   u [m/s]   Froude   Q_s [m3/s]
+        1  5.000e-03      103.7      60.97      1.64   0.6830  8.4745e-03
+        2  2.500e-03      46.19      54.32     1.841   0.5421  3.7750e-03
+        5  1.000e-03      15.86      46.63     2.145   0.3994  1.2961e-03
+       10  5.000e-04      7.064      41.54     2.407   0.3170  5.7736e-04
+      100  5.000e-05     0.4813       28.3     3.533   0.1471  3.9335e-05
+    10000  5.000e-07   0.002234      13.14     7.612   0.0317  1.8258e-07
+sand D=0.5 mm, Q = 12000 m3/s, S = 0.00015: h S_f = 0.000734319 m, normal depth 4.895 m
+  h/h_n      S_f        b [m]     b*h [m2]   u [m/s]   Froude   Q_s [m3/s]
+        1  1.500e-04       2430  1.189e+04     1.009   0.1456  5.7725e-01
+        2  7.500e-05       1082   1.06e+04     1.132   0.1156  3.2397e-01
+        5  3.000e-05      371.6       9096     1.319   0.0852  1.5097e-01
+       10  1.500e-05      165.5       8104     1.481   0.0676  8.4729e-02
+      100  1.500e-06      11.28       5521     2.174   0.0314  1.2436e-02
+    10000  1.500e-08    0.05235       2563     4.683   0.0068  2.6794e-04
+```
+
+So the law neither diverges nor vanishes at a finite depth: `b ~ h**(-7/6)`, the
+flow area `b h ~ h**(-1/6)`, the velocity `u ~ h**(1/6)` (rises slowly), the
+Froude number `~ h**(-1/3)` (falls), the flux `~ h**(-p)` (falls to zero
+smoothly). The specific energy `h + u**2/2g` rises monotonically with `h`, so the
+subcritical branch of the step equation has a unique root. The problem is
+well-posed; there is no singularity to regularize, and I add no threshold, cap
+or band.
+
+What is wrong is the physics, not the mathematics: a 10-m-deep gravel lake
+section carries its 100 m3/s in a channel 7.1 m wide moving 2.4 m/s, faster than
+the 1.6 m/s of the river at normal depth. That is the "known error of the
+self-formed width in a backwater" that `hydraulics.py` already documents for the
+confined case below its walls; unconfined, no valley wall stops it.
+
+**PROPOSAL A (implemented, as the natural reading):** the self-formed width at
+`S_f`, unlimited, as above. Results in a deep backwater carry the narrowing.
+
+**PROPOSAL B (not implemented; AW to decide):** in a ponded reach, hold the width
+at some floor that is not set by the local friction slope, for example the
+self-formed width at the bed slope of the reach upstream of the backwater, or the
+width of the section at the start of the step. Either is a threshold or a rule I
+would be inventing; named here, not built.
+
+**PROPOSAL C (the cure already planned elsewhere):** a channel width that is a
+state (the evolving-channel solver, docs/PLAN-dynamic-width-build.md), so that a
+ponded channel keeps the width it had.
+
+**An observation on the critical-depth control (left as it is).** Because the
+self-formed section's `u` rises with `h`, its specific energy has no minimum in
+`h`: `dE/dh > 1` everywhere, and with `dS_f/dh = -C/h**2 < 0` the step row
+`G = z + E - S_f L/2 - (...)` rises with `h` too, so the energy equation has one
+root at any depth. The critical-depth control (`_critical_control`, the rule
+`h - u**2/g = 0`, Froude one) is the rectangular fixed-width rule; in a
+self-formed section Froude one (`~ h**(-1/3)`, so at small depth) is not where
+`E` has its minimum. This holds today for the confined self-formed sections
+below their walls as well; unconfined changes nothing about it. In the cases
+below the Froude number stays well under one (gravel 0.68 at normal depth).
