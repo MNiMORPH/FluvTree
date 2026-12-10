@@ -162,9 +162,13 @@ class GraduallyVariedFlow(object):
     #: its energy equation to critical depth (:meth:`_critical_control`); None
     #: turns the control off (the profile is then subcritical-only, as before)
     critical_band = 0.01
+    #: a self-formed channel above a normal-depth outlet shorter than this many
+    #: backwater lengths gets a :class:`ShortReachNormalOutletWarning`
+    normal_outlet_backwater_lengths = 1.0
 
     def __init__(self, water_level=None, g=9.805):
         self._water_level_given = water_level     # written to the network at binding
+        self._outlet_length_checked = False
         self.solver = None
         self.g = float(g)
         self.h = None                 # flow depth at every node (nan where dry)
@@ -341,6 +345,67 @@ class GraduallyVariedFlow(object):
                              "bed there (z_bl = %g m)" % (self.water_level, s.z_bl))
         _, S_f, E, _ = self._section(np.array([h_b]), Q_out, B_out, imposed_out)
         return "level", s.z_bl + E[0], S_f[0]
+
+    def _channel_length(self):
+        """The longest channel length [m] from a node with water to base level."""
+        dist = np.full(len(self._L), np.nan)
+        for i in self._nodes:
+            path = []
+            while i >= 0 and np.isnan(dist[i]):
+                path.append(i)
+                i = self._down[i]
+            below = 0.0 if i < 0 else dist[i]
+            for j in reversed(path):
+                below = dist[j] = below + self._L[j]
+        return float(dist[self._wet].max())
+
+    def normal_outlet_lengths(self, z, B):
+        """Where a self-formed channel ends at a normal-depth outlet: its length
+        and its backwater length ``h_n / S`` [m], from the normal depth and the
+        bed slope to base level of the outlet section over the bed ``z``. ``None``
+        where the outlet is at a given water level, or its section is not
+        self-formed there (an engineered width, the valley walls, a closure
+        with no self-forming theory)."""
+        s, c, out = self.solver, self.solver.closure, self._out
+        if not (isinstance(self.water_level, str) and c.self_formed):
+            return None
+        if self._imposed is not None and np.isfinite(self._imposed[out]):
+            return None
+        Q = self._Q[out]
+        S = (z[out] - s.z_bl) / self._L[out]
+        if not S > 0:
+            return None
+        b = float(c.channel_width(Q, S))
+        if s.valley_confined and not b < B[out]:
+            return None
+        return self._channel_length(), float(c.flow_depth_fixed_width(Q, S, b)) / S
+
+    def check_normal_outlet(self, z, B):
+        """Once, at the first step: warn where a self-formed channel above a
+        normal-depth outlet is shorter than one backwater length. With a fixed
+        supply at its head, such a reach does not settle: its bed and depth
+        cycle (a property of the equations with that boundary; see
+        ``docs/analysis-backwater-outlet-warning/NOTES.md``)."""
+        if self._outlet_length_checked:
+            return
+        self._outlet_length_checked = True
+        lengths = self.normal_outlet_lengths(z, B)
+        if lengths is None:
+            return
+        length, backwater = lengths
+        if length < self.normal_outlet_backwater_lengths * backwater:
+            warnings.warn(
+                "the self-formed channel above the normal-depth outlet is %.1f km "
+                "long, shorter than its backwater length of %.1f km (normal depth "
+                "over bed slope at the outlet). With a fixed sediment supply at "
+                "its head, the bed and the flow depth of such a reach oscillate "
+                "instead of settling. To fix this, do one of three things: (1) "
+                "give a water-surface elevation at the outlet "
+                "(network.set_water_surface_bl, or water_level); (2) give the "
+                "channel a fixed width (the segment field b_engineered); or (3) "
+                "lengthen the reach beyond one backwater length."
+                % (length / 1e3, backwater / 1e3),
+                ShortReachNormalOutletWarning, stacklevel=3)
 
     def _first_guess(self, z, B):
         """Normal depth at each node for the bed slope below it (floored)."""
@@ -659,6 +724,9 @@ class CompoundChannelFlow(GraduallyVariedFlow):
         cs = self.compound_section(np.array([h_b]), Q_out, B_out,
                                    slice(out, out + 1))
         return "level", z_bl + cs["E"][0], cs["S_f"][0]
+
+    def normal_outlet_lengths(self, z, B):
+        return None                  # the channel is given: its width is fixed
 
     def _first_guess(self, z, B):
         return self.bank_height.copy()                   # bankfull
