@@ -1,6 +1,6 @@
 # Backwater with an unconfined self-formed channel
 
-**Status: IN PROGRESS**
+**Status: COMPLETE**
 
 Branch `feature/backwater-unconfined` (from `main` b1d4be3), worktree
 `~/models/FluvTree-backwater-unconfined`.
@@ -270,3 +270,34 @@ wide as the river upstream: the narrowing of PROPOSAL A, measured.
   the routing; a step cut to one Newton iteration (`max_iter=1`) fails both
   cases of (ii), on the non-convergence warning (the test turns warnings into
   errors) before the budget is read. Restored; `cmp` against a copy identical.
+
+## 5. Consequences for AW to weigh (with PROPOSAL A)
+
+- **Rock under an unconfined lake is cut.** With backwater the rock is cut at
+  the friction slope of its section (`_rock_rate_hydraulic`). A self-formed
+  section's `S_f = C/h` falls only as `1/h`, so rock under a lake 10 normal
+  depths deep is cut at a tenth of the rate upstream, not at nearly zero as
+  under an engineered or wall-bound lake section. `test_rock_backwater.py`
+  already avoids this case by giving its lake an engineered width ("a
+  self-formed channel narrows in a backwater ... and its friction slope then
+  falls only as 1/h"). Unconfined, nothing avoids it.
+- **Sediment passes through a lake.** The capacity of a ponded section is the
+  self-formed law at `C/h`, so it falls as `h**(-p)` and never to zero: in the
+  sand case (ii) 48 % of the supply reached the outlet in the first year under
+  a water level 2.4 normal depths deep at the outlet (`out/supply 0.481`).
+- Both follow from PROPOSAL A and would change under B or C.
+
+## 6. Not done
+
+- No change to the critical-depth control for self-formed sections (Sect. 2,
+  observation).
+- A `Lake` (`network.add_lake`) with backwater stays refused, unconfined as
+  confined (the solver's existing `NotImplementedError`).
+
+## 7. Final checks
+
+- The four existing files plus the new one, both tiers: `53 passed, 4 warnings
+  in 13.64s`; `bit_identity.py` output identical to `bit_identity_before.txt`.
+- Default tier, `PYTHONPATH=src python tests/run_tests.py -j 4` (machine load
+  about 12 from other sessions), last line:
+  `every file (tier default): 1307 passed, 0 failed, 4 skipped or expected to fail, in 249 s (100 files, 105 jobs, 4 workers)`
