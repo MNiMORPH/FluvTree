@@ -5,7 +5,11 @@
 FluvTree evolves river long profiles through networks comprising edges (river segments) and nodes (tributary junctions).
 It can flexibly incorporate a range of rules on how rivers evolve in response to drivers from the broader landscape.
 
+When you use FluvTree, please cite:
+
 **Wickert, A. D., F. McNab, A. Hurst, N. Iscen, and J. Marggraf (2026), FluvTree: Simulating river-network geomorphic evolution using any combination of process rules, Abstract EP41B-08 presented at AGU26, American Geophysical Union, San Francisco, Calif., 10 Dec.**
+
+If you additionally want an up-to-date citation for the latest source-code release, please see that given in [CITATION.cff](CITATION.cff).
 
 ## Installation
 
