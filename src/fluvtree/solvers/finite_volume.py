@@ -598,6 +598,7 @@ class FiniteVolumeSolver(LongProfileSolver):
         hyd, h, eq = self.hydraulics, None, None
         if hyd is not None:                     # the water surface over the start bed
             zb = z[:self._n]
+            hyd.check_normal_outlet(zb, self._valley_width(zb))
             h, eq = hyd.solve(zb, self._valley_width(zb))
 
         def attempt(z, h, sub):

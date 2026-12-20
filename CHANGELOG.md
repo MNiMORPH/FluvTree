@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `ShortReachNormalOutletWarning` (`fluvtree.hydraulics`, `fluvtree.processes`):
+  with backwater, at the first step, where a self-formed channel above a
+  `"normal"` outlet is shorter than one backwater length (normal depth over bed
+  slope at the outlet). Such a reach cycles instead of settling
+  (`docs/analysis-backwater-outlet-warning/NOTES.md`). No result changes.
 - GRLP and SRLP on the hydraulic radius: `GravelBed` and `SandBed` with
   `valley_confined=False, hydraulic_radius=True` (before, refused). The
   self-formed channel everywhere, its banks holding the hydraulic radius in

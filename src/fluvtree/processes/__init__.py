@@ -12,6 +12,7 @@ from fluvtree.processes.base import Process
 from fluvtree.processes.grlp import GRLP
 from fluvtree.processes.alluvial import (
     DiffusionProcess, GravelBed, SandBed, UnconfinedValleyWarning,
+    ShortReachNormalOutletWarning,
 )
 from fluvtree.processes.evolving_channel import EvolvingChannel
 from fluvtree.processes.fixed_bed import FixedBed
@@ -25,7 +26,8 @@ from fluvtree.processes.transport_limited import TransportLimitedRate, default_k
 build_network = RiverNetwork.from_arrays
 
 __all__ = ["Process", "DiffusionProcess", "GravelBed", "SandBed",
-           "UnconfinedValleyWarning", "EvolvingChannel",
+           "UnconfinedValleyWarning", "ShortReachNormalOutletWarning",
+           "EvolvingChannel",
            "StreamPower", "FixedBed", "Rule",
            "GRLP", "build_network",
            "TransportLimitedRate", "default_k_Qs"]
