@@ -88,7 +88,8 @@ class FiniteVolumeSolver(LongProfileSolver):
         The optional segment field ``b_engineered`` imposes a channel width.
     valley_confined : bool, optional
         ``True`` (default): the channel honors its valley width. ``False``: the
-        self-formed width is used unlimited (the GRLP and SRLP behavior).
+        self-formed width is used unlimited (the GRLP and SRLP behavior); with
+        ``hydraulics``, at the friction slope of each section.
     hydraulics : GraduallyVariedFlow, optional
         ``None`` (default): normal flow, the friction slope equal to the bed slope.
         A :class:`~fluvtree.hydraulics.GraduallyVariedFlow`: backwater; the flow

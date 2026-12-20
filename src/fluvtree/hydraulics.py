@@ -54,7 +54,9 @@ and a section deeper than that keeps the floor channel's width (a proposal, as
 provisional as the floor rule; docs/analysis-backwater-hydraulic-radius/NOTES.md).
 Where that width would exceed the valley width (or where a width is engineered),
 the width is given and the friction slope follows from the flow resistance at
-that width and depth.
+that width and depth. With the solver's
+``valley_confined=False`` (GRLP and SRLP) no valley limits the width: every
+section that is not engineered is self-formed, at any depth.
 
 **Known error of the self-formed width in a backwater.** That width comes from the
 closure's equilibrium relation, which describes a channel shaped by normal flow at
@@ -65,7 +67,9 @@ a channel that is narrower and deeper the lower the slope (for a gravel river of
 0.0005). The equilibrium relation belongs to the normal-flow models; a backwater
 needs a channel width that is a state, which is the evolving-channel solver
 (docs/PLAN-dynamic-width-build.md). Wall-bound and engineered widths are not
-affected.
+affected. Unconfined (``valley_confined=False``) no wall stops the narrowing:
+the width falls as ``h**(-7/6)`` and the velocity rises as ``h**(1/6)``, finite
+at every finite depth (docs/analysis-backwater-unconfined/NOTES.md).
 
 **Junctions.** A tributary's last section steps down to the first section of the
 trunk like any other pair, so the branches at a junction share the water surface of

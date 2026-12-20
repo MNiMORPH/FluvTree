@@ -13,7 +13,9 @@ presets.
 would exceed the valley width ``B``, where the flow becomes wall-bound.
 ``valley_confined=False`` returns to GRLP and SRLP -- the :class:`DiffusionSolver`,
 with the self-formed hydraulic geometry everywhere, even where it exceeds the valley
-width -- and says so in a warning. See docs/DESIGN-general-width.md.
+width -- and says so in a warning. With ``backwater`` the unconfined river runs
+on the :class:`FiniteVolumeSolver`, each section taking the self-formed width at
+its own friction slope. See docs/DESIGN-general-width.md.
 
 **Rock under the alluvium.** Given ``rock_K``, the river runs on rock (the
 network's segment field ``z_floor``) that it can cut: the alluvium and the rock
@@ -92,8 +94,9 @@ class DiffusionProcess(Process):
         width it would form, so a gravel-bed river needs its grain size ``D``.
         ``False``: the self-formed hydraulic geometry everywhere, as in GRLP and
         SRLP (the :class:`DiffusionSolver`), with a warning; no check is made
-        against the valley width. With rock (``rock_K``) or ``hydraulic_radius``,
-        the :class:`FiniteVolumeSolver` with ``valley_confined=False``.
+        against the valley width. With rock (``rock_K``), ``hydraulic_radius`` or
+        ``backwater``, the :class:`FiniteVolumeSolver` with
+        ``valley_confined=False``.
     hydraulic_radius : bool, optional (on ``GravelBed`` and ``SandBed``)
         Use the hydraulic radius of a rectangular channel in place of the flow depth
         in the flow resistance and the bed stress (see ``fluvtree.closures.base``).
@@ -112,8 +115,16 @@ class DiffusionProcess(Process):
         ``False`` (default): normal flow, the friction slope equal to the bed slope.
         ``True``: gradually varied flow by the standard step method
         (:class:`~fluvtree.hydraulics.GraduallyVariedFlow`), with the bed and the
-        water surface solved together in each step. Needs ``valley_confined=True``.
-        Writes the fields ``h`` (flow depth) and ``water_surface``.
+        water surface solved together in each step. With ``valley_confined=False``
+        (GRLP and SRLP) every section takes the width that the self-formed law
+        gives at its own friction slope, with no valley to limit it, and the
+        friction slope that holds its banks at threshold (``h S_f`` fixed); at
+        normal depth this is the unconfined normal-flow channel. In a backwater
+        that width narrows as the water deepens (``b ~ h**(-7/6)``; see
+        :mod:`fluvtree.hydraulics`, "Known error"). Unconfined, no ``floodplain``,
+        ``hydraulic_radius``, ``niter`` or ``gravel_attrition``, and a gravel-bed
+        river needs ``D``. Writes the fields ``h`` (flow depth) and
+        ``water_surface``.
     floodplain : bool, optional
         With ``backwater``: the flow runs in a channel of given width and bank
         height with a flat floodplain beside it
@@ -141,7 +152,8 @@ class DiffusionProcess(Process):
         Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
         sediment imbalance of a cell, as the bed-elevation change it would cause.
         Unconfined (default ``1e-4``): Picard iterates until
-        ``max|z_k - z_{k-1}| < tol``; ignored when ``niter`` is given.
+        ``max|z_k - z_{k-1}| < tol``; ignored when ``niter`` is given. Unconfined
+        with rock, ``hydraulic_radius`` or ``backwater``: as confined.
     niter : int, optional
         Unconfined only: a fixed number of Picard iterations per step instead of
         iterating to ``tol`` (matches GRLP's ``set_niter``; useful for bit-for-bit
@@ -200,7 +212,8 @@ class DiffusionProcess(Process):
         base level; a ``water_level`` in time follows its own history instead.
         The attribute may be reset between steps.
     step_control : bool, optional
-        On the :class:`FiniteVolumeSolver`: whether each step may be covered in
+        On the :class:`FiniteVolumeSolver` (confined, or with rock,
+        ``hydraulic_radius`` or ``backwater``): whether each step may be covered in
         shorter steps where Newton does not converge (default ``True``; see
         :meth:`FiniteVolumeSolver.evolve`). ``False`` takes exactly one step per
         ``dt`` (with a warning where it does not converge).
@@ -285,7 +298,32 @@ class DiffusionProcess(Process):
                 "FiniteVolumeSolver: no niter or gravel_attrition")
         if self.backwater:
             if not self.valley_confined:
-                raise ValueError("backwater needs valley_confined=True")
+                # the self-formed channel everywhere, at the friction slope of
+                # each section: the FiniteVolumeSolver with hydraulics, unconfined
+                if floodplain:
+                    raise ValueError(
+                        "floodplain=True puts a floodplain of width B - b beside "
+                        "the channel and needs valley_confined=True; unconfined, "
+                        "the channel has no valley to share")
+                if self._unconfined_rh:
+                    raise NotImplementedError(
+                        "backwater with valley_confined=False takes the flow depth "
+                        "of the self-formed channel (its banks at threshold, h S_f "
+                        "fixed); with the hydraulic radius that relation is not "
+                        "written. Use hydraulic_radius=False")
+                if niter is not None or gravel_attrition is not None:
+                    raise NotImplementedError(
+                        "backwater with valley_confined=False is solved by the "
+                        "FiniteVolumeSolver: no niter or gravel_attrition")
+                if closure.self_formed:
+                    try:
+                        closure.channel_width(1.0, 1.0e-3)
+                    except ValueError as err:
+                        raise ValueError(
+                            "backwater needs the width and depth of the self-formed "
+                            "channel, and the closure cannot give them (%s). Supply "
+                            "what it needs (for a gravel-bed river, the grain size "
+                            "D)." % err) from None
             self._hydraulics = (
                 CompoundChannelFlow(water_level,
                                     floodplain_manning_n=floodplain_manning_n,
@@ -321,16 +359,17 @@ class DiffusionProcess(Process):
             self._tol = 1.0e-6 if tol is None else tol
         else:
             warnings.warn(UNCONFINED_MESSAGE, UnconfinedValleyWarning, stacklevel=3)
-            if self._rock is not None or self._unconfined_rh:   # Newton, as confined
-                self._tol = 1.0e-6 if tol is None else tol
+            if self._rock is not None or self._unconfined_rh or self.backwater:
+                self._tol = 1.0e-6 if tol is None else tol      # Newton, as confined
             else:
                 self._tol = None if niter is not None else (1.0e-4 if tol is None
                                                             else tol)
         if not self.step_control and self._rock is None and not self._unconfined_rh \
+                and not self.backwater \
                 and (self._width_mode is not None or not self.valley_confined):
             raise ValueError("step_control applies to the FiniteVolumeSolver "
-                             "(valley_confined=True with no width_mode or with "
-                             "backwater, or rock)")
+                             "(valley_confined=True with no width_mode, or "
+                             "rock or backwater)")
         self._niter = 3 if niter is None else int(niter)
         self._niter_given, self._tol_given = niter, tol
         self._gravel_attrition = gravel_attrition
@@ -351,6 +390,12 @@ class DiffusionProcess(Process):
         elif self._unconfined_rh:
             self.solver = FiniteVolumeSolver(self.network, self.closure,
                                              valley_confined=False)
+        elif self._hydraulics is not None and not self.valley_confined:
+            # backwater on GRLP's or SRLP's own channel (a Lake is then refused
+            # by the solver, as with backwater confined)
+            self.solver = FiniteVolumeSolver(self.network, self.closure,
+                                             valley_confined=False,
+                                             hydraulics=self._hydraulics)
         elif self.network.lakes and self._width_mode is None \
                 and not self.valley_confined:
             # a lake under GRLP's own channel: its rule is written for the
