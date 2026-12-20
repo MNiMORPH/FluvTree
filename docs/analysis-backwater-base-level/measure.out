@@ -1,0 +1,24 @@
+reach of the tests: 40 nodes, dx 2000 m, S0 0.00015, Q 300 m3/s, valley 50 m (wall-bound; self-formed width 60.7 m), normal depth 5.502 m, Q_s_0 0.0165373 m3/s
+
+[fall at normal depth everywhere] base level falls 0.1 m in 1000 yr, 20 steps of 50 yr, normal outlet
+  fall over  1000 yr: max |z backwater - z normal flow| = 4.3168e-04 m; largest bed change under normal flow = 0.0999 m
+  fall over 10000 yr: max |z backwater - z normal flow| = 4.3181e-05 m; largest bed change under normal flow = 0.1000 m
+
+[the water surface at base level moves with the bed] level 3.1 m over z_bl 0.7 m, base level falls 0.1 m in 200 yr, 4 steps of 50 yr
+  rock False: z_bl 0.59999999999999998, water_surface_bl 3; max |h written - h of a fresh solve| = 0.00e+00 m
+  rock True : z_bl 0.59999999999999998, water_surface_bl 3; max |h written - h of a fresh solve| = 0.00e+00 m
+
+[z_bl set between calls against evolve(base_level=f)] normal outlet, 4 calls of one step of 50 yr
+  tol 1e-06, rock False: max |z between calls - z in call| = 2.689e-09 m; max |z in call - z with base level held| = 9.954e-02 m
+  tol 1e-06, rock True : max |z between calls - z in call| = 1.287e-11 m; max |z in call - z with base level held| = 6.971e-02 m
+  tol 1e-10, rock False: max |z between calls - z in call| = 1.421e-14 m; max |z in call - z with base level held| = 9.954e-02 m
+  tol 1e-10, rock True : max |z between calls - z in call| = 5.329e-15 m; max |z in call - z with base level held| = 6.971e-02 m
+
+[compound channel, smoke run] SandBed(backwater=True, floodplain=True), 4 steps of 50 yr; no test of its own
+  level 8.1      base level held : z_bl 0.700, water_surface_bl 8.1, warnings 0
+  level 8.1      base level falls: z_bl 0.600, water_surface_bl 8.0, warnings 0
+  level 'normal' base level held : z_bl 0.700, water_surface_bl 'normal', warnings 0
+  level 'normal' base level falls: z_bl 0.600, water_surface_bl 'normal', warnings 0
+
+[z_bl and water_surface_bl set between calls against evolve(base_level=f)] level 3.1 m over z_bl 0.7 m, 4 calls of one step of 50 yr, tol 1e-10
+  max |z between calls - z in call| = 1.066e-14 m; water_surface_bl 3 against 3

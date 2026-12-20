@@ -73,6 +73,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   with falling base level the error against a fine reference falls by 4.0 per
   halving of the step, against 2.0 with a `z_bl` set between steps when that
   restarted BDF2 (it no longer does; below).
+- Base level in time with backwater: `evolve(base_level=f)` with `hydraulics`,
+  and the processes' `base_level` with `backwater=True`, without and with rock
+  under the alluvium (before, refused: `NotImplementedError`). The water
+  surface at base level goes with the bed there. Given as an elevation, it
+  moves by what `z_bl` moves in each step, so that the depth of water at base
+  level is held, and `water_surface_bl` is written to the network with `z_bl`;
+  given as `"normal"`, the outlet is at normal depth for the bed slope to the
+  moved base level. On a wall-bound reach with a normal outlet (normal depth
+  everywhere), the bed after a fall of 0.1 m in 1000 yr is within 4.3e-4 m of
+  the same run under normal flow, and within 4.3e-5 m where the fall takes
+  10,000 yr. Runs with `base_level=None` are unchanged to the bit
+  (`docs/analysis-backwater-base-level/NOTES.md`).
+- `evolve(water_level=f)` with `hydraulics`, and a callable `water_level` on
+  the processes: the water-surface elevation at base level as a function of
+  time, a lake or a sea that rises and falls over the bed at base level,
+  which is held or follows its own `base_level`. Taken at the end of each
+  step and written to `water_surface_bl`.
 
 ### Changed
 - Forcing set on the network between calls keeps the BDF2 history, so a

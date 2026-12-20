@@ -95,7 +95,10 @@ class FiniteVolumeSolver(LongProfileSolver):
         depth of every node is an unknown beside the bed, solved in the same
         Newton iteration ("Bed and water surface together" below), and the
         closure is given the friction slope. The segment fields ``h`` (flow depth)
-        and ``water_surface`` are then written to the network as well.
+        and ``water_surface`` are then written to the network as well. Its
+        downstream boundary, the water surface at base level, may move in time:
+        with the bed there (``base_level``) or on its own history
+        (``water_level``); see :meth:`evolve`.
     floor_scale : float, optional
         With rock (segment field ``z_floor``): the thickness of alluvium ``H`` [m]
         in the cover ``g(h) = 1 - exp(-h/H)`` and the exposure ``exp(-h/H)``.
@@ -494,7 +497,7 @@ class FiniteVolumeSolver(LongProfileSolver):
 
     def evolve(self, nt, dt, tol=1e-6, max_iter=50, source_rate=None,
                dynamic_source=None, step_control=True, uplift=None,
-               base_level=None):
+               base_level=None, water_level=None):
         """
         Advance ``nt`` steps of ``dt`` [s], writing ``z``, ``b`` and ``wall_bound``
         back to the network.
@@ -535,11 +538,25 @@ class FiniteVolumeSolver(LongProfileSolver):
         step leaves with ``h < 0`` has its alluvium row stepped as backward Euler
         in that step, which does.
 
-        ``base_level`` (optional, normal flow): the bed elevation at base level as
-        a function of the network's time ``t`` [s], a boundary condition. Each step
-        takes it at the step's end, and it is written to the network's ``z_bl``.
-        Without it, base level is the network's ``z_bl`` as it stands at the
-        call, held over every step of it.
+        ``base_level`` (optional): the bed elevation at base level as a function
+        of the network's time ``t`` [s], a boundary condition. Each step takes it
+        at the step's end, and it is written to the network's ``z_bl``. Without
+        it, base level is the network's ``z_bl`` as it stands at the call, held
+        over every step of it. With ``hydraulics``, the water surface at base
+        level goes with the bed there: given as an elevation, it moves by what
+        ``z_bl`` moves in each step, so that the depth of water at base level is
+        the one that stood there at the call, and it is written to the network's
+        ``water_surface_bl``; given as ``"normal"``, the outlet section is at
+        normal depth for the bed slope to the moved base level.
+
+        ``water_level`` (optional, with ``hydraulics``): the water-surface
+        elevation at base level [m] as a function of the network's time ``t``
+        [s], a lake or a sea that rises and falls. Each step takes it at the
+        step's end, and it is written to the network's ``water_surface_bl``
+        (in place of ``"normal"``, where that stood there). It is independent of
+        the bed at base level: alone, the water rises and falls over a fixed
+        ``z_bl``; with ``base_level``, each follows its own history. The flow
+        refuses a water surface that is not above the bed at base level.
 
         **Forcing set between calls.** The discharge, the valley width, a head's
         supply or slope, ``z_bl``, the water surface at base level, the source
@@ -547,15 +564,18 @@ class FiniteVolumeSolver(LongProfileSolver):
         start of each call and held over it: the forcing at the end of each step.
         A coupler that sets them to their values at ``t + dt`` before a call of
         one step drives the scheme at second order, and for base level it takes
-        the same steps as ``base_level``. A change of them keeps the BDF2
+        the same steps as ``base_level`` (with ``hydraulics``, to the tolerance
+        of the solve, and where the coupler moves a water surface given there
+        as an elevation as well). A change of them keeps the BDF2
         history; so does a jump, which is then taken as if it were smooth: the
         error a jump leaves is first order in the step, where a restart would
         leave it second order. The history is dropped, and the next step is
         backward Euler, where the bed was changed by another process, base
         level moved in ``x``, or the rock's ``K`` changed.
         """
-        if base_level is not None and self.hydraulics is not None:
-            raise NotImplementedError("base_level with hydraulics")
+        if water_level is not None and self.hydraulics is None:
+            raise ValueError("water_level, the water surface at base level in "
+                             "time, needs hydraulics (backwater)")
         self._take_reach()
         self._name_unused_sources()
         static = np.concatenate([np.zeros(L) + r for L, r in zip(
@@ -600,6 +620,14 @@ class FiniteVolumeSolver(LongProfileSolver):
             zb = z[:self._n]
             hyd.check_normal_outlet(zb, self._valley_width(zb))
             h, eq = hyd.solve(zb, self._valley_width(zb))
+        # with hydraulics and base level in time, a water surface given there as
+        # an elevation moves by what the bed at base level moves: its depth at
+        # base level is held ("normal" follows the bed by itself); a water
+        # surface in time (water_level) is taken as it is
+        level_0 = None
+        if hyd is not None and base_level is not None and water_level is None \
+                and not isinstance(hyd.water_level, str):
+            level_0, z_bl_0 = float(hyd.water_level), self.z_bl
 
         def attempt(z, h, sub):
             """One step of length ``sub`` from ``(z, h)``."""
@@ -644,9 +672,18 @@ class FiniteVolumeSolver(LongProfileSolver):
 
         t = self.network.graph.graph.get("t", 0.0)
 
-        def take(sub):
-            if base_level is not None:                   # at the step's end
+        def force(sub):
+            """Base level and the water surface there at the end of a step of
+            length ``sub``."""
+            if base_level is not None:
                 self.z_bl = float(base_level(t + sub))
+            if water_level is not None:
+                hyd.water_level = float(water_level(t + sub))
+            elif level_0 is not None:
+                hyd.water_level = level_0 + (self.z_bl - z_bl_0)
+
+        def take(sub):
+            force(sub)
             out = attempt(z, h, sub)
             return out, out[3]
 
@@ -664,6 +701,7 @@ class FiniteVolumeSolver(LongProfileSolver):
             t += sub
 
         def shorten(sub):
+            force(sub)
             return self._step_for_transition(z, h, sub, src)
 
         for _ in range(int(nt)):

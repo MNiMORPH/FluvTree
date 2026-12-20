@@ -122,7 +122,7 @@ class DiffusionProcess(Process):
         ``floodplain_manning_n`` gives the floodplain its own roughness, and
         ``floodplain_interaction="debord"`` adds the Debord formula for the drag
         of the floodplain flow on the channel flow.
-    water_level : float or "normal", optional
+    water_level : float, "normal" or callable, optional
         With ``backwater``: the water-surface elevation at base level [m], or
         ``"normal"`` for normal depth at the outlet. It is the network's field
         ``water_surface_bl`` (``network.set_water_surface_bl``,
@@ -132,6 +132,11 @@ class DiffusionProcess(Process):
         length (normal depth over bed slope at the outlet); a shorter one is
         allowed and gets a
         :class:`~fluvtree.hydraulics.ShortReachNormalOutletWarning`.
+        A callable is that elevation as a function of the network's time [s],
+        a lake or a sea that rises and falls: taken at the end of every step
+        and written to the network (at binding, its value at the network's
+        time). It is independent of ``base_level``. The attribute holds the
+        callable (else ``None``) and may be reset between steps.
     tol : float, optional
         Convergence tolerance of each step [m]. Confined (default ``1e-6``): the
         sediment imbalance of a cell, as the bed-elevation change it would cause.
@@ -184,11 +189,16 @@ class DiffusionProcess(Process):
         With rock: the thickness of alluvium ``H`` [m] over which cover shuts
         off incision and bare rock shuts off transport. Required with rock.
     base_level : callable, optional
-        On the :class:`FiniteVolumeSolver` under normal flow: the bed elevation at
-        base level as a function of the network's time [s], taken at the end of
-        every step. A ``z_bl`` set on the network before each step, at its value
-        at the step's end, gives the same steps. The attribute may be reset
-        between steps.
+        On the :class:`FiniteVolumeSolver`: the bed elevation at base level as a
+        function of the network's time [s], taken at the end of every step. A
+        ``z_bl`` set on the network before each step, at its value at the step's
+        end, gives the same steps under normal flow. With ``backwater``, the
+        water surface at base level goes with the bed there: a ``water_level``
+        given as an elevation moves by what the bed at base level moves (the
+        depth of water there is held; on the network, ``water_surface_bl``
+        moves with ``z_bl``), and ``"normal"`` takes the bed slope to the moved
+        base level; a ``water_level`` in time follows its own history instead.
+        The attribute may be reset between steps.
     step_control : bool, optional
         On the :class:`FiniteVolumeSolver`: whether each step may be covered in
         shorter steps where Newton does not converge (default ``True``; see
@@ -200,8 +210,10 @@ class DiffusionProcess(Process):
              "z_floor")
     #: ``b`` and ``wall_bound`` are written when the river is confined by its valley
     #: ``h`` and ``water_surface`` are written with ``backwater``; ``z_floor``
-    #: with rock (and ``z_bl`` with ``base_level``)
-    writes = ("z", "b", "wall_bound", "h", "water_surface", "z_floor", "z_bl")
+    #: with rock (and ``z_bl`` with ``base_level``; ``water_surface_bl`` with
+    #: ``base_level`` and ``backwater``, or with ``water_level`` in time)
+    writes = ("z", "b", "wall_bound", "h", "water_surface", "z_floor", "z_bl",
+              "water_surface_bl")
 
     def __init__(self, network=None, closure=None, tol=None, niter=None,
                  gravel_attrition=None, uplift=None, source_sink=None,
@@ -213,6 +225,10 @@ class DiffusionProcess(Process):
         self.closure = closure
         self.step_control = bool(step_control)
         self.rock_K, self.base_level = rock_K, base_level
+        # the water surface at base level in time; else it is the network's
+        self.water_level = water_level if callable(water_level) else None
+        if self.water_level is not None and backwater:
+            water_level = None                # written to the network at binding
         self._rock = None if rock_K is None else dict(
             floor_scale=floor_scale, rock_m=rock_m, rock_discharge=rock_discharge)
         if self._rock is not None:
@@ -324,6 +340,9 @@ class DiffusionProcess(Process):
         super().__init__(network)
 
     def _on_bind(self):
+        if self.water_level is not None and self.backwater:
+            self.network.set_water_surface_bl(self.water_level(
+                self.network.graph.graph.get("t", 0.0)))
         if self._rock is not None:
             self.solver = FiniteVolumeSolver(self.network, self.closure,
                                              valley_confined=self.valley_confined,
@@ -367,6 +386,11 @@ class DiffusionProcess(Process):
             self.network.set_Q_s_0(Q_s_0, head=seg)
         return supplies
 
+    def _water_level_in_time(self):
+        """The water surface at base level as a function of time, where one is
+        given and the flow is solved for (``backwater``)."""
+        return self.water_level if self.backwater else None
+
     def _static_source_rate(self, uplift=True):
         """Sum the static per-node forcings (uplift + distributed source/sink) into
         one ``source_rate`` for the solver, or ``None`` if neither is set. With
@@ -395,6 +419,7 @@ class DiffusionProcess(Process):
                                uplift=None if self._uplift is None
                                else broadcast_rate(self.network, self._uplift),
                                base_level=self.base_level,
+                               water_level=self._water_level_in_time(),
                                step_control=self.step_control)
             return
         source_rate = self._static_source_rate()
@@ -413,6 +438,7 @@ class DiffusionProcess(Process):
         if isinstance(self.solver, FiniteVolumeSolver):
             self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=source_rate,
                                base_level=self.base_level,
+                               water_level=self._water_level_in_time(),
                                step_control=self.step_control)
             return
         dyn = None
