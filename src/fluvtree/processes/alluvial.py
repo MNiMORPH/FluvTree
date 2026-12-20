@@ -46,6 +46,7 @@ fixed count instead. Note sand still needs a sloped initial ``z`` (its conductan
 is singular at ``S = 0``; see the parked issue).
 """
 
+import copy
 import warnings
 
 from fluvtree.processes.base import Process
@@ -144,17 +145,25 @@ class DiffusionProcess(Process):
         Turn on Sternberg downstream fining of the gravel load: the fractional load
         loss per km (``fluvtree.common.gravel_attrition``). Off by default. The
         fining sink relinearizes each Picard iterate. Unconfined, or with a
-        ``width_mode``: the sink is written for the diffusion solver.
+        ``width_mode`` under normal flow: the sink is written for the diffusion
+        solver.
     width_mode : {None, "valley", "capped"}, optional
-        The valley-wall width modes of the :class:`DiffusionSolver` (its
-        conservative face-flux assembly, with the optional bedrock floor), in place
-        of the :class:`FiniteVolumeSolver`. ``None`` (default): the solver chosen
-        by ``valley_confined``. ``"valley"``: the flow fills the valley (``B``)
-        wall to wall. ``"capped"``: the channel self-forms until its width reaches
-        the valley walls, then is wall-bound, so the regime follows discharge and
-        slope node by node. Needs a closure with a fixed-width law and
-        ``valley_confined=True``; normal flow only (no ``backwater``). Picard
-        iteration as unconfined: ``tol`` default ``1e-4``, ``niter`` allowed.
+        How the channel meets its valley walls. ``None`` (default): the solver
+        chosen by ``valley_confined``. ``"valley"``: the flow fills the valley
+        (``B``) wall to wall. ``"capped"``: the channel self-forms until its width
+        reaches the valley walls, then is wall-bound, so the regime follows
+        discharge and slope node by node. Needs a closure with a fixed-width law
+        and ``valley_confined=True``. Under normal flow, the valley-wall width
+        modes of the :class:`DiffusionSolver` (its conservative face-flux
+        assembly, with the optional bedrock floor) in place of the
+        :class:`FiniteVolumeSolver`, by Picard iteration as unconfined: ``tol``
+        default ``1e-4``, ``niter`` allowed. With ``backwater``, both are rules
+        the backwater solver already applies, and they name it: ``"capped"`` is
+        its default (the self-formed width at the friction slope of the varied
+        flow, limited by the valley), and ``"valley"`` is the closure with no
+        self-formed width, so the channel fills the valley (as an imposed
+        ``b_engineered = B`` does); Newton as confined, ``tol`` default ``1e-6``,
+        no ``niter`` or ``gravel_attrition``. Not with ``floodplain``.
     rock_K : scalar, per-segment, or callable, optional
         The erodibility ``K`` of rock under the alluvium, in ``dz_r/dt = U -
         K Q**m S exp(-h/H)``, cut only where the surface runs downhill (see
@@ -219,14 +228,35 @@ class DiffusionProcess(Process):
         self._hydraulics = None
         self._width_mode = width_mode
         if width_mode is not None:
+            if width_mode not in ("valley", "capped"):
+                raise ValueError("width_mode must be None, 'valley' or 'capped'")
             if not self.valley_confined:
                 raise ValueError(
                     "width_mode sets how the channel meets its valley walls and "
                     "needs valley_confined=True")
-            if self.backwater or floodplain:
+            if floodplain:
                 raise NotImplementedError(
-                    "width_mode is written for normal flow: no backwater or "
-                    "floodplain")
+                    "width_mode with floodplain=True: the channel beside a "
+                    "floodplain has one width per node, set when the process is "
+                    "bound, so it cannot meet the valley walls as the slope "
+                    "changes ('capped'), and a channel that fills its valley "
+                    "('valley') leaves no floodplain. Use floodplain=True without "
+                    "width_mode, or width_mode with backwater and no floodplain")
+            if self.backwater:
+                # the backwater solver's own width rule under another name:
+                # "capped" is its default (the self-formed width, from the
+                # friction slope of the varied flow, limited by the valley), and
+                # "valley" is a closure with no self-formed width, which fills
+                # the valley (fluvtree.width); no second implementation
+                if niter is not None or gravel_attrition is not None:
+                    raise NotImplementedError(
+                        "width_mode with backwater is solved by the "
+                        "FiniteVolumeSolver (bed and depth by Newton): no niter "
+                        "or gravel_attrition")
+                if width_mode == "valley":
+                    self.closure = copy.copy(closure)
+                    self.closure.self_formed = False
+                self._width_mode = None
         # the self-formed channel of GRLP or SRLP on the hydraulic radius in
         # place of the depth: no longer a power law in S, so Newton on the
         # FiniteVolumeSolver (unconfined) in place of Picard on the
@@ -250,7 +280,7 @@ class DiffusionProcess(Process):
         elif water_level is not None:
             warnings.warn("water_level is ignored without backwater=True: the flow "
                           "is taken as normal flow", BackwaterWarning, stacklevel=3)
-        if width_mode is not None:
+        if self._width_mode is not None:
             # Picard on the diffusion solver's face-flux assembly
             self._tol = None if niter is not None else (1.0e-4 if tol is None
                                                         else tol)
@@ -263,7 +293,7 @@ class DiffusionProcess(Process):
                 raise NotImplementedError(
                     "gravel attrition is written for the self-formed channel; use "
                     "valley_confined=False")
-            if closure.self_formed:
+            if self.closure.self_formed:
                 try:
                     closure.channel_width(1.0, 1.0e-3)
                 except ValueError as err:
@@ -281,9 +311,10 @@ class DiffusionProcess(Process):
                 self._tol = None if niter is not None else (1.0e-4 if tol is None
                                                             else tol)
         if not self.step_control and self._rock is None and not self._unconfined_rh \
-                and (width_mode is not None or not self.valley_confined):
+                and (self._width_mode is not None or not self.valley_confined):
             raise ValueError("step_control applies to the FiniteVolumeSolver "
-                             "(valley_confined=True, no width_mode, or rock)")
+                             "(valley_confined=True with no width_mode or with "
+                             "backwater, or rock)")
         self._niter = 3 if niter is None else int(niter)
         self._niter_given, self._tol_given = niter, tol
         self._gravel_attrition = gravel_attrition
@@ -373,12 +404,12 @@ class DiffusionProcess(Process):
                 "with the DiffusionSolver (width_mode, or a Lake added after the "
                 "process was built with valley_confined=False). A Lake needs the "
                 "FiniteVolumeSolver: add it before building the process, and "
-                "use no width_mode")
+                "use no width_mode under normal flow")
         if self.base_level is not None and not isinstance(
                 self.solver, FiniteVolumeSolver):
             raise NotImplementedError(
                 "base_level needs the FiniteVolumeSolver (valley_confined=True, no "
-                "width_mode)")
+                "width_mode under normal flow)")
         if isinstance(self.solver, FiniteVolumeSolver):
             self.solver.evolve(nt=nt, dt=dt, tol=self._tol, source_rate=source_rate,
                                base_level=self.base_level,
@@ -437,7 +468,8 @@ class SandBed(DiffusionProcess):
     ``tau_crit_bank``. Use a sloped initial ``z`` (sand is singular at ``S=0``).
     ``uplift`` (rate, +up / -subsidence) turns on tectonic forcing.
     ``width_mode`` ("valley" or "capped") lets the flow fill the valley ``B``
-    wall to wall, always or once the self-formed width reaches the walls.
+    wall to wall, always or once the self-formed width reaches the walls, under
+    normal flow or ``backwater``.
     ``rock_K``, ``rock_m``, ``rock_discharge`` and ``floor_scale`` put erodible
     (or, with ``rock_K = 0``, fixed) rock under the alluvium, and ``base_level``
     moves base level in time, and ``step_control`` lets a step be covered in

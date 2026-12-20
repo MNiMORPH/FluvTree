@@ -12,6 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `"normal"` outlet is shorter than one backwater length (normal depth over bed
   slope at the outlet). Such a reach cycles instead of settling
   (`docs/analysis-backwater-outlet-warning/NOTES.md`). No result changes.
+- `width_mode` with `backwater=True` (before, refused). Both values are rules
+  the backwater solver already applies, so they name it rather than add to it:
+  `"capped"` is its default (the self-formed width at the friction slope of the
+  varied flow, limited by the valley), and `"valley"` runs it with the
+  closure's self-formed width switched off, so the channel fills the valley
+  (bit-identical to `b_engineered = B`). Solved by Newton on the
+  `FiniteVolumeSolver` (no `niter` or `gravel_attrition`). At normal depth on a
+  uniform reach the steady beds agree with the `DiffusionSolver`'s width modes
+  to 1e-5 m or better against 10.1 m of change
+  (`docs/analysis-backwater-width-mode/NOTES.md`). `width_mode` with
+  `floodplain=True` stays refused, and its error now says why.
 - GRLP and SRLP on the hydraulic radius: `GravelBed` and `SandBed` with
   `valley_confined=False, hydraulic_radius=True` (before, refused). The
   self-formed channel everywhere, its banks holding the hydraulic radius in
