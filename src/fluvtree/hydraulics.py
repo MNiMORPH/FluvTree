@@ -45,9 +45,16 @@ those of the bed they produce, at every iterate and at convergence.
 **Channel width under varied flow.** A self-formed channel still sets its width by
 the shear stress on its banks against the stress that moves the bank material: at a
 section of depth ``h`` its friction slope is the one that holds ``rho g h S_f`` at
-the bank threshold, and its width follows. Where that width would exceed the valley
-width (or where a width is engineered), the width is given and the friction slope
-follows from the flow resistance at that width and depth.
+the bank threshold, and its width follows. On the hydraulic radius (a closure with
+``hydraulic_radius=True``) the banks hold ``rho g R_h S_f`` at the threshold,
+``R_h`` depends on the width, and the slope and the width are found together
+(:meth:`~fluvtree.closures.base.TransportClosure.self_formed_at_depth`). No
+self-formed channel is then deeper than the one at the closure's discharge floor,
+and a section deeper than that keeps the floor channel's width (a proposal, as
+provisional as the floor rule; docs/analysis-backwater-hydraulic-radius/NOTES.md).
+Where that width would exceed the valley width (or where a width is engineered),
+the width is given and the friction slope follows from the flow resistance at
+that width and depth.
 
 **Known error of the self-formed width in a backwater.** That width comes from the
 closure's equilibrium relation, which describes a channel shaped by normal flow at
@@ -244,8 +251,7 @@ class GraduallyVariedFlow(object):
 
     def _self_formed_excess(self, h, Q, B):
         """Self-formed width at depth ``h`` minus the valley width, per node."""
-        c = self.solver.closure
-        return c.channel_width(Q, c.friction_slope_self_formed(h)) - B
+        return self.solver.closure.self_formed_at_depth(Q, h)[1] - B
 
     def _half_range(self, e):
         """Half the variation of the excess ``e`` across each node's cell: half the
@@ -272,8 +278,7 @@ class GraduallyVariedFlow(object):
         sharp choice."""
         s, c = self.solver, self.solver.closure
         if c.self_formed:
-            S_self = c.friction_slope_self_formed(h)
-            b_self = c.channel_width(Q, S_self)
+            S_self, b_self = c.self_formed_at_depth(Q, h)
             b, _ = select_channel_width(B, b_self, imposed, s.valley_confined)
             if half_range is not None and s.valley_confined:
                 b_cell = b_self - mean_excess(b_self - B, half_range)

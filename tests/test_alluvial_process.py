@@ -194,13 +194,11 @@ def test_hydraulic_radius_is_on_when_confined_and_off_for_grlp_and_srlp():
     assert p.closure.hydraulic_radius and p._unconfined_rh
     with pytest.raises(NotImplementedError, match="niter"):
         SandBed(valley_confined=False, hydraulic_radius=True, niter=3, **_SAND)
-    # with backwater it is off for now, and asking for both says why
+    # with backwater (no floodplain) it is off by default, and may be asked for
     assert not SandBed(backwater=True, water_level="normal",
                        **_SAND).closure.hydraulic_radius
-    # (a single self-formed channel has no width to inherit below the discharge
-    # floor; a channel with a floodplain has, and takes the hydraulic radius)
-    with pytest.raises(NotImplementedError, match="floodplain=True"):
-        SandBed(backwater=True, water_level="normal", hydraulic_radius=True, **_SAND)
+    assert SandBed(backwater=True, water_level="normal", hydraulic_radius=True,
+                   **_SAND).closure.hydraulic_radius
     assert SandBed(backwater=True, floodplain=True, water_level="normal",
                    **_SAND).closure.hydraulic_radius
 

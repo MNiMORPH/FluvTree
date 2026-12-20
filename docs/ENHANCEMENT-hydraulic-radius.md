@@ -73,6 +73,11 @@ numerically. Nothing in the solver changes; each closure's fixed-width rate solv
   friction slope solved together, and below the floor the answer depends on the rule above; with the provisional rule
   the section relation is not single-valued. Asking for both raises `NotImplementedError`. This is the case AW wants
   it for (a channel in deep standing water), so it is the next piece, together with the tracked channel bed.
+- **Update, 2026-12-10: built** for the single self-formed channel (`backwater=True, hydraulic_radius=True`, no
+  floodplain), on branch `feature/backwater-hydraulic-radius`. The section at a depth is found in closed form on the
+  branch above the floor (`TransportClosure.self_formed_at_depth`); a section deeper than the floor channel keeps its
+  width. Below the floor slope the backwater section and normal flow then differ (the floor rule above is not that
+  of the backwater). Proposals and measurements: `docs/analysis-backwater-hydraulic-radius/NOTES.md`.
 - The examples in `examples/gravel_confined/` pass `hydraulic_radius=False`, so that they show the effect of the
   valley walls alone and their figures and numbers stand.
 
