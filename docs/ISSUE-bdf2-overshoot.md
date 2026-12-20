@@ -1,6 +1,7 @@
 # Issue (draft): BDF2 carries the bed past a limit that the fluxes respect
 
-Status: **open; project 4 of `DESIGN-general-width.md`** (AW, 2026-11-26: write a note, and raise it as a GitHub
+Status: **both cases handled, 2026-12-20** (see the update at the end; the scheme itself is still BDF2). Before:
+open; project 4 of `DESIGN-general-width.md` (AW, 2026-11-26: write a note, and raise it as a GitHub
 issue when it is met on `main`). It is met on the branch `feature/general-width` already (below).
 
 ## What happens
@@ -79,3 +80,16 @@ bound-preserving, and the floor case (1) is not addressed.
 
 Whatever is chosen must keep exact conservation, and second-order accuracy away from the bounds, and should be shown
 on the two cases above and on the frozen branch's floor case.
+
+**Update, 2026-12-20.** Both cases are handled, by the first direction above and by the guard:
+
+1. At a bedrock floor: a node that a BDF2 iterate leaves below a tapered floor is stepped as backward Euler in that
+   step, node by node (`DiffusionSolver`, and the `FiniteVolumeSolver` through `engine.euler_where_below`); the step
+   conserves with its own per-node weights (`step_weights`). Tests: `tests/test_bdf2_floor_bound.py`,
+   `tests/test_hanging_junction.py`. On the hanging-junction case of the frozen branch's handoff (60 steps of
+   10 yr) the lowest bed is 0.0006 m below the floor under the default iteration and 0.0000 m under Newton.
+2. Growing steps with no supply: rerun on `feature/backwater-consolidated`, the four cases of the table end at
+   S / S_c of 1.000000 (engineered, lowest bed 2.4111 m) and 0.000000 (self-formed, lowest bed 0.0000 m), by the
+   step-size control. With `step_control=False` the trend term can still carry the bed past these bounds.
+
+The sediment budget of a run under BDF2 is in `docs/analysis-bdf2-run-budget/NOTES.md`.
