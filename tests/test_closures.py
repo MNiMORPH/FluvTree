@@ -406,3 +406,16 @@ def test_sand_capped_flux_switches_at_the_valley_walls():
     assert sand.effective_channel_width(Q, S, narrow) == narrow
     # signed by the slope, like the threshold flux
     assert sand.sediment_discharge_capped(Q, -S, narrow) == -Qs_n
+
+
+@pytest.mark.parametrize("closure", [SandClosure(D=0.5e-3, n=0.035, tau_crit_bank=6.0),
+                                     GravelClosure(D=0.03)], ids=["sand", "gravel"])
+def test_capped_flux_at_zero_slope_is_zero_without_a_warning(closure):
+    # a flat reach has a self-formed width of zero; the fixed-width flux there
+    # is never used (the self-formed flux, zero, is), and must not warn
+    import warnings
+    for S in (0.0, np.array([0.0, 1.0e-4])):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            Qs = closure.sediment_discharge_capped(300.0, S, 400.0)
+        assert np.all(np.isfinite(Qs)) and np.ravel(Qs)[0] == 0.0

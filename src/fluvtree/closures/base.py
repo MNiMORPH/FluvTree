@@ -364,7 +364,10 @@ class TransportClosure(object):
         S = np.asarray(S, dtype=float)
         proposed = self.channel_width(Q, np.abs(S)) if self.self_formed else None
         b, wall_bound = select_channel_width(B_valley, proposed, imposed, valley_confined)
-        fixed = self.sediment_discharge_fixed_width(Q, S, b, intermittency)
+        # at zero slope the self-formed width is zero and the fixed-width flux is
+        # 0 * inf; it is not used there (the self-formed flux, zero, is)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            fixed = self.sediment_discharge_fixed_width(Q, S, b, intermittency)
         if proposed is None:
             return b, wall_bound, fixed
         own = ~wall_bound
